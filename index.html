@@ -117,6 +117,10 @@
     <div class="an-title">
       <h1 id="an-h">Analysis</h1>
       <p id="an-sub">Choose your data type, enter one study per row, and the results update as you type.</p>
+      <div class="file-tools">
+        <button class="btn sm quiet" type="button" id="b-save" title="Save this analysis to a file (Ctrl+S)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12"/></svg>Save analysis</button>
+        <label class="btn sm quiet file" title="Open a saved analysis (Ctrl+O), or drop the file on this page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6 7.5l4-4 4 4M4 15.5h12"/></svg>Open analysis<input type="file" id="f-open" accept=".json,application/json"></label>
+      </div>
     </div>
     <div class="an-tools">
       <div class="seg scroll" role="tablist" aria-label="Data type" id="scn-tabs"></div>
@@ -407,7 +411,8 @@
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button type="button" id="toast-a" hidden></button></div>
+<div class="drop" id="drop" hidden><div><b>Drop to open</b><span>A saved Pooled analysis, or a CSV of your studies</span></div></div>
 
 <script type="module" src="assets/app.js"></script>
 </body>

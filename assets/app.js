@@ -1,4 +1,4 @@
-import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, LOO_FROM_FOREST, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript } from './scenarios.js';
+import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript } from './scenarios.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
@@ -20,9 +20,14 @@ const ICON = {
 };
 
 let toastT;
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+function toast(msg, action) {
+  const t = $('toast'), a = $('toast-a');
+  $('toast-t').textContent = msg;
+  a.hidden = !action; t.classList.toggle('act', !!action);
+  a.onclick = action ? () => { t.classList.remove('on', 'act'); action.fn(); } : null;
+  if (action) a.textContent = action.label;
+  t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on', 'act'), action ? 8000 : 2600);
 }
 
 // downloads: the claude.ai capability when present, a normal download elsewhere
@@ -91,7 +96,7 @@ function exampleRows(scn) {
   return S.example.rows.map(r => Object.fromEntries(S.cols.map((c, i) => [c.key, r[i] ?? ''])));
 }
 function freshState() {
-  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440 };
+  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440, pv: 2 };
   for (const k of SKEYS) {
     st.data[k] = exampleRows(k);
     st.model[k] = defaultsFor(k);
@@ -114,6 +119,16 @@ function loadSaved() {
       base.plot = { ...PLOT_DEFAULTS, ...(raw.plot || {}) };
       // Before v1.2 the colour pickers showed #808080 while meta drew its default grey (#bebebe).
       for (const k of ['col_square', 'col_square_lines', 'col_diamond']) if (base.plot[k] === '#808080') base.plot[k] = PLOT_DEFAULTS[k];
+      if (raw.pv !== 2) {
+        // Before v1.3 some sliders started at values meta never used (they were not written to R until moved).
+        // Keep each plot exactly as it was drawn: replace those never-applied values with what meta really used.
+        const P = base.plot, keepVals = {};
+        if (P.squaresize !== 0.8) keepVals.squaresize = 1;
+        if (P.plotwidth !== 8) keepVals.plotwidth = 1;
+        if (P.fs_heading !== 12) keepVals.fs_heading = 1;
+        if (P.colgap === 0.5) P.colgap = PLOT_DEFAULTS.colgap;
+        withAuto(P, keepVals);
+      }
       if (SKEYS.includes(raw.scn)) base.scn = raw.scn;
       base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false; base.looCustomOpen = raw.looCustomOpen !== false;
       if (raw.layout === 'side' || raw.layout === 'stack') base.layout = raw.layout;
@@ -423,6 +438,109 @@ $('b-template').addEventListener('click', () => {
   const csv = [S.cols.map(c => c.key).join(','), ...S.example.rows.map(r => r.map(q).join(','))].join('\n') + '\n';
   saveFile(`pooled-template-${st.scn}.csv`, csv, 'text/csv');
 });
+
+// ---- save and open a whole analysis (one data type: table, model, labels and plot settings)
+const APP_VERSION = '1.3';
+function analysisFile() {
+  const S = SCENARIOS[st.scn], m = cur(), v = engineVersions();
+  return {
+    pooled_analysis: 1,
+    app: `Pooled ${APP_VERSION}`,
+    saved: new Date().toISOString(),
+    ...(v ? { meta: v.meta, R: v.R } : {}),
+    type: st.scn,
+    type_name: S.name,
+    studies: rows(),
+    model: m,
+    plot: Object.fromEntries(Object.entries(st.plot).filter(([k, val]) => PLOT_DEFAULTS[k] !== val && !k.startsWith('export_'))),
+    // extra / loo_extra are saved for your own reference; Pooled does not apply them when the file is opened.
+    r_script: currentScript(),
+  };
+}
+function saveAnalysis() {
+  const m = cur();
+  const stem = (m.labels.xlab || SCENARIOS[st.scn].name).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'analysis';
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  saveFile(`${stem}-${day}.pooled.json`, JSON.stringify(analysisFile(), null, 2), 'application/json', `${stem}-${day}.json`);
+}
+// Read a saved analysis, keeping only fields Pooled knows, with the right types. Throws a message for the user.
+function readAnalysis(j) {
+  if (!j || typeof j !== 'object') throw 'That file is not a Pooled analysis.';
+  if (j.pooled_theme === 1) throw 'That is a plot theme file. Load it under Forest plot › Customise › Theme.';
+  if (j.pooled_analysis !== 1) throw 'That file is not a Pooled analysis.';
+  const S = SCENARIOS[j.type];
+  if (!S) throw 'That analysis uses a data type this version of Pooled does not know.';
+  if (!Array.isArray(j.studies)) throw 'That analysis file has no study table.';
+  if (j.studies.length > 2000) throw 'That analysis has more than 2,000 studies, which Pooled does not support.';
+  const cell = (c, x) => {
+    if (c.type === 'text') return typeof x === 'string' || typeof x === 'number' ? String(x).slice(0, 300) : '';
+    if (typeof x === 'number' && Number.isFinite(x)) return x;
+    return typeof x === 'string' && x.length < 40 ? x : '';
+  };
+  const studies = j.studies.filter(r => r && typeof r === 'object').map(r => Object.fromEntries(S.cols.map(c => [c.key, cell(c, r[c.key])])));
+  const model = defaultsFor(j.type), M = j.model && typeof j.model === 'object' ? j.model : {};
+  const pick = (k, list) => { if (typeof M[k] === 'string' && list.some(o => String(o[0]) === M[k])) model[k] = M[k]; };
+  pick('sm', S.sm); if (S.methods) pick('method', S.methods); pick('method_tau', TAU);
+  for (const k of ['common', 'random', 'hk', 'prediction']) if (typeof M[k] === 'boolean') model[k] = M[k];
+  if (!model.common && !model.random) model.random = true;
+  if (M.labels && typeof M.labels === 'object') for (const k of Object.keys(model.labels)) if (typeof M.labels[k] === 'string') model.labels[k] = M.labels[k].slice(0, 300);
+  const given = Object.fromEntries(Object.entries(j.plot && typeof j.plot === 'object' ? j.plot : {}).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k] && (typeof v !== 'string' || v.length < 2000)));
+  // Raw R code is never taken from a file: someone else's file could otherwise run code in this browser.
+  const dropped = ['extra', 'loo_extra'].filter(k => typeof given[k] === 'string' && given[k].trim());
+  delete given.extra; delete given.loo_extra;
+  return { type: j.type, studies, model, given, dropped };
+}
+function openAnalysis(text, name) {
+  let A;
+  try { A = readAnalysis(JSON.parse(text)); }
+  catch (e) { toast(typeof e === 'string' ? e : 'That file is not a Pooled analysis.'); return; }
+  const before = { scn: st.scn, data: clone(st.data[A.type]), model: clone(st.model[A.type]), plot: clone(st.plot) };
+  st.data[A.type] = A.studies.length ? A.studies : [];
+  st.model[A.type] = A.model;
+  st.plot = withAuto({ ...PLOT_DEFAULTS, ...A.given, export_dpi: st.plot.export_dpi }, A.given);
+  setScenario(A.type);
+  if (!st.data[A.type].length) renderGrid();
+  changed();
+  const note = A.dropped.length ? '. Its extra forest() arguments were not applied: they are R code, so add them yourself if you trust them' : '';
+  toast(`Opened ${name || 'the analysis'}: ${A.studies.length} ${A.studies.length === 1 ? 'study' : 'studies'}${note}`, {
+    label: 'Undo', fn: () => {
+      st.data[A.type] = before.data; st.model[A.type] = before.model; st.plot = before.plot;
+      setScenario(before.scn); changed(); toast('Back to your previous analysis');
+    },
+  });
+}
+$('b-save').addEventListener('click', saveAnalysis);
+$('f-open').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 5e6) { toast('That file is too large to be a Pooled analysis.'); return; }
+  openAnalysis(await f.text(), f.name);
+});
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || location.hash.split('?')[0] !== '#analyze') return;
+  const k = e.key.toLowerCase();
+  if (k === 's') { e.preventDefault(); saveAnalysis(); }
+  else if (k === 'o') { e.preventDefault(); $('f-open').click(); }
+});
+// Drop a saved analysis, or a CSV of studies, anywhere on the Analyze page.
+{
+  let depth = 0;
+  const onAnalyze = () => location.hash.split('?')[0] === '#analyze';
+  const hasFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  addEventListener('dragenter', e => { if (!onAnalyze() || !hasFile(e)) return; depth++; $('drop').hidden = false; });
+  addEventListener('dragleave', () => { if (depth && --depth === 0) $('drop').hidden = true; });
+  addEventListener('dragover', e => { if (onAnalyze() && hasFile(e)) e.preventDefault(); });
+  addEventListener('drop', async e => {
+    if (!onAnalyze() || !hasFile(e)) return;
+    e.preventDefault(); depth = 0; $('drop').hidden = true;
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    if (f.size > 5e6) { toast('That file is too large.'); return; }
+    const text = await f.text();
+    if (/\.json$/i.test(f.name) || /^\s*\{/.test(text)) { openAnalysis(text, f.name); return; }
+    const t = parseTable(text);
+    if (!t.length) { toast('That file looks empty'); return; }
+    pushHistory(); st.data[st.scn] = []; fillFrom(t, 0, 0); toast(`Loaded ${f.name} into the table`);
+  });
+}
 
 // ---- input checks
 let clean = { ok: false, rows: [] };
@@ -920,7 +1038,7 @@ function renderLooCustom() {
       rng('loo_fontsize', 'Text size', 7, 20, 0.5, ' pt') + sel('loo_digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)])),
     'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${l}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join('') +
       `<button class="btn sm" type="button" id="b-loo-match">Match the forest plot</button><p class="hint" style="margin:0">Copies the forest plot’s colours, font, text size and decimals.</p>`,
-    'loo-shapes': rng('loo_squaresize', 'Marker size', 0.3, 1.5, 0.05) + rng('loo_lwd', 'Line width', 0.5, 3, 0.25) + rng('loo_spacing', 'Row spacing', 0.8, 2, 0.05) + rng('loo_plotwidth', 'Plot width', 4, 16, 0.5, ' cm'),
+    'loo-shapes': rng('loo_squaresize', 'Marker size', 0.3, 1.5, 0.01) + rng('loo_lwd', 'Line width', 0.5, 3, 0.25) + rng('loo_spacing', 'Row spacing', 0.8, 2, 0.05) + rng('loo_plotwidth', 'Plot width', 4, 16, 0.5, ' cm'),
     'loo-axis': `<div class="two">${txt('loo_xlim_lo', 'Axis from', 'auto')}${txt('loo_xlim_hi', 'Axis to', 'auto')}</div>` + txt('loo_at', 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt('loo_ref', 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
     'loo-advanced': `<label class="f"><span>Extra forest() arguments</span><textarea id="p-loo_extra" data-k="loo_extra" rows="3" placeholder='e.g. leftlabs = c("Omitted study")'>${esc(p.loo_extra)}</textarea></label><p class="hint" style="margin:0">Added to the leave-one-out forest() call as written.</p>`,
   };
@@ -939,7 +1057,7 @@ function renderCustom() {
       sel('font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
       rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt'),
     colours: COLOR_KEYS.map(([k, l]) => `<label class="col"><span>${l}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join(''),
-    shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.05) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + rng('colgap', 'Column gap', 0.2, 2, 0.1, ' cm'),
+    shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm'),
     axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0'),
     numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
     advanced: `<label class="f"><span>Extra forest() arguments</span><textarea id="p-extra" data-k="extra" rows="3" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label><p class="hint" style="margin:0">Added to the forest() call as written; see the meta documentation for all ${'283'} arguments.</p>`,
@@ -949,14 +1067,22 @@ function renderCustom() {
   renderLooCustom();
 }
 const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); }, 350);
+const unitOf = k => (/(plotwidth|colgap)/.test(k) ? ' cm' : /fontsize|fs_/.test(k) ? ' pt' : '');
 function onPlotInput(e) {
   const t = e.target;
   if (t.id === 'p-smlab') { cur().labels.smlab = t.value; replot(); return; }
   const k = t.dataset.k; if (!k) return;
   let v = t.type === 'checkbox' ? t.checked : t.value;
   if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits'].includes(k)) v = +v;
+  // A setting that follows this one (e.g. square size follows row spacing) moves with it while untouched.
+  const dep = AUTO_DRIVER[k], follows = dep && Math.abs(+st.plot[dep] - AUTO[dep](st.plot)) < 0.006;
   st.plot[k] = v;
-  if (t.type === 'range') t.nextElementSibling.textContent = v + (/(plotwidth|colgap)/.test(k) ? ' cm' : /font|fs_/.test(k) ? ' pt' : '');
+  if (t.type === 'range') t.nextElementSibling.textContent = v + unitOf(k);
+  if (follows) {
+    st.plot[dep] = AUTO[dep](st.plot);
+    const el = $('p-' + dep);
+    if (el) { el.value = st.plot[dep]; if (el.nextElementSibling?.tagName === 'OUTPUT') el.nextElementSibling.textContent = st.plot[dep] + unitOf(dep); }
+  }
   replot();
 }
 ['custom', 'funnel-custom', 'loo-custom'].forEach(id => {
@@ -968,13 +1094,15 @@ function onPlotInput(e) {
       const g = r.dataset.reset;
       const keys = g === 'funnel' ? Object.keys(PLOT_DEFAULTS).filter(k => k.startsWith('funnel_')) : [...GROUPS, ...LOO_GROUPS].find(x => x.id === g).keys;
       keys.forEach(k => { st.plot[k] = PLOT_DEFAULTS[k]; });
+      keys.forEach(k => { if (AUTO[k]) st.plot[k] = AUTO[k](st.plot); });
       if (r.dataset.reset === 'text') cur().labels.smlab = '';
       reopen(() => renderCustom()); replot(); return;
     }
     const th = e.target.closest('[data-theme-k]');
     if (th) {
       const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|xlim|at$|ref$|sort$|extra$)/.test(k)));
-      st.plot = { ...PLOT_DEFAULTS, ...(THEMES[th.dataset.themeK].plot || {}), ...keep };
+      const given = { ...(THEMES[th.dataset.themeK].plot || {}), ...keep };
+      st.plot = withAuto({ ...PLOT_DEFAULTS, ...given }, given);
       for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
       reopen(() => renderCustom()); replot(); toast(`Theme: ${THEMES[th.dataset.themeK].name}`);
     }
@@ -993,8 +1121,8 @@ function onPlotInput(e) {
     try {
       const j = JSON.parse(await f.text());
       if (!j || j.pooled_theme !== 1 || typeof j.plot !== 'object') throw 0;
-      const safe = Object.fromEntries(Object.entries(j.plot).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k]));
-      st.plot = { ...PLOT_DEFAULTS, ...safe };
+      const safe = Object.fromEntries(Object.entries(j.plot).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k] && k !== 'extra' && k !== 'loo_extra'));
+      st.plot = withAuto({ ...PLOT_DEFAULTS, ...safe }, safe);
       reopen(() => renderCustom()); replot(); toast('Theme loaded');
     } catch { toast('That file is not a Pooled theme.'); }
   });
@@ -1038,11 +1166,14 @@ function renderExport() {
       ${row('Results table', 'Study estimates, weights, pooled results and heterogeneity as CSV.', b('csv', 'CSV'))}
       ${row('R script', 'The exact script that produced these results.', b('r', 'R script'))}
       ${row('Plot theme', 'Your plot settings, to load again for the next figure.', b('theme', 'JSON'))}
+      ${row('Whole analysis', 'Data, model, labels and plot settings in one file. Open it again here, or send it to a co-author.', b('analysis', 'Save analysis'))}
     </div>`;
 }
 $('export').addEventListener('change', e => { if (e.target.dataset.k === 'export_dpi') { st.plot.export_dpi = +e.target.value; persist(); } });
 $('export').addEventListener('click', async e => {
-  const btn = e.target.closest('[data-ex]'); if (!btn || !lastFit) return;
+  const btn = e.target.closest('[data-ex]');
+  if (btn?.dataset.ex === 'analysis') { saveAnalysis(); return; }
+  if (!btn || !lastFit) return;
   if (lastFit.preview) { toast('Exports are ready once R has computed the exact result.'); return; }
   const [what, fmtx] = btn.dataset.ex.split(':');
   btn.disabled = true;

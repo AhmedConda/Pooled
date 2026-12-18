@@ -157,7 +157,7 @@ export const THEMES = {
 
 export const PLOT_DEFAULTS = {
   layout: 'meta', font: 'sans', fontsize: 12, fs_heading: 12,
-  squaresize: 0.8, spacing: 1, plotwidth: 8, colgap: 0.5,
+  squaresize: 0.8, spacing: 1, plotwidth: 6, colgap: 0.2,
   col_square: '#bebebe', col_square_lines: '#bebebe', col_study: '#000000',
   col_diamond: '#bebebe', col_diamond_lines: '#000000', col_predict: '#ff0000',
   lwd: 1, xlim_lo: '', xlim_hi: '', at: '', ref: '',
@@ -174,6 +174,20 @@ export const PLOT_DEFAULTS = {
   loo_squaresize: 0.8, loo_lwd: 1, loo_spacing: 1, loo_plotwidth: 6,
   loo_xlim_lo: '', loo_xlim_hi: '', loo_at: '', loo_ref: '', loo_extra: '',
 };
+
+// Settings whose meta default depends on another setting. The sliders show these values, and a value
+// is written to R only when it differs from what meta would use anyway.
+export const AUTO = {
+  squaresize: p => +(0.8 / (+p.spacing || 1)).toFixed(2),
+  plotwidth: p => (p.layout === 'JAMA' ? 8 : 6),
+  fs_heading: p => +p.fontsize,
+  loo_squaresize: p => +(0.8 / (+p.loo_spacing || 1)).toFixed(2),
+};
+// Which setting each automatic one follows.
+export const AUTO_DRIVER = { spacing: 'squaresize', layout: 'plotwidth', fontsize: 'fs_heading', loo_spacing: 'loo_squaresize' };
+const isAuto = (p, k) => Math.abs(+p[k] - AUTO[k](p)) < 0.006;
+// Fill every automatic setting not named in `given` from the settings it follows.
+export function withAuto(p, given = {}) { for (const k of Object.keys(AUTO)) if (!(k in given)) p[k] = AUTO[k](p); return p; }
 
 // Leave-one-out settings that mirror a forest plot setting (used by themes and "Match the forest plot").
 export const LOO_FROM_FOREST = {
@@ -241,10 +255,10 @@ export function forestCode(st, obj = 'm') {
   if (p.ref !== '' && !Number.isNaN(+p.ref)) a.push(`ref = ${+p.ref}`);
   if (p.font !== 'sans') a.push(`fontfamily = ${rStr(p.font)}`);
   set('fontsize', `fontsize = ${p.fontsize}`);
-  set('fs_heading', `fs.heading = ${p.fs_heading}`);
-  set('squaresize', `squaresize = ${p.squaresize}`);
+  if (!isAuto(p, 'fs_heading')) a.push(`fs.heading = ${p.fs_heading}`);
+  if (!isAuto(p, 'squaresize')) a.push(`squaresize = ${p.squaresize}`);
   set('spacing', `spacing = ${p.spacing}`);
-  set('plotwidth', `plotwidth = "${p.plotwidth}cm"`);
+  if (!isAuto(p, 'plotwidth')) a.push(`plotwidth = "${p.plotwidth}cm"`);
   set('colgap', `colgap = "${p.colgap}cm"`);
   set('lwd', `lwd = ${p.lwd}`);
   set('col_square', `col.square = ${rStr(p.col_square)}`);
@@ -299,7 +313,7 @@ export function looForestCode(st) {
   if (p.loo_font && p.loo_font !== 'sans') a.push(`fontfamily = ${rStr(p.loo_font)}`);
   set('loo_fontsize', `fontsize = ${p.loo_fontsize}`);
   set('loo_digits', `digits = ${p.loo_digits}`);
-  set('loo_squaresize', `squaresize = ${p.loo_squaresize}`);
+  if (!isAuto(p, 'loo_squaresize')) a.push(`squaresize = ${p.loo_squaresize}`);
   set('loo_lwd', `lwd = ${p.loo_lwd}`);
   set('loo_spacing', `spacing = ${p.loo_spacing}`);
   set('loo_plotwidth', `plotwidth = "${p.loo_plotwidth}cm"`);

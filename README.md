@@ -11,11 +11,15 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/scenarios.js` | The five data types, example data, plot themes and the R code builders. |
 | `assets/engine.js` | Starts webR, installs meta, runs R. |
 | `assets/pooled.R` | R helpers that return results as JSON and draw plots to SVG and PDF. |
+| `assets/preview.js` | Instant approximate results in JavaScript while R loads; R's exact numbers replace them. |
 | `assets/raster.js` | SVG to PNG and TIFF at 150, 300 or 600 dpi. |
 | `assets/site.css` | All styles, light and dark. |
+| `sw.js` | Service worker: keeps R and its packages after the first visit (about 45 s first visit, about 15 s after). |
+| `404.html` | Styled page for addresses that do not exist. |
+| `og.png`, `icon.svg`, `apple-touch-icon.png` | Link-preview image (1200 × 630, a capture of the home page at `?still`), tab icon and home-screen icon. |
 | `serve.py` | A small local web server that asks the browser to recheck files, for testing. |
 | `tests.html` | 60 checks: Pooled's numbers against hand-written meta calls, and each exported script rerun. |
-| `pooled-site.zip` | `index.html` and `assets/`, ready to upload to a static host. |
+| `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |
 | `webr/`, `repo/` | A local copy of webR and the R packages, for fast offline testing on localhost only. Do not upload. |
 
 ## Run it locally
@@ -28,6 +32,6 @@ Then open http://localhost:8765/. On localhost, Pooled uses the local `webr/` an
 
 ## Put it online
 
-Upload `pooled-site.zip` (or `index.html` with `assets/`) to any static host, such as Netlify, Cloudflare Pages or GitHub Pages. Hosted, Pooled loads webR from cdn.jsdelivr.net and the R packages from repo.r-wasm.org; the first visit took about 45 seconds in testing.
+The live site is https://ahmedconda.github.io/Pooled/ (GitHub Pages, from `main`). To host elsewhere, upload `pooled-site.zip` to any static host, such as Netlify, Cloudflare Pages or GitHub Pages. Hosted, Pooled loads webR from cdn.jsdelivr.net and the R packages from repo.r-wasm.org; the first visit took about 45 seconds in testing, later visits about 15 seconds, with an instant preview meanwhile.
 
 It does not run inside a claude.ai artifact: the artifact sandbox blocks the downloads webR needs.

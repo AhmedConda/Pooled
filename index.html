@@ -9,9 +9,18 @@
 <meta property="og:title" content="Pooled: meta-analysis computed by R’s meta package">
 <meta property="og:description" content="Paste your studies. Get the forest plot, funnel plot, heterogeneity and the R script that reproduces every number.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://ahmedconda.github.io/Pooled/">
+<meta property="og:image" content="https://ahmedconda.github.io/Pooled/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pooled home page: the headline “Meta-analysis, computed by R’s meta package, in your browser” beside an annotated forest plot of five studies.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ahmedconda.github.io/Pooled/">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238c1c24'/%3E%3Cpath d='M16 9l7 7-7 7-7-7z' fill='%23fbf9f5'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap">
@@ -86,9 +95,9 @@
 
   <div class="band trust">
     <div class="wrap trust-grid">
-      <div><h3>Computed by meta</h3><p>Every statistic comes from the meta package (Balduzzi, Rücker and Schwarzer), running in a real copy of R compiled to WebAssembly.</p></div>
+      <div><h3>Computed by meta</h3><p>Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), running in a real copy of R compiled to WebAssembly.</p></div>
       <div><h3>Private by design</h3><p>R runs on your computer. Nothing you paste is uploaded or stored on a server.</p></div>
-      <div><h3>Honest about loading</h3><p>The first visit downloads R and the meta package. On our test connection that took about 45 seconds, and you can type in your studies while it loads. Later visits are faster, because your browser keeps a copy.</p></div>
+      <div><h3>Honest about loading</h3><p>Your first results appear at once, as a preview computed in your browser. R and the meta package then load: about 45 seconds on the first visit in our tests, and about 15 seconds after that, because Pooled keeps them on your device. R’s exact numbers then replace the preview.</p></div>
     </div>
   </div>
 </section>
@@ -126,8 +135,8 @@
         <ul class="checks" id="checks" aria-live="polite"></ul>
       </section>
 
-      <section class="card" aria-labelledby="labels-h">
-        <div class="card-h"><h2 id="labels-h">Labels</h2></div>
+      <details class="card fold" id="card-labels" open>
+        <summary class="card-h"><h2 id="labels-h">Labels</h2><span class="sum" id="labels-sum"></span></summary>
         <div class="fields">
           <label class="f arm"><span>Experimental group</span><input id="l-e" type="text" autocomplete="off" placeholder="e.g. Drug"></label>
           <label class="f arm"><span>Control group</span><input id="l-c" type="text" autocomplete="off" placeholder="e.g. Placebo"></label>
@@ -135,10 +144,11 @@
           <label class="f"><span>Left of the null line</span><input id="l-left" type="text" autocomplete="off" placeholder="e.g. Favours drug"></label>
           <label class="f"><span>Right of the null line</span><input id="l-right" type="text" autocomplete="off" placeholder="e.g. Favours placebo"></label>
         </div>
-      </section>
+      </details>
 
-      <section class="card" aria-labelledby="model-h">
-        <div class="card-h"><h2 id="model-h">Model</h2><a class="more" href="#learn" data-learn="models">What do these mean?</a></div>
+      <details class="card fold" id="card-model" open>
+        <summary class="card-h"><h2 id="model-h">Model</h2><span class="sum" id="model-sum"></span></summary>
+        <p class="hint"><a class="more" href="#learn" data-learn="models">What do these settings mean?</a></p>
         <div class="fields">
           <label class="f wide"><span>Effect measure</span><select id="s-sm"></select></label>
           <label class="f wide" id="w-method"><span>Pooling method</span><select id="s-method"></select></label>
@@ -155,10 +165,11 @@
           <button class="btn primary" type="button" id="b-run">Run analysis</button>
           <label class="chk"><input type="checkbox" id="c-auto" checked> Update as I type</label>
         </div>
-      </section>
+      </details>
     </div>
 
     <!-- results -->
+    <button class="res-chip" type="button" id="res-chip" hidden><span id="res-chip-v"></span><span class="go">See results</span></button>
     <div class="results" id="results">
       <div class="res-tabs scroll" role="tablist" aria-label="Results" id="res-tabs">
         <button role="tab" type="button" id="t-summary" aria-controls="p-summary" aria-selected="true">Summary</button>

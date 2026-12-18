@@ -267,6 +267,8 @@ table.data{border-collapse:collapse;width:100%;font-size:14px}
 .data td:first-child{font-family:var(--sans)}
 .data tr.pooled td{font-weight:600;border-top:1px solid var(--ink)}
 .data .wbar{display:inline-block;height:8px;background:var(--ink);opacity:.75;border-radius:1px;vertical-align:middle;margin-right:8px}
+.preview-note{margin:0 0 20px;padding:10px 14px;border-left:2px solid var(--acc);background:var(--sheet);font-size:14px;line-height:1.5}
+.preview-note b{color:var(--acc);font-weight:600}
 .notes{margin-top:22px;font-size:14px;color:var(--mute);border-left:2px solid var(--rule);padding-left:14px}
 .notes p{margin:0 0 6px}
 .readout{font:400 19px/1.45 var(--serif);margin:0 0 18px;max-width:70ch}
@@ -371,3 +373,30 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
   .stack td:empty{display:none}
   .listing{font-size:12.5px}
 }
+.still .eng{visibility:hidden}
+
+/* foldable input cards (Labels, Model) */
+.fold>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;margin:0;min-height:32px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--ease)}
+.fold[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.fold[open]>summary{margin-bottom:12px}
+.fold .sum{margin-left:auto;font-size:13px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold[open] .sum{display:none}
+.fold>summary:hover h2{color:var(--acc)}
+.fold .hint .more{color:var(--mute)}
+
+/* narrow screens: Data, then Results, then the settings */
+.res-chip{display:none}
+@media(max-width:1040px){
+  .inputs{display:contents}
+  .inputs>section.card{order:1}
+  .results{order:2}
+  #card-labels{order:3}
+  #card-model{order:4}
+  .res-chip:not([hidden]){display:flex;align-items:center;gap:12px;position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:8px 8px 8px 16px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:500 14px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)}
+  .res-chip #res-chip-v{font-family:var(--mono);overflow:hidden;text-overflow:ellipsis}
+  .res-chip .go{background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:6px 12px}
+}
+@media(max-width:1040px) and (prefers-reduced-motion:no-preference){.res-chip:not([hidden]){animation:chip-in .25s var(--ease)}}
+@keyframes chip-in{from{opacity:0;transform:translate(-50%,8px)}}

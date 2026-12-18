@@ -1,5 +1,6 @@
 import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript } from './scenarios.js';
-import { startEngine, onEngine, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
+import { previewFit } from './preview.js';
+import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
 
 {
@@ -134,7 +135,7 @@ function route() {
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = view === 'home' ? 'Pooled' : `${view[0].toUpperCase() + view.slice(1)} · Pooled`;
-  if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); }
+  if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 addEventListener('hashchange', route);
@@ -146,6 +147,17 @@ document.addEventListener('click', e => {
   const lr = e.target.closest('[data-learn]');
   if (lr) { e.preventDefault(); location.hash = 'learn'; setTimeout(() => $(lr.dataset.learn)?.scrollIntoView(), 30); }
 });
+// ?still: a static capture for the sharing image (no engine pill).
+if (new URLSearchParams(location.search).has('still')) document.documentElement.classList.add('still');
+// Keep R and its packages after the first visit (see sw.js).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+// Start R once a visitor scrolls to the data types: they are about to analyse.
+if ('IntersectionObserver' in window) {
+  const kindsSeen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { kindsSeen.disconnect(); startEngine().catch(() => {}); } }, { rootMargin: '0px 0px -20% 0px' });
+  kindsSeen.observe($('kind-list'));
+}
 // warm the engine when someone shows intent to analyse
 document.querySelectorAll('[data-intent]').forEach(a => ['pointerenter', 'focus'].forEach(ev => a.addEventListener(ev, () => startEngine().catch(() => {}), { once: true })));
 
@@ -235,6 +247,12 @@ function highlightR(code) {
 // ---------------------------------------------------------------- analyze: scenario + grid
 function renderScnTabs() {
   $('scn-tabs').innerHTML = SKEYS.map(k => `<button role="tab" type="button" data-scn="${k}" aria-selected="${k === st.scn}" tabindex="${k === st.scn ? 0 : -1}">${esc(SCENARIOS[k].name)}</button>`).join('');
+  showActiveTab();
+}
+// On narrow screens the tab row scrolls: bring the active data type into view.
+function showActiveTab() {
+  const box = $('scn-tabs'), on = box.querySelector('[aria-selected=true]');
+  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 8;
 }
 $('scn-tabs').addEventListener('click', e => { const b = e.target.closest('[data-scn]'); if (b) setScenario(b.dataset.scn); });
 $('scn-tabs').addEventListener('keydown', e => {
@@ -492,6 +510,7 @@ function renderModel() {
   const L = m.labels;
   $('l-e').value = L.e || ''; $('l-c').value = L.c || ''; $('l-xlab').value = L.xlab || '';
   $('l-left').value = L.left || ''; $('l-right').value = L.right || '';
+  updateSums();
   $('an-sub').textContent = `${S.short}. ${S.fn}() from the meta package.`;
 }
 const bindSel = (id, key) => $(id).addEventListener('change', e => { cur()[key] = e.target.value; renderModel(); changed(); });
@@ -504,7 +523,28 @@ bindSel('s-sm', 'sm'); bindSel('s-method', 'method'); bindSel('s-tau', 'method_t
   }));
 $('c-auto').addEventListener('change', e => { st.auto = e.target.checked; persist(); });
 [['l-e', 'e'], ['l-c', 'c'], ['l-xlab', 'xlab'], ['l-left', 'left'], ['l-right', 'right']].forEach(([id, k]) =>
-  $(id).addEventListener('input', e => { cur().labels[k] = e.target.value; changed(); }));
+  $(id).addEventListener('input', e => { cur().labels[k] = e.target.value; updateSums(); changed(); }));
+// One-line summaries shown when the Labels and Model cards are folded.
+function updateSums() {
+  const m = cur(), L = m.labels, S = SCENARIOS[st.scn];
+  const arms = S.arms && (L.e || L.c) ? `${L.e || 'Experimental'} vs ${L.c || 'control'}` : '';
+  $('labels-sum').textContent = [arms, L.xlab].filter(Boolean).join(' · ') || 'Default labels';
+  const glmm = st.scn === 'proportion' && m.method === 'GLMM';
+  const parts = [SM_NAME[m.sm] === 'Proportion' ? 'Proportion' : (SM_ABBR[m.sm] || m.sm)];
+  if (m.random) parts.push(glmm ? 'GLMM' : m.method_tau + (m.hk ? ' + HK' : ''));
+  if (m.common) parts.push(m.random ? '+ common' : 'Common effect');
+  if (m.random && m.prediction) parts.push('PI');
+  $('model-sum').textContent = parts.join(' · ');
+}
+// On narrow screens the settings start folded, so the results sit right under the data.
+if (matchMedia('(max-width: 1040px)').matches) { $('card-labels').open = false; $('card-model').open = false; }
+// A chip with the pooled estimate that jumps back to the results once they scroll away.
+let resultsVisible = true;
+function updateChip() { $('res-chip').hidden = !lastFit || resultsVisible || !matchMedia('(max-width: 1040px)').matches; }
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(es => { resultsVisible = es.some(e => e.isIntersecting); updateChip(); }, { threshold: 0.05 }).observe($('res-status'));
+}
+$('res-chip').addEventListener('click', () => { $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('t-summary').focus({ preventScroll: true }); });
 $('b-run').addEventListener('click', () => schedule(0, true));
 
 // ---------------------------------------------------------------- running
@@ -528,6 +568,17 @@ async function run() {
   stale(true);
   setStatus('Running in R…', true);
   const t0 = performance.now();
+  // While R is still loading, show an approximate answer computed in JavaScript at once.
+  if (engineState().phase !== 'ready') {
+    let pf = null;
+    try { pf = previewFit(scn, v.rows, m); } catch (e) { console.warn('preview failed', e); }
+    if (pf) {
+      lastFit = { ...pf, notes: [], scn, m, rows: v.rows };
+      stale(false); renderSummary(); markDirty();
+      ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), 'R draws this plot as soon as it has loaded.'));
+      setStatus('Preview computed in your browser. R is loading to compute the exact result…', true);
+    }
+  }
   try {
     await startEngine();
     const fit = await fitModel(dataFrameCode(scn, v.rows), modelCode(scn, m));
@@ -610,7 +661,10 @@ function renderSummary() {
   const maxW = Math.max(...S[wKey].map(x => x || 0));
   const studyRows = S.studlab.map((s, i) => `<tr><td>${esc(s)}</td><td>${show(S.est[i])}</td><td>[${show(S.lower[i])}; ${show(S.upper[i])}]</td><td><span class="wbar" style="width:${(S[wKey][i] / maxW * 60).toFixed(1)}px"></span>${fmt(S[wKey][i], 1)}%</td></tr>`).join('');
   const i2 = het.I2 ?? 0;
+  $('res-chip-v').textContent = `${abbr || (isProp ? 'Proportion' : SM_NAME[f.sm])} ${show(P.est)} [${show(P.lower)}; ${show(P.upper)}]${f.preview ? ' · preview' : ''}`;
+  updateChip();
   $('p-summary').innerHTML = `
+    ${f.preview ? '<p class="preview-note"><b>Preview.</b> Approximate numbers computed in your browser while R loads. R’s exact result replaces them in a moment.</p>' : ''}
     <div class="key">
       <div>
         <div class="lbl">${esc(SM_NAME[f.sm])}${f.random ? ', random effects' : ', common effect'}</div>
@@ -688,7 +742,7 @@ function mountSVG(host, txt, size, label) {
 function plotPlaceholder(host, t) { host.innerHTML = `<p class="ph">${esc(t)}</p>`; }
 
 async function renderVisiblePlot() {
-  if (!lastFit) return;
+  if (!lastFit || lastFit.preview) return;
   const t = st.tab;
   if (t === 'forest' && dirty.forest) await drawForest();
   else if (t === 'funnel' && dirty.funnel) await drawFunnel();
@@ -865,6 +919,7 @@ function renderExport() {
 $('export').addEventListener('change', e => { if (e.target.dataset.k === 'export_dpi') { st.plot.export_dpi = +e.target.value; persist(); } });
 $('export').addEventListener('click', async e => {
   const btn = e.target.closest('[data-ex]'); if (!btn || !lastFit) return;
+  if (lastFit.preview) { toast('Exports are ready once R has computed the exact result.'); return; }
   const [what, fmtx] = btn.dataset.ex.split(':');
   btn.disabled = true;
   try {

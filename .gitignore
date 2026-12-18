@@ -1,0 +1,5 @@
+# Local-only copies of webR and the R packages (used on localhost; hosted, Pooled loads them from CDNs)
+webr/
+repo/
+# Build artefact
+pooled-site.zip

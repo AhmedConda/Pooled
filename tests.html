@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pooled checks</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:24px;background:#fff;color:#111}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:left;font-family:ui-monospace,monospace;font-size:12.5px}.pass{color:#1a6b3a}.fail{color:#b00020;font-weight:600}</style></head>
+<body><h1>Pooled vs meta: agreement checks</h1><p id="sum">Running…</p><table id="t"><thead><tr><th>Case</th><th>Max abs diff</th><th>Script reruns</th><th>Result</th></tr></thead><tbody></tbody></table>
+<script type="module">
+import { SCENARIOS, PLOT_DEFAULTS, dataFrameCode, modelCode, fullScript } from './assets/scenarios.js';
+import { startEngine, results } from './assets/engine.js';
+const tb = document.querySelector('#t tbody');
+const rowsOf = scn => SCENARIOS[scn].example.rows.map(r => Object.fromEntries(SCENARIOS[scn].cols.map((c, i) => [c.key, r[i]])));
+const rv = (v) => `c(${v.map(x => typeof x === 'string' ? JSON.stringify(x) : x).join(', ')})`;
+// Independent reference calls, written by hand from the meta documentation.
+function ref(scn, s) {
+  const X = SCENARIOS[scn].example.rows, col = i => rv(X.map(r => r[i]));
+  const common = `sm = "${s.sm}", method.tau = "${s.method_tau}", method.random.ci = "${s.hk ? 'HK' : 'classic'}", common = ${s.common ? 'TRUE' : 'FALSE'}, random = TRUE, prediction = TRUE`;
+  if (scn === 'binary') return `metabin(${col(1)}, ${col(2)}, ${col(3)}, ${col(4)}, studlab = ${col(0)}, method = "${s.method}", ${common})`;
+  if (scn === 'continuous') return `metacont(${col(1)}, ${col(2)}, ${col(3)}, ${col(4)}, ${col(5)}, ${col(6)}, studlab = ${col(0)}, ${common}${s.sm === 'SMD' ? ', method.smd = "Hedges"' : ''})`;
+  if (scn === 'proportion') return `metaprop(${col(1)}, ${col(2)}, studlab = ${col(0)}, method = "${s.method}", sm = "${s.sm}", ${s.method === 'GLMM' ? '' : `method.tau = "${s.method_tau}", `}method.random.ci = "${s.hk ? 'HK' : 'classic'}", common = ${s.common ? 'TRUE' : 'FALSE'}, random = TRUE, prediction = TRUE)`;
+  if (scn === 'mean') return `metamean(${col(1)}, ${col(2)}, ${col(3)}, studlab = ${col(0)}, ${common})`;
+  if (scn === 'generic') return `metagen(log(${col(1)}), lower = log(${col(2)}), upper = log(${col(3)}), studlab = ${col(0)}, ${common})`;
+}
+const cases = [];
+const base = scn => ({ sm: SCENARIOS[scn].smDefault, method: SCENARIOS[scn].methodDefault || '', common: true, random: true, method_tau: 'REML', hk: false, prediction: true, labels: { ...SCENARIOS[scn].example.labels } });
+for (const sm of ['OR', 'RR', 'RD']) for (const method of ['MH', 'Inverse']) for (const tau of ['REML', 'DL']) for (const hk of [false, true]) cases.push(['binary', { ...base('binary'), sm, method, method_tau: tau, hk }]);
+cases.push(['binary', { ...base('binary'), sm: 'OR', method: 'Peto' }]);
+for (const sm of ['MD', 'SMD']) for (const tau of ['REML', 'DL', 'PM']) for (const hk of [false, true]) cases.push(['continuous', { ...base('continuous'), sm, method_tau: tau, hk }]);
+for (const [sm, method] of [['PLOGIT', 'GLMM'], ['PLOGIT', 'Inverse'], ['PFT', 'Inverse'], ['PRAW', 'Inverse']]) for (const hk of [false, true]) cases.push(['proportion', { ...base('proportion'), sm, method, hk }]);
+for (const sm of ['MRAW', 'MLN']) for (const tau of ['REML', 'DL']) cases.push(['mean', { ...base('mean'), sm, method_tau: tau }]);
+for (const tau of ['REML', 'DL', 'SJ']) for (const hk of [false, true]) cases.push(['generic', { ...base('generic'), method_tau: tau, hk }]);
+// one common-only case per type
+for (const scn of Object.keys(SCENARIOS)) cases.push([scn, { ...base(scn), random: false }]);
+
+await startEngine();
+let pass = 0, fail = 0;
+const FIELDS = 'c("TE.common","lower.common","upper.common","TE.random","lower.random","upper.random","lower.predict","upper.predict","tau2","I2","Q","pval.random","pval.common")';
+for (const [scn, s] of cases) {
+  const rows = rowsOf(scn);
+  const refCall = s.random ? ref(scn, s) : ref(scn, s).replace('random = TRUE', 'random = FALSE').replace(', prediction = TRUE', '');
+  const code = `
+    ${dataFrameCode(scn, rows)}
+    ${modelCode(scn, s)}
+    r <- ${refCall}
+    f <- ${FIELDS}
+    f <- f[vapply(f, function(x) !is.null(m[[x]]) && !is.null(r[[x]]) && length(m[[x]]) == 1, TRUE)]
+    d <- vapply(f, function(x) { a <- m[[x]]; b <- r[[x]]; if (is.na(a) && is.na(b)) 0 else abs(a - b) }, 0)
+    d2 <- max(abs(m$TE - r$TE), abs(m$seTE - r$seTE))
+    # rerun the exported script in a clean environment and compare
+    e <- new.env()
+    grDevices::pdf(NULL)
+    ok <- tryCatch({ eval(parse(text = SCRIPT), envir = e); TRUE }, error = function(err) conditionMessage(err))
+    grDevices::dev.off()
+    d3 <- if (isTRUE(ok)) max(abs(c(e$m$TE.random - r$TE.random, e$m$TE.common - r$TE.common, e$m$tau2 - r$tau2)), na.rm = TRUE) else NA
+    list(maxdiff = max(c(d, d2), na.rm = TRUE), fields = length(f), script = ok, script_diff = d3, k = m$k)`;
+  const script = fullScript(scn, rows, { ...s, plot: { ...PLOT_DEFAULTS } }, null);
+  const r = await results(`SCRIPT <- ${JSON.stringify(script)}\n${code}`);
+  const v = r.ok ? r.value : null;
+  const good = v && v.maxdiff < 1e-6 && v.script === true && (v.script_diff == null || v.script_diff < 1e-6);
+  good ? pass++ : fail++;
+  const label = `${scn} · ${s.sm}${s.method ? ' · ' + s.method : ''} · ${s.random ? s.method_tau : 'common only'}${s.hk ? ' · HK' : ''}${s.common && s.random ? ' · both' : ''}`;
+  tb.insertAdjacentHTML('beforeend', `<tr><td>${label}</td><td>${v ? v.maxdiff.toExponential(2) + ` (${v.fields} fields)` : 'ERR ' + (r.error || '')}</td><td>${v ? (v.script === true ? 'yes, diff ' + (v.script_diff ?? 0).toExponential(1) : 'ERR ' + v.script) : ''}</td><td class="${good ? 'pass' : 'fail'}">${good ? 'pass' : 'FAIL'}</td></tr>`);
+  document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${cases.length}`;
+}
+document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${cases.length}. DONE`;
+</script></body></html>

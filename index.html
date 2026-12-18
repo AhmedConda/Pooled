@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pooled</title>
+<meta name="claude:search" content="Pooled is a meta-analysis tool for systematic reviews: paste or upload a table of studies and it returns the pooled estimate, heterogeneity statistics, forest and funnel plots, a leave-one-out check and a reproducible R script. It runs the R meta package in the browser. The look is a printed medical journal: paper white, black ink, a deep red accent and serif headlines. Also known as a forest plot maker or meta-analysis calculator.">
+<meta name="description" content="Meta-analysis in your browser, computed by R’s meta package. Paste your studies; get the pooled estimate, heterogeneity, forest and funnel plots, leave-one-out analysis and the R script that reproduces them.">
+<meta property="og:title" content="Pooled: meta-analysis computed by R’s meta package">
+<meta property="og:description" content="Paste your studies. Get the forest plot, funnel plot, heterogeneity and the R script that reproduces every number.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238c1c24'/%3E%3Cpath d='M16 9l7 7-7 7-7-7z' fill='%23fbf9f5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="mast">
+  <div class="mast-in">
+    <a class="brand" href="#" aria-label="Pooled, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>
+      <span>Pooled</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#analyze" data-nav="analyze">Analyze</a>
+      <a href="#learn" data-nav="learn">Learn</a>
+      <a href="#about" data-nav="about">About</a>
+    </nav>
+    <button class="eng" id="eng-pill" type="button" aria-live="polite" title="R engine status">
+      <i aria-hidden="true"></i><span id="eng-pill-text">R not started</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- ============ HOME ============ -->
+<section class="view" data-view="home" aria-labelledby="home-h">
+  <div class="hero band">
+    <div class="hero-copy">
+      <h1 id="home-h">Meta-analysis, computed by R’s meta package, in your browser.</h1>
+      <p class="lede">Paste your studies. Pooled returns the pooled estimate, heterogeneity, forest and funnel plots, a leave-one-out check and the R script that reproduces every number.</p>
+      <div class="cta">
+        <a class="btn primary" href="#analyze" data-intent="start">Start an analysis</a>
+        <a class="btn ghost" href="#analyze" data-example="binary" data-intent="example">Try an example</a>
+      </div>
+      <p class="fine">Free. No account. Your data never leaves this browser.</p>
+    </div>
+    <figure class="plate hero-plate" aria-labelledby="hero-cap">
+      <svg id="hero-plot" role="img" aria-labelledby="hero-cap"></svg>
+      <figcaption id="hero-cap">Acute kidney injury after TAVR vs SAVR, five studies, random-effects risk ratio. Example data.</figcaption>
+    </figure>
+  </div>
+
+  <div class="band kinds">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Five kinds of data, the five scenarios most reviews need</h2>
+        <p>Pick what your extraction sheet holds. Each opens with an example you can overwrite.</p>
+      </div>
+      <ul class="kind-list" id="kind-list"></ul>
+    </div>
+  </div>
+
+  <div class="band repro">
+    <div class="wrap split">
+      <div>
+        <h2>Every result comes with its R script</h2>
+        <p>Pooled writes the analysis as plain R using the meta package, runs that exact script, and hands it to you. Your supervisor can read what was run, and you can paste it into RStudio and get the same numbers and the same plot.</p>
+        <ul class="ticks">
+          <li>Common-effect and random-effects models, REML by default, Hartung-Knapp on request</li>
+          <li>Q, I² with its confidence interval, τ² and the prediction interval, each in plain English</li>
+          <li>Forest plots in the meta, RevMan 5 and JAMA layouts, styled your way</li>
+          <li>Funnel plot, Egger’s test from ten studies, leave-one-out analysis</li>
+          <li>PNG, SVG, PDF and TIFF at journal resolution</li>
+        </ul>
+      </div>
+      <pre class="listing" id="home-code" aria-label="Example of a generated R script"></pre>
+    </div>
+  </div>
+
+  <div class="band trust">
+    <div class="wrap trust-grid">
+      <div><h3>Computed by meta</h3><p>Every statistic comes from the meta package (Balduzzi, Rücker and Schwarzer), running in a real copy of R compiled to WebAssembly.</p></div>
+      <div><h3>Private by design</h3><p>R runs on your computer. Nothing you paste is uploaded or stored on a server.</p></div>
+      <div><h3>Honest about loading</h3><p>The first visit downloads R and the meta package. On our test connection that took about 45 seconds, and you can type in your studies while it loads. Later visits are faster, because your browser keeps a copy.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANALYZE ============ -->
+<section class="view" data-view="analyze" aria-labelledby="an-h" hidden>
+  <div class="an-head band">
+    <div class="an-title">
+      <h1 id="an-h">Analysis</h1>
+      <p id="an-sub">Choose your data type, enter one study per row, and the results update as you type.</p>
+    </div>
+    <div class="seg scroll" role="tablist" aria-label="Data type" id="scn-tabs"></div>
+  </div>
+
+  <div class="bench">
+    <!-- inputs -->
+    <div class="inputs">
+      <section class="card" aria-labelledby="data-h">
+        <div class="card-h">
+          <h2 id="data-h">Data</h2>
+          <div class="tools">
+            <button class="btn sm" type="button" id="b-example">Example</button>
+            <button class="btn sm" type="button" id="b-paste">Paste</button>
+            <label class="btn sm file">Upload CSV<input type="file" id="f-csv" accept=".csv,.tsv,.txt,text/csv"></label>
+            <button class="btn sm" type="button" id="b-template">Template</button>
+          </div>
+        </div>
+        <p class="hint">Paste straight from Excel into any cell; Pooled fills the table from there.</p>
+        <div class="table-wrap scroll"><table class="grid" id="grid"></table></div>
+        <div class="row-tools">
+          <button class="btn sm" type="button" id="b-add">Add study</button>
+          <button class="btn sm" type="button" id="b-undo" disabled>Undo</button>
+          <button class="btn sm quiet" type="button" id="b-clear">Clear table</button>
+        </div>
+        <ul class="checks" id="checks" aria-live="polite"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="labels-h">
+        <div class="card-h"><h2 id="labels-h">Labels</h2></div>
+        <div class="fields">
+          <label class="f arm"><span>Experimental group</span><input id="l-e" type="text" autocomplete="off" placeholder="e.g. Drug"></label>
+          <label class="f arm"><span>Control group</span><input id="l-c" type="text" autocomplete="off" placeholder="e.g. Placebo"></label>
+          <label class="f wide"><span>Outcome (axis title)</span><input id="l-xlab" type="text" autocomplete="off" placeholder="e.g. All-cause mortality"></label>
+          <label class="f"><span>Left of the null line</span><input id="l-left" type="text" autocomplete="off" placeholder="e.g. Favours drug"></label>
+          <label class="f"><span>Right of the null line</span><input id="l-right" type="text" autocomplete="off" placeholder="e.g. Favours placebo"></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="model-h">
+        <div class="card-h"><h2 id="model-h">Model</h2><a class="more" href="#learn" data-learn="models">What do these mean?</a></div>
+        <div class="fields">
+          <label class="f wide"><span>Effect measure</span><select id="s-sm"></select></label>
+          <label class="f wide" id="w-method"><span>Pooling method</span><select id="s-method"></select></label>
+          <fieldset class="f wide checks-row">
+            <legend>Models to show</legend>
+            <label class="chk"><input type="checkbox" id="c-random" checked> Random effects</label>
+            <label class="chk"><input type="checkbox" id="c-common"> Common effect</label>
+          </fieldset>
+          <label class="f wide" id="w-tau"><span>Between-study variance (τ²) estimator</span><select id="s-tau"></select></label>
+          <label class="chk wide" id="w-hk"><input type="checkbox" id="c-hk"> Hartung-Knapp adjustment for the confidence interval</label>
+          <label class="chk wide" id="w-pred"><input type="checkbox" id="c-pred" checked> Prediction interval</label>
+        </div>
+        <div class="run-row">
+          <button class="btn primary" type="button" id="b-run">Run analysis</button>
+          <label class="chk"><input type="checkbox" id="c-auto" checked> Update as I type</label>
+        </div>
+      </section>
+    </div>
+
+    <!-- results -->
+    <div class="results" id="results">
+      <div class="res-tabs scroll" role="tablist" aria-label="Results" id="res-tabs">
+        <button role="tab" type="button" id="t-summary" aria-controls="p-summary" aria-selected="true">Summary</button>
+        <button role="tab" type="button" id="t-forest" aria-controls="p-forest" aria-selected="false" tabindex="-1">Forest plot</button>
+        <button role="tab" type="button" id="t-funnel" aria-controls="p-funnel" aria-selected="false" tabindex="-1">Funnel plot</button>
+        <button role="tab" type="button" id="t-loo" aria-controls="p-loo" aria-selected="false" tabindex="-1">Leave-one-out</button>
+        <button role="tab" type="button" id="t-code" aria-controls="p-code" aria-selected="false" tabindex="-1">R script</button>
+        <button role="tab" type="button" id="t-export" aria-controls="p-export" aria-selected="false" tabindex="-1">Export</button>
+      </div>
+      <p class="res-status" id="res-status" aria-live="polite"></p>
+
+      <div class="boot" id="boot" hidden>
+        <h2>Starting R in your browser</h2>
+        <p id="boot-detail">This happens once per visit.</p>
+        <ol class="boot-steps" id="boot-steps">
+          <li data-s="1"><b>Start R</b><span>Downloading the R runtime</span></li>
+          <li data-s="2"><b>Install meta</b><span>The meta package and its dependencies</span></li>
+          <li data-s="3"><b>Ready</b><span>Load meta and run your first analysis</span></li>
+        </ol>
+        <div class="boot-bar" role="progressbar" aria-label="R engine loading" aria-valuemin="0" aria-valuemax="100" id="boot-bar"><i></i></div>
+      </div>
+
+      <div role="tabpanel" id="p-summary" aria-labelledby="t-summary" class="panel"></div>
+      <div role="tabpanel" id="p-forest" aria-labelledby="t-forest" class="panel" hidden>
+        <div class="plot-bench">
+          <div class="plot-col">
+            <div class="plot-bar">
+              <span class="plot-meta" id="forest-meta"></span>
+              <button class="btn sm" type="button" id="b-custom" aria-expanded="true" aria-controls="custom">Customise</button>
+            </div>
+            <figure class="plate result-plate" id="forest-plate"><div class="plot-host" id="forest-host"></div></figure>
+          </div>
+          <aside class="custom" id="custom" aria-label="Forest plot settings"></aside>
+        </div>
+      </div>
+      <div role="tabpanel" id="p-funnel" aria-labelledby="t-funnel" class="panel" hidden>
+        <div class="plot-bench">
+          <div class="plot-col">
+            <figure class="plate result-plate"><div class="plot-host" id="funnel-host"></div></figure>
+            <div class="egger" id="egger"></div>
+          </div>
+          <aside class="custom" id="funnel-custom" aria-label="Funnel plot settings"></aside>
+        </div>
+      </div>
+      <div role="tabpanel" id="p-loo" aria-labelledby="t-loo" class="panel" hidden>
+        <div id="loo-read" class="readout"></div>
+        <div class="scroll"><table class="data stack" id="loo-table"></table></div>
+        <figure class="plate result-plate"><div class="plot-host" id="loo-host"></div></figure>
+      </div>
+      <div role="tabpanel" id="p-code" aria-labelledby="t-code" class="panel" hidden>
+        <div class="code-bar">
+          <p>This is the exact script Pooled ran. Paste it into R or RStudio to get the same results.</p>
+          <div class="tools">
+            <button class="btn sm" type="button" id="b-copy">Copy</button>
+            <button class="btn sm" type="button" id="b-dl-r">Download</button>
+          </div>
+        </div>
+        <pre class="listing code" id="code"></pre>
+      </div>
+      <div role="tabpanel" id="p-export" aria-labelledby="t-export" class="panel" hidden>
+        <div class="export" id="export"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEARN ============ -->
+<section class="view" data-view="learn" aria-labelledby="learn-h" hidden>
+  <div class="band doc">
+    <div class="doc-in">
+      <h1 id="learn-h">Learn the numbers on your forest plot</h1>
+      <p class="lede">Short, plain-English notes on what Pooled shows you and the choices behind it. Each ends with what to do.</p>
+      <nav class="toc scroll" aria-label="On this page">
+        <a href="#learn" data-to="reading">Reading a forest plot</a>
+        <a href="#learn" data-to="models">Common vs random effects</a>
+        <a href="#learn" data-to="het">I², τ² and Q</a>
+        <a href="#learn" data-to="pi">Prediction intervals</a>
+        <a href="#learn" data-to="tau">τ² estimators and Hartung-Knapp</a>
+        <a href="#learn" data-to="measures">Choosing an effect measure</a>
+        <a href="#learn" data-to="zero">Zero cells</a>
+        <a href="#learn" data-to="funnel">Funnel plots and Egger’s test</a>
+        <a href="#learn" data-to="loo">Leave-one-out</a>
+      </nav>
+
+      <article id="reading">
+        <h2>Reading a forest plot</h2>
+        <p>Each row is one study. The square is that study’s estimate, and its size shows how much weight the study gets in the pooled result: bigger studies with tighter estimates get bigger squares. The horizontal line through the square is the study’s 95% confidence interval.</p>
+        <p>The vertical line marks no effect: 1 for ratios (odds, risk and hazard ratios), 0 for differences. The diamond at the bottom is the pooled estimate; its centre is the estimate and its width is the 95% confidence interval. If the diamond does not touch the no-effect line, the pooled result is statistically significant at the 5% level.</p>
+        <p class="do">What to do: read the diamond first, then check whether the studies roughly agree with each other. If the squares scatter widely, look at the heterogeneity statistics before you trust the diamond.</p>
+      </article>
+
+      <article id="models">
+        <h2>Common-effect vs random-effects models</h2>
+        <p>A common-effect model (also called fixed-effect) assumes every study estimates one true effect, and differences between studies are only chance. A random-effects model assumes the true effect varies from study to study, for example with different patients, doses or settings, and estimates the average of those effects.</p>
+        <p>In clinical reviews the studies almost always differ in some way, so random effects is the usual choice and is Pooled’s default. When the studies agree closely, the two models give nearly the same answer. When they disagree, random effects gives small studies relatively more weight and a wider confidence interval.</p>
+        <p class="do">What to do: choose the model before you look at the results, say which one you used in your methods, and keep random effects unless you have a specific reason to believe all studies share one true effect.</p>
+      </article>
+
+      <article id="het">
+        <h2>I², τ² and Q</h2>
+        <p><b>Q</b> tests whether the studies differ more than chance alone would explain. A small p value suggests real differences, but the test has little power with few studies, so a large p value does not prove the studies agree.</p>
+        <p><b>I²</b> is the percentage of the variation in estimates that comes from real differences between studies rather than chance. The Cochrane Handbook gives rough, overlapping bands: 0 to 40% might not be important, 30 to 60% may be moderate, 50 to 90% may be substantial and 75 to 100% is considerable. With few studies I² is very uncertain, which is why Pooled shows its confidence interval.</p>
+        <p><b>τ²</b> (tau squared) is the variance of the true effects across studies, on the scale of the analysis (log scale for ratios). τ is its square root, and unlike I² it does not depend on how big the studies are.</p>
+        <p class="do">What to do: report I² with its confidence interval and τ², and when heterogeneity is substantial, look for a clinical explanation (population, dose, follow-up, risk of bias) rather than only reporting the number.</p>
+      </article>
+
+      <article id="pi">
+        <h2>Prediction intervals</h2>
+        <p>The confidence interval around the diamond describes uncertainty about the <i>average</i> effect. The prediction interval describes where the true effect in a <i>new</i> study, similar to these, would probably fall. When studies differ, it is much wider than the confidence interval, and it can cross the no-effect line even when the pooled result is significant.</p>
+        <p class="do">What to do: show the prediction interval with random-effects results whenever you have at least three studies. It is often the most honest single summary of what a clinician can expect.</p>
+      </article>
+
+      <article id="tau">
+        <h2>τ² estimators and the Hartung-Knapp adjustment</h2>
+        <p>Random-effects models need an estimate of τ². DerSimonian-Laird is the classic method and is still common, but it tends to underestimate τ² when there are few studies. Restricted maximum likelihood (REML), meta’s default and Pooled’s, performs better in most simulation studies. Paule-Mandel is another well-regarded choice.</p>
+        <p>The Hartung-Knapp adjustment computes the confidence interval of the pooled effect with a t distribution and a variance estimate that reflects how much the studies disagree. With few studies it usually gives wider, more honest intervals than the classic method.</p>
+        <p class="do">What to do: keep REML unless your protocol says otherwise, and consider Hartung-Knapp when you have few studies. Name both choices in your methods; the R script does this for you.</p>
+      </article>
+
+      <article id="measures">
+        <h2>Choosing an effect measure</h2>
+        <p><b>Binary outcomes.</b> Risk ratios are easiest to explain to clinicians. Odds ratios have better mathematical properties and suit case-control studies. Risk differences give absolute effects but are often heterogeneous across studies with different baseline risks.</p>
+        <p><b>Continuous outcomes.</b> Use the mean difference when all studies measure the outcome on the same scale, such as QRS duration in milliseconds. Use the standardised mean difference (Hedges’ g) when studies use different scales for the same concept, such as different pain scores.</p>
+        <p><b>Single proportions.</b> meta’s default, a logit transformation pooled with a random intercept logistic model (GLMM), handles proportions near 0% or 100% well. The Freeman-Tukey transformation was popular but can give seriously misleading back-transformed results (Schwarzer and colleagues, 2019), so use it only if you have a reason.</p>
+        <p><b>Ratios from papers.</b> When studies report a hazard ratio with a 95% CI, Pooled pools the log ratio and works out each standard error from the confidence interval, as meta’s <code>metagen()</code> does. Enter the ratio itself, not its logarithm.</p>
+      </article>
+
+      <article id="zero">
+        <h2>Zero cells</h2>
+        <p>A study with no events in one arm has an undefined odds or risk ratio. By default meta adds 0.5 to every cell of such a study (a continuity correction) so it can still contribute. Studies with no events in either arm carry no information about a ratio and are left out of the pooled odds or risk ratio; they still count toward a risk difference.</p>
+        <p class="do">What to do: if several studies have zero cells, mention the correction in your methods, and consider a sensitivity analysis with the Peto method (odds ratio, rare events) or a risk difference.</p>
+      </article>
+
+      <article id="funnel">
+        <h2>Funnel plots and Egger’s test</h2>
+        <p>A funnel plot shows each study’s estimate against its precision. Without bias, the points form a symmetrical funnel: small studies scatter widely, large ones cluster near the pooled effect. A missing corner, usually small studies with null results, can suggest publication bias, but asymmetry also has other causes, including genuine differences between small and large studies.</p>
+        <p>Egger’s test checks for asymmetry statistically. It has very low power with few studies, so the Cochrane Handbook advises against funnel-plot tests with fewer than ten studies. Pooled shows the funnel plot for any number of studies but runs Egger’s test only from ten.</p>
+      </article>
+
+      <article id="loo">
+        <h2>Leave-one-out analysis</h2>
+        <p>Leave-one-out repeats the meta-analysis once for each study, leaving that study out. If one study changes the pooled estimate, its significance or the heterogeneity a lot, your conclusion depends on it, and you should say so and examine why that study is different.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="view" data-view="about" aria-labelledby="about-h" hidden>
+  <div class="band doc">
+    <div class="doc-in">
+      <h1 id="about-h">About Pooled</h1>
+      <p class="lede">Pooled is a free meta-analysis tool for people writing their first systematic review who need a correct forest plot without learning R first, and for R users who want a quick check or a starting script.</p>
+
+      <h2>How the numbers are produced</h2>
+      <p>Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package, runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.</p>
+      <p class="versions" id="about-versions">R and meta versions appear here once R has started.</p>
+
+      <h2>How it is checked</h2>
+      <p>Each data type is tested against the same data run directly through meta: the pooled estimate, its confidence interval, τ², I² and Q must match to six decimal places, as must each setting combination (effect measure, common vs random, REML vs DerSimonian-Laird, Hartung-Knapp on or off).</p>
+
+      <h2>Privacy</h2>
+      <p>R runs inside your browser. The data you enter is never sent to a server and is not stored anywhere except, if your browser allows it, a draft kept on this device so a reload does not lose your table.</p>
+
+      <h2>How to cite</h2>
+      <p>Please cite the meta package, which does the analysis:</p>
+      <blockquote>Balduzzi S, Rücker G, Schwarzer G. How to perform a meta-analysis with R: a practical tutorial. <i>Evidence-Based Mental Health</i>. 2019;22:153–160.</blockquote>
+      <p>And, if you wish, R itself (R Core Team, R: A language and environment for statistical computing) and Pooled by name.</p>
+
+      <h2>Who built it</h2>
+      <p>Pooled was built by Ahmed as an open tool for students and junior doctors doing systematic reviews.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
+    <p>Statistics by the meta package for R. R in the browser by webR.</p>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#learn">Learn</a><a href="#about">About</a></nav>
+  </div>
+</footer>
+
+<!-- paste dialog -->
+<dialog id="dlg-paste" aria-labelledby="dlg-paste-h">
+  <form method="dialog" class="dlg">
+    <h2 id="dlg-paste-h">Paste a table</h2>
+    <p>Copy the rows from Excel or Google Sheets, with or without the header row, and paste them here. Columns must be in this order: <span id="paste-cols"></span>.</p>
+    <textarea id="paste-area" rows="8" spellcheck="false" aria-label="Pasted table"></textarea>
+    <div class="dlg-row">
+      <button class="btn" value="cancel" type="submit">Cancel</button>
+      <button class="btn primary" id="paste-ok" value="ok" type="submit">Fill the table</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- text fallback when a download is blocked -->
+<dialog id="dlg-text" aria-labelledby="dlg-text-h">
+  <form method="dialog" class="dlg">
+    <h2 id="dlg-text-h">Copy this file</h2>
+    <p id="dlg-text-p">This browser did not allow the download. Copy the contents instead.</p>
+    <textarea id="dlg-text-area" rows="10" spellcheck="false" readonly aria-label="File contents"></textarea>
+    <div class="dlg-row">
+      <button class="btn" value="close" type="submit">Close</button>
+      <button class="btn primary" id="dlg-text-copy" type="button">Copy</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

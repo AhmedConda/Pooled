@@ -1,0 +1,109 @@
+// Pooled engine: starts R (webR) in a background worker, installs meta,
+// and runs the generated script. Nothing leaves the browser.
+
+// webR 0.6.1 (R 4.6). The runtime comes from jsDelivr's copy of the npm package,
+// packages from the webR project's own repository.
+const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('cdn');
+const CDN = 'https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/';
+const REPO = 'https://repo.r-wasm.org/';
+// On a local preview we serve a vendored copy (fast, offline); hosted, the public CDNs.
+const VENDOR = new URL('../webr/webr.js', import.meta.url).href;
+// Use the vendored copy only when it is really there; otherwise fall back to the CDNs.
+const hasVendor = () => local ? fetch(VENDOR, { method: 'HEAD' }).then(r => r.ok, () => false) : Promise.resolve(false);
+
+const listeners = new Set();
+let state = { phase: 'idle', step: 0, steps: 3, label: 'Waiting', detail: '' };
+export const engineState = () => state;
+export const onEngine = fn => { listeners.add(fn); fn(state); return () => listeners.delete(fn); };
+const emit = patch => { state = { ...state, ...patch }; listeners.forEach(f => f(state)); };
+
+let webR = null, ready = null, versions = null, queue = Promise.resolve();
+export const engineVersions = () => versions;
+
+export function startEngine() {
+  if (ready) return ready;
+  ready = (async () => {
+    const t0 = performance.now();
+    emit({ phase: 'loading', step: 1, label: 'Starting R', detail: 'Downloading the R runtime (about 20 MB, cached after the first visit)' });
+    const useVendor = await hasVendor();
+    const { WebR } = await import(useVendor ? VENDOR : CDN + 'webr.js');
+    webR = new WebR({ baseUrl: useVendor ? new URL('../webr/', import.meta.url).href : CDN, repoUrl: useVendor ? new URL('../repo/', import.meta.url).href : REPO, interactive: false });
+    await webR.init();
+    emit({ step: 2, label: 'Installing meta', detail: 'Fetching the meta package and its dependencies' });
+    let n = 0;
+    const pump = (async () => {
+      for (;;) {
+        const out = await webR.read();
+        if (out.type === 'stdout' || out.type === 'stderr') {
+          const m = /Downloading webR package: (\S+)/.exec(out.data);
+          if (m) { n++; emit({ detail: `Package ${n} of about 62: ${m[1]}` }); }
+        }
+        if (out.type === 'closed') break;
+      }
+    })();
+    await webR.installPackages(['meta', 'svglite', 'jsonlite'], { quiet: false });
+    emit({ step: 3, label: 'Loading meta', detail: 'Loading the package into R' });
+    const helpers = await (await fetch(new URL('./pooled.R', import.meta.url))).text();
+    await webR.evalRVoid('suppressPackageStartupMessages(library(meta))');
+    await webR.evalRVoid(helpers);
+    const v = await webR.evalRString('paste(as.character(packageVersion("meta")), R.version.string, sep = "|")');
+    const [meta, R] = v.split('|');
+    versions = { meta, R: R.replace(/ \(.*\)$/, '') };
+    void pump;
+    emit({ phase: 'ready', step: 3, label: 'Ready', detail: `meta ${meta} in ${versions.R}, ready in ${((performance.now() - t0) / 1000).toFixed(0)} s` });
+    return webR;
+  })().catch(err => {
+    emit({ phase: 'error', label: 'R could not start', detail: String(err && err.message || err) });
+    ready = null;
+    throw err;
+  });
+  return ready;
+}
+
+// Run R code serially; resolves with the parsed JSON from pooled_json().
+function serial(fn) {
+  const p = queue.then(fn, fn);
+  queue = p.catch(() => {});
+  return p;
+}
+
+const rq = s => JSON.stringify(String(s));
+
+export function runJSON(code) {
+  return serial(async () => {
+    await startEngine();
+    const txt = await webR.evalRString(`pooled_json({\n${code}\n})`);
+    return JSON.parse(txt);
+  });
+}
+
+// Evaluate the data + model part of the script in the global environment.
+export function fitModel(dataCode, modelCode) {
+  return runJSON(`${dataCode}\n${modelCode}\nm <<- m\ndat <<- dat\nrm(list = intersect(ls(globalenv()), c("m.inf")), envir = globalenv())\npooled_results(m)`);
+}
+
+export function results(code) { return runJSON(code); }
+
+export async function forestSVG(call) {
+  const size = await runJSON(`pooled_forest_size(${rq(call)})`);
+  if (!size.ok) return size;
+  const { w, h } = size.value;
+  const svg = await runJSON(`pooled_svg(${rq(call)}, ${w}, ${h})`);
+  if (svg.ok) svg.size = { w, h };
+  return svg;
+}
+
+export function plotSVG(call, w, h) {
+  return runJSON(`pooled_svg(${rq(call)}, ${w}, ${h})`).then(r => { if (r.ok) r.size = { w, h }; return r; });
+}
+
+export function plotPDF(call, w, h) {
+  return serial(async () => {
+    await startEngine();
+    const path = `/tmp/pooled-${Date.now()}.pdf`;
+    const r = JSON.parse(await webR.evalRString(`pooled_json(pooled_pdf(${rq(call)}, ${w}, ${h}, ${rq(path)}))`));
+    if (!r.ok) return r;
+    const bytes = await webR.FS.readFile(path);
+    return { ok: true, bytes, notes: r.notes };
+  });
+}

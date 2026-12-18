@@ -1,0 +1,218 @@
+# Pooled translations: the five data types, their columns, methods and examples (assets/scenarios.js).
+# Each entry: en (exact English key), tr, ar. Study names in the examples stay as written.
+
+en: Two groups, events
+tr: İki grup, olaylar
+ar: مجموعتان، أحداث
+
+en: Events / total in two arms
+tr: İki kolda olay / toplam
+ar: الأحداث / المجموع في ذراعين
+
+en: Events (exp.)
+tr: Olay (deney)
+ar: الأحداث (تجريبية)
+
+en: Total (exp.)
+tr: Toplam (deney)
+ar: المجموع (تجريبية)
+
+en: Events (ctrl)
+tr: Olay (kontrol)
+ar: الأحداث (ضابطة)
+
+en: Total (ctrl)
+tr: Toplam (kontrol)
+ar: المجموع (ضابطة)
+
+en: Mantel-Haenszel
+tr: Mantel-Haenszel
+ar: Mantel-Haenszel
+
+en: Inverse variance
+tr: Ters varyans
+ar: التباين العكسي
+
+en: Peto (odds ratio only)
+tr: Peto (yalnızca odds oranı)
+ar: Peto (لنسبة الأرجحية فقط)
+
+en: Acute kidney injury after TAVR vs SAVR
+tr: TAVR ve SAVR sonrası akut böbrek hasarı
+ar: إصابة الكلى الحادة بعد TAVR مقابل SAVR
+
+en: Acute kidney injury
+tr: Akut böbrek hasarı
+ar: إصابة الكلى الحادة
+
+en: Two groups, means
+tr: İki grup, ortalamalar
+ar: مجموعتان، متوسطات
+
+en: Mean, SD and n in two arms
+tr: İki kolda ortalama, SS ve n
+ar: المتوسط والانحراف المعياري وn في ذراعين
+
+en: N (exp.)
+tr: N (deney)
+ar: N (تجريبية)
+
+en: Mean (exp.)
+tr: Ortalama (deney)
+ar: المتوسط (تجريبية)
+
+en: SD (exp.)
+tr: SS (deney)
+ar: الانحراف المعياري (تجريبية)
+
+en: N (ctrl)
+tr: N (kontrol)
+ar: N (ضابطة)
+
+en: Mean (ctrl)
+tr: Ortalama (kontrol)
+ar: المتوسط (ضابطة)
+
+en: SD (ctrl)
+tr: SS (kontrol)
+ar: الانحراف المعياري (ضابطة)
+
+en: Standardised mean difference (Hedges’ g)
+tr: Standartlaştırılmış ortalama fark (Hedges g)
+ar: الفرق المعياري بين المتوسطات (Hedges’ g)
+
+en: QRS duration with LBBAP vs BVP
+tr: LBBAP ve BVP ile QRS süresi
+ar: مدة QRS مع LBBAP مقابل BVP
+
+en: QRS duration (ms)
+tr: QRS süresi (ms)
+ar: مدة QRS (ميلي ثانية)
+
+en: One group, proportions
+tr: Tek grup, oranlar
+ar: مجموعة واحدة، نسب
+
+en: Events / total in one arm
+tr: Tek kolda olay / toplam
+ar: الأحداث / المجموع في ذراع واحدة
+
+en: Events
+tr: Olay
+ar: الأحداث
+
+en: Total
+tr: Toplam
+ar: المجموع
+
+en: Logit (default)
+tr: Logit (varsayılan)
+ar: اللوجيت (افتراضي)
+
+en: Freeman-Tukey double arcsine
+tr: Freeman-Tukey çift arksinüs
+ar: الجيب العكسي المزدوج لـ Freeman-Tukey
+
+en: Arcsine
+tr: Arksinüs
+ar: الجيب العكسي
+
+en: Log
+tr: Log
+ar: اللوغاريتم
+
+en: Raw proportions
+tr: Ham oranlar
+ar: النسب الخام
+
+en: Random intercept logistic model (GLMM)
+tr: Rastgele kesişimli lojistik model (GLMM)
+ar: نموذج لوجستي بتقاطع عشوائي (GLMM)
+
+en: Event rate across ten cohorts
+tr: On kohortta olay oranı
+ar: معدل الأحداث عبر عشر أترابيات
+
+en: Event rate
+tr: Olay oranı
+ar: معدل الأحداث
+
+en: One group, means
+tr: Tek grup, ortalamalar
+ar: مجموعة واحدة، متوسطات
+
+en: Mean, SD and n in one arm
+tr: Tek kolda ortalama, SS ve n
+ar: المتوسط والانحراف المعياري وn في ذراع واحدة
+
+en: Raw mean
+tr: Ham ortalama
+ar: المتوسط الخام
+
+en: Log mean (skewed, positive data)
+tr: Log ortalama (çarpık, pozitif veriler)
+ar: المتوسط اللوغاريتمي (بيانات موجبة ملتوية)
+
+en: Mean change in a pain score
+tr: Bir ağrı skorundaki ortalama değişim
+ar: متوسط التغيّر في درجة الألم
+
+en: Mean change in pain score
+tr: Ağrı skorundaki ortalama değişim
+ar: متوسط التغيّر في درجة الألم
+
+en: Ratios from papers
+tr: Makalelerden oranlar
+ar: نسب من الأبحاث
+
+en: HR, OR or RR with its 95% CI
+tr: %95 GA’sıyla HR, OR veya RR
+ar: HR أو OR أو RR مع فترة الثقة 95%
+
+en: Estimate
+tr: Tahmin
+ar: التقدير
+
+en: Lower 95% CI
+tr: %95 GA alt sınır
+ar: الحد الأدنى لفترة الثقة 95%
+
+en: Upper 95% CI
+tr: %95 GA üst sınır
+ar: الحد الأعلى لفترة الثقة 95%
+
+en: Mortality, hazard ratios from five cohorts
+tr: Mortalite, beş kohorttan hazard oranları
+ar: الوفيات، نسب المخاطر من خمس أترابيات
+
+en: Mortality
+tr: Mortalite
+ar: الوفيات
+
+en: Restricted maximum likelihood (REML)
+tr: Kısıtlanmış en çok olabilirlik (REML)
+ar: الإمكان الأعظم المقيَّد (REML)
+
+en: DerSimonian-Laird
+tr: DerSimonian-Laird
+ar: DerSimonian-Laird
+
+en: Paule-Mandel
+tr: Paule-Mandel
+ar: Paule-Mandel
+
+en: Maximum likelihood
+tr: En çok olabilirlik
+ar: الإمكان الأعظم
+
+en: Sidik-Jonkman
+tr: Sidik-Jonkman
+ar: Sidik-Jonkman
+
+en: Hedges
+tr: Hedges
+ar: Hedges
+
+en: Empirical Bayes
+tr: Ampirik Bayes
+ar: بايز التجريبي

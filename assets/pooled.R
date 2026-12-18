@@ -88,7 +88,29 @@ pooled_forest_size <- function(call_text) {
   mb <- regmatches(x, regexpr("/MediaBox \\[[^]]+\\]", x))[1]
   v <- as.numeric(strsplit(gsub("[^0-9. ]", "", mb), " +")[[1]])
   v <- v[!is.na(v)]
-  list(w = v[3] / 72, h = v[4] / 72)
+  size <- list(w = v[3] / 72, h = v[4] / 72)
+  # forest() works out the page width with R's standard PDF device, which cannot
+  # measure Arabic or Turkish letters, so labels in those languages can spill past
+  # the edges. Draw once, measure the spill, and widen the page to fit.
+  if (any(utf8ToInt(enc2utf8(call_text)) > 255)) {
+    spill <- pooled_text_spill(call_text, size$w, size$h)
+    if (spill > 0) size$w <- size$w + 2 * spill / 72 + 0.05
+  }
+  size
+}
+
+# How far (in points) the widest text of a plot reaches past the left or right edge.
+pooled_text_spill <- function(call_text, w, h) {
+  svg <- pooled_svg(call_text, w, h)
+  tags <- regmatches(svg, gregexpr("<text [^>]*>", svg))[[1]]
+  if (!length(tags)) return(0)
+  num <- function(re) as.numeric(sub(paste0(".*", re, ".*"), "\\1", tags))
+  x <- num("x='([-0-9.]+)'")
+  len <- ifelse(grepl("textLength=", tags), num("textLength='([0-9.]+)px'"), 0)
+  anchor <- ifelse(grepl("text-anchor: middle", tags), 0.5, ifelse(grepl("text-anchor: end", tags), 1, 0))
+  left <- x - anchor * len
+  right <- left + len
+  max(0, -min(left, na.rm = TRUE), max(right, na.rm = TRUE) - w * 72)
 }
 
 pooled_svg <- function(call_text, w, h) {
@@ -100,7 +122,10 @@ pooled_svg <- function(call_text, w, h) {
 }
 
 pooled_pdf <- function(call_text, w, h, path) {
-  grDevices::pdf(path, width = w, height = h)
+  # R's standard PDF device only knows Western European letters; Turkish and Arabic
+  # labels need the Cairo device, which embeds the fonts.
+  if (any(utf8ToInt(enc2utf8(call_text)) > 255)) grDevices::cairo_pdf(path, width = w, height = h)
+  else grDevices::pdf(path, width = w, height = h)
   tryCatch(eval(parse(text = call_text), envir = globalenv()), finally = grDevices::dev.off())
   path
 }

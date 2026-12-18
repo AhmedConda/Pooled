@@ -1,0 +1,688 @@
+# Pooled translations: the fixed text of index.html.
+# Each entry is three lines: en (the exact English, used as the key), tr, ar.
+# Keep {placeholders} and HTML tags exactly as in the English.
+# Rebuild assets/i18n/*.js with:  py -3 tools/build_i18n.py
+
+en: Skip to content
+tr: İçeriğe geç
+ar: انتقل إلى المحتوى
+
+en: Pooled, home
+tr: Pooled, ana sayfa
+ar: Pooled، الصفحة الرئيسية
+
+en: Main
+tr: Ana menü
+ar: القائمة الرئيسية
+
+en: Analyze
+tr: Analiz
+ar: التحليل
+
+en: Learn
+tr: Öğren
+ar: تعلّم
+
+en: About
+tr: Hakkında
+ar: حول
+
+en: Language
+tr: Dil
+ar: اللغة
+
+en: Colour mode: match device
+tr: Renk modu: cihaza uy
+ar: وضع الألوان: مطابق للجهاز
+
+en: R engine status
+tr: R motorunun durumu
+ar: حالة محرك R
+
+en: R not started
+tr: R başlatılmadı
+ar: لم يبدأ R
+
+en: Meta-analysis, computed by R’s meta package, in your browser.
+tr: R’ın meta paketiyle hesaplanan meta-analiz, tarayıcınızda.
+ar: تحليل تلوي تحسبه حزمة meta في R، داخل متصفحك.
+
+en: Paste your studies. Pooled returns the pooled estimate, heterogeneity, forest and funnel plots, a leave-one-out check and the R script that reproduces every number.
+tr: Çalışmalarınızı yapıştırın. Pooled size havuzlanmış tahmini, heterojenliği, orman ve huni grafiklerini, birini dışarıda bırakma kontrolünü ve her sayıyı yeniden üreten R betiğini verir.
+ar: الصق دراساتك. يعطيك Pooled التقدير المجمّع، وعدم التجانس، ومخططَي الغابة والقمع، وفحص حذف دراسة واحدة في كل مرة، ونص R الذي يعيد إنتاج كل رقم.
+
+en: Start an analysis
+tr: Analize başla
+ar: ابدأ تحليلًا
+
+en: Try an example
+tr: Bir örnek dene
+ar: جرّب مثالًا
+
+en: Free. No account. Your data never leaves this browser.
+tr: Ücretsiz. Hesap gerekmez. Verileriniz bu tarayıcıdan hiç çıkmaz.
+ar: مجاني. بلا حساب. لا تغادر بياناتك هذا المتصفح أبدًا.
+
+en: Acute kidney injury after TAVR vs SAVR, five studies, random-effects risk ratio. Example data.
+tr: TAVR ve SAVR sonrası akut böbrek hasarı, beş çalışma, rastgele etkiler risk oranı. Örnek veri.
+ar: إصابة الكلى الحادة بعد TAVR مقابل SAVR، خمس دراسات، نسبة الخطر بنموذج التأثيرات العشوائية. بيانات مثال.
+
+en: Five kinds of data, the five scenarios most reviews need
+tr: Beş veri türü: çoğu derlemenin ihtiyaç duyduğu beş senaryo
+ar: خمسة أنواع من البيانات، هي السيناريوهات الخمسة التي تحتاجها معظم المراجعات
+
+en: Pick what your extraction sheet holds. Each opens with an example you can overwrite.
+tr: Veri çıkarma tablonuzda ne varsa onu seçin. Her biri, üzerine yazabileceğiniz bir örnekle açılır.
+ar: اختر ما يحتويه جدول استخراج البيانات لديك. يُفتح كلٌّ منها بمثال يمكنك الكتابة فوقه.
+
+en: Every result comes with its R script
+tr: Her sonuç kendi R betiğiyle gelir
+ar: كل نتيجة تأتي مع نص R الخاص بها
+
+en: Pooled writes the analysis as plain R using the meta package, runs that exact script, and hands it to you. Your supervisor can read what was run, and you can paste it into RStudio and get the same numbers and the same plot.
+tr: Pooled analizi meta paketini kullanan düz R koduna dönüştürür, tam olarak o betiği çalıştırır ve size verir. Danışmanınız neyin çalıştırıldığını okuyabilir; siz de betiği RStudio’ya yapıştırıp aynı sayıları ve aynı grafiği elde edebilirsiniz.
+ar: يكتب Pooled التحليل بلغة R عادية باستخدام حزمة meta، ويشغّل هذا النص نفسه، ثم يسلّمه لك. يستطيع مشرفك قراءة ما شُغّل، ويمكنك لصقه في RStudio للحصول على الأرقام نفسها والمخطط نفسه.
+
+en: Common-effect and random-effects models, REML by default, Hartung-Knapp on request
+tr: Ortak etki ve rastgele etkiler modelleri, varsayılan olarak REML, istenirse Hartung-Knapp
+ar: نموذجا التأثير المشترك والتأثيرات العشوائية، وREML افتراضيًا، وHartung-Knapp عند الطلب
+
+en: Q, I² with its confidence interval, τ² and the prediction interval, each in plain English
+tr: Q, güven aralığıyla I², τ² ve tahmin aralığı; her biri sade bir dille açıklanır
+ar: Q، وI² مع فترة ثقته، وτ²، وفترة التنبؤ، كلٌّ منها بلغة واضحة
+
+en: Forest plots in the meta, RevMan 5 and JAMA layouts, styled your way
+tr: meta, RevMan 5 ve JAMA düzenlerinde, dilediğiniz gibi biçimlendirilmiş orman grafikleri
+ar: مخططات غابة بتنسيقات meta وRevMan 5 وJAMA، بالشكل الذي تريده
+
+en: Funnel plot, Egger’s test from ten studies, leave-one-out analysis
+tr: Huni grafiği, on çalışmadan itibaren Egger testi, birini dışarıda bırakma analizi
+ar: مخطط القمع، واختبار إيغر ابتداءً من عشر دراسات، وتحليل حذف دراسة واحدة في كل مرة
+
+en: PNG, SVG, PDF and TIFF at journal resolution
+tr: Dergi çözünürlüğünde PNG, SVG, PDF ve TIFF
+ar: PNG وSVG وPDF وTIFF بدقة المجلات العلمية
+
+en: Computed by meta
+tr: meta ile hesaplandı
+ar: محسوب بحزمة meta
+
+en: Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), running in a real copy of R compiled to WebAssembly.
+tr: Her nihai sayı, grafik ve dışa aktarım, WebAssembly’ye derlenmiş gerçek bir R kopyasında çalışan meta paketinden (Balduzzi, Rücker ve Schwarzer) gelir.
+ar: كل رقم نهائي ومخطط وملف مُصدَّر يأتي من حزمة meta (Balduzzi وRücker وSchwarzer)، التي تعمل في نسخة حقيقية من R مترجمة إلى WebAssembly.
+
+en: Private by design
+tr: Tasarımı gereği gizli
+ar: خصوصية من الأساس
+
+en: R runs on your computer. Nothing you paste is uploaded or stored on a server.
+tr: R sizin bilgisayarınızda çalışır. Yapıştırdığınız hiçbir şey bir sunucuya yüklenmez veya orada saklanmaz.
+ar: يعمل R على حاسوبك. لا يُرفع أي شيء تلصقه إلى خادم ولا يُخزَّن فيه.
+
+en: Honest about loading
+tr: Yükleme konusunda dürüst
+ar: صراحة بشأن التحميل
+
+en: Your first results appear at once, as a preview computed in your browser. R and the meta package then load: about 45 seconds on the first visit in our tests, and about 15 seconds after that, because Pooled keeps them on your device. R’s exact numbers then replace the preview.
+tr: İlk sonuçlarınız, tarayıcınızda hesaplanan bir önizleme olarak hemen görünür. Ardından R ve meta paketi yüklenir: testlerimizde ilk ziyarette yaklaşık 45 saniye, sonrasında yaklaşık 15 saniye sürer, çünkü Pooled onları cihazınızda saklar. Sonra R’ın kesin sayıları önizlemenin yerini alır.
+ar: تظهر نتائجك الأولى فورًا كمعاينة تُحسب في متصفحك. ثم يُحمَّل R وحزمة meta: نحو 45 ثانية في الزيارة الأولى في اختباراتنا، ونحو 15 ثانية بعد ذلك، لأن Pooled يحتفظ بهما على جهازك. ثم تحلّ أرقام R الدقيقة محل المعاينة.
+
+en: Analysis
+tr: Analiz
+ar: التحليل
+
+en: Choose your data type, enter one study per row, and the results update as you type.
+tr: Veri türünüzü seçin, her satıra bir çalışma girin; sonuçlar siz yazdıkça güncellenir.
+ar: اختر نوع بياناتك، وأدخل دراسة واحدة في كل صف، وستتحدّث النتائج أثناء الكتابة.
+
+en: Save this analysis to a file (Ctrl+S)
+tr: Bu analizi bir dosyaya kaydet (Ctrl+S)
+ar: احفظ هذا التحليل في ملف (Ctrl+S)
+
+en: Save analysis
+tr: Analizi kaydet
+ar: احفظ التحليل
+
+en: Open a saved analysis (Ctrl+O), or drop the file on this page
+tr: Kayıtlı bir analizi aç (Ctrl+O) veya dosyayı bu sayfaya bırak
+ar: افتح تحليلًا محفوظًا (Ctrl+O)، أو أفلت الملف على هذه الصفحة
+
+en: Open analysis
+tr: Analiz aç
+ar: افتح تحليلًا
+
+en: Data type
+tr: Veri türü
+ar: نوع البيانات
+
+en: Page layout
+tr: Sayfa düzeni
+ar: تخطيط الصفحة
+
+en: Data above, results below
+tr: Veriler üstte, sonuçlar altta
+ar: البيانات في الأعلى، والنتائج في الأسفل
+
+en: Stacked
+tr: Alt alta
+ar: متراكب
+
+en: Data and results side by side; drag the divider to resize
+tr: Veriler ve sonuçlar yan yana; boyutlandırmak için ayırıcıyı sürükleyin
+ar: البيانات والنتائج جنبًا إلى جنب؛ اسحب الفاصل لتغيير الحجم
+
+en: Side by side
+tr: Yan yana
+ar: جنبًا إلى جنب
+
+en: Data
+tr: Veriler
+ar: البيانات
+
+en: Example
+tr: Örnek
+ar: مثال
+
+en: Paste
+tr: Yapıştır
+ar: لصق
+
+en: Upload CSV
+tr: CSV yükle
+ar: رفع ملف CSV
+
+en: Template
+tr: Şablon
+ar: قالب
+
+en: Paste straight from Excel into any cell; Pooled fills the table from there.
+tr: Excel’den doğrudan herhangi bir hücreye yapıştırın; Pooled tabloyu oradan itibaren doldurur.
+ar: الصق مباشرة من Excel في أي خلية؛ وسيملأ Pooled الجدول بدءًا منها.
+
+en: Add study
+tr: Çalışma ekle
+ar: أضف دراسة
+
+en: Undo
+tr: Geri al
+ar: تراجع
+
+en: Clear table
+tr: Tabloyu temizle
+ar: امسح الجدول
+
+en: Labels
+tr: Etiketler
+ar: التسميات
+
+en: Experimental group
+tr: Deney grubu
+ar: المجموعة التجريبية
+
+en: e.g. Drug
+tr: örn. İlaç
+ar: مثلًا: الدواء
+
+en: Control group
+tr: Kontrol grubu
+ar: المجموعة الضابطة
+
+en: e.g. Placebo
+tr: örn. Plasebo
+ar: مثلًا: الدواء الوهمي
+
+en: Outcome (axis title)
+tr: Sonuç (eksen başlığı)
+ar: النتيجة (عنوان المحور)
+
+en: e.g. All-cause mortality
+tr: örn. Tüm nedenlere bağlı ölüm
+ar: مثلًا: الوفيات لجميع الأسباب
+
+en: Left of the null line
+tr: Etkisizlik çizgisinin solu
+ar: يسار خط انعدام التأثير
+
+en: e.g. Favours drug
+tr: örn. İlaç lehine
+ar: مثلًا: لصالح الدواء
+
+en: Right of the null line
+tr: Etkisizlik çizgisinin sağı
+ar: يمين خط انعدام التأثير
+
+en: e.g. Favours placebo
+tr: örn. Plasebo lehine
+ar: مثلًا: لصالح الدواء الوهمي
+
+en: Plot language
+tr: Grafik dili
+ar: لغة المخططات
+
+en: The words R draws in the plots (Study, Weight, Random effects model…) and in the R script. The labels you type above are used as written.
+tr: R’ın grafiklere (Çalışma, Ağırlık, Rastgele etkiler modeli…) ve R betiğine yazdığı sözcükler. Yukarıya yazdığınız etiketler olduğu gibi kullanılır.
+ar: الكلمات التي يرسمها R في المخططات (الدراسة، الوزن، نموذج التأثيرات العشوائية…) وفي نص R. أما التسميات التي تكتبها أعلاه فتُستخدم كما كتبتها.
+
+en: Model
+tr: Model
+ar: النموذج
+
+en: What do these settings mean?
+tr: Bu ayarlar ne anlama geliyor?
+ar: ماذا تعني هذه الإعدادات؟
+
+en: Effect measure
+tr: Etki ölçüsü
+ar: مقياس التأثير
+
+en: Pooling method
+tr: Havuzlama yöntemi
+ar: طريقة التجميع
+
+en: Models to show
+tr: Gösterilecek modeller
+ar: النماذج المعروضة
+
+en: Random effects
+tr: Rastgele etkiler
+ar: التأثيرات العشوائية
+
+en: Common effect
+tr: Ortak etki
+ar: التأثير المشترك
+
+en: Between-study variance (τ²) estimator
+tr: Çalışmalar arası varyans (τ²) tahmincisi
+ar: مقدِّر التباين بين الدراسات (τ²)
+
+en: Hartung-Knapp adjustment for the confidence interval
+tr: Güven aralığı için Hartung-Knapp düzeltmesi
+ar: تعديل Hartung-Knapp لفترة الثقة
+
+en: Prediction interval
+tr: Tahmin aralığı
+ar: فترة التنبؤ
+
+en: Run analysis
+tr: Analizi çalıştır
+ar: شغّل التحليل
+
+en: Update as I type
+tr: Yazdıkça güncelle
+ar: حدّث أثناء الكتابة
+
+en: Drag to resize. Double-click to reset.
+tr: Boyutlandırmak için sürükleyin. Sıfırlamak için çift tıklayın.
+ar: اسحب لتغيير الحجم. انقر مرتين لإعادة الضبط.
+
+en: Resize the data panel
+tr: Veri panelini yeniden boyutlandır
+ar: غيّر حجم لوحة البيانات
+
+en: See results
+tr: Sonuçları gör
+ar: اعرض النتائج
+
+en: Results
+tr: Sonuçlar
+ar: النتائج
+
+en: Summary
+tr: Özet
+ar: الملخص
+
+en: Forest plot
+tr: Orman grafiği
+ar: مخطط الغابة
+
+en: Funnel plot
+tr: Huni grafiği
+ar: مخطط القمع
+
+en: Leave-one-out
+tr: Birini dışarıda bırakma
+ar: حذف دراسة في كل مرة
+
+en: R script
+tr: R betiği
+ar: نص R
+
+en: Export
+tr: Dışa aktar
+ar: التصدير
+
+en: Starting R in your browser
+tr: R tarayıcınızda başlatılıyor
+ar: يجري تشغيل R في متصفحك
+
+en: This happens once per visit.
+tr: Bu, her ziyarette bir kez olur.
+ar: يحدث هذا مرة واحدة في كل زيارة.
+
+en: Start R
+tr: R’ı başlat
+ar: تشغيل R
+
+en: Downloading the R runtime
+tr: R çalışma ortamı indiriliyor
+ar: تنزيل بيئة تشغيل R
+
+en: Install meta
+tr: meta’yı kur
+ar: تثبيت meta
+
+en: The meta package and its dependencies
+tr: meta paketi ve bağımlılıkları
+ar: حزمة meta وتوابعها
+
+en: Ready
+tr: Hazır
+ar: جاهز
+
+en: Load meta and run your first analysis
+tr: meta’yı yükle ve ilk analizini çalıştır
+ar: تحميل meta وتشغيل تحليلك الأول
+
+en: R engine loading
+tr: R motoru yükleniyor
+ar: يجري تحميل محرك R
+
+en: Customise
+tr: Özelleştir
+ar: تخصيص
+
+en: Forest plot settings
+tr: Orman grafiği ayarları
+ar: إعدادات مخطط الغابة
+
+en: Funnel plot settings
+tr: Huni grafiği ayarları
+ar: إعدادات مخطط القمع
+
+en: Leave-one-out results
+tr: Birini dışarıda bırakma sonuçları
+ar: نتائج حذف دراسة في كل مرة
+
+en: Leave-one-out plot settings
+tr: Birini dışarıda bırakma grafiği ayarları
+ar: إعدادات مخطط حذف دراسة في كل مرة
+
+en: This is the exact script Pooled ran. Paste it into R or RStudio to get the same results.
+tr: Bu, Pooled’ın çalıştırdığı betiğin ta kendisi. Aynı sonuçları almak için R veya RStudio’ya yapıştırın.
+ar: هذا هو النص نفسه الذي شغّله Pooled. الصقه في R أو RStudio للحصول على النتائج نفسها.
+
+en: Copy
+tr: Kopyala
+ar: نسخ
+
+en: Download
+tr: İndir
+ar: تنزيل
+
+en: Learn the numbers on your forest plot
+tr: Orman grafiğinizdeki sayıları öğrenin
+ar: تعرّف على الأرقام في مخطط الغابة لديك
+
+en: Short, plain-English notes on what Pooled shows you and the choices behind it. Each ends with what to do.
+tr: Pooled’ın size gösterdikleri ve arkasındaki tercihler hakkında kısa, sade notlar. Her biri ne yapmanız gerektiğiyle biter.
+ar: ملاحظات قصيرة وواضحة عمّا يعرضه Pooled والاختيارات التي وراءه. وتنتهي كل ملاحظة بما ينبغي فعله.
+
+en: On this page
+tr: Bu sayfada
+ar: في هذه الصفحة
+
+en: Reading a forest plot
+tr: Orman grafiğini okumak
+ar: قراءة مخطط الغابة
+
+en: Common vs random effects
+tr: Ortak ve rastgele etkiler
+ar: التأثير المشترك مقابل التأثيرات العشوائية
+
+en: I², τ² and Q
+tr: I², τ² ve Q
+ar: I² وτ² وQ
+
+en: Prediction intervals
+tr: Tahmin aralıkları
+ar: فترات التنبؤ
+
+en: τ² estimators and Hartung-Knapp
+tr: τ² tahmincileri ve Hartung-Knapp
+ar: مقدِّرات τ² وHartung-Knapp
+
+en: Choosing an effect measure
+tr: Etki ölçüsü seçmek
+ar: اختيار مقياس التأثير
+
+en: Zero cells
+tr: Sıfır hücreler
+ar: الخلايا الصفرية
+
+en: Funnel plots and Egger’s test
+tr: Huni grafikleri ve Egger testi
+ar: مخططات القمع واختبار إيغر
+
+en: Each row is one study. The square is that study’s estimate, and its size shows how much weight the study gets in the pooled result: bigger studies with tighter estimates get bigger squares. The horizontal line through the square is the study’s 95% confidence interval.
+tr: Her satır bir çalışmadır. Kare, o çalışmanın tahminidir; boyutu, çalışmanın havuzlanmış sonuçta ne kadar ağırlık aldığını gösterir: daha dar tahminli büyük çalışmalar daha büyük kareler alır. Karenin içinden geçen yatay çizgi, çalışmanın %95 güven aralığıdır.
+ar: كل صف دراسة واحدة. المربع هو تقدير تلك الدراسة، ويبيّن حجمه مقدار الوزن الذي تحصل عليه الدراسة في النتيجة المجمّعة: الدراسات الأكبر ذات التقديرات الأدق تحصل على مربعات أكبر. والخط الأفقي المارّ بالمربع هو فترة الثقة 95% للدراسة.
+
+en: The vertical line marks no effect: 1 for ratios (odds, risk and hazard ratios), 0 for differences. The diamond at the bottom is the pooled estimate; its centre is the estimate and its width is the 95% confidence interval. If the diamond does not touch the no-effect line, the pooled result is statistically significant at the 5% level.
+tr: Dikey çizgi etkisizliği gösterir: oranlar (odds, risk ve hazard oranları) için 1, farklar için 0. Alttaki elmas havuzlanmış tahmindir; merkezi tahmini, genişliği %95 güven aralığını gösterir. Elmas etkisizlik çizgisine değmiyorsa, havuzlanmış sonuç %5 düzeyinde istatistiksel olarak anlamlıdır.
+ar: يشير الخط العمودي إلى انعدام التأثير: 1 للنسب (نسب الأرجحية والخطر والمخاطر)، و0 للفروق. والمعيّن في الأسفل هو التقدير المجمّع؛ مركزه هو التقدير وعرضه هو فترة الثقة 95%. إذا لم يلمس المعيّن خط انعدام التأثير، فالنتيجة المجمّعة دالة إحصائيًا عند مستوى 5%.
+
+en: What to do: read the diamond first, then check whether the studies roughly agree with each other. If the squares scatter widely, look at the heterogeneity statistics before you trust the diamond.
+tr: Ne yapmalı: önce elması okuyun, sonra çalışmaların birbiriyle kabaca uyuşup uyuşmadığına bakın. Kareler geniş bir alana dağılıyorsa, elmasa güvenmeden önce heterojenlik istatistiklerine bakın.
+ar: ما العمل: اقرأ المعيّن أولًا، ثم تحقّق من أن الدراسات متوافقة تقريبًا فيما بينها. وإذا تبعثرت المربعات كثيرًا، فانظر في إحصاءات عدم التجانس قبل أن تثق بالمعيّن.
+
+en: Common-effect vs random-effects models
+tr: Ortak etki ve rastgele etkiler modelleri
+ar: نموذج التأثير المشترك مقابل نموذج التأثيرات العشوائية
+
+en: A common-effect model (also called fixed-effect) assumes every study estimates one true effect, and differences between studies are only chance. A random-effects model assumes the true effect varies from study to study, for example with different patients, doses or settings, and estimates the average of those effects.
+tr: Ortak etki modeli (sabit etki modeli de denir) her çalışmanın tek bir gerçek etkiyi tahmin ettiğini ve çalışmalar arasındaki farkların yalnızca şanstan kaynaklandığını varsayar. Rastgele etkiler modeli ise gerçek etkinin çalışmadan çalışmaya, örneğin farklı hastalar, dozlar veya ortamlarla değiştiğini varsayar ve bu etkilerin ortalamasını tahmin eder.
+ar: يفترض نموذج التأثير المشترك (ويُسمّى أيضًا التأثير الثابت) أن كل دراسة تقدّر تأثيرًا حقيقيًا واحدًا، وأن الفروق بين الدراسات مجرد صدفة. أما نموذج التأثيرات العشوائية فيفترض أن التأثير الحقيقي يختلف من دراسة إلى أخرى، مثلًا باختلاف المرضى أو الجرعات أو البيئات، ويقدّر متوسط تلك التأثيرات.
+
+en: In clinical reviews the studies almost always differ in some way, so random effects is the usual choice and is Pooled’s default. When the studies agree closely, the two models give nearly the same answer. When they disagree, random effects gives small studies relatively more weight and a wider confidence interval.
+tr: Klinik derlemelerde çalışmalar neredeyse her zaman bir şekilde farklıdır; bu yüzden rastgele etkiler olağan tercihtir ve Pooled’ın varsayılanıdır. Çalışmalar birbirine çok yakınsa iki model hemen hemen aynı sonucu verir. Uyuşmadıklarında ise rastgele etkiler küçük çalışmalara görece daha fazla ağırlık ve daha geniş bir güven aralığı verir.
+ar: في المراجعات السريرية تختلف الدراسات دائمًا تقريبًا بطريقة ما، لذا فالتأثيرات العشوائية هي الخيار المعتاد وهي الإعداد الافتراضي في Pooled. وعندما تتوافق الدراسات بشدة، يعطي النموذجان الإجابة نفسها تقريبًا. وعندما تختلف، يمنح نموذج التأثيرات العشوائية الدراسات الصغيرة وزنًا أكبر نسبيًا وفترة ثقة أوسع.
+
+en: What to do: choose the model before you look at the results, say which one you used in your methods, and keep random effects unless you have a specific reason to believe all studies share one true effect.
+tr: Ne yapmalı: modeli sonuçlara bakmadan önce seçin, yöntem bölümünüzde hangisini kullandığınızı belirtin ve tüm çalışmaların tek bir gerçek etkiyi paylaştığına inanmak için özel bir nedeniniz yoksa rastgele etkilerde kalın.
+ar: ما العمل: اختر النموذج قبل أن تنظر في النتائج، واذكر أيّهما استخدمت في قسم الطرائق، وابقَ على التأثيرات العشوائية ما لم يكن لديك سبب محدد للاعتقاد بأن جميع الدراسات تشترك في تأثير حقيقي واحد.
+
+en: <b>Q</b> tests whether the studies differ more than chance alone would explain. A small p value suggests real differences, but the test has little power with few studies, so a large p value does not prove the studies agree.
+tr: <b>Q</b>, çalışmaların tek başına şansın açıklayabileceğinden daha fazla farklı olup olmadığını test eder. Küçük bir p değeri gerçek farklara işaret eder; ancak az çalışmayla testin gücü düşüktür, bu yüzden büyük bir p değeri çalışmaların uyuştuğunu kanıtlamaz.
+ar: يختبر <b>Q</b> ما إذا كانت الدراسات تختلف أكثر مما تفسّره الصدفة وحدها. تشير القيمة الاحتمالية الصغيرة إلى فروق حقيقية، لكن قوة الاختبار ضعيفة مع قلة الدراسات، لذا فإن القيمة الاحتمالية الكبيرة لا تثبت أن الدراسات متوافقة.
+
+en: <b>I²</b> is the percentage of the variation in estimates that comes from real differences between studies rather than chance. The Cochrane Handbook gives rough, overlapping bands: 0 to 40% might not be important, 30 to 60% may be moderate, 50 to 90% may be substantial and 75 to 100% is considerable. With few studies I² is very uncertain, which is why Pooled shows its confidence interval.
+tr: <b>I²</b>, tahminlerdeki değişkenliğin şanstan değil çalışmalar arasındaki gerçek farklardan gelen yüzdesidir. Cochrane El Kitabı kaba ve örtüşen aralıklar verir: %0–40 önemli olmayabilir, %30–60 orta olabilir, %50–90 önemli olabilir ve %75–100 çok yüksektir. Az çalışmayla I² çok belirsizdir; Pooled bu yüzden güven aralığını gösterir.
+ar: <b>I²</b> هي النسبة المئوية من التباين في التقديرات الناتجة عن فروق حقيقية بين الدراسات لا عن الصدفة. يقدّم دليل كوكرين نطاقات تقريبية متداخلة: من 0 إلى 40% قد لا يكون مهمًا، ومن 30 إلى 60% قد يكون متوسطًا، ومن 50 إلى 90% قد يكون كبيرًا، ومن 75 إلى 100% كبير جدًا. ومع قلة الدراسات تكون I² غير مؤكدة إلى حد بعيد، ولهذا يعرض Pooled فترة ثقتها.
+
+en: <b>τ²</b> (tau squared) is the variance of the true effects across studies, on the scale of the analysis (log scale for ratios). τ is its square root, and unlike I² it does not depend on how big the studies are.
+tr: <b>τ²</b> (tau kare), gerçek etkilerin çalışmalar arasındaki varyansıdır ve analizin ölçeğindedir (oranlar için log ölçek). τ bunun kareköküdür ve I²’den farklı olarak çalışmaların büyüklüğüne bağlı değildir.
+ar: <b>τ²</b> (تاو تربيع) هو تباين التأثيرات الحقيقية عبر الدراسات، على مقياس التحليل (المقياس اللوغاريتمي للنسب). وτ هو جذره التربيعي، وهو بخلاف I² لا يعتمد على حجم الدراسات.
+
+en: What to do: report I² with its confidence interval and τ², and when heterogeneity is substantial, look for a clinical explanation (population, dose, follow-up, risk of bias) rather than only reporting the number.
+tr: Ne yapmalı: I²’yi güven aralığıyla ve τ²’yi raporlayın; heterojenlik önemliyse yalnızca sayıyı raporlamak yerine klinik bir açıklama arayın (popülasyon, doz, izlem süresi, yanlılık riski).
+ar: ما العمل: أبلغ عن I² مع فترة ثقتها وعن τ²، وعندما يكون عدم التجانس كبيرًا، ابحث عن تفسير سريري (المرضى، الجرعة، مدة المتابعة، خطر التحيّز) بدل الاكتفاء بالإبلاغ عن الرقم.
+
+en: The confidence interval around the diamond describes uncertainty about the <i>average</i> effect. The prediction interval describes where the true effect in a <i>new</i> study, similar to these, would probably fall. When studies differ, it is much wider than the confidence interval, and it can cross the no-effect line even when the pooled result is significant.
+tr: Elmasın çevresindeki güven aralığı, <i>ortalama</i> etkiyle ilgili belirsizliği anlatır. Tahmin aralığı ise bunlara benzer <i>yeni</i> bir çalışmadaki gerçek etkinin büyük olasılıkla nereye düşeceğini anlatır. Çalışmalar farklıysa güven aralığından çok daha geniştir ve havuzlanmış sonuç anlamlı olsa bile etkisizlik çizgisini geçebilir.
+ar: تصف فترة الثقة حول المعيّن عدم اليقين بشأن التأثير <i>المتوسط</i>. أما فترة التنبؤ فتصف أين يُرجَّح أن يقع التأثير الحقيقي في دراسة <i>جديدة</i> مشابهة لهذه الدراسات. وعندما تختلف الدراسات تكون أوسع بكثير من فترة الثقة، وقد تعبر خط انعدام التأثير حتى عندما تكون النتيجة المجمّعة دالة.
+
+en: What to do: show the prediction interval with random-effects results whenever you have at least three studies. It is often the most honest single summary of what a clinician can expect.
+tr: Ne yapmalı: en az üç çalışmanız olduğunda rastgele etkiler sonuçlarıyla birlikte tahmin aralığını gösterin. Bir klinisyenin ne bekleyebileceğinin çoğu zaman en dürüst tek özetidir.
+ar: ما العمل: اعرض فترة التنبؤ مع نتائج التأثيرات العشوائية كلما كان لديك ثلاث دراسات على الأقل. فهي غالبًا أصدق ملخص منفرد لما يمكن أن يتوقعه الطبيب.
+
+en: τ² estimators and the Hartung-Knapp adjustment
+tr: τ² tahmincileri ve Hartung-Knapp düzeltmesi
+ar: مقدِّرات τ² وتعديل Hartung-Knapp
+
+en: Random-effects models need an estimate of τ². DerSimonian-Laird is the classic method and is still common, but it tends to underestimate τ² when there are few studies. Restricted maximum likelihood (REML), meta’s default and Pooled’s, performs better in most simulation studies. Paule-Mandel is another well-regarded choice.
+tr: Rastgele etkiler modelleri bir τ² tahminine ihtiyaç duyar. DerSimonian-Laird klasik yöntemdir ve hâlâ yaygındır, ancak az çalışma olduğunda τ²’yi olduğundan düşük tahmin etme eğilimindedir. meta’nın ve Pooled’ın varsayılanı olan kısıtlanmış en çok olabilirlik (REML), çoğu simülasyon çalışmasında daha iyi sonuç verir. Paule-Mandel de saygın bir başka seçenektir.
+ar: تحتاج نماذج التأثيرات العشوائية إلى تقدير لـ τ². طريقة DerSimonian-Laird هي الطريقة الكلاسيكية وما زالت شائعة، لكنها تميل إلى التقليل من τ² عندما تكون الدراسات قليلة. أما الإمكان الأعظم المقيَّد (REML)، وهو الافتراضي في meta وفي Pooled، فأداؤه أفضل في معظم دراسات المحاكاة. وPaule-Mandel خيار آخر يحظى بتقدير جيد.
+
+en: The Hartung-Knapp adjustment computes the confidence interval of the pooled effect with a t distribution and a variance estimate that reflects how much the studies disagree. With few studies it usually gives wider, more honest intervals than the classic method.
+tr: Hartung-Knapp düzeltmesi, havuzlanmış etkinin güven aralığını bir t dağılımı ve çalışmaların ne kadar uyuşmadığını yansıtan bir varyans tahminiyle hesaplar. Az çalışmayla genellikle klasik yöntemden daha geniş ve daha dürüst aralıklar verir.
+ar: يحسب تعديل Hartung-Knapp فترة الثقة للتأثير المجمّع باستخدام توزيع t وتقدير للتباين يعكس مدى اختلاف الدراسات. ومع قلة الدراسات يعطي عادةً فترات أوسع وأصدق من الطريقة الكلاسيكية.
+
+en: What to do: keep REML unless your protocol says otherwise, and consider Hartung-Knapp when you have few studies. Name both choices in your methods; the R script does this for you.
+tr: Ne yapmalı: protokolünüz aksini söylemedikçe REML’de kalın ve az çalışmanız varsa Hartung-Knapp’ı düşünün. Her iki tercihi de yöntem bölümünüzde belirtin; R betiği bunu sizin için yapar.
+ar: ما العمل: ابقَ على REML ما لم ينصّ بروتوكولك على غير ذلك، وفكّر في Hartung-Knapp عندما تكون دراساتك قليلة. اذكر الخيارين كليهما في قسم الطرائق؛ ونص R يفعل ذلك نيابة عنك.
+
+en: <b>Binary outcomes.</b> Risk ratios are easiest to explain to clinicians. Odds ratios have better mathematical properties and suit case-control studies. Risk differences give absolute effects but are often heterogeneous across studies with different baseline risks.
+tr: <b>İkili sonuçlar.</b> Risk oranları klinisyenlere en kolay açıklananlardır. Odds oranlarının matematiksel özellikleri daha iyidir ve vaka-kontrol çalışmalarına uygundur. Risk farkları mutlak etkiler verir, ancak başlangıç riskleri farklı çalışmalar arasında sıklıkla heterojendir.
+ar: <b>النتائج الثنائية.</b> نسب الخطر هي الأسهل في الشرح للأطباء. ولنسب الأرجحية خصائص رياضية أفضل وتناسب دراسات الحالات والشواهد. أما فروق الخطر فتعطي تأثيرات مطلقة، لكنها كثيرًا ما تكون غير متجانسة بين دراسات ذات مخاطر أساسية مختلفة.
+
+en: <b>Continuous outcomes.</b> Use the mean difference when all studies measure the outcome on the same scale, such as QRS duration in milliseconds. Use the standardised mean difference (Hedges’ g) when studies use different scales for the same concept, such as different pain scores.
+tr: <b>Sürekli sonuçlar.</b> Tüm çalışmalar sonucu aynı ölçekte ölçüyorsa (örneğin milisaniye cinsinden QRS süresi) ortalama farkı kullanın. Çalışmalar aynı kavram için farklı ölçekler kullanıyorsa (örneğin farklı ağrı skorları) standartlaştırılmış ortalama farkı (Hedges g) kullanın.
+ar: <b>النتائج المتصلة.</b> استخدم فرق المتوسطات عندما تقيس جميع الدراسات النتيجة على المقياس نفسه، مثل مدة QRS بالميلي ثانية. واستخدم الفرق المعياري بين المتوسطات (Hedges’ g) عندما تستخدم الدراسات مقاييس مختلفة للمفهوم نفسه، مثل مقاييس ألم مختلفة.
+
+en: <b>Single proportions.</b> meta’s default, a logit transformation pooled with a random intercept logistic model (GLMM), handles proportions near 0% or 100% well. The Freeman-Tukey transformation was popular but can give seriously misleading back-transformed results (Schwarzer and colleagues, 2019), so use it only if you have a reason.
+tr: <b>Tek oranlar.</b> meta’nın varsayılanı olan, rastgele kesişimli lojistik modelle (GLMM) havuzlanan logit dönüşümü, %0 veya %100’e yakın oranları iyi işler. Freeman-Tukey dönüşümü popülerdi, ancak geri dönüştürülmüş sonuçları ciddi biçimde yanıltıcı olabilir (Schwarzer ve ark., 2019); bu yüzden yalnızca bir nedeniniz varsa kullanın.
+ar: <b>النسب المفردة.</b> الخيار الافتراضي في meta، وهو تحويل اللوجيت المجمّع بنموذج لوجستي بتقاطع عشوائي (GLMM)، يتعامل جيدًا مع النسب القريبة من 0% أو 100%. كان تحويل Freeman-Tukey شائعًا، لكنه قد يعطي نتائج مضلِّلة بشدة بعد التحويل العكسي (Schwarzer وزملاؤه، 2019)، فلا تستخدمه إلا إذا كان لديك سبب.
+
+en: <b>Ratios from papers.</b> When studies report a hazard ratio with a 95% CI, Pooled pools the log ratio and works out each standard error from the confidence interval, as meta’s <code>metagen()</code> does. Enter the ratio itself, not its logarithm.
+tr: <b>Makalelerden oranlar.</b> Çalışmalar %95 GA ile bir hazard oranı bildirdiğinde Pooled, meta’nın <code>metagen()</code> işlevinin yaptığı gibi log oranı havuzlar ve her standart hatayı güven aralığından hesaplar. Logaritmasını değil, oranın kendisini girin.
+ar: <b>النسب من الأبحاث.</b> عندما تذكر الدراسات نسبة مخاطر مع فترة ثقة 95%، يجمّع Pooled لوغاريتم النسبة ويستخرج كل خطأ معياري من فترة الثقة، كما تفعل الدالة <code>metagen()</code> في meta. أدخل النسبة نفسها، لا لوغاريتمها.
+
+en: A study with no events in one arm has an undefined odds or risk ratio. By default meta adds 0.5 to every cell of such a study (a continuity correction) so it can still contribute. Studies with no events in either arm carry no information about a ratio and are left out of the pooled odds or risk ratio; they still count toward a risk difference.
+tr: Bir kolunda hiç olay olmayan bir çalışmanın odds veya risk oranı tanımsızdır. meta varsayılan olarak böyle bir çalışmanın her hücresine 0,5 ekler (süreklilik düzeltmesi), böylece çalışma yine de katkıda bulunabilir. İki kolunda da olay olmayan çalışmalar bir oran hakkında bilgi taşımaz ve havuzlanmış odds veya risk oranının dışında bırakılır; ancak risk farkına yine de katılırlar.
+ar: الدراسة التي لا أحداث في إحدى ذراعيها تكون نسبة أرجحيتها أو نسبة خطرها غير معرّفة. يضيف meta افتراضيًا 0.5 إلى كل خلية في مثل هذه الدراسة (تصحيح الاستمرارية) كي تظل تساهم. أما الدراسات التي لا أحداث في أيٍّ من ذراعيها فلا تحمل معلومات عن النسبة وتُستبعد من نسبة الأرجحية أو نسبة الخطر المجمّعة؛ لكنها تظل محسوبة في فرق الخطر.
+
+en: What to do: if several studies have zero cells, mention the correction in your methods, and consider a sensitivity analysis with the Peto method (odds ratio, rare events) or a risk difference.
+tr: Ne yapmalı: birkaç çalışmada sıfır hücre varsa yöntem bölümünüzde düzeltmeden söz edin ve Peto yöntemi (odds oranı, nadir olaylar) veya risk farkı ile bir duyarlılık analizi yapmayı düşünün.
+ar: ما العمل: إذا كانت في عدة دراسات خلايا صفرية، فاذكر التصحيح في قسم الطرائق، وفكّر في تحليل حساسية بطريقة Peto (نسبة الأرجحية، الأحداث النادرة) أو بفرق الخطر.
+
+en: A funnel plot shows each study’s estimate against its precision. Without bias, the points form a symmetrical funnel: small studies scatter widely, large ones cluster near the pooled effect. A missing corner, usually small studies with null results, can suggest publication bias, but asymmetry also has other causes, including genuine differences between small and large studies.
+tr: Huni grafiği her çalışmanın tahminini kesinliğine karşı gösterir. Yanlılık yoksa noktalar simetrik bir huni oluşturur: küçük çalışmalar geniş bir alana dağılır, büyükler havuzlanmış etkinin yakınında toplanır. Eksik bir köşe, genellikle sonucu anlamsız çıkan küçük çalışmalar, yayın yanlılığına işaret edebilir; ancak asimetrinin küçük ve büyük çalışmalar arasındaki gerçek farklar dahil başka nedenleri de vardır.
+ar: يعرض مخطط القمع تقدير كل دراسة مقابل دقتها. في غياب التحيّز تشكّل النقاط قمعًا متماثلًا: تتبعثر الدراسات الصغيرة على نطاق واسع، وتتجمع الكبيرة قرب التأثير المجمّع. والزاوية الناقصة، وهي عادةً دراسات صغيرة بنتائج غير دالة، قد تشير إلى تحيّز النشر، لكن لعدم التماثل أسبابًا أخرى أيضًا، منها فروق حقيقية بين الدراسات الصغيرة والكبيرة.
+
+en: Egger’s test checks for asymmetry statistically. It has very low power with few studies, so the Cochrane Handbook advises against funnel-plot tests with fewer than ten studies. Pooled shows the funnel plot for any number of studies but runs Egger’s test only from ten.
+tr: Egger testi asimetriyi istatistiksel olarak sınar. Az çalışmayla gücü çok düşüktür; bu yüzden Cochrane El Kitabı ondan az çalışmayla huni grafiği testleri yapılmamasını önerir. Pooled huni grafiğini her sayıda çalışma için gösterir, ancak Egger testini yalnızca on çalışmadan itibaren çalıştırır.
+ar: يفحص اختبار إيغر عدم التماثل إحصائيًا. وقوته ضعيفة جدًا مع قلة الدراسات، لذا ينصح دليل كوكرين بعدم إجراء اختبارات مخطط القمع مع أقل من عشر دراسات. يعرض Pooled مخطط القمع لأي عدد من الدراسات، لكنه لا يشغّل اختبار إيغر إلا ابتداءً من عشر.
+
+en: Leave-one-out analysis
+tr: Birini dışarıda bırakma analizi
+ar: تحليل حذف دراسة في كل مرة
+
+en: Leave-one-out repeats the meta-analysis once for each study, leaving that study out. If one study changes the pooled estimate, its significance or the heterogeneity a lot, your conclusion depends on it, and you should say so and examine why that study is different.
+tr: Birini dışarıda bırakma, meta-analizi her çalışma için bir kez, o çalışmayı dışarıda bırakarak tekrarlar. Bir çalışma havuzlanmış tahmini, anlamlılığını veya heterojenliği çok değiştiriyorsa sonucunuz ona bağlıdır; bunu belirtmeli ve o çalışmanın neden farklı olduğunu incelemelisiniz.
+ar: يعيد تحليل حذف دراسة في كل مرة إجراء التحليل التلوي مرة لكل دراسة مع استبعاد تلك الدراسة. فإذا غيّرت دراسةٌ واحدة التقدير المجمّع أو دلالته أو عدم التجانس كثيرًا، فإن استنتاجك يعتمد عليها، وعليك أن تذكر ذلك وأن تبحث لماذا تختلف تلك الدراسة.
+
+en: About Pooled
+tr: Pooled hakkında
+ar: حول Pooled
+
+en: Pooled is a free meta-analysis tool for people writing their first systematic review who need a correct forest plot without learning R first, and for R users who want a quick check or a starting script.
+tr: Pooled, önce R öğrenmeden doğru bir orman grafiğine ihtiyaç duyan, ilk sistematik derlemesini yazanlar ve hızlı bir kontrol ya da başlangıç betiği isteyen R kullanıcıları için ücretsiz bir meta-analiz aracıdır.
+ar: Pooled أداة مجانية للتحليل التلوي لمن يكتبون مراجعتهم المنهجية الأولى ويحتاجون إلى مخطط غابة صحيح دون تعلّم R أولًا، ولمستخدمي R الذين يريدون فحصًا سريعًا أو نصًا للبدء منه.
+
+en: How the numbers are produced
+tr: Sayılar nasıl üretiliyor
+ar: كيف تُنتَج الأرقام
+
+en: Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package, runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.
+tr: Pooled kendi başına hiçbir istatistik hesaplamaz. Verilerinizi ve ayarlarınızı meta paketini çağıran bir R betiği olarak yazar, bu betiği WebAssembly’ye derlenmiş R’da (webR) çalıştırır ve meta’nın döndürdüğünü gösterir. R betiği sekmesindeki betik, çalıştırılan betiğin kendisidir.
+ar: لا يجري Pooled أي إحصاء بنفسه. فهو يكتب بياناتك وإعداداتك على شكل نص R يستدعي حزمة meta، ويشغّل هذا النص في R مترجم إلى WebAssembly ‏(webR)، ويعرض ما تعيده meta. والنص الموجود في تبويب نص R هو النص الذي شُغّل.
+
+en: R and meta versions appear here once R has started.
+tr: R ve meta sürümleri, R başladıktan sonra burada görünür.
+ar: تظهر إصدارات R وmeta هنا بعد بدء تشغيل R.
+
+en: How it is checked
+tr: Nasıl doğrulanıyor
+ar: كيف يُتحقَّق منه
+
+en: Each data type is tested against the same data run directly through meta: the pooled estimate, its confidence interval, τ², I² and Q must match to six decimal places, as must each setting combination (effect measure, common vs random, REML vs DerSimonian-Laird, Hartung-Knapp on or off).
+tr: Her veri türü, doğrudan meta ile çalıştırılan aynı verilere karşı test edilir: havuzlanmış tahmin, güven aralığı, τ², I² ve Q altı ondalık basamağa kadar eşleşmelidir; her ayar kombinasyonu (etki ölçüsü, ortak ve rastgele, REML ve DerSimonian-Laird, Hartung-Knapp açık veya kapalı) için de aynısı geçerlidir.
+ar: يُختبر كل نوع من البيانات مقابل البيانات نفسها مشغَّلة مباشرة عبر meta: يجب أن يتطابق التقدير المجمّع وفترة ثقته وτ² وI² وQ حتى ست منازل عشرية، وكذلك كل تركيبة من الإعدادات (مقياس التأثير، المشترك مقابل العشوائي، REML مقابل DerSimonian-Laird، تعديل Hartung-Knapp مفعّلًا أو لا).
+
+en: Privacy
+tr: Gizlilik
+ar: الخصوصية
+
+en: R runs inside your browser. The data you enter is never sent to a server and is not stored anywhere except, if your browser allows it, a draft kept on this device so a reload does not lose your table.
+tr: R tarayıcınızın içinde çalışır. Girdiğiniz veriler hiçbir zaman bir sunucuya gönderilmez ve hiçbir yerde saklanmaz; tek istisna, tarayıcınız izin veriyorsa, sayfa yenilendiğinde tablonuzun kaybolmaması için bu cihazda tutulan bir taslaktır.
+ar: يعمل R داخل متصفحك. لا تُرسَل البيانات التي تدخلها إلى أي خادم ولا تُخزَّن في أي مكان، باستثناء مسودة تُحفظ على هذا الجهاز إن سمح متصفحك بذلك، كي لا يضيع جدولك عند إعادة تحميل الصفحة.
+
+en: How to cite
+tr: Nasıl atıf yapılır
+ar: كيفية الاستشهاد
+
+en: Please cite the meta package, which does the analysis:
+tr: Lütfen analizi yapan meta paketine atıf yapın:
+ar: يُرجى الاستشهاد بحزمة meta التي تجري التحليل:
+
+en: And, if you wish, R itself (R Core Team, R: A language and environment for statistical computing) and Pooled by name.
+tr: Ve dilerseniz R’ın kendisine (R Core Team, R: A language and environment for statistical computing) ve adıyla Pooled’a.
+ar: وإن شئت، بـ R نفسه (R Core Team, R: A language and environment for statistical computing) وبـ Pooled بالاسم.
+
+en: Who built it
+tr: Kim yaptı
+ar: من صنعه
+
+en: Pooled was built by Ahmed as an open tool for students and junior doctors doing systematic reviews.
+tr: Pooled, sistematik derleme yapan öğrenciler ve genç hekimler için açık bir araç olarak Ahmed tarafından yapıldı.
+ar: صنع أحمد Pooled أداةً مفتوحة للطلاب وصغار الأطباء الذين يُعدّون مراجعات منهجية.
+
+en: Statistics by the meta package for R. R in the browser by webR.
+tr: İstatistikler R için meta paketiyle. Tarayıcıda R, webR ile.
+ar: الإحصاءات بحزمة meta للغة R. وR في المتصفح بواسطة webR.
+
+en: Footer
+tr: Alt bilgi
+ar: تذييل الصفحة
+
+en: Paste a table
+tr: Bir tablo yapıştırın
+ar: الصق جدولًا
+
+en: Copy the rows from Excel or Google Sheets, with or without the header row, and paste them here. Columns must be in this order: <span id="paste-cols"></span>.
+tr: Satırları Excel veya Google E-Tablolar’dan, başlık satırıyla ya da olmadan kopyalayıp buraya yapıştırın. Sütunlar şu sırada olmalıdır: <span id="paste-cols"></span>.
+ar: انسخ الصفوف من Excel أو Google Sheets، مع صف العناوين أو بدونه، والصقها هنا. يجب أن تكون الأعمدة بهذا الترتيب: <span id="paste-cols"></span>.
+
+en: Cancel
+tr: İptal
+ar: إلغاء
+
+en: Fill the table
+tr: Tabloyu doldur
+ar: املأ الجدول
+
+en: Copy this file
+tr: Bu dosyayı kopyalayın
+ar: انسخ هذا الملف
+
+en: This browser did not allow the download. Copy the contents instead.
+tr: Bu tarayıcı indirmeye izin vermedi. Bunun yerine içeriği kopyalayın.
+ar: لم يسمح هذا المتصفح بالتنزيل. انسخ المحتوى بدلًا من ذلك.
+
+en: Close
+tr: Kapat
+ar: إغلاق
+
+en: Drop to open
+tr: Açmak için bırakın
+ar: أفلت الملف لفتحه
+
+en: A saved Pooled analysis, or a CSV of your studies
+tr: Kayıtlı bir Pooled analizi veya çalışmalarınızın CSV dosyası
+ar: تحليل Pooled محفوظ، أو ملف CSV لدراساتك
+
+en: Meta-analysis in your browser, computed by R’s meta package. Paste your studies; get the pooled estimate, heterogeneity, forest and funnel plots, leave-one-out analysis and the R script that reproduces them.
+tr: Tarayıcınızda, R’ın meta paketiyle hesaplanan meta-analiz. Çalışmalarınızı yapıştırın; havuzlanmış tahmini, heterojenliği, orman ve huni grafiklerini, birini dışarıda bırakma analizini ve bunları yeniden üreten R betiğini alın.
+ar: تحليل تلوي في متصفحك تحسبه حزمة meta في R. الصق دراساتك، واحصل على التقدير المجمّع وعدم التجانس ومخططَي الغابة والقمع وتحليل حذف دراسة في كل مرة ونص R الذي يعيد إنتاجها.
+
+en: Example of a generated R script
+tr: Üretilmiş bir R betiği örneği
+ar: مثال على نص R مُولَّد
+
+en: Pasted table
+tr: Yapıştırılan tablo
+ar: الجدول الملصوق
+
+en: File contents
+tr: Dosya içeriği
+ar: محتوى الملف

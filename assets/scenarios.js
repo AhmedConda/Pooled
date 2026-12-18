@@ -165,6 +165,7 @@ export const PLOT_DEFAULTS = {
   sort: 'entered', extra: '',
   funnel_contour: false, funnel_studlab: false, funnel_col: '#1b1d22', funnel_pch: 21, funnel_cex: 1.2,
   export_dpi: 300, export_scale: 1,
+  plot_lang: 'en',
   // Leave-one-out plot. Defaults are meta's own, so nothing is written to R until changed.
   loo_sort: 'entered', loo_type: 'square', loo_prediction: true,
   loo_show_pval: true, loo_show_tau2: true, loo_show_tau: true, loo_show_I2: true,
@@ -195,6 +196,96 @@ export const LOO_FROM_FOREST = {
   loo_col_diamond: 'col_diamond', loo_col_diamond_lines: 'col_diamond_lines', loo_col_predict: 'col_predict',
   loo_font: 'font', loo_fontsize: 'fontsize', loo_digits: 'digits',
 };
+
+// --- Plot language ----------------------------------------------------------
+// The words meta draws in the plots, for the plot language the user picks.
+// English writes nothing extra: meta's own labels are English.
+export const PLOT_LANGS = [['en', 'English'], ['tr', 'Türkçe'], ['ar', 'العربية']];
+const PT = {
+  tr: {
+    study: 'Çalışma', source: 'Kaynak', events: 'Olay', total: 'Toplam', mean: 'Ortalama', sd: 'SS',
+    ci: '%95 GA', cipi: '%95 GA/TA', weight: 'Ağırlık', wC: 'Ağırlık\n(ortak)', wR: 'Ağırlık\n(rastgele)',
+    exp: 'Deney', ctrl: 'Kontrol', common: 'Ortak etki modeli', random: 'Rastgele etkiler modeli', predict: 'Tahmin aralığı',
+    het: 'Heterojenite: ', overall: 'Genel etki testi: ', overallC: 'Genel etki testi (ortak etki): ', overallR: 'Genel etki testi (rastgele etkiler): ',
+    tot: 'Toplam', totC: 'Toplam (ortak etki)', totR: 'Toplam (rastgele etkiler)',
+    totCI: 'Toplam (%95 GA)', totCCI: 'Toplam (ortak etki, %95 GA)', totRCI: 'Toplam (rastgele etkiler, %95 GA)',
+    pval: 'P değeri', se: 'Standart hata', omitting: 'Hariç: ', loo: 'Birini dışarıda bırakma', prop: 'Oran',
+    fixed: 'Sabit', rnd: 'Rastgele', fixrnd: 'Sabit + Rastgele',
+    sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı' },
+    funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama' },
+    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi için Egger testi', 'Egger testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi'],
+    names: { binary: 'İki grup, olaylar', continuous: 'İki grup, ortalamalar', proportion: 'Tek grup, oranlar', mean: 'Tek grup, ortalamalar', generic: 'Makalelerden oranlar' },
+  },
+  ar: {
+    study: 'الدراسة', source: 'المصدر', events: 'الأحداث', total: 'المجموع', mean: 'المتوسط', sd: 'الانحراف المعياري',
+    ci: 'فترة الثقة 95%', cipi: 'فترة الثقة/التنبؤ 95%', weight: 'الوزن', wC: 'الوزن\n(المشترك)', wR: 'الوزن\n(العشوائي)',
+    exp: 'التجريبية', ctrl: 'الضابطة', common: 'نموذج التأثير المشترك', random: 'نموذج التأثيرات العشوائية', predict: 'فترة التنبؤ',
+    het: 'عدم التجانس: ', overall: 'اختبار التأثير الكلي: ', overallC: 'اختبار التأثير الكلي (المشترك): ', overallR: 'اختبار التأثير الكلي (العشوائي): ',
+    tot: 'المجموع', totC: 'المجموع (التأثير المشترك)', totR: 'المجموع (التأثيرات العشوائية)',
+    totCI: 'المجموع (فترة الثقة 95%)', totCCI: 'المجموع (المشترك، فترة الثقة 95%)', totRCI: 'المجموع (العشوائي، فترة الثقة 95%)',
+    pval: 'القيمة الاحتمالية', se: 'الخطأ المعياري', omitting: 'باستثناء ', loo: 'حذف دراسة في كل مرة', prop: 'النسبة',
+    fixed: 'ثابت', rnd: 'عشوائي', fixrnd: 'ثابت + عشوائي',
+    sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر' },
+    funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي' },
+    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار إيغر لعدم تماثل مخطط القمع', 'يحتاج اختبار إيغر إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة'],
+    names: { binary: 'مجموعتان، أحداث', continuous: 'مجموعتان، متوسطات', proportion: 'مجموعة واحدة، نسب', mean: 'مجموعة واحدة، متوسطات', generic: 'نسب من الأبحاث' },
+  },
+};
+const plotText = p => PT[p?.plot_lang] || null;
+const PROP = new Set(['PLOGIT', 'PFT', 'PAS', 'PLN', 'PRAW']);
+// The columns forest() draws for each data type and layout (checked against meta in tests).
+export function forestCols(scn, st) {
+  const lay = st.plot?.layout || 'meta';
+  const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], proportion: ['event.e', 'n.e'], mean: ['n.e', 'mean.e', 'sd.e'], generic: ['TE', 'seTE'] }[scn];
+  const rev = { continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], mean: ['mean.e', 'sd.e', 'n.e'] }[scn] || data;
+  const w = scn === 'proportion' && st.method === 'GLMM' ? [] : [...(st.common ? ['w.common'] : []), ...(st.random ? ['w.random'] : [])];
+  if (lay === 'JAMA') return { left: ['studlab', 'effect.ci'], right: [] };
+  if (lay === 'RevMan5') return { left: ['studlab', ...rev, ...w, 'effect.ci'], right: [] };
+  return { left: ['studlab', ...data], right: ['effect', 'ci', ...w] };
+}
+const rVec = labs => (labs.some(x => x != null) ? `c(${labs.map(x => (x == null ? 'NA' : rStr(x))).join(', ')})` : null);
+function forestLangArgs(scn, st) {
+  const p = st.plot, L = plotText(p); if (!L) return [];
+  const a = [], lay = p.layout, both = st.common && st.random, sm = st.sm;
+  const smName = PROP.has(sm) ? L.prop : L.sm[sm];
+  const abbr = PROP.has(sm) ? L.prop : (['MRAW', 'MLN'].includes(sm) ? L.mean : sm);
+  const method = { MH: 'MH', Peto: 'Peto', GLMM: 'GLMM' }[st.method] || 'IV';
+  const revHead = smName ? `${smName}\n${method}, ${both ? L.fixrnd : st.random ? L.rnd : L.fixed}, ${L.ci}` : null;
+  const lab = c => {
+    if (c === 'studlab') return lay === 'JAMA' ? L.source : L.study;
+    if (/^event/.test(c)) return L.events;
+    if (/^n(\.|$)/.test(c)) return L.total;
+    if (/^mean/.test(c)) return L.mean;
+    if (/^sd/.test(c)) return L.sd;
+    if (c === 'ci') return L.ci;
+    if (c === 'w.common') return both ? L.wC : L.weight;
+    if (c === 'w.random') return both ? L.wR : L.weight;
+    if (c === 'effect') return PROP.has(sm) ? L.prop : null;
+    if (c === 'effect.ci') return lay === 'JAMA' ? `${abbr} (${L.ci})` : revHead;
+    return null;
+  };
+  // Your own leftcols / rightcols in the extra arguments win: labels would no longer line up.
+  if (!/\b(left|right)(cols|labs)\b/.test(p.extra || '')) {
+    const { left, right } = forestCols(scn, st);
+    const l = rVec(left.map(lab)), r = rVec(right.map(lab));
+    if (l) a.push(`leftlabs = ${l}`);
+    if (r) a.push(`rightlabs = ${r}`);
+  }
+  const SC = SCENARIOS[scn];
+  if (SC.arms && !st.labels?.e) a.push(`label.e = ${rStr(L.exp)}`);
+  if (SC.arms && !st.labels?.c) a.push(`label.c = ${rStr(L.ctrl)}`);
+  if (!st.labels?.smlab && lay !== 'JAMA') { const h = lay === 'RevMan5' ? revHead : smName; if (h) a.push(`smlab = ${rStr(h)}`); }
+  const txt = lay === 'RevMan5' ? [both ? L.totCCI : L.totCI, both ? L.totRCI : L.totCI] : lay === 'JAMA' ? [both ? L.totC : L.tot, both ? L.totR : L.tot] : [L.common, L.random];
+  if (st.common) a.push(`text.common = ${rStr(txt[0])}`);
+  if (st.random) a.push(`text.random = ${rStr(txt[1])}`);
+  if (st.random && st.prediction) a.push(`text.predict = ${rStr(L.predict)}`);
+  if (p.show_het) a.push(`hetlab = ${rStr(L.het)}`);
+  if (p.test_overall) {
+    if (st.common) a.push(`label.test.overall.common = ${rStr(both ? L.overallC : L.overall)}`);
+    if (st.random) a.push(`label.test.overall.random = ${rStr(both ? L.overallR : L.overall)}`);
+  }
+  return a;
+}
 
 // --- R code builders -------------------------------------------------------
 
@@ -242,7 +333,7 @@ export function modelCode(scn, st) {
 
 const csv = s => String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
 
-export function forestCode(st, obj = 'm') {
+export function forestCode(st, obj = 'm', scn = st.scn) {
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj];
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
@@ -272,6 +363,7 @@ export function forestCode(st, obj = 'm') {
   if (!p.show_weights && obj === 'm') a.push(st.random && !st.common ? 'weight.study = "same"' : 'weight.study = "same"');
   if (!p.show_het) a.push('hetstat = FALSE');
   if (p.test_overall) a.push('test.overall = TRUE');
+  if (obj === 'm' && scn) a.push(...forestLangArgs(scn, st));
   if (p.extra && p.extra.trim()) a.push(p.extra.trim().replace(/^,|,$/g, ''));
   return `forest(${a.join(',\n       ')})`;
 }
@@ -282,6 +374,12 @@ export function funnelCode(st) {
   if (p.funnel_studlab) a.push('studlab = TRUE');
   a.push(`pch = ${p.funnel_pch}`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+  const L = plotText(p);
+  if (L) {
+    const x = L.funnel[st.sm] || L.sm[st.sm];
+    if (!st.labels?.xlab && x) a.push(`xlab = ${rStr(x)}`);
+    a.push(`ylab = ${rStr(L.se)}`);
+  }
   if (p.font !== 'sans') a.push(`family = ${rStr(p.font)}`);
   return `funnel(${a.join(', ')})`;
 }
@@ -298,13 +396,16 @@ export function looCode(st) {
   return `m.inf <- metainf(m, pooled = "${pooled}"${sv ? `, sortvar = ${sv}` : ''})`;
 }
 
+export const looHasP = st => !['proportion', 'mean'].includes(st.scn);
 export function looForestCode(st) {
   const p = st.plot, d = PLOT_DEFAULTS, a = ['m.inf'];
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
   if (p.loo_smlab && p.loo_smlab.trim()) a.push(`smlab = ${rStr(p.loo_smlab.trim())}`);
-  const extra = ['pval', 'tau2', 'tau', 'I2'].filter(c => p['loo_show_' + c] !== false);
-  if (extra.length < 4) a.push(`rightcols = c(${['effect', 'ci', ...extra].map(rStr).join(', ')})`);
+  // metainf() has no p value column for one-group data (no null hypothesis to test).
+  const cols = looHasP(st) ? ['pval', 'tau2', 'tau', 'I2'] : ['tau2', 'tau', 'I2'];
+  const extra = cols.filter(c => p['loo_show_' + c] !== false);
+  if (extra.length < cols.length) a.push(`rightcols = c(${['effect', 'ci', ...extra].map(rStr).join(', ')})`);
   if (st.prediction && p.loo_prediction === false) a.push('prediction = FALSE');
   if (p.loo_type === 'diamond') a.push('type = "diamond"');
   if (p.loo_xlim_lo !== '' && p.loo_xlim_hi !== '' && !Number.isNaN(+p.loo_xlim_lo) && !Number.isNaN(+p.loo_xlim_hi)) a.push(`xlim = c(${+p.loo_xlim_lo}, ${+p.loo_xlim_hi})`);
@@ -323,21 +424,37 @@ export function looForestCode(st) {
   set('loo_col_diamond', `col.diamond = ${rStr(p.loo_col_diamond)}`);
   set('loo_col_diamond_lines', `col.diamond.lines = ${rStr(p.loo_col_diamond_lines)}`);
   if (p.loo_col_predict !== d.loo_col_predict) a.push(`col.bg.predict = ${rStr(p.loo_col_predict)}`, `col.border.predict = ${rStr(p.loo_col_predict)}`);
+  const L = plotText(p);
+  let pre = '';
+  if (L) {
+    // metainf() names each row "Omitting <study>"; say it in the plot language.
+    pre = `m.inf$studlab <- sub("^Omitting ", ${rStr(L.omitting)}, m.inf$studlab)\n`;
+    if (!/\b(left|right)(cols|labs)\b/.test(p.loo_extra || '')) {
+      a.push(`leftlabs = ${rStr(L.study)}`);
+      a.push(`rightlabs = ${rVec(['effect', 'ci', ...extra].map(c => (c === 'ci' ? L.cipi : c === 'pval' ? L.pval : null)))}`);
+    }
+    if (!(p.loo_smlab && p.loo_smlab.trim())) a.push(`smlab = ${rStr(L.loo)}`);
+    a.push(st.random ? `text.random = ${rStr(L.random)}` : `text.common = ${rStr(L.common)}`);
+    if (st.random && st.prediction && p.loo_prediction !== false) a.push(`text.predict = ${rStr(L.predict)}`);
+  }
   if (p.loo_extra && p.loo_extra.trim()) a.push(p.loo_extra.trim().replace(/^,|,$/g, ''));
-  return a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`;
+  return pre + (a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`);
 }
 
+const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Egger\'s test for funnel plot asymmetry', 'Egger\'s test needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis'];
 export function fullScript(scn, rows, st, versions) {
-  const S = SCENARIOS[scn];
+  const S = SCENARIOS[scn], L = plotText(st.plot);
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const k = rows.length;
+  // The comments follow the plot language too.
+  const c = (i, v = {}) => '# ' + (L ? L.script : SCRIPT_EN)[i].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
   return [
-    `# Meta-analysis script written by Pooled on ${date}`,
-    `# ${S.name}: ${S.fn}() from the meta package${versions ? ` (meta ${versions.meta}, ${versions.R})` : ''}`,
-    `# Run it in R or RStudio to get the same results and plots.`,
+    c(0, { date }),
+    c(1, { name: L ? L.names[scn] : S.name, fn: S.fn, ver: versions ? ` (meta ${versions.meta}, ${versions.R})` : '' }),
+    c(2),
     '',
-    '# install.packages("meta")   # once',
+    `# install.packages("meta")   ${c(3)}`,
     'library(meta)',
     '',
     dataFrameCode(scn, rows),
@@ -345,16 +462,16 @@ export function fullScript(scn, rows, st, versions) {
     modelCode(scn, st),
     'summary(m)',
     '',
-    '# Forest plot (add filename = "forest.pdf" to save it to a file)',
-    forestCode(st),
+    c(4),
+    forestCode(st, 'm', scn),
     '',
-    '# Funnel plot',
+    c(5),
     funnelCode(st),
     '',
-    k >= 10 ? '# Egger\'s test for funnel plot asymmetry\nmetabias(m, method.bias = "Egger")' :
-      `# Egger's test needs at least 10 studies (you have ${k}), so it is not run.\n# metabias(m, method.bias = "Egger")`,
+    k >= 10 ? `${c(6)}\nmetabias(m, method.bias = "Egger")` :
+      `${c(7, { k })}\n# metabias(m, method.bias = "Egger")`,
     '',
-    '# Leave-one-out sensitivity analysis',
+    c(8),
     looCode(st),
     'm.inf',
     looForestCode(st),

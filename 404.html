@@ -10,7 +10,7 @@
 <link rel="icon" href="/Pooled/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap">
 <style>
 :root{color-scheme:light dark;--paper:light-dark(#fbf9f5,#121317);--ink:light-dark(#16181d,#ece7dd);--mute:light-dark(#5b5e66,#a39e94);--rule:light-dark(#dcd5c8,#30323a);--acc:light-dark(#8c1c24,#e2747a);--acc-ink:light-dark(#fff,#16181d)}
 *{box-sizing:border-box}
@@ -30,19 +30,38 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* Light or dark: apply the saved choice before the page draws, so it never flashes. */
 (function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
 </script>
-<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style>
+<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[lang=ar] h1,:root[lang=ar] .fig,:root[lang=ar] .brand{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-style:normal;letter-spacing:0}:root[lang=ar] h1{line-height:1.35}</style>
 </head>
 <body>
 <main>
   <a class="brand" href="/Pooled/"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
-  <p class="fig">Error 404</p>
-  <h1>This page is not in the journal.</h1>
-  <p>The address may be mistyped, or the page has moved. Everything in Pooled lives on one page, so the links below will get you there.</p>
+  <p class="fig" data-k="fig">Error 404</p>
+  <h1 data-k="h1">This page is not in the journal.</h1>
+  <p data-k="p">The address may be mistyped, or the page has moved. Everything in Pooled lives on one page, so the links below will get you there.</p>
   <div class="row">
-    <a class="btn primary" href="/Pooled/#analyze">Start an analysis</a>
-    <a class="btn" href="/Pooled/">Home</a>
-    <a class="btn" href="/Pooled/#learn">Learn</a>
+    <a class="btn primary" href="/Pooled/#analyze" data-k="start">Start an analysis</a>
+    <a class="btn" href="/Pooled/" data-k="home">Home</a>
+    <a class="btn" href="/Pooled/#learn" data-k="learn">Learn</a>
   </div>
 </main>
+<script>
+/* The visitor's language (the same choice the main page saves). */
+(function () {
+  var T = {
+    tr: { title: 'Sayfa bulunamadı · Pooled', fig: 'Hata 404', h1: 'Bu sayfa dergide yok.', p: 'Adres yanlış yazılmış ya da sayfa taşınmış olabilir. Pooled’daki her şey tek bir sayfada; aşağıdaki bağlantılar sizi oraya götürür.', start: 'Analize başla', home: 'Ana sayfa', learn: 'Öğren' },
+    ar: { title: 'الصفحة غير موجودة · Pooled', fig: 'خطأ 404', h1: 'هذه الصفحة ليست في المجلة.', p: 'ربما كُتب العنوان خطأً، أو نُقلت الصفحة. كل ما في Pooled موجود في صفحة واحدة، والروابط أدناه توصلك إليها.', start: 'ابدأ تحليلًا', home: 'الصفحة الرئيسية', learn: 'تعلّم' }
+  };
+  var l = 'en';
+  try { l = localStorage.getItem('pooled.lang') || ''; } catch (e) {}
+  if (!T[l]) { l = 'en'; var n = navigator.languages || [navigator.language || '']; for (var i = 0; i < n.length; i++) { var b = String(n[i]).slice(0, 2).toLowerCase(); if (T[b] || b === 'en') { l = b; break; } } }
+  if (!T[l]) return;
+  var d = T[l], h = document.documentElement;
+  h.lang = l; h.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.title = d.title;
+  var els = document.querySelectorAll('[data-k]');
+  for (var j = 0; j < els.length; j++) els[j].textContent = d[els[j].getAttribute('data-k')];
+  if (l === 'ar') document.body.style.fontFamily = '"IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif';
+})();
+</script>
 </body>
 </html>

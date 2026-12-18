@@ -6,6 +6,10 @@
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('cdn');
 const CDN = 'https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/';
 const REPO = 'https://repo.r-wasm.org/';
+// R's own fonts have no Arabic letters. Arabic plot labels need this font, and R only
+// sees fonts that are in place before it first draws text, so it is added at startup.
+const AR_FONTS = { Regular: 400, Bold: 700 };
+const arFontURL = w => `https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-arabic@5.3.1/arabic-${w}-normal.ttf`;
 // On a local preview we serve a vendored copy (fast, offline); hosted, the public CDNs.
 const VENDOR = new URL('../webr/webr.js', import.meta.url).href;
 // Use the vendored copy only when it is really there; otherwise fall back to the CDNs.
@@ -25,10 +29,16 @@ export function startEngine() {
   ready = (async () => {
     const t0 = performance.now();
     emit({ phase: 'loading', step: 1, label: 'Starting R', detail: 'Downloading the R runtime (about 20 MB, cached after the first visit)' });
+    const fontsP = Promise.all(Object.entries(AR_FONTS).map(([name, w]) =>
+      fetch(arFontURL(w)).then(r => (r.ok ? r.arrayBuffer() : null), () => null).then(b => [name, b])));
     const useVendor = await hasVendor();
     const { WebR } = await import(useVendor ? VENDOR : CDN + 'webr.js');
     webR = new WebR({ baseUrl: useVendor ? new URL('../webr/', import.meta.url).href : CDN, repoUrl: useVendor ? new URL('../repo/', import.meta.url).href : REPO, interactive: false });
     await webR.init();
+    // The Arabic font goes in a fonts folder that has no prebuilt font index (the one in
+    // /usr/share/fonts would hide it), before R first looks up fonts.
+    try { await webR.FS.mkdir('/home/web_user/fonts'); } catch { /* already there */ }
+    for (const [name, b] of await fontsP) if (b) await webR.FS.writeFile(`/home/web_user/fonts/NotoSansArabic-${name}.ttf`, new Uint8Array(b));
     emit({ step: 2, label: 'Installing meta', detail: 'Fetching the meta package and its dependencies' });
     let n = 0;
     const pump = (async () => {

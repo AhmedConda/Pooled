@@ -1,0 +1,1258 @@
+# Pooled translations: text the app writes as it runs (assets/app.js).
+# Each entry: en (exact English key), tr, ar. Keep {placeholders} and HTML tags.
+
+en: Saved {name}
+tr: {name} kaydedildi
+ar: حُفظ {name}
+
+en: Another save is waiting for your answer.
+tr: Başka bir kaydetme işlemi yanıtınızı bekliyor.
+ar: هناك عملية حفظ أخرى تنتظر ردّك.
+
+en: This view cannot save files. Open Pooled in a browser tab to export.
+tr: Bu görünüm dosya kaydedemez. Dışa aktarmak için Pooled’ı bir tarayıcı sekmesinde açın.
+ar: لا يمكن لهذا العرض حفظ الملفات. افتح Pooled في تبويب متصفح للتصدير.
+
+en: Copy {name}
+tr: {name} dosyasını kopyalayın
+ar: انسخ {name}
+
+en: Copied to the clipboard
+tr: Panoya kopyalandı
+ar: نُسخ إلى الحافظة
+
+en: Select the text and copy it with Ctrl+C or Cmd+C
+tr: Metni seçip Ctrl+C veya Cmd+C ile kopyalayın
+ar: حدّد النص وانسخه بـ Ctrl+C أو Cmd+C
+
+en: Odds ratio
+tr: Odds oranı
+ar: نسبة الأرجحية
+
+en: Risk ratio
+tr: Risk oranı
+ar: نسبة الخطر
+
+en: Risk difference
+tr: Risk farkı
+ar: فرق الخطر
+
+en: Mean difference
+tr: Ortalama fark
+ar: فرق المتوسطات
+
+en: Standardised mean difference
+tr: Standartlaştırılmış ortalama fark
+ar: الفرق المعياري بين المتوسطات
+
+en: Hazard ratio
+tr: Hazard oranı
+ar: نسبة المخاطر
+
+en: Proportion
+tr: Oran
+ar: النسبة
+
+en: Mean
+tr: Ortalama
+ar: المتوسط
+
+en: {lo} to {hi}
+tr: {lo} ile {hi} arası
+ar: من {lo} إلى {hi}
+
+en: Study
+tr: Çalışma
+ar: الدراسة
+
+en: Risk ratio (95% CI)
+tr: Risk oranı (%95 GA)
+ar: نسبة الخطر (فترة الثقة 95%)
+
+en: RR [95% CI]
+tr: RR [%95 GA]
+ar: RR [فترة الثقة 95%]
+
+en: Weight
+tr: Ağırlık
+ar: الوزن
+
+en: Prediction
+tr: Tahmin
+ar: التنبؤ
+
+en: Favours {x}
+tr: {x} lehine
+ar: لصالح {x}
+
+en: Each square is a study, sized by weight
+tr: Her kare bir çalışmadır, boyutu ağırlığını gösterir
+ar: كل مربع دراسة، وحجمه بحسب وزنها
+
+en: Pooled risk ratio, {v}
+tr: Havuzlanmış risk oranı, {v}
+ar: نسبة الخطر المجمّعة، {v}
+
+en: Each square is a study, sized by its weight
+tr: Her kare bir çalışmadır, boyutu ağırlığını gösterir
+ar: كل مربع دراسة، وحجمه بحسب وزنها
+
+en: The pooled risk ratio, {v}
+tr: Havuzlanmış risk oranı, {v}
+ar: نسبة الخطر المجمّعة، {v}
+
+en: Where a new study would likely fall
+tr: Yeni bir çalışmanın büyük olasılıkla düşeceği yer
+ar: حيث يُرجَّح أن تقع دراسة جديدة
+
+en: Drawing…
+tr: Çiziliyor…
+ar: جارٍ الرسم…
+
+en: Remove
+tr: Kaldır
+ar: إزالة
+
+en: {col}, row {n}
+tr: {col}, satır {n}
+ar: {col}، الصف {n}
+
+en: Remove row {n}
+tr: {n}. satırı kaldır
+ar: أزل الصف {n}
+
+en: Table cleared. Undo brings it back.
+tr: Tablo temizlendi. Geri al ile geri getirebilirsiniz.
+ar: مُسح الجدول. يعيده زر التراجع.
+
+en: Example loaded: {title}
+tr: Örnek yüklendi: {title}
+ar: حُمّل المثال: {title}
+
+en: Filled 1 row, matched by column names
+tr: 1 satır dolduruldu, sütun adlarıyla eşleştirildi
+ar: مُلئ صف واحد، مع المطابقة بأسماء الأعمدة
+
+en: Filled 1 row
+tr: 1 satır dolduruldu
+ar: مُلئ صف واحد
+
+en: Filled {n} rows, matched by column names
+tr: {n} satır dolduruldu, sütun adlarıyla eşleştirildi
+ar: مُلئت الصفوف ({n})، مع المطابقة بأسماء الأعمدة
+
+en: Filled {n} rows
+tr: {n} satır dolduruldu
+ar: مُلئت الصفوف ({n})
+
+en: That file looks empty
+tr: Bu dosya boş görünüyor
+ar: يبدو هذا الملف فارغًا
+
+en: That file is not a Pooled analysis.
+tr: Bu dosya bir Pooled analizi değil.
+ar: هذا الملف ليس تحليلًا من Pooled.
+
+en: That is a plot theme file. Load it under Forest plot › Customise › Theme.
+tr: Bu bir grafik teması dosyası. Orman grafiği › Özelleştir › Tema altından yükleyin.
+ar: هذا ملف سمة للمخطط. حمّله من مخطط الغابة › تخصيص › السمة.
+
+en: That analysis uses a data type this version of Pooled does not know.
+tr: Bu analiz, Pooled’ın bu sürümünün tanımadığı bir veri türü kullanıyor.
+ar: يستخدم هذا التحليل نوع بيانات لا يعرفه هذا الإصدار من Pooled.
+
+en: That analysis file has no study table.
+tr: Bu analiz dosyasında çalışma tablosu yok.
+ar: لا يحتوي ملف التحليل هذا على جدول دراسات.
+
+en: That analysis has more than 2,000 studies, which Pooled does not support.
+tr: Bu analizde 2.000’den fazla çalışma var; Pooled bunu desteklemiyor.
+ar: يحتوي هذا التحليل على أكثر من 2,000 دراسة، وهذا ما لا يدعمه Pooled.
+
+en: the analysis
+tr: analiz
+ar: التحليل
+
+en: Opened {file}: 1 study
+tr: {file} açıldı: 1 çalışma
+ar: فُتح {file}: دراسة واحدة
+
+en: Opened {file}: {n} studies
+tr: {file} açıldı: {n} çalışma
+ar: فُتح {file}: عدد الدراسات {n}
+
+en: Its extra forest() arguments were not applied: they are R code, so add them yourself if you trust them.
+tr: Ek forest() argümanları uygulanmadı: bunlar R kodudur, güveniyorsanız kendiniz ekleyin.
+ar: لم تُطبَّق وسائط forest() الإضافية فيه: فهي شيفرة R، لذا أضفها بنفسك إن كنت تثق بها.
+
+en: Back to your previous analysis
+tr: Önceki analizinize dönüldü
+ar: عدتَ إلى تحليلك السابق
+
+en: That file is too large to be a Pooled analysis.
+tr: Bu dosya bir Pooled analizi olamayacak kadar büyük.
+ar: هذا الملف أكبر من أن يكون تحليلًا من Pooled.
+
+en: Files
+tr: Dosyalar
+ar: الملفات
+
+en: That file is too large.
+tr: Bu dosya çok büyük.
+ar: هذا الملف كبير جدًا.
+
+en: Loaded {file} into the table
+tr: {file} tabloya yüklendi
+ar: حُمّل {file} في الجدول
+
+en: Row {n}
+tr: Satır {n}
+ar: الصف {n}
+
+en: Row {n} has no study name.
+tr: {n}. satırda çalışma adı yok.
+ar: لا يوجد اسم دراسة في الصف {n}.
+
+en: {name}: “{col}” is not a number (“{value}”).
+tr: {name}: “{col}” bir sayı değil (“{value}”).
+ar: {name}: «{col}» ليس رقمًا («{value}»).
+
+en: {name}: “{col}” is empty.
+tr: {name}: “{col}” boş.
+ar: {name}: «{col}» فارغ.
+
+en: {name}: “{col}” must be a whole number of 0 or more.
+tr: {name}: “{col}” 0 veya daha büyük bir tam sayı olmalıdır.
+ar: {name}: يجب أن يكون «{col}» عددًا صحيحًا يساوي 0 أو أكثر.
+
+en: “{name}” appears twice. If these are different studies, give them different names (for example 2013a and 2013b).
+tr: “{name}” iki kez geçiyor. Bunlar farklı çalışmalarsa onlara farklı adlar verin (örneğin 2013a ve 2013b).
+ar: يظهر «{name}» مرتين. إن كانتا دراستين مختلفتين، فأعطهما اسمين مختلفين (مثلًا 2013a و2013b).
+
+en: {name}: {problem}
+tr: {name}: {problem}
+ar: {name}: {problem}
+
+en: the experimental total is 0.
+tr: deney grubu toplamı 0.
+ar: مجموع المجموعة التجريبية يساوي 0.
+
+en: the control total is 0.
+tr: kontrol grubu toplamı 0.
+ar: مجموع المجموعة الضابطة يساوي 0.
+
+en: {events} events but only {n} patients in the experimental group.
+tr: deney grubunda {events} olay var ama yalnızca {n} hasta var.
+ar: عدد الأحداث {events} لكن عدد المرضى في المجموعة التجريبية {n} فقط.
+
+en: {events} events but only {n} patients in the control group.
+tr: kontrol grubunda {events} olay var ama yalnızca {n} hasta var.
+ar: عدد الأحداث {events} لكن عدد المرضى في المجموعة الضابطة {n} فقط.
+
+en: {name} has no events in either group. meta leaves it out of odds and risk ratio pooling.
+tr: {name} çalışmasında iki grupta da olay yok. meta bu çalışmayı odds ve risk oranı havuzlamasının dışında bırakır.
+ar: لا توجد أحداث في أيٍّ من مجموعتَي {name}. يستبعدها meta من تجميع نسبة الأرجحية ونسبة الخطر.
+
+en: {name} has a zero cell, so meta adds 0.5 to each of its cells (continuity correction).
+tr: {name} çalışmasında sıfır bir hücre var; bu yüzden meta her hücresine 0,5 ekler (süreklilik düzeltmesi).
+ar: في {name} خلية صفرية، لذا يضيف meta 0.5 إلى كل خلية من خلاياها (تصحيح الاستمرارية).
+
+en: the experimental SD must be above 0.
+tr: deney grubunun SS’si 0’dan büyük olmalıdır.
+ar: يجب أن يكون الانحراف المعياري للمجموعة التجريبية أكبر من 0.
+
+en: the control SD must be above 0.
+tr: kontrol grubunun SS’si 0’dan büyük olmalıdır.
+ar: يجب أن يكون الانحراف المعياري للمجموعة الضابطة أكبر من 0.
+
+en: needs at least 2 patients in the experimental group.
+tr: deney grubunda en az 2 hasta olmalıdır.
+ar: يحتاج إلى مريضين على الأقل في المجموعة التجريبية.
+
+en: needs at least 2 patients in the control group.
+tr: kontrol grubunda en az 2 hasta olmalıdır.
+ar: يحتاج إلى مريضين على الأقل في المجموعة الضابطة.
+
+en: the total is 0.
+tr: toplam 0.
+ar: المجموع يساوي 0.
+
+en: {events} events but only {n} patients.
+tr: {events} olay var ama yalnızca {n} hasta var.
+ar: عدد الأحداث {events} لكن عدد المرضى {n} فقط.
+
+en: the SD must be above 0.
+tr: SS 0’dan büyük olmalıdır.
+ar: يجب أن يكون الانحراف المعياري أكبر من 0.
+
+en: needs at least 2 patients.
+tr: en az 2 hasta olmalıdır.
+ar: يحتاج إلى مريضين على الأقل.
+
+en: a log mean needs a mean above 0.
+tr: log ortalama için ortalama 0’dan büyük olmalıdır.
+ar: يحتاج المتوسط اللوغاريتمي إلى متوسط أكبر من 0.
+
+en: ratios must be above 0. Enter the ratio itself, not its logarithm.
+tr: oranlar 0’dan büyük olmalıdır. Logaritmasını değil, oranın kendisini girin.
+ar: يجب أن تكون النسب أكبر من 0. أدخل النسبة نفسها، لا لوغاريتمها.
+
+en: the lower limit must be below the upper limit.
+tr: alt sınır üst sınırdan küçük olmalıdır.
+ar: يجب أن يكون الحد الأدنى أصغر من الحد الأعلى.
+
+en: the estimate lies outside its confidence interval.
+tr: tahmin, güven aralığının dışında kalıyor.
+ar: يقع التقدير خارج فترة ثقته.
+
+en: {name}: the interval is not symmetric on the log scale. Check that the numbers are a ratio and its 95% CI.
+tr: {name}: aralık log ölçekte simetrik değil. Sayıların bir oran ve onun %95 GA’sı olduğunu kontrol edin.
+ar: {name}: الفترة غير متماثلة على المقياس اللوغاريتمي. تحقّق من أن الأرقام نسبةٌ وفترة ثقتها 95%.
+
+en: A meta-analysis needs at least 2 studies; the table has {n}.
+tr: Bir meta-analiz en az 2 çalışma gerektirir; tabloda {n} var.
+ar: يحتاج التحليل التلوي إلى دراستين على الأقل؛ وفي الجدول {n}.
+
+en: The Peto method works only with the odds ratio. Choose odds ratio or another method.
+tr: Peto yöntemi yalnızca odds oranıyla çalışır. Odds oranını veya başka bir yöntemi seçin.
+ar: لا تعمل طريقة Peto إلا مع نسبة الأرجحية. اختر نسبة الأرجحية أو طريقة أخرى.
+
+en: {n} studies ready.
+tr: {n} çalışma hazır.
+ar: الدراسات جاهزة: {n}.
+
+en: 1 more note.
+tr: 1 not daha.
+ar: ملاحظة أخرى.
+
+en: {n} more notes.
+tr: {n} not daha.
+ar: ملاحظات أخرى: {n}.
+
+en: {short}. {fn}() from the meta package.
+tr: {short}. meta paketinden {fn}().
+ar: {short}. الدالة {fn}() من حزمة meta.
+
+en: At least one model must be shown.
+tr: En az bir model gösterilmelidir.
+ar: يجب عرض نموذج واحد على الأقل.
+
+en: {e} vs {c}
+tr: {e} ve {c}
+ar: {e} مقابل {c}
+
+en: Experimental
+tr: Deney
+ar: التجريبية
+
+en: control
+tr: kontrol
+ar: الضابطة
+
+en: Default labels
+tr: Varsayılan etiketler
+ar: التسميات الافتراضية
+
+en: + common
+tr: + ortak
+ar: + المشترك
+
+en: match device
+tr: cihaza uy
+ar: مطابق للجهاز
+
+en: light
+tr: açık
+ar: فاتح
+
+en: dark
+tr: koyu
+ar: داكن
+
+en: Colour mode: {mode}. Switch to {next}.
+tr: Renk modu: {mode}. {next} moda geç.
+ar: وضع الألوان: {mode}. التبديل إلى {next}.
+
+en: Colour mode: {mode}
+tr: Renk modu: {mode}
+ar: وضع الألوان: {mode}
+
+en: Colours match your device
+tr: Renkler cihazınıza uyuyor
+ar: الألوان مطابقة لجهازك
+
+en: Light mode
+tr: Açık mod
+ar: الوضع الفاتح
+
+en: Dark mode
+tr: Koyu mod
+ar: الوضع الداكن
+
+en: Data panel {w} pixels wide
+tr: Veri paneli {w} piksel genişliğinde
+ar: عرض لوحة البيانات {w} بكسل
+
+en: Stacked: data above, results below
+tr: Alt alta: veriler üstte, sonuçlar altta
+ar: متراكب: البيانات في الأعلى، والنتائج في الأسفل
+
+en: Side by side: drag the divider to resize
+tr: Yan yana: boyutlandırmak için ayırıcıyı sürükleyin
+ar: جنبًا إلى جنب: اسحب الفاصل لتغيير الحجم
+
+en: Fix the items marked in red to run the analysis.
+tr: Analizi çalıştırmak için kırmızıyla işaretli öğeleri düzeltin.
+ar: صحّح العناصر المعلَّمة بالأحمر لتشغيل التحليل.
+
+en: Running in R…
+tr: R’da çalışıyor…
+ar: يجري التشغيل في R…
+
+en: preview failed
+tr: önizleme başarısız oldu
+ar: فشلت المعاينة
+
+en: R draws this plot as soon as it has loaded.
+tr: R yüklenir yüklenmez bu grafiği çizer.
+ar: يرسم R هذا المخطط فور اكتمال تحميله.
+
+en: Preview computed in your browser. R is loading to compute the exact result…
+tr: Önizleme tarayıcınızda hesaplandı. Kesin sonucu hesaplamak için R yükleniyor…
+ar: حُسبت المعاينة في متصفحك. يجري تحميل R لحساب النتيجة الدقيقة…
+
+en: R stopped with an error.
+tr: R bir hatayla durdu.
+ar: توقّف R بسبب خطأ.
+
+en: Computed by meta {v} in {s} s · {k} studies
+tr: meta {v} ile {s} sn’de hesaplandı · {k} çalışma
+ar: حُسب بحزمة meta {v} في {s} ث · عدد الدراسات {k}
+
+en: R is not available.
+tr: R kullanılamıyor.
+ar: R غير متاح.
+
+en: Random-effects model
+tr: Rastgele etkiler modeli
+ar: نموذج التأثيرات العشوائية
+
+en: Common-effect model
+tr: Ortak etki modeli
+ar: نموذج التأثير المشترك
+
+en: Random- and common-effect models
+tr: Rastgele ve ortak etki modelleri
+ar: نموذجا التأثيرات العشوائية والتأثير المشترك
+
+en: Results appear here
+tr: Sonuçlar burada görünür
+ar: تظهر النتائج هنا
+
+en: Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.
+tr: Veri tablosuna en az iki çalışma girin. Havuzlanmış tahmin, heterojenlik ve grafikler siz yazdıkça güncellenir.
+ar: أدخل دراستين على الأقل في جدول البيانات. يتحدّث التقدير المجمّع وعدم التجانس والمخططات أثناء الكتابة.
+
+en: R could not fit this model
+tr: R bu modeli uyduramadı
+ar: تعذّر على R ملاءمة هذا النموذج
+
+en: the experimental group
+tr: deney grubu
+ar: المجموعة التجريبية
+
+en: the control group
+tr: kontrol grubu
+ar: المجموعة الضابطة
+
+en: the outcome
+tr: sonuç
+ar: النتيجة
+
+en: A pooled odds ratio of {est} means <b>{pct}% lower odds</b> of {out} in the exposed or treated group.
+tr: {est} değerindeki havuzlanmış odds oranı, maruz kalan veya tedavi edilen grupta {out} için <b>%{pct} daha düşük odds</b> anlamına gelir.
+ar: تعني نسبة الأرجحية المجمّعة {est} أن <b>أرجحية {out} أقل بنسبة {pct}%</b> في المجموعة المعرَّضة أو المعالَجة.
+
+en: A pooled odds ratio of {est} means <b>{pct}% higher odds</b> of {out} in the exposed or treated group.
+tr: {est} değerindeki havuzlanmış odds oranı, maruz kalan veya tedavi edilen grupta {out} için <b>%{pct} daha yüksek odds</b> anlamına gelir.
+ar: تعني نسبة الأرجحية المجمّعة {est} أن <b>أرجحية {out} أعلى بنسبة {pct}%</b> في المجموعة المعرَّضة أو المعالَجة.
+
+en: A pooled risk ratio of {est} means a <b>{pct}% lower risk</b> of {out} in the exposed or treated group.
+tr: {est} değerindeki havuzlanmış risk oranı, maruz kalan veya tedavi edilen grupta {out} için <b>%{pct} daha düşük risk</b> anlamına gelir.
+ar: تعني نسبة الخطر المجمّعة {est} أن <b>خطر {out} أقل بنسبة {pct}%</b> في المجموعة المعرَّضة أو المعالَجة.
+
+en: A pooled risk ratio of {est} means a <b>{pct}% higher risk</b> of {out} in the exposed or treated group.
+tr: {est} değerindeki havuzlanmış risk oranı, maruz kalan veya tedavi edilen grupta {out} için <b>%{pct} daha yüksek risk</b> anlamına gelir.
+ar: تعني نسبة الخطر المجمّعة {est} أن <b>خطر {out} أعلى بنسبة {pct}%</b> في المجموعة المعرَّضة أو المعالَجة.
+
+en: A pooled hazard ratio of {est} means a <b>{pct}% lower hazard</b> of {out} in the exposed or treated group.
+tr: {est} değerindeki havuzlanmış hazard oranı, maruz kalan veya tedavi edilen grupta {out} için <b>%{pct} daha düşük hazard</b> anlamına gelir.
+ar: تعني نسبة المخاطر المجمّعة {est} أن <b>معدّل خطورة {out} أقل بنسبة {pct}%</b> في المجموعة المعرَّضة أو المعالَجة.
+
+en: A pooled hazard ratio of {est} means a <b>{pct}% higher hazard</b> of {out} in the exposed or treated group.
+tr: {est} değerindeki havuzlanmış hazard oranı, maruz kalan veya tedavi edilen grupta {out} için <b>%{pct} daha yüksek hazard</b> anlamına gelir.
+ar: تعني نسبة المخاطر المجمّعة {est} أن <b>معدّل خطورة {out} أعلى بنسبة {pct}%</b> في المجموعة المعرَّضة أو المعالَجة.
+
+en: The odds of {out} were <b>{pct}% lower</b> with {e} than with {c}.
+tr: {out} odds’u {e} ile {c}’ye göre <b>%{pct} daha düşüktü</b>.
+ar: كانت أرجحية {out} <b>أقل بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The odds of {out} were <b>{pct}% higher</b> with {e} than with {c}.
+tr: {out} odds’u {e} ile {c}’ye göre <b>%{pct} daha yüksekti</b>.
+ar: كانت أرجحية {out} <b>أعلى بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The risk of {out} was <b>{pct}% lower</b> with {e} than with {c}.
+tr: {out} riski {e} ile {c}’ye göre <b>%{pct} daha düşüktü</b>.
+ar: كان خطر {out} <b>أقل بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The risk of {out} was <b>{pct}% higher</b> with {e} than with {c}.
+tr: {out} riski {e} ile {c}’ye göre <b>%{pct} daha yüksekti</b>.
+ar: كان خطر {out} <b>أعلى بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The hazard of {out} was <b>{pct}% lower</b> with {e} than with {c}.
+tr: {out} hazard’ı {e} ile {c}’ye göre <b>%{pct} daha düşüktü</b>.
+ar: كان معدّل خطورة {out} <b>أقل بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The hazard of {out} was <b>{pct}% higher</b> with {e} than with {c}.
+tr: {out} hazard’ı {e} ile {c}’ye göre <b>%{pct} daha yüksekti</b>.
+ar: كان معدّل خطورة {out} <b>أعلى بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: About <b>{n} fewer</b> patients per 100 had {out} with {e} than with {c}.
+tr: {e} ile, {c}’ye göre her 100 hastada yaklaşık <b>{n} hasta daha az</b> {out} yaşadı.
+ar: أصيب بـ {out} نحو <b>{n} مرضى أقل</b> من كل 100 مع {e} مقارنة بـ {c}.
+
+en: About <b>{n} more</b> patients per 100 had {out} with {e} than with {c}.
+tr: {e} ile, {c}’ye göre her 100 hastada yaklaşık <b>{n} hasta daha fazla</b> {out} yaşadı.
+ar: أصيب بـ {out} نحو <b>{n} مرضى أكثر</b> من كل 100 مع {e} مقارنة بـ {c}.
+
+en: {outcome} was <b>{d} lower</b> on average with {e} than with {c}.
+tr: {outcome}, {e} ile {c}’ye göre ortalama <b>{d} daha düşüktü</b>.
+ar: كان {outcome} <b>أقل بمقدار {d}</b> في المتوسط مع {e} مقارنة بـ {c}.
+
+en: {outcome} was <b>{d} higher</b> on average with {e} than with {c}.
+tr: {outcome}, {e} ile {c}’ye göre ortalama <b>{d} daha yüksekti</b>.
+ar: كان {outcome} <b>أعلى بمقدار {d}</b> في المتوسط مع {e} مقارنة بـ {c}.
+
+en: The outcome
+tr: Sonuç
+ar: النتيجة
+
+en: A standardised difference of {d} is <b>smaller than small</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).
+tr: {d} değerindeki standartlaştırılmış fark, Cohen’in kaba ölçütüne göre <b>küçükten de küçüktür</b> (0,2 küçük, 0,5 orta, 0,8 büyük).
+ar: الفرق المعياري {d} <b>أصغر من الصغير</b> وفق دليل كوهين التقريبي (0.2 صغير، 0.5 متوسط، 0.8 كبير).
+
+en: A standardised difference of {d} is <b>small</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).
+tr: {d} değerindeki standartlaştırılmış fark, Cohen’in kaba ölçütüne göre <b>küçüktür</b> (0,2 küçük, 0,5 orta, 0,8 büyük).
+ar: الفرق المعياري {d} <b>صغير</b> وفق دليل كوهين التقريبي (0.2 صغير، 0.5 متوسط، 0.8 كبير).
+
+en: A standardised difference of {d} is <b>medium</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).
+tr: {d} değerindeki standartlaştırılmış fark, Cohen’in kaba ölçütüne göre <b>ortadır</b> (0,2 küçük, 0,5 orta, 0,8 büyük).
+ar: الفرق المعياري {d} <b>متوسط</b> وفق دليل كوهين التقريبي (0.2 صغير، 0.5 متوسط، 0.8 كبير).
+
+en: A standardised difference of {d} is <b>large</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).
+tr: {d} değerindeki standartlaştırılmış fark, Cohen’in kaba ölçütüne göre <b>büyüktür</b> (0,2 küçük, 0,5 orta, 0,8 büyük).
+ar: الفرق المعياري {d} <b>كبير</b> وفق دليل كوهين التقريبي (0.2 صغير، 0.5 متوسط، 0.8 كبير).
+
+en: The pooled proportion is <b>{est}%</b> (95% CI {lo}% to {hi}%) for {out}.
+tr: {out} için havuzlanmış oran <b>%{est}</b> (%95 GA %{lo} – %{hi}).
+ar: النسبة المجمّعة لـ {out} هي <b>{est}%</b> (فترة الثقة 95% من {lo}% إلى {hi}%).
+
+en: The pooled proportion is <b>{est}%</b> (95% CI {lo}% to {hi}%).
+tr: Havuzlanmış oran <b>%{est}</b> (%95 GA %{lo} – %{hi}).
+ar: النسبة المجمّعة هي <b>{est}%</b> (فترة الثقة 95% من {lo}% إلى {hi}%).
+
+en: The pooled mean is <b>{est}</b> (95% CI {lo} to {hi}).
+tr: Havuzlanmış ortalama <b>{est}</b> (%95 GA {lo} – {hi}).
+ar: المتوسط المجمّع هو <b>{est}</b> (فترة الثقة 95% من {lo} إلى {hi}).
+
+en: The confidence interval excludes no effect ({p}).
+tr: Güven aralığı etkisizliği dışlıyor ({p}).
+ar: لا تشمل فترة الثقة انعدام التأثير ({p}).
+
+en: The confidence interval includes no effect, so the data are also compatible with no difference ({p}).
+tr: Güven aralığı etkisizliği içeriyor; yani veriler fark olmamasıyla da uyumlu ({p}).
+ar: تشمل فترة الثقة انعدام التأثير، لذا تتوافق البيانات أيضًا مع عدم وجود فرق ({p}).
+
+en: Might not be important
+tr: Önemli olmayabilir
+ar: قد لا يكون مهمًا
+
+en: May be moderate
+tr: Orta olabilir
+ar: قد يكون متوسطًا
+
+en: May be substantial
+tr: Önemli olabilir
+ar: قد يكون كبيرًا
+
+en: Considerable
+tr: Çok yüksek
+ar: كبير جدًا
+
+en: {m} estimate of τ²
+tr: τ²’nin {m} tahmini
+ar: تقدير τ² بطريقة {m}
+
+en: Hartung-Knapp confidence interval
+tr: Hartung-Knapp güven aralığı
+ar: فترة ثقة Hartung-Knapp
+
+en: Common effect: {est} {ci}, {p}
+tr: Ortak etki: {est} {ci}, {p}
+ar: التأثير المشترك: {est} {ci}، {p}
+
+en: 95% CI
+tr: %95 GA
+ar: فترة الثقة 95%
+
+en: <b>Preview.</b> Approximate numbers computed in your browser while R loads. R’s exact result replaces them in a moment.
+tr: <b>Önizleme.</b> R yüklenirken tarayıcınızda hesaplanan yaklaşık sayılar. R’ın kesin sonucu birazdan bunların yerini alacak.
+ar: <b>معاينة.</b> أرقام تقريبية تُحسب في متصفحك ريثما يُحمَّل R. وستحلّ نتيجة R الدقيقة محلها بعد لحظات.
+
+en: {measure}, random effects
+tr: {measure}, rastgele etkiler
+ar: {measure}، التأثيرات العشوائية
+
+en: {measure}, common effect
+tr: {measure}, ortak etki
+ar: {measure}، التأثير المشترك
+
+en: 95% CI {lo} to {hi}
+tr: %95 GA {lo} – {hi}
+ar: فترة الثقة 95% من {lo} إلى {hi}
+
+en: I², inconsistency
+tr: I², tutarsızlık
+ar: I²، عدم الاتساق
+
+en: {band} (95% CI {lo}% to {hi}%).
+tr: {band} (%95 GA %{lo} – %{hi}).
+ar: {band} (فترة الثقة 95% من {lo}% إلى {hi}%).
+
+en: τ², between-study variance
+tr: τ², çalışmalar arası varyans
+ar: τ²، التباين بين الدراسات
+
+en: τ = {tau}; 95% CI {lo} to {hi}, on the log scale.
+tr: τ = {tau}; %95 GA {lo} – {hi}, log ölçekte.
+ar: τ = {tau}؛ فترة الثقة 95% من {lo} إلى {hi}، على المقياس اللوغاريتمي.
+
+en: τ = {tau}; 95% CI {lo} to {hi}.
+tr: τ = {tau}; %95 GA {lo} – {hi}.
+ar: τ = {tau}؛ فترة الثقة 95% من {lo} إلى {hi}.
+
+en: τ = {tau}, on the log scale.
+tr: τ = {tau}, log ölçekte.
+ar: τ = {tau}، على المقياس اللوغاريتمي.
+
+en: τ = {tau}.
+tr: τ = {tau}.
+ar: τ = {tau}.
+
+en: Cochran’s Q
+tr: Cochran Q
+ar: Q لكوكران
+
+en: df {n}
+tr: sd {n}
+ar: درجات الحرية {n}
+
+en: The studies differ more than chance would explain.
+tr: Çalışmalar, şansın açıklayabileceğinden daha fazla farklılık gösteriyor.
+ar: تختلف الدراسات أكثر مما تفسّره الصدفة.
+
+en: No clear evidence that the studies differ, though this test has little power with few studies.
+tr: Çalışmaların farklı olduğuna dair açık bir kanıt yok; ancak bu testin az çalışmayla gücü düşüktür.
+ar: لا دليل واضحًا على اختلاف الدراسات، مع أن قوة هذا الاختبار ضعيفة مع قلة الدراسات.
+
+en: A new study’s true effect could fall on either side of no effect.
+tr: Yeni bir çalışmanın gerçek etkisi, etkisizliğin her iki tarafına da düşebilir.
+ar: قد يقع التأثير الحقيقي لدراسة جديدة على أيٍّ من جانبَي انعدام التأثير.
+
+en: A new study’s true effect would likely fall on the same side as the pooled result.
+tr: Yeni bir çalışmanın gerçek etkisi büyük olasılıkla havuzlanmış sonuçla aynı tarafa düşer.
+ar: يُرجَّح أن يقع التأثير الحقيقي لدراسة جديدة على جانب النتيجة المجمّعة نفسه.
+
+en: Needs at least 3 studies.
+tr: En az 3 çalışma gerektirir.
+ar: يحتاج إلى 3 دراسات على الأقل.
+
+en: Turn on the prediction interval in Model.
+tr: Model bölümünde tahmin aralığını açın.
+ar: فعّل فترة التنبؤ في قسم النموذج.
+
+en: Shown with random effects only.
+tr: Yalnızca rastgele etkilerle gösterilir.
+ar: تُعرض مع التأثيرات العشوائية فقط.
+
+en: Studies
+tr: Çalışmalar
+ar: الدراسات
+
+en: 1 study not pooled
+tr: 1 çalışma havuzlanmadı
+ar: دراسة واحدة لم تُجمَّع
+
+en: {n} studies not pooled
+tr: {n} çalışma havuzlanmadı
+ar: دراسات لم تُجمَّع: {n}
+
+en: Notes from meta
+tr: meta’dan notlar
+ar: ملاحظات من meta
+
+en: The plot could not be drawn.
+tr: Grafik çizilemedi.
+ar: تعذّر رسم المخطط.
+
+en: R could not draw the forest plot: {error}
+tr: R orman grafiğini çizemedi: {error}
+ar: تعذّر على R رسم مخطط الغابة: {error}
+
+en: {w} × {h} in, sized by meta
+tr: {w} × {h} inç, boyutu meta tarafından belirlendi
+ar: {w} × {h} بوصة، بالحجم الذي حدّده meta
+
+en: R could not draw the funnel plot: {error}
+tr: R huni grafiğini çizemedi: {error}
+ar: تعذّر على R رسم مخطط القمع: {error}
+
+en: <b>Egger’s test:</b> bias {bias} (SE {se}), {stats}.
+tr: <b>Egger testi:</b> yanlılık {bias} (SH {se}), {stats}.
+ar: <b>اختبار إيغر:</b> التحيّز {bias} (الخطأ المعياري {se})، {stats}.
+
+en: The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.
+tr: Huni grafiği asimetrik görünüyor; tartışmanızda küçük çalışma etkilerini ve yayın yanlılığını ele alın.
+ar: يبدو مخطط القمع غير متماثل؛ ناقش تأثيرات الدراسات الصغيرة وتحيّز النشر.
+
+en: No clear evidence of funnel plot asymmetry.
+tr: Huni grafiğinde asimetriye dair açık bir kanıt yok.
+ar: لا دليل واضحًا على عدم تماثل مخطط القمع.
+
+en: Egger’s test is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.
+tr: Egger testi {k} çalışmayla çalıştırılmaz. Cochrane El Kitabı en az 10 çalışma önerir, çünkü daha azıyla test şansı gerçek asimetriden ayıramaz.
+ar: لا يُشغَّل اختبار إيغر مع {k} دراسات. ينصح دليل كوكرين بعشر دراسات على الأقل، لأن الاختبار مع عدد أقل لا يستطيع التمييز بين الصدفة وعدم التماثل الحقيقي.
+
+en: R could not run the leave-one-out analysis: {error}
+tr: R birini dışarıda bırakma analizini çalıştıramadı: {error}
+ar: تعذّر على R تشغيل تحليل حذف دراسة في كل مرة: {error}
+
+en: Leaving out one study at a time gives pooled estimates from <b>{lo}</b> to <b>{hi}</b>.
+tr: Her seferinde bir çalışmayı dışarıda bırakmak <b>{lo}</b> ile <b>{hi}</b> arasında havuzlanmış tahminler veriyor.
+ar: يعطي حذف دراسة واحدة في كل مرة تقديرات مجمّعة من <b>{lo}</b> إلى <b>{hi}</b>.
+
+en: Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on that study.
+tr: <b>{studies}</b> dışarıda bırakılınca sonucun istatistiksel anlamlılığı değişiyor; yani sonuç o çalışmaya bağlı.
+ar: يغيّر حذف <b>{studies}</b> الدلالة الإحصائية للنتيجة، لذا يعتمد الاستنتاج على تلك الدراسة.
+
+en: Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on those studies.
+tr: <b>{studies}</b> dışarıda bırakılınca sonucun istatistiksel anlamlılığı değişiyor; yani sonuç bu çalışmalara bağlı.
+ar: يغيّر حذف <b>{studies}</b> الدلالة الإحصائية للنتيجة، لذا يعتمد الاستنتاج على تلك الدراسات.
+
+en: No single study changes whether the result is statistically significant.
+tr: Tek bir çalışma sonucun istatistiksel anlamlılığını değiştirmiyor.
+ar: لا تغيّر أي دراسة منفردة الدلالة الإحصائية للنتيجة.
+
+en: Omitting
+tr: Çıkarılan
+ar: المحذوفة
+
+en: None (all studies)
+tr: Hiçbiri (tüm çalışmalar)
+ar: لا شيء (كل الدراسات)
+
+en: R could not draw the plot: {error}
+tr: R grafiği çizemedi: {error}
+ar: تعذّر على R رسم المخطط: {error}
+
+en: Leave-one-out forest plot
+tr: Birini dışarıda bırakma orman grafiği
+ar: مخطط غابة لحذف دراسة في كل مرة
+
+en: Study squares
+tr: Çalışma kareleri
+ar: مربعات الدراسات
+
+en: Square borders
+tr: Kare kenarlıkları
+ar: حواف المربعات
+
+en: Confidence interval lines
+tr: Güven aralığı çizgileri
+ar: خطوط فترات الثقة
+
+en: Summary diamond
+tr: Özet elması
+ar: معيّن الملخص
+
+en: Diamond border
+tr: Elmas kenarlığı
+ar: حافة المعيّن
+
+en: Theme
+tr: Tema
+ar: السمة
+
+en: Layout
+tr: Düzen
+ar: التخطيط
+
+en: Text
+tr: Metin
+ar: النص
+
+en: Colours
+tr: Renkler
+ar: الألوان
+
+en: Shapes and spacing
+tr: Şekiller ve aralıklar
+ar: الأشكال والتباعد
+
+en: Axis
+tr: Eksen
+ar: المحور
+
+en: Numbers and statistics
+tr: Sayılar ve istatistikler
+ar: الأرقام والإحصاءات
+
+en: Advanced
+tr: Gelişmiş
+ar: متقدّم
+
+en: Reset {group}
+tr: Sıfırla: {group}
+ar: إعادة ضبط {group}
+
+en: Marker fill
+tr: İşaret dolgusu
+ar: تعبئة العلامة
+
+en: Marker border
+tr: İşaret kenarlığı
+ar: حافة العلامة
+
+en: Overall diamond
+tr: Genel elmas
+ar: المعيّن الإجمالي
+
+en: Order and rows
+tr: Sıra ve satırlar
+ar: الترتيب والصفوف
+
+en: Title and columns
+tr: Başlık ve sütunlar
+ar: العنوان والأعمدة
+
+en: Text and numbers
+tr: Metin ve sayılar
+ar: النص والأرقام
+
+en: Study order
+tr: Çalışma sırası
+ar: ترتيب الدراسات
+
+en: As entered
+tr: Girildiği gibi
+ar: كما أُدخلت
+
+en: By pooled estimate
+tr: Havuzlanmış tahmine göre
+ar: بحسب التقدير المجمّع
+
+en: By study effect
+tr: Çalışma etkisine göre
+ar: بحسب تأثير الدراسة
+
+en: By precision
+tr: Kesinliğe göre
+ar: بحسب الدقة
+
+en: Marker
+tr: İşaret
+ar: العلامة
+
+en: Squares
+tr: Kareler
+ar: مربعات
+
+en: Diamonds
+tr: Elmaslar
+ar: معيّنات
+
+en: Turn on the prediction interval in Model to show it here.
+tr: Burada göstermek için Model bölümünde tahmin aralığını açın.
+ar: فعّل فترة التنبؤ في قسم النموذج لعرضها هنا.
+
+en: Title above the estimates
+tr: Tahminlerin üstündeki başlık
+ar: العنوان فوق التقديرات
+
+en: Leave-One-Out Meta-Analysis
+tr: Birini Dışarıda Bırakma Meta-Analizi
+ar: التحليل التلوي بحذف دراسة في كل مرة
+
+en: Columns on the right
+tr: Sağdaki sütunlar
+ar: الأعمدة على اليمين
+
+en: p value
+tr: p değeri
+ar: القيمة الاحتمالية p
+
+en: Font
+tr: Yazı tipi
+ar: الخط
+
+en: Sans serif (Helvetica)
+tr: Tırnaksız (Helvetica)
+ar: بلا زوائد (Helvetica)
+
+en: Serif (Times)
+tr: Tırnaklı (Times)
+ar: بزوائد (Times)
+
+en: Monospace (Courier)
+tr: Eş aralıklı (Courier)
+ar: ثابت العرض (Courier)
+
+en: Text size
+tr: Metin boyutu
+ar: حجم النص
+
+en: Decimals
+tr: Ondalık basamak
+ar: المنازل العشرية
+
+en: Match the forest plot
+tr: Orman grafiğine uydur
+ar: طابِق مخطط الغابة
+
+en: Copies the forest plot’s colours, font, text size and decimals.
+tr: Orman grafiğinin renklerini, yazı tipini, metin boyutunu ve ondalık basamaklarını kopyalar.
+ar: ينسخ ألوان مخطط الغابة وخطه وحجم نصه ومنازله العشرية.
+
+en: Marker size
+tr: İşaret boyutu
+ar: حجم العلامة
+
+en: Line width
+tr: Çizgi kalınlığı
+ar: سُمك الخط
+
+en: Row spacing
+tr: Satır aralığı
+ar: تباعد الصفوف
+
+en: Plot width
+tr: Grafik genişliği
+ar: عرض المخطط
+
+en: Axis from
+tr: Eksen başlangıcı
+ar: المحور من
+
+en: Axis to
+tr: Eksen sonu
+ar: المحور إلى
+
+en: Tick marks
+tr: Ölçek işaretleri
+ar: علامات التدريج
+
+en: No-effect line at
+tr: Etkisizlik çizgisi
+ar: خط انعدام التأثير عند
+
+en: Extra forest() arguments
+tr: Ek forest() argümanları
+ar: وسائط forest() إضافية
+
+en: Added to the leave-one-out forest() call as written.
+tr: Birini dışarıda bırakma forest() çağrısına yazıldığı gibi eklenir.
+ar: تُضاف إلى استدعاء forest() لحذف دراسة في كل مرة كما كُتبت.
+
+en: Save theme
+tr: Temayı kaydet
+ar: احفظ السمة
+
+en: Load theme
+tr: Tema yükle
+ar: حمّل سمة
+
+en: A saved theme keeps every plot in your paper looking the same.
+tr: Kayıtlı bir tema, makalenizdeki tüm grafiklerin aynı görünmesini sağlar.
+ar: تُبقي السمة المحفوظة كل مخططات بحثك متشابهة المظهر.
+
+en: meta default
+tr: meta varsayılanı
+ar: الافتراضي في meta
+
+en: By effect size
+tr: Etki büyüklüğüne göre
+ar: بحسب حجم التأثير
+
+en: By weight
+tr: Ağırlığa göre
+ar: بحسب الوزن
+
+en: By standard error
+tr: Standart hataya göre
+ar: بحسب الخطأ المعياري
+
+en: By study name
+tr: Çalışma adına göre
+ar: بحسب اسم الدراسة
+
+en: Size squares by weight
+tr: Kareleri ağırlığa göre boyutlandır
+ar: حجم المربعات بحسب الوزن
+
+en: Summary label (column heading)
+tr: Özet etiketi (sütun başlığı)
+ar: تسمية الملخص (عنوان العمود)
+
+en: Heading size
+tr: Başlık boyutu
+ar: حجم العناوين
+
+en: Square size
+tr: Kare boyutu
+ar: حجم المربع
+
+en: Column gap
+tr: Sütun aralığı
+ar: المسافة بين الأعمدة
+
+en: p value decimals
+tr: p değeri ondalık basamakları
+ar: المنازل العشرية للقيمة p
+
+en: Heterogeneity line
+tr: Heterojenlik satırı
+ar: سطر عدم التجانس
+
+en: Test for overall effect
+tr: Genel etki testi
+ar: اختبار التأثير الكلي
+
+en: Added to the forest() call as written; see the meta documentation for all 283 arguments.
+tr: forest() çağrısına yazıldığı gibi eklenir; 283 argümanın tamamı için meta belgelerine bakın.
+ar: تُضاف إلى استدعاء forest() كما كُتبت؛ راجع توثيق meta لكل الوسائط الـ 283.
+
+en: Contour-enhanced (90, 95, 99%)
+tr: Kontur ile güçlendirilmiş (%90, 95, 99)
+ar: معزَّز بالكفاف (90، 95، 99%)
+
+en: Label studies
+tr: Çalışmaları etiketle
+ar: سمِّ الدراسات
+
+en: Point colour
+tr: Nokta rengi
+ar: لون النقاط
+
+en: Point shape
+tr: Nokta şekli
+ar: شكل النقاط
+
+en: Circle
+tr: Daire
+ar: دائرة
+
+en: Square
+tr: Kare
+ar: مربع
+
+en: Diamond
+tr: Elmas
+ar: معيّن
+
+en: Triangle
+tr: Üçgen
+ar: مثلث
+
+en: Point size
+tr: Nokta boyutu
+ar: حجم النقاط
+
+en: Reset funnel plot
+tr: Huni grafiğini sıfırla
+ar: أعد ضبط مخطط القمع
+
+en: Theme: {name}
+tr: Tema: {name}
+ar: السمة: {name}
+
+en: Leave-one-out plot now matches the forest plot
+tr: Birini dışarıda bırakma grafiği artık orman grafiğine uyuyor
+ar: أصبح مخطط حذف دراسة في كل مرة مطابقًا لمخطط الغابة
+
+en: Theme loaded
+tr: Tema yüklendi
+ar: حُمّلت السمة
+
+en: That file is not a Pooled theme.
+tr: Bu dosya bir Pooled teması değil.
+ar: هذا الملف ليس سمة من Pooled.
+
+en: Plots
+tr: Grafikler
+ar: المخططات
+
+en: PNG and TIFF resolution
+tr: PNG ve TIFF çözünürlüğü
+ar: دقة PNG وTIFF
+
+en: 150 dpi (screen)
+tr: 150 dpi (ekran)
+ar: 150 نقطة/بوصة (الشاشة)
+
+en: 300 dpi (most journals)
+tr: 300 dpi (çoğu dergi)
+ar: 300 نقطة/بوصة (معظم المجلات)
+
+en: 600 dpi (line art)
+tr: 600 dpi (çizim)
+ar: 600 نقطة/بوصة (الرسوم الخطية)
+
+en: Sized the way meta sizes it; PDF is drawn by R itself.
+tr: meta’nın belirlediği boyutta; PDF doğrudan R tarafından çizilir.
+ar: بالحجم الذي يحدّده meta؛ ويرسم R نفسه ملف PDF.
+
+en: 7 × 5.6 inches.
+tr: 7 × 5,6 inç.
+ar: 7 × 5.6 بوصة.
+
+en: Leave-one-out plot
+tr: Birini dışarıda bırakma grafiği
+ar: مخطط حذف دراسة في كل مرة
+
+en: Forest plot of the leave-one-out results.
+tr: Birini dışarıda bırakma sonuçlarının orman grafiği.
+ar: مخطط غابة لنتائج حذف دراسة في كل مرة.
+
+en: Numbers and code
+tr: Sayılar ve kod
+ar: الأرقام والشيفرة
+
+en: Results table
+tr: Sonuç tablosu
+ar: جدول النتائج
+
+en: Study estimates, weights, pooled results and heterogeneity as CSV.
+tr: CSV olarak çalışma tahminleri, ağırlıklar, havuzlanmış sonuçlar ve heterojenlik.
+ar: تقديرات الدراسات وأوزانها والنتائج المجمّعة وعدم التجانس بصيغة CSV.
+
+en: The exact script that produced these results.
+tr: Bu sonuçları üreten betiğin ta kendisi.
+ar: النص نفسه الذي أنتج هذه النتائج.
+
+en: Plot theme
+tr: Grafik teması
+ar: سمة المخطط
+
+en: Your plot settings, to load again for the next figure.
+tr: Bir sonraki şekil için yeniden yüklemek üzere grafik ayarlarınız.
+ar: إعدادات مخططك، لتحميلها مجددًا في الشكل التالي.
+
+en: Whole analysis
+tr: Tüm analiz
+ar: التحليل كاملًا
+
+en: Data, model, labels and plot settings in one file. Open it again here, or send it to a co-author.
+tr: Veriler, model, etiketler ve grafik ayarları tek bir dosyada. Burada yeniden açın veya bir ortak yazara gönderin.
+ar: البيانات والنموذج والتسميات وإعدادات المخطط في ملف واحد. افتحه هنا مجددًا، أو أرسله إلى مؤلف مشارك.
+
+en: Exports are ready once R has computed the exact result.
+tr: Dışa aktarımlar, R kesin sonucu hesapladıktan sonra hazır olur.
+ar: تصبح ملفات التصدير جاهزة بعد أن يحسب R النتيجة الدقيقة.
+
+en: Drawing the plot first…
+tr: Önce grafik çiziliyor…
+ar: يجري رسم المخطط أولًا…
+
+en: That plot is not available.
+tr: Bu grafik kullanılamıyor.
+ar: هذا المخطط غير متاح.
+
+en: R could not write the PDF: {error}
+tr: R PDF’i yazamadı: {error}
+ar: تعذّر على R كتابة ملف PDF: {error}
+
+en: Starting R
+tr: R başlatılıyor
+ar: يجري تشغيل R
+
+en: R ready
+tr: R hazır
+ar: R جاهز
+
+en: R failed
+tr: R başarısız oldu
+ar: فشل R
+
+en: Package {n} of about {total}: {pkg}
+tr: Paket {n} / yaklaşık {total}: {pkg}
+ar: الحزمة {n} من نحو {total}: {pkg}
+
+en: meta {v} in {R}, ready in {s} s
+tr: {R} içinde meta {v}, {s} sn’de hazır
+ar: meta {v} في {R}، جاهز خلال {s} ث
+
+en: R could not start: {error}. Check your connection and reload the page.
+tr: R başlatılamadı: {error}. Bağlantınızı kontrol edip sayfayı yeniden yükleyin.
+ar: تعذّر تشغيل R: {error}. تحقّق من اتصالك وأعد تحميل الصفحة.
+
+en: Running meta {v} in {R} (webR).
+tr: {R} (webR) içinde meta {v} çalışıyor.
+ar: يعمل meta {v} في {R} ‏(webR).
+
+en: Language: {name}
+tr: Dil: {name}
+ar: اللغة: {name}
+
+en: Waiting
+tr: Bekleniyor
+ar: في الانتظار
+
+en: Downloading the R runtime (about 20 MB, cached after the first visit)
+tr: R çalışma ortamı indiriliyor (yaklaşık 20 MB, ilk ziyaretten sonra önbelleğe alınır)
+ar: تنزيل بيئة تشغيل R (نحو 20 ميغابايت، تُحفظ مؤقتًا بعد الزيارة الأولى)
+
+en: Installing meta
+tr: meta kuruluyor
+ar: يجري تثبيت meta
+
+en: Fetching the meta package and its dependencies
+tr: meta paketi ve bağımlılıkları getiriliyor
+ar: جلب حزمة meta وتوابعها
+
+en: Loading meta
+tr: meta yükleniyor
+ar: يجري تحميل meta
+
+en: Loading the package into R
+tr: Paket R’a yükleniyor
+ar: تحميل الحزمة في R
+
+en: R could not start
+tr: R başlatılamadı
+ar: تعذّر تشغيل R
+
+en: Navy and green
+tr: Lacivert ve yeşil
+ar: كحلي وأخضر
+
+en: Journal ink
+tr: Dergi mürekkebi
+ar: حبر المجلات
+
+en: to
+tr: –
+ar: إلى
+
+en: auto
+tr: otomatik
+ar: تلقائي

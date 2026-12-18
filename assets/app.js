@@ -1,4 +1,5 @@
-import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript } from './scenarios.js';
+import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP } from './scenarios.js';
+import { t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
@@ -10,6 +11,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const clone = o => JSON.parse(JSON.stringify(o));
 const isNum = v => v !== '' && v != null && !Number.isNaN(+v) && Number.isFinite(+v);
+// Numbers, intervals and study names keep left-to-right order inside Arabic text.
+const ltr = s => `<bdi dir="ltr">${s}</bdi>`;
+const lower = s => s.toLocaleLowerCase(getLang());
 const ICON = {
   err: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>',
   warn: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 12H1.4z"/><path d="M8 6.5v3.2M8 11.6v.4"/></svg>',
@@ -18,6 +22,11 @@ const ICON = {
   x: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>',
   arrow: '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
 };
+
+// The language: load its words and translate the page's fixed text before anything is drawn.
+await loadLang(chosenLang());
+translateStatic();
+const onLang = [];   // redraws to run when the language changes
 
 let toastT;
 function toast(msg, action) {
@@ -35,13 +44,13 @@ let dlCap = null;
 try { window.claude?.use?.('downloads').then(d => { dlCap = d; }).catch(() => {}); } catch { /* not in claude.ai */ }
 async function saveFile(name, data, mime, altName) {
   if (dlCap) {
-    try { await dlCap.save({ filename: name, data }); toast(`Saved ${name}`); return; }
+    try { await dlCap.save({ filename: name, data }); toast(t('Saved {name}', { name })); return; }
     catch (e) {
       if (e?.code === 'declined') return;
       if (e?.code === 'rejected_extension' && altName) return saveFile(altName, data, mime);
-      if (e?.code === 'rate_limited') { toast('Another save is waiting for your answer.'); return; }
+      if (e?.code === 'rate_limited') { toast(t('Another save is waiting for your answer.')); return; }
       if (typeof data === 'string') return textFallback(name, data);
-      toast('This view cannot save files. Open Pooled in a browser tab to export.'); return;
+      toast(t('This view cannot save files. Open Pooled in a browser tab to export.')); return;
     }
   }
   try {
@@ -53,14 +62,14 @@ async function saveFile(name, data, mime, altName) {
   } catch { if (typeof data === 'string') textFallback(name, data); }
 }
 function textFallback(name, text) {
-  $('dlg-text-h').textContent = `Copy ${name}`;
+  $('dlg-text-h').textContent = t('Copy {name}', { name });
   $('dlg-text-area').value = text;
   $('dlg-text').showModal();
 }
 $('dlg-text-copy').addEventListener('click', () => copyText($('dlg-text-area').value));
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); toast('Copied to the clipboard'); }
-  catch { toast('Select the text and copy it with Ctrl+C or Cmd+C'); }
+  try { await navigator.clipboard.writeText(text); toast(t('Copied to the clipboard')); }
+  catch { toast(t('Select the text and copy it with Ctrl+C or Cmd+C')); }
 }
 
 // ---------------------------------------------------------------- formatting
@@ -79,7 +88,8 @@ function fmtP(p) {
   return p.toFixed(p < 0.01 ? 3 : 2).replace(/\.?0+$/, m => m.startsWith('.') ? '' : m) || '0';
 }
 const pText = p => (p != null && p < 0.0001) ? 'p < 0.0001' : `p = ${fmtP(p)}`;
-const range = (lo, hi, d = 2) => `${fmt(lo, d)} to ${fmt(hi, d)}`;
+const range = (lo, hi, d = 2) => t('{lo} to {hi}', { lo: fmt(lo, d), hi: fmt(hi, d) });
+const smName = sm => t(SM_NAME[sm] || sm);
 
 // ---------------------------------------------------------------- state
 const SKEYS = Object.keys(SCENARIOS);
@@ -143,7 +153,7 @@ const persist = debounce(() => { try { localStorage.setItem(KEY, JSON.stringify(
 try { window.claude?.hot?.snapshot?.(() => ({ pooled: st })); } catch { /* not in claude.ai */ }
 
 const cur = () => st.model[st.scn];
-const cfg = () => ({ ...cur(), plot: st.plot });
+const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
@@ -153,7 +163,7 @@ function route() {
   const view = VIEWS.includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = view === 'home' ? 'Pooled' : `${view[0].toUpperCase() + view.slice(1)} · Pooled`;
+  document.title = view === 'home' ? 'Pooled' : `${t(view[0].toUpperCase() + view.slice(1))} · Pooled`;
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
@@ -203,8 +213,8 @@ function drawHero() {
   const f2 = v => v.toFixed(2);
   const ciTxt = (e, l, u) => c ? f2(e) : `${f2(e)} [${f2(l)}; ${f2(u)}]`;
   let s = '';
-  s += `<text class="head" x="8" y="84">Study</text><text class="head" x="${(x0 + x1) / 2}" y="84" text-anchor="middle">Risk ratio (95% CI)</text><text class="head" x="${numX}" y="84" text-anchor="end">${c ? 'RR' : 'RR [95% CI]'}</text>`;
-  if (!c) s += `<text class="head" x="752" y="84" text-anchor="end">Weight</text>`;
+  s += `<text class="head" x="8" y="84">${t('Study')}</text><text class="head" x="${(x0 + x1) / 2}" y="84" text-anchor="middle">${t('Risk ratio (95% CI)')}</text><text class="head" x="${numX}" y="84" text-anchor="end">${c ? 'RR' : 'RR [95% CI]'}</text>`;
+  if (!c) s += `<text class="head" x="752" y="84" text-anchor="end">${t('Weight')}</text>`;
   s += `<line x1="0" x2="${W}" y1="94" y2="94" stroke="#ddd"/>`;
   s += `<line class="null" x1="${X(1)}" x2="${X(1)}" y1="98" y2="352"/>`;
   HERO.studies.forEach(([n, e, l, u, w], i) => {
@@ -219,23 +229,23 @@ function drawHero() {
   });
   const [pe, pl, pu] = HERO.pooled, py = 312;
   s += `<line x1="0" x2="${W}" y1="292" y2="292" stroke="#eee"/>`;
-  s += `<text class="lab" x="8" y="${py + 4}" font-weight="600">${c ? 'Pooled' : 'Random effects'}</text>`;
+  s += `<text class="lab" x="8" y="${py + 4}" font-weight="600">${c ? t('Pooled') : t('Random effects')}</text>`;
   s += `<path class="dia" d="M${X(pl)} ${py}L${X(pe)} ${py - 9}L${X(pu)} ${py}L${X(pe)} ${py + 9}Z"/>`;
   s += `<text class="num" x="${numX}" y="${py + 4}" text-anchor="end" font-weight="600">${ciTxt(pe, pl, pu)}</text>`;
   if (!c) s += `<text class="num" x="752" y="${py + 4}" text-anchor="end">100%</text>`;
-  s += `<text class="lab" x="8" y="${py + 30}" fill="#666">${c ? 'Prediction' : 'Prediction interval'}</text><line class="pi" x1="${X(HERO.pi[0])}" x2="${X(HERO.pi[1])}" y1="${py + 26}" y2="${py + 26}"/>`;
+  s += `<text class="lab" x="8" y="${py + 30}" fill="#666">${c ? t('Prediction') : t('Prediction interval')}</text><line class="pi" x1="${X(HERO.pi[0])}" x2="${X(HERO.pi[1])}" y1="${py + 26}" y2="${py + 26}"/>`;
   if (!c) s += `<text class="num" x="${numX}" y="${py + 30}" text-anchor="end">[${f2(HERO.pi[0])}; ${f2(HERO.pi[1])}]</text>`;
   s += `<line class="axis" x1="${x0}" x2="${x1}" y1="358" y2="358"/>`;
   [0.25, 0.5, 1, 2].forEach(t => { s += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="358" y2="363"/><text class="tick" x="${X(t)}" y="377" text-anchor="middle">${t}</text>`; });
-  s += `<text class="tick" x="${X(1) - 8}" y="396" text-anchor="end">Favours TAVR</text><text class="tick" x="${X(1) + 8}" y="396">Favours SAVR</text>`;
+  s += `<text class="tick" x="${X(1) - 8}" y="396" text-anchor="end">${t('Favours {x}', { x: 'TAVR' })}</text><text class="tick" x="${X(1) + 8}" y="396">${t('Favours {x}', { x: 'SAVR' })}</text>`;
   const call = (i, tx, ty, px, py2, text, anchor = 'start') => `<g class="callout" style="--i:${i}"><path class="lead" d="M${tx} ${ty + (ty < py2 ? 6 : -16)}L${px} ${py2}"/><circle class="dot" cx="${px}" cy="${py2}" r="2.6"/><text class="call" x="${tx}" y="${ty}" text-anchor="${anchor}">${text}</text></g>`;
   if (c) {
-    s += call(0, 150, 40, X(0.5325), ry(3) - 9, 'Each square is a study, sized by weight');
-    s += call(1, 220, 440, X(pe), py + 9, 'Pooled risk ratio, 0.64', 'end');
+    s += call(0, 150, 40, X(0.5325), ry(3) - 9, t('Each square is a study, sized by weight'));
+    s += call(1, 220, 440, X(pe), py + 9, t('Pooled risk ratio, {v}', { v: '0.64' }), 'end');
   } else {
-    s += call(0, 300, 40, X(0.5325), ry(3) - 9, 'Each square is a study, sized by its weight');
-    s += call(1, 230, 446, X(pe), py + 9, 'The pooled risk ratio, 0.64', 'end');
-    s += call(2, 520, 446, X(1.05), py + 26, 'Where a new study would likely fall');
+    s += call(0, 300, 40, X(0.5325), ry(3) - 9, t('Each square is a study, sized by its weight'));
+    s += call(1, 230, 446, X(pe), py + 9, t('The pooled risk ratio, {v}', { v: '0.64' }), 'end');
+    s += call(2, 520, 446, X(1.05), py + 26, t('Where a new study would likely fall'));
   }
   svg.innerHTML = s;
 }
@@ -249,7 +259,7 @@ matchMedia('(max-width: 600px)').addEventListener('change', () => drawHero());fu
   };
   $('kind-list').innerHTML = SKEYS.map(k => {
     const S = SCENARIOS[k];
-    return `<li><a href="#analyze" data-example="${k}" data-intent="kind">${glyph[k]}<span class="kn">${esc(S.name)}</span><span class="kd">${esc(S.short)}</span><span class="kf">${S.fn}()</span>${ICON.arrow}</a></li>`;
+    return `<li><a href="#analyze" data-example="${k}" data-intent="kind">${glyph[k]}<span class="kn">${esc(t(S.name))}</span><span class="kd">${esc(t(S.short))}</span><span class="kf">${S.fn}()</span>${ICON.arrow}</a></li>`;
   }).join('');
 }
 function highlightR(code) {
@@ -265,7 +275,7 @@ function highlightR(code) {
 
 // ---------------------------------------------------------------- analyze: scenario + grid
 function renderScnTabs() {
-  $('scn-tabs').innerHTML = SKEYS.map(k => `<button role="tab" type="button" data-scn="${k}" aria-selected="${k === st.scn}" tabindex="${k === st.scn ? 0 : -1}">${esc(SCENARIOS[k].name)}</button>`).join('');
+  $('scn-tabs').innerHTML = SKEYS.map(k => `<button role="tab" type="button" data-scn="${k}" aria-selected="${k === st.scn}" tabindex="${k === st.scn ? 0 : -1}">${esc(t(SCENARIOS[k].name))}</button>`).join('');
   showActiveTab();
 }
 // On narrow screens the tab row scrolls: bring the active data type into view.
@@ -276,7 +286,8 @@ function showActiveTab() {
 $('scn-tabs').addEventListener('click', e => { const b = e.target.closest('[data-scn]'); if (b) setScenario(b.dataset.scn); });
 $('scn-tabs').addEventListener('keydown', e => {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const i = SKEYS.indexOf(st.scn), n = SKEYS[(i + (e.key === 'ArrowRight' ? 1 : SKEYS.length - 1)) % SKEYS.length];
+  const fwd = (e.key === 'ArrowRight') !== isRTL();
+  const i = SKEYS.indexOf(st.scn), n = SKEYS[(i + (fwd ? 1 : SKEYS.length - 1)) % SKEYS.length];
   setScenario(n); $('scn-tabs').querySelector(`[data-scn="${n}"]`).focus();
 });
 function setScenario(k, example = false) {
@@ -286,7 +297,7 @@ function setScenario(k, example = false) {
   undoStack.length = 0; updateUndo();
   renderScnTabs(); renderGrid(); renderModel(); renderCustom(); persist();
   lastFit = null; plots = {}; markDirty();
-  ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), 'Drawing…'));
+  ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), t('Drawing…')));
   $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
   schedule(0);
 }
@@ -298,12 +309,12 @@ $('b-undo').addEventListener('click', () => { if (!undoStack.length) return; st.
 
 function renderGrid() {
   const S = SCENARIOS[st.scn];
-  const head = `<thead><tr>${S.cols.map(c => `<th scope="col">${esc(c.label)}</th>`).join('')}<th><span class="sr" hidden>Remove</span></th></tr></thead>`;
+  const head = `<thead><tr>${S.cols.map(c => `<th scope="col">${esc(t(c.label))}</th>`).join('')}<th><span class="sr" hidden>${t('Remove')}</span></th></tr></thead>`;
   const body = rows().map((r, i) => `<tr data-r="${i}">${S.cols.map((c, j) =>
-    `<td class="${c.type === 'text' ? 't' : ''}"><input id="g-${i}-${j}" data-r="${i}" data-c="${c.key}" type="text" inputmode="${c.type === 'text' ? 'text' : 'decimal'}" autocomplete="off" spellcheck="false" aria-label="${esc(c.label)}, row ${i + 1}" value="${esc(r[c.key])}"></td>`).join('')}
-    <td class="x"><button type="button" data-del="${i}" aria-label="Remove row ${i + 1}">${ICON.x}</button></td></tr>`).join('');
+    `<td class="${c.type === 'text' ? 't' : ''}"><input id="g-${i}-${j}" data-r="${i}" data-c="${c.key}" type="text" inputmode="${c.type === 'text' ? 'text' : 'decimal'}" autocomplete="off" spellcheck="false" aria-label="${esc(t('{col}, row {n}', { col: t(c.label), n: i + 1 }))}" value="${esc(r[c.key])}"></td>`).join('')}
+    <td class="x"><button type="button" data-del="${i}" aria-label="${esc(t('Remove row {n}', { n: i + 1 }))}">${ICON.x}</button></td></tr>`).join('');
   $('grid').innerHTML = head + `<tbody>${body}</tbody>`;
-  $('paste-cols').textContent = S.cols.map(c => c.label).join(', ');
+  $('paste-cols').textContent = S.cols.map(c => t(c.label)).join(isRTL() ? '، ' : ', ');
   validate();
 }
 let editSnap = null;
@@ -350,12 +361,12 @@ $('b-clear').addEventListener('click', () => {
   pushHistory();
   const S = SCENARIOS[st.scn];
   st.data[st.scn] = [0, 1, 2].map(() => Object.fromEntries(S.cols.map(c => [c.key, ''])));
-  renderGrid(); changed(); toast('Table cleared. Undo brings it back.');
+  renderGrid(); changed(); toast(t('Table cleared. Undo brings it back.'));
 });
 $('b-example').addEventListener('click', () => {
   pushHistory(); st.data[st.scn] = exampleRows(st.scn);
   Object.assign(cur().labels, SCENARIOS[st.scn].example.labels);
-  renderGrid(); renderModel(); changed(); toast(`Example loaded: ${SCENARIOS[st.scn].example.title}`);
+  renderGrid(); renderModel(); changed(); toast(t('Example loaded: {title}', { title: t(SCENARIOS[st.scn].example.title) }));
 });
 
 // ---- paste / CSV parsing with header detection
@@ -418,7 +429,7 @@ function fillFrom(table, r0 = 0, c0 = 0) {
   });
   if (map) st.data[st.scn] = R.slice(0, Math.max(table.length, 1));
   renderGrid(); changed();
-  toast(`Filled ${table.length} ${table.length === 1 ? 'row' : 'rows'}${map ? ', matched by column names' : ''}`);
+  toast(t(table.length === 1 ? (map ? 'Filled 1 row, matched by column names' : 'Filled 1 row') : (map ? 'Filled {n} rows, matched by column names' : 'Filled {n} rows'), { n: table.length }));
 }
 $('b-paste').addEventListener('click', () => { $('paste-area').value = ''; $('dlg-paste').showModal(); $('paste-area').focus(); });
 $('dlg-paste').addEventListener('close', () => {
@@ -428,9 +439,9 @@ $('dlg-paste').addEventListener('close', () => {
 });
 $('f-csv').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  const t = parseTable(await f.text()); e.target.value = '';
-  if (!t.length) { toast('That file looks empty'); return; }
-  pushHistory(); st.data[st.scn] = []; fillFrom(t, 0, 0);
+  const tb = parseTable(await f.text()); e.target.value = '';
+  if (!tb.length) { toast(t('That file looks empty')); return; }
+  pushHistory(); st.data[st.scn] = []; fillFrom(tb, 0, 0);
 });
 $('b-template').addEventListener('click', () => {
   const S = SCENARIOS[st.scn];
@@ -465,13 +476,13 @@ function saveAnalysis() {
 }
 // Read a saved analysis, keeping only fields Pooled knows, with the right types. Throws a message for the user.
 function readAnalysis(j) {
-  if (!j || typeof j !== 'object') throw 'That file is not a Pooled analysis.';
-  if (j.pooled_theme === 1) throw 'That is a plot theme file. Load it under Forest plot › Customise › Theme.';
-  if (j.pooled_analysis !== 1) throw 'That file is not a Pooled analysis.';
+  if (!j || typeof j !== 'object') throw t('That file is not a Pooled analysis.');
+  if (j.pooled_theme === 1) throw t('That is a plot theme file. Load it under Forest plot › Customise › Theme.');
+  if (j.pooled_analysis !== 1) throw t('That file is not a Pooled analysis.');
   const S = SCENARIOS[j.type];
-  if (!S) throw 'That analysis uses a data type this version of Pooled does not know.';
-  if (!Array.isArray(j.studies)) throw 'That analysis file has no study table.';
-  if (j.studies.length > 2000) throw 'That analysis has more than 2,000 studies, which Pooled does not support.';
+  if (!S) throw t('That analysis uses a data type this version of Pooled does not know.');
+  if (!Array.isArray(j.studies)) throw t('That analysis file has no study table.');
+  if (j.studies.length > 2000) throw t('That analysis has more than 2,000 studies, which Pooled does not support.');
   const cell = (c, x) => {
     if (c.type === 'text') return typeof x === 'string' || typeof x === 'number' ? String(x).slice(0, 300) : '';
     if (typeof x === 'number' && Number.isFinite(x)) return x;
@@ -488,12 +499,13 @@ function readAnalysis(j) {
   // Raw R code is never taken from a file: someone else's file could otherwise run code in this browser.
   const dropped = ['extra', 'loo_extra'].filter(k => typeof given[k] === 'string' && given[k].trim());
   delete given.extra; delete given.loo_extra;
+  if ('plot_lang' in given && !PLOT_LANGS.some(([k]) => k === given.plot_lang)) delete given.plot_lang;
   return { type: j.type, studies, model, given, dropped };
 }
 function openAnalysis(text, name) {
   let A;
   try { A = readAnalysis(JSON.parse(text)); }
-  catch (e) { toast(typeof e === 'string' ? e : 'That file is not a Pooled analysis.'); return; }
+  catch (e) { toast(typeof e === 'string' ? e : t('That file is not a Pooled analysis.')); return; }
   const before = { scn: st.scn, data: clone(st.data[A.type]), model: clone(st.model[A.type]), plot: clone(st.plot) };
   st.data[A.type] = A.studies.length ? A.studies : [];
   st.model[A.type] = A.model;
@@ -501,18 +513,20 @@ function openAnalysis(text, name) {
   setScenario(A.type);
   if (!st.data[A.type].length) renderGrid();
   changed();
-  const note = A.dropped.length ? '. Its extra forest() arguments were not applied: they are R code, so add them yourself if you trust them' : '';
-  toast(`Opened ${name || 'the analysis'}: ${A.studies.length} ${A.studies.length === 1 ? 'study' : 'studies'}${note}`, {
-    label: 'Undo', fn: () => {
+  const n = A.studies.length, file = name || t('the analysis');
+  const msg = t(n === 1 ? 'Opened {file}: 1 study' : 'Opened {file}: {n} studies', { file, n }) +
+    (A.dropped.length ? ' ' + t('Its extra forest() arguments were not applied: they are R code, so add them yourself if you trust them.') : '');
+  toast(msg, {
+    label: t('Undo'), fn: () => {
       st.data[A.type] = before.data; st.model[A.type] = before.model; st.plot = before.plot;
-      setScenario(before.scn); changed(); toast('Back to your previous analysis');
+      setScenario(before.scn); changed(); toast(t('Back to your previous analysis'));
     },
   });
 }
 $('b-save').addEventListener('click', saveAnalysis);
 $('f-open').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (f.size > 5e6) { toast('That file is too large to be a Pooled analysis.'); return; }
+  if (f.size > 5e6) { toast(t('That file is too large to be a Pooled analysis.')); return; }
   openAnalysis(await f.text(), f.name);
 });
 addEventListener('keydown', e => {
@@ -533,12 +547,12 @@ addEventListener('keydown', e => {
     if (!onAnalyze() || !hasFile(e)) return;
     e.preventDefault(); depth = 0; $('drop').hidden = true;
     const f = e.dataTransfer.files[0]; if (!f) return;
-    if (f.size > 5e6) { toast('That file is too large.'); return; }
+    if (f.size > 5e6) { toast(t('That file is too large.')); return; }
     const text = await f.text();
     if (/\.json$/i.test(f.name) || /^\s*\{/.test(text)) { openAnalysis(text, f.name); return; }
-    const t = parseTable(text);
-    if (!t.length) { toast('That file looks empty'); return; }
-    pushHistory(); st.data[st.scn] = []; fillFrom(t, 0, 0); toast(`Loaded ${f.name} into the table`);
+    const tb = parseTable(text);
+    if (!tb.length) { toast(t('That file looks empty')); return; }
+    pushHistory(); st.data[st.scn] = []; fillFrom(tb, 0, 0); toast(t('Loaded {file} into the table', { file: f.name }));
   });
 }
 
@@ -551,72 +565,72 @@ function validate() {
   rows().forEach((r, i) => {
     const filled = S.cols.some(c => String(r[c.key] ?? '').trim() !== '');
     if (!filled) return;
-    const name = String(r.studlab ?? '').trim() || `Row ${i + 1}`;
+    const name = String(r.studlab ?? '').trim() || t('Row {n}', { n: i + 1 });
     const v = {}; let okRow = true;
     for (const c of S.cols) {
       const raw = String(r[c.key] ?? '').trim().replace(/,(?=\d{1,2}$)/, '.');
-      if (c.type === 'text') { v[c.key] = raw; if (!raw) { msgs.push(['err', `Row ${i + 1} has no study name.`]); bad.add(`${i}|${c.key}`); okRow = false; } continue; }
-      if (!isNum(raw)) { msgs.push(['err', `${name}: “${c.label}” ${raw ? `is not a number (“${raw}”)` : 'is empty'}.`]); bad.add(`${i}|${c.key}`); okRow = false; continue; }
+      if (c.type === 'text') { v[c.key] = raw; if (!raw) { msgs.push(['err', t('Row {n} has no study name.', { n: i + 1 })]); bad.add(`${i}|${c.key}`); okRow = false; } continue; }
+      if (!isNum(raw)) { msgs.push(['err', raw ? t('{name}: “{col}” is not a number (“{value}”).', { name, col: t(c.label), value: raw }) : t('{name}: “{col}” is empty.', { name, col: t(c.label) })]); bad.add(`${i}|${c.key}`); okRow = false; continue; }
       v[c.key] = +raw;
-      if (c.type === 'int' && (v[c.key] < 0 || !Number.isInteger(v[c.key]))) { msgs.push(['err', `${name}: “${c.label}” must be a whole number of 0 or more.`]); bad.add(`${i}|${c.key}`); okRow = false; }
+      if (c.type === 'int' && (v[c.key] < 0 || !Number.isInteger(v[c.key]))) { msgs.push(['err', t('{name}: “{col}” must be a whole number of 0 or more.', { name, col: t(c.label) })]); bad.add(`${i}|${c.key}`); okRow = false; }
     }
     if (!okRow) return;
-    if (seen.has(name)) msgs.push(['warn', `“${name}” appears twice. If these are different studies, give them different names (for example 2013a and 2013b).`]);
+    if (seen.has(name)) msgs.push(['warn', t('“{name}” appears twice. If these are different studies, give them different names (for example 2013a and 2013b).', { name })]);
     seen.set(name, i);
-    const flag = (k, t, sev = 'err') => { msgs.push([sev, `${name}: ${t}`]); if (sev === 'err') { bad.add(`${i}|${k}`); okRow = false; } };
+    const flag = (k, msg, sev = 'err') => { msgs.push([sev, t('{name}: {problem}', { name, problem: msg })]); if (sev === 'err') { bad.add(`${i}|${k}`); okRow = false; } };
     if (st.scn === 'binary') {
-      if (v['n.e'] === 0) flag('n.e', 'the experimental total is 0.');
-      if (v['n.c'] === 0) flag('n.c', 'the control total is 0.');
-      if (v['event.e'] > v['n.e']) flag('event.e', `${v['event.e']} events but only ${v['n.e']} patients in the experimental group.`);
-      if (v['event.c'] > v['n.c']) flag('event.c', `${v['event.c']} events but only ${v['n.c']} patients in the control group.`);
+      if (v['n.e'] === 0) flag('n.e', t('the experimental total is 0.'));
+      if (v['n.c'] === 0) flag('n.c', t('the control total is 0.'));
+      if (v['event.e'] > v['n.e']) flag('event.e', t('{events} events but only {n} patients in the experimental group.', { events: v['event.e'], n: v['n.e'] }));
+      if (v['event.c'] > v['n.c']) flag('event.c', t('{events} events but only {n} patients in the control group.', { events: v['event.c'], n: v['n.c'] }));
       if (okRow) {
         const z1 = v['event.e'] === 0 || v['event.e'] === v['n.e'], z2 = v['event.c'] === 0 || v['event.c'] === v['n.c'];
-        if (v['event.e'] === 0 && v['event.c'] === 0) msgs.push(['info', `${name} has no events in either group. meta leaves it out of odds and risk ratio pooling.`]);
-        else if (z1 || z2) msgs.push(['info', `${name} has a zero cell, so meta adds 0.5 to each of its cells (continuity correction).`]);
+        if (v['event.e'] === 0 && v['event.c'] === 0) msgs.push(['info', t('{name} has no events in either group. meta leaves it out of odds and risk ratio pooling.', { name })]);
+        else if (z1 || z2) msgs.push(['info', t('{name} has a zero cell, so meta adds 0.5 to each of its cells (continuity correction).', { name })]);
       }
     }
     if (st.scn === 'continuous') {
-      if (v['sd.e'] <= 0) flag('sd.e', 'the experimental SD must be above 0.');
-      if (v['sd.c'] <= 0) flag('sd.c', 'the control SD must be above 0.');
-      if (v['n.e'] < 2) flag('n.e', 'needs at least 2 patients in the experimental group.');
-      if (v['n.c'] < 2) flag('n.c', 'needs at least 2 patients in the control group.');
+      if (v['sd.e'] <= 0) flag('sd.e', t('the experimental SD must be above 0.'));
+      if (v['sd.c'] <= 0) flag('sd.c', t('the control SD must be above 0.'));
+      if (v['n.e'] < 2) flag('n.e', t('needs at least 2 patients in the experimental group.'));
+      if (v['n.c'] < 2) flag('n.c', t('needs at least 2 patients in the control group.'));
     }
     if (st.scn === 'proportion') {
-      if (v.n === 0) flag('n', 'the total is 0.');
-      if (v.event > v.n) flag('event', `${v.event} events but only ${v.n} patients.`);
+      if (v.n === 0) flag('n', t('the total is 0.'));
+      if (v.event > v.n) flag('event', t('{events} events but only {n} patients.', { events: v.event, n: v.n }));
     }
     if (st.scn === 'mean') {
-      if (v.sd <= 0) flag('sd', 'the SD must be above 0.');
-      if (v.n < 2) flag('n', 'needs at least 2 patients.');
-      if (m.sm === 'MLN' && v.mean <= 0) flag('mean', 'a log mean needs a mean above 0.');
+      if (v.sd <= 0) flag('sd', t('the SD must be above 0.'));
+      if (v.n < 2) flag('n', t('needs at least 2 patients.'));
+      if (m.sm === 'MLN' && v.mean <= 0) flag('mean', t('a log mean needs a mean above 0.'));
     }
     if (st.scn === 'generic') {
       const rel = RATIO.has(m.sm);
-      if (rel && (v.est <= 0 || v.lower <= 0 || v.upper <= 0)) flag('est', 'ratios must be above 0. Enter the ratio itself, not its logarithm.');
-      else if (v.lower >= v.upper) flag('lower', 'the lower limit must be below the upper limit.');
-      else if (v.est < v.lower || v.est > v.upper) flag('est', 'the estimate lies outside its confidence interval.', 'warn');
+      if (rel && (v.est <= 0 || v.lower <= 0 || v.upper <= 0)) flag('est', t('ratios must be above 0. Enter the ratio itself, not its logarithm.'));
+      else if (v.lower >= v.upper) flag('lower', t('the lower limit must be below the upper limit.'));
+      else if (v.est < v.lower || v.est > v.upper) flag('est', t('the estimate lies outside its confidence interval.'), 'warn');
       else if (rel) {
         const a = Math.log(v.est) - Math.log(v.lower), b = Math.log(v.upper) - Math.log(v.est);
-        if (a > 0.05 && b > 0.05 && Math.max(a, b) / Math.min(a, b) > 1.35) msgs.push(['warn', `${name}: the interval is not symmetric on the log scale. Check that the numbers are a ratio and its 95% CI.`]);
+        if (a > 0.05 && b > 0.05 && Math.max(a, b) / Math.min(a, b) > 1.35) msgs.push(['warn', t('{name}: the interval is not symmetric on the log scale. Check that the numbers are a ratio and its 95% CI.', { name })]);
       }
     }
     if (okRow) out.push(v);
   });
-  if (out.length < 2 && !msgs.some(x => x[0] === 'err')) msgs.unshift(['err', `A meta-analysis needs at least 2 studies; the table has ${out.length}.`]);
-  if (st.scn === 'binary' && m.method === 'Peto' && m.sm !== 'OR') msgs.push(['err', 'The Peto method works only with the odds ratio. Choose odds ratio or another method.']);
+  if (out.length < 2 && !msgs.some(x => x[0] === 'err')) msgs.unshift(['err', t('A meta-analysis needs at least 2 studies; the table has {n}.', { n: out.length })]);
+  if (st.scn === 'binary' && m.method === 'Peto' && m.sm !== 'OR') msgs.push(['err', t('The Peto method works only with the odds ratio. Choose odds ratio or another method.')]);
   const nErr = msgs.filter(x => x[0] === 'err').length;
-  if (!nErr) msgs.unshift(['ok', `${out.length} studies ready.`]);
+  if (!nErr) msgs.unshift(['ok', t('{n} studies ready.', { n: out.length })]);
   // paint
   $('grid').querySelectorAll('input').forEach(inp => inp.classList.toggle('bad', bad.has(`${inp.dataset.r}|${inp.dataset.c}`)));
   const shown = msgs.slice(0, 8);
   $('checks').innerHTML = shown.map(([k, t]) => `<li class="${k}">${ICON[k]}<span>${esc(t)}</span></li>`).join('') +
-    (msgs.length > 8 ? `<li class="info">${ICON.info}<span>${msgs.length - 8} more ${msgs.length - 8 === 1 ? 'note' : 'notes'}.</span></li>` : '');
+    (msgs.length > 8 ? `<li class="info">${ICON.info}<span>${esc(t(msgs.length - 8 === 1 ? '1 more note.' : '{n} more notes.', { n: msgs.length - 8 }))}</span></li>` : '');
   clean = { ok: !nErr, rows: out };
   return clean;
 }
 
 // ---- model settings
-const opt = (pairs, v) => pairs.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const opt = (pairs, v) => pairs.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(t(String(l)))}</option>`).join('');
 function renderModel() {
   const S = SCENARIOS[st.scn], m = cur();
   $('s-sm').innerHTML = opt(S.sm, m.sm);
@@ -633,7 +647,8 @@ function renderModel() {
   $('l-e').value = L.e || ''; $('l-c').value = L.c || ''; $('l-xlab').value = L.xlab || '';
   $('l-left').value = L.left || ''; $('l-right').value = L.right || '';
   updateSums();
-  $('an-sub').textContent = `${S.short}. ${S.fn}() from the meta package.`;
+  $('an-sub').textContent = t('{short}. {fn}() from the meta package.', { short: t(S.short), fn: S.fn });
+  $('s-plotlang').value = st.plot.plot_lang || 'en';
   // The leave-one-out panel depends on the model (prediction row, no-effect value).
   if ($('loo-custom').childElementCount) reopen(renderLooCustom);
 }
@@ -642,7 +657,7 @@ bindSel('s-sm', 'sm'); bindSel('s-method', 'method'); bindSel('s-tau', 'method_t
 [['c-random', 'random'], ['c-common', 'common'], ['c-hk', 'hk'], ['c-pred', 'prediction']].forEach(([id, k]) =>
   $(id).addEventListener('change', e => {
     cur()[k] = e.target.checked;
-    if (!cur().random && !cur().common) { cur()[k === 'random' ? 'common' : 'random'] = true; toast('At least one model must be shown.'); }
+    if (!cur().random && !cur().common) { cur()[k === 'random' ? 'common' : 'random'] = true; toast(t('At least one model must be shown.')); }
     renderModel(); changed();
   }));
 $('c-auto').addEventListener('change', e => { st.auto = e.target.checked; persist(); });
@@ -651,13 +666,13 @@ $('c-auto').addEventListener('change', e => { st.auto = e.target.checked; persis
 // One-line summaries shown when the Labels and Model cards are folded.
 function updateSums() {
   const m = cur(), L = m.labels, S = SCENARIOS[st.scn];
-  const arms = S.arms && (L.e || L.c) ? `${L.e || 'Experimental'} vs ${L.c || 'control'}` : '';
-  $('labels-sum').textContent = [arms, L.xlab].filter(Boolean).join(' · ') || 'Default labels';
+  const arms = S.arms && (L.e || L.c) ? t('{e} vs {c}', { e: L.e || t('Experimental'), c: L.c || t('control') }) : '';
+  $('labels-sum').textContent = [arms, L.xlab, st.plot.plot_lang !== 'en' ? PLOT_LANGS.find(([k]) => k === st.plot.plot_lang)?.[1] : ''].filter(Boolean).join(' · ') || t('Default labels');
   const glmm = st.scn === 'proportion' && m.method === 'GLMM';
-  const parts = [SM_NAME[m.sm] === 'Proportion' ? 'Proportion' : (SM_ABBR[m.sm] || m.sm)];
+  const parts = [SM_NAME[m.sm] === 'Proportion' ? t('Proportion') : (SM_ABBR[m.sm] || m.sm)];
   if (m.random) parts.push(glmm ? 'GLMM' : m.method_tau + (m.hk ? ' + HK' : ''));
-  if (m.common) parts.push(m.random ? '+ common' : 'Common effect');
-  if (m.random && m.prediction) parts.push('PI');
+  if (m.common) parts.push(m.random ? t('+ common') : t('Common effect'));
+  if (m.random && m.prediction) parts.push(t('PI'));
   $('model-sum').textContent = parts.join(' · ');
 }
 // On narrow screens the settings start folded, so the results sit right under the data.
@@ -683,6 +698,7 @@ $('res-chip').addEventListener('click', () => {
 {
   const MODES = ['auto', 'light', 'dark'];
   const NAMES = { auto: 'match device', light: 'light', dark: 'dark' };
+  const label = m => t(NAMES[m]);
   const PAPER = { light: '#fbf9f5', dark: '#121317' };
   const btn = $('b-mode');
   const metas = [...document.querySelectorAll('meta[name=theme-color]')];
@@ -690,18 +706,19 @@ $('res-chip').addEventListener('click', () => {
     if (mode === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = mode;
     btn.dataset.mode = mode;
     const next = MODES[(MODES.indexOf(mode) + 1) % 3];
-    btn.setAttribute('aria-label', `Colour mode: ${NAMES[mode]}. Switch to ${NAMES[next]}.`);
-    btn.title = `Colour mode: ${NAMES[mode]}`;
+    btn.setAttribute('aria-label', t('Colour mode: {mode}. Switch to {next}.', { mode: label(mode), next: label(next) }));
+    btn.title = t('Colour mode: {mode}', { mode: label(mode) });
     metas.forEach((m, i) => m.setAttribute('content', mode === 'auto' ? Object.values(PAPER)[i] : PAPER[mode]));
   };
   let mode = 'auto';
   try { const m = localStorage.getItem('pooled.mode'); if (MODES.includes(m)) mode = m; } catch { /* storage unavailable */ }
   show(mode);
+  onLang.push(() => show(mode));
   btn.addEventListener('click', () => {
     mode = MODES[(MODES.indexOf(mode) + 1) % 3];
     show(mode);
     try { if (mode === 'auto') localStorage.removeItem('pooled.mode'); else localStorage.setItem('pooled.mode', mode); } catch { /* fine */ }
-    toast(mode === 'auto' ? 'Colours match your device' : `${mode === 'light' ? 'Light' : 'Dark'} mode`);
+    toast(t(mode === 'auto' ? 'Colours match your device' : mode === 'light' ? 'Light mode' : 'Dark mode'));
   });
 }
 
@@ -717,21 +734,22 @@ function applyLayout() {
   bench.style.setProperty('--in-w', w + 'px');
   const g = $('gutter');
   g.setAttribute('aria-valuemax', inMax()); g.setAttribute('aria-valuenow', w);
-  g.setAttribute('aria-valuetext', `Data panel ${w} pixels wide`);
+  g.setAttribute('aria-valuetext', t('Data panel {w} pixels wide', { w }));
   chipSoon();
 }
 $('lay').addEventListener('click', e => {
   const b = e.target.closest('[data-layout]'); if (!b || b.dataset.layout === st.layout) return;
   st.layout = b.dataset.layout; applyLayout(); persist();
-  toast(st.layout === 'stack' ? 'Stacked: data above, results below' : 'Side by side: drag the divider to resize');
+  toast(t(st.layout === 'stack' ? 'Stacked: data above, results below' : 'Side by side: drag the divider to resize'));
 });
 {
   const g = $('gutter');
   g.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('resizing');
-    const left = $('inputs').getBoundingClientRect().left;
-    const move = ev => { st.inW = clampW(ev.clientX - left - 9); applyLayout(); };
+    // The data panel's outer edge: its left side, or its right side in Arabic.
+    const box = $('inputs').getBoundingClientRect(), rtl = isRTL();
+    const move = ev => { st.inW = clampW(rtl ? box.right - ev.clientX - 9 : ev.clientX - box.left - 9); applyLayout(); };
     const up = () => { g.classList.remove('drag'); document.body.classList.remove('resizing'); g.removeEventListener('pointermove', move); persist(); };
     g.addEventListener('pointermove', move);
     g.addEventListener('pointerup', up, { once: true });
@@ -740,7 +758,8 @@ $('lay').addEventListener('click', e => {
   g.addEventListener('keydown', e => {
     const step = e.shiftKey ? 96 : 24;
     const now = clampW(st.inW || IN_DEFAULT);
-    const next = { ArrowLeft: now - step, ArrowRight: now + step, Home: IN_MIN, End: inMax() }[e.key];
+    const grow = isRTL() ? 'ArrowLeft' : 'ArrowRight', shrink = isRTL() ? 'ArrowRight' : 'ArrowLeft';
+    const next = { [shrink]: now - step, [grow]: now + step, Home: IN_MIN, End: inMax() }[e.key];
     if (next == null) return;
     e.preventDefault(); st.inW = clampW(next); applyLayout(); persist();
   });
@@ -759,17 +778,23 @@ function schedule(ms, force = false) {
   clearTimeout(schedT);
   schedT = setTimeout(() => { if (st.auto || force) run(); }, ms);
 }
-function setStatus(t, busy = false) { const el = $('res-status'); el.textContent = t; el.classList.toggle('busy', busy); }
+// The status line; kept as a function so it can be redrawn in another language.
+let statusFn = () => '', statusBusy = false;
+function setStatus(msg, busy = false) {
+  statusFn = typeof msg === 'function' ? msg : () => msg; statusBusy = busy;
+  const el = $('res-status'); el.textContent = statusFn(); el.classList.toggle('busy', busy);
+}
+onLang.push(() => setStatus(statusFn, statusBusy));
 function stale(on) { document.querySelectorAll('#results .panel').forEach(p => p.classList.toggle('stale', on)); }
 
 async function run() {
   if (location.hash !== '#analyze') return;
   const v = validate();
-  if (!v.ok) { setStatus('Fix the items marked in red to run the analysis.'); if (!lastFit) renderEmpty(); return; }
+  if (!v.ok) { setStatus(() => t('Fix the items marked in red to run the analysis.')); if (!lastFit) renderEmpty(); return; }
   const id = ++runId;
   const scn = st.scn, m = clone(cur());
   stale(true);
-  setStatus('Running in R…', true);
+  setStatus(() => t('Running in R…'), true);
   const t0 = performance.now();
   // While R is still loading, show an approximate answer computed in JavaScript at once.
   if (engineState().phase !== 'ready') {
@@ -778,8 +803,8 @@ async function run() {
     if (pf) {
       lastFit = { ...pf, notes: [], scn, m, rows: v.rows };
       stale(false); renderSummary(); markDirty();
-      ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), 'R draws this plot as soon as it has loaded.'));
-      setStatus('Preview computed in your browser. R is loading to compute the exact result…', true);
+      ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), t('R draws this plot as soon as it has loaded.')));
+      setStatus(() => t('Preview computed in your browser. R is loading to compute the exact result…'), true);
     }
   }
   try {
@@ -787,65 +812,70 @@ async function run() {
     const fit = await fitModel(dataFrameCode(scn, v.rows), modelCode(scn, m));
     if (id !== runId) return;
     stale(false);
-    if (!fit.ok) { lastFit = null; renderError(fit.error, fit.notes); setStatus('R stopped with an error.'); return; }
+    if (!fit.ok) { lastFit = null; renderError(fit.error, fit.notes); setStatus(() => t('R stopped with an error.')); return; }
     lastFit = { ...fit.value, notes: fit.notes, scn, m, rows: v.rows };
     renderSummary(); renderCode(); renderExport();
     markDirty();
     const vv = engineVersions();
-    setStatus(`Computed by meta ${vv?.meta ?? ''} in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${lastFit.k} studies`);
+    const secs = ((performance.now() - t0) / 1000).toFixed(1), k = lastFit.k;
+    setStatus(() => t('Computed by meta {v} in {s} s · {k} studies', { v: vv?.meta ?? '', s: secs, k }));
     await renderVisiblePlot();
   } catch (err) {
     if (id !== runId) return;
     stale(false);
-    setStatus('R is not available.');
+    setStatus(() => t('R is not available.'));
     console.error(err);
   }
 }
 
 // ---------------------------------------------------------------- summary
-const modelName = f => f.random && !f.common ? 'Random-effects model' : f.common && !f.random ? 'Common-effect model' : 'Random- and common-effect models';
+const modelName = f => t(f.random && !f.common ? 'Random-effects model' : f.common && !f.random ? 'Common-effect model' : 'Random- and common-effect models');
 function renderEmpty() {
-  $('p-summary').innerHTML = `<div class="empty"><h2>Results appear here</h2><p>Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.</p></div>`;
+  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Results appear here')}</h2><p>${t('Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.')}</p></div>`;
 }
 function renderError(msg, notes = []) {
-  $('p-summary').innerHTML = `<div class="err-box" role="alert"><b>R could not fit this model</b>${esc(msg)}</div>` +
+  $('p-summary').innerHTML = `<div class="err-box" role="alert"><b>${t('R could not fit this model')}</b>${esc(msg)}</div>` +
     (notes?.length ? `<div class="notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '');
   selectTab('summary');
 }
 function interpret(f) {
   const P = f.random ? f.pooled_random : f.pooled_common;
   const sm = f.sm, L = lastFit.m.labels || {};
-  const e = L.e || 'the experimental group', c = L.c || 'the control group';
-  const out = L.xlab ? L.xlab.toLowerCase() : 'the outcome';
+  // Each sentence is one whole string per direction, so translations can order the words freely.
+  const e = esc(L.e || t('the experimental group')), c = esc(L.c || t('the control group'));
+  const out = esc(L.xlab ? lower(L.xlab) : t('the outcome'));
   const sig = f.log_scale ? (P.lower > 1 || P.upper < 1) : (P.lower > 0 || P.upper < 0);
-  const word = { OR: 'odds', RR: 'risk', HR: 'hazard' }[sm];
+  const down = P.est < 1, pct = (Math.abs(1 - P.est) * 100).toFixed(0);
+  const p = pText(P.p);
   let main = '';
   if (['OR', 'RR', 'HR'].includes(sm) && f.scn === 'generic') {
-    const pct = Math.abs(1 - P.est) * 100;
-    main = `A pooled ${SM_NAME[sm].toLowerCase()} of ${fmt(P.est)} means a <b>${pct.toFixed(0)}% ${P.est < 1 ? 'lower' : 'higher'} ${word}</b> of ${esc(out)} in the exposed or treated group.`;
+    const k = { OR: ['A pooled odds ratio of {est} means <b>{pct}% lower odds</b> of {out} in the exposed or treated group.', 'A pooled odds ratio of {est} means <b>{pct}% higher odds</b> of {out} in the exposed or treated group.'],
+      RR: ['A pooled risk ratio of {est} means a <b>{pct}% lower risk</b> of {out} in the exposed or treated group.', 'A pooled risk ratio of {est} means a <b>{pct}% higher risk</b> of {out} in the exposed or treated group.'],
+      HR: ['A pooled hazard ratio of {est} means a <b>{pct}% lower hazard</b> of {out} in the exposed or treated group.', 'A pooled hazard ratio of {est} means a <b>{pct}% higher hazard</b> of {out} in the exposed or treated group.'] }[sm];
+    main = t(k[down ? 0 : 1], { est: fmt(P.est), pct, out });
   } else if (['OR', 'RR', 'HR'].includes(sm)) {
-    const pct = Math.abs(1 - P.est) * 100;
-    main = `The ${word} of ${esc(out)} was <b>${pct.toFixed(0)}% ${P.est < 1 ? 'lower' : 'higher'}</b> with ${esc(e)} than with ${esc(c)}.`;
+    const k = { OR: ['The odds of {out} were <b>{pct}% lower</b> with {e} than with {c}.', 'The odds of {out} were <b>{pct}% higher</b> with {e} than with {c}.'],
+      RR: ['The risk of {out} was <b>{pct}% lower</b> with {e} than with {c}.', 'The risk of {out} was <b>{pct}% higher</b> with {e} than with {c}.'],
+      HR: ['The hazard of {out} was <b>{pct}% lower</b> with {e} than with {c}.', 'The hazard of {out} was <b>{pct}% higher</b> with {e} than with {c}.'] }[sm];
+    main = t(k[down ? 0 : 1], { out, pct, e, c });
   } else if (sm === 'RD') {
-    main = `About <b>${Math.abs(P.est * 100).toFixed(1)} ${P.est < 0 ? 'fewer' : 'more'}</b> patients per 100 had ${esc(out)} with ${esc(e)} than with ${esc(c)}.`;
+    main = t(P.est < 0 ? 'About <b>{n} fewer</b> patients per 100 had {out} with {e} than with {c}.' : 'About <b>{n} more</b> patients per 100 had {out} with {e} than with {c}.', { n: Math.abs(P.est * 100).toFixed(1), out, e, c });
   } else if (sm === 'MD') {
-    main = `${esc(L.xlab || 'The outcome')} was <b>${fmt(Math.abs(P.est))} ${P.est < 0 ? 'lower' : 'higher'}</b> on average with ${esc(e)} than with ${esc(c)}.`;
+    main = t(P.est < 0 ? '{outcome} was <b>{d} lower</b> on average with {e} than with {c}.' : '{outcome} was <b>{d} higher</b> on average with {e} than with {c}.', { outcome: esc(L.xlab || t('The outcome')), d: fmt(Math.abs(P.est)), e, c });
   } else if (sm === 'SMD') {
-    const a = Math.abs(P.est), size = a < 0.2 ? 'smaller than small' : a < 0.5 ? 'small' : a < 0.8 ? 'medium' : 'large';
-    main = `A standardised difference of ${fmt(P.est)} is <b>${size}</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).`;
+    const a = Math.abs(P.est);
+    main = t(a < 0.2 ? 'A standardised difference of {d} is <b>smaller than small</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).' : a < 0.5 ? 'A standardised difference of {d} is <b>small</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).' : a < 0.8 ? 'A standardised difference of {d} is <b>medium</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).' : 'A standardised difference of {d} is <b>large</b> by Cohen’s rough guide (0.2 small, 0.5 medium, 0.8 large).', { d: fmt(P.est) });
   } else if (SM_NAME[sm] === 'Proportion') {
-    return `The pooled proportion is <b>${(P.est * 100).toFixed(1)}%</b> (95% CI ${(P.lower * 100).toFixed(1)}% to ${(P.upper * 100).toFixed(1)}%)${L.xlab ? ` for ${esc(L.xlab.toLowerCase())}` : ''}.`;
+    const v = { est: (P.est * 100).toFixed(1), lo: (P.lower * 100).toFixed(1), hi: (P.upper * 100).toFixed(1), out: esc(L.xlab ? lower(L.xlab) : '') };
+    return t(L.xlab ? 'The pooled proportion is <b>{est}%</b> (95% CI {lo}% to {hi}%) for {out}.' : 'The pooled proportion is <b>{est}%</b> (95% CI {lo}% to {hi}%).', v);
   } else {
-    return `The pooled mean is <b>${fmt(P.est)}</b> (95% CI ${range(P.lower, P.upper)}).`;
+    return t('The pooled mean is <b>{est}</b> (95% CI {lo} to {hi}).', { est: fmt(P.est), lo: fmt(P.lower), hi: fmt(P.upper) });
   }
-  return main + (sig ? ` The confidence interval excludes no effect (${pText(P.p)}).` : ` The confidence interval includes no effect, so the data are also compatible with no difference (${pText(P.p)}).`);
+  return main + ' ' + t(sig ? 'The confidence interval excludes no effect ({p}).' : 'The confidence interval includes no effect, so the data are also compatible with no difference ({p}).', { p });
 }
 function i2band(i2) {
   const p = i2 * 100;
-  if (p < 30) return 'Might not be important';
-  if (p < 50) return 'May be moderate';
-  if (p < 75) return 'May be substantial';
-  return 'Considerable';
+  return t(p < 30 ? 'Might not be important' : p < 50 ? 'May be moderate' : p < 75 ? 'May be substantial' : 'Considerable');
 }
 function renderSummary() {
   const f = lastFit; const P = f.random ? f.pooled_random : f.pooled_common;
@@ -855,45 +885,47 @@ function renderSummary() {
   const piOk = f.random && f.prediction && f.predict.lower != null && Number.isFinite(f.predict.lower);
   const nullV = f.null_effect;
   const piCross = piOk && f.predict.lower < nullV && f.predict.upper > nullV;
-  const methodLine = [modelName(f), f.random && !(f.scn === 'proportion' && f.method === 'GLMM') ? `${f.method_tau} estimate of τ²` : null, f.random && f.method_random_ci === 'HK' ? 'Hartung-Knapp confidence interval' : null, `k = ${f.k}`].filter(Boolean).join(' · ');
+  const methodLine = [modelName(f), f.random && !(f.scn === 'proportion' && f.method === 'GLMM') ? t('{m} estimate of τ²', { m: f.method_tau }) : null, f.random && f.method_random_ci === 'HK' ? t('Hartung-Knapp confidence interval') : null, `k = ${f.k}`].filter(Boolean).join(' · ');
   const isProp = SM_NAME[f.sm] === 'Proportion';
   const show = x => isProp ? fmt(x, Math.max(d, 2)) : fmt(x, d);
-  const other = f.random && f.common ? `<p class="p">Common effect: ${show(f.pooled_common.est)} [${show(f.pooled_common.lower)}; ${show(f.pooled_common.upper)}], ${pText(f.pooled_common.p)}</p>` : '';
+  const other = f.random && f.common ? `<p class="p">${t('Common effect: {est} {ci}, {p}', { est: show(f.pooled_common.est), ci: `[${show(f.pooled_common.lower)}; ${show(f.pooled_common.upper)}]`, p: pText(f.pooled_common.p) })}</p>` : '';
   const wKey = f.random ? 'w_random' : 'w_common';
   const S = f.studies; const n = S.studlab.length;
   const maxW = Math.max(...S[wKey].map(x => x || 0));
-  const studyRows = S.studlab.map((s, i) => `<tr><td>${esc(s)}</td><td>${show(S.est[i])}</td><td>[${show(S.lower[i])}; ${show(S.upper[i])}]</td><td><span class="wbar" style="width:${(S[wKey][i] / maxW * 60).toFixed(1)}px"></span>${fmt(S[wKey][i], 1)}%</td></tr>`).join('');
+  const H = [t('Study'), smName(f.sm), t('95% CI'), t('Weight')].map(esc);
+  const studyRows = S.studlab.map((s, i) => `<tr><td data-l="${H[0]}">${ltr(esc(s))}</td><td data-l="${H[1]}">${show(S.est[i])}</td><td data-l="${H[2]}">${ltr(`[${show(S.lower[i])}; ${show(S.upper[i])}]`)}</td><td data-l="${H[3]}"><span class="wbar" style="width:${(S[wKey][i] / maxW * 60).toFixed(1)}px"></span>${ltr(fmt(S[wKey][i], 1) + '%')}</td></tr>`).join('');
   const i2 = het.I2 ?? 0;
-  $('res-chip-v').textContent = `${abbr || (isProp ? 'Proportion' : SM_NAME[f.sm])} ${show(P.est)} [${show(P.lower)}; ${show(P.upper)}]${f.preview ? ' · preview' : ''}`;
+  $('res-chip-v').textContent = `${abbr || (isProp ? t('Proportion') : smName(f.sm))} \u2066${show(P.est)} [${show(P.lower)}; ${show(P.upper)}]\u2069${f.preview ? ' · ' + t('preview') : ''}`;
+  $('res-chip').querySelector('.go').textContent = t('See results');
   updateChip();
   $('p-summary').innerHTML = `
-    ${f.preview ? '<p class="preview-note"><b>Preview.</b> Approximate numbers computed in your browser while R loads. R’s exact result replaces them in a moment.</p>' : ''}
+    ${f.preview ? `<p class="preview-note">${t('<b>Preview.</b> Approximate numbers computed in your browser while R loads. R’s exact result replaces them in a moment.')}</p>` : ''}
     <div class="key">
       <div>
-        <div class="lbl">${esc(SM_NAME[f.sm])}${f.random ? ', random effects' : ', common effect'}</div>
-        <div class="big">${show(P.est)}${abbr ? `<small>${abbr}</small>` : ''}</div>
-        <div class="ci">95% CI ${show(P.lower)} to ${show(P.upper)}</div>
-        ${P.p != null && Number.isFinite(P.p) ? `<p class="p">${pText(P.p)}${f.random && f.method_random_ci === 'HK' ? ` · t = ${fmt(P.stat)}, df = ${P.df}` : ` · z = ${fmt(P.stat)}`}</p>` : ''}
+        <div class="lbl">${esc(t(f.random ? '{measure}, random effects' : '{measure}, common effect', { measure: smName(f.sm) }))}</div>
+        <div class="big">${ltr(show(P.est))}${abbr ? `<small>${abbr}</small>` : ''}</div>
+        <div class="ci">${t('95% CI {lo} to {hi}', { lo: show(P.lower), hi: show(P.upper) })}</div>
+        ${P.p != null && Number.isFinite(P.p) ? `<p class="p">${ltr(pText(P.p) + (f.random && f.method_random_ci === 'HK' ? ` · t = ${fmt(P.stat)}, df = ${P.df}` : ` · z = ${fmt(P.stat)}`))}</p>` : ''}
         ${other}
       </div>
       <p class="read">${interpret(f)}</p>
     </div>
     <div class="stats">
-      <div class="stat"><div class="t">I², inconsistency</div><div class="n">${fmt(i2 * 100, 1)}%</div>
+      <div class="stat"><div class="t">${t('I², inconsistency')}</div><div class="n">${ltr(fmt(i2 * 100, 1) + '%')}</div>
         <div class="ibar" aria-hidden="true"><i style="width:${(i2 * 100).toFixed(1)}%"></i>${het.I2_lower != null ? `<b style="left:${(het.I2_lower * 100).toFixed(1)}%;width:${((het.I2_upper - het.I2_lower) * 100).toFixed(1)}%"></b>` : ''}</div>
-        <p>${i2band(i2)}${het.I2_lower != null ? ` (95% CI ${fmt(het.I2_lower * 100, 0)}% to ${fmt(het.I2_upper * 100, 0)}%)` : ''}.</p></div>
-      <div class="stat"><div class="t">τ², between-study variance</div><div class="n">${fmt(het.tau2, 4)}</div>
-        <p>τ = ${fmt(het.tau, 4)}${het.tau2_lower != null ? `; 95% CI ${fmt(het.tau2_lower, 4)} to ${fmt(het.tau2_upper, 4)}` : ''}${f.log_scale ? ', on the log scale' : ''}.</p></div>
-      <div class="stat"><div class="t">Cochran’s Q</div><div class="n">${fmt(het.Q, 2)}<small>df ${het.df_Q}</small></div>
-        <p>${pText(het.p_Q)}. ${het.p_Q < 0.1 ? 'The studies differ more than chance would explain.' : 'No clear evidence that the studies differ, though this test has little power with few studies.'}</p></div>
-      <div class="stat"><div class="t">Prediction interval</div><div class="n">${piOk ? `${show(f.predict.lower)}<small>to</small> ${show(f.predict.upper)}` : '—'}</div>
-        <p>${piOk ? (piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.')}</p></div>
+        <p>${het.I2_lower != null ? t('{band} (95% CI {lo}% to {hi}%).', { band: i2band(i2), lo: fmt(het.I2_lower * 100, 0), hi: fmt(het.I2_upper * 100, 0) }) : i2band(i2) + '.'}</p></div>
+      <div class="stat"><div class="t">${t('τ², between-study variance')}</div><div class="n">${fmt(het.tau2, 4)}</div>
+        <p>${t(het.tau2_lower != null ? (f.log_scale ? 'τ = {tau}; 95% CI {lo} to {hi}, on the log scale.' : 'τ = {tau}; 95% CI {lo} to {hi}.') : (f.log_scale ? 'τ = {tau}, on the log scale.' : 'τ = {tau}.'), { tau: fmt(het.tau, 4), lo: fmt(het.tau2_lower, 4), hi: fmt(het.tau2_upper, 4) })}</p></div>
+      <div class="stat"><div class="t">${t('Cochran’s Q')}</div><div class="n">${fmt(het.Q, 2)}<small>${t('df {n}', { n: het.df_Q })}</small></div>
+        <p>${ltr(pText(het.p_Q))}. ${t(het.p_Q < 0.1 ? 'The studies differ more than chance would explain.' : 'No clear evidence that the studies differ, though this test has little power with few studies.')}</p></div>
+      <div class="stat"><div class="t">${t('Prediction interval')}</div><div class="n">${piOk ? `${ltr(show(f.predict.lower))}<small>${t('to')}</small> ${ltr(show(f.predict.upper))}` : '—'}</div>
+        <p>${t(piOk ? (piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
     </div>
-    <h3 class="h3">Studies</h3>
-    <div class="scroll"><table class="data stack"><thead><tr><th>Study</th><th>${esc(SM_NAME[f.sm])}</th><th>95% CI</th><th>Weight</th></tr></thead>
-      <tbody>${studyRows}<tr class="pooled"><td>${f.random ? 'Random effects' : 'Common effect'}</td><td>${show(P.est)}</td><td>[${show(P.lower)}; ${show(P.upper)}]</td><td>100%</td></tr></tbody></table></div>
-    <p class="plot-meta" style="margin-top:10px">${esc(methodLine)}${n !== f.k ? ` · ${n - f.k} ${n - f.k === 1 ? 'study' : 'studies'} not pooled` : ''}</p>
-    ${f.notes?.length ? `<div class="notes"><p><b>Notes from meta</b></p>${f.notes.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}`;
+    <h3 class="h3">${t('Studies')}</h3>
+    <div class="scroll"><table class="data stack"><thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${studyRows}<tr class="pooled"><td data-l="${H[0]}">${t(f.random ? 'Random effects' : 'Common effect')}</td><td data-l="${H[1]}">${show(P.est)}</td><td data-l="${H[2]}">${ltr(`[${show(P.lower)}; ${show(P.upper)}]`)}</td><td data-l="${H[3]}">${ltr('100%')}</td></tr></tbody></table></div>
+    <p class="plot-meta" style="margin-top:10px">${esc(methodLine)}${n !== f.k ? ' · ' + esc(t(n - f.k === 1 ? '1 study not pooled' : '{n} studies not pooled', { n: n - f.k })) : ''}</p>
+    ${f.notes?.length ? `<div class="notes"><p><b>${t('Notes from meta')}</b></p>${f.notes.map(x => `<p dir="ltr">${esc(x)}</p>`).join('')}</div>` : ''}`;
 }
 
 // ---------------------------------------------------------------- tabs
@@ -909,7 +941,8 @@ function selectTab(t) {
 $('res-tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) selectTab(b.id.slice(2)); });
 $('res-tabs').addEventListener('keydown', e => {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const i = TABS.indexOf(st.tab), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+  const fwd = (e.key === 'ArrowRight') !== isRTL();
+  const i = TABS.indexOf(st.tab), n = TABS[(i + (fwd ? 1 : TABS.length - 1)) % TABS.length];
   selectTab(n); $(`t-${n}`).focus();
 });
 
@@ -933,7 +966,7 @@ function cleanSVG(txt) {
 }
 function mountSVG(host, txt, size, label) {
   const svg = cleanSVG(txt);
-  if (!svg) { host.innerHTML = '<p class="ph">The plot could not be drawn.</p>'; return null; }
+  if (!svg) { host.innerHTML = `<p class="ph">${t('The plot could not be drawn.')}</p>`; return null; }
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label);
   const ser = new XMLSerializer().serializeToString(svg);
   host.replaceChildren(document.importNode(svg, true));
@@ -959,27 +992,27 @@ async function drawForest(quiet = false) {
   const call = forestCode(cfg());
   const r = await forestSVG(call);
   host.closest('.plate').classList.remove('stale');
-  if (!r.ok) { plotPlaceholder(host, `R could not draw the forest plot: ${r.error}`); plots.forest = null; return; }
-  plots.forest = { svg: mountSVG(host, r.value, r.size, 'Forest plot'), size: r.size, call };
-  $('forest-meta').textContent = `${r.size.w.toFixed(1)} × ${r.size.h.toFixed(1)} in, sized by meta`;
+  if (!r.ok) { plotPlaceholder(host, t('R could not draw the forest plot: {error}', { error: r.error })); plots.forest = null; return; }
+  plots.forest = { svg: mountSVG(host, r.value, r.size, t('Forest plot')), size: r.size, call };
+  $('forest-meta').textContent = t('{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
 }
 async function drawFunnel() {
   dirty.funnel = false;
   const host = $('funnel-host');
   const call = funnelCode(cfg());
   const [r, eg] = [await plotSVG(call, 7, 5.6), await runR('pooled_egger(m)')];
-  if (!r.ok) { plotPlaceholder(host, `R could not draw the funnel plot: ${r.error}`); plots.funnel = null; }
-  else plots.funnel = { svg: mountSVG(host, r.value, r.size, 'Funnel plot'), size: r.size, call };
+  if (!r.ok) { plotPlaceholder(host, t('R could not draw the funnel plot: {error}', { error: r.error })); plots.funnel = null; }
+  else plots.funnel = { svg: mountSVG(host, r.value, r.size, t('Funnel plot')), size: r.size, call };
   const E = eg.ok ? eg.value : null;
   $('egger').innerHTML = !E ? '' : E.ran
-    ? `<p class="readout"><b>Egger’s test:</b> bias ${fmt(E.bias)} (SE ${fmt(E.se_bias)}), t = ${fmt(E.stat)}, df = ${E.df}, ${pText(E.p)}. ${E.p < 0.1 ? 'The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.' : 'No clear evidence of funnel plot asymmetry.'}</p>`
-    : `<p class="readout">Egger’s test is not run with ${E.k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.</p>`;
+    ? `<p class="readout">${t('<b>Egger’s test:</b> bias {bias} (SE {se}), {stats}.', { bias: fmt(E.bias), se: fmt(E.se_bias), stats: `t = ${fmt(E.stat)}, df = ${E.df}, ${pText(E.p)}` })} ${t(E.p < 0.1 ? 'The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.' : 'No clear evidence of funnel plot asymmetry.')}</p>`
+    : `<p class="readout">${t('Egger’s test is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.', { k: E.k })}</p>`;
 }
 async function drawLoo() {
   dirty.loo = false;
   const m = cur();
   const r = await runR(`${looCode(cfg())}\nm.inf <<- m.inf\npooled_loo(m.inf, m)`);
-  if (!r.ok) { $('loo-read').textContent = `R could not run the leave-one-out analysis: ${r.error}`; return; }
+  if (!r.ok) { $('loo-read').textContent = t('R could not run the leave-one-out analysis: {error}', { error: r.error }); return; }
   const L = r.value, f = lastFit, d = st.plot.digits ?? 2;
   const isProp = SM_NAME[f.sm] === 'Proportion';
   const show = x => isProp ? fmt(x, Math.max(d, 2)) : fmt(x, d);
@@ -988,16 +1021,19 @@ async function drawLoo() {
   const nv = f.null_effect;
   const sigAll = (lo, hi) => lo > nv || hi < nv;
   const base = sigAll(L.lower[k], L.upper[k]);
-  const flips = L.studlab.slice(0, k).filter((s, i) => sigAll(L.lower[i], L.upper[i]) !== base).map(s => s.replace(/^Omitting /, ''));
-  $('loo-read').innerHTML = `Leaving out one study at a time gives pooled estimates from <b>${show(Math.min(...n))}</b> to <b>${show(Math.max(...n))}</b>. ` +
-    (flips.length ? `Leaving out <b>${flips.map(esc).join(', ')}</b> changes whether the result is statistically significant, so the conclusion depends on ${flips.length === 1 ? 'that study' : 'those studies'}.` : `No single study changes whether the result is statistically significant.`);
-  $('loo-table').innerHTML = `<thead><tr><th>Omitting</th><th>${esc(SM_NAME[f.sm])}</th><th>95% CI</th><th>p</th><th>I²</th><th>τ²</th></tr></thead><tbody>` +
-    L.studlab.map((s, i) => `<tr${i === k ? ' class="pooled"' : ''}><td>${esc(i === k ? 'None (all studies)' : s.replace(/^Omitting /, ''))}</td><td>${show(L.est[i])}</td><td>[${show(L.lower[i])}; ${show(L.upper[i])}]</td><td>${fmtP(L.p[i])}</td><td>${L.I2[i] == null ? '' : fmt(L.I2[i] * 100, 1) + '%'}</td><td>${L.tau2[i] == null ? '' : fmt(L.tau2[i], 4)}</td></tr>`).join('') + '</tbody>';
+  const strip = s => s.replace(/^Omitting /, '');
+  const flips = L.studlab.slice(0, k).filter((s, i) => sigAll(L.lower[i], L.upper[i]) !== base).map(strip);
+  $('loo-read').innerHTML = t('Leaving out one study at a time gives pooled estimates from <b>{lo}</b> to <b>{hi}</b>.', { lo: show(Math.min(...n)), hi: show(Math.max(...n)) }) + ' ' +
+    (flips.length ? t(flips.length === 1 ? 'Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on that study.' : 'Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on those studies.', { studies: flips.map(esc).join(isRTL() ? '، ' : ', ') }) : t('No single study changes whether the result is statistically significant.'));
+  const H = [t('Omitting'), smName(f.sm), t('95% CI'), 'p', 'I²', 'τ²'].map(esc);
+  const td = (j, v) => `<td data-l="${H[j]}">${v}</td>`;
+  $('loo-table').innerHTML = `<thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    L.studlab.map((s, i) => `<tr${i === k ? ' class="pooled"' : ''}>${td(0, i === k ? esc(t('None (all studies)')) : ltr(esc(strip(s))))}${td(1, show(L.est[i]))}${td(2, ltr(`[${show(L.lower[i])}; ${show(L.upper[i])}]`))}${td(3, ltr(fmtP(L.p[i])))}${td(4, L.I2[i] == null ? '' : ltr(fmt(L.I2[i] * 100, 1) + '%'))}${td(5, L.tau2[i] == null ? '' : fmt(L.tau2[i], 4))}</tr>`).join('') + '</tbody>';
   const call = looForestCode(cfg());
   const p = await forestSVG(call);
-  if (!p.ok) { plotPlaceholder($('loo-host'), `R could not draw the plot: ${p.error}`); plots.loo = null; return; }
-  plots.loo = { svg: mountSVG($('loo-host'), p.value, p.size, 'Leave-one-out forest plot'), size: p.size, call: `${looCode(cfg())}\n${call}` };
-  $('loo-meta').textContent = `${p.size.w.toFixed(1)} × ${p.size.h.toFixed(1)} in, sized by meta`;
+  if (!p.ok) { plotPlaceholder($('loo-host'), t('R could not draw the plot: {error}', { error: p.error })); plots.loo = null; return; }
+  plots.loo = { svg: mountSVG($('loo-host'), p.value, p.size, t('Leave-one-out forest plot')), size: p.size, call: `${looCode(cfg())}\n${call}` };
+  $('loo-meta').textContent = t('{w} × {h} in, sized by meta', { w: p.size.w.toFixed(1), h: p.size.h.toFixed(1) });
 }
 
 // ---------------------------------------------------------------- customise panel
@@ -1012,10 +1048,12 @@ const GROUPS = [
   { id: 'numbers', title: 'Numbers and statistics', keys: ['digits', 'digits_pval', 'show_het', 'test_overall'] },
   { id: 'advanced', title: 'Advanced', keys: ['extra'] },
 ];
-const rng = (k, label, min, max, step, unit = '') => `<label class="f"><span>${label}</span><div class="rng"><input type="range" id="p-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${st.plot[k]}"><output for="p-${k}">${st.plot[k]}${unit}</output></div></label>`;
-const chk = (k, label) => `<label class="chk"><input type="checkbox" id="p-${k}" data-k="${k}"${st.plot[k] ? ' checked' : ''}> ${label}</label>`;
-const txt = (k, label, ph = '') => `<label class="f"><span>${label}</span><input type="text" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
-const sel = (k, label, pairs) => `<label class="f"><span>${label}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
+const rng = (k, label, min, max, step, unit = '') => `<label class="f"><span>${t(label)}</span><div class="rng"><input type="range" id="p-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${st.plot[k]}"><output for="p-${k}">${st.plot[k]}${unit}</output></div></label>`;
+const chk = (k, label) => `<label class="chk"><input type="checkbox" id="p-${k}" data-k="${k}"${st.plot[k] ? ' checked' : ''}> ${t(label)}</label>`;
+const txt = (k, label, ph = '') => `<label class="f"><span>${t(label)}</span><input type="text" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}" placeholder="${esc(t(ph))}" autocomplete="off"></label>`;
+const sel = (k, label, pairs) => `<label class="f"><span>${t(label)}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
+const hint = s => `<p class="hint" style="margin:0">${t(s)}</p>`;
+const groupHTML = (g, i, body, reset = true) => `<details${i < 2 ? ' open' : ''} data-g="${g.id}"><summary>${t(g.title)}</summary><div class="grp">${body}${reset ? `<button type="button" class="reset" data-reset="${g.id}">${t('Reset {group}', { group: lower(t(g.title)) })}</button>` : ''}</div></details>`;
 const LOO_COLOURS = [['loo_col_bg', 'Marker fill'], ['loo_col_border', 'Marker border'], ['loo_col', 'Confidence interval lines'], ['loo_col_diamond', 'Overall diamond'], ['loo_col_diamond_lines', 'Diamond border'], ['loo_col_predict', 'Prediction interval']];
 const LOO_GROUPS = [
   { id: 'loo-rows', title: 'Order and rows', keys: ['loo_sort', 'loo_type', 'loo_prediction'] },
@@ -1031,39 +1069,39 @@ function renderLooCustom() {
   const body = {
     'loo-rows': sel('loo_sort', 'Study order', [['entered', 'As entered'], ['loo', 'By pooled estimate'], ['effect', 'By study effect'], ['precision', 'By precision']]) +
       sel('loo_type', 'Marker', [['square', 'Squares'], ['diamond', 'Diamonds']]) +
-      (m.prediction && m.random ? chk('loo_prediction', 'Prediction intervals') : '<p class="hint" style="margin:0">Turn on the prediction interval in Model to show it here.</p>'),
+      (m.prediction && m.random ? chk('loo_prediction', 'Prediction intervals') : hint('Turn on the prediction interval in Model to show it here.')),
     'loo-cols': txt('loo_smlab', 'Title above the estimates', 'Leave-One-Out Meta-Analysis') +
-      `<fieldset class="f"><legend>Columns on the right</legend><div class="chk-grid">${chk('loo_show_pval', 'p value')}${chk('loo_show_I2', 'I²')}${chk('loo_show_tau2', 'τ²')}${chk('loo_show_tau', 'τ')}</div></fieldset>`,
+      `<fieldset class="f"><legend>${t('Columns on the right')}</legend><div class="chk-grid">${looHasP(cfg()) ? chk('loo_show_pval', 'p value') : ''}${chk('loo_show_I2', 'I²')}${chk('loo_show_tau2', 'τ²')}${chk('loo_show_tau', 'τ')}</div></fieldset>`,
     'loo-text': sel('loo_font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
       rng('loo_fontsize', 'Text size', 7, 20, 0.5, ' pt') + sel('loo_digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)])),
-    'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${l}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join('') +
-      `<button class="btn sm" type="button" id="b-loo-match">Match the forest plot</button><p class="hint" style="margin:0">Copies the forest plot’s colours, font, text size and decimals.</p>`,
+    'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join('') +
+      `<button class="btn sm" type="button" id="b-loo-match">${t('Match the forest plot')}</button>${hint('Copies the forest plot’s colours, font, text size and decimals.')}`,
     'loo-shapes': rng('loo_squaresize', 'Marker size', 0.3, 1.5, 0.01) + rng('loo_lwd', 'Line width', 0.5, 3, 0.25) + rng('loo_spacing', 'Row spacing', 0.8, 2, 0.05) + rng('loo_plotwidth', 'Plot width', 4, 16, 0.5, ' cm'),
     'loo-axis': `<div class="two">${txt('loo_xlim_lo', 'Axis from', 'auto')}${txt('loo_xlim_hi', 'Axis to', 'auto')}</div>` + txt('loo_at', 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt('loo_ref', 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
-    'loo-advanced': `<label class="f"><span>Extra forest() arguments</span><textarea id="p-loo_extra" data-k="loo_extra" rows="3" placeholder='e.g. leftlabs = c("Omitted study")'>${esc(p.loo_extra)}</textarea></label><p class="hint" style="margin:0">Added to the leave-one-out forest() call as written.</p>`,
+    'loo-advanced': `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-loo_extra" data-k="loo_extra" rows="3" dir="ltr" placeholder='e.g. leftlabs = c("Omitted study")'>${esc(p.loo_extra)}</textarea></label>${hint('Added to the leave-one-out forest() call as written.')}`,
   };
-  $('loo-custom').innerHTML = LOO_GROUPS.map((g, i) => `<details${i < 2 ? ' open' : ''} data-g="${g.id}"><summary>${g.title}</summary><div class="grp">${body[g.id]}<button type="button" class="reset" data-reset="${g.id}">Reset ${g.title.toLowerCase()}</button></div></details>`).join('');
+  $('loo-custom').innerHTML = LOO_GROUPS.map((g, i) => groupHTML(g, i, body[g.id])).join('');
 }
 function renderCustom() {
   const p = st.plot;
   const body = {
-    theme: `<div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme-k="${k}"><i style="background:${t.plot?.col_diamond || '#808080'}"></i>${esc(t.name)}</button>`).join('')}</div>
-      <div class="two"><button class="btn sm" type="button" id="b-theme-save">Save theme</button><label class="btn sm file">Load theme<input type="file" id="f-theme" accept=".json,application/json"></label></div>
-      <p class="hint" style="margin:0">A saved theme keeps every plot in your paper looking the same.</p>`,
+    theme: `<div class="themes">${Object.entries(THEMES).map(([k, th]) => `<button type="button" data-theme-k="${k}"><i style="background:${th.plot?.col_diamond || '#808080'}"></i>${esc(t(th.name))}</button>`).join('')}</div>
+      <div class="two"><button class="btn sm" type="button" id="b-theme-save">${t('Save theme')}</button><label class="btn sm file">${t('Load theme')}<input type="file" id="f-theme" accept=".json,application/json"></label></div>
+      ${hint('A saved theme keeps every plot in your paper looking the same.')}`,
     layout: sel('layout', 'Layout', [['meta', 'meta default'], ['RevMan5', 'RevMan 5'], ['JAMA', 'JAMA']]) +
       sel('sort', 'Study order', [['entered', 'As entered'], ['effect', 'By effect size'], ['weight', 'By weight'], ['se', 'By standard error'], ['name', 'By study name']]) +
       chk('show_weights', 'Size squares by weight'),
-    text: `<label class="f"><span>Summary label (column heading)</span><input type="text" id="p-smlab" value="${esc(cur().labels.smlab || '')}" placeholder="${esc(SM_NAME[cur().sm])}" autocomplete="off"></label>` +
+    text: `<label class="f"><span>${t('Summary label (column heading)')}</span><input type="text" id="p-smlab" value="${esc(cur().labels.smlab || '')}" placeholder="${esc(smName(cur().sm))}" autocomplete="off"></label>` +
       sel('font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
       rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt'),
-    colours: COLOR_KEYS.map(([k, l]) => `<label class="col"><span>${l}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join(''),
+    colours: COLOR_KEYS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join(''),
     shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm'),
     axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0'),
     numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
-    advanced: `<label class="f"><span>Extra forest() arguments</span><textarea id="p-extra" data-k="extra" rows="3" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label><p class="hint" style="margin:0">Added to the forest() call as written; see the meta documentation for all ${'283'} arguments.</p>`,
+    advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
   };
-  $('custom').innerHTML = GROUPS.map((g, i) => `<details${i < 2 ? ' open' : ''} data-g="${g.id}"><summary>${g.title}</summary><div class="grp">${body[g.id]}${g.keys.length ? `<button type="button" class="reset" data-reset="${g.id}">Reset ${g.title.toLowerCase()}</button>` : ''}</div></details>`).join('');
-  $('funnel-custom').innerHTML = `<details open><summary>Funnel plot</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>Point colour</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${p.funnel_col}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">Reset funnel plot</button></div></details>`;
+  $('custom').innerHTML = GROUPS.map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');
+  $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${p.funnel_col}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
   renderLooCustom();
 }
 const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); }, 350);
@@ -1100,15 +1138,15 @@ function onPlotInput(e) {
     }
     const th = e.target.closest('[data-theme-k]');
     if (th) {
-      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|xlim|at$|ref$|sort$|extra$)/.test(k)));
+      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|plot_lang$|xlim|at$|ref$|sort$|extra$)/.test(k)));
       const given = { ...(THEMES[th.dataset.themeK].plot || {}), ...keep };
       st.plot = withAuto({ ...PLOT_DEFAULTS, ...given }, given);
       for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
-      reopen(() => renderCustom()); replot(); toast(`Theme: ${THEMES[th.dataset.themeK].name}`);
+      reopen(() => renderCustom()); replot(); toast(t('Theme: {name}', { name: t(THEMES[th.dataset.themeK].name) }));
     }
     if (e.target.id === 'b-loo-match') {
       for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
-      reopen(() => renderCustom()); replot(); toast('Leave-one-out plot now matches the forest plot'); return;
+      reopen(() => renderCustom()); replot(); toast(t('Leave-one-out plot now matches the forest plot')); return;
     }
     if (e.target.id === 'b-theme-save') {
       const diff = Object.fromEntries(Object.entries(st.plot).filter(([k, v]) => PLOT_DEFAULTS[k] !== v));
@@ -1121,10 +1159,10 @@ function onPlotInput(e) {
     try {
       const j = JSON.parse(await f.text());
       if (!j || j.pooled_theme !== 1 || typeof j.plot !== 'object') throw 0;
-      const safe = Object.fromEntries(Object.entries(j.plot).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k] && k !== 'extra' && k !== 'loo_extra'));
+      const safe = Object.fromEntries(Object.entries(j.plot).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k] && k !== 'extra' && k !== 'loo_extra' && (k !== 'plot_lang' || PLOT_LANGS.some(([l]) => l === v))));
       st.plot = withAuto({ ...PLOT_DEFAULTS, ...safe }, safe);
-      reopen(() => renderCustom()); replot(); toast('Theme loaded');
-    } catch { toast('That file is not a Pooled theme.'); }
+      reopen(() => renderCustom()); replot(); toast(t('Theme loaded'));
+    } catch { toast(t('That file is not a Pooled theme.')); }
   });
 });
 function reopen(fn) {
@@ -1152,17 +1190,17 @@ $('b-dl-r').addEventListener('click', () => saveFile('pooled-analysis.R', curren
 
 // ---------------------------------------------------------------- export
 function renderExport() {
-  const row = (title, sub, btns) => `<div class="ex-row"><div><b>${title}</b><span>${sub}</span></div><div class="tools">${btns}</div></div>`;
-  const b = (act, l) => `<button class="btn sm" type="button" data-ex="${act}">${l}</button>`;
+  const row = (title, sub, btns) => `<div class="ex-row"><div><b>${t(title)}</b><span>${t(sub)}</span></div><div class="tools">${btns}</div></div>`;
+  const b = (act, l) => `<button class="btn sm" type="button" data-ex="${act}">${t(l)}</button>`;
   const plotBtns = k => b(`${k}:png`, 'PNG') + b(`${k}:svg`, 'SVG') + b(`${k}:pdf`, 'PDF') + b(`${k}:tiff`, 'TIFF');
   $('export').innerHTML = `
-    <div class="ex-sec"><h3>Plots</h3>
+    <div class="ex-sec"><h3>${t('Plots')}</h3>
       <div class="ex-opts">${sel('export_dpi', 'PNG and TIFF resolution', [[150, '150 dpi (screen)'], [300, '300 dpi (most journals)'], [600, '600 dpi (line art)']])}</div>
       ${row('Forest plot', 'Sized the way meta sizes it; PDF is drawn by R itself.', plotBtns('forest'))}
       ${row('Funnel plot', '7 × 5.6 inches.', plotBtns('funnel'))}
       ${row('Leave-one-out plot', 'Forest plot of the leave-one-out results.', plotBtns('loo'))}
     </div>
-    <div class="ex-sec"><h3>Numbers and code</h3>
+    <div class="ex-sec"><h3>${t('Numbers and code')}</h3>
       ${row('Results table', 'Study estimates, weights, pooled results and heterogeneity as CSV.', b('csv', 'CSV'))}
       ${row('R script', 'The exact script that produced these results.', b('r', 'R script'))}
       ${row('Plot theme', 'Your plot settings, to load again for the next figure.', b('theme', 'JSON'))}
@@ -1174,21 +1212,21 @@ $('export').addEventListener('click', async e => {
   const btn = e.target.closest('[data-ex]');
   if (btn?.dataset.ex === 'analysis') { saveAnalysis(); return; }
   if (!btn || !lastFit) return;
-  if (lastFit.preview) { toast('Exports are ready once R has computed the exact result.'); return; }
+  if (lastFit.preview) { toast(t('Exports are ready once R has computed the exact result.')); return; }
   const [what, fmtx] = btn.dataset.ex.split(':');
   btn.disabled = true;
   try {
     if (what === 'csv') return saveFile('pooled-results.csv', resultsCSV(), 'text/csv');
     if (what === 'r') return saveFile('pooled-analysis.R', currentScript(), 'text/plain', 'pooled-analysis.R.txt');
     if (what === 'theme') return saveFile('pooled-theme.json', JSON.stringify({ pooled_theme: 1, plot: Object.fromEntries(Object.entries(st.plot).filter(([k, v]) => PLOT_DEFAULTS[k] !== v)) }, null, 2), 'application/json');
-    if (dirty[what] || !plots[what]) { toast('Drawing the plot first…'); if (what === 'forest') await drawForest(true); if (what === 'funnel') await drawFunnel(); if (what === 'loo') await drawLoo(); }
-    const P = plots[what]; if (!P) { toast('That plot is not available.'); return; }
+    if (dirty[what] || !plots[what]) { toast(t('Drawing the plot first…')); if (what === 'forest') await drawForest(true); if (what === 'funnel') await drawFunnel(); if (what === 'loo') await drawLoo(); }
+    const P = plots[what]; if (!P) { toast(t('That plot is not available.')); return; }
     const name = `pooled-${what === 'loo' ? 'leave-one-out' : what}`;
     if (fmtx === 'svg') return saveFile(`${name}.svg`, P.svg, 'image/svg+xml');
     if (fmtx === 'pdf') {
       const call = what === 'loo' ? `${looCode(cfg())}\n${looForestCode(cfg())}` : P.call;
       const r = await plotPDF(call, P.size.w, P.size.h);
-      if (!r.ok) { toast(`R could not write the PDF: ${r.error}`); return; }
+      if (!r.ok) { toast(t('R could not write the PDF: {error}', { error: r.error })); return; }
       return saveFile(`${name}.pdf`, new Blob([r.bytes], { type: 'application/pdf' }), 'application/pdf');
     }
     const dpi = st.plot.export_dpi || 300;
@@ -1212,15 +1250,22 @@ function resultsCSV() {
 
 // ---------------------------------------------------------------- engine status
 const PHASE_TEXT = { idle: 'R not started', loading: 'Starting R', ready: 'R ready', error: 'R failed' };
-onEngine(s => {
+// The engine reports in English; these are the forms it uses.
+function engineDetail(d = '') {
+  let m;
+  if ((m = /^Package (\d+) of about (\d+): (\S+)$/.exec(d))) return t('Package {n} of about {total}: {pkg}', { n: m[1], total: m[2], pkg: m[3] });
+  if ((m = /^meta (\S+) in (.+), ready in (\d+) s$/.exec(d))) return t('meta {v} in {R}, ready in {s} s', { v: m[1], R: m[2], s: m[3] });
+  return t(d);
+}
+function showEngine(s) {
   const pill = $('eng-pill');
   pill.dataset.phase = s.phase;
-  $('eng-pill-text').textContent = s.phase === 'loading' ? `${s.label}…` : PHASE_TEXT[s.phase];
-  pill.title = s.detail || PHASE_TEXT[s.phase];
+  $('eng-pill-text').textContent = s.phase === 'loading' ? `${t(s.label)}…` : t(PHASE_TEXT[s.phase]);
+  pill.title = s.detail ? engineDetail(s.detail) : t(PHASE_TEXT[s.phase]);
   const boot = $('boot');
   boot.hidden = s.phase === 'ready' || s.phase === 'idle';
   if (s.phase === 'loading' || s.phase === 'error') {
-    $('boot-detail').textContent = s.phase === 'error' ? `R could not start: ${s.detail}. Check your connection and reload the page.` : s.detail;
+    $('boot-detail').textContent = s.phase === 'error' ? t('R could not start: {error}. Check your connection and reload the page.', { error: s.detail }) : engineDetail(s.detail);
     boot.querySelectorAll('[data-s]').forEach(li => { const n = +li.dataset.s; li.classList.toggle('done', n < s.step); li.classList.toggle('on', n === s.step); });
     const m = /Package (\d+) of about (\d+)/.exec(s.detail || '');
     const pct = s.step === 1 ? 12 : s.step === 2 ? 15 + (m ? Math.min(1, +m[1] / +m[2]) * 70 : 0) : 92;
@@ -1229,11 +1274,49 @@ onEngine(s => {
   }
   if (s.phase === 'ready') {
     const v = engineVersions();
-    $('about-versions').textContent = `Running meta ${v.meta} in ${v.R} (webR).`;
+    $('about-versions').textContent = t('Running meta {v} in {R} (webR).', { v: v.meta, R: v.R });
     renderCode();
   }
-});
+}
+onEngine(showEngine);
+onLang.push(() => showEngine(engineState()));
 $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
+
+// ---------------------------------------------------------------- languages
+// Site language: everything around the plots. Plot language: the words R draws (Labels card).
+{
+  const sel = $('s-lang'), code = $('lang-code');
+  const show = () => { sel.value = getLang(); code.textContent = getLang().toUpperCase(); };
+  show();
+  sel.addEventListener('change', async () => {
+    const l = sel.value;
+    restoreStatic();
+    await loadLang(l);
+    rememberLang(l);
+    if (l === 'ar' && !document.getElementById('ar-fonts')) {
+      const k = document.createElement('link');
+      k.rel = 'stylesheet'; k.id = 'ar-fonts';
+      k.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap';
+      document.head.append(k);
+    }
+    translateStatic();
+    show();
+    // Redraw everything built in code.
+    drawHero(); renderKinds(); renderScnTabs(); renderGrid(); renderModel(); renderCustom(); renderCode(); renderExport();
+    if (lastFit) renderSummary(); else renderEmpty();
+    $('egger').innerHTML = ''; $('loo-read').textContent = ''; $('loo-table').innerHTML = '';
+    markDirty(); renderVisiblePlot();
+    applyLayout();
+    const v = location.hash.slice(1);
+    document.title = VIEWS.includes(v) && v !== 'home' ? `${t(v[0].toUpperCase() + v.slice(1))} · Pooled` : 'Pooled';
+    onLang.forEach(fn => fn());
+    toast(t('Language: {name}', { name: sel.options[sel.selectedIndex].text }));
+  });
+  $('s-plotlang').addEventListener('change', e => {
+    st.plot.plot_lang = e.target.value;
+    updateSums(); replot();
+  });
+}
 
 // ---------------------------------------------------------------- boot
 drawHero();
@@ -1243,6 +1326,7 @@ renderScnTabs(); renderGrid(); renderModel(); renderCustom(); renderEmpty(); ren
 syncCustomToggles();
 selectTab(st.tab && TABS.includes(st.tab) ? st.tab : 'summary');
 route();
+document.documentElement.classList.remove('i18n-wait');
 addEventListener('claude:export', e => {
   const S = SCENARIOS[st.scn];
   e.detail?.setRows?.('#grid', rows().map(r => Object.fromEntries(S.cols.map(c => [c.label, String(r[c.key] ?? '')]))));

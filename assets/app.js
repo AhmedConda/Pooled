@@ -1,4 +1,4 @@
-import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript } from './scenarios.js';
+import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, LOO_FROM_FOREST, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript } from './scenarios.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
@@ -91,7 +91,7 @@ function exampleRows(scn) {
   return S.example.rows.map(r => Object.fromEntries(S.cols.map((c, i) => [c.key, r[i] ?? ''])));
 }
 function freshState() {
-  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true };
+  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440 };
   for (const k of SKEYS) {
     st.data[k] = exampleRows(k);
     st.model[k] = defaultsFor(k);
@@ -112,8 +112,12 @@ function loadSaved() {
         if (raw.model?.[k]) base.model[k] = { ...base.model[k], ...raw.model[k], labels: { ...base.model[k].labels, ...(raw.model[k].labels || {}) } };
       }
       base.plot = { ...PLOT_DEFAULTS, ...(raw.plot || {}) };
+      // Before v1.2 the colour pickers showed #808080 while meta drew its default grey (#bebebe).
+      for (const k of ['col_square', 'col_square_lines', 'col_diamond']) if (base.plot[k] === '#808080') base.plot[k] = PLOT_DEFAULTS[k];
       if (SKEYS.includes(raw.scn)) base.scn = raw.scn;
-      base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false;
+      base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false; base.looCustomOpen = raw.looCustomOpen !== false;
+      if (raw.layout === 'side' || raw.layout === 'stack') base.layout = raw.layout;
+      if (Number.isFinite(raw.inW)) base.inW = raw.inW;
       return base;
     }
   } catch { /* storage unavailable */ }
@@ -512,6 +516,8 @@ function renderModel() {
   $('l-left').value = L.left || ''; $('l-right').value = L.right || '';
   updateSums();
   $('an-sub').textContent = `${S.short}. ${S.fn}() from the meta package.`;
+  // The leave-one-out panel depends on the model (prediction row, no-effect value).
+  if ($('loo-custom').childElementCount) reopen(renderLooCustom);
 }
 const bindSel = (id, key) => $(id).addEventListener('change', e => { cur()[key] = e.target.value; renderModel(); changed(); });
 bindSel('s-sm', 'sm'); bindSel('s-method', 'method'); bindSel('s-tau', 'method_tau');
@@ -538,13 +544,92 @@ function updateSums() {
 }
 // On narrow screens the settings start folded, so the results sit right under the data.
 if (matchMedia('(max-width: 1040px)').matches) { $('card-labels').open = false; $('card-model').open = false; }
-// A chip with the pooled estimate that jumps back to the results once they scroll away.
-let resultsVisible = true;
-function updateChip() { $('res-chip').hidden = !lastFit || resultsVisible || !matchMedia('(max-width: 1040px)').matches; }
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(es => { resultsVisible = es.some(e => e.isIntersecting); updateChip(); }, { threshold: 0.05 }).observe($('res-status'));
+// A chip with the pooled estimate that jumps to the results while they are off screen
+// (narrow screens, and the stacked layout on wide ones).
+function updateChip() {
+  const r = $('results').getBoundingClientRect();
+  const away = r.top > innerHeight - 140 || r.bottom < 140;
+  const fits = matchMedia('(max-width: 1040px)').matches || st.layout === 'stack';
+  $('res-chip').hidden = !lastFit || !away || !fits;
 }
-$('res-chip').addEventListener('click', () => { $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('t-summary').focus({ preventScroll: true }); });
+let chipFrame = 0;
+const chipSoon = () => { if (!chipFrame) chipFrame = requestAnimationFrame(() => { chipFrame = 0; updateChip(); }); };
+addEventListener('scroll', chipSoon, { passive: true });
+addEventListener('resize', chipSoon);
+$('res-chip').addEventListener('click', () => {
+  $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  (document.querySelector('#res-tabs [aria-selected=true]') || $('t-summary')).focus({ preventScroll: true });
+});
+
+// ---------------------------------------------------------------- colour mode: match device, light or dark
+{
+  const MODES = ['auto', 'light', 'dark'];
+  const NAMES = { auto: 'match device', light: 'light', dark: 'dark' };
+  const PAPER = { light: '#fbf9f5', dark: '#121317' };
+  const btn = $('b-mode');
+  const metas = [...document.querySelectorAll('meta[name=theme-color]')];
+  const show = mode => {
+    if (mode === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = mode;
+    btn.dataset.mode = mode;
+    const next = MODES[(MODES.indexOf(mode) + 1) % 3];
+    btn.setAttribute('aria-label', `Colour mode: ${NAMES[mode]}. Switch to ${NAMES[next]}.`);
+    btn.title = `Colour mode: ${NAMES[mode]}`;
+    metas.forEach((m, i) => m.setAttribute('content', mode === 'auto' ? Object.values(PAPER)[i] : PAPER[mode]));
+  };
+  let mode = 'auto';
+  try { const m = localStorage.getItem('pooled.mode'); if (MODES.includes(m)) mode = m; } catch { /* storage unavailable */ }
+  show(mode);
+  btn.addEventListener('click', () => {
+    mode = MODES[(MODES.indexOf(mode) + 1) % 3];
+    show(mode);
+    try { if (mode === 'auto') localStorage.removeItem('pooled.mode'); else localStorage.setItem('pooled.mode', mode); } catch { /* fine */ }
+    toast(mode === 'auto' ? 'Colours match your device' : `${mode === 'light' ? 'Light' : 'Dark'} mode`);
+  });
+}
+
+// ---------------------------------------------------------------- layout: stacked, or side by side with a divider
+const bench = document.querySelector('.bench');
+const IN_MIN = 320, IN_DEFAULT = 440;
+const inMax = () => Math.max(IN_MIN, Math.min(900, bench.clientWidth - 560));
+const clampW = w => Math.round(Math.min(inMax(), Math.max(IN_MIN, w)));
+function applyLayout() {
+  bench.classList.toggle('stacked', st.layout === 'stack');
+  document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === st.layout)));
+  const w = clampW(st.inW || IN_DEFAULT);
+  bench.style.setProperty('--in-w', w + 'px');
+  const g = $('gutter');
+  g.setAttribute('aria-valuemax', inMax()); g.setAttribute('aria-valuenow', w);
+  g.setAttribute('aria-valuetext', `Data panel ${w} pixels wide`);
+  chipSoon();
+}
+$('lay').addEventListener('click', e => {
+  const b = e.target.closest('[data-layout]'); if (!b || b.dataset.layout === st.layout) return;
+  st.layout = b.dataset.layout; applyLayout(); persist();
+  toast(st.layout === 'stack' ? 'Stacked: data above, results below' : 'Side by side: drag the divider to resize');
+});
+{
+  const g = $('gutter');
+  g.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('resizing');
+    const left = $('inputs').getBoundingClientRect().left;
+    const move = ev => { st.inW = clampW(ev.clientX - left - 9); applyLayout(); };
+    const up = () => { g.classList.remove('drag'); document.body.classList.remove('resizing'); g.removeEventListener('pointermove', move); persist(); };
+    g.addEventListener('pointermove', move);
+    g.addEventListener('pointerup', up, { once: true });
+    g.addEventListener('pointercancel', up, { once: true });
+  });
+  g.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 96 : 24;
+    const now = clampW(st.inW || IN_DEFAULT);
+    const next = { ArrowLeft: now - step, ArrowRight: now + step, Home: IN_MIN, End: inMax() }[e.key];
+    if (next == null) return;
+    e.preventDefault(); st.inW = clampW(next); applyLayout(); persist();
+  });
+  g.addEventListener('dblclick', () => { st.inW = IN_DEFAULT; applyLayout(); persist(); });
+  addEventListener('resize', debounce(applyLayout, 120));
+}
+applyLayout();
 $('b-run').addEventListener('click', () => schedule(0, true));
 
 // ---------------------------------------------------------------- running
@@ -794,6 +879,7 @@ async function drawLoo() {
   const p = await forestSVG(call);
   if (!p.ok) { plotPlaceholder($('loo-host'), `R could not draw the plot: ${p.error}`); plots.loo = null; return; }
   plots.loo = { svg: mountSVG($('loo-host'), p.value, p.size, 'Leave-one-out forest plot'), size: p.size, call: `${looCode(cfg())}\n${call}` };
+  $('loo-meta').textContent = `${p.size.w.toFixed(1)} × ${p.size.h.toFixed(1)} in, sized by meta`;
 }
 
 // ---------------------------------------------------------------- customise panel
@@ -812,6 +898,34 @@ const rng = (k, label, min, max, step, unit = '') => `<label class="f"><span>${l
 const chk = (k, label) => `<label class="chk"><input type="checkbox" id="p-${k}" data-k="${k}"${st.plot[k] ? ' checked' : ''}> ${label}</label>`;
 const txt = (k, label, ph = '') => `<label class="f"><span>${label}</span><input type="text" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
 const sel = (k, label, pairs) => `<label class="f"><span>${label}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
+const LOO_COLOURS = [['loo_col_bg', 'Marker fill'], ['loo_col_border', 'Marker border'], ['loo_col', 'Confidence interval lines'], ['loo_col_diamond', 'Overall diamond'], ['loo_col_diamond_lines', 'Diamond border'], ['loo_col_predict', 'Prediction interval']];
+const LOO_GROUPS = [
+  { id: 'loo-rows', title: 'Order and rows', keys: ['loo_sort', 'loo_type', 'loo_prediction'] },
+  { id: 'loo-cols', title: 'Title and columns', keys: ['loo_smlab', 'loo_show_pval', 'loo_show_tau2', 'loo_show_tau', 'loo_show_I2'] },
+  { id: 'loo-text', title: 'Text and numbers', keys: ['loo_font', 'loo_fontsize', 'loo_digits'] },
+  { id: 'loo-colours', title: 'Colours', keys: LOO_COLOURS.map(c => c[0]) },
+  { id: 'loo-shapes', title: 'Shapes and spacing', keys: ['loo_squaresize', 'loo_lwd', 'loo_spacing', 'loo_plotwidth'] },
+  { id: 'loo-axis', title: 'Axis', keys: ['loo_xlim_lo', 'loo_xlim_hi', 'loo_at', 'loo_ref'] },
+  { id: 'loo-advanced', title: 'Advanced', keys: ['loo_extra'] },
+];
+function renderLooCustom() {
+  const p = st.plot, m = cur();
+  const body = {
+    'loo-rows': sel('loo_sort', 'Study order', [['entered', 'As entered'], ['loo', 'By pooled estimate'], ['effect', 'By study effect'], ['precision', 'By precision']]) +
+      sel('loo_type', 'Marker', [['square', 'Squares'], ['diamond', 'Diamonds']]) +
+      (m.prediction && m.random ? chk('loo_prediction', 'Prediction intervals') : '<p class="hint" style="margin:0">Turn on the prediction interval in Model to show it here.</p>'),
+    'loo-cols': txt('loo_smlab', 'Title above the estimates', 'Leave-One-Out Meta-Analysis') +
+      `<fieldset class="f"><legend>Columns on the right</legend><div class="chk-grid">${chk('loo_show_pval', 'p value')}${chk('loo_show_I2', 'I²')}${chk('loo_show_tau2', 'τ²')}${chk('loo_show_tau', 'τ')}</div></fieldset>`,
+    'loo-text': sel('loo_font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
+      rng('loo_fontsize', 'Text size', 7, 20, 0.5, ' pt') + sel('loo_digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)])),
+    'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${l}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join('') +
+      `<button class="btn sm" type="button" id="b-loo-match">Match the forest plot</button><p class="hint" style="margin:0">Copies the forest plot’s colours, font, text size and decimals.</p>`,
+    'loo-shapes': rng('loo_squaresize', 'Marker size', 0.3, 1.5, 0.05) + rng('loo_lwd', 'Line width', 0.5, 3, 0.25) + rng('loo_spacing', 'Row spacing', 0.8, 2, 0.05) + rng('loo_plotwidth', 'Plot width', 4, 16, 0.5, ' cm'),
+    'loo-axis': `<div class="two">${txt('loo_xlim_lo', 'Axis from', 'auto')}${txt('loo_xlim_hi', 'Axis to', 'auto')}</div>` + txt('loo_at', 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt('loo_ref', 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
+    'loo-advanced': `<label class="f"><span>Extra forest() arguments</span><textarea id="p-loo_extra" data-k="loo_extra" rows="3" placeholder='e.g. leftlabs = c("Omitted study")'>${esc(p.loo_extra)}</textarea></label><p class="hint" style="margin:0">Added to the leave-one-out forest() call as written.</p>`,
+  };
+  $('loo-custom').innerHTML = LOO_GROUPS.map((g, i) => `<details${i < 2 ? ' open' : ''} data-g="${g.id}"><summary>${g.title}</summary><div class="grp">${body[g.id]}<button type="button" class="reset" data-reset="${g.id}">Reset ${g.title.toLowerCase()}</button></div></details>`).join('');
+}
 function renderCustom() {
   const p = st.plot;
   const body = {
@@ -832,6 +946,7 @@ function renderCustom() {
   };
   $('custom').innerHTML = GROUPS.map((g, i) => `<details${i < 2 ? ' open' : ''} data-g="${g.id}"><summary>${g.title}</summary><div class="grp">${body[g.id]}${g.keys.length ? `<button type="button" class="reset" data-reset="${g.id}">Reset ${g.title.toLowerCase()}</button>` : ''}</div></details>`).join('');
   $('funnel-custom').innerHTML = `<details open><summary>Funnel plot</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>Point colour</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${p.funnel_col}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">Reset funnel plot</button></div></details>`;
+  renderLooCustom();
 }
 const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); }, 350);
 function onPlotInput(e) {
@@ -839,27 +954,33 @@ function onPlotInput(e) {
   if (t.id === 'p-smlab') { cur().labels.smlab = t.value; replot(); return; }
   const k = t.dataset.k; if (!k) return;
   let v = t.type === 'checkbox' ? t.checked : t.value;
-  if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch'].includes(k)) v = +v;
+  if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits'].includes(k)) v = +v;
   st.plot[k] = v;
   if (t.type === 'range') t.nextElementSibling.textContent = v + (/(plotwidth|colgap)/.test(k) ? ' cm' : /font|fs_/.test(k) ? ' pt' : '');
   replot();
 }
-['custom', 'funnel-custom'].forEach(id => {
+['custom', 'funnel-custom', 'loo-custom'].forEach(id => {
   $(id).addEventListener('input', onPlotInput);
   $(id).addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onPlotInput(e); });
   $(id).addEventListener('click', e => {
     const r = e.target.closest('[data-reset]');
     if (r) {
-      const keys = r.dataset.reset === 'funnel' ? Object.keys(PLOT_DEFAULTS).filter(k => k.startsWith('funnel_')) : GROUPS.find(g => g.id === r.dataset.reset).keys;
+      const g = r.dataset.reset;
+      const keys = g === 'funnel' ? Object.keys(PLOT_DEFAULTS).filter(k => k.startsWith('funnel_')) : [...GROUPS, ...LOO_GROUPS].find(x => x.id === g).keys;
       keys.forEach(k => { st.plot[k] = PLOT_DEFAULTS[k]; });
       if (r.dataset.reset === 'text') cur().labels.smlab = '';
       reopen(() => renderCustom()); replot(); return;
     }
     const th = e.target.closest('[data-theme-k]');
     if (th) {
-      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|xlim|at$|ref$|sort$|extra$)/.test(k)));
+      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|xlim|at$|ref$|sort$|extra$)/.test(k)));
       st.plot = { ...PLOT_DEFAULTS, ...(THEMES[th.dataset.themeK].plot || {}), ...keep };
+      for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
       reopen(() => renderCustom()); replot(); toast(`Theme: ${THEMES[th.dataset.themeK].name}`);
+    }
+    if (e.target.id === 'b-loo-match') {
+      for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
+      reopen(() => renderCustom()); replot(); toast('Leave-one-out plot now matches the forest plot'); return;
     }
     if (e.target.id === 'b-theme-save') {
       const diff = Object.fromEntries(Object.entries(st.plot).filter(([k, v]) => PLOT_DEFAULTS[k] !== v));
@@ -879,15 +1000,18 @@ function onPlotInput(e) {
   });
 });
 function reopen(fn) {
-  const open = [...document.querySelectorAll('#custom details[open]')].map(d => d.dataset.g);
+  const open = [...document.querySelectorAll('.custom details[open]')].map(d => d.dataset.g).filter(Boolean);
   fn();
-  document.querySelectorAll('#custom details').forEach(d => { d.open = open.includes(d.dataset.g); });
+  document.querySelectorAll('.custom details[data-g]').forEach(d => { d.open = open.includes(d.dataset.g); });
 }
-$('b-custom').addEventListener('click', () => {
-  st.customOpen = !st.customOpen; persist();
-  $('b-custom').setAttribute('aria-expanded', st.customOpen);
-  $('p-forest').querySelector('.plot-bench').classList.toggle('closed', !st.customOpen);
-});
+function syncCustomToggles() {
+  for (const [btn, panel, key] of [['b-custom', 'p-forest', 'customOpen'], ['b-loo-custom', 'p-loo', 'looCustomOpen']]) {
+    $(btn).setAttribute('aria-expanded', String(st[key]));
+    $(panel).querySelector('.plot-bench').classList.toggle('closed', !st[key]);
+  }
+}
+$('b-custom').addEventListener('click', () => { st.customOpen = !st.customOpen; persist(); syncCustomToggles(); });
+$('b-loo-custom').addEventListener('click', () => { st.looCustomOpen = !st.looCustomOpen; persist(); syncCustomToggles(); });
 
 // ---------------------------------------------------------------- R script
 function currentScript() {
@@ -985,8 +1109,7 @@ drawHero();
 renderKinds();
 $('home-code').innerHTML = highlightR(fullScript('binary', exampleRows('binary').map(r => ({ ...r })), (() => { const m = defaultsFor('binary'); Object.assign(m.labels, SCENARIOS.binary.example.labels); return { ...m, plot: { ...PLOT_DEFAULTS } }; })()).split('\n').slice(4, 40).join('\n'));
 renderScnTabs(); renderGrid(); renderModel(); renderCustom(); renderEmpty(); renderCode(); renderExport();
-$('p-forest').querySelector('.plot-bench').classList.toggle('closed', !st.customOpen);
-$('b-custom').setAttribute('aria-expanded', st.customOpen);
+syncCustomToggles();
 selectTab(st.tab && TABS.includes(st.tab) ? st.tab : 'summary');
 route();
 addEventListener('claude:export', e => {

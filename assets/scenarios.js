@@ -158,13 +158,28 @@ export const THEMES = {
 export const PLOT_DEFAULTS = {
   layout: 'meta', font: 'sans', fontsize: 12, fs_heading: 12,
   squaresize: 0.8, spacing: 1, plotwidth: 8, colgap: 0.5,
-  col_square: '#808080', col_square_lines: '#808080', col_study: '#000000',
-  col_diamond: '#808080', col_diamond_lines: '#000000', col_predict: '#ff0000',
+  col_square: '#bebebe', col_square_lines: '#bebebe', col_study: '#000000',
+  col_diamond: '#bebebe', col_diamond_lines: '#000000', col_predict: '#ff0000',
   lwd: 1, xlim_lo: '', xlim_hi: '', at: '', ref: '',
   digits: 2, digits_pval: 4, show_weights: true, show_het: true, test_overall: true,
   sort: 'entered', extra: '',
   funnel_contour: false, funnel_studlab: false, funnel_col: '#1b1d22', funnel_pch: 21, funnel_cex: 1.2,
   export_dpi: 300, export_scale: 1,
+  // Leave-one-out plot. Defaults are meta's own, so nothing is written to R until changed.
+  loo_sort: 'entered', loo_type: 'square', loo_prediction: true,
+  loo_show_pval: true, loo_show_tau2: true, loo_show_tau: true, loo_show_I2: true,
+  loo_smlab: '', loo_font: 'sans', loo_fontsize: 12, loo_digits: 2,
+  loo_col_bg: '#bebebe', loo_col_border: '#bebebe', loo_col: '#000000',
+  loo_col_diamond: '#bebebe', loo_col_diamond_lines: '#000000', loo_col_predict: '#ff0000',
+  loo_squaresize: 0.8, loo_lwd: 1, loo_spacing: 1, loo_plotwidth: 6,
+  loo_xlim_lo: '', loo_xlim_hi: '', loo_at: '', loo_ref: '', loo_extra: '',
+};
+
+// Leave-one-out settings that mirror a forest plot setting (used by themes and "Match the forest plot").
+export const LOO_FROM_FOREST = {
+  loo_col_bg: 'col_square', loo_col_border: 'col_square_lines', loo_col: 'col_study',
+  loo_col_diamond: 'col_diamond', loo_col_diamond_lines: 'col_diamond_lines', loo_col_predict: 'col_predict',
+  loo_font: 'font', loo_fontsize: 'fontsize', loo_digits: 'digits',
 };
 
 // --- R code builders -------------------------------------------------------
@@ -258,15 +273,44 @@ export function funnelCode(st) {
 }
 
 export function looCode(st) {
-  return `m.inf <- metainf(m, pooled = "${st.random ? 'random' : 'common'}")`;
+  const pooled = st.random ? 'random' : 'common';
+  const sorts = {
+    effect: 'TE',
+    precision: 'seTE',
+    // order by the pooled estimate left after omitting each study
+    loo: `metainf(m, pooled = "${pooled}")$TE[seq_along(m$TE)]`,
+  };
+  const sv = sorts[st.plot?.loo_sort];
+  return `m.inf <- metainf(m, pooled = "${pooled}"${sv ? `, sortvar = ${sv}` : ''})`;
 }
 
 export function looForestCode(st) {
-  const p = st.plot, a = ['m.inf'];
-  if (p.font !== 'sans') a.push(`fontfamily = ${rStr(p.font)}`);
-  if (p.fontsize !== PLOT_DEFAULTS.fontsize) a.push(`fontsize = ${p.fontsize}`);
-  if (p.col_diamond !== PLOT_DEFAULTS.col_diamond) a.push(`col.square = ${rStr(p.col_diamond)}`);
-  return `forest(${a.join(', ')})`;
+  const p = st.plot, d = PLOT_DEFAULTS, a = ['m.inf'];
+  const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
+  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+  if (p.loo_smlab && p.loo_smlab.trim()) a.push(`smlab = ${rStr(p.loo_smlab.trim())}`);
+  const extra = ['pval', 'tau2', 'tau', 'I2'].filter(c => p['loo_show_' + c] !== false);
+  if (extra.length < 4) a.push(`rightcols = c(${['effect', 'ci', ...extra].map(rStr).join(', ')})`);
+  if (st.prediction && p.loo_prediction === false) a.push('prediction = FALSE');
+  if (p.loo_type === 'diamond') a.push('type = "diamond"');
+  if (p.loo_xlim_lo !== '' && p.loo_xlim_hi !== '' && !Number.isNaN(+p.loo_xlim_lo) && !Number.isNaN(+p.loo_xlim_hi)) a.push(`xlim = c(${+p.loo_xlim_lo}, ${+p.loo_xlim_hi})`);
+  const at = csv(p.loo_at); if (at.length > 1) a.push(`at = c(${at.join(', ')})`);
+  if (p.loo_ref !== '' && !Number.isNaN(+p.loo_ref)) a.push(`ref = ${+p.loo_ref}`);
+  if (p.loo_font && p.loo_font !== 'sans') a.push(`fontfamily = ${rStr(p.loo_font)}`);
+  set('loo_fontsize', `fontsize = ${p.loo_fontsize}`);
+  set('loo_digits', `digits = ${p.loo_digits}`);
+  set('loo_squaresize', `squaresize = ${p.loo_squaresize}`);
+  set('loo_lwd', `lwd = ${p.loo_lwd}`);
+  set('loo_spacing', `spacing = ${p.loo_spacing}`);
+  set('loo_plotwidth', `plotwidth = "${p.loo_plotwidth}cm"`);
+  set('loo_col_bg', `col.bg = ${rStr(p.loo_col_bg)}`);
+  set('loo_col_border', `col.border = ${rStr(p.loo_col_border)}`);
+  set('loo_col', `col = ${rStr(p.loo_col)}`);
+  set('loo_col_diamond', `col.diamond = ${rStr(p.loo_col_diamond)}`);
+  set('loo_col_diamond_lines', `col.diamond.lines = ${rStr(p.loo_col_diamond_lines)}`);
+  if (p.loo_col_predict !== d.loo_col_predict) a.push(`col.bg.predict = ${rStr(p.loo_col_predict)}`, `col.border.predict = ${rStr(p.loo_col_predict)}`);
+  if (p.loo_extra && p.loo_extra.trim()) a.push(p.loo_extra.trim().replace(/^,|,$/g, ''));
+  return a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`;
 }
 
 export function fullScript(scn, rows, st, versions) {

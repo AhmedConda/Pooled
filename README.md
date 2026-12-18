@@ -22,6 +22,12 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |
 | `webr/`, `repo/` | A local copy of webR and the R packages, for fast offline testing on localhost only. Do not upload. |
 
+## Using the Analyze page
+
+- **Layout:** *Stacked* (data above, results below; the default) or *Side by side*. In side by side, drag the divider between the two, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits); double-click resets it. Pooled remembers the choice.
+- **Colour mode:** the button in the header cycles through *match device*, *light* and *dark*, and is remembered.
+- **Plot settings:** the forest, funnel and leave-one-out plots each have their own Customise panel. Every setting is written into the R script, so the exported script redraws the same plot.
+
 ## Run it locally
 
 ```powershell

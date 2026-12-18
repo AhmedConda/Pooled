@@ -26,6 +26,11 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 a.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+<style>:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}</style>
 </head>
 <body>
 <main>

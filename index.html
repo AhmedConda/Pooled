@@ -24,6 +24,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -40,6 +44,11 @@
       <a href="#learn" data-nav="learn">Learn</a>
       <a href="#about" data-nav="about">About</a>
     </nav>
+    <button class="mode" id="b-mode" type="button" aria-label="Colour mode: match device" title="Colour mode: match device">
+      <svg class="i-auto" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" class="fill"/></svg>
+      <svg class="i-light" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg>
+      <svg class="i-dark" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z"/></svg>
+    </button>
     <button class="eng" id="eng-pill" type="button" aria-live="polite" title="R engine status">
       <i aria-hidden="true"></i><span id="eng-pill-text">R not started</span>
     </button>
@@ -109,12 +118,18 @@
       <h1 id="an-h">Analysis</h1>
       <p id="an-sub">Choose your data type, enter one study per row, and the results update as you type.</p>
     </div>
-    <div class="seg scroll" role="tablist" aria-label="Data type" id="scn-tabs"></div>
+    <div class="an-tools">
+      <div class="seg scroll" role="tablist" aria-label="Data type" id="scn-tabs"></div>
+      <div class="seg lay" role="group" aria-label="Page layout" id="lay">
+        <button type="button" data-layout="stack" aria-pressed="true" title="Data above, results below"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M2.5 9.5h15"/></svg><span>Stacked</span></button>
+        <button type="button" data-layout="side" aria-pressed="false" title="Data and results side by side; drag the divider to resize"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8.5 3.5v13"/></svg><span>Side by side</span></button>
+      </div>
+    </div>
   </div>
 
   <div class="bench">
     <!-- inputs -->
-    <div class="inputs">
+    <div class="inputs" id="inputs">
       <section class="card" aria-labelledby="data-h">
         <div class="card-h">
           <h2 id="data-h">Data</h2>
@@ -168,6 +183,8 @@
       </details>
     </div>
 
+    <div class="gutter" id="gutter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="inputs" aria-label="Resize the data panel" aria-valuemin="320" aria-valuemax="900" aria-valuenow="440" title="Drag to resize. Double-click to reset."><i></i></div>
+
     <!-- results -->
     <button class="res-chip" type="button" id="res-chip" hidden><span id="res-chip-v"></span><span class="go">See results</span></button>
     <div class="results" id="results">
@@ -216,8 +233,18 @@
       </div>
       <div role="tabpanel" id="p-loo" aria-labelledby="t-loo" class="panel" hidden>
         <div id="loo-read" class="readout"></div>
-        <div class="scroll"><table class="data stack" id="loo-table"></table></div>
-        <figure class="plate result-plate"><div class="plot-host" id="loo-host"></div></figure>
+        <div class="plot-bench">
+          <div class="plot-col">
+            <div class="plot-bar">
+              <span class="plot-meta" id="loo-meta"></span>
+              <button class="btn sm" type="button" id="b-loo-custom" aria-expanded="true" aria-controls="loo-custom">Customise</button>
+            </div>
+            <figure class="plate result-plate"><div class="plot-host" id="loo-host"></div></figure>
+            <h3 class="sub-h">Leave-one-out results</h3>
+            <div class="scroll"><table class="data stack" id="loo-table"></table></div>
+          </div>
+          <aside class="custom" id="loo-custom" aria-label="Leave-one-out plot settings"></aside>
+        </div>
       </div>
       <div role="tabpanel" id="p-code" aria-labelledby="t-code" class="panel" hidden>
         <div class="code-bar">

@@ -1,0 +1,446 @@
+# Pooled translations: accounts, saved analyses and the privacy notice (assets/account.js, index.html).
+# Each entry: en (exact English key), tr, ar. Keep {placeholders} and HTML tags.
+
+en: Sign in
+tr: Giriş yap
+ar: تسجيل الدخول
+
+en: Sign out
+tr: Çıkış yap
+ar: تسجيل الخروج
+
+en: Signed out
+tr: Çıkış yapıldı
+ar: تم تسجيل الخروج
+
+en: Signed in as {email}
+tr: {email} olarak giriş yapıldı
+ar: سجّلت الدخول باسم {email}
+
+en: Account
+tr: Hesap
+ar: الحساب
+
+en: Account: {email}
+tr: Hesap: {email}
+ar: الحساب: {email}
+
+en: Your account
+tr: Hesabınız
+ar: حسابك
+
+en: Free plan
+tr: Ücretsiz plan
+ar: الخطة المجانية
+
+en: Pro plan
+tr: Pro plan
+ar: خطة Pro
+
+en: Plan
+tr: Plan
+ar: الخطة
+
+en: My analyses
+tr: Analizlerim
+ar: تحليلاتي
+
+en: Sign in or create an account
+tr: Giriş yapın veya hesap oluşturun
+ar: سجّل الدخول أو أنشئ حسابًا
+
+en: Create account
+tr: Hesap oluştur
+ar: إنشاء حساب
+
+en: Create your account
+tr: Hesabınızı oluşturun
+ar: أنشئ حسابك
+
+en: Create a free account
+tr: Ücretsiz hesap oluşturun
+ar: أنشئ حسابًا مجانيًا
+
+en: Welcome back. Your saved analyses are waiting.
+tr: Tekrar hoş geldiniz. Kayıtlı analizleriniz sizi bekliyor.
+ar: مرحبًا بعودتك. تحليلاتك المحفوظة بانتظارك.
+
+en: Free. Save your analyses and open them on any device.
+tr: Ücretsiz. Analizlerinizi kaydedin ve her cihazdan açın.
+ar: مجاني. احفظ تحليلاتك وافتحها من أي جهاز.
+
+en: Continue with Google
+tr: Google ile devam et
+ar: المتابعة باستخدام Google
+
+en: or with email
+tr: veya e-posta ile
+ar: أو بالبريد الإلكتروني
+
+en: Email
+tr: E-posta
+ar: البريد الإلكتروني
+
+en: Password
+tr: Parola
+ar: كلمة المرور
+
+en: New password
+tr: Yeni parola
+ar: كلمة المرور الجديدة
+
+en: Show password
+tr: Parolayı göster
+ar: إظهار كلمة المرور
+
+en: Hide password
+tr: Parolayı gizle
+ar: إخفاء كلمة المرور
+
+en: At least {n} characters.
+tr: En az {n} karakter.
+ar: {n} أحرف على الأقل.
+
+en: Forgot your password?
+tr: Parolanızı mı unuttunuz?
+ar: هل نسيت كلمة المرور؟
+
+en: Back to sign in
+tr: Girişe dön
+ar: العودة إلى تسجيل الدخول
+
+en: Reset your password
+tr: Parolanızı sıfırlayın
+ar: إعادة تعيين كلمة المرور
+
+en: Enter your email and we will send you a link to choose a new password.
+tr: E-postanızı girin; yeni bir parola seçmeniz için size bir bağlantı gönderelim.
+ar: أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.
+
+en: Send reset link
+tr: Sıfırlama bağlantısını gönder
+ar: أرسل رابط إعادة التعيين
+
+en: Choose a new password
+tr: Yeni bir parola seçin
+ar: اختر كلمة مرور جديدة
+
+en: Save new password
+tr: Yeni parolayı kaydet
+ar: احفظ كلمة المرور الجديدة
+
+en: Your new password is saved.
+tr: Yeni parolanız kaydedildi.
+ar: حُفظت كلمة مرورك الجديدة.
+
+en: Change password
+tr: Parolayı değiştir
+ar: تغيير كلمة المرور
+
+en: Check your email
+tr: E-postanızı kontrol edin
+ar: تحقّق من بريدك الإلكتروني
+
+en: We sent a link to {email}. Open it on this device to finish. It can take a minute to arrive; check your spam folder too.
+tr: {email} adresine bir bağlantı gönderdik. İşlemi tamamlamak için bağlantıyı bu cihazda açın. Gelmesi bir dakika sürebilir; istenmeyen e-posta klasörünü de kontrol edin.
+ar: أرسلنا رابطًا إلى {email}. افتحه على هذا الجهاز لإكمال العملية. قد يستغرق وصوله دقيقة؛ تحقّق من مجلد الرسائل غير المرغوب فيها أيضًا.
+
+en: Send again
+tr: Tekrar gönder
+ar: أرسل مجددًا
+
+en: Send the link again
+tr: Bağlantıyı tekrar gönder
+ar: أرسل الرابط مجددًا
+
+en: We sent the link again to {email}.
+tr: Bağlantıyı {email} adresine tekrar gönderdik.
+ar: أرسلنا الرابط مجددًا إلى {email}.
+
+en: Your email is confirmed. Sign in to continue.
+tr: E-postanız doğrulandı. Devam etmek için giriş yapın.
+ar: تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.
+
+en: Sign-in did not finish: {msg}
+tr: Giriş tamamlanamadı: {msg}
+ar: لم يكتمل تسجيل الدخول: {msg}
+
+en: Accounts are optional: Pooled works fully without one. See the <a href="#privacy">privacy notice</a> for what we store.
+tr: Hesap isteğe bağlıdır: Pooled hesap olmadan da eksiksiz çalışır. Neleri sakladığımızı <a href="#privacy">gizlilik bildiriminde</a> görebilirsiniz.
+ar: الحساب اختياري: يعمل Pooled بالكامل من دونه. راجع <a href="#privacy">إشعار الخصوصية</a> لمعرفة ما نخزّنه.
+
+en: Enter a valid email address.
+tr: Geçerli bir e-posta adresi girin.
+ar: أدخل بريدًا إلكترونيًا صالحًا.
+
+en: Enter your password.
+tr: Parolanızı girin.
+ar: أدخل كلمة المرور.
+
+en: Choose a password of at least {n} characters.
+tr: En az {n} karakterlik bir parola seçin.
+ar: اختر كلمة مرور من {n} أحرف على الأقل.
+
+en: Could not reach the account service. Check your connection and try again.
+tr: Hesap hizmetine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.
+ar: تعذّر الوصول إلى خدمة الحسابات. تحقّق من اتصالك وحاول مرة أخرى.
+
+en: That email and password do not match an account.
+tr: Bu e-posta ve parola hiçbir hesapla eşleşmiyor.
+ar: هذا البريد الإلكتروني وكلمة المرور لا يطابقان أي حساب.
+
+en: Confirm your email first: open the link we sent you.
+tr: Önce e-postanızı doğrulayın: size gönderdiğimiz bağlantıyı açın.
+ar: أكّد بريدك الإلكتروني أولًا: افتح الرابط الذي أرسلناه إليك.
+
+en: An account with this email already exists. Sign in instead.
+tr: Bu e-postayla bir hesap zaten var. Bunun yerine giriş yapın.
+ar: يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بدلًا من ذلك.
+
+en: Choose a stronger password: at least {n} characters, not a common one.
+tr: Daha güçlü bir parola seçin: en az {n} karakter ve yaygın olmayan bir parola.
+ar: اختر كلمة مرور أقوى: {n} أحرف على الأقل، وليست شائعة.
+
+en: That is your current password. Choose a different one.
+tr: Bu zaten mevcut parolanız. Farklı bir parola seçin.
+ar: هذه كلمة مرورك الحالية. اختر كلمة مختلفة.
+
+en: Too many attempts. Wait a minute, then try again.
+tr: Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.
+ar: محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.
+
+en: New accounts are paused at the moment.
+tr: Yeni hesap oluşturma şu anda durduruldu.
+ar: إنشاء الحسابات الجديدة متوقف حاليًا.
+
+en: You have reached the limit of saved analyses for your plan. Delete some in My analyses to save more.
+tr: Planınızdaki kayıtlı analiz sınırına ulaştınız. Daha fazlasını kaydetmek için Analizlerim’den bazılarını silin.
+ar: بلغت الحد الأقصى للتحليلات المحفوظة في خطتك. احذف بعضها من تحليلاتي لتحفظ المزيد.
+
+en: Something went wrong: {msg}
+tr: Bir sorun oluştu: {msg}
+ar: حدث خطأ ما: {msg}
+
+en: Sign in or create a free account to keep this analysis.
+tr: Bu analizi saklamak için giriş yapın veya ücretsiz bir hesap oluşturun.
+ar: سجّل الدخول أو أنشئ حسابًا مجانيًا للاحتفاظ بهذا التحليل.
+
+en: Save to account
+tr: Hesaba kaydet
+ar: احفظ في الحساب
+
+en: Save this analysis to your Pooled account
+tr: Bu analizi Pooled hesabınıza kaydedin
+ar: احفظ هذا التحليل في حسابك على Pooled
+
+en: Save to your account
+tr: Hesabınıza kaydedin
+ar: احفظ في حسابك
+
+en: Save
+tr: Kaydet
+ar: حفظ
+
+en: Saving…
+tr: Kaydediliyor…
+ar: جارٍ الحفظ…
+
+en: Save changes
+tr: Değişiklikleri kaydet
+ar: احفظ التغييرات
+
+en: Save as new
+tr: Yeni olarak kaydet
+ar: احفظ كتحليل جديد
+
+en: Saved to your account as “{title}”
+tr: Hesabınıza “{title}” adıyla kaydedildi
+ar: حُفظ في حسابك باسم «{title}»
+
+en: In My analyses as {title}
+tr: Analizlerim’de şu adla: {title}
+ar: في تحليلاتي باسم {title}
+
+en: Name
+tr: Ad
+ar: الاسم
+
+en: Rename
+tr: Yeniden adlandır
+ar: إعادة التسمية
+
+en: Rename analysis
+tr: Analizi yeniden adlandırın
+ar: إعادة تسمية التحليل
+
+en: Rename {title}
+tr: {title} analizini yeniden adlandır
+ar: إعادة تسمية {title}
+
+en: Delete
+tr: Sil
+ar: حذف
+
+en: Delete {title}
+tr: {title} analizini sil
+ar: حذف {title}
+
+en: Deleted “{title}”
+tr: “{title}” silindi
+ar: حُذف «{title}»
+
+en: Restored “{title}”
+tr: “{title}” geri yüklendi
+ar: استُعيد «{title}»
+
+en: Today, {time}
+tr: Bugün, {time}
+ar: اليوم، {time}
+
+en: 1 study
+tr: 1 çalışma
+ar: دراسة واحدة
+
+en: {n} studies
+tr: {n} çalışma
+ar: {n} دراسات
+
+en: {n} of {cap} saved
+tr: {cap} kayıttan {n} tanesi kullanıldı
+ar: {n} من {cap} محفوظة
+
+en: Search your analyses
+tr: Analizlerinizde arayın
+ar: ابحث في تحليلاتك
+
+en: No saved analysis matches “{q}”.
+tr: “{q}” ile eşleşen kayıtlı analiz yok.
+ar: لا يوجد تحليل محفوظ يطابق «{q}».
+
+en: Nothing saved yet. On the Analyze page, choose Save to account to keep an analysis here.
+tr: Henüz kayıtlı bir şey yok. Bir analizi burada saklamak için Analiz sayfasında Hesaba kaydet’i seçin.
+ar: لا يوجد شيء محفوظ بعد. في صفحة التحليل، اختر «احفظ في الحساب» للاحتفاظ بتحليل هنا.
+
+en: Loading your analyses…
+tr: Analizleriniz yükleniyor…
+ar: جارٍ تحميل تحليلاتك…
+
+en: Try again
+tr: Tekrar dene
+ar: حاول مرة أخرى
+
+en: Accounts are not switched on for this copy of Pooled.
+tr: Pooled’ın bu kopyasında hesaplar açık değil.
+ar: الحسابات غير مفعّلة في هذه النسخة من Pooled.
+
+en: Keep every analysis in one place
+tr: Tüm analizleriniz tek bir yerde
+ar: كل تحليلاتك في مكان واحد
+
+en: Sign in to save analyses to your account and open them on any device. Pooled still works without an account.
+tr: Analizleri hesabınıza kaydetmek ve her cihazdan açmak için giriş yapın. Pooled hesap olmadan da çalışmaya devam eder.
+ar: سجّل الدخول لتحفظ التحليلات في حسابك وتفتحها من أي جهاز. يظل Pooled يعمل من دون حساب.
+
+en: Sign-in
+tr: Giriş yöntemi
+ar: طريقة الدخول
+
+en: Signed in with Google
+tr: Google ile giriş yapıldı
+ar: سُجّل الدخول عبر Google
+
+en: Signed in with email and password
+tr: E-posta ve parola ile giriş yapıldı
+ar: سُجّل الدخول بالبريد الإلكتروني وكلمة المرور
+
+en: Delete account
+tr: Hesabı sil
+ar: حذف الحساب
+
+en: Delete your account?
+tr: Hesabınız silinsin mi?
+ar: هل تريد حذف حسابك؟
+
+en: Keep my account
+tr: Hesabımı koru
+ar: الإبقاء على حسابي
+
+en: This permanently deletes your account and your 1 saved analysis. It cannot be undone.
+tr: Bu işlem hesabınızı ve kayıtlı 1 analizinizi kalıcı olarak siler. Geri alınamaz.
+ar: سيؤدي هذا إلى حذف حسابك وتحليلك المحفوظ الوحيد نهائيًا. لا يمكن التراجع عن ذلك.
+
+en: This permanently deletes your account and all {n} saved analyses. It cannot be undone.
+tr: Bu işlem hesabınızı ve kayıtlı {n} analizinizin tümünü kalıcı olarak siler. Geri alınamaz.
+ar: سيؤدي هذا إلى حذف حسابك وجميع تحليلاتك المحفوظة ({n}) نهائيًا. لا يمكن التراجع عن ذلك.
+
+en: Your account and saved analyses are deleted.
+tr: Hesabınız ve kayıtlı analizleriniz silindi.
+ar: حُذف حسابك وتحليلاتك المحفوظة.
+
+en: Privacy notice
+tr: Gizlilik bildirimi
+ar: إشعار الخصوصية
+
+en: Pooled works without an account. If you create one, this is what is stored, where, and how to remove it.
+tr: Pooled hesap olmadan çalışır. Bir hesap oluşturursanız neyin, nerede saklandığı ve nasıl silineceği aşağıdadır.
+ar: يعمل Pooled من دون حساب. إن أنشأت حسابًا، فهذا ما يُخزَّن، وأين، وكيف تحذفه.
+
+en: Without an account
+tr: Hesap olmadan
+ar: من دون حساب
+
+en: The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it.
+tr: Analiz, tarayıcınızın içinde R ile çalışır. Tablonuz, ayarlarınız ve grafikleriniz hiçbir sunucuya gönderilmez. Sayfa yenilendiğinde çalışmanız kaybolmasın diye bu cihazda bir taslak tutulur; tarayıcınızın site verilerini temizlemek onu siler.
+ar: يجري التحليل في R داخل متصفحك. لا يُرسَل جدولك وإعداداتك ومخططاتك إلى أي خادم. تُحفظ مسودة على هذا الجهاز كي لا يضيع عملك عند إعادة تحميل الصفحة، ويحذفها مسح بيانات الموقع من متصفحك.
+
+en: With an account
+tr: Hesapla
+ar: مع حساب
+
+en: We store your email address, your password in hashed form (never readable, even by us), the analyses you choose to save to your account, and your plan. Analyses you do not save stay only in your browser.
+tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve planınızı saklarız. Kaydetmediğiniz analizler yalnızca tarayıcınızda kalır.
+ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات التي تختار حفظها في حسابك، وخطتك. أما التحليلات التي لا تحفظها فتبقى في متصفحك فقط.
+
+en: Accounts and saved analyses are held by Supabase, our database provider. The database only lets you read, change or delete your own analyses; nobody else signed in to Pooled can see them.
+tr: Hesaplar ve kayıtlı analizler, veritabanı sağlayıcımız Supabase’de tutulur. Veritabanı yalnızca kendi analizlerinizi okumanıza, değiştirmenize veya silmenize izin verir; Pooled’a giriş yapmış başka hiç kimse onları göremez.
+ar: تُحفظ الحسابات والتحليلات المحفوظة لدى Supabase، مزوّد قاعدة البيانات لدينا. لا تسمح قاعدة البيانات إلا بقراءة تحليلاتك أنت أو تعديلها أو حذفها؛ ولا يمكن لأي شخص آخر مسجّل في Pooled رؤيتها.
+
+en: If you sign in with Google, Google tells us your email address and name. We do not get your Google password or access to anything else in your Google account.
+tr: Google ile giriş yaparsanız Google bize e-posta adresinizi ve adınızı bildirir. Google parolanızı almayız ve Google hesabınızdaki başka hiçbir şeye erişimimiz olmaz.
+ar: إذا سجّلت الدخول عبر Google، فإن Google يُعلمنا ببريدك الإلكتروني واسمك. لا نحصل على كلمة مرور Google ولا على أي شيء آخر في حسابك على Google.
+
+en: What we do not do
+tr: Yapmadıklarımız
+ar: ما لا نفعله
+
+en: No advertising, no tracking or analytics scripts, and we do not sell or share your data. Pooled sets no cookies; your session and preferences are kept in your browser’s local storage.
+tr: Reklam yok, izleme veya analiz betikleri yok; verilerinizi satmayız ya da paylaşmayız. Pooled çerez kullanmaz; oturumunuz ve tercihleriniz tarayıcınızın yerel depolamasında tutulur.
+ar: لا إعلانات، ولا نصوص تتبّع أو تحليلات، ولا نبيع بياناتك ولا نشاركها. لا يضع Pooled ملفات تعريف ارتباط؛ تُحفظ جلستك وتفضيلاتك في التخزين المحلي لمتصفحك.
+
+en: Other services the page uses
+tr: Sayfanın kullandığı diğer hizmetler
+ar: خدمات أخرى تستخدمها الصفحة
+
+en: Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code from jsDelivr and the R-universe/webR repositories. They do not see your data.
+tr: Çoğu web sitesi gibi sayfa da bazı dosyaları başka hizmetlerden yükler ve bu hizmetler bu sırada IP adresinizi görür: yazı tipleri Google Fonts’tan; R, paketleri ve program kodu jsDelivr ile R-universe/webR depolarından gelir. Bu hizmetler verilerinizi görmez.
+ar: كمعظم المواقع، تحمّل الصفحة ملفات من خدمات أخرى ترى عنوان IP الخاص بك عند ذلك: الخطوط من Google Fonts، وR وحزمه والشيفرة البرمجية من jsDelivr ومستودعات R-universe/webR. لا ترى هذه الخدمات بياناتك.
+
+en: Deleting your data
+tr: Verilerinizi silmek
+ar: حذف بياناتك
+
+en: Delete any saved analysis from My analyses, or delete your whole account there: your account and every saved analysis are removed at once and cannot be recovered.
+tr: Kayıtlı herhangi bir analizi Analizlerim’den silebilir ya da hesabınızın tamamını oradan silebilirsiniz: hesabınız ve tüm kayıtlı analizleriniz bir anda kaldırılır ve geri getirilemez.
+ar: احذف أي تحليل محفوظ من تحليلاتي، أو احذف حسابك بالكامل من هناك: يُزال حسابك وكل تحليل محفوظ دفعة واحدة ولا يمكن استعادته.
+
+en: Questions
+tr: Sorular
+ar: أسئلة
+
+en: Open an issue on <a href="https://github.com/AhmedConda/Pooled/issues" rel="noopener">Pooled’s GitHub page</a>.
+tr: <a href="https://github.com/AhmedConda/Pooled/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> bir konu (issue) açın.
+ar: افتح بلاغًا (issue) على <a href="https://github.com/AhmedConda/Pooled/issues" rel="noopener">صفحة Pooled على GitHub</a>.
+
+en: Last updated 19 December 2026.
+tr: Son güncelleme: 19 Aralık 2026.
+ar: آخر تحديث: 19 ديسمبر 2026.

@@ -3,6 +3,7 @@ import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translate
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
+import { initAccount, saveToAccount, renderLibrary, accountsOn } from './account.js';
 
 {
 // ---------------------------------------------------------------- helpers
@@ -143,6 +144,7 @@ function loadSaved() {
       base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false; base.looCustomOpen = raw.looCustomOpen !== false;
       if (raw.layout === 'side' || raw.layout === 'stack') base.layout = raw.layout;
       if (Number.isFinite(raw.inW)) base.inW = raw.inW;
+      if (raw.cloud && typeof raw.cloud === 'object') for (const k of SKEYS) { const l = raw.cloud[k]; if (l && typeof l.id === 'string' && typeof l.title === 'string' && typeof l.user === 'string') (base.cloud ||= {})[k] = l; }
       return base;
     }
   } catch { /* storage unavailable */ }
@@ -157,20 +159,22 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'learn', 'about'];
+const VIEWS = ['home', 'analyze', 'learn', 'about', 'library', 'privacy'];
+const viewTitle = v => v === 'home' ? 'Pooled' : `${t({ library: 'My analyses', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 function route() {
   const h = location.hash.slice(1);
   const view = VIEWS.includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = view === 'home' ? 'Pooled' : `${t(view[0].toUpperCase() + view.slice(1))} · Pooled`;
+  document.title = viewTitle(view);
+  if (view === 'library') renderLibrary();
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
-  if (ex) { setScenario(ex.dataset.example, true); }
+  if (ex) { unlinkType(ex.dataset.example); setScenario(ex.dataset.example, true); }
   const to = e.target.closest('[data-to]');
   if (to) { e.preventDefault(); if (location.hash !== '#learn') location.hash = 'learn'; requestAnimationFrame(() => $(to.dataset.to)?.scrollIntoView({ behavior: 'smooth' })); }
   const lr = e.target.closest('[data-learn]');
@@ -295,7 +299,7 @@ function setScenario(k, example = false) {
   st.scn = k;
   if (example) { st.data[k] = exampleRows(k); st.model[k] = defaultsFor(k); Object.assign(st.model[k].labels, SCENARIOS[k].example.labels); }
   undoStack.length = 0; updateUndo();
-  renderScnTabs(); renderGrid(); renderModel(); renderCustom(); persist();
+  renderScnTabs(); renderGrid(); renderModel(); renderCustom(); persist(); paintCloud();
   lastFit = null; plots = {}; markDirty();
   ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), t('Drawing…')));
   $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
@@ -502,11 +506,12 @@ function readAnalysis(j) {
   if ('plot_lang' in given && !PLOT_LANGS.some(([k]) => k === given.plot_lang)) delete given.plot_lang;
   return { type: j.type, studies, model, given, dropped };
 }
-function openAnalysis(text, name) {
+function openAnalysis(text, name, link = null) {
   let A;
-  try { A = readAnalysis(JSON.parse(text)); }
+  try { A = readAnalysis(typeof text === 'string' ? JSON.parse(text) : text); }
   catch (e) { toast(typeof e === 'string' ? e : t('That file is not a Pooled analysis.')); return; }
-  const before = { scn: st.scn, data: clone(st.data[A.type]), model: clone(st.model[A.type]), plot: clone(st.plot) };
+  const before = { scn: st.scn, data: clone(st.data[A.type]), model: clone(st.model[A.type]), plot: clone(st.plot), link: st.cloud?.[A.type] || null };
+  (st.cloud ||= {})[A.type] = link || undefined;
   st.data[A.type] = A.studies.length ? A.studies : [];
   st.model[A.type] = A.model;
   st.plot = withAuto({ ...PLOT_DEFAULTS, ...A.given, export_dpi: st.plot.export_dpi }, A.given);
@@ -519,11 +524,55 @@ function openAnalysis(text, name) {
   toast(msg, {
     label: t('Undo'), fn: () => {
       st.data[A.type] = before.data; st.model[A.type] = before.model; st.plot = before.plot;
-      setScenario(before.scn); changed(); toast(t('Back to your previous analysis'));
+      st.cloud[A.type] = before.link || undefined;
+      setScenario(before.scn); changed(); paintCloud(); toast(t('Back to your previous analysis'));
     },
   });
 }
 $('b-save').addEventListener('click', saveAnalysis);
+
+// ---- the account (assets/account.js): save to it, and which saved analysis each data type's table came from
+const exactWaiters = [];   // run once R's exact result is in (a save made while only the preview was showing)
+function unlinkType(k) { if (st.cloud?.[k]) { delete st.cloud[k]; persist(); paintCloud(); } }
+function cloudSummary() {
+  const f = lastFit;
+  if (!f || f.preview || f.scn !== st.scn) return '';
+  const P = f.random ? f.pooled_random : f.pooled_common, d = st.plot.digits ?? 2;
+  const isProp = SM_NAME[f.sm] === 'Proportion', show = x => isProp ? fmt(x, Math.max(d, 2)) : fmt(x, d);
+  return `${SM_ABBR[f.sm] || (isProp ? 'p' : 'μ')} ${show(P.est)} [${show(P.lower)}; ${show(P.upper)}]`;
+}
+function cloudTitle() {
+  const L = cur().labels;
+  const vs = L.e && L.c ? `${L.e} vs ${L.c}` : '';
+  return [L.xlab, vs].filter(Boolean).join(': ') || t(SCENARIOS[st.scn].name);
+}
+function paintCloud(state) {
+  if (!accountsOn()) return;
+  const l = st.cloud?.[st.scn], b = $('b-cloud'), p = $('cloud-state');
+  b.disabled = state === 'saving';
+  $('b-cloud-t').textContent = state === 'saving' ? t('Saving…') : l ? t('Save changes') : t('Save to account');
+  p.hidden = !l;
+  if (l) p.innerHTML = `${t('In My analyses as {title}', { title: `<a href="#library">${esc(l.title)}</a>` })} · <button class="linkish" type="button" id="b-cloud-new">${esc(t('Save as new'))}</button>`;
+}
+$('b-cloud').addEventListener('click', () => saveToAccount(false));
+$('cloud-state').addEventListener('click', e => { if (e.target.id === 'b-cloud-new') saveToAccount(true); });
+initAccount({
+  toast, onLang: fn => onLang.push(fn),
+  analysis: analysisFile,
+  k: () => lastFit && !lastFit.preview ? lastFit.k : clean.rows.length,
+  summary: cloudSummary,
+  defaultTitle: cloudTitle,
+  typeNames: () => Object.fromEntries(SKEYS.map(k => [k, t(SCENARIOS[k].name)])),
+  getLink: uid => { const l = st.cloud?.[st.scn]; return l && l.user === uid ? l : null; },
+  setLink: l => { (st.cloud ||= {})[st.scn] = l; persist(); paintCloud(); },
+  clearLinks: () => { st.cloud = {}; persist(); paintCloud(); },
+  unlink: id => { for (const k of SKEYS) if (st.cloud?.[k]?.id === id) delete st.cloud[k]; persist(); paintCloud(); },
+  renameLink: (id, title) => { for (const k of SKEYS) if (st.cloud?.[k]?.id === id) st.cloud[k].title = title; persist(); paintCloud(); },
+  openDoc: (doc, title, link) => openAnalysis(doc, title, link),
+  whenExact: fn => exactWaiters.push(fn),
+  scn: () => st.scn,
+  paintCloud,
+});
 $('f-open').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (f.size > 5e6) { toast(t('That file is too large to be a Pooled analysis.')); return; }
@@ -814,6 +863,7 @@ async function run() {
     stale(false);
     if (!fit.ok) { lastFit = null; renderError(fit.error, fit.notes); setStatus(() => t('R stopped with an error.')); return; }
     lastFit = { ...fit.value, notes: fit.notes, scn, m, rows: v.rows };
+    if (exactWaiters.length) setTimeout(() => exactWaiters.splice(0).forEach(fn => fn(scn)), 0);
     renderSummary(); renderCode(); renderExport();
     markDirty();
     const vv = engineVersions();
@@ -1352,7 +1402,7 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
     markDirty(); renderVisiblePlot();
     applyLayout();
     const v = location.hash.slice(1);
-    document.title = VIEWS.includes(v) && v !== 'home' ? `${t(v[0].toUpperCase() + v.slice(1))} · Pooled` : 'Pooled';
+    document.title = viewTitle(VIEWS.includes(v) ? v : 'home');
     onLang.forEach(fn => fn());
     toast(t('Language: {name}', { name: LANGS[l] }));
   }

@@ -6,7 +6,10 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole site: Home, Analyze, Learn and About (hash routes). |
+| `index.html` | The whole site: Home, Analyze, Learn, About, My analyses and Privacy (hash routes). |
+| `assets/account.js` | Accounts: sign-in, sign-up, password reset, saving to the account, My analyses. Off unless `assets/config.js` names a Supabase project. |
+| `assets/config.js` | The Supabase project address, its publishable key, and whether Google sign-in is shown. |
+| `supabase/schema.sql` | The database: tables, access rules (row-level security), per-plan limits, account deletion. Run once in Supabase (not uploaded). |
 | `assets/app.js` | The interface: data table, checks, results, plot settings, exports. |
 | `assets/scenarios.js` | The five data types, example data, plot themes and the R code builders. |
 | `assets/engine.js` | Starts webR, installs meta, runs R. |
@@ -51,6 +54,26 @@ py -3 serve.py 8765 .
 ```
 
 Then open http://localhost:8765/. On localhost, Pooled uses the local `webr/` and `repo/` copies when they are there.
+
+## Accounts (Supabase)
+
+Accounts are optional for visitors: the whole tool works signed out. When `assets/config.js` names a Supabase project, a Sign in button appears in the header, **Save to account** appears on the Analyze page, and **My analyses** lists what each person saved (open, rename, delete with Undo, delete account).
+
+A saved analysis is the same document as a `.pooled.json` file, one row per analysis in the `analyses` table, plus a title, data type, number of studies and the result line (for example `RR 0.64 [0.53; 0.78]`). Opening one goes through the same checks as opening a file, so raw R code (`extra`, `loo_extra`) is never applied from the account either.
+
+Who can see what is enforced by the database (`supabase/schema.sql`), not by the page: each signed-in person can only read, change and delete their own rows; signed-out visitors can do nothing. The `plan` column (`free` or `pro`) can only be changed from the Supabase dashboard or a server function with the secret key; the free plan keeps up to 200 analyses, pro 5,000 (change the numbers in `analyses_quota`).
+
+Setting up a project:
+
+1. Create a project at supabase.com (the free plan is enough to start; free projects pause after a week without visits).
+2. SQL Editor › New query: paste `supabase/schema.sql` and run it.
+3. Authentication › URL Configuration: Site URL `https://ahmedconda.github.io/Pooled/`; Redirect URLs `https://ahmedconda.github.io/Pooled/**` and `http://localhost:8765/**`.
+4. Authentication › Sign In / Providers › Email: keep **Confirm email** on and set the minimum password length to 8.
+5. Project Settings › API Keys: put the Project URL and the **Publishable** key in `assets/config.js`. Never the secret or `service_role` key.
+6. Optional, Google: create an OAuth client (type Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, enter its ID and secret under Authentication › Sign In / Providers › Google, then set `GOOGLE_SIGN_IN = true`.
+7. Before real users arrive: Supabase's built-in mailer sends only a few emails an hour. Connect a mail service (for example Resend) under Authentication › Emails › SMTP Settings.
+
+Charging later: give paying users `plan = 'pro'` from a server function that your payment provider calls (a webhook), and check `plan` in the page for paid features.
 
 ## Put it online
 

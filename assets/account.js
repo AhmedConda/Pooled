@@ -1,0 +1,580 @@
+// Pooled accounts: sign-in, sign-up and saved analyses, on Supabase.
+// The site works fully without this: if assets/config.js has no project, nothing here shows.
+// Saved analyses are the same document as a .pooled.json file, stored as one row per analysis.
+import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_SIGN_IN } from './config.js';
+import { t, getLang } from './i18n.js';
+
+const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+const STORE = 'pooled.auth';
+const MIN_PW = 8;
+export const accountsOn = () => Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const base = () => location.origin + location.pathname;
+
+let host;                  // functions from app.js
+let sb = null, sbLoading = null;
+let user = null;           // { id, email, provider }
+let plan = 'free';
+let list = null;           // last loaded analyses (without their documents)
+let pending = null;        // what to do once the person has signed in
+let mode = 'signin';       // auth dialog: signin | signup | forgot | newpass | sent
+let sentTo = '';
+
+// ---------------------------------------------------------------- the Supabase client, loaded only when needed
+function client() {
+  if (sb) return Promise.resolve(sb);
+  sbLoading ??= import(SDK).then(({ createClient }) => {
+    sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: STORE },
+    });
+    sb.auth.onAuthStateChange((ev, session) => {
+      // Supabase asks that no other call is awaited inside this callback.
+      setTimeout(() => onAuth(ev, session), 0);
+    });
+    return sb;
+  }).catch(e => { sbLoading = null; throw e; });
+  return sbLoading;
+}
+
+// The session saved on this device, read without loading Supabase, so the header is right at once.
+function storedUser() {
+  try {
+    const j = JSON.parse(localStorage.getItem(STORE) || 'null');
+    const u = j?.user || j?.currentSession?.user;
+    return u?.id ? { id: u.id, email: u.email || '', provider: u.app_metadata?.provider || 'email' } : null;
+  } catch { return null; }
+}
+const fromSession = s => s?.user ? { id: s.user.id, email: s.user.email || '', provider: s.user.app_metadata?.provider || 'email' } : null;
+
+function onAuth(ev, session) {
+  const was = user?.id;
+  user = fromSession(session);
+  if (ev === 'PASSWORD_RECOVERY') { openAuth('newpass'); }
+  if (user && user.id !== was) {
+    loadPlan();
+    if (ev === 'SIGNED_IN' && $('dlg-auth').open && mode !== 'newpass') {
+      closeAuth();
+      host.toast(t('Signed in as {email}', { email: user.email }));
+    }
+    if (pending) { const p = pending; pending = null; p(); }
+    if (location.hash === '#library') renderLibrary();
+  }
+  if (!user && was) { list = null; plan = 'free'; host.clearLinks?.(); if (location.hash === '#library') renderLibrary(); }
+  paint();
+}
+
+async function loadPlan() {
+  try {
+    const c = await client();
+    const { data } = await c.from('profiles').select('plan').eq('id', user.id).maybeSingle();
+    plan = data?.plan === 'pro' ? 'pro' : 'free';
+  } catch { plan = 'free'; }
+  paint();
+}
+
+// ---------------------------------------------------------------- messages for the person, from Supabase's error codes
+function explain(err) {
+  const code = err?.code || err?.error_code || '';
+  const msg = String(err?.message || err || '');
+  if (/fetch|network|load failed/i.test(msg) && !code) return t('Could not reach the account service. Check your connection and try again.');
+  if (code === 'invalid_credentials') return t('That email and password do not match an account.');
+  if (code === 'email_not_confirmed') return t('Confirm your email first: open the link we sent you.');
+  if (code === 'user_already_exists' || code === 'email_exists') return t('An account with this email already exists. Sign in instead.');
+  if (code === 'weak_password') return t('Choose a stronger password: at least {n} characters, not a common one.', { n: MIN_PW });
+  if (code === 'same_password') return t('That is your current password. Choose a different one.');
+  if (/over_.*rate_limit/.test(code) || err?.status === 429) return t('Too many attempts. Wait a minute, then try again.');
+  if (code === 'email_address_invalid' || code === 'validation_failed') return t('Enter a valid email address.');
+  if (code === 'signup_disabled') return t('New accounts are paused at the moment.');
+  if (code === 'P0001' || /quota/.test(msg)) return t('You have reached the limit of saved analyses for your plan. Delete some in My analyses to save more.');
+  return t('Something went wrong: {msg}', { msg: msg.slice(0, 160) || code || '?' });
+}
+
+// ---------------------------------------------------------------- header: the account button and its menu
+function paint() {
+  const wrap = $('acct'); if (!wrap) return;
+  wrap.hidden = false;
+  const btn = $('b-acct');
+  wrap.classList.toggle('in', Boolean(user));
+  wrap.querySelector('.acct-in-t').textContent = t('Sign in');
+  if (user) {
+    const ch = (user.email || '?').trim()[0]?.toLocaleUpperCase() || '?';
+    $('acct-av').textContent = ch;
+    btn.setAttribute('aria-label', t('Account: {email}', { email: user.email }));
+    btn.title = user.email;
+    btn.setAttribute('aria-haspopup', 'menu');
+    $('acct-email').textContent = user.email;
+    $('acct-plan').textContent = plan === 'pro' ? t('Pro plan') : t('Free plan');
+    $('acct-plan').classList.toggle('pro', plan === 'pro');
+  } else {
+    btn.setAttribute('aria-label', t('Sign in'));
+    btn.title = t('Sign in or create an account');
+    btn.removeAttribute('aria-haspopup');
+    btn.setAttribute('aria-expanded', 'false');
+    wrap.classList.remove('open');
+  }
+  host.paintCloud?.();
+}
+
+function menuSetup() {
+  const wrap = $('acct'), btn = $('b-acct'), menu = $('acct-menu');
+  const items = () => [...menu.querySelectorAll('[role=menuitem]')];
+  const isOpen = () => wrap.classList.contains('open');
+  const open = at => {
+    wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => { const it = items(); it[((at ?? 0) + it.length) % it.length]?.focus(); });
+  };
+  const close = refocus => { if (!isOpen()) return; wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus(); };
+  btn.addEventListener('click', () => { if (!user) { openAuth('signin'); return; } isOpen() ? close(true) : open(); });
+  btn.addEventListener('keydown', e => {
+    if (!user) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); open(0); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); open(items().length - 1); }
+  });
+  menu.addEventListener('keydown', e => {
+    const it = items(), i = it.indexOf(document.activeElement);
+    const keys = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: it.length - 1 };
+    if (e.key in keys) { e.preventDefault(); it[(keys[e.key] + it.length) % it.length].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    else if (e.key === 'Tab') close(false);
+  });
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) close(false); });
+  addEventListener('hashchange', () => close(false));
+  menu.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    close(false);
+    if (a.dataset.act === 'signout') signOut();
+  });
+  // Load Supabase while the pointer heads for the button, so the dialog is ready on click.
+  btn.addEventListener('pointerenter', () => client().catch(() => {}), { once: true });
+}
+
+async function signOut() {
+  try { const c = await client(); await c.auth.signOut({ scope: 'local' }); } catch { /* signed out on this device anyway */ }
+  try { localStorage.removeItem(STORE); } catch { /* fine */ }
+  user = null; list = null; plan = 'free'; host.clearLinks?.();
+  paint();
+  if (location.hash === '#library') renderLibrary();
+  host.toast(t('Signed out'));
+}
+
+// ---------------------------------------------------------------- the sign-in dialog
+const TEXT = {
+  signin: () => [t('Sign in'), t('Welcome back. Your saved analyses are waiting.'), t('Sign in')],
+  signup: () => [t('Create your account'), t('Free. Save your analyses and open them on any device.'), t('Create account')],
+  forgot: () => [t('Reset your password'), t('Enter your email and we will send you a link to choose a new password.'), t('Send reset link')],
+  newpass: () => [t('Choose a new password'), t('At least {n} characters.', { n: MIN_PW }), t('Save new password')],
+};
+
+function setMode(m) {
+  mode = m;
+  const d = $('dlg-auth');
+  d.dataset.mode = m;
+  const sent = m === 'sent';
+  $('auth-main').hidden = sent;
+  $('auth-sent').hidden = !sent;
+  $('auth-err').hidden = true;
+  if (sent) {
+    $('auth-sent-p').innerHTML = t('We sent a link to {email}. Open it on this device to finish. It can take a minute to arrive; check your spam folder too.', { email: `<b dir="ltr">${esc(sentTo)}</b>` });
+    requestAnimationFrame(() => $('auth-resend').focus());
+    return;
+  }
+  const [h, sub, go] = TEXT[m]();
+  $('auth-h').textContent = h;
+  $('auth-sub').textContent = sub;
+  $('auth-go-t').textContent = go;
+  const tabs = m === 'signin' || m === 'signup';
+  $('auth-tabs').hidden = !tabs;
+  for (const b of $('auth-tabs').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.m === m));
+  $('auth-google').hidden = !(GOOGLE_SIGN_IN && tabs);
+  $('auth-or').hidden = !(GOOGLE_SIGN_IN && tabs);
+  $('auth-f-email').hidden = m === 'newpass';
+  $('auth-f-pass').hidden = m === 'forgot';
+  $('auth-forgot').hidden = m !== 'signin';
+  $('auth-back').hidden = !(m === 'forgot');
+  const pw = $('auth-pass');
+  pw.autocomplete = m === 'signin' ? 'current-password' : 'new-password';
+  $('auth-pass-l').textContent = m === 'newpass' ? t('New password') : t('Password');
+  $('auth-pass-hint').hidden = !(m === 'signup' || m === 'newpass');
+  $('auth-pass-hint').textContent = t('At least {n} characters.', { n: MIN_PW });
+  $('auth-legal').hidden = m !== 'signup';
+  requestAnimationFrame(() => (m === 'newpass' ? pw : $('auth-email')).focus());
+}
+
+export function openAuth(m = 'signin', why = '') {
+  if (!accountsOn()) return;
+  client().catch(() => {});
+  const d = $('dlg-auth');
+  $('auth-why').textContent = why;
+  $('auth-why').hidden = !why;
+  $('auth-pass').value = '';
+  $('auth-pass').type = 'password';
+  $('auth-eye').setAttribute('aria-pressed', 'false');
+  if (!d.open) d.showModal();
+  setMode(m);
+}
+function closeAuth() { const d = $('dlg-auth'); if (d.open) d.close(); }
+
+function busy(on) {
+  const b = $('auth-go');
+  b.disabled = on; b.classList.toggle('busy', on);
+  $('auth-google').disabled = on;
+}
+function fail(err) {
+  const e = $('auth-err');
+  e.textContent = typeof err === 'string' ? err : explain(err);
+  e.hidden = false;
+  if (err?.code === 'email_not_confirmed') {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'linkish'; b.textContent = t('Send the link again');
+    b.addEventListener('click', () => resend($('auth-email').value.trim()));
+    e.append(' ', b);
+  }
+}
+
+async function submit(e) {
+  e.preventDefault();
+  const email = $('auth-email').value.trim(), pass = $('auth-pass').value;
+  $('auth-err').hidden = true;
+  if (mode !== 'newpass' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fail(t('Enter a valid email address.')); $('auth-email').focus(); return; }
+  if ((mode === 'signin') && !pass) { fail(t('Enter your password.')); $('auth-pass').focus(); return; }
+  if ((mode === 'signup' || mode === 'newpass') && pass.length < MIN_PW) { fail(t('Choose a password of at least {n} characters.', { n: MIN_PW })); $('auth-pass').focus(); return; }
+  busy(true);
+  try {
+    const c = await client();
+    if (mode === 'signin') {
+      const { error } = await c.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+    } else if (mode === 'signup') {
+      const { data, error } = await c.auth.signUp({ email, password: pass, options: { emailRedirectTo: `${base()}#library`, data: { lang: getLang() } } });
+      if (error) throw error;
+      if (!data.session) { sentTo = email; setMode('sent'); }
+    } else if (mode === 'forgot') {
+      const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: `${base()}#library` });
+      if (error) throw error;
+      sentTo = email; setMode('sent');
+    } else if (mode === 'newpass') {
+      const { error } = await c.auth.updateUser({ password: pass });
+      if (error) throw error;
+      closeAuth();
+      host.toast(t('Your new password is saved.'));
+    }
+  } catch (err) { fail(err); }
+  finally { busy(false); }
+}
+
+async function resend(email) {
+  if (!email) return;
+  try {
+    const c = await client();
+    const { error } = await c.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${base()}#library` } });
+    if (error) throw error;
+    host.toast(t('We sent the link again to {email}.', { email }));
+  } catch (err) { host.toast(explain(err)); }
+}
+
+async function google() {
+  busy(true);
+  try {
+    const c = await client();
+    const back = location.hash && location.hash !== '#' ? location.hash : '#library';
+    const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: base() + back } });
+    if (error) throw error;
+  } catch (err) { fail(err); busy(false); }
+}
+
+function dialogSetup() {
+  const d = $('dlg-auth');
+  $('auth-form').addEventListener('submit', submit);
+  $('auth-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); });
+  $('auth-tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); setMode(mode === 'signin' ? 'signup' : 'signin');
+    $('auth-tabs').querySelector('[aria-selected=true]').focus();
+  });
+  $('auth-forgot').addEventListener('click', () => setMode('forgot'));
+  $('auth-back').addEventListener('click', () => setMode('signin'));
+  $('auth-sent-back').addEventListener('click', () => setMode('signin'));
+  $('auth-resend').addEventListener('click', () => resend(sentTo));
+  $('auth-google').addEventListener('click', google);
+  $('auth-x').addEventListener('click', () => { pending = null; closeAuth(); });
+  d.addEventListener('cancel', () => { pending = null; });
+  d.addEventListener('click', e => { if (e.target === d) { pending = null; closeAuth(); } });
+  $('auth-eye').addEventListener('click', () => {
+    const pw = $('auth-pass'), show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    $('auth-eye').setAttribute('aria-pressed', String(show));
+    $('auth-eye').setAttribute('aria-label', show ? t('Hide password') : t('Show password'));
+  });
+}
+
+// ---------------------------------------------------------------- saving the current analysis to the account
+// The data type's link: which saved analysis the table on screen came from, so Save updates it.
+async function needUser(why, then) {
+  if (user) return true;
+  pending = then;
+  openAuth('signin', why);
+  return false;
+}
+
+function askName(title, label) {
+  return new Promise(res => {
+    const d = $('dlg-name'), inp = $('name-in');
+    $('dlg-name-h').textContent = title;
+    $('name-ok').textContent = label;
+    inp.value = host.defaultTitle();
+    const done = v => { d.removeEventListener('close', onClose); res(v); };
+    const onClose = () => done(d.returnValue === 'ok' ? inp.value.trim().slice(0, 200) : null);
+    d.addEventListener('close', onClose);
+    d.showModal(); inp.select();
+  });
+}
+
+let saving = false;
+export async function saveToAccount(asNew = false) {
+  if (saving) return;
+  if (!await needUser(t('Sign in or create a free account to keep this analysis.'), () => saveToAccount(asNew))) return;
+  const link = asNew ? null : host.getLink(user.id);
+  let title = link?.title;
+  if (!link) {
+    title = await askName(t('Save to your account'), t('Save'));
+    if (!title) return;
+  }
+  saving = true; host.paintCloud?.('saving');
+  try {
+    const c = await client();
+    const doc = host.analysis();
+    const row = { title, type: doc.type, k: host.k(), summary: host.summary().slice(0, 300), doc };
+    let id = link?.id;
+    if (id) {
+      const { data, error } = await c.from('analyses').update(row).eq('id', id).select('id');
+      if (error) throw error;
+      if (!data.length) id = null;          // deleted elsewhere: save it as a new one instead
+    }
+    if (!id) {
+      const { data, error } = await c.from('analyses').insert(row).select('id').single();
+      if (error) throw error;
+      id = data.id;
+    }
+    host.setLink({ id, title, user: user.id });
+    list = null;
+    // Saved while R was still starting: add the exact result line once R has it, if nothing changed meanwhile.
+    if (!row.summary) {
+      const at = JSON.stringify(row.doc.studies), scn = row.type;
+      host.whenExact(async done => {
+        const s = host.summary();
+        if (done !== scn || host.scn() !== scn || !s || JSON.stringify(host.analysis().studies) !== at) return;
+        try { await c.from('analyses').update({ summary: s.slice(0, 300) }).eq('id', id); list = null; } catch { /* the line is only a label */ }
+      });
+    }
+    host.toast(t('Saved to your account as “{title}”', { title }), { label: t('My analyses'), fn: () => { location.hash = 'library'; } });
+  } catch (err) { host.toast(explain(err)); }
+  finally { saving = false; host.paintCloud?.(); }
+}
+
+// ---------------------------------------------------------------- My analyses
+const TYPE_NAMES = () => host.typeNames();
+const when = iso => {
+  const d = new Date(iso), now = new Date();
+  const l = getLang() === 'en' ? 'en-GB' : getLang();
+  const sameDay = d.toDateString() === now.toDateString();
+  try {
+    return sameDay ? t('Today, {time}', { time: d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' }) })
+      : d.toLocaleDateString(l, { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  } catch { return d.toISOString().slice(0, 10); }
+};
+
+let query = '';
+export async function renderLibrary() {
+  const root = $('lib-root'); if (!root) return;
+  if (!accountsOn()) { root.innerHTML = `<p class="lib-empty">${esc(t('Accounts are not switched on for this copy of Pooled.'))}</p>`; return; }
+  const u = user || storedUser();
+  if (!u) {
+    root.innerHTML = `<div class="lib-gate">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h20l8 8v28H10z"/><path d="M30 6v8h8M16 22h16M16 28h16M16 34h10"/></svg>
+      <h2>${esc(t('Keep every analysis in one place'))}</h2>
+      <p>${esc(t('Sign in to save analyses to your account and open them on any device. Pooled still works without an account.'))}</p>
+      <div class="cta"><button class="btn primary" type="button" data-auth="signup">${esc(t('Create a free account'))}</button><button class="btn ghost" type="button" data-auth="signin">${esc(t('Sign in'))}</button></div>
+    </div>`;
+    return;
+  }
+  if (!list) root.innerHTML = `<div class="lib-load" role="status"><span class="spin" aria-hidden="true"></span>${esc(t('Loading your analyses…'))}</div>`;
+  try {
+    if (!list) {
+      const c = await client();
+      if (!user) { const { data } = await c.auth.getSession(); user = fromSession(data.session); if (!user) { paint(); renderLibrary(); return; } }
+      const { data, error } = await c.from('analyses').select('id,title,type,k,summary,created_at,updated_at').order('updated_at', { ascending: false });
+      if (error) throw error;
+      list = data;
+    }
+  } catch (err) {
+    root.innerHTML = `<div class="lib-empty"><p>${esc(explain(err))}</p><button class="btn" type="button" data-lib="retry">${esc(t('Try again'))}</button></div>`;
+    return;
+  }
+  drawList();
+}
+
+function drawList() {
+  const root = $('lib-root');
+  const names = TYPE_NAMES();
+  const cap = plan === 'pro' ? 5000 : 200;
+  const q = query.trim().toLocaleLowerCase(getLang());
+  const shown = q ? list.filter(a => (a.title + ' ' + (a.summary || '') + ' ' + (names[a.type] || '')).toLocaleLowerCase(getLang()).includes(q)) : list;
+  const rows = shown.map(a => `
+    <li class="lib-row" data-id="${esc(a.id)}">
+      <button class="lib-open" type="button" data-lib="open">
+        <span class="lib-title">${esc(a.title)}</span>
+        <span class="lib-meta"><span>${esc(names[a.type] || a.type)}</span>${a.k != null ? `<span>${esc(t(a.k === 1 ? '1 study' : '{n} studies', { n: a.k }))}</span>` : ''}${a.summary ? `<span class="lib-sum" dir="ltr">${esc(a.summary)}</span>` : ''}</span>
+      </button>
+      <span class="lib-date">${esc(when(a.updated_at))}</span>
+      <span class="lib-acts">
+        <button class="ico" type="button" data-lib="rename" aria-label="${esc(t('Rename {title}', { title: a.title }))}" title="${esc(t('Rename'))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3"/></svg></button>
+        <button class="ico" type="button" data-lib="delete" aria-label="${esc(t('Delete {title}', { title: a.title }))}" title="${esc(t('Delete'))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
+      </span>
+    </li>`).join('');
+  root.innerHTML = `
+    <div class="lib-bar">
+      <p class="lib-count">${esc(t('{n} of {cap} saved', { n: list.length, cap }))} · <span class="lib-plan">${esc(plan === 'pro' ? t('Pro plan') : t('Free plan'))}</span></p>
+      ${list.length > 5 ? `<label class="lib-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg><input type="search" id="lib-q" value="${esc(query)}" placeholder="${esc(t('Search your analyses'))}" aria-label="${esc(t('Search your analyses'))}"></label>` : ''}
+    </div>
+    ${list.length ? (shown.length ? `<ol class="lib-list">${rows}</ol>` : `<p class="lib-empty">${esc(t('No saved analysis matches “{q}”.', { q: query }))}</p>`)
+      : `<div class="lib-empty"><p>${esc(t('Nothing saved yet. On the Analyze page, choose Save to account to keep an analysis here.'))}</p><a class="btn primary" href="#analyze">${esc(t('Start an analysis'))}</a></div>`}`;
+  const qi = $('lib-q');
+  if (qi) qi.addEventListener('input', () => { query = qi.value; const at = qi.selectionStart; drawList(); const n = $('lib-q'); n.focus(); n.setSelectionRange(at, at); });
+  drawAccountBox();
+}
+
+function drawAccountBox() {
+  const box = $('lib-account'); if (!box) return;
+  const u = user || storedUser();
+  box.hidden = !u;
+  if (!u) return;
+  $('lib-acc-email').textContent = u.email;
+  $('lib-acc-plan').textContent = plan === 'pro' ? t('Pro plan') : t('Free plan');
+  $('lib-acc-via').textContent = u.provider === 'google' ? t('Signed in with Google') : t('Signed in with email and password');
+}
+
+async function openRow(id) {
+  try {
+    const c = await client();
+    const { data, error } = await c.from('analyses').select('id,title,doc').eq('id', id).single();
+    if (error) throw error;
+    host.openDoc(data.doc, data.title, { id: data.id, title: data.title, user: user.id });
+    location.hash = 'analyze';
+  } catch (err) { host.toast(explain(err)); }
+}
+
+async function renameRow(id) {
+  const a = list.find(x => x.id === id); if (!a) return;
+  const d = $('dlg-name'), inp = $('name-in');
+  $('dlg-name-h').textContent = t('Rename analysis');
+  $('name-ok').textContent = t('Rename');
+  inp.value = a.title;
+  d.showModal(); inp.select();
+  const v = await new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok' ? inp.value.trim().slice(0, 200) : null), { once: true }));
+  if (!v || v === a.title) return;
+  try {
+    const c = await client();
+    const { error } = await c.from('analyses').update({ title: v }).eq('id', id);
+    if (error) throw error;
+    a.title = v; host.renameLink?.(id, v);
+    drawList();
+  } catch (err) { host.toast(explain(err)); }
+}
+
+async function deleteRow(id) {
+  const a = list.find(x => x.id === id); if (!a) return;
+  try {
+    const c = await client();
+    // Keep the whole row in memory so Undo can put it back exactly.
+    const { data: full, error: e1 } = await c.from('analyses').select('id,title,type,k,summary,doc,created_at').eq('id', id).single();
+    if (e1) throw e1;
+    const { error } = await c.from('analyses').delete().eq('id', id);
+    if (error) throw error;
+    list = list.filter(x => x.id !== id);
+    host.unlink?.(id);
+    drawList();
+    host.toast(t('Deleted “{title}”', { title: a.title }), {
+      label: t('Undo'), fn: async () => {
+        try {
+          const { created_at, ...back } = full;
+          const { error: e2 } = await c.from('analyses').insert(back);
+          if (e2) throw e2;
+          list = null; renderLibrary();
+          host.toast(t('Restored “{title}”', { title: a.title }));
+        } catch (err) { host.toast(explain(err)); }
+      },
+    });
+  } catch (err) { host.toast(explain(err)); }
+}
+
+async function deleteAccount() {
+  const d = $('dlg-del');
+  $('del-n').textContent = t(list?.length === 1 ? 'This permanently deletes your account and your 1 saved analysis. It cannot be undone.' : 'This permanently deletes your account and all {n} saved analyses. It cannot be undone.', { n: list?.length ?? 0 });
+  d.showModal();
+  const ok = await new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
+  if (!ok) return;
+  try {
+    const c = await client();
+    const { error } = await c.rpc('delete_my_account');
+    if (error) throw error;
+    await c.auth.signOut({ scope: 'local' }).catch(() => {});
+    try { localStorage.removeItem(STORE); } catch { /* fine */ }
+    user = null; list = null; plan = 'free'; host.clearLinks?.();
+    paint(); renderLibrary();
+    host.toast(t('Your account and saved analyses are deleted.'));
+  } catch (err) { host.toast(explain(err)); }
+}
+
+function librarySetup() {
+  const sec = document.querySelector('[data-view=library]');
+  sec.addEventListener('click', e => {
+    const au = e.target.closest('[data-auth]');
+    if (au) { openAuth(au.dataset.auth); return; }
+    const b = e.target.closest('[data-lib]'); if (!b) return;
+    const id = b.closest('.lib-row')?.dataset.id;
+    const act = b.dataset.lib;
+    if (act === 'open') openRow(id);
+    else if (act === 'rename') renameRow(id);
+    else if (act === 'delete') deleteRow(id);
+    else if (act === 'retry') { list = null; renderLibrary(); }
+    else if (act === 'password') openAuth('newpass');
+    else if (act === 'delete-account') deleteAccount();
+    else if (act === 'signout') signOut();
+  });
+}
+
+// ---------------------------------------------------------------- start
+export function initAccount(h) {
+  host = h;
+  if (!accountsOn()) return;
+  document.documentElement.classList.add('accounts');
+  user = storedUser();
+  paint();
+  menuSetup();
+  dialogSetup();
+  librarySetup();
+  const q = new URLSearchParams(location.search);
+  const back = q.has('code') || q.has('error_description') || /error_description=/.test(location.hash);
+  // Coming back from Google or an email link, or already signed in: start Supabase now.
+  if (back || user) {
+    client().then(async c => {
+      const { data } = await c.auth.getSession();
+      user = fromSession(data.session);
+      paint();
+      if (user) loadPlan();
+      if (back) {
+        const err = q.get('error_description') || new URLSearchParams(location.hash.slice(1)).get('error_description');
+        const hash = location.hash.includes('error_description') ? '#library' : location.hash;
+        history.replaceState(null, '', location.pathname + hash);
+        if (err) host.toast(t('Sign-in did not finish: {msg}', { msg: err.replace(/\+/g, ' ') }));
+        else if (user) host.toast(t('Signed in as {email}', { email: user.email }));
+        else host.toast(t('Your email is confirmed. Sign in to continue.'));
+        if (location.hash === '#library') renderLibrary();
+      }
+    }).catch(() => { if (back) host.toast(t('Could not reach the account service. Check your connection and try again.')); });
+  }
+  h.onLang(() => { paint(); if (!$('dlg-auth').hidden && $('dlg-auth').open) setMode(mode); if (location.hash === '#library') renderLibrary(); });
+}
+export const currentUser = () => user;

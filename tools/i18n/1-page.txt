@@ -63,9 +63,9 @@ en: Try an example
 tr: Bir örnek dene
 ar: جرّب مثالًا
 
-en: Free. No account. Your data never leaves this browser.
-tr: Ücretsiz. Hesap gerekmez. Verileriniz bu tarayıcıdan hiç çıkmaz.
-ar: مجاني. بلا حساب. لا تغادر بياناتك هذا المتصفح أبدًا.
+en: Free, no account needed. Your data stays in this browser unless you save it to an account.
+tr: Ücretsiz, hesap gerekmez. Verileriniz, bir hesaba kaydetmediğiniz sürece bu tarayıcıda kalır.
+ar: مجاني، ولا يلزمك حساب. تبقى بياناتك في هذا المتصفح ما لم تحفظها في حساب.
 
 en: Acute kidney injury after TAVR vs SAVR, five studies, random-effects risk ratio. Example data.
 tr: TAVR ve SAVR sonrası akut böbrek hasarı, beş çalışma, rastgele etkiler risk oranı. Örnek veri.
@@ -607,9 +607,9 @@ en: Privacy
 tr: Gizlilik
 ar: الخصوصية
 
-en: R runs inside your browser. The data you enter is never sent to a server and is not stored anywhere except, if your browser allows it, a draft kept on this device so a reload does not lose your table.
-tr: R tarayıcınızın içinde çalışır. Girdiğiniz veriler hiçbir zaman bir sunucuya gönderilmez ve hiçbir yerde saklanmaz; tek istisna, tarayıcınız izin veriyorsa, sayfa yenilendiğinde tablonuzun kaybolmaması için bu cihazda tutulan bir taslaktır.
-ar: يعمل R داخل متصفحك. لا تُرسَل البيانات التي تدخلها إلى أي خادم ولا تُخزَّن في أي مكان، باستثناء مسودة تُحفظ على هذا الجهاز إن سمح متصفحك بذلك، كي لا يضيع جدولك عند إعادة تحميل الصفحة.
+en: R runs inside your browser. The data you enter is not sent to a server unless you choose to save an analysis to your account. Otherwise it is stored only as a draft on this device, if your browser allows it, so a reload does not lose your table. The <a href="#privacy">privacy notice</a> has the details.
+tr: R tarayıcınızın içinde çalışır. Girdiğiniz veriler, bir analizi hesabınıza kaydetmeyi seçmediğiniz sürece bir sunucuya gönderilmez. Aksi hâlde yalnızca, tarayıcınız izin veriyorsa, sayfa yenilendiğinde tablonuz kaybolmasın diye bu cihazda bir taslak olarak saklanır. Ayrıntılar <a href="#privacy">gizlilik bildiriminde</a>.
+ar: يعمل R داخل متصفحك. لا تُرسَل البيانات التي تدخلها إلى أي خادم ما لم تختر حفظ تحليل في حسابك. وفي غير ذلك تُحفظ فقط مسودةً على هذا الجهاز، إن سمح متصفحك بذلك، كي لا يضيع جدولك عند إعادة تحميل الصفحة. التفاصيل في <a href="#privacy">إشعار الخصوصية</a>.
 
 en: How to cite
 tr: Nasıl atıf yapılır

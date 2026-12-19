@@ -7,6 +7,7 @@ export default {
  "Learn": "تعلّم",
  "About": "حول",
  "Language": "اللغة",
+ "Plot labels have their own language, in the Labels card.": "لتسميات المخططات لغة مستقلة تُختار من بطاقة التسميات.",
  "Colour mode: match device": "وضع الألوان: مطابق للجهاز",
  "R engine status": "حالة محرك R",
  "R not started": "لم يبدأ R",

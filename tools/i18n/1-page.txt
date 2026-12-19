@@ -31,6 +31,10 @@ en: Language
 tr: Dil
 ar: اللغة
 
+en: Plot labels have their own language, in the Labels card.
+tr: Grafik etiketlerinin dili ayrıca seçilir: Etiketler kartında.
+ar: لتسميات المخططات لغة مستقلة تُختار من بطاقة التسميات.
+
 en: Colour mode: match device
 tr: Renk modu: cihaza uy
 ar: وضع الألوان: مطابق للجهاز

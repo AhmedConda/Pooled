@@ -56,11 +56,18 @@
       <a href="#learn" data-nav="learn">Learn</a>
       <a href="#about" data-nav="about">About</a>
     </nav>
-    <label class="lang" title="Language">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.2 4.8 3.2 7.5s-1 5.2-3.2 7.5c-2.2-2.3-3.2-4.8-3.2-7.5s1-5.2 3.2-7.5z"/></svg>
-      <span class="lang-code" id="lang-code" aria-hidden="true">EN</span>
-      <select id="s-lang" aria-label="Language"><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option><option value="ar" lang="ar">العربية</option></select>
-    </label>
+    <div class="lang" id="lang">
+      <button class="lang-btn" id="b-lang" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" title="Language">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.2 4.8 3.2 7.5s-1 5.2-3.2 7.5c-2.2-2.3-3.2-4.8-3.2-7.5s1-5.2 3.2-7.5z"/></svg>
+        <span class="lang-code" id="lang-code" aria-hidden="true" data-no-i18n>EN</span>
+        <svg class="lang-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+      </button>
+      <div class="lang-menu" id="lang-menu" role="menu" aria-labelledby="lang-title">
+        <p class="lang-title" id="lang-title">Language</p>
+        <div class="lang-list" data-no-i18n><button class="ln" type="button" role="menuitemradio" aria-checked="true" data-lang="en" tabindex="-1"><span class="ln-name" lang="en">English</span><span class="ln-sub"></span><span class="ln-code" aria-hidden="true">EN</span><svg class="ln-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button><button class="ln" type="button" role="menuitemradio" aria-checked="false" data-lang="tr" tabindex="-1"><span class="ln-name" lang="tr">Türkçe</span><span class="ln-sub"></span><span class="ln-code" aria-hidden="true">TR</span><svg class="ln-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button><button class="ln" type="button" role="menuitemradio" aria-checked="false" data-lang="ar" tabindex="-1"><span class="ln-name" lang="ar">العربية</span><span class="ln-sub"></span><span class="ln-code" aria-hidden="true">AR</span><svg class="ln-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button></div>
+        <p class="lang-note">Plot labels have their own language, in the Labels card.</p>
+      </div>
+    </div>
     <button class="mode" id="b-mode" type="button" aria-label="Colour mode: match device" title="Colour mode: match device">
       <svg class="i-auto" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" class="fill"/></svg>
       <svg class="i-light" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg>

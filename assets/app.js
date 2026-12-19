@@ -1,5 +1,5 @@
 import { SCENARIOS, RATIO, TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP } from './scenarios.js';
-import { t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
+import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
@@ -1285,11 +1285,55 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
 // ---------------------------------------------------------------- languages
 // Site language: everything around the plots. Plot language: the words R draws (Labels card).
 {
-  const sel = $('s-lang'), code = $('lang-code');
-  const show = () => { sel.value = getLang(); code.textContent = getLang().toUpperCase(); };
+  const wrap = $('lang'), btn = $('b-lang'), code = $('lang-code');
+  const items = [...wrap.querySelectorAll('.ln')];
+  const show = () => {
+    const l = getLang();
+    code.textContent = l.toUpperCase();
+    let names = null;
+    try { names = new Intl.DisplayNames([l], { type: 'language' }); } catch { /* older browser: native names only */ }
+    for (const it of items) {
+      const k = it.dataset.lang;
+      it.setAttribute('aria-checked', String(k === l));
+      const sub = names ? names.of(k) : '';
+      // Each language in its own script, with its name in the current language underneath.
+      it.querySelector('.ln-sub').textContent = sub && sub.toLowerCase() !== LANGS[k].toLowerCase() ? sub[0].toLocaleUpperCase(l) + sub.slice(1) : '';
+    }
+  };
   show();
-  sel.addEventListener('change', async () => {
-    const l = sel.value;
+  const isOpen = () => wrap.classList.contains('open');
+  const focusItem = i => items[(i + items.length) % items.length].focus();
+  const open = at => {
+    wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    const cur = items.findIndex(x => x.dataset.lang === getLang());
+    requestAnimationFrame(() => focusItem(at ?? cur));
+  };
+  const close = refocus => {
+    if (!isOpen()) return;
+    wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+    if (refocus) btn.focus();
+  };
+  btn.addEventListener('click', () => (isOpen() ? close(true) : open()));
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); open(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); open(items.length - 1); }
+  });
+  wrap.addEventListener('keydown', e => {
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    const keys = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 };
+    if (e.key in keys) { e.preventDefault(); focusItem(keys[e.key]); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    else if (e.key === 'Tab') close(false);
+  });
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) close(false); });
+  addEventListener('hashchange', () => close(false));
+  items.forEach(it => it.addEventListener('click', () => {
+    close(true);
+    if (it.dataset.lang !== getLang()) setLang(it.dataset.lang);
+  }));
+
+  async function setLang(l) {
     restoreStatic();
     await loadLang(l);
     rememberLang(l);
@@ -1310,8 +1354,8 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
     const v = location.hash.slice(1);
     document.title = VIEWS.includes(v) && v !== 'home' ? `${t(v[0].toUpperCase() + v.slice(1))} · Pooled` : 'Pooled';
     onLang.forEach(fn => fn());
-    toast(t('Language: {name}', { name: sel.options[sel.selectedIndex].text }));
-  });
+    toast(t('Language: {name}', { name: LANGS[l] }));
+  }
   $('s-plotlang').addEventListener('change', e => {
     st.plot.plot_lang = e.target.value;
     updateSums(); replot();

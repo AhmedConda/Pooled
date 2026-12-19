@@ -7,6 +7,7 @@ export default {
  "Learn": "Öğren",
  "About": "Hakkında",
  "Language": "Dil",
+ "Plot labels have their own language, in the Labels card.": "Grafik etiketlerinin dili ayrıca seçilir: Etiketler kartında.",
  "Colour mode: match device": "Renk modu: cihaza uy",
  "R engine status": "R motorunun durumu",
  "R not started": "R başlatılmadı",

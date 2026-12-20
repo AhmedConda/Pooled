@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pooled method validation</title>
+<style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;color:#16181d}table{border-collapse:collapse;margin:12px 0}td,th{border-bottom:1px solid #ddd;padding:3px 8px;text-align:left;font-variant-numeric:tabular-nums}.bad{color:#8c1c24;font-weight:600}.ok{color:#215b3a}code{font-size:12px}</style></head>
+<body><h1>Pooled: method validation against an independent implementation</h1><p id="sum">Starting R…</p>
+<table id="t"><thead><tr><th>Case</th><th>Fields</th><th>Worst field</th><th>Max rel. diff</th><th>Result</th></tr></thead><tbody></tbody></table>
+<script type="module">
+import { SCENARIOS, TAU, dataFrameCode, modelCode } from '../../assets/scenarios.js';
+import { startEngine, results } from '../../assets/engine.js';
+import * as R from './reference.js';
+
+// ---------------------------------------------------------------- test data
+const rowsOf = (scn, list) => list.map(r => Object.fromEntries(SCENARIOS[scn].cols.map((c, i) => [c.key, r[i]])));
+const bcg = [ // BCG vaccine trials (Colditz et al. 1994): tpos, tneg, cpos, cneg -> events/total
+  ['Aronson 1948', 4, 119, 11, 128], ['Ferguson & Simes 1949', 6, 300, 29, 274], ['Rosenthal 1960', 3, 228, 11, 209],
+  ['Hart & Sutherland 1977', 62, 13536, 248, 12619], ['Frimodt-Moller 1973', 33, 5036, 47, 5761], ['Stein & Aronson 1953', 180, 1361, 372, 1079],
+  ['Vandiviere 1973', 8, 2537, 10, 619], ['TPT Madras 1980', 505, 87886, 499, 87892], ['Coetzee & Berjak 1968', 29, 7470, 45, 7232],
+  ['Rosenthal 1961', 17, 1699, 65, 1600], ['Comstock 1974', 186, 50448, 141, 27197], ['Comstock & Webster 1969', 5, 2493, 3, 2338],
+  ['Comstock 1976', 27, 16886, 29, 17825],
+].map(([s, a, b, c, d]) => [s, a, a + b, c, c + d]);
+const DATA = {
+  binary: {
+    bcg,
+    example: SCENARIOS.binary.example.rows,
+    sparse: [['A', 0, 20, 0, 25], ['B', 10, 10, 5, 10], ['C', 2, 30, 7, 31], ['D', 0, 15, 4, 16], ['E', 12, 40, 20, 41], ['F', 1, 50, 1, 48]],
+  },
+  continuous: {
+    example: SCENARIOS.continuous.example.rows,
+    fleiss1993: [['Davis', 13, 5.0, 4.7, 13, 6.5, 3.8], ['Florell', 30, 4.9, 1.71, 50, 6.1, 2.3], ['Gruen', 35, 22.5, 3.44, 35, 24.9, 10.65], ['Hart', 20, 12.5, 1.47, 20, 12.3, 1.66], ['Wilson', 8, 6.5, 0.76, 8, 7.38, 1.41]],
+  },
+  proportion: {
+    example: SCENARIOS.proportion.example.rows,
+    edge: [['A', 5, 5], ['B', 3, 10], ['C', 12, 40], ['D', 0, 15], ['E', 7, 22], ['F', 30, 61]],
+    plain: [['A', 4, 25], ['B', 9, 30], ['C', 12, 40], ['D', 3, 35], ['E', 7, 22], ['F', 21, 61], ['G', 15, 80]],
+  },
+  mean: {
+    example: SCENARIOS.mean.example.rows,
+    positive: [['A', 25, 4.2, 1.1], ['B', 40, 5.1, 1.6], ['C', 18, 3.6, 0.9], ['D', 60, 4.8, 2.2], ['E', 33, 6.0, 1.9]],
+  },
+  generic: {
+    example: SCENARIOS.generic.example.rows,
+    symmetric: [['A', -2.1, -4.0, -0.2], ['B', -0.5, -2.2, 1.2], ['C', -3.4, -5.9, -0.9], ['D', 0.8, -1.5, 3.1], ['E', -1.2, -2.0, -0.4]],
+  },
+};
+// The site's generic type logs HR/OR/RR; MD and RD use the symmetric set.
+const genericSets = sm => ['HR', 'OR', 'RR'].includes(sm) ? ['example'] : ['symmetric'];
+
+// ---------------------------------------------------------------- cases
+const TAUS = TAU.map(t => t[0]);
+function* cases() {
+  const variants = tau => [{ method_tau: tau, hk: false }, ...(tau === 'REML' || tau === 'DL' ? [{ method_tau: tau, hk: true }] : [])];
+  for (const ds of Object.keys(DATA.binary)) for (const sm of ['OR', 'RR', 'RD']) for (const method of ['MH', 'Inverse', ...(sm === 'OR' ? ['Peto'] : [])])
+    for (const tau of TAUS) for (const v of variants(tau)) yield { scn: 'binary', ds, sm, method, ...v };
+  for (const ds of Object.keys(DATA.continuous)) for (const sm of ['MD', 'SMD']) for (const tau of TAUS) for (const v of variants(tau)) yield { scn: 'continuous', ds, sm, ...v };
+  for (const ds of Object.keys(DATA.proportion)) for (const sm of ['PLOGIT', 'PFT', 'PAS', 'PLN', 'PRAW']) for (const tau of TAUS) for (const v of variants(tau)) yield { scn: 'proportion', ds, sm, method: 'Inverse', ...v };
+  for (const ds of Object.keys(DATA.proportion)) for (const hk of [false, true]) yield { scn: 'proportion', ds, sm: 'PLOGIT', method: 'GLMM', method_tau: 'ML', hk };
+  for (const ds of Object.keys(DATA.mean)) for (const sm of ['MRAW', 'MLN']) { if (sm === 'MLN' && ds === 'example') continue; for (const tau of TAUS) for (const v of variants(tau)) yield { scn: 'mean', ds, sm, ...v }; }
+  for (const sm of ['HR', 'OR', 'RR', 'MD', 'RD']) for (const ds of genericSets(sm)) for (const tau of TAUS) for (const v of variants(tau)) yield { scn: 'generic', ds, sm, ...v };
+}
+
+// ---------------------------------------------------------------- reference for one case
+function reference(c, rows) {
+  const { scn, sm } = c;
+  let eff;
+  if (scn === 'binary') eff = R.binaryEffects(rows, sm, c.method);
+  else if (scn === 'continuous') eff = R.continuousEffects(rows, sm);
+  else if (scn === 'proportion') eff = R.propEffects(rows, sm);
+  else if (scn === 'mean') eff = R.meanEffects(rows, sm);
+  else eff = R.genericEffects(rows, sm);
+  const used = eff.filter(e => !e.excluded);
+  const y = used.map(e => e.TE), v = used.map(e => e.seTE ** 2), k = y.length;
+  const P = R.pool(y, v, c);
+  const out = { k, TE: eff.map(e => e.excluded ? NaN : e.TE), seTE: eff.map(e => e.excluded ? NaN : e.seTE), ...P };
+  // Common effect for Mantel-Haenszel and Peto, and Cochrane's Q around it.
+  if (scn === 'binary' && c.method === 'MH') {
+    const mh = R.mantelHaenszel(rows, sm);
+    // meta's Q.Cochrane: only with the DerSimonian-Laird estimator, where Q and tau^2 are
+    // taken around the Mantel-Haenszel estimate (Cochrane Handbook). Otherwise the usual IV Q.
+    if (c.method_tau === 'DL') {
+      out.Q = y.reduce((s, yi, i) => s + (yi - mh.TE) ** 2 / v[i], 0);
+      const w = v.map(x => 1 / x), sw = w.reduce((a, b) => a + b, 0), C = sw - w.reduce((a, b) => a + b * b, 0) / sw;
+      const t2 = Math.max(0, (out.Q - (k - 1)) / C);
+      Object.assign(out, R.pool(y, v, { ...c, tau2_fixed: t2 }));
+      out.TE_common = mh.TE; out.Q = y.reduce((s, yi, i) => s + (yi - mh.TE) ** 2 / v[i], 0);
+    }
+    out.w_common = mh.w.map(x => 100 * x / mh.w.reduce((a, b) => a + b, 0));
+    out.TE_common = mh.TE; out.se_common = mh.seTE; out.seTE_common_GR = mh.seTE_GR;
+    out.lower_common = mh.TE - R.qnorm(0.975) * mh.seTE; out.upper_common = mh.TE + R.qnorm(0.975) * mh.seTE;
+    out.p_common = R.p2norm(mh.TE / mh.seTE);
+  }
+  if (scn === 'binary' && c.method === 'Peto') {
+    const V = used.map(e => e.V), OE = used.map(e => e.OE), sV = V.reduce((a, b) => a + b, 0);
+    out.TE_common = OE.reduce((a, b) => a + b, 0) / sV; out.se_common = 1 / Math.sqrt(sV);
+    out.lower_common = out.TE_common - R.qnorm(0.975) * out.se_common; out.upper_common = out.TE_common + R.qnorm(0.975) * out.se_common;
+    out.p_common = R.p2norm(out.TE_common / out.se_common);
+  }
+  if (scn === 'proportion' && c.method === 'GLMM') {
+    const g = R.glmmProp(rows);
+    Object.assign(out, {
+      TE_common: g.common.TE, se_common: g.common.se, TE_random: g.TE_random, tau2: g.tau2, tau: Math.sqrt(g.tau2),
+      se_random_glmm: g.se_random,
+    });
+  }
+  Object.assign(out, R.heterogeneity(out.Q, k));
+  const qp = R.tau2CI_QP(y, v, out.tau2 ?? 0);
+  out.tau2_lower_QP = qp[0]; out.tau2_upper_QP = qp[1];
+  out.cp = eff.map(e => [e.cpL, e.cpU]);
+  return out;
+}
+
+// ---------------------------------------------------------------- compare
+const rel = (a, b) => {
+  if (a == null && b == null) return 0;
+  if (typeof a === 'number' && typeof b === 'number' && Number.isNaN(a) && Number.isNaN(b)) return 0;
+  if (a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return Infinity;
+  return Math.abs(a - b) / Math.max(1, Math.abs(b));
+};
+function compare(c, ref, raw, tolFor) {
+  const diffs = [];
+  const add = (name, a, b, tol) => diffs.push({ name, d: rel(a, b), tol, a, b });
+  const glmm = c.method === 'GLMM';
+  const keep = raw.TE.map((_, i) => !Number.isNaN(ref.TE[i]));
+  raw.TE.forEach((x, i) => { if (keep[i] && !glmm) add(`TE[${i + 1}]`, x, ref.TE[i], 1e-9); });
+  raw.seTE.forEach((x, i) => { if (keep[i] && !glmm) add(`seTE[${i + 1}]`, x, ref.seTE[i], 1e-9); });
+  if (glmm) raw.TE.forEach((x, i) => add(`TE[${i + 1}]`, x, ref.TE[i], 1e-9));
+  const iter = ['REML', 'ML', 'PM', 'EB'].includes(c.method_tau);
+  const tt = glmm ? 2e-4 : iter ? 2e-6 : 1e-9;     // iterative estimators converge to a tolerance
+  add('TE.common', raw.TE_common, ref.TE_common, glmm ? 1e-7 : 1e-9);
+  add('seTE.common', raw.seTE_common, ref.se_common, glmm ? 1e-6 : 1e-9);
+  const noP = (c.scn === 'proportion' || c.scn === 'mean');   // meta: null.effect = NA, so no test
+  if (!glmm && !noP) add('pval.common', raw.pval_common, ref.p_common, 1e-7);
+  if (noP) add('pval.common is NA', Number.isNaN(raw.pval_common) ? 0 : 1, 0, 0);
+  add('tau2', raw.tau2, ref.tau2, tt);
+  add('TE.random', raw.TE_random, ref.TE_random, tt);
+  if (glmm) add('seTE.random', raw.seTE_random, ref.se_random_glmm, 2e-3);
+  else {
+    add('seTE.random', raw.seTE_random, ref.se_random, tt);
+    add('lower.random', raw.lower_random, ref.lower_random, tt);
+    add('upper.random', raw.upper_random, ref.upper_random, tt);
+    if (!noP) add('pval.random', raw.pval_random, ref.p_random, Math.max(tt, 1e-7));
+    add('lower.predict', raw.lower_predict, ref.lower_predict, tt);
+    add('upper.predict', raw.upper_predict, ref.upper_predict, tt);
+    add('Q', raw.Q, ref.Q, 1e-9);
+    add('pval.Q', raw.pval_Q, ref.p_Q, 1e-7);
+    add('I2', raw.I2, ref.I2, 1e-9);
+    add('lower.I2', raw.lower_I2, ref.I2_lower, 1e-9);
+    add('upper.I2', raw.upper_I2, ref.I2_upper, 1e-9);
+    add('H', raw.H, ref.H, 1e-9);
+    // metafor finds the Q-profile limits with uniroot at its default tolerance (about 1.2e-4).
+    if (raw.method_tau_ci === 'QP') { add('lower.tau2 (QP)', raw.lower_tau2, ref.tau2_lower_QP, 1.5e-4); add('upper.tau2 (QP)', raw.upper_tau2, ref.tau2_upper_QP, 1.5e-4); }
+    raw.w_common.forEach((x, i) => { if (keep[i]) add(`w.common%[${i + 1}]`, x, ref.w_common[raw.w_common.slice(0, i).filter((_, j) => keep[j]).length], 1e-9); });
+    raw.w_random.forEach((x, i) => { if (keep[i]) add(`w.random%[${i + 1}]`, x, ref.w_random[raw.w_random.slice(0, i).filter((_, j) => keep[j]).length], tt); });
+  }
+  return diffs;
+}
+
+// What the site shows: pooled_results() output, back-transformed, against the reference back-transformed.
+function display(c, ref, site, rows) {
+  const diffs = [];
+  const add = (name, a, b, tol) => diffs.push({ name, d: rel(a, b), tol, a, b });
+  const { scn, sm } = c;
+  const isProp = scn === 'proportion';
+  const nH = isProp ? rows.length / rows.reduce((s, r) => s + 1 / r.n, 0) : null;
+  const bt = (y, n) => ['OR', 'RR', 'HR', 'PLN', 'MLN'].includes(sm) && !isProp ? Math.exp(y) : isProp ? R.propBack(y, sm, n ?? nH) : y;
+  const glmm = c.method === 'GLMM';
+  const tt = glmm ? 2e-4 : ['REML', 'ML', 'PM', 'EB'].includes(c.method_tau) ? 2e-6 : 1e-9;
+  site.studies.est.forEach((x, i) => {
+    if (Number.isNaN(ref.TE[i])) return;
+    if (isProp) {
+      add(`study est[${i + 1}]`, x, rows[i].event / rows[i].n, 1e-9);
+      add(`study lower[${i + 1}] (CP)`, site.studies.lower[i], ref.cp[i][0], 1e-7);
+      add(`study upper[${i + 1}] (CP)`, site.studies.upper[i], ref.cp[i][1], 1e-7);
+    } else {
+      const z = R.qnorm(0.975);
+      add(`study est[${i + 1}]`, x, bt(ref.TE[i]), 1e-9);
+      // metagen keeps the confidence limits the user entered; elsewhere TE -/+ z * seTE.
+      const ent = scn === 'generic' ? rows[i] : null;
+      add(`study lower[${i + 1}]`, site.studies.lower[i], ent ? ent.lower : bt(ref.TE[i] - z * ref.seTE[i]), 1e-9);
+      add(`study upper[${i + 1}]`, site.studies.upper[i], ent ? ent.upper : bt(ref.TE[i] + z * ref.seTE[i]), 1e-9);
+    }
+  });
+  add('common est', site.pooled_common.est, bt(ref.TE_common), glmm ? 1e-7 : 1e-9);
+  add('random est', site.pooled_random.est, bt(ref.TE_random), tt);
+  if (!glmm) {
+    add('common lower', site.pooled_common.lower, bt(ref.lower_common), 1e-9);
+    add('random lower', site.pooled_random.lower, bt(ref.lower_random), tt);
+    add('random upper', site.pooled_random.upper, bt(ref.upper_random), tt);
+    add('predict lower', site.predict.lower, bt(ref.lower_predict), tt);
+    add('predict upper', site.predict.upper, bt(ref.upper_predict), tt);
+    add('I2 shown', site.het.I2, ref.I2, 1e-9);
+    add('Q shown', site.het.Q, ref.Q, 1e-9);
+  }
+  add('tau2 shown', site.het.tau2, ref.tau2, tt);
+  return diffs;
+}
+
+const RAW = `list(TE = m$TE, seTE = m$seTE, TE_common = m$TE.common, seTE_common = m$seTE.common, pval_common = m$pval.common,
+  TE_random = m$TE.random, seTE_random = m$seTE.random, lower_random = m$lower.random, upper_random = m$upper.random, pval_random = m$pval.random,
+  lower_predict = m$lower.predict, upper_predict = m$upper.predict, tau2 = m$tau2, Q = m$Q[1], pval_Q = m$pval.Q[1], I2 = m$I2, lower_I2 = m$lower.I2, upper_I2 = m$upper.I2,
+  H = m$H, lower_tau2 = m$lower.tau2, upper_tau2 = m$upper.tau2, method_tau_ci = m$method.tau.ci,
+  w_common = if (is.null(m$w.common) || all(is.na(m$w.common))) numeric(0) else 100 * m$w.common / sum(m$w.common),
+  w_random = if (is.null(m$w.random) || all(is.na(m$w.random))) numeric(0) else 100 * m$w.random / sum(m$w.random), k = m$k)`;
+
+const out = [];
+window.__V = { done: false, out };
+await startEngine();
+const tb = document.querySelector('#t tbody');
+let n = 0;
+for (const c of cases()) {
+  const list = DATA[c.scn][c.ds];
+  const rows = rowsOf(c.scn, list);
+  const st = { sm: c.sm, method: c.method || '', common: true, random: true, prediction: true, method_tau: c.method_tau, hk: c.hk, labels: {} };
+  // Iterative tau^2 estimators: refit with a tight stopping rule (metafor's default tolerance is about
+  // 1e-4 for PM/EB and 1e-5 for ML/REML), so the formulas are compared, not where iteration stopped.
+  const tight = c.method !== 'GLMM' && ['PM', 'EB', 'ML', 'REML'].includes(c.method_tau)
+    ? `m <- update(m, control = list(tol = 1e-12, threshold = 1e-12, maxiter = 10000, stepadj = 0.5))\n` : '';
+  const code = `${dataFrameCode(c.scn, rows)}\n${modelCode(c.scn, st)}\n${tight}list(site = pooled_results(m), raw = ${RAW})`;
+  const r = await results(code);
+  const name = `${c.scn} · ${c.ds} · ${c.sm}${c.method ? ' · ' + c.method : ''} · ${c.method_tau}${c.hk ? ' · HK' : ''}`;
+  let diffs, err = null;
+  if (!r.ok) { err = r.error; diffs = []; }
+  else {
+    const raw = r.value.raw; for (const k of Object.keys(raw)) if (raw[k] === null) raw[k] = NaN;
+    const toArr = x => Array.isArray(x) ? x.map(v => v === null ? NaN : v) : [x];
+    raw.TE = toArr(raw.TE); raw.seTE = toArr(raw.seTE); raw.w_common = toArr(raw.w_common ?? []); raw.w_random = toArr(raw.w_random ?? []);
+    if (!raw.w_common.length || Number.isNaN(raw.w_common[0])) raw.w_common = []; if (!raw.w_random.length || Number.isNaN(raw.w_random[0])) raw.w_random = [];
+    const ref = reference(c, rows);
+    diffs = [...compare(c, ref, raw).map(d => ({ ...d, layer: 'meta' })), ...display(c, ref, r.value.site, rows).map(d => ({ ...d, layer: 'shown' }))];
+  }
+  const bad = diffs.filter(d => !(d.d <= d.tol));
+  const worst = diffs.reduce((w, d) => (d.d / d.tol > (w ? w.d / w.tol : -1) ? d : w), null);
+  out.push({ name, case: c, ok: !err && !bad.length, err, n: diffs.length, bad: bad.map(d => ({ layer: d.layer, name: d.name, site: d.a, ref: d.b, rel: d.d })), worst: worst && { name: worst.name, rel: worst.d } });
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${name}</td><td>${diffs.length}</td><td>${worst ? worst.layer + ': ' + worst.name : ''}</td><td>${worst ? worst.d.toExponential(1) : ''}</td><td class="${!err && !bad.length ? 'ok' : 'bad'}">${err ? 'R error: ' + err : bad.length ? bad.length + ' differ' : 'match'}</td>`;
+  tb.append(tr);
+  document.getElementById('sum').textContent = `${++n} cases run…`;
+}
+const fails = out.filter(o => !o.ok);
+document.getElementById('sum').textContent = `${out.length - fails.length} of ${out.length} cases match. DONE`;
+window.__V.done = true;
+</script>
+</body></html>

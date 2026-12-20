@@ -2,9 +2,12 @@
 # They only read results from meta objects and draw plots to files;
 # every statistic comes from the meta package itself.
 
-.pooled_bt <- function(m, x) {
+.pooled_bt <- function(m, x, n = NULL) {
   if (is.null(x)) return(NA_real_)
-  n <- if (!is.null(m$n)) 1 / mean(1 / m$n, na.rm = TRUE) else NA
+  # Freeman-Tukey needs a sample size: pooled values use the harmonic mean (as meta does);
+  # callers pass each study's own n, or each leave-one-out row's harmonic mean.
+  if (is.null(n)) n <- if (!is.null(m$n)) 1 / mean(1 / m$n, na.rm = TRUE) else NA
+  if (length(n) == 1 && length(x) > 1) n <- rep(n, length(x))
   suppressWarnings(as.numeric(meta:::backtransf(x, m$sm, n = n)))
 }
 
@@ -24,7 +27,10 @@ pooled_results <- function(m) {
     null_effect = if (meta:::is_relative_effect(m$sm)) 1 else 0,
     studies = list(
       studlab = m$studlab,
-      est = bt(m$TE), lower = bt(m$lower), upper = bt(m$upper),
+      # As in meta's print and forest: proportions show events/n with each study's own CI.
+      est = if (inherits(m, "metaprop")) as.numeric(m$event / m$n) else bt(m$TE),
+      lower = if (inherits(m, "metaprop")) .pooled_bt(m, m$lower, m$n) else bt(m$lower),
+      upper = if (inherits(m, "metaprop")) .pooled_bt(m, m$upper, m$n) else bt(m$upper),
       w_common = w_c, w_random = w_r
     ),
     pooled_common = list(
@@ -49,10 +55,21 @@ pooled_results <- function(m) {
 }
 
 pooled_loo <- function(mi, m) {
-  bt <- function(x) .pooled_bt(m, x)
+  # meta 8.x keeps the all-studies result in the *.pooled fields, not as a last row.
+  # The page expects that row last, so add it here.
+  te <- mi$TE; lo <- mi$lower; up <- mi$upper; p <- mi$pval; i2 <- mi$I2; t2 <- mi$tau2
+  lab <- mi$studlab; nh <- mi$n.harmonic.mean
+  if (!is.null(mi$TE.pooled) && length(te) == length(lab)) {
+    te <- c(te, mi$TE.pooled); lo <- c(lo, mi$lower.pooled); up <- c(up, mi$upper.pooled)
+    p <- c(p, if (is.null(mi$pval.pooled)) NA else mi$pval.pooled)
+    i2 <- c(i2, mi$I2.pooled); t2 <- c(t2, mi$tau2.pooled); lab <- c(lab, "Pooled")
+    nh <- if (!is.null(nh) && !is.null(mi$n.harmonic.mean.pooled)) c(nh, mi$n.harmonic.mean.pooled) else NULL
+  }
+  if (!is.null(nh) && length(nh) != length(te)) nh <- NULL
+  bt <- function(x) .pooled_bt(m, x, nh)
   list(
-    studlab = mi$studlab, est = bt(mi$TE), lower = bt(mi$lower), upper = bt(mi$upper),
-    p = as.numeric(mi$pval), I2 = as.numeric(mi$I2), tau2 = as.numeric(mi$tau2)
+    studlab = lab, est = bt(te), lower = bt(lo), upper = bt(up),
+    p = as.numeric(p), I2 = as.numeric(i2), tau2 = as.numeric(t2)
   )
 }
 

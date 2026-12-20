@@ -67,7 +67,7 @@ Setting up a project:
 
 1. Create a project at supabase.com (the free plan is enough to start; free projects pause after a week without visits).
 2. SQL Editor › New query: paste `supabase/schema.sql` and run it.
-3. Authentication › URL Configuration: Site URL `https://ahmedconda.github.io/Pooled/`; Redirect URLs `https://ahmedconda.github.io/Pooled/**` and `http://localhost:8765/**`.
+3. Authentication › URL Configuration: Site URL `https://pooled-app.github.io/`; Redirect URLs `https://pooled-app.github.io/**` and `http://localhost:8765/**`.
 4. Authentication › Sign In / Providers › Email: keep **Confirm email** on and set the minimum password length to 8.
 5. Project Settings › API Keys: put the Project URL and the **Publishable** key in `assets/config.js`. Never the secret or `service_role` key.
 6. Optional, Google: create an OAuth client (type Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, enter its ID and secret under Authentication › Sign In / Providers › Google, then set `GOOGLE_SIGN_IN = true`.
@@ -77,6 +77,6 @@ Charging later: give paying users `plan = 'pro'` from a server function that you
 
 ## Put it online
 
-The live site is https://ahmedconda.github.io/Pooled/ (GitHub Pages, from `main`). To host elsewhere, upload `pooled-site.zip` to any static host, such as Netlify, Cloudflare Pages or GitHub Pages. Hosted, Pooled loads webR from cdn.jsdelivr.net and the R packages from repo.r-wasm.org; the first visit took about 45 seconds in testing, later visits about 15 seconds, with an instant preview meanwhile.
+The live site is https://pooled-app.github.io/ (GitHub Pages, from `main`). To host elsewhere, upload `pooled-site.zip` to any static host, such as Netlify, Cloudflare Pages or GitHub Pages. Hosted, Pooled loads webR from cdn.jsdelivr.net and the R packages from repo.r-wasm.org; the first visit took about 45 seconds in testing, later visits about 15 seconds, with an instant preview meanwhile.
 
 It does not run inside a claude.ai artifact: the artifact sandbox blocks the downloads webR needs.

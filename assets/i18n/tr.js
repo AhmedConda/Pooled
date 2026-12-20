@@ -638,6 +638,6 @@ export default {
  "Deleting your data": "Verilerinizi silmek",
  "Delete any saved analysis from My analyses, or delete your whole account there: your account and every saved analysis are removed at once and cannot be recovered.": "Kayıtlı herhangi bir analizi Analizlerim’den silebilir ya da hesabınızın tamamını oradan silebilirsiniz: hesabınız ve tüm kayıtlı analizleriniz bir anda kaldırılır ve geri getirilemez.",
  "Questions": "Sorular",
- "Open an issue on <a href=\"https://github.com/AhmedConda/Pooled/issues\" rel=\"noopener\">Pooled’s GitHub page</a>.": "<a href=\"https://github.com/AhmedConda/Pooled/issues\" rel=\"noopener\">Pooled’ın GitHub sayfasında</a> bir konu (issue) açın.",
+ "Open an issue on <a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">Pooled’s GitHub page</a>.": "<a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">Pooled’ın GitHub sayfasında</a> bir konu (issue) açın.",
  "Last updated 19 December 2026.": "Son güncelleme: 19 Aralık 2026."
 };

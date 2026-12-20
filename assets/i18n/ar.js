@@ -642,6 +642,6 @@ export default {
  "Deleting your data": "حذف بياناتك",
  "Delete any saved analysis from My analyses, or delete your whole account there: your account and every saved analysis are removed at once and cannot be recovered.": "احذف أي تحليل محفوظ من تحليلاتي، أو احذف حسابك بالكامل من هناك: يُزال حسابك وكل تحليل محفوظ دفعة واحدة ولا يمكن استعادته.",
  "Questions": "أسئلة",
- "Open an issue on <a href=\"https://github.com/AhmedConda/Pooled/issues\" rel=\"noopener\">Pooled’s GitHub page</a>.": "افتح بلاغًا (issue) على <a href=\"https://github.com/AhmedConda/Pooled/issues\" rel=\"noopener\">صفحة Pooled على GitHub</a>.",
+ "Open an issue on <a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">Pooled’s GitHub page</a>.": "افتح بلاغًا (issue) على <a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">صفحة Pooled على GitHub</a>.",
  "Last updated 19 December 2026.": "آخر تحديث: 19 ديسمبر 2026."
 };

@@ -15,7 +15,7 @@ const base = () => location.origin + location.pathname;
 
 let host;                  // functions from app.js
 let sb = null, sbLoading = null;
-let user = null;           // { id, email, provider }
+let user = null;           // { id, email, provider, hasPassword }
 let plan = 'free';
 let list = null;           // last loaded analyses (without their documents)
 let pending = null;        // what to do once the person has signed in
@@ -43,10 +43,18 @@ function storedUser() {
   try {
     const j = JSON.parse(localStorage.getItem(STORE) || 'null');
     const u = j?.user || j?.currentSession?.user;
-    return u?.id ? { id: u.id, email: u.email || '', provider: u.app_metadata?.provider || 'email' } : null;
+    return mapUser(u);
   } catch { return null; }
 }
-const fromSession = s => s?.user ? { id: s.user.id, email: s.user.email || '', provider: s.user.app_metadata?.provider || 'email' } : null;
+// Supabase lists every way an account can sign in (app_metadata.providers). An account has a
+// Pooled password only if 'email' is among them; Google-only accounts do not.
+function mapUser(u) {
+  if (!u?.id) return null;
+  const m = u.app_metadata || {};
+  const providers = Array.isArray(m.providers) && m.providers.length ? m.providers : [m.provider || 'email'];
+  return { id: u.id, email: u.email || '', provider: m.provider || 'email', hasPassword: providers.includes('email') };
+}
+const fromSession = s => mapUser(s?.user);
 
 function onAuth(ev, session) {
   const was = user?.id;
@@ -453,6 +461,9 @@ function drawAccountBox() {
   $('lib-acc-email').textContent = u.email;
   $('lib-acc-plan').textContent = plan === 'pro' ? t('Pro plan') : t('Free plan');
   $('lib-acc-via').textContent = u.provider === 'google' ? t('Signed in with Google') : t('Signed in with email and password');
+  // No Pooled password to change for Google-only accounts.
+  const pw = box.querySelector('[data-lib="password"]');
+  if (pw) pw.hidden = !u.hasPassword;
 }
 
 async function openRow(id) {

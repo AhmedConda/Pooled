@@ -24,7 +24,10 @@ async function cacheFirst(req, name) {
 async function networkFirst(req, name) {
   const c = await caches.open(name);
   try {
-    const res = await fetch(req);
+    // 'no-cache' = always ask the server whether the file changed (a tiny 304 if not).
+    // Without it the browser reuses its own copy for up to 10 minutes (GitHub Pages
+    // sends max-age=600), so a just-published fix would not show up on reload.
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res.status === 200) c.put(req, res.clone()).catch(() => {});
     return res;
   } catch (err) {

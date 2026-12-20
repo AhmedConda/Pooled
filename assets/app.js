@@ -117,6 +117,27 @@ function freshState() {
 }
 let S0 = freshState();
 const KEY = 'pooled.v1';
+// Plot settings from outside (an opened file, a theme file, this browser's storage) are checked here:
+// known keys only, the same type as the default, colours as #rrggbb, sane lengths. Anything else is dropped,
+// so a crafted file can neither break the page's HTML nor slip text into R where a number belongs.
+const HEX = /^#[0-9a-fA-F]{6}$/;
+function cleanPlot(obj, { keepRaw = false } = {}) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj && typeof obj === 'object' ? obj : {})) {
+    if (!(k in PLOT_DEFAULTS)) continue;
+    const d = PLOT_DEFAULTS[k];
+    if (typeof v !== typeof d) continue;
+    if (typeof v === 'number' && !Number.isFinite(v)) continue;
+    if (typeof v === 'string') {
+      if (v.length >= 2000) continue;
+      if (HEX.test(d) && !HEX.test(v)) continue;
+    }
+    if ((k === 'extra' || k === 'loo_extra') && !keepRaw) continue;
+    if (k === 'plot_lang' && !PLOT_LANGS.some(([l]) => l === v)) continue;
+    out[k] = v;
+  }
+  return out;
+}
 function loadSaved() {
   try {
     const hot = window.claude?.hot?.data;
@@ -127,7 +148,7 @@ function loadSaved() {
         if (Array.isArray(raw.data?.[k])) base.data[k] = raw.data[k];
         if (raw.model?.[k]) base.model[k] = { ...base.model[k], ...raw.model[k], labels: { ...base.model[k].labels, ...(raw.model[k].labels || {}) } };
       }
-      base.plot = { ...PLOT_DEFAULTS, ...(raw.plot || {}) };
+      base.plot = { ...PLOT_DEFAULTS, ...cleanPlot(raw.plot, { keepRaw: true }) };
       // Before v1.2 the colour pickers showed #808080 while meta drew its default grey (#bebebe).
       for (const k of ['col_square', 'col_square_lines', 'col_diamond']) if (base.plot[k] === '#808080') base.plot[k] = PLOT_DEFAULTS[k];
       if (raw.pv !== 2) {
@@ -499,11 +520,10 @@ function readAnalysis(j) {
   for (const k of ['common', 'random', 'hk', 'prediction']) if (typeof M[k] === 'boolean') model[k] = M[k];
   if (!model.common && !model.random) model.random = true;
   if (M.labels && typeof M.labels === 'object') for (const k of Object.keys(model.labels)) if (typeof M.labels[k] === 'string') model.labels[k] = M.labels[k].slice(0, 300);
-  const given = Object.fromEntries(Object.entries(j.plot && typeof j.plot === 'object' ? j.plot : {}).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k] && (typeof v !== 'string' || v.length < 2000)));
+  const P = j.plot && typeof j.plot === 'object' ? j.plot : {};
   // Raw R code is never taken from a file: someone else's file could otherwise run code in this browser.
-  const dropped = ['extra', 'loo_extra'].filter(k => typeof given[k] === 'string' && given[k].trim());
-  delete given.extra; delete given.loo_extra;
-  if ('plot_lang' in given && !PLOT_LANGS.some(([k]) => k === given.plot_lang)) delete given.plot_lang;
+  const dropped = ['extra', 'loo_extra'].filter(k => typeof P[k] === 'string' && P[k].trim());
+  const given = cleanPlot(P);
   return { type: j.type, studies, model, given, dropped };
 }
 function openAnalysis(text, name, link = null) {
@@ -1098,7 +1118,7 @@ const GROUPS = [
   { id: 'numbers', title: 'Numbers and statistics', keys: ['digits', 'digits_pval', 'show_het', 'test_overall'] },
   { id: 'advanced', title: 'Advanced', keys: ['extra'] },
 ];
-const rng = (k, label, min, max, step, unit = '') => `<label class="f"><span>${t(label)}</span><div class="rng"><input type="range" id="p-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${st.plot[k]}"><output for="p-${k}">${st.plot[k]}${unit}</output></div></label>`;
+const rng = (k, label, min, max, step, unit = '') => `<label class="f"><span>${t(label)}</span><div class="rng"><input type="range" id="p-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${esc(st.plot[k])}"><output for="p-${k}">${esc(st.plot[k])}${unit}</output></div></label>`;
 const chk = (k, label) => `<label class="chk"><input type="checkbox" id="p-${k}" data-k="${k}"${st.plot[k] ? ' checked' : ''}> ${t(label)}</label>`;
 const txt = (k, label, ph = '') => `<label class="f"><span>${t(label)}</span><input type="text" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}" placeholder="${esc(t(ph))}" autocomplete="off"></label>`;
 const sel = (k, label, pairs) => `<label class="f"><span>${t(label)}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
@@ -1124,7 +1144,7 @@ function renderLooCustom() {
       `<fieldset class="f"><legend>${t('Columns on the right')}</legend><div class="chk-grid">${looHasP(cfg()) ? chk('loo_show_pval', 'p value') : ''}${chk('loo_show_I2', 'I²')}${chk('loo_show_tau2', 'τ²')}${chk('loo_show_tau', 'τ')}</div></fieldset>`,
     'loo-text': sel('loo_font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
       rng('loo_fontsize', 'Text size', 7, 20, 0.5, ' pt') + sel('loo_digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)])),
-    'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join('') +
+    'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join('') +
       `<button class="btn sm" type="button" id="b-loo-match">${t('Match the forest plot')}</button>${hint('Copies the forest plot’s colours, font, text size and decimals.')}`,
     'loo-shapes': rng('loo_squaresize', 'Marker size', 0.3, 1.5, 0.01) + rng('loo_lwd', 'Line width', 0.5, 3, 0.25) + rng('loo_spacing', 'Row spacing', 0.8, 2, 0.05) + rng('loo_plotwidth', 'Plot width', 4, 16, 0.5, ' cm'),
     'loo-axis': `<div class="two">${txt('loo_xlim_lo', 'Axis from', 'auto')}${txt('loo_xlim_hi', 'Axis to', 'auto')}</div>` + txt('loo_at', 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt('loo_ref', 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
@@ -1144,14 +1164,14 @@ function renderCustom() {
     text: `<label class="f"><span>${t('Summary label (column heading)')}</span><input type="text" id="p-smlab" value="${esc(cur().labels.smlab || '')}" placeholder="${esc(smName(cur().sm))}" autocomplete="off"></label>` +
       sel('font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
       rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt'),
-    colours: COLOR_KEYS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${p[k]}"></label>`).join(''),
+    colours: COLOR_KEYS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join(''),
     shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm'),
     axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0'),
     numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
   };
   $('custom').innerHTML = GROUPS.map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');
-  $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${p.funnel_col}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
+  $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${esc(p.funnel_col)}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
   renderLooCustom();
 }
 const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); }, 350);
@@ -1209,7 +1229,7 @@ function onPlotInput(e) {
     try {
       const j = JSON.parse(await f.text());
       if (!j || j.pooled_theme !== 1 || typeof j.plot !== 'object') throw 0;
-      const safe = Object.fromEntries(Object.entries(j.plot).filter(([k, v]) => k in PLOT_DEFAULTS && typeof v === typeof PLOT_DEFAULTS[k] && k !== 'extra' && k !== 'loo_extra' && (k !== 'plot_lang' || PLOT_LANGS.some(([l]) => l === v))));
+      const safe = cleanPlot(j.plot);
       st.plot = withAuto({ ...PLOT_DEFAULTS, ...safe }, safe);
       reopen(() => renderCustom()); replot(); toast(t('Theme loaded'));
     } catch { toast(t('That file is not a Pooled theme.')); }

@@ -1346,6 +1346,7 @@ function renderNetSummary() {
 const more = initMore({
   $, t, esc, fmt, fmtP, pText, ltr, smName, toast, persist, renderCode, cfg, mountSVG, ensurePackages, forestSVG, plotSVG, runR,
   fit: () => lastFit, cur, scn: () => st.scn,
+  glyphs: Object.fromEntries(MORE_VIDEOS.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), downloadPlot: (...a) => downloadPlot(...a),
 });
 

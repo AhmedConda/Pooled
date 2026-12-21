@@ -373,10 +373,6 @@ en: Every pair of treatments as CSV.
 tr: Her tedavi çifti, CSV olarak.
 ar: كل زوج من العلاجات بصيغة CSV.
 
-en: Further analyses of the same studies and model. Each one runs in R when you open this tab.
-tr: Aynı çalışmalar ve model üzerinde ek analizler. Her biri bu sekmeyi açtığınızda R’da çalışır.
-ar: تحليلات إضافية للدراسات والنموذج نفسيهما. يعمل كل منها في R عند فتح هذا التبويب.
-
 en: Subgroup analysis
 tr: Alt grup analizi
 ar: تحليل المجموعات الفرعية
@@ -1014,3 +1010,33 @@ ar: كانت فترة التنبؤ 95% من {lo} إلى {hi}.
 en: The test for subgroup differences gave Q = {q} (df = {df}, {p}).
 tr: Alt gruplar arası fark testi: Q = {q} (sd = {df}, {p}).
 ar: أعطى اختبار الفروق بين المجموعات الفرعية ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).
+
+# ---- More analyses chooser
+
+en: Choose an analysis. It runs in R on the same studies and model.
+tr: Bir analiz seçin. Aynı çalışmalar ve modelle R’da çalışır.
+ar: اختر تحليلًا. يُجرى في R على الدراسات نفسها وبالنموذج نفسه.
+
+en: Pick one of the analyses above to see it here.
+tr: Burada görmek için yukarıdaki analizlerden birini seçin.
+ar: اختر أحد التحليلات أعلاه لتراه هنا.
+
+en: Does the effect differ between groups of studies?
+tr: Etki, çalışma grupları arasında farklı mı?
+ar: هل يختلف الأثر بين مجموعات الدراسات؟
+
+en: Does a study-level number explain the differences?
+tr: Çalışma düzeyindeki bir sayı farklılıkları açıklıyor mu?
+ar: هل يفسّر رقم على مستوى الدراسة الفروق بينها؟
+
+en: What if small studies are missing?
+tr: Ya küçük çalışmalar eksikse?
+ar: ماذا لو كانت هناك دراسات صغيرة مفقودة؟
+
+en: How did the evidence build up, study by study?
+tr: Kanıt, çalışma çalışma nasıl birikti?
+ar: كيف تراكمت الأدلة، دراسةً بعد دراسة؟
+
+en: Is there enough evidence to be conclusive?
+tr: Kesin bir sonuç için yeterli kanıt var mı?
+ar: هل الأدلة كافية للوصول إلى نتيجة حاسمة؟

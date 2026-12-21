@@ -742,7 +742,6 @@ export default {
  "Forest plot of the node-splitting results.": "Düğüm ayırma sonuçlarının orman grafiği.",
  "Each treatment against the reference, P-scores and heterogeneity as CSV.": "Her tedavi referansa karşı, P-skorları ve heterojenlik, CSV olarak.",
  "Every pair of treatments as CSV.": "Her tedavi çifti, CSV olarak.",
- "Further analyses of the same studies and model. Each one runs in R when you open this tab.": "Aynı çalışmalar ve model üzerinde ek analizler. Her biri bu sekmeyi açtığınızda R’da çalışır.",
  "Subgroup analysis": "Alt grup analizi",
  "Meta-regression": "Meta-regresyon",
  "Trim-and-fill": "Kırp-ve-doldur",
@@ -899,5 +898,12 @@ export default {
  "Heterogeneity: I² = {i2}% (95% CI {lo}% to {hi}%), τ² = {tau2}, Q = {q} (df = {df}, {p}).": "Heterojenlik: I² = %{i2} (%95 GA %{lo} – %{hi}), τ² = {tau2}, Q = {q} (sd = {df}, {p}).",
  "Heterogeneity: I² = {i2}%, τ² = {tau2}, Q = {q} (df = {df}, {p}).": "Heterojenlik: I² = %{i2}, τ² = {tau2}, Q = {q} (sd = {df}, {p}).",
  "The 95% prediction interval was {lo} to {hi}.": "%95 tahmin aralığı {lo} – {hi} idi.",
- "The test for subgroup differences gave Q = {q} (df = {df}, {p}).": "Alt gruplar arası fark testi: Q = {q} (sd = {df}, {p})."
+ "The test for subgroup differences gave Q = {q} (df = {df}, {p}).": "Alt gruplar arası fark testi: Q = {q} (sd = {df}, {p}).",
+ "Choose an analysis. It runs in R on the same studies and model.": "Bir analiz seçin. Aynı çalışmalar ve modelle R’da çalışır.",
+ "Pick one of the analyses above to see it here.": "Burada görmek için yukarıdaki analizlerden birini seçin.",
+ "Does the effect differ between groups of studies?": "Etki, çalışma grupları arasında farklı mı?",
+ "Does a study-level number explain the differences?": "Çalışma düzeyindeki bir sayı farklılıkları açıklıyor mu?",
+ "What if small studies are missing?": "Ya küçük çalışmalar eksikse?",
+ "How did the evidence build up, study by study?": "Kanıt, çalışma çalışma nasıl birikti?",
+ "Is there enough evidence to be conclusive?": "Kesin bir sonuç için yeterli kanıt var mı?"
 };

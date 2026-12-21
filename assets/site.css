@@ -703,8 +703,18 @@ dialog.auth::backdrop{background:color-mix(in srgb,#14120f 52%,transparent);back
 .col-tools .btn[aria-pressed="true"] svg{transform:rotate(45deg)}
 .grid th.xcol{color:var(--acc)}
 .more{display:block}
+.more-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin:0 0 8px}
+.mp{display:grid;align-content:start;gap:4px;text-align:start;padding:12px 14px 14px;border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.mp:hover{border-color:var(--mute)}
+.mp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mp svg.glyph{width:56px;height:32px;stroke:var(--mute);fill:var(--mute);margin-bottom:4px}
+.mp-t{font:500 16px/1.25 var(--serif)}
+.mp-d{font-size:13.5px;line-height:1.4;color:var(--mute)}
+.mp[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc-soft)}
+.mp[aria-pressed="true"] svg.glyph{stroke:var(--acc);fill:var(--acc)}
+.more-none{margin:14px 0 0}
+@media (max-width:560px){.more-pick{grid-template-columns:1fr 1fr}.mp-d{display:none}}
 .more-sec{border-top:1px solid var(--rule);padding:22px 0 26px}
-.more-sec:first-of-type{border-top:0}
 .more-sec h3{font:500 22px/1.2 var(--serif);margin:0 0 10px}
 .more-sec > p{max-width:70ch;margin:0 0 14px}
 .more-sec .readout{font-size:17.5px}

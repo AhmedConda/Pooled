@@ -7,6 +7,16 @@ export function initMore(h) {
   const { $, t, esc, fmt, fmtP, pText, ltr, smName } = h;
   const plots = {};
   let tsaOn = false;   // once you run a TSA, it reruns with the results
+  // One analysis at a time: the cards at the top pick it, and only that one is shown and run in R.
+  const KINDS = [
+    ['sub', 'Subgroup analysis', 'Does the effect differ between groups of studies?'],
+    ['reg', 'Meta-regression', 'Does a study-level number explain the differences?'],
+    ['tf', 'Trim-and-fill', 'What if small studies are missing?'],
+    ['cum', 'Cumulative meta-analysis', 'How did the evidence build up, study by study?'],
+    ['tsa', 'Trial sequential analysis', 'Is there enough evidence to be conclusive?'],
+  ];
+  let pick = null;
+  try { const p = localStorage.getItem('pooled.more'); if (KINDS.some(([k]) => k === p)) pick = p; } catch { /* storage unavailable */ }
 
   const dl = key => `<div class="tools dl" data-plot="${key}">${['PNG', 'SVG', 'PDF'].map(f => `<button class="btn sm" type="button" data-fmt="${f.toLowerCase()}">${f}</button>`).join('')}</div>`;
   const sec = (id, title, body) => `<section class="more-sec" id="more-${id}" aria-labelledby="more-${id}-h"><h3 id="more-${id}-h">${esc(t(title))}</h3>${body}</section>`;
@@ -18,15 +28,15 @@ export function initMore(h) {
     const T = { ...TSA_DEFAULTS, ...(m.tsa || {}) };
     const ratio = ['RR', 'OR'].includes(m.sm);
     const mcPh = ratio ? '0.8' : m.sm === 'RD' ? '-0.05' : '5';
-    $('more').innerHTML = `
-      <p class="readout">${t('Further analyses of the same studies and model. Each one runs in R when you open this tab.')}</p>
-      ${sec('sub', 'Subgroup analysis', m.use_sub ? `<div id="more-sub-body"></div>` :
-        `<p>${t('Compares the pooled effect between groups of studies, such as trial design or region, and tests whether the difference is more than chance.')}</p><button class="btn" type="button" data-act="add-sub">${esc(t('Add a subgroup column'))}</button>`)}
-      ${sec('reg', 'Meta-regression', m.use_cov ? `<div id="more-reg-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('bubble')}` :
-        `<p>${t('Tests whether a study-level number, such as publication year or mean age, explains differences between the studies’ effects.')}</p><button class="btn" type="button" data-act="add-cov">${esc(t('Add a covariate column'))}</button>`)}
-      ${sec('tf', 'Trim-and-fill', `<div id="more-tf-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('tf')}`)}
-      ${sec('cum', 'Cumulative meta-analysis', `<div id="more-cum-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('cum')}`)}
-      ${sec('tsa', 'Trial sequential analysis', tsaOk ? `
+    const cards = KINDS.map(([k, title, d]) => `<button type="button" class="mp" data-pick="${k}" aria-pressed="${pick === k}">${h.glyphs[k] || ''}<span class="mp-t">${esc(t(title))}</span><span class="mp-d">${esc(t(d))}</span></button>`).join('');
+    const S = {
+      sub: () => sec('sub', 'Subgroup analysis', m.use_sub ? `<div id="more-sub-body"></div>` :
+        `<p>${t('Compares the pooled effect between groups of studies, such as trial design or region, and tests whether the difference is more than chance.')}</p><button class="btn" type="button" data-act="add-sub">${esc(t('Add a subgroup column'))}</button>`),
+      reg: () => sec('reg', 'Meta-regression', m.use_cov ? `<div id="more-reg-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('bubble')}` :
+        `<p>${t('Tests whether a study-level number, such as publication year or mean age, explains differences between the studies’ effects.')}</p><button class="btn" type="button" data-act="add-cov">${esc(t('Add a covariate column'))}</button>`),
+      tf: () => sec('tf', 'Trim-and-fill', `<div id="more-tf-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('tf')}`),
+      cum: () => sec('cum', 'Cumulative meta-analysis', `<div id="more-cum-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('cum')}`),
+      tsa: () => sec('tsa', 'Trial sequential analysis', tsaOk ? `
         <p>${t('Asks whether the meta-analysis has enough participants to be conclusive, allowing for repeated testing as trials accumulate. It needs the smallest effect worth detecting.')}</p>
         <div class="fields tsa-f">
           <label class="f"><span>${esc(t(ratio ? 'Smallest effect worth detecting ({sm})' : 'Smallest effect worth detecting ({sm})', { sm: m.sm }))}</span><input id="tsa-mc" type="text" inputmode="decimal" autocomplete="off" value="${esc(T.mc)}" placeholder="${mcPh}"></label>
@@ -37,7 +47,12 @@ export function initMore(h) {
         <p class="hint">${esc(ratio ? t('For example 0.8 for a 20% relative reduction. Leave empty to use {d}.', { d: mcPh }) : m.sm === 'RD' ? t('As a proportion: -0.05 is 5 fewer events per 100 patients. Leave empty to use {d}.', { d: mcPh }) : t('Required: the smallest difference that matters to patients, in the units of the outcome.'))}</p>
         <button class="btn primary" type="button" data-act="tsa">${esc(t(tsaOn ? 'Run again' : 'Run trial sequential analysis'))}</button>
         <div id="more-tsa-body"></div><div id="more-tsa-plot" hidden>${plate('tsa')}</div>` :
-        `<p>${t('Trial sequential analysis needs two-group data with a risk ratio, odds ratio, risk difference or mean difference.')}</p>`)}`;
+        `<p>${t('Trial sequential analysis needs two-group data with a risk ratio, odds ratio, risk difference or mean difference.')}</p>`),
+    };
+    $('more').innerHTML = `
+      <p class="readout">${t('Choose an analysis. It runs in R on the same studies and model.')}</p>
+      <div class="more-pick" role="group" aria-label="${esc(t('More analyses'))}">${cards}</div>
+      ${pick ? S[pick]() : `<p class="ph more-none">${esc(t('Pick one of the analyses above to see it here.'))}</p>`}`;
     void f;
   }
 
@@ -136,11 +151,14 @@ export function initMore(h) {
   async function render() {
     if (!h.fit() || h.fit().net) return;
     frame();
-    subgroup();
-    if (h.cur().use_cov) await metareg();
-    await trimfill();
-    await cumulative();
-    await tsa(false);
+    await run();
+  }
+  async function run() {
+    if (pick === 'sub') subgroup();
+    else if (pick === 'reg' && h.cur().use_cov) await metareg();
+    else if (pick === 'tf') await trimfill();
+    else if (pick === 'cum') await cumulative();
+    else if (pick === 'tsa') await tsa(false);
   }
 
   // ---- events
@@ -153,6 +171,16 @@ export function initMore(h) {
   };
   $('more').addEventListener('change', e => { if (e.target.closest('.tsa-f')) saveTsa(); });
   $('more').addEventListener('click', async e => {
+    const c = e.target.closest('[data-pick]');
+    if (c) {
+      if (pick === c.dataset.pick) return;
+      pick = c.dataset.pick;
+      try { localStorage.setItem('pooled.more', pick); } catch { /* fine */ }
+      frame();
+      $('more').querySelector(`[data-pick="${pick}"]`)?.focus();
+      await run();
+      return;
+    }
     const a = e.target.closest('[data-act]');
     if (a) {
       const act = a.dataset.act;

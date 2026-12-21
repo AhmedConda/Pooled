@@ -746,7 +746,6 @@ export default {
  "Forest plot of the node-splitting results.": "مخطط غابة لنتائج فصل العُقد.",
  "Each treatment against the reference, P-scores and heterogeneity as CSV.": "كل علاج مقابل العلاج المرجعي، ودرجات P وعدم التجانس، بصيغة CSV.",
  "Every pair of treatments as CSV.": "كل زوج من العلاجات بصيغة CSV.",
- "Further analyses of the same studies and model. Each one runs in R when you open this tab.": "تحليلات إضافية للدراسات والنموذج نفسيهما. يعمل كل منها في R عند فتح هذا التبويب.",
  "Subgroup analysis": "تحليل المجموعات الفرعية",
  "Meta-regression": "الانحدار التلوي",
  "Trim-and-fill": "التشذيب والملء",
@@ -903,5 +902,12 @@ export default {
  "Heterogeneity: I² = {i2}% (95% CI {lo}% to {hi}%), τ² = {tau2}, Q = {q} (df = {df}, {p}).": "عدم التجانس: ⁦I² = {i2}%⁩ (فترة الثقة 95% من {lo}% إلى {hi}%)، ⁦τ² = {tau2}⁩، ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).",
  "Heterogeneity: I² = {i2}%, τ² = {tau2}, Q = {q} (df = {df}, {p}).": "عدم التجانس: ⁦I² = {i2}%⁩، ⁦τ² = {tau2}⁩، ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).",
  "The 95% prediction interval was {lo} to {hi}.": "كانت فترة التنبؤ 95% من {lo} إلى {hi}.",
- "The test for subgroup differences gave Q = {q} (df = {df}, {p}).": "أعطى اختبار الفروق بين المجموعات الفرعية ⁦Q = {q}⁩ (درجات الحرية = {df}، {p})."
+ "The test for subgroup differences gave Q = {q} (df = {df}, {p}).": "أعطى اختبار الفروق بين المجموعات الفرعية ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).",
+ "Choose an analysis. It runs in R on the same studies and model.": "اختر تحليلًا. يُجرى في R على الدراسات نفسها وبالنموذج نفسه.",
+ "Pick one of the analyses above to see it here.": "اختر أحد التحليلات أعلاه لتراه هنا.",
+ "Does the effect differ between groups of studies?": "هل يختلف الأثر بين مجموعات الدراسات؟",
+ "Does a study-level number explain the differences?": "هل يفسّر رقم على مستوى الدراسة الفروق بينها؟",
+ "What if small studies are missing?": "ماذا لو كانت هناك دراسات صغيرة مفقودة؟",
+ "How did the evidence build up, study by study?": "كيف تراكمت الأدلة، دراسةً بعد دراسة؟",
+ "Is there enough evidence to be conclusive?": "هل الأدلة كافية للوصول إلى نتيجة حاسمة؟"
 };

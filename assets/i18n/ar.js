@@ -643,5 +643,11 @@ export default {
  "Delete any saved analysis from My analyses, or delete your whole account there: your account and every saved analysis are removed at once and cannot be recovered.": "احذف أي تحليل محفوظ من تحليلاتي، أو احذف حسابك بالكامل من هناك: يُزال حسابك وكل تحليل محفوظ دفعة واحدة ولا يمكن استعادته.",
  "Questions": "أسئلة",
  "Open an issue on <a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">Pooled’s GitHub page</a>.": "افتح بلاغًا (issue) على <a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">صفحة Pooled على GitHub</a>.",
- "Last updated 19 December 2026.": "آخر تحديث: 19 ديسمبر 2026."
+ "Last updated 19 December 2026.": "آخر تحديث: 19 ديسمبر 2026.",
+ "Profile": "الملف الشخصي",
+ "Account details": "تفاصيل الحساب",
+ "Saved analyses": "التحليلات المحفوظة",
+ "Deletes your account and every analysis saved in it. This cannot be undone.": "يحذف حسابك وكل تحليل محفوظ فيه. لا يمكن التراجع عن ذلك.",
+ "You are not signed in": "لم تسجّل الدخول",
+ "Sign in to see your account, or create one to save analyses and open them on any device.": "سجّل الدخول لرؤية حسابك، أو أنشئ حسابًا لحفظ التحليلات وفتحها على أي جهاز."
 };

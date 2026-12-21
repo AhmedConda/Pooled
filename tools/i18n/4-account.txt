@@ -444,3 +444,28 @@ ar: افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/
 en: Last updated 19 December 2026.
 tr: Son güncelleme: 19 Aralık 2026.
 ar: آخر تحديث: 19 ديسمبر 2026.
+
+en: Profile
+tr: Profil
+ar: الملف الشخصي
+
+en: Account details
+tr: Hesap bilgileri
+ar: تفاصيل الحساب
+
+en: Saved analyses
+tr: Kayıtlı analizler
+ar: التحليلات المحفوظة
+
+
+en: Deletes your account and every analysis saved in it. This cannot be undone.
+tr: Hesabınızı ve içine kaydedilmiş tüm analizleri siler. Bu işlem geri alınamaz.
+ar: يحذف حسابك وكل تحليل محفوظ فيه. لا يمكن التراجع عن ذلك.
+
+en: You are not signed in
+tr: Giriş yapmadınız
+ar: لم تسجّل الدخول
+
+en: Sign in to see your account, or create one to save analyses and open them on any device.
+tr: Hesabınızı görmek için giriş yapın ya da analizleri kaydedip her cihazda açmak için bir hesap oluşturun.
+ar: سجّل الدخول لرؤية حسابك، أو أنشئ حسابًا لحفظ التحليلات وفتحها على أي جهاز.

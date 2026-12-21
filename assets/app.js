@@ -3,7 +3,7 @@ import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translate
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF } from './engine.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
-import { initAccount, saveToAccount, renderLibrary, accountsOn } from './account.js';
+import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn } from './account.js';
 
 {
 // ---------------------------------------------------------------- helpers
@@ -180,8 +180,8 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'learn', 'about', 'library', 'privacy'];
-const viewTitle = v => v === 'home' ? 'Pooled' : `${t({ library: 'My analyses', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+const VIEWS = ['home', 'analyze', 'learn', 'about', 'library', 'profile', 'privacy'];
+const viewTitle = v => v === 'home' ? 'Pooled' : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 function route() {
   const h = location.hash.slice(1);
   const view = VIEWS.includes(h) ? h : 'home';
@@ -189,6 +189,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = viewTitle(view);
   if (view === 'library') renderLibrary();
+  if (view === 'profile') renderProfile();
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }

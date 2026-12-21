@@ -67,9 +67,9 @@ function onAuth(ev, session) {
       host.toast(t('Signed in as {email}', { email: user.email }));
     }
     if (pending) { const p = pending; pending = null; p(); }
-    if (location.hash === '#library') renderLibrary();
+    refreshPages();
   }
-  if (!user && was) { list = null; plan = 'free'; host.clearLinks?.(); if (location.hash === '#library') renderLibrary(); }
+  if (!user && was) { list = null; plan = 'free'; host.clearLinks?.(); refreshPages(); }
   paint();
 }
 
@@ -80,6 +80,7 @@ async function loadPlan() {
     plan = data?.plan === 'pro' ? 'pro' : 'free';
   } catch { plan = 'free'; }
   paint();
+  if (location.hash === '#profile') drawAccountBox();
 }
 
 // ---------------------------------------------------------------- messages for the person, from Supabase's error codes
@@ -163,7 +164,7 @@ async function signOut() {
   try { localStorage.removeItem(STORE); } catch { /* fine */ }
   user = null; list = null; plan = 'free'; host.clearLinks?.();
   paint();
-  if (location.hash === '#library') renderLibrary();
+  refreshPages();
   host.toast(t('Signed out'));
 }
 
@@ -450,7 +451,40 @@ function drawList() {
       : `<div class="lib-empty"><p>${esc(t('Nothing saved yet. On the Analyze page, choose Save to account to keep an analysis here.'))}</p><a class="btn primary" href="#analyze">${esc(t('Start an analysis'))}</a></div>`}`;
   const qi = $('lib-q');
   if (qi) qi.addEventListener('input', () => { query = qi.value; const at = qi.selectionStart; drawList(); const n = $('lib-q'); n.focus(); n.setSelectionRange(at, at); });
+  if (location.hash === '#profile') drawAccountBox();
+}
+
+// Redraw whichever account page is open after sign-in, sign-out, a plan change or a language switch.
+function refreshPages() { if (location.hash === '#library') renderLibrary(); else if (location.hash === '#profile') renderProfile(); }
+
+// The Profile page: who you are signed in as, your plan, and the account actions.
+export async function renderProfile() {
+  const gate = $('prof-gate'), box = $('lib-account'); if (!gate || !box) return;
+  if (!accountsOn()) { box.hidden = true; gate.innerHTML = `<p class="lib-empty">${esc(t('Accounts are not switched on for this copy of Pooled.'))}</p>`; return; }
+  const u = user || storedUser();
+  if (!u) {
+    box.hidden = true;
+    gate.innerHTML = `<div class="lib-gate">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8"/><path d="M9 41c2-8 8-12 15-12s13 4 15 12"/></svg>
+      <h2>${esc(t('You are not signed in'))}</h2>
+      <p>${esc(t('Sign in to see your account, or create one to save analyses and open them on any device.'))}</p>
+      <div class="cta"><button class="btn primary" type="button" data-auth="signin">${esc(t('Sign in'))}</button><button class="btn ghost" type="button" data-auth="signup">${esc(t('Create a free account'))}</button></div>
+    </div>`;
+    return;
+  }
+  gate.innerHTML = '';
   drawAccountBox();
+  // The saved count needs the list; load it quietly if this is the first page opened.
+  if (!list) {
+    try {
+      const c = await client();
+      if (!user) { const { data } = await c.auth.getSession(); user = fromSession(data.session); if (!user) { paint(); renderProfile(); return; } }
+      const { data, error } = await c.from('analyses').select('id,title,type,k,summary,created_at,updated_at').order('updated_at', { ascending: false });
+      if (error) throw error;
+      list = data;
+    } catch { /* the count just stays a link */ }
+    if (location.hash === '#profile') drawAccountBox();
+  }
 }
 
 function drawAccountBox() {
@@ -458,6 +492,8 @@ function drawAccountBox() {
   const u = user || storedUser();
   box.hidden = !u;
   if (!u) return;
+  const cap = plan === 'pro' ? 5000 : 200;
+  $('lib-acc-used').innerHTML = list ? `${esc(t('{n} of {cap} saved', { n: list.length, cap }))} · <a href="#library">${esc(t('My analyses'))}</a>` : `<a href="#library">${esc(t('My analyses'))}</a>`;
   $('lib-acc-email').textContent = u.email;
   $('lib-acc-plan').textContent = plan === 'pro' ? t('Pro plan') : t('Free plan');
   $('lib-acc-via').textContent = u.provider === 'google' ? t('Signed in with Google') : t('Signed in with email and password');
@@ -533,14 +569,13 @@ async function deleteAccount() {
     await c.auth.signOut({ scope: 'local' }).catch(() => {});
     try { localStorage.removeItem(STORE); } catch { /* fine */ }
     user = null; list = null; plan = 'free'; host.clearLinks?.();
-    paint(); renderLibrary();
+    paint(); renderLibrary(); renderProfile();
     host.toast(t('Your account and saved analyses are deleted.'));
   } catch (err) { host.toast(explain(err)); }
 }
 
 function librarySetup() {
-  const sec = document.querySelector('[data-view=library]');
-  sec.addEventListener('click', e => {
+  for (const sec of document.querySelectorAll('[data-view=library],[data-view=profile]')) sec.addEventListener('click', e => {
     const au = e.target.closest('[data-auth]');
     if (au) { openAuth(au.dataset.auth); return; }
     const b = e.target.closest('[data-lib]'); if (!b) return;
@@ -582,10 +617,10 @@ export function initAccount(h) {
         if (err) host.toast(t('Sign-in did not finish: {msg}', { msg: err.replace(/\+/g, ' ') }));
         else if (user) host.toast(t('Signed in as {email}', { email: user.email }));
         else host.toast(t('Your email is confirmed. Sign in to continue.'));
-        if (location.hash === '#library') renderLibrary();
+        refreshPages();
       }
     }).catch(() => { if (back) host.toast(t('Could not reach the account service. Check your connection and try again.')); });
   }
-  h.onLang(() => { paint(); if (!$('dlg-auth').hidden && $('dlg-auth').open) setMode(mode); if (location.hash === '#library') renderLibrary(); });
+  h.onLang(() => { paint(); if (!$('dlg-auth').hidden && $('dlg-auth').open) setMode(mode); refreshPages(); });
 }
 export const currentUser = () => user;

@@ -639,5 +639,11 @@ export default {
  "Delete any saved analysis from My analyses, or delete your whole account there: your account and every saved analysis are removed at once and cannot be recovered.": "Kayıtlı herhangi bir analizi Analizlerim’den silebilir ya da hesabınızın tamamını oradan silebilirsiniz: hesabınız ve tüm kayıtlı analizleriniz bir anda kaldırılır ve geri getirilemez.",
  "Questions": "Sorular",
  "Open an issue on <a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">Pooled’s GitHub page</a>.": "<a href=\"https://github.com/pooled-app/pooled-app.github.io/issues\" rel=\"noopener\">Pooled’ın GitHub sayfasında</a> bir konu (issue) açın.",
- "Last updated 19 December 2026.": "Son güncelleme: 19 Aralık 2026."
+ "Last updated 19 December 2026.": "Son güncelleme: 19 Aralık 2026.",
+ "Profile": "Profil",
+ "Account details": "Hesap bilgileri",
+ "Saved analyses": "Kayıtlı analizler",
+ "Deletes your account and every analysis saved in it. This cannot be undone.": "Hesabınızı ve içine kaydedilmiş tüm analizleri siler. Bu işlem geri alınamaz.",
+ "You are not signed in": "Giriş yapmadınız",
+ "Sign in to see your account, or create one to save analyses and open them on any device.": "Hesabınızı görmek için giriş yapın ya da analizleri kaydedip her cihazda açmak için bir hesap oluşturun."
 };

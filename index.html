@@ -84,6 +84,7 @@
           <span class="acct-email" id="acct-email" data-no-i18n></span>
           <span class="acct-plan" id="acct-plan" data-no-i18n>Free plan</span>
         </div>
+        <a class="acct-it" role="menuitem" href="#profile" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Profile</a>
         <a class="acct-it" role="menuitem" href="#library" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M8 10h5M8 13h5"/></svg>My analyses</a>
         <a class="acct-it" role="menuitem" href="#privacy" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/></svg>Privacy</a>
         <button class="acct-it" role="menuitem" type="button" data-act="signout" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6.5L15.5 10 12 13.5M15.5 10H8"/></svg>Sign out</button>
@@ -427,16 +428,31 @@
       <p class="kicker">Your account</p>
       <h1 id="lib-h">My analyses</h1>
       <div id="lib-root" data-no-i18n aria-live="polite"></div>
-      <section class="lib-account" id="lib-account" aria-labelledby="lib-acc-h" hidden>
-        <h2 id="lib-acc-h">Account</h2>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROFILE ============ -->
+<section class="view" data-view="profile" aria-labelledby="prof-h" hidden>
+  <div class="band doc lib">
+    <div class="doc-in lib-in">
+      <p class="kicker">Your account</p>
+      <h1 id="prof-h">Profile</h1>
+      <div id="prof-gate" data-no-i18n></div>
+      <section class="lib-account" id="lib-account" aria-label="Account details" hidden>
         <dl>
           <div><dt>Email</dt><dd id="lib-acc-email" data-no-i18n></dd></div>
           <div><dt>Plan</dt><dd id="lib-acc-plan" data-no-i18n>Free plan</dd></div>
           <div><dt>Sign-in</dt><dd id="lib-acc-via" data-no-i18n></dd></div>
+          <div><dt>Saved analyses</dt><dd id="lib-acc-used" data-no-i18n><a href="#library">My analyses</a></dd></div>
         </dl>
         <div class="lib-acc-acts">
           <button class="btn sm" type="button" data-lib="password">Change password</button>
           <button class="btn sm" type="button" data-lib="signout">Sign out</button>
+        </div>
+        <div class="lib-danger">
+          <h2>Delete account</h2>
+          <p>Deletes your account and every analysis saved in it. This cannot be undone.</p>
           <button class="btn sm danger" type="button" data-lib="delete-account">Delete account</button>
         </div>
       </section>

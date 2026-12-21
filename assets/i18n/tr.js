@@ -905,5 +905,21 @@ export default {
  "Does a study-level number explain the differences?": "Çalışma düzeyindeki bir sayı farklılıkları açıklıyor mu?",
  "What if small studies are missing?": "Ya küçük çalışmalar eksikse?",
  "How did the evidence build up, study by study?": "Kanıt, çalışma çalışma nasıl birikti?",
- "Is there enough evidence to be conclusive?": "Kesin bir sonuç için yeterli kanıt var mı?"
+ "Is there enough evidence to be conclusive?": "Kesin bir sonuç için yeterli kanıt var mı?",
+ "Reading the result": "Sonucu okumak",
+ "Model choices": "Model seçimleri",
+ "Checking the result": "Sonucu sınamak",
+ "Further analyses": "İleri analizler",
+ "Squares, lines and the diamond.": "Kareler, çizgiler ve elmas.",
+ "Which model to choose, and why.": "Hangi model seçilmeli ve neden.",
+ "How much the studies disagree.": "Çalışmalar birbirinden ne kadar farklı.",
+ "Where a new study’s effect might fall.": "Yeni bir çalışmanın etkisi nereye düşebilir.",
+ "REML, DerSimonian-Laird and safer intervals.": "REML, DerSimonian-Laird ve daha güvenli aralıklar.",
+ "Odds, risks, means and proportions.": "Odds, riskler, ortalamalar ve oranlar.",
+ "Studies with no events in one arm.": "Bir kolunda hiç olay olmayan çalışmalar.",
+ "Looking for small-study effects.": "Küçük çalışma etkilerini aramak.",
+ "Does one study drive the result?": "Sonucu tek bir çalışma mı belirliyor?",
+ "Three or more treatments compared at once.": "Üç veya daha fazla tedavi aynı anda karşılaştırılır.",
+ "Contents": "İçindekiler",
+ "Back to the contents": "İçindekilere dön"
 };

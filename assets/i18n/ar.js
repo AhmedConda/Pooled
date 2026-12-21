@@ -909,5 +909,21 @@ export default {
  "Does a study-level number explain the differences?": "هل يفسّر رقم على مستوى الدراسة الفروق بينها؟",
  "What if small studies are missing?": "ماذا لو كانت هناك دراسات صغيرة مفقودة؟",
  "How did the evidence build up, study by study?": "كيف تراكمت الأدلة، دراسةً بعد دراسة؟",
- "Is there enough evidence to be conclusive?": "هل الأدلة كافية للوصول إلى نتيجة حاسمة؟"
+ "Is there enough evidence to be conclusive?": "هل الأدلة كافية للوصول إلى نتيجة حاسمة؟",
+ "Reading the result": "قراءة النتيجة",
+ "Model choices": "اختيارات النموذج",
+ "Checking the result": "التحقق من النتيجة",
+ "Further analyses": "تحليلات إضافية",
+ "Squares, lines and the diamond.": "المربعات والخطوط والمعيَّن.",
+ "Which model to choose, and why.": "أي نموذج تختار، ولماذا.",
+ "How much the studies disagree.": "إلى أي حد تختلف الدراسات.",
+ "Where a new study’s effect might fall.": "أين قد يقع أثر دراسة جديدة.",
+ "REML, DerSimonian-Laird and safer intervals.": "REML وDerSimonian-Laird وفترات أكثر أمانًا.",
+ "Odds, risks, means and proportions.": "الأرجحية والخطر والمتوسطات والنسب.",
+ "Studies with no events in one arm.": "دراسات بلا أحداث في إحدى ذراعيها.",
+ "Looking for small-study effects.": "البحث عن آثار الدراسات الصغيرة.",
+ "Does one study drive the result?": "هل تقود دراسة واحدة النتيجة؟",
+ "Three or more treatments compared at once.": "مقارنة ثلاثة علاجات أو أكثر في وقت واحد.",
+ "Contents": "المحتويات",
+ "Back to the contents": "العودة إلى المحتويات"
 };

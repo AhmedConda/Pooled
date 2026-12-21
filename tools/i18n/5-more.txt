@@ -1040,3 +1040,69 @@ ar: كيف تراكمت الأدلة، دراسةً بعد دراسة؟
 en: Is there enough evidence to be conclusive?
 tr: Kesin bir sonuç için yeterli kanıt var mı?
 ar: هل الأدلة كافية للوصول إلى نتيجة حاسمة؟
+
+# ---- Learn: contents
+
+en: Reading the result
+tr: Sonucu okumak
+ar: قراءة النتيجة
+
+en: Model choices
+tr: Model seçimleri
+ar: اختيارات النموذج
+
+en: Checking the result
+tr: Sonucu sınamak
+ar: التحقق من النتيجة
+
+en: Further analyses
+tr: İleri analizler
+ar: تحليلات إضافية
+
+en: Squares, lines and the diamond.
+tr: Kareler, çizgiler ve elmas.
+ar: المربعات والخطوط والمعيَّن.
+
+en: Which model to choose, and why.
+tr: Hangi model seçilmeli ve neden.
+ar: أي نموذج تختار، ولماذا.
+
+en: How much the studies disagree.
+tr: Çalışmalar birbirinden ne kadar farklı.
+ar: إلى أي حد تختلف الدراسات.
+
+en: Where a new study’s effect might fall.
+tr: Yeni bir çalışmanın etkisi nereye düşebilir.
+ar: أين قد يقع أثر دراسة جديدة.
+
+en: REML, DerSimonian-Laird and safer intervals.
+tr: REML, DerSimonian-Laird ve daha güvenli aralıklar.
+ar: REML وDerSimonian-Laird وفترات أكثر أمانًا.
+
+en: Odds, risks, means and proportions.
+tr: Odds, riskler, ortalamalar ve oranlar.
+ar: الأرجحية والخطر والمتوسطات والنسب.
+
+en: Studies with no events in one arm.
+tr: Bir kolunda hiç olay olmayan çalışmalar.
+ar: دراسات بلا أحداث في إحدى ذراعيها.
+
+en: Looking for small-study effects.
+tr: Küçük çalışma etkilerini aramak.
+ar: البحث عن آثار الدراسات الصغيرة.
+
+en: Does one study drive the result?
+tr: Sonucu tek bir çalışma mı belirliyor?
+ar: هل تقود دراسة واحدة النتيجة؟
+
+en: Three or more treatments compared at once.
+tr: Üç veya daha fazla tedavi aynı anda karşılaştırılır.
+ar: مقارنة ثلاثة علاجات أو أكثر في وقت واحد.
+
+en: Contents
+tr: İçindekiler
+ar: المحتويات
+
+en: Back to the contents
+tr: İçindekilere dön
+ar: العودة إلى المحتويات

@@ -358,26 +358,68 @@
 
 <!-- ============ LEARN ============ -->
 <section class="view" data-view="learn" aria-labelledby="learn-h" hidden>
+  <nav class="rail" id="learn-rail" aria-label="Contents">
+    <p class="rail-h">Contents</p>
+    <ol>
+        <li><a href="#learn" data-to="reading"><span class="tn">01</span><span class="rt">Reading a forest plot</span></a></li>
+        <li><a href="#learn" data-to="models"><span class="tn">02</span><span class="rt">Common vs random effects</span></a></li>
+        <li><a href="#learn" data-to="het"><span class="tn">03</span><span class="rt">I², τ² and Q</span></a></li>
+        <li><a href="#learn" data-to="pi"><span class="tn">04</span><span class="rt">Prediction intervals</span></a></li>
+        <li><a href="#learn" data-to="tau"><span class="tn">05</span><span class="rt">τ² estimators and Hartung-Knapp</span></a></li>
+        <li><a href="#learn" data-to="measures"><span class="tn">06</span><span class="rt">Choosing an effect measure</span></a></li>
+        <li><a href="#learn" data-to="zero"><span class="tn">07</span><span class="rt">Zero cells</span></a></li>
+        <li><a href="#learn" data-to="funnel"><span class="tn">08</span><span class="rt">Funnel plots and Egger’s test</span></a></li>
+        <li><a href="#learn" data-to="loo"><span class="tn">09</span><span class="rt">Leave-one-out</span></a></li>
+        <li><a href="#learn" data-to="subgroups"><span class="tn">10</span><span class="rt">Subgroup analysis</span></a></li>
+        <li><a href="#learn" data-to="metareg"><span class="tn">11</span><span class="rt">Meta-regression</span></a></li>
+        <li><a href="#learn" data-to="trimfill"><span class="tn">12</span><span class="rt">Trim-and-fill</span></a></li>
+        <li><a href="#learn" data-to="cumulative"><span class="tn">13</span><span class="rt">Cumulative meta-analysis</span></a></li>
+        <li><a href="#learn" data-to="tsa"><span class="tn">14</span><span class="rt">Trial sequential analysis</span></a></li>
+        <li><a href="#learn" data-to="nma"><span class="tn">15</span><span class="rt">Network meta-analysis</span></a></li>
+    </ol>
+    <i class="rail-fill" aria-hidden="true"></i>
+  </nav>
+  <button class="toc-pill" id="learn-pill" type="button" data-to="learn-toc"><span class="tn" id="learn-pill-n">01</span><span class="pl-of">/ 15</span><span class="pl-t">Contents</span></button>
   <div class="band doc">
     <div class="doc-in">
       <h1 id="learn-h">Learn the numbers on your forest plot</h1>
       <p class="lede">Short, plain-English notes on what Pooled shows you and the choices behind it. Each ends with what to do.</p>
-      <nav class="toc scroll" aria-label="On this page">
-        <a href="#learn" data-to="reading">Reading a forest plot</a>
-        <a href="#learn" data-to="models">Common vs random effects</a>
-        <a href="#learn" data-to="het">I², τ² and Q</a>
-        <a href="#learn" data-to="pi">Prediction intervals</a>
-        <a href="#learn" data-to="tau">τ² estimators and Hartung-Knapp</a>
-        <a href="#learn" data-to="measures">Choosing an effect measure</a>
-        <a href="#learn" data-to="zero">Zero cells</a>
-        <a href="#learn" data-to="funnel">Funnel plots and Egger’s test</a>
-        <a href="#learn" data-to="loo">Leave-one-out</a>
-        <a href="#learn" data-to="subgroups">Subgroup analysis</a>
-        <a href="#learn" data-to="metareg">Meta-regression</a>
-        <a href="#learn" data-to="trimfill">Trim-and-fill</a>
-        <a href="#learn" data-to="cumulative">Cumulative meta-analysis</a>
-        <a href="#learn" data-to="tsa">Trial sequential analysis</a>
-        <a href="#learn" data-to="nma">Network meta-analysis</a>
+      <nav class="toc" id="learn-toc" aria-label="On this page">
+        <div class="tg">
+          <h2 class="tg-h">Reading the result</h2>
+          <ol class="tl">
+          <li><a href="#learn" data-to="reading"><span class="tn">01</span><span class="tx"><span class="tt">Reading a forest plot</span><span class="td">Squares, lines and the diamond.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="models"><span class="tn">02</span><span class="tx"><span class="tt">Common vs random effects</span><span class="td">Which model to choose, and why.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="het"><span class="tn">03</span><span class="tx"><span class="tt">I², τ² and Q</span><span class="td">How much the studies disagree.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="pi"><span class="tn">04</span><span class="tx"><span class="tt">Prediction intervals</span><span class="td">Where a new study’s effect might fall.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          </ol>
+        </div>
+        <div class="tg">
+          <h2 class="tg-h">Model choices</h2>
+          <ol class="tl">
+          <li><a href="#learn" data-to="tau"><span class="tn">05</span><span class="tx"><span class="tt">τ² estimators and Hartung-Knapp</span><span class="td">REML, DerSimonian-Laird and safer intervals.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="measures"><span class="tn">06</span><span class="tx"><span class="tt">Choosing an effect measure</span><span class="td">Odds, risks, means and proportions.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="zero"><span class="tn">07</span><span class="tx"><span class="tt">Zero cells</span><span class="td">Studies with no events in one arm.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          </ol>
+        </div>
+        <div class="tg">
+          <h2 class="tg-h">Checking the result</h2>
+          <ol class="tl">
+          <li><a href="#learn" data-to="funnel"><span class="tn">08</span><span class="tx"><span class="tt">Funnel plots and Egger’s test</span><span class="td">Looking for small-study effects.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="loo"><span class="tn">09</span><span class="tx"><span class="tt">Leave-one-out</span><span class="td">Does one study drive the result?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          </ol>
+        </div>
+        <div class="tg">
+          <h2 class="tg-h">Further analyses</h2>
+          <ol class="tl">
+          <li><a href="#learn" data-to="subgroups"><span class="tn">10</span><span class="tx"><span class="tt">Subgroup analysis</span><span class="td">Does the effect differ between groups of studies?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="metareg"><span class="tn">11</span><span class="tx"><span class="tt">Meta-regression</span><span class="td">Does a study-level number explain the differences?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="trimfill"><span class="tn">12</span><span class="tx"><span class="tt">Trim-and-fill</span><span class="td">What if small studies are missing?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="cumulative"><span class="tn">13</span><span class="tx"><span class="tt">Cumulative meta-analysis</span><span class="td">How did the evidence build up, study by study?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="tsa"><span class="tn">14</span><span class="tx"><span class="tt">Trial sequential analysis</span><span class="td">Is there enough evidence to be conclusive?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn" data-to="nma"><span class="tn">15</span><span class="tx"><span class="tt">Network meta-analysis</span><span class="td">Three or more treatments compared at once.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          </ol>
+        </div>
       </nav>
 
       <article id="reading">

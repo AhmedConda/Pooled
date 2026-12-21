@@ -15,6 +15,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
 | `assets/tour.js` | The guided tours on the home page, one per data type. |
 | `assets/viewer.js` | The full-size plot viewer (zoom and pan). |
+| `assets/learn.js` | The Learn page contents: numbered notes, *Next* links, and the side index (a *Contents* pill on narrow screens) that follows your reading. |
 | `assets/videos.js` | The how-to videos on the home page. Empty entries show *Video coming soon*; see *Adding the videos*. |
 | `assets/engine.js` | Starts webR, installs meta, runs R; installs netmeta and RTSA the first time they are needed. |
 | `assets/pooled.R` | R helpers that return results as JSON and draw plots to SVG and PDF. |

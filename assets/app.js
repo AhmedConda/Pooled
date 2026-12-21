@@ -6,6 +6,7 @@ import { initMore } from './more.js';
 import { initTour } from './tour.js';
 import { VIDEOS } from './videos.js';
 import { initViewer } from './viewer.js';
+import { initLearn } from './learn.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn } from './account.js';
 
@@ -1349,6 +1350,10 @@ const more = initMore({
   glyphs: Object.fromEntries(MORE_VIDEOS.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), downloadPlot: (...a) => downloadPlot(...a),
 });
+
+// ---------------------------------------------------------------- learn page contents
+const learn = initLearn({ $, t, esc });
+onLang.push(() => learn.relabel());
 
 // ---------------------------------------------------------------- guided tours
 // A tour shows the example for its data type; whatever you had there comes back when it closes.

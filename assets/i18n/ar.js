@@ -866,5 +866,19 @@ export default {
  "Load the example data": "تحميل بيانات المثال",
  "Waiting for your studies.": "في انتظار دراساتك.",
  "Add your studies to draw this plot.": "أضف دراساتك لرسم هذا المخطط.",
- "Add your studies to see these analyses.": "أضف دراساتك لرؤية هذه التحليلات."
+ "Add your studies to see these analyses.": "أضف دراساتك لرؤية هذه التحليلات.",
+ "Full size": "الحجم الكامل",
+ "Open the plot full size, with zoom": "افتح المخطط بالحجم الكامل مع التكبير",
+ "Plot": "المخطط",
+ "Zoom": "التكبير",
+ "Zoom out": "تصغير",
+ "Zoom in": "تكبير",
+ "Zoom out (−)": "تصغير (−)",
+ "Zoom in (+)": "تكبير (+)",
+ "Fit": "ملاءمة",
+ "Fit to the window (0)": "ملاءمة النافذة (0)",
+ "Actual size (1)": "الحجم الفعلي (1)",
+ "Close (Esc)": "إغلاق (Esc)",
+ "Ctrl + scroll to zoom; drag to move around.": "Ctrl + التمرير للتكبير؛ واسحب للتنقل.",
+ "Turn your phone sideways for a larger view; use + to zoom and drag to move around.": "أدِر هاتفك أفقيًا لرؤية أكبر؛ واستخدم + للتكبير واسحب للتنقل."
 };

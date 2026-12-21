@@ -874,3 +874,61 @@ ar: أضف دراساتك لرسم هذا المخطط.
 en: Add your studies to see these analyses.
 tr: Bu analizleri görmek için çalışmalarınızı ekleyin.
 ar: أضف دراساتك لرؤية هذه التحليلات.
+
+# ---- full-size plot viewer
+
+en: Full size
+tr: Tam boyut
+ar: الحجم الكامل
+
+en: Open the plot full size, with zoom
+tr: Grafiği yakınlaştırma ile tam boyutta açın
+ar: افتح المخطط بالحجم الكامل مع التكبير
+
+en: Plot
+tr: Grafik
+ar: المخطط
+
+en: Zoom
+tr: Yakınlaştırma
+ar: التكبير
+
+en: Zoom out
+tr: Uzaklaştır
+ar: تصغير
+
+en: Zoom in
+tr: Yakınlaştır
+ar: تكبير
+
+en: Zoom out (−)
+tr: Uzaklaştır (−)
+ar: تصغير (−)
+
+en: Zoom in (+)
+tr: Yakınlaştır (+)
+ar: تكبير (+)
+
+en: Fit
+tr: Sığdır
+ar: ملاءمة
+
+en: Fit to the window (0)
+tr: Pencereye sığdır (0)
+ar: ملاءمة النافذة (0)
+
+en: Actual size (1)
+tr: Gerçek boyut (1)
+ar: الحجم الفعلي (1)
+
+en: Close (Esc)
+tr: Kapat (Esc)
+ar: إغلاق (Esc)
+
+en: Ctrl + scroll to zoom; drag to move around.
+tr: Yakınlaştırmak için Ctrl + kaydırma; gezinmek için sürükleyin.
+ar: Ctrl + التمرير للتكبير؛ واسحب للتنقل.
+
+en: Turn your phone sideways for a larger view; use + to zoom and drag to move around.
+tr: Daha büyük görmek için telefonunuzu yan çevirin; yakınlaştırmak için + kullanın ve gezinmek için sürükleyin.
+ar: أدِر هاتفك أفقيًا لرؤية أكبر؛ واستخدم + للتكبير واسحب للتنقل.

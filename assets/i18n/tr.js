@@ -862,5 +862,19 @@ export default {
  "Load the example data": "Örnek verileri yükle",
  "Waiting for your studies.": "Çalışmalarınız bekleniyor.",
  "Add your studies to draw this plot.": "Bu grafiği çizmek için çalışmalarınızı ekleyin.",
- "Add your studies to see these analyses.": "Bu analizleri görmek için çalışmalarınızı ekleyin."
+ "Add your studies to see these analyses.": "Bu analizleri görmek için çalışmalarınızı ekleyin.",
+ "Full size": "Tam boyut",
+ "Open the plot full size, with zoom": "Grafiği yakınlaştırma ile tam boyutta açın",
+ "Plot": "Grafik",
+ "Zoom": "Yakınlaştırma",
+ "Zoom out": "Uzaklaştır",
+ "Zoom in": "Yakınlaştır",
+ "Zoom out (−)": "Uzaklaştır (−)",
+ "Zoom in (+)": "Yakınlaştır (+)",
+ "Fit": "Sığdır",
+ "Fit to the window (0)": "Pencereye sığdır (0)",
+ "Actual size (1)": "Gerçek boyut (1)",
+ "Close (Esc)": "Kapat (Esc)",
+ "Ctrl + scroll to zoom; drag to move around.": "Yakınlaştırmak için Ctrl + kaydırma; gezinmek için sürükleyin.",
+ "Turn your phone sideways for a larger view; use + to zoom and drag to move around.": "Daha büyük görmek için telefonunuzu yan çevirin; yakınlaştırmak için + kullanın ve gezinmek için sürükleyin."
 };

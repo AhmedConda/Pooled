@@ -5,6 +5,7 @@ import { startEngine, onEngine, engineState, engineVersions, fitModel, results a
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
 import { VIDEOS } from './videos.js';
+import { initViewer } from './viewer.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn } from './account.js';
 
@@ -1363,12 +1364,17 @@ function mountSVG(host, txt, size, label) {
   if (!svg) { host.innerHTML = `<p class="ph">${t('The plot could not be drawn.')}</p>`; return null; }
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label);
   const ser = new XMLSerializer().serializeToString(svg);
+  // The plot is scaled to the width of its panel, so all of it is always in view;
+  // "Full size" (or a click on the plot) opens it larger, with zoom.
   host.replaceChildren(document.importNode(svg, true));
-  const px = size.w * 96;
-  host.classList.toggle('wide', px > host.clientWidth);
-  if (px > host.clientWidth) host.firstChild.style.width = `${Math.round(px)}px`;
+  const plate = host.closest('.plate');
+  if (plate && !plate.querySelector('.plate-zoom')) plate.insertAdjacentHTML('afterbegin', zoomBtn());
   return ser;
 }
+const zoomBtn = () => `<button type="button" class="plate-zoom" title="${esc(t('Open the plot full size, with zoom'))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/></svg><span>${esc(t('Full size'))}</span></button>`;
+// Redraw the button labels in a new language.
+onLang.push(() => document.querySelectorAll('.plate-zoom').forEach(b => b.outerHTML = zoomBtn()));
+initViewer({ t });
 function plotPlaceholder(host, t) { host.innerHTML = `<p class="ph">${esc(t)}</p>`; }
 
 async function renderVisiblePlot() {

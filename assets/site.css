@@ -322,8 +322,32 @@ table.data{border-collapse:collapse;width:100%;font-size:14px}
 .plot-meta{font-size:13px;color:var(--mute)}
 .result-plate{padding:12px;overflow:auto}
 .plot-host{min-height:200px;display:grid;place-items:center}
-.plot-host svg{display:block;width:100%;height:auto;max-width:none}
-.plot-host.wide svg{width:auto}
+.plot-host svg{display:block;width:100%;height:auto;max-width:100%;cursor:zoom-in}
+.result-plate{position:relative}
+.plate-zoom{position:absolute;top:8px;inset-inline-end:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #d8d2c6;border-radius:999px;background:rgba(255,255,255,.92);color:#2a2620;font:600 12.5px var(--sans);cursor:pointer;opacity:.8;transition:opacity .15s,border-color .15s;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.plate-zoom:hover,.plate-zoom:focus-visible,.result-plate:hover .plate-zoom{opacity:1}
+.plate-zoom:hover{border-color:#2a2620}
+.plate-zoom:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.plate-zoom svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.result-plate:not(:has(.plot-host > svg)) .plate-zoom{display:none}
+dialog.pv{width:calc(100vw - 32px);max-width:none;height:calc(100dvh - 32px);max-height:none;display:none;grid-template-rows:auto 1fr auto;overflow:hidden}
+dialog.pv[open]{display:grid}
+.pv-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.pv-head h2{margin:0;font:500 20px/1.2 var(--serif)}
+.pv-tools{display:flex;align-items:center;gap:6px}
+.pv-tools .btn{min-width:40px;justify-content:center}
+.pv-pct{min-width:52px;text-align:center;font:500 13px var(--mono);color:var(--mute)}
+.pv-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pv-x{margin-inline-start:8px}
+.pv-stage{display:flex;overflow:auto;background:var(--sheet);direction:ltr;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.pv-stage.pannable{cursor:grab}
+.pv-stage.dragging{cursor:grabbing;user-select:none}
+.pv-canvas{margin:auto;padding:16px;flex:none;border-radius:4px}
+.pv-canvas svg{display:block;max-width:none}
+.pv-hint{margin:0;padding:6px 16px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--rule)}
+.pv-hint-phone{display:none}
+@media (max-width:640px){dialog.pv{width:100vw;height:100dvh;border-radius:0;border:0}.pv-head h2{font-size:17px}.pv-hint-desk{display:none}}
+@media (max-width:640px) and (orientation:portrait){.pv-hint-phone{display:block}}
 .plot-host .ph{color:#777;font-size:14px;padding:40px}
 .egger{margin-top:16px;font-size:15px}
 .custom{border:1px solid var(--rule);border-radius:calc(var(--r) + 2px);background:var(--paper);font-size:14px}

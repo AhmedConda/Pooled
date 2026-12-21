@@ -581,6 +581,24 @@
 </footer>
 
 <!-- paste dialog -->
+<!-- a plot at full size, with zoom (assets/viewer.js) -->
+<dialog id="plot-viewer" class="pv" aria-labelledby="pv-title">
+  <div class="pv-head">
+    <h2 id="pv-title">Plot</h2>
+    <div class="pv-tools" role="group" aria-label="Zoom">
+      <button class="btn sm" type="button" data-pv="out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <span class="pv-pct" aria-live="polite">100%</span>
+      <button class="btn sm" type="button" data-pv="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button class="btn sm" type="button" data-pv="fit" title="Fit to the window (0)">Fit</button>
+      <button class="btn sm" type="button" data-pv="actual" title="Actual size (1)">100%</button>
+      <button class="btn sm pv-x" type="button" data-pv="close" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
+  </div>
+  <div class="pv-stage"><div class="pv-canvas plate"></div></div>
+  <p class="pv-hint pv-hint-desk">Ctrl + scroll to zoom; drag to move around.</p>
+  <p class="pv-hint pv-hint-phone">Turn your phone sideways for a larger view; use + to zoom and drag to move around.</p>
+</dialog>
+
 <dialog id="dlg-paste" aria-labelledby="dlg-paste-h">
   <form method="dialog" class="dlg">
     <h2 id="dlg-paste-h">Paste a table</h2>

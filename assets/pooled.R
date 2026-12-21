@@ -124,28 +124,39 @@ pooled_forest_size <- function(call_text) {
   v <- as.numeric(strsplit(gsub("[^0-9. ]", "", mb), " +")[[1]])
   v <- v[!is.na(v)]
   size <- list(w = v[3] / 72, h = v[4] / 72)
-  # forest() works out the page width with R's standard PDF device, which cannot
-  # measure Arabic or Turkish letters, so labels in those languages can spill past
-  # the edges. Draw once, measure the spill, and widen the page to fit.
-  if (any(utf8ToInt(enc2utf8(call_text)) > 255)) {
-    spill <- pooled_text_spill(call_text, size$w, size$h)
-    if (spill > 0) size$w <- size$w + 2 * spill / 72 + 0.05
-  }
+  # forest() works out the page size with R's standard PDF device. It cannot measure
+  # Arabic or Turkish letters, so labels in those languages can spill past the sides, and
+  # with larger text its height leaves no room for the axis title, which falls off the
+  # bottom. Draw once, measure what spills over each edge, and enlarge the page to fit
+  # (meta centres the plot on the page, so each spill is added on both sides).
+  sp <- pooled_text_spill(call_text, size$w, size$h)
+  if (sp$x > 0) size$w <- size$w + 2 * sp$x / 72 + 0.05
+  if (sp$y > 0) size$h <- size$h + 2 * sp$y / 72 + 0.05
   size
 }
 
-# How far (in points) the widest text of a plot reaches past the left or right edge.
+# How far (in points) the text of a plot reaches past the left or right edge (x),
+# and past the top or bottom edge (y).
 pooled_text_spill <- function(call_text, w, h) {
   svg <- pooled_svg(call_text, w, h)
   tags <- regmatches(svg, gregexpr("<text [^>]*>", svg))[[1]]
-  if (!length(tags)) return(0)
-  num <- function(re) as.numeric(sub(paste0(".*", re, ".*"), "\\1", tags))
+  if (!length(tags)) return(list(x = 0, y = 0))
+  num <- function(re, def = 0) { v <- ifelse(grepl(re, tags), sub(paste0(".*", re, ".*"), "\\1", tags), def); suppressWarnings(as.numeric(v)) }
   x <- num("x='([-0-9.]+)'")
-  len <- ifelse(grepl("textLength=", tags), num("textLength='([0-9.]+)px'"), 0)
+  y <- num("y='([-0-9.]+)'")
+  fs <- num("font-size: ([0-9.]+)px", 12)
+  len <- num("textLength='([0-9.]+)px'")
   anchor <- ifelse(grepl("text-anchor: middle", tags), 0.5, ifelse(grepl("text-anchor: end", tags), 1, 0))
+  # Rotated text (a vertical axis title) is left to the plot itself.
+  flat <- !grepl("rotate\\(", tags)
   left <- x - anchor * len
   right <- left + len
-  max(0, -min(left, na.rm = TRUE), max(right, na.rm = TRUE) - w * 72)
+  # y is the baseline: capitals rise about 0.8 of the font size above it, descenders drop about 0.25 below.
+  top <- y - 0.8 * fs
+  bottom <- y + 0.25 * fs
+  sx <- max(0, -min(left[flat], na.rm = TRUE), max(right[flat], na.rm = TRUE) - w * 72)
+  sy <- max(0, -min(top[flat], na.rm = TRUE), max(bottom[flat], na.rm = TRUE) - h * 72)
+  list(x = if (is.finite(sx)) sx else 0, y = if (is.finite(sy)) sy else 0)
 }
 
 pooled_svg <- function(call_text, w, h) {

@@ -14,6 +14,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/scenarios.js` | The seven data types (five pairwise, two network), example data, plot themes and the R code builders. |
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
 | `assets/tour.js` | The guided tours on the home page, one per data type. |
+| `assets/videos.js` | The how-to videos on the home page. Empty entries show *Video coming soon*; see *Adding the videos*. |
 | `assets/engine.js` | Starts webR, installs meta, runs R; installs netmeta and RTSA the first time they are needed. |
 | `assets/pooled.R` | R helpers that return results as JSON and draw plots to SVG and PDF. |
 | `assets/preview.js` | Instant approximate results in JavaScript while R loads; R's exact numbers replace them. |
@@ -32,6 +33,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Using the Analyze page
 
+- **Starting out:** every table starts empty. *Example* above the table (or *Load the example data* in the empty table, or *Try an example* on the home page) fills it with that data type's example; Undo puts back what was there. The data-type cards on the home page only switch the type. A browser that already has data saved keeps it.
+
 - **Layout:** *Stacked* (data above, results below; the default) or *Side by side*. In side by side, drag the divider between the two, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits); double-click resets it. Pooled remembers the choice.
 - **Language:** the globe in the header switches between English, Türkçe and العربية (right to left). Pooled remembers the choice; `?lang=tr` or `?lang=ar` in the address picks one directly. The first visit follows the browser's language.
 - **Plot language:** in the Labels card. It sets the words R draws in the plots (Study, Weight, Random effects model…) and the comments in the R script, independently of the site language, and defaults to English for journal submission. Arabic plots load a free Arabic font (Noto Sans Arabic, OFL) into R when R starts; PDF exports with Turkish or Arabic text are drawn with R's Cairo device so the letters are embedded.
@@ -42,6 +45,19 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **More analyses:** trim-and-fill and a cumulative meta-analysis run whenever the tab opens. Trial sequential analysis runs on request (two-group data with RR, OR, RD or MD); it needs the smallest effect worth detecting, which has a conventional default for ratios (0.8) and risk differences (-0.05) and must be entered for mean differences. It appears in the R script once it has run.
 - **Network meta-analysis:** the *Network, events* and *Network, means* data types take one row per arm. Pooled runs `pairwise()` then `netmeta()`, and shows the P-score ranking, heterogeneity and inconsistency, the network graph, a forest plot against the reference, the league table (network estimates below the diagonal, direct estimates above) and node-splitting.
 - **Tours:** each card under *See how it works* on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends.
+
+## Adding the videos
+
+The *See how it works* band on the home page has a frame for a video on each data type and each advanced analysis. They show *Video coming soon* until you add one in `assets/videos.js`:
+
+```js
+binary: { src: 'videos/binary.mp4', poster: 'videos/binary.jpg', captions: { en: 'videos/binary-en.vtt' }, length: '1:30' },
+```
+
+- **`src`:** a file in a `videos/` folder of the site (MP4 or WebM), or a YouTube address. YouTube videos load nothing from YouTube until the visitor presses play (they use youtube-nocookie.com). For one video per language, write `{ en: '…', tr: '…', ar: '…' }`; English is used when a language has none.
+- **`poster`:** an optional still (1280 × 720) shown before playing. **`captions`:** optional WebVTT subtitle files per language. **`length`:** shown on the card.
+- **Files:** GitHub refuses files over 100 MB and the whole site should stay well under 1 GB, so keep each video under about 25 MB (1080p H.264 MP4, around 2 Mbit/s, is plenty for a screen recording), or upload long ones to YouTube.
+- **Recording:** one to two minutes each. Start from an empty table, press *Example*, then walk through the Model card, Summary, the plots and Export, as the matching tour does. Windows' Snipping Tool (Win + Shift + R) or OBS Studio records the screen; record at 1920 × 1080 with the browser zoomed to 125% so text reads on phones.
 
 ## Editing translations
 

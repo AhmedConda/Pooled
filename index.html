@@ -129,10 +129,12 @@
   <div class="band tours" id="tours">
     <div class="wrap">
       <div class="sec-head">
-        <h2>See how it works, one minute per data type</h2>
-        <p>Each tour opens the real Analyze page on an example and walks you through it step by step: entering data, choosing the model, reading the results and exporting. Your own data is put back when the tour ends.</p>
+        <h2>See how it works</h2>
+        <p>A short video for each kind of data, and an interactive tour that opens the real Analyze page on an example and walks you through it: entering data, choosing the model, reading the results and exporting. Your own data is put back when a tour ends.</p>
       </div>
       <ul class="tour-list" id="tour-list"></ul>
+      <h3 class="vsub">Advanced analyses</h3>
+      <ul class="tour-list" id="video-more"></ul>
     </div>
   </div>
 
@@ -201,6 +203,10 @@
         </div>
         <p class="hint">Paste straight from Excel into any cell; Pooled fills the table from there.</p>
         <div class="table-wrap scroll"><table class="grid" id="grid"></table></div>
+        <div class="empty-hint" id="empty-hint" hidden>
+          <p>Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, fill the table with example data.</p>
+          <button class="btn sm primary" type="button" data-load-example>Load the example data</button>
+        </div>
         <div class="row-tools">
           <button class="btn sm" type="button" id="b-add">Add study</button>
           <button class="btn sm" type="button" id="b-undo" disabled>Undo</button>

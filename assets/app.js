@@ -4,6 +4,7 @@ import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF, ensurePackages } from './engine.js';
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
+import { VIDEOS } from './videos.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn } from './account.js';
 
@@ -103,22 +104,34 @@ function defaultsFor(scn) {
     method_tau: 'REML', hk: false, prediction: true,
     labels: { e: '', c: '', xlab: '', left: '', right: '', smlab: '', sub: '', cov: '' },
     use_sub: false, use_cov: false, tsa: { ...TSA_DEFAULTS },
-    ...(S.network ? { ref: S.example.ref || '', small: S.example.small || 'desirable', prediction: false } : {}),
+    ...(S.network ? { ref: '', small: 'desirable', prediction: false } : {}),
   };
 }
 function exampleRows(scn) {
   const S = SCENARIOS[scn];
   return S.example.rows.map(r => Object.fromEntries(S.cols.map((c, i) => [c.key, r[i] ?? ''])));
 }
+// A new table starts blank; the example is one click away (Example, or Try an example on the home page).
+const BLANK_ROWS = 5;
+function blankRows(scn, m) { return Array.from({ length: BLANK_ROWS }, () => Object.fromEntries(colsOf(scn, m || {}).map(c => [c.key, '']))); }
+// Put the example into a type's table: its rows, labels, network settings, and any extra columns switched on.
+function applyExample(k) {
+  const X = SCENARIOS[k].example, m = st.model[k];
+  st.data[k] = exampleRows(k);
+  Object.assign(m.labels, X.labels);
+  if (X.ref) { m.ref = X.ref; m.small = X.small; }
+  const ex = EXTRA_EXAMPLE[k];
+  if (ex) for (const [on, col, lab, name] of [['use_sub', 'subgroup', 'sub', 'sub'], ['use_cov', 'cov', 'cov', 'covName']]) if (m[on]) { st.data[k].forEach((r, i) => { r[col] = ex[col][i] ?? ''; }); m.labels[lab] = ex[name]; }
+}
+const isBlank = (R, cols) => R.every(r => cols.every(c => String(r[c.key] ?? '').trim() === ''));
 // The columns of the current table, including any extra ones switched on.
 const COLS = () => colsOf(st.scn, cur());
 const isNet = (scn = st.scn) => Boolean(SCENARIOS[scn]?.network);
 function freshState() {
   const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440, pv: 2 };
   for (const k of SKEYS) {
-    st.data[k] = exampleRows(k);
     st.model[k] = defaultsFor(k);
-    Object.assign(st.model[k].labels, SCENARIOS[k].example.labels);
+    st.data[k] = blankRows(k, st.model[k]);
   }
   return st;
 }
@@ -203,7 +216,7 @@ function route() {
 addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
-  if (ex) { unlinkType(ex.dataset.example); setScenario(ex.dataset.example, true); }
+  if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }
   const to = e.target.closest('[data-to]');
   if (to) { e.preventDefault(); if (location.hash !== '#learn') location.hash = 'learn'; requestAnimationFrame(() => $(to.dataset.to)?.scrollIntoView({ behavior: 'smooth' })); }
   const lr = e.target.closest('[data-learn]');
@@ -291,9 +304,52 @@ matchMedia('(max-width: 600px)').addEventListener('change', () => drawHero());co
     netbin: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M14 8L50 8L32 30Z" fill="none" stroke-width="1.6"/><circle cx="14" cy="8" r="4.5" stroke="none"/><circle cx="50" cy="8" r="4.5" stroke="none"/><circle cx="32" cy="30" r="4.5" stroke="none"/></svg>',
     netcont: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M10 18L28 6L54 12L44 31L28 6M10 18L44 31" fill="none" stroke-width="1.6"/><circle cx="10" cy="18" r="4" stroke="none"/><circle cx="28" cy="6" r="4" stroke="none"/><circle cx="54" cy="12" r="4" stroke="none"/><circle cx="44" cy="31" r="4" stroke="none"/></svg>',
 };
+// ---- how-to videos (assets/videos.js); an empty entry shows a "Video coming soon" frame
+const MORE_VIDEOS = [
+  ['subgroups', 'Subgroup analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 7h20M14 12h20M8 17h16M34 24h20M30 29h20" stroke-width="1.6"/><path d="M22 22l4-2.6 4 2.6-4 2.6zM42 13l4-2.6 4 2.6-4 2.6z" stroke="none"/></svg>', 'subgroups'],
+  ['metareg', 'Meta-regression', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 30L58 8" fill="none" stroke-width="1.6"/><circle cx="12" cy="24" r="4" stroke="none" opacity=".55"/><circle cx="24" cy="25" r="2.5" stroke="none" opacity=".55"/><circle cx="33" cy="15" r="5" stroke="none" opacity=".55"/><circle cx="46" cy="16" r="3" stroke="none" opacity=".55"/><circle cx="53" cy="8" r="3.5" stroke="none" opacity=".55"/></svg>', 'metareg'],
+  ['trimfill', 'Trim-and-fill', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M32 3L10 33M32 3l22 30M32 3v30" fill="none" stroke-width="1.2"/><circle cx="34" cy="10" r="2.4" stroke="none"/><circle cx="38" cy="20" r="2.4" stroke="none"/><circle cx="44" cy="28" r="2.4" stroke="none"/><circle cx="26" cy="20" r="2.4" fill="none" stroke-width="1.2"/><circle cx="20" cy="28" r="2.4" fill="none" stroke-width="1.2"/></svg>', 'trimfill'],
+  ['cumulative', 'Cumulative meta-analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 5h44M14 12h34M18 19h24M22 26h16M25 33h10" stroke-width="1.6"/><path d="M32 2v34" stroke-width="1" stroke-dasharray="2 2"/></svg>', 'cumulative'],
+  ['tsa', 'Trial sequential analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 4C20 14 40 18 58 19" fill="none" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M6 32L16 26 26 24 36 14 46 10 56 6" fill="none" stroke-width="1.8"/></svg>', 'tsa'],
+];
+const YT = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/;
+// A setting in videos.js may be one value, or one per language with English as the fallback.
+const byLang = v => (v && typeof v === 'object' ? v[getLang()] || v.en || '' : v || '');
+// Only files on this site or https addresses are used.
+const safeURL = u => (typeof u === 'string' && (/^https:\/\//.test(u) || /^[\w./-]+$/.test(u)) && !u.includes('..') ? u : '');
+function videoFrame(key, name, glyph) {
+  const V = VIDEOS[key] || {}, src = safeURL(byLang(V.src)), poster = safeURL(byLang(V.poster));
+  const yt = src.match(YT);
+  if (yt) return `<button type="button" class="vmedia vyt" data-yt="${yt[1]}" data-title="${esc(name)}" aria-label="${esc(t('Play the video: {name}', { name }))}">` +
+    (poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : glyph) +
+    `<span class="vplay" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"/></svg></span><span class="vnote">${esc(t('Plays from YouTube'))}</span></button>`;
+  if (src) {
+    const tracks = Object.entries(V.captions || {}).map(([l, f]) => safeURL(f) && LANGS[l] ? `<track kind="captions" srclang="${l}" label="${esc(LANGS[l])}" src="${esc(safeURL(f))}"${l === getLang() ? ' default' : ''}>` : '').join('');
+    return `<div class="vmedia"><video controls preload="none" playsinline${poster ? ` poster="${esc(poster)}"` : ''} aria-label="${esc(name)}"><source src="${esc(src)}" type="video/${/\.webm$/i.test(src) ? 'webm' : 'mp4'}">${tracks}</video></div>`;
+  }
+  return `<div class="vmedia vph" role="img" aria-label="${esc(t('Video coming soon: {name}', { name }))}">${glyph}<span class="vsoon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="currentColor"/></svg>${esc(t('Video coming soon'))}</span></div>`;
+}
+const vlen = key => VIDEOS[key]?.length && byLang(VIDEOS[key].src) ? `<span class="vlen">${esc(String(VIDEOS[key].length))}</span>` : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('.vyt'); if (!b) return;
+  // Nothing is fetched from YouTube until the visitor presses play.
+  const f = document.createElement('iframe');
+  f.className = 'vmedia'; f.title = b.dataset.title || ''; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&hl=${getLang()}&cc_lang_pref=${getLang()}`;
+  b.replaceWith(f);
+});
 function renderKinds() {
   const glyph = GLYPH;
-  $('tour-list').innerHTML = SKEYS.map(k => `<li><button type="button" class="tour-pick" data-tour="${k}">${glyph[k]}<span class="kn">${esc(t(SCENARIOS[k].name))}</span><span class="tp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>${esc(t('Play the tour'))}</span></button></li>`).join('');
+  const play = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>';
+  $('tour-list').innerHTML = SKEYS.map(k => {
+    const name = t(SCENARIOS[k].name);
+    return `<li class="vcard">${videoFrame(k, name, glyph[k])}<div class="vbody"><span class="kn">${esc(name)}</span>${vlen(k)}<button type="button" class="tp" data-tour="${k}">${play}${esc(t('Play the tour'))}</button></div></li>`;
+  }).join('');
+  $('video-more').innerHTML = MORE_VIDEOS.map(([k, title, g, art]) => {
+    const name = t(title);
+    return `<li class="vcard">${videoFrame(k, name, g)}<div class="vbody"><span class="kn">${esc(name)}</span>${vlen(k)}<a class="tp" href="#learn" data-learn="${art}">${esc(t('Read about it'))}${ICON.arrow}</a></div></li>`;
+  }).join('');
   $('kind-list').innerHTML = SKEYS.map(k => {
     const S = SCENARIOS[k];
     return `<li><a href="#analyze" data-example="${k}" data-intent="kind">${glyph[k]}<span class="kn">${esc(t(S.name))}</span><span class="kd">${esc(t(S.short))}</span><span class="kf">${S.fn}()</span>${ICON.arrow}</a></li>`;
@@ -330,7 +386,7 @@ $('scn-tabs').addEventListener('keydown', e => {
 function setScenario(k, example = false) {
   if (!SCENARIOS[k]) return;
   st.scn = k;
-  if (example) { st.data[k] = exampleRows(k); st.model[k] = defaultsFor(k); Object.assign(st.model[k].labels, SCENARIOS[k].example.labels); }
+  if (example) { st.model[k] = defaultsFor(k); applyExample(k); }
   if (isNet(k)) renderNetWaiting();
   undoStack.length = 0; updateUndo();
   renderScnTabs(); renderGrid(); renderModel(); renderCustom(); persist(); paintCloud();
@@ -424,16 +480,13 @@ $('b-clear').addEventListener('click', () => {
   st.data[st.scn] = [0, 1, 2].map(() => Object.fromEntries(COLS().map(c => [c.key, ''])));
   renderGrid(); changed(); toast(t('Table cleared. Undo brings it back.'));
 });
-$('b-example').addEventListener('click', () => {
-  pushHistory(); st.data[st.scn] = exampleRows(st.scn);
-  Object.assign(cur().labels, SCENARIOS[st.scn].example.labels);
-  const X = SCENARIOS[st.scn].example;
-  if (X.ref) { cur().ref = X.ref; cur().small = X.small; }
-  // Extra columns that are switched on get the example's values too.
-  const ex = EXTRA_EXAMPLE[st.scn];
-  if (ex) for (const [on, col, lab, name] of [['use_sub', 'subgroup', 'sub', 'sub'], ['use_cov', 'cov', 'cov', 'covName']]) if (cur()[on]) { rows().forEach((r, i) => { r[col] = ex[col][i] ?? ''; }); cur().labels[lab] = ex[name]; }
+// Load the example into the current table. Undo puts back what was there.
+function loadExample() {
+  pushHistory(); unlinkType(st.scn); applyExample(st.scn);
   renderGrid(); renderModel(); changed(); toast(t('Example loaded: {title}', { title: t(SCENARIOS[st.scn].example.title) }));
-});
+}
+$('b-example').addEventListener('click', loadExample);
+document.addEventListener('click', e => { if (e.target.closest('[data-load-example]')) loadExample(); });
 
 // ---- paste / CSV parsing with header detection
 function parseTable(text) {
@@ -688,6 +741,8 @@ function validate() {
   const S = SCENARIOS[st.scn], m = cur(), cols = COLS(), net = isNet();
   const msgs = []; const bad = new Set(); const out = [];
   const seen = new Map();
+  const blank = isBlank(rows(), cols);
+  $('empty-hint').hidden = !blank;
   rows().forEach((r, i) => {
     const filled = cols.some(c => String(r[c.key] ?? '').trim() !== '');
     if (!filled) return;
@@ -754,6 +809,7 @@ function validate() {
     }
     if (okRow) out.push(v);
   });
+  if (net && blank) return paintChecks([], bad, out, 1);
   if (net) {
     // A network needs every study to compare at least two different treatments, and three treatments in all.
     const by = new Map();
@@ -769,6 +825,7 @@ function validate() {
     if (!nErr) msgs.unshift(['ok', t('{k} studies, {a} arms and {n} treatments ready.', { k: by.size, a: out.length, n: nT })]);
     return paintChecks(msgs, bad, out, nErr);
   }
+  if (blank) return paintChecks([], bad, out, 1);
   if (m.use_sub && out.length && new Set(out.map(v => v.subgroup)).size < 2) msgs.push(['err', t('Subgroup analysis needs at least 2 different subgroups. Fill in the subgroup column, or remove it.')]);
   if (m.use_cov && out.length >= 2 && new Set(out.map(v => v.cov)).size < 2) msgs.push(['err', t('The covariate has the same value in every study, so meta-regression cannot use it.')]);
   if (out.length < 2 && !msgs.some(x => x[0] === 'err')) msgs.unshift(['err', t('A meta-analysis needs at least 2 studies; the table has {n}.', { n: out.length })]);
@@ -973,9 +1030,20 @@ function setStatus(msg, busy = false) {
 onLang.push(() => setStatus(statusFn, statusBusy));
 function stale(on) { document.querySelectorAll('#results .panel').forEach(p => p.classList.toggle('stale', on)); }
 
+// An empty table: no results, just the invitation to add studies or load the example.
+function clearResults() {
+  runId++; lastFit = null; plots = {}; stale(false);
+  setStatus(() => t('Waiting for your studies.'));
+  renderEmpty();
+  ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), t('Add your studies to draw this plot.')));
+  $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
+  ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table'].forEach(id => { $(id).innerHTML = ''; });
+  $('more').innerHTML = `<p class="ph">${esc(t('Add your studies to see these analyses.'))}</p>`;
+}
 async function run() {
   if (location.hash !== '#analyze') return;
   const v = validate();
+  if (!v.ok && isBlank(rows(), COLS())) { clearResults(); return; }
   if (!v.ok) { setStatus(() => t('Fix the items marked in red to run the analysis.')); if (!lastFit) renderEmpty(); return; }
   const id = ++runId;
   const scn = st.scn, m = clone(cur());
@@ -1049,7 +1117,8 @@ function renderNetWaiting() {
 // ---------------------------------------------------------------- summary
 const modelName = f => t(f.random && !f.common ? 'Random-effects model' : f.common && !f.random ? 'Common-effect model' : 'Random- and common-effect models');
 function renderEmpty() {
-  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Results appear here')}</h2><p>${t('Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.')}</p></div>`;
+  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Results appear here')}</h2><p>${t('Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.')}</p>` +
+    (isBlank(rows(), COLS()) ? `<p><button class="btn sm" type="button" data-load-example>${t('Load the example data')}</button></p>` : '') + '</div>';
 }
 function renderError(msg, notes = []) {
   $('p-summary').innerHTML = `<div class="err-box" role="alert"><b>${t('R could not fit this model')}</b>${esc(msg)}</div>` +

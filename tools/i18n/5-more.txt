@@ -643,14 +643,6 @@ en: Seven kinds of data, from two-arm trials to whole networks
 tr: Yedi tür veri, iki kollu denemelerden tüm ağlara kadar
 ar: سبعة أنواع من البيانات، من التجارب ذات الذراعين إلى الشبكات الكاملة
 
-en: See how it works, one minute per data type
-tr: Nasıl çalıştığını görün, her veri türü için bir dakika
-ar: شاهد كيف يعمل، دقيقة لكل نوع من البيانات
-
-en: Each tour opens the real Analyze page on an example and walks you through it step by step: entering data, choosing the model, reading the results and exporting. Your own data is put back when the tour ends.
-tr: Her tur, gerçek Analiz sayfasını bir örnekle açar ve sizi adım adım gezdirir: veri girme, model seçme, sonuçları okuma ve dışa aktarma. Tur bittiğinde kendi verileriniz geri konur.
-ar: تفتح كل جولة صفحة التحليل الحقيقية على مثال وتصحبك خطوة بخطوة: إدخال البيانات، واختيار النموذج، وقراءة النتائج، والتصدير. وتُعاد بياناتك عند انتهاء الجولة.
-
 en: Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis
 tr: Alt gruplar, meta-regresyon, kırp-ve-doldur, kümülatif ve ardışık deneme analizi
 ar: المجموعات الفرعية، والانحدار التلوي، والتشذيب والملء، والتحليل التراكمي، وتحليل التجارب المتتابعة
@@ -828,3 +820,57 @@ ar: لا يجري Pooled أي إحصاء بنفسه. بل يكتب بيانات�
 en: For a network meta-analysis, also cite the netmeta package (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; R package), and for a trial sequential analysis the RTSA package (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; R package). The R script tab names the versions that ran.
 tr: Ağ meta-analizi için netmeta paketini de (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; R paketi), ardışık deneme analizi için RTSA paketini (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; R paketi) kaynak gösterin. R betiği sekmesi çalışan sürümleri belirtir.
 ar: للتحليل التلوي الشبكي، استشهد أيضًا بحزمة netmeta (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; حزمة R)، ولتحليل التجارب المتتابعة بحزمة RTSA (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; حزمة R). يذكر تبويب «نص R» الإصدارات التي جرى تشغيلها.
+
+# ---- empty tables and the how-to videos
+
+en: See how it works
+tr: Nasıl çalıştığını görün
+ar: شاهد كيف يعمل
+
+en: A short video for each kind of data, and an interactive tour that opens the real Analyze page on an example and walks you through it: entering data, choosing the model, reading the results and exporting. Your own data is put back when a tour ends.
+tr: Her veri türü için kısa bir video ve gerçek Analiz sayfasını bir örnekle açıp sizi adım adım gezdiren etkileşimli bir tur: veri girme, model seçme, sonuçları okuma ve dışa aktarma. Tur bittiğinde kendi verileriniz geri konur.
+ar: فيديو قصير لكل نوع من البيانات، وجولة تفاعلية تفتح صفحة التحليل الحقيقية على مثال وتصحبك خلالها: إدخال البيانات، واختيار النموذج، وقراءة النتائج، والتصدير. وتُعاد بياناتك عند انتهاء الجولة.
+
+en: Advanced analyses
+tr: İleri analizler
+ar: تحليلات متقدمة
+
+en: Video coming soon
+tr: Video yakında
+ar: الفيديو قريبًا
+
+en: Video coming soon: {name}
+tr: Video yakında: {name}
+ar: الفيديو قريبًا: {name}
+
+en: Play the video: {name}
+tr: Videoyu oynat: {name}
+ar: تشغيل الفيديو: {name}
+
+en: Plays from YouTube
+tr: YouTube’dan oynatılır
+ar: يُشغَّل من YouTube
+
+en: Read about it
+tr: Hakkında okuyun
+ar: اقرأ عنه
+
+en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, fill the table with example data.
+tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için tabloyu örnek verilerle doldurun.
+ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف CSV. ولترى كيف يعمل Pooled أولًا، املأ الجدول ببيانات المثال.
+
+en: Load the example data
+tr: Örnek verileri yükle
+ar: تحميل بيانات المثال
+
+en: Waiting for your studies.
+tr: Çalışmalarınız bekleniyor.
+ar: في انتظار دراساتك.
+
+en: Add your studies to draw this plot.
+tr: Bu grafiği çizmek için çalışmalarınızı ekleyin.
+ar: أضف دراساتك لرسم هذا المخطط.
+
+en: Add your studies to see these analyses.
+tr: Bu analizleri görmek için çalışmalarınızı ekleyin.
+ar: أضف دراساتك لرؤية هذه التحليلات.

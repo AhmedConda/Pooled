@@ -34,7 +34,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Using the Analyze page
 
-- **Starting out:** every table starts empty. *Example* above the table (or *Load the example data* in the empty table, or *Try an example* on the home page) fills it with that data type's example; Undo puts back what was there. The data-type cards on the home page only switch the type. A browser that already has data saved keeps it.
+- **Starting out:** every table starts empty, with no extra columns. *Example* above the table (highlighted while the table is empty), or *Try an example* on the home page, fills it with that data type's example; Undo puts back what was there, labels and columns included. *Clear table* goes back to the clean start. The data-type cards on the home page only switch the type. A browser that already has data saved keeps it; an empty table opens clean.
+- **Interpretation:** the Summary reads the result in plain words (consistency between studies, what a new study might show, a warning with few studies, what to check next) and gives a results paragraph to copy into a paper.
 
 - **Layout:** *Stacked* (data above, results below; the default) or *Side by side*. In side by side, drag the divider between the two, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits); double-click resets it. Pooled remembers the choice.
 - **Language:** the globe in the header switches between English, Türkçe and العربية (right to left). Pooled remembers the choice; `?lang=tr` or `?lang=ar` in the address picks one directly. The first visit follows the browser's language.

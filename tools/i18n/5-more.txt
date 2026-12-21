@@ -855,13 +855,9 @@ en: Read about it
 tr: Hakkında okuyun
 ar: اقرأ عنه
 
-en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, fill the table with example data.
-tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için tabloyu örnek verilerle doldurun.
-ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف CSV. ولترى كيف يعمل Pooled أولًا، املأ الجدول ببيانات المثال.
-
-en: Load the example data
-tr: Örnek verileri yükle
-ar: تحميل بيانات المثال
+en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, press Example to fill the table with example data.
+tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için Örnek düğmesine basın; tablo örnek verilerle dolar.
+ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف CSV. ولترى كيف يعمل Pooled أولًا، اضغط «مثال» لملء الجدول ببيانات المثال.
 
 en: Waiting for your studies.
 tr: Çalışmalarınız bekleniyor.
@@ -932,3 +928,89 @@ ar: Ctrl + التمرير للتكبير؛ واسحب للتنقل.
 en: Turn your phone sideways for a larger view; use + to zoom and drag to move around.
 tr: Daha büyük görmek için telefonunuzu yan çevirin; yakınlaştırmak için + kullanın ve gezinmek için sürükleyin.
 ar: أدِر هاتفك أفقيًا لرؤية أكبر؛ واستخدم + للتكبير واسحب للتنقل.
+
+# ---- Interpretation in the Summary
+
+en: Interpretation
+tr: Yorum
+ar: التفسير
+
+en: <b>Consistent results.</b> The studies agree well: I² is {i2}%, so little of the spread between them goes beyond chance.
+tr: <b>Tutarlı sonuçlar.</b> Çalışmalar birbiriyle iyi uyuşuyor: I² %{i2}; aralarındaki farkın şansın ötesine geçen kısmı küçük.
+ar: <b>نتائج متسقة.</b> تتفق الدراسات جيدًا: I² يساوي {i2}%، فالقليل من التباين بينها يتجاوز ما تفسره الصدفة.
+
+en: <b>Some inconsistency.</b> I² is {i2}%: part of the spread between the studies may come from real differences in patients, settings or methods.
+tr: <b>Bir miktar tutarsızlık.</b> I² %{i2}: çalışmalar arasındaki farkın bir kısmı hastalar, ortamlar veya yöntemlerdeki gerçek farklılıklardan kaynaklanıyor olabilir.
+ar: <b>بعض عدم الاتساق.</b> I² يساوي {i2}%: قد يرجع جزء من التباين بين الدراسات إلى فروق حقيقية في المرضى أو الظروف أو الطرق.
+
+en: <b>Substantial inconsistency.</b> I² is {i2}%: the studies differ more than chance explains. Look for reasons, for example with a subgroup column or a covariate.
+tr: <b>Belirgin tutarsızlık.</b> I² %{i2}: çalışmalar şansın açıklayabileceğinden daha fazla farklılaşıyor. Nedenlerini arayın; örneğin bir alt grup sütunu veya bir ortak değişkenle.
+ar: <b>عدم اتساق كبير.</b> I² يساوي {i2}%: تختلف الدراسات أكثر مما تفسره الصدفة. ابحث عن الأسباب، مثلًا بعمود للمجموعات الفرعية أو بمتغير مشترك.
+
+en: <b>Considerable inconsistency.</b> I² is {i2}%: the studies disagree a lot, so one pooled number may hide important differences. Look for the reasons before relying on it.
+tr: <b>Yüksek tutarsızlık.</b> I² %{i2}: çalışmalar birbirinden çok farklı, bu yüzden tek bir birleştirilmiş sayı önemli farkları gizleyebilir. Ona güvenmeden önce nedenlerini arayın.
+ar: <b>عدم اتساق شديد.</b> I² يساوي {i2}%: تختلف الدراسات كثيرًا، لذا قد يخفي رقم مجمَّع واحد فروقًا مهمة. ابحث عن الأسباب قبل الاعتماد عليه.
+
+en: <b>In a new study</b>, the true value would likely lie between {lo} and {hi}.
+tr: <b>Yeni bir çalışmada</b> gerçek değer büyük olasılıkla {lo} ile {hi} arasında olur.
+ar: <b>في دراسة جديدة</b>، يُرجَّح أن تقع القيمة الحقيقية بين {lo} و{hi}.
+
+en: <b>In a new study</b>, the true effect would likely lie between {lo} and {hi}. That range includes no effect, so in some settings the effect may be absent or reversed.
+tr: <b>Yeni bir çalışmada</b> gerçek etki büyük olasılıkla {lo} ile {hi} arasında olur. Bu aralık etkisizliği de içerdiğinden, bazı ortamlarda etki görülmeyebilir veya tersine dönebilir.
+ar: <b>في دراسة جديدة</b>، يُرجَّح أن يقع الأثر الحقيقي بين {lo} و{hi}. يشمل هذا المدى انعدام الأثر، فقد يغيب الأثر أو ينعكس في بعض الظروف.
+
+en: <b>In a new study</b>, the true effect would likely lie between {lo} and {hi}, on the same side of no effect as the pooled result.
+tr: <b>Yeni bir çalışmada</b> gerçek etki büyük olasılıkla {lo} ile {hi} arasında, birleştirilmiş sonuçla etkisizliğin aynı tarafında olur.
+ar: <b>في دراسة جديدة</b>، يُرجَّح أن يقع الأثر الحقيقي بين {lo} و{hi}، في الجهة نفسها من انعدام الأثر التي تقع فيها النتيجة المجمَّعة.
+
+en: <b>Few studies.</b> With {k} studies the variation between them is hard to estimate, so read the random-effects result with caution.
+tr: <b>Az çalışma.</b> Yalnızca {k} çalışma olduğunda aralarındaki değişkenliği tahmin etmek zordur; rastgele etkiler sonucunu dikkatle yorumlayın.
+ar: <b>دراسات قليلة.</b> مع {k} دراسات فقط يصعب تقدير التباين بينها، فاقرأ نتيجة نموذج الآثار العشوائية بحذر.
+
+en: The Hartung-Knapp option in Model gives a more cautious confidence interval.
+tr: Model bölümündeki Hartung-Knapp seçeneği daha temkinli bir güven aralığı verir.
+ar: يعطي خيار Hartung-Knapp في قسم النموذج فترة ثقة أكثر تحفظًا.
+
+en: <b>Check the result.</b> The Leave-one-out tab shows whether one study drives it, and the Funnel plot tab looks for small-study effects.
+tr: <b>Sonucu sınayın.</b> Birini dışarıda bırakma sekmesi sonucu tek bir çalışmanın belirleyip belirlemediğini gösterir; Huni grafiği sekmesi küçük çalışma etkilerini arar.
+ar: <b>تحقَّق من النتيجة.</b> يبيّن تبويب «حذف دراسة في كل مرة» ما إذا كانت دراسة واحدة تقودها، ويبحث تبويب «مخطط القمع» عن آثار الدراسات الصغيرة.
+
+en: Results paragraph
+tr: Bulgular paragrafı
+ar: فقرة النتائج
+
+en: Copy paragraph
+tr: Paragrafı kopyala
+ar: نسخ الفقرة
+
+en: A common-effect meta-analysis of {k} studies gave a pooled {measure} of {est} ({ci}).
+tr: {k} çalışmanın ortak etki meta-analizinde birleştirilmiş {measure} {est} bulundu ({ci}).
+ar: أعطى تحليل تلوي بنموذج الأثر المشترك لـ{k} دراسات قيمة مجمَّعة لـ{measure} قدرها {est} ({ci}).
+
+en: A random-effects meta-analysis of {k} studies gave a pooled {measure} of {est} ({ci}).
+tr: {k} çalışmanın rastgele etkiler meta-analizinde birleştirilmiş {measure} {est} bulundu ({ci}).
+ar: أعطى تحليل تلوي بنموذج الآثار العشوائية لـ{k} دراسات قيمة مجمَّعة لـ{measure} قدرها {est} ({ci}).
+
+en: A random-effects meta-analysis of {k} studies ({m} estimator of τ²) gave a pooled {measure} of {est} ({ci}).
+tr: {k} çalışmanın rastgele etkiler meta-analizinde (τ² için {m} tahmin edicisi) birleştirilmiş {measure} {est} bulundu ({ci}).
+ar: أعطى تحليل تلوي بنموذج الآثار العشوائية لـ{k} دراسات (مقدِّر {m} لـτ²) قيمة مجمَّعة لـ{measure} قدرها {est} ({ci}).
+
+en: A random-effects meta-analysis of {k} studies ({m} estimator of τ², Hartung-Knapp confidence interval) gave a pooled {measure} of {est} ({ci}).
+tr: {k} çalışmanın rastgele etkiler meta-analizinde (τ² için {m} tahmin edicisi, Hartung-Knapp güven aralığı) birleştirilmiş {measure} {est} bulundu ({ci}).
+ar: أعطى تحليل تلوي بنموذج الآثار العشوائية لـ{k} دراسات (مقدِّر {m} لـτ²، وفترة ثقة Hartung-Knapp) قيمة مجمَّعة لـ{measure} قدرها {est} ({ci}).
+
+en: Heterogeneity: I² = {i2}% (95% CI {lo}% to {hi}%), τ² = {tau2}, Q = {q} (df = {df}, {p}).
+tr: Heterojenlik: I² = %{i2} (%95 GA %{lo} – %{hi}), τ² = {tau2}, Q = {q} (sd = {df}, {p}).
+ar: عدم التجانس: ⁦I² = {i2}%⁩ (فترة الثقة 95% من {lo}% إلى {hi}%)، ⁦τ² = {tau2}⁩، ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).
+
+en: Heterogeneity: I² = {i2}%, τ² = {tau2}, Q = {q} (df = {df}, {p}).
+tr: Heterojenlik: I² = %{i2}, τ² = {tau2}, Q = {q} (sd = {df}, {p}).
+ar: عدم التجانس: ⁦I² = {i2}%⁩، ⁦τ² = {tau2}⁩، ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).
+
+en: The 95% prediction interval was {lo} to {hi}.
+tr: %95 tahmin aralığı {lo} – {hi} idi.
+ar: كانت فترة التنبؤ 95% من {lo} إلى {hi}.
+
+en: The test for subgroup differences gave Q = {q} (df = {df}, {p}).
+tr: Alt gruplar arası fark testi: Q = {q} (sd = {df}, {p}).
+ar: أعطى اختبار الفروق بين المجموعات الفرعية ⁦Q = {q}⁩ (درجات الحرية = {df}، {p}).

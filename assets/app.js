@@ -125,6 +125,13 @@ function applyExample(k) {
   if (ex) for (const [on, col, lab, name] of [['use_sub', 'subgroup', 'sub', 'sub'], ['use_cov', 'cov', 'cov', 'covName']]) if (m[on]) { st.data[k].forEach((r, i) => { r[col] = ex[col][i] ?? ''; }); m.labels[lab] = ex[name]; }
 }
 const isBlank = (R, cols) => R.every(r => cols.every(c => String(r[c.key] ?? '').trim() === ''));
+// Take a type back to a clean start: no extra columns, and no labels or reference treatment left from the example.
+function cleanStart(k, m) {
+  const X = SCENARIOS[k].example;
+  m.use_sub = false; m.use_cov = false; m.labels.sub = ''; m.labels.cov = '';
+  for (const [key, v] of Object.entries(X.labels || {})) if (m.labels[key] === v) m.labels[key] = '';
+  if (X.ref && m.ref === X.ref) { const d = defaultsFor(k); m.ref = d.ref; m.small = d.small; }
+}
 // The columns of the current table, including any extra ones switched on.
 const COLS = () => colsOf(st.scn, cur());
 const isNet = (scn = st.scn) => Boolean(SCENARIOS[scn]?.network);
@@ -168,6 +175,8 @@ function loadSaved() {
       for (const k of SKEYS) {
         if (Array.isArray(raw.data?.[k])) base.data[k] = raw.data[k];
         if (raw.model?.[k]) base.model[k] = { ...base.model[k], ...raw.model[k], labels: { ...base.model[k].labels, ...(raw.model[k].labels || {}) } };
+        // An empty table opens clean, without columns or labels left over from an earlier example.
+        if (isBlank(base.data[k], colsOf(k, base.model[k]))) { cleanStart(k, base.model[k]); base.data[k] = blankRows(k, base.model[k]); }
       }
       base.plot = { ...PLOT_DEFAULTS, ...cleanPlot(raw.plot, { keepRaw: true }) };
       // Before v1.2 the colour pickers showed #808080 while meta drew its default grey (#bebebe).
@@ -400,9 +409,15 @@ function setScenario(k, example = false) {
 }
 
 const undoStack = [];
-function pushHistory() { undoStack.push(clone(rows())); if (undoStack.length > 60) undoStack.shift(); updateUndo(); }
+// Each undo step keeps the table and its settings (labels, extra columns), so undoing an example or a clear is exact.
+const snap = () => clone({ rows: rows(), model: cur() });
+function pushHistory() { undoStack.push(snap()); if (undoStack.length > 60) undoStack.shift(); updateUndo(); }
 function updateUndo() { $('b-undo').disabled = !undoStack.length; }
-$('b-undo').addEventListener('click', () => { if (!undoStack.length) return; st.data[st.scn] = undoStack.pop(); updateUndo(); renderGrid(); changed(); });
+$('b-undo').addEventListener('click', () => {
+  if (!undoStack.length) return;
+  const s = undoStack.pop(); st.data[st.scn] = s.rows; Object.assign(cur(), s.model);
+  updateUndo(); renderGrid(); renderModel(); changed();
+});
 
 // A column's heading: the name you gave an extra column, else its standard label.
 const colLabel = c => (c.key === 'subgroup' && cur().labels.sub) || (c.key === 'cov' && cur().labels.cov) || t(c.label);
@@ -439,7 +454,7 @@ function toggleExtra(which) {
 $('b-col-sub').addEventListener('click', () => toggleExtra('sub'));
 $('b-col-cov').addEventListener('click', () => toggleExtra('cov'));
 let editSnap = null;
-$('grid').addEventListener('focusin', e => { if (e.target.matches('input')) editSnap = clone(rows()); });
+$('grid').addEventListener('focusin', e => { if (e.target.matches('input')) editSnap = snap(); });
 $('grid').addEventListener('input', e => {
   const t = e.target; if (!t.matches('input')) return;
   rows()[+t.dataset.r][t.dataset.c] = t.value;
@@ -447,7 +462,7 @@ $('grid').addEventListener('input', e => {
 });
 $('grid').addEventListener('change', e => {
   if (!e.target.matches('input') || !editSnap) return;
-  undoStack.push(editSnap); editSnap = clone(rows()); if (undoStack.length > 60) undoStack.shift(); updateUndo();
+  undoStack.push(editSnap); editSnap = snap(); if (undoStack.length > 60) undoStack.shift(); updateUndo();
 });
 $('grid').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
@@ -478,8 +493,8 @@ function addRow() {
 $('b-add').addEventListener('click', () => { pushHistory(); addRow(); changed(); const n = rows().length - 1; $(`g-${n}-0`)?.focus(); });
 $('b-clear').addEventListener('click', () => {
   pushHistory();
-  st.data[st.scn] = [0, 1, 2].map(() => Object.fromEntries(COLS().map(c => [c.key, ''])));
-  renderGrid(); changed(); toast(t('Table cleared. Undo brings it back.'));
+  cleanStart(st.scn, cur()); st.data[st.scn] = blankRows(st.scn, cur());
+  renderGrid(); renderModel(); changed(); toast(t('Table cleared. Undo brings it back.'));
 });
 // Load the example into the current table. Undo puts back what was there.
 function loadExample() {
@@ -744,6 +759,7 @@ function validate() {
   const seen = new Map();
   const blank = isBlank(rows(), cols);
   $('empty-hint').hidden = !blank;
+  $('b-example').classList.toggle('primary', blank);
   rows().forEach((r, i) => {
     const filled = cols.some(c => String(r[c.key] ?? '').trim() !== '');
     if (!filled) return;
@@ -1118,8 +1134,7 @@ function renderNetWaiting() {
 // ---------------------------------------------------------------- summary
 const modelName = f => t(f.random && !f.common ? 'Random-effects model' : f.common && !f.random ? 'Common-effect model' : 'Random- and common-effect models');
 function renderEmpty() {
-  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Results appear here')}</h2><p>${t('Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.')}</p>` +
-    (isBlank(rows(), COLS()) ? `<p><button class="btn sm" type="button" data-load-example>${t('Load the example data')}</button></p>` : '') + '</div>';
+  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Results appear here')}</h2><p>${t('Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.')}</p></div>`;
 }
 function renderError(msg, notes = []) {
   $('p-summary').innerHTML = `<div class="err-box" role="alert"><b>${t('R could not fit this model')}</b>${esc(msg)}</div>` +
@@ -1215,12 +1230,54 @@ function renderSummary() {
         <p>${t(piOk ? (piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
     </div>
     ${f.subgroup ? subgroupHTML(f, show) : ''}
+    ${interpretHTML(f, show, piOk, piCross)}
     <h3 class="h3">${t('Studies')}</h3>
     <div class="scroll"><table class="data stack"><thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead>
       <tbody>${studyRows}<tr class="pooled"><td data-l="${H[0]}">${t(f.random ? 'Random effects' : 'Common effect')}</td><td data-l="${H[1]}">${ltr(show(P.est))}</td><td data-l="${H[2]}">${ltr(`[${show(P.lower)}; ${show(P.upper)}]`)}</td><td data-l="${H[3]}">${ltr('100%')}</td></tr></tbody></table></div>
     <p class="plot-meta" style="margin-top:10px">${esc(methodLine)}${n !== f.k ? ' · ' + esc(t(n - f.k === 1 ? '1 study not pooled' : '{n} studies not pooled', { n: n - f.k })) : ''}</p>
     ${f.notes?.length ? `<div class="notes"><p><b>${t('Notes from meta')}</b></p>${f.notes.map(x => `<p dir="ltr">${esc(x)}</p>`).join('')}</div>` : ''}`;
 }
+
+// Interpretation: what the whole result means in plain words, and a results paragraph to copy into a paper.
+let resultsParagraph = '';
+function interpretHTML(f, show, piOk, piCross) {
+  const i2 = (f.het.I2 ?? 0) * 100, i2s = fmt(i2, 0);
+  const single = ['proportion', 'mean'].includes(f.scn);
+  const pts = [t(i2 < 30 ? '<b>Consistent results.</b> The studies agree well: I² is {i2}%, so little of the spread between them goes beyond chance.'
+    : i2 < 50 ? '<b>Some inconsistency.</b> I² is {i2}%: part of the spread between the studies may come from real differences in patients, settings or methods.'
+    : i2 < 75 ? '<b>Substantial inconsistency.</b> I² is {i2}%: the studies differ more than chance explains. Look for reasons, for example with a subgroup column or a covariate.'
+    : '<b>Considerable inconsistency.</b> I² is {i2}%: the studies disagree a lot, so one pooled number may hide important differences. Look for the reasons before relying on it.', { i2: i2s })];
+  if (piOk) pts.push(t(single ? '<b>In a new study</b>, the true value would likely lie between {lo} and {hi}.'
+    : piCross ? '<b>In a new study</b>, the true effect would likely lie between {lo} and {hi}. That range includes no effect, so in some settings the effect may be absent or reversed.'
+    : '<b>In a new study</b>, the true effect would likely lie between {lo} and {hi}, on the same side of no effect as the pooled result.', { lo: ltr(show(f.predict.lower)), hi: ltr(show(f.predict.upper)) }));
+  if (f.random && f.k < 5) pts.push(t('<b>Few studies.</b> With {k} studies the variation between them is hard to estimate, so read the random-effects result with caution.', { k: f.k })
+    + (f.method_random_ci !== 'HK' ? ' ' + t('The Hartung-Knapp option in Model gives a more cautious confidence interval.') : ''));
+  pts.push(t('<b>Check the result.</b> The Leave-one-out tab shows whether one study drives it, and the Funnel plot tab looks for small-study effects.'));
+  resultsParagraph = resultsText(f, show);
+  return `<h3 class="h3">${t('Interpretation')}</h3>
+    <ul class="interp">${pts.map(p => `<li>${p}</li>`).join('')}</ul>
+    <div class="rtext"><div class="rtext-h"><b>${t('Results paragraph')}</b><button class="btn sm" type="button" data-copy-results>${t('Copy paragraph')}</button></div>
+      <p>${esc(resultsParagraph)}</p></div>`;
+}
+// Plain text, so it pastes cleanly into a manuscript. In Arabic, numbers are isolated so a minus sign stays in front.
+function resultsText(f, show) {
+  const P = f.random ? f.pooled_random : f.pooled_common, het = f.het;
+  const n = s => isRTL() ? `\u2066${s}\u2069` : s;
+  const pOk = P.p != null && Number.isFinite(P.p);
+  const ci = t('95% CI {lo} to {hi}', { lo: n(show(P.lower)), hi: n(show(P.upper)) }) + (pOk ? '; ' + n(pText(P.p)) : '');
+  const v = { k: f.k, m: f.method_tau, measure: lower(smName(f.sm)), est: n(show(P.est)), ci };
+  const glmm = f.scn === 'proportion' && f.method === 'GLMM';
+  const out = [t(!f.random ? 'A common-effect meta-analysis of {k} studies gave a pooled {measure} of {est} ({ci}).'
+    : glmm ? 'A random-effects meta-analysis of {k} studies gave a pooled {measure} of {est} ({ci}).'
+    : f.method_random_ci === 'HK' ? 'A random-effects meta-analysis of {k} studies ({m} estimator of τ², Hartung-Knapp confidence interval) gave a pooled {measure} of {est} ({ci}).'
+    : 'A random-effects meta-analysis of {k} studies ({m} estimator of τ²) gave a pooled {measure} of {est} ({ci}).', v)];
+  const h = { i2: n(fmt((het.I2 ?? 0) * 100, 1)), lo: n(fmt((het.I2_lower ?? 0) * 100, 0)), hi: n(fmt((het.I2_upper ?? 0) * 100, 0)), tau2: n(fmt(het.tau2, 4)), q: n(fmt(het.Q, 2)), df: het.df_Q, p: n(pText(het.p_Q)) };
+  out.push(t(het.I2_lower != null ? 'Heterogeneity: I² = {i2}% (95% CI {lo}% to {hi}%), τ² = {tau2}, Q = {q} (df = {df}, {p}).' : 'Heterogeneity: I² = {i2}%, τ² = {tau2}, Q = {q} (df = {df}, {p}).', h));
+  if (f.random && f.prediction && Number.isFinite(f.predict?.lower)) out.push(t('The 95% prediction interval was {lo} to {hi}.', { lo: n(show(f.predict.lower)), hi: n(show(f.predict.upper)) }));
+  if (f.subgroup) out.push(t('The test for subgroup differences gave Q = {q} (df = {df}, {p}).', { q: n(fmt(f.subgroup.Q_b, 2)), df: f.subgroup.df_b, p: n(pText(f.subgroup.p_b)) }));
+  return out.join(' ');
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-copy-results]') && resultsParagraph) copyText(resultsParagraph); });
 
 // Subgroups: each subgroup's pooled estimate and the test for subgroup differences.
 function subgroupHTML(f, show) {

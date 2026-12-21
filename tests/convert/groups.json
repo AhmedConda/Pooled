@@ -1,0 +1,273 @@
+{
+  "about": "Combining subgroups, lists of values, and percentages to events",
+  "seed": 1,
+  "cases": [
+    {
+      "id": "two subgroups",
+      "kind": "combine",
+      "in": {
+        "groups": [
+          {
+            "n": 18,
+            "mean": 5.1,
+            "sd": 1.2
+          },
+          {
+            "n": 25,
+            "mean": 6.4,
+            "sd": 1.9
+          }
+        ]
+      },
+      "out": {
+        "n": 43,
+        "mean": 5.85581395348837,
+        "sd": 1.75123117583865
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "three subgroups",
+      "kind": "combine",
+      "in": {
+        "groups": [
+          {
+            "n": 18,
+            "mean": 5.1,
+            "sd": 1.2
+          },
+          {
+            "n": 25,
+            "mean": 6.4,
+            "sd": 1.9
+          },
+          {
+            "n": 9,
+            "mean": 2.2,
+            "sd": 0.8
+          }
+        ]
+      },
+      "out": {
+        "n": 52,
+        "mean": 5.22307692307692,
+        "sd": 2.13923345118589
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "same mean",
+      "kind": "combine",
+      "in": {
+        "groups": [
+          {
+            "n": 40,
+            "mean": -3,
+            "sd": 2
+          },
+          {
+            "n": 40,
+            "mean": -3,
+            "sd": 2
+          }
+        ]
+      },
+      "out": {
+        "n": 80,
+        "mean": -3,
+        "sd": 1.98730145891548
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "five subgroups",
+      "kind": "combine",
+      "in": {
+        "groups": [
+          {
+            "n": 6,
+            "mean": 10,
+            "sd": 1
+          },
+          {
+            "n": 11,
+            "mean": 12,
+            "sd": 2
+          },
+          {
+            "n": 30,
+            "mean": 9,
+            "sd": 3
+          },
+          {
+            "n": 8,
+            "mean": 14,
+            "sd": 1.5
+          },
+          {
+            "n": 21,
+            "mean": 11,
+            "sd": 2.2
+          }
+        ]
+      },
+      "out": {
+        "n": 76,
+        "mean": 10.5921052631579,
+        "sd": 2.86334364722526
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "list of 5 values from 3",
+      "kind": "list",
+      "in": {
+        "values": [3, 5, 4, 8, 6]
+      },
+      "out": {
+        "n": 5,
+        "mean": 5.2,
+        "sd": 1.92353840616713
+      },
+      "source": "base R"
+    },
+    {
+      "id": "list of 4 values from -1.5",
+      "kind": "list",
+      "in": {
+        "values": [-1.5, 0, 2.25, 0.4]
+      },
+      "out": {
+        "n": 4,
+        "mean": 0.2875,
+        "sd": 1.54292741242095
+      },
+      "source": "base R"
+    },
+    {
+      "id": "list of 7 values from 120.5",
+      "kind": "list",
+      "in": {
+        "values": [120.5, 118, 131, 127.2, 140, 99.9, 125]
+      },
+      "out": {
+        "n": 7,
+        "mean": 123.085714285714,
+        "sd": 12.5129837330975
+      },
+      "source": "base R"
+    },
+    {
+      "id": "30% of 40",
+      "kind": "percent_events",
+      "in": {
+        "pct": 30,
+        "decimals": 0,
+        "n": 40
+      },
+      "out": {
+        "events": 12,
+        "fits": true
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "33% of 40",
+      "kind": "percent_events",
+      "in": {
+        "pct": 33,
+        "decimals": 0,
+        "n": 40
+      },
+      "out": {
+        "events": 13,
+        "fits": true
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "31% of 40",
+      "kind": "percent_events",
+      "in": {
+        "pct": 31,
+        "decimals": 0,
+        "n": 40
+      },
+      "out": {
+        "events": 12,
+        "fits": false
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "12.5% of 56",
+      "kind": "percent_events",
+      "in": {
+        "pct": 12.5,
+        "decimals": 1,
+        "n": 56
+      },
+      "out": {
+        "events": 7,
+        "fits": true
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "36.4% of 55",
+      "kind": "percent_events",
+      "in": {
+        "pct": 36.4,
+        "decimals": 1,
+        "n": 55
+      },
+      "out": {
+        "events": 20,
+        "fits": true
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "36.8% of 55",
+      "kind": "percent_events",
+      "in": {
+        "pct": 36.8,
+        "decimals": 1,
+        "n": 55
+      },
+      "out": {
+        "events": 20,
+        "fits": false
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "0% of 29",
+      "kind": "percent_events",
+      "in": {
+        "pct": 0,
+        "decimals": 0,
+        "n": 29
+      },
+      "out": {
+        "events": 0,
+        "fits": true
+      },
+      "source": "search over every possible count"
+    },
+    {
+      "id": "100% of 27",
+      "kind": "percent_events",
+      "in": {
+        "pct": 100,
+        "decimals": 0,
+        "n": 27
+      },
+      "out": {
+        "events": 27,
+        "fits": true
+      },
+      "source": "search over every possible count"
+    }
+  ]
+}

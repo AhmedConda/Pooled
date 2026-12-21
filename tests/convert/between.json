@@ -1,0 +1,387 @@
+{
+  "about": "Differences between groups to SDs and standardised mean differences",
+  "seed": 1,
+  "cases": [
+    {
+      "id": "p value to SD, n 20 and 20",
+      "kind": "p_sd",
+      "in": {
+        "md": 1.2,
+        "p": 0.0653976123552525,
+        "tails": 2,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "sd": 2
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI of a difference by t, n 20 and 20",
+      "kind": "ci_sd_t",
+      "in": {
+        "lower": -0.0803392879828135,
+        "upper": 2.48033928798281,
+        "level": 0.95,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "sd": 2
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI of a difference by z, n 20 and 20",
+      "kind": "ci_sd_z",
+      "in": {
+        "lower": -0.0395900646091234,
+        "upper": 2.43959006460912,
+        "level": 0.95,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "sd": 2
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI of a difference by t, n 20 and 20",
+      "kind": "ci_sd_t",
+      "in": {
+        "lower": -0.514939605757897,
+        "upper": 2.9149396057579,
+        "level": 0.99,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "sd": 2
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI of a difference by z, n 20 and 20",
+      "kind": "ci_sd_z",
+      "in": {
+        "lower": -0.429097492603953,
+        "upper": 2.82909749260395,
+        "level": 0.99,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "sd": 2
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "one-tailed p value to SMD, n 20 and 20",
+      "kind": "p_smd",
+      "in": {
+        "p": 0.0326988061776262,
+        "tails": 1,
+        "direction": 1,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "d": 0.6,
+        "se": 0.323264597504892
+      },
+      "source": "raw data, t.test and meta"
+    },
+    {
+      "id": "two-tailed p value to SMD, n 20 and 20",
+      "kind": "p_smd",
+      "in": {
+        "p": 0.0653976123552525,
+        "tails": 2,
+        "direction": 1,
+        "n1": 20,
+        "n2": 20
+      },
+      "out": {
+        "d": 0.6,
+        "se": 0.323264597504892
+      },
+      "source": "raw data, t.test and meta"
+    },
+    {
+      "id": "p value to SD, n 15 and 34",
+      "kind": "p_sd",
+      "in": {
+        "md": -6.5,
+        "p": 0.0288415441922964,
+        "tails": 2,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "sd": 9.3
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI of a difference by t, n 15 and 34",
+      "kind": "ci_sd_t",
+      "in": {
+        "lower": -12.2991970073343,
+        "upper": -0.700802992665718,
+        "level": 0.95,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "sd": 9.3
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI of a difference by z, n 15 and 34",
+      "kind": "ci_sd_z",
+      "in": {
+        "lower": -12.1499420258504,
+        "upper": -0.85005797414961,
+        "level": 0.95,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "sd": 9.3
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI of a difference by t, n 15 and 34",
+      "kind": "ci_sd_t",
+      "in": {
+        "lower": -14.2387052648706,
+        "upper": 1.23870526487058,
+        "level": 0.99,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "sd": 9.3
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI of a difference by z, n 15 and 34",
+      "kind": "ci_sd_z",
+      "in": {
+        "lower": -13.9252824788273,
+        "upper": 0.925282478827335,
+        "level": 0.99,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "sd": 9.3
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "one-tailed p value to SMD, n 15 and 34",
+      "kind": "p_smd",
+      "in": {
+        "p": 0.0144207720961482,
+        "tails": 1,
+        "direction": -1,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "d": -0.698924731182796,
+        "se": 0.317904202846449
+      },
+      "source": "raw data, t.test and meta"
+    },
+    {
+      "id": "two-tailed p value to SMD, n 15 and 34",
+      "kind": "p_smd",
+      "in": {
+        "p": 0.0288415441922964,
+        "tails": 2,
+        "direction": -1,
+        "n1": 15,
+        "n2": 34
+      },
+      "out": {
+        "d": -0.698924731182796,
+        "se": 0.317904202846449
+      },
+      "source": "raw data, t.test and meta"
+    },
+    {
+      "id": "p value to SD, n 120 and 95",
+      "kind": "p_sd",
+      "in": {
+        "md": 0.05,
+        "p": 0.00109604838673276,
+        "tails": 2,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "sd": 0.11
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI of a difference by t, n 120 and 95",
+      "kind": "ci_sd_t",
+      "in": {
+        "lower": 0.0202229120882635,
+        "upper": 0.0797770879117366,
+        "level": 0.95,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "sd": 0.11
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI of a difference by z, n 120 and 95",
+      "kind": "ci_sd_z",
+      "in": {
+        "lower": 0.0203921016908691,
+        "upper": 0.079607898309131,
+        "level": 0.95,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "sd": 0.11
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI of a difference by t, n 120 and 95",
+      "kind": "ci_sd_t",
+      "in": {
+        "lower": 0.0107369745031503,
+        "upper": 0.0892630254968498,
+        "level": 0.99,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "sd": 0.11
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI of a difference by z, n 120 and 95",
+      "kind": "ci_sd_z",
+      "in": {
+        "lower": 0.0110886257692881,
+        "upper": 0.088911374230712,
+        "level": 0.99,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "sd": 0.11
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "one-tailed p value to SMD, n 120 and 95",
+      "kind": "p_smd",
+      "in": {
+        "p": 0.000548024193366379,
+        "tails": 1,
+        "direction": 1,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "d": 0.454545454545455,
+        "se": 0.139068836000879
+      },
+      "source": "raw data, t.test and meta"
+    },
+    {
+      "id": "two-tailed p value to SMD, n 120 and 95",
+      "kind": "p_smd",
+      "in": {
+        "p": 0.00109604838673276,
+        "tails": 2,
+        "direction": 1,
+        "n1": 120,
+        "n2": 95
+      },
+      "out": {
+        "d": 0.454545454545455,
+        "se": 0.139068836000879
+      },
+      "source": "raw data, t.test and meta"
+    },
+    {
+      "id": "means and SDs to SMD, n 12 and 10",
+      "kind": "smd",
+      "in": {
+        "n1": 12,
+        "mean1": 5.2,
+        "sd1": 1.1,
+        "n2": 10,
+        "mean2": 4.1,
+        "sd2": 1.4
+      },
+      "out": {
+        "d": 0.884254658163955,
+        "se_d": 0.44844612950902,
+        "g": 0.85060393485561,
+        "se_g": 0.450715782826597,
+        "g_approx": 0.850675367347603
+      },
+      "source": "meta (g uses its default, the exact correction)"
+    },
+    {
+      "id": "means and SDs to SMD, n 56 and 55",
+      "kind": "smd",
+      "in": {
+        "n1": 56,
+        "mean1": -35,
+        "sd1": 26.87,
+        "n2": 55,
+        "mean2": -1,
+        "sd2": 49.5177
+      },
+      "out": {
+        "d": -0.855616315863538,
+        "se_d": 0.198334604780025,
+        "g": -0.849713247964449,
+        "se_g": 0.19850675598653,
+        "g_approx": -0.849715513685169
+      },
+      "source": "meta (g uses its default, the exact correction)"
+    },
+    {
+      "id": "means and SDs to SMD, n 400 and 380",
+      "kind": "smd",
+      "in": {
+        "n1": 400,
+        "mean1": 12.1,
+        "sd1": 3.3,
+        "n2": 380,
+        "mean2": 12.4,
+        "sd2": 3.1
+      },
+      "out": {
+        "d": -0.0936291444289108,
+        "se_d": 0.0716742523173027,
+        "g": -0.0935388511192886,
+        "se_g": 0.0716743657463301,
+        "g_approx": -0.093538855957909
+      },
+      "source": "meta (g uses its default, the exact correction)"
+    }
+  ]
+}

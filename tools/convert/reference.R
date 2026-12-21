@@ -1,0 +1,185 @@
+# Writes the Convert page's reference values: the right answers its JavaScript is tested against.
+#
+#   Rscript tools/convert/reference.R        (run from the repository's folder)
+#   Rscript tools/convert/check.R            (works them out a second way)
+#
+# Needs meta, estmeansd and jsonlite. Where an answer comes from, best first:
+#   1. an R package that does the conversion itself (meta, estmeansd);
+#   2. raw data built to have exactly the given summaries, then summarised or tested by base R
+#      (t.test, sd, cor), so the right answer is known without using a conversion formula;
+#   3. the published formula, where no package has it (Hozo 2005, Bland 2015, Shi 2023, Tierney 2007).
+# The files hold no dates, so running this again changes nothing unless an answer changes.
+suppressWarnings(suppressPackageStartupMessages({ library(meta); library(jsonlite) }))
+out_dir <- Sys.getenv("CONVERT_OUT", "tests/convert")
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+SEED <- 1   # Box-Cox and Cai draw random numbers, so the page and this script must use the same seed
+
+save_cases <- function(file, about, cases) {
+  ids <- vapply(cases, function(x) x$id, ""); stopifnot(!anyDuplicated(ids))
+  doc <- list(about = about, seed = SEED, cases = cases)
+  con <- file(file.path(out_dir, paste0(file, ".json")), "wb"); on.exit(close(con))
+  writeLines(toJSON(doc, auto_unbox = TRUE, digits = NA, pretty = TRUE, null = "null", na = "null"), con, sep = "\n", useBytes = TRUE)
+  message(sprintf("%-9s %3d cases", file, length(cases)))
+}
+case <- function(id, kind, input, out, source) list(id = id, kind = kind, "in" = input, out = out, source = source)
+# n numbers with exactly this mean and SD (a little skewed, so nothing relies on symmetry).
+exact <- function(n, mean, sd) { x <- qgamma(ppoints(n), shape = 4); mean + sd * (x - base::mean(x)) / stats::sd(x) }
+# Two measurements on the same n people with exactly these means, SDs and correlation.
+exact_pair <- function(n, m1, s1, m2, s2, r) {
+  a <- exact(n, 0, 1); b <- residuals(lm(cos(seq_len(n) * 1.7) ~ a)); b <- b / sd(b)
+  list(base = m1 + s1 * a, final = m2 + s2 * (r * a + sqrt(1 - r^2) * b))
+}
+
+# ---------------------------------------------------------------- medians
+by_meta <- function(i, mean, sd) {
+  m <- suppressWarnings(do.call(metamean, c(list(n = i$n, median = i$med, q1 = i$q1, q3 = i$q3, min = i$min, max = i$max, method.mean = mean, method.sd = sd))))
+  list(mean = unname(m$mean), sd = unname(m$sd))
+}
+by_estmeansd <- function(i, fun) {
+  a <- list(min.val = i$min, q1.val = i$q1, med.val = i$med, q3.val = i$q3, max.val = i$max, n = i$n); a <- a[!vapply(a, is.null, NA)]
+  if (fun != "qe.mean.sd" && min(unlist(a)) <= 0) return(list(error = "needs positive values"))
+  set.seed(SEED)
+  tryCatch({ r <- suppressMessages(suppressWarnings(do.call(getExportedValue("estmeansd", fun), a))); if (!is.finite(r$est.mean) || !is.finite(r$est.sd)) stop("no finite estimate"); list(mean = r$est.mean, sd = r$est.sd) },
+    error = function(e) list(error = conditionMessage(e)))
+}
+skew <- function(i) {   # Shi 2023, sections 3.1 to 3.3
+  t1 <- if (!is.null(i$min)) abs(i$min + i$max - 2 * i$med) / (i$max - i$min); t2 <- if (!is.null(i$q1)) abs(i$q1 + i$q3 - 2 * i$med) / (i$q3 - i$q1); n <- i$n
+  r <- if (is.null(t1)) c(t2, 2.65 / sqrt(n) - 6 / n^2) else if (is.null(t2)) c(t1, 1 / log(n + 9) + 2.5 / (n + 1)) else c(max(2.65 * log(0.6 * n) / sqrt(n) * t1, t2), 3 / sqrt(n) - 40 / n^3)
+  list(stat = r[1], cut = r[2], skewed = r[1] > r[2])
+}
+median_case <- function(id, kind, i) {
+  luo <- by_meta(i, "Luo", if (kind == "five") "Shi" else "Wan"); wan <- by_meta(i, "Wan", "Wan")
+  mean <- list(luo = luo$mean, wan = wan$mean); sd <- list(wan = wan$sd); error <- list()
+  if (kind == "iqr") sd$cochrane <- (i$q3 - i$q1) / 1.35
+  if (kind == "range") {
+    mean$hozo <- (i$min + 2 * i$med + i$max) / 4 + (i$min - 2 * i$med + i$max) / (4 * i$n)
+    sd$hozo <- sqrt(1 / 12 * ((i$min - 2 * i$med + i$max)^2 / 4 + (i$max - i$min)^2))
+    sd$hozo_rule <- if (i$n <= 15) sd$hozo else if (i$n <= 70) (i$max - i$min) / 4 else (i$max - i$min) / 6
+  }
+  if (kind == "five") {
+    sd$shi <- luo$sd
+    mean$bland <- (i$min + 2 * i$q1 + 2 * i$med + 2 * i$q3 + i$max) / 8
+    sd$bland <- sqrt((i$min^2 + 2 * i$q1^2 + 2 * i$med^2 + 2 * i$q3^2 + i$max^2) / 16 + (i$min * i$q1 + i$q1 * i$med + i$med * i$q3 + i$q3 * i$max) / 8 - (i$min + 2 * i$q1 + 2 * i$med + 2 * i$q3 + i$max)^2 / 64)
+  }
+  for (k in c("qe", "bc", "cai")) {
+    r <- by_estmeansd(i, c(qe = "qe.mean.sd", bc = "bc.mean.sd", cai = "mln.mean.sd")[[k]])
+    if (is.null(r$error)) { mean[[k]] <- r$mean; sd[[k]] <- r$sd } else error[[k]] <- r$error
+  }
+  o <- list(mean = mean, sd = sd, skew = skew(i)); if (length(error)) o$error <- error
+  case(id, kind, i, o, "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest")
+}
+q <- function(n, q1, med, q3) list(n = n, q1 = q1, med = med, q3 = q3)
+r <- function(n, min, med, max) list(n = n, min = min, med = med, max = max)
+f <- function(n, min, q1, med, q3, max) list(n = n, min = min, q1 = q1, med = med, q3 = q3, max = max)
+IQR_IN <- list("plan example, very skewed" = q(21, 0.04, 0.1, 0.56), "median 4, IQR 2 to 6, n 30" = q(30, 2, 4, 6), "tiny n" = q(10, 12, 15, 19),
+  "last n in Wan's table" = q(201, 55, 62, 70), "first n past Wan's table" = q(202, 55, 62, 70), "large n" = q(640, 1.2, 1.9, 2.5),
+  "negative change" = q(56, -48, -35, -20), "crosses zero" = q(44, -3.5, 0.5, 4), "small decimals" = q(75, 0.0021, 0.0034, 0.0049), "right skew" = q(120, 3, 5, 14))
+RANGE_IN <- list("Hozo formula limit" = r(15, 2, 6, 11), "first n past Hozo's formula" = r(16, 2, 6, 11), "last n in Wan's table" = r(50, 20, 34, 61),
+  "first n past Wan's table" = r(51, 20, 34, 61), "last range/4" = r(70, 20, 41, 61), "first range/6" = r(71, 20, 41, 61), "large n" = r(500, 0.5, 4.1, 9.8), "crosses zero" = r(38, -12, -1, 9), "right skew" = r(90, 1, 3, 40))
+FIVE_IN <- list("symmetric" = f(41, 2, 7, 10, 13, 18), "small n" = f(13, 4, 6, 7.5, 10, 13), "last n in Wan's range table" = f(50, 18, 33, 41, 52, 70), "first n past it" = f(51, 18, 33, 41, 52, 70),
+  "past both tables" = f(202, 18, 33, 41, 52, 70), "right skew" = f(97, 0.2, 1.1, 2, 4.8, 21), "crosses zero" = f(60, -9, -2, 0.5, 3, 8))
+save_cases("median", "Median with IQR, range or both, to mean and SD", c(
+  Map(function(id, i) median_case(paste0("iqr: ", id), "iqr", i), names(IQR_IN), IQR_IN),
+  Map(function(id, i) median_case(paste0("range: ", id), "range", i), names(RANGE_IN), RANGE_IN),
+  Map(function(id, i) median_case(paste0("five: ", id), "five", i), names(FIVE_IN), FIVE_IN)) |> unname())
+
+# ---------------------------------------------------------------- spread
+RAW <- "raw data with exact summaries, then base R"
+S <- list(); add <- function(...) S[[length(S) + 1]] <<- case(...)
+for (a in list(c(8, 5.2, 1.1), c(30, -12.4, 6.35), c(250, 0.034, 0.0121))) {
+  x <- exact(a[1], a[2], a[3]); n <- a[1]
+  add(sprintf("SE of a mean, n %d", n), "se", list(se = sd(x) / sqrt(n), n = n), list(sd = sd(x)), RAW)
+  for (lv in c(0.90, 0.95, 0.99)) {
+    ci <- t.test(x, conf.level = lv)$conf.int; h <- qnorm(1 - (1 - lv) / 2) * sd(x) / sqrt(n)
+    add(sprintf("%g%% CI by t, n %d", 100 * lv, n), "ci_t", list(lower = ci[1], upper = ci[2], level = lv, n = n), list(sd = sd(x)), RAW)
+    add(sprintf("%g%% CI by z, n %d", 100 * lv, n), "ci_z", list(lower = mean(x) - h, upper = mean(x) + h, level = lv, n = n), list(sd = sd(x)), RAW)
+  }
+}
+for (rr in c(-0.3, 0, 0.2, 0.5, 0.8, 0.95)) {
+  p <- exact_pair(24, 62, 9.5, 48, 11.2, rr); d <- p$final - p$base; sb <- sd(p$base); sf <- sd(p$final)
+  add(sprintf("change score, r %g", rr), "change", list(mean_base = mean(p$base), sd_base = sb, mean_final = mean(p$final), sd_final = sf, r = rr), list(mean = mean(d), sd = sd(d)), RAW)
+  add(sprintf("correlation back from the SDs, r %g", rr), "r", list(sd_base = sb, sd_final = sf, sd_change = sd(d)), list(r = cor(p$base, p$final)), RAW)
+  cb <- t.test(p$base)$conf.int; cf <- t.test(p$final)$conf.int
+  add(sprintf("change from two CIs, r %g", rr), "change_ci", list(n = 24, level = 0.95, base_lower = cb[1], base_upper = cb[2], final_lower = cf[1], final_upper = cf[2], r = rr), list(sd = sd(d)), RAW)
+  add(sprintf("change from two SEs, r %g", rr), "change_se", list(n = 24, se_base = sb / sqrt(24), se_final = sf / sqrt(24), r = rr), list(sd = sd(d)), RAW)
+}
+two_medians <- function(id, kind, b, fin, rr) {
+  B <- by_meta(b, "Luo", "Wan"); F <- by_meta(fin, "Luo", "Wan"); p <- exact_pair(b$n, B$mean, B$sd, F$mean, F$sd, rr); d <- p$final - p$base
+  add(id, kind, list(base = b, final = fin, r = rr), list(mean_base = B$mean, sd_base = B$sd, mean_final = F$mean, sd_final = F$sd, mean = mean(d), sd = sd(d)), "meta for each time point, then raw data")
+}
+two_medians("change from median and IQR, r 0.5", "change_iqr", q(32, 40, 52, 66), q(32, 18, 25, 38), 0.5)
+two_medians("change from median and IQR, r 0.2", "change_iqr", q(32, 40, 52, 66), q(32, 18, 25, 38), 0.2)
+two_medians("change from median and range, r 0.5", "change_range", r(28, 10, 52, 95), r(28, 4, 25, 70), 0.5)
+# Percent change is arithmetic; the CI is scaled from the baseline mean (approximate by design).
+for (a in list(c(50, -20, -30, -10), c(7.4, 12.5, 4, 21))) add(sprintf("percent change %g%%", a[2]), "percent", list(base = a[1], pct = a[2], pct_lower = a[3], pct_upper = a[4]),
+  list(mean = a[1] + a[1] * a[2] / 100, lower = a[1] + a[1] * a[3] / 100, upper = a[1] + a[1] * a[4] / 100), "arithmetic")
+save_cases("spread", "SE, CI, correlation and change scores to SD", S)
+
+# ---------------------------------------------------------------- between groups
+S <- list()
+for (a in list(c(20, 20, 6.1, 4.9, 2), c(15, 34, 41, 47.5, 9.3), c(120, 95, 0.52, 0.47, 0.11))) {
+  n1 <- a[1]; n2 <- a[2]; x <- exact(n1, a[3], a[5]); y <- exact(n2, a[4], a[5]); tag <- sprintf("n %d and %d", n1, n2)   # equal SDs, as the method assumes
+  tt <- t.test(x, y, var.equal = TRUE); md <- mean(x) - mean(y)
+  add(paste("p value to SD,", tag), "p_sd", list(md = md, p = tt$p.value, tails = 2, n1 = n1, n2 = n2), list(sd = sd(x)), RAW)
+  for (lv in c(0.95, 0.99)) {
+    ci <- t.test(x, y, var.equal = TRUE, conf.level = lv)$conf.int; h <- qnorm(1 - (1 - lv) / 2) * sd(x) * sqrt(1 / n1 + 1 / n2)
+    add(sprintf("%g%% CI of a difference by t, %s", 100 * lv, tag), "ci_sd_t", list(lower = ci[1], upper = ci[2], level = lv, n1 = n1, n2 = n2), list(sd = sd(x)), RAW)
+    add(sprintf("%g%% CI of a difference by z, %s", 100 * lv, tag), "ci_sd_z", list(lower = md - h, upper = md + h, level = lv, n1 = n1, n2 = n2), list(sd = sd(x)), RAW)
+  }
+  coh <- metacont(n1, mean(x), sd(x), n2, mean(y), sd(y), sm = "SMD", method.smd = "Cohen", exact.smd = FALSE)
+  one <- t.test(x, y, var.equal = TRUE, alternative = if (md > 0) "greater" else "less")$p.value
+  for (tl in 1:2) add(sprintf("%s p value to SMD, %s", c("one-tailed", "two-tailed")[tl], tag), "p_smd", list(p = if (tl == 1) one else tt$p.value, tails = tl, direction = sign(md), n1 = n1, n2 = n2), list(d = coh$TE, se = coh$seTE), "raw data, t.test and meta")
+}
+for (a in list(c(12, 5.2, 1.1, 10, 4.1, 1.4), c(56, -35, 26.87, 55, -1, 49.5177), c(400, 12.1, 3.3, 380, 12.4, 3.1))) {
+  g <- function(...) metacont(a[1], a[2], a[3], a[4], a[5], a[6], sm = "SMD", ...)
+  d <- g(method.smd = "Cohen", exact.smd = FALSE); h <- g(method.smd = "Hedges", exact.smd = TRUE); ha <- g(method.smd = "Hedges", exact.smd = FALSE)
+  add(sprintf("means and SDs to SMD, n %d and %d", a[1], a[4]), "smd", list(n1 = a[1], mean1 = a[2], sd1 = a[3], n2 = a[4], mean2 = a[5], sd2 = a[6]),
+    list(d = d$TE, se_d = d$seTE, g = h$TE, se_g = h$seTE, g_approx = ha$TE), "meta (g uses its default, the exact correction)")
+}
+save_cases("between", "Differences between groups to SDs and standardised mean differences", S)
+
+# ---------------------------------------------------------------- groups
+S <- list()
+combine <- function(id, gs) { x <- unlist(lapply(gs, function(g) exact(g$n, g$mean, g$sd))); add(id, "combine", list(groups = gs), list(n = length(x), mean = mean(x), sd = sd(x)), RAW) }
+g <- function(n, mean, sd) list(n = n, mean = mean, sd = sd)
+combine("two subgroups", list(g(18, 5.1, 1.2), g(25, 6.4, 1.9)))
+combine("three subgroups", list(g(18, 5.1, 1.2), g(25, 6.4, 1.9), g(9, 2.2, 0.8)))
+combine("same mean", list(g(40, -3, 2), g(40, -3, 2)))
+combine("five subgroups", list(g(6, 10, 1), g(11, 12, 2), g(30, 9, 3), g(8, 14, 1.5), g(21, 11, 2.2)))
+for (v in list(c(3, 5, 4, 8, 6), c(-1.5, 0, 2.25, 0.4), c(120.5, 118, 131, 127.2, 140, 99.9, 125))) add(sprintf("list of %d values from %g", length(v), v[1]), "list", list(values = v), list(n = length(v), mean = mean(v), sd = sd(v)), "base R")
+# "fits": does the whole number of events give back the percentage as printed, to its own decimals?
+for (a in list(c(30, 40, 0), c(33, 40, 0), c(31, 40, 0), c(12.5, 56, 1), c(36.4, 55, 1), c(36.8, 55, 1), c(0, 29, 0), c(100, 27, 0))) {
+  k <- which.min(abs(100 * (0:a[2]) / a[2] - a[1])) - 1
+  add(sprintf("%s%% of %d", format(a[1]), a[2]), "percent_events", list(pct = a[1], decimals = a[3], n = a[2]), list(events = k, fits = abs(100 * k / a[2] - a[1]) <= 0.5 * 10^-a[3] + 1e-9), "search over every possible count")
+}
+save_cases("groups", "Combining subgroups, lists of values, and percentages to events", S)
+
+# ---------------------------------------------------------------- ratios
+S <- list()
+for (a in list(list("HR", 0.72, 0.55, 0.94, 0.95), list("HR", 0.52, 0.30, 0.92, 0.95), list("OR", 2.41, 1.02, 5.69, 0.95), list("RR", 0.9, 0.81, 1, 0.90), list("RR", 1.35, 0.88, 2.07, 0.99))) {
+  m <- metagen(TE = log(a[[2]]), lower = log(a[[3]]), upper = log(a[[4]]), level.ci = a[[5]], level = a[[5]], sm = a[[1]])
+  add(sprintf("%s %g (%g%% CI %g to %g)", a[[1]], a[[2]], 100 * a[[5]], a[[3]], a[[4]]), "ratio_ci", list(sm = a[[1]], est = a[[2]], lower = a[[3]], upper = a[[4]], level = a[[5]]), list(te = m$TE, se = m$seTE), "meta (metagen)")
+}
+save_cases("ratio", "HR, OR or RR with a CI to the log effect and its SE", S)
+
+# ---------------------------------------------------------------- survival summaries
+# Tierney 2007, methods 1 to 9. Curve methods (10 to 12) and curve reconstruction get their own reference in their build steps.
+S <- list(); TI <- "Tierney 2007 (formula)"
+surv <- function(id, kind, i, v, lnhr, source = TI) add(id, kind, i, list(hr = exp(lnhr), lnhr = lnhr, se = sqrt(1 / v), oe = lnhr * v, v = v), source)
+half_z <- function(p) sqrt(qchisq(1 - p, 1))   # the z of a two-sided p value
+for (a in list(c(34, 41.2, 48, 40.8), c(110, 98.5, 87, 98.5))) surv(sprintf("1: observed %g/%g, expected %g/%g", a[1], a[3], a[2], a[4]), "m1", list(or = a[1], er = a[2], oc = a[3], ec = a[4]), 1 / (1 / a[2] + 1 / a[4]), (a[1] - a[2]) * (1 / a[2] + 1 / a[4]))
+surv("2a: O-E and V", "m2a", list(oe = -7.2, v = 20.4), 20.4, -7.2 / 20.4)
+surv("2b: HR and O-E", "m2b", list(hr = 0.7, oe = -7.2), -7.2 / log(0.7), log(0.7))
+surv("2c: HR and V", "m2c", list(hr = 0.7, v = 20.4), 20.4, log(0.7))
+for (a in list(c(0.72, 0.55, 0.94, 0.95), c(1.3, 0.97, 1.74, 0.90))) { m <- metagen(TE = log(a[1]), lower = log(a[2]), upper = log(a[3]), level.ci = a[4], level = a[4], sm = "HR")
+  surv(sprintf("3: HR %g and its %g%% CI", a[1], 100 * a[4]), "m3", list(hr = a[1], lower = a[2], upper = a[3], level = a[4]), 1 / m$seTE^2, m$TE, "meta (metagen)") }
+for (e in list(c(0.7, 34, 48), c(1.25, 61, 50))) surv(sprintf("4: HR %g, events %d and %d", e[1], e[2], e[3]), "m4", list(hr = e[1], or = e[2], oc = e[3]), 1 / (1 / e[2] + 1 / e[3]), log(e[1]))
+surv("5: HR 0.7, 82 events, 1:1", "m5", list(hr = 0.7, events = 82), 82 / 4, log(0.7))
+for (a in list(c(0.7, 82, 200, 100), c(0.7, 82, 150, 150))) { R <- a[3] / a[4]; surv(sprintf("6: HR %g, %d events, n %d and %d", a[1], a[2], a[3], a[4]), "m6", list(hr = a[1], events = a[2], nr = a[3], nc = a[4]), a[2] * R / (1 + R)^2, log(a[1])) }
+for (p in c(0.03, 0.0004)) for (dr in c(-1, 1)) {
+  tag <- sprintf("p %g, %s", p, if (dr < 0) "favours research" else "favours control")
+  v <- 1 / (1 / 34 + 1 / 48); surv(paste("7:", tag, "events 34 and 48"), "m7", list(p = p, direction = dr, or = 34, oc = 48), v, dr * half_z(p) / sqrt(v))
+  v <- 82 / 4; surv(paste("8:", tag, "82 events, 1:1"), "m8", list(p = p, direction = dr, events = 82), v, dr * half_z(p) / sqrt(v))
+  v <- 82 * 2 / 9; surv(paste("9:", tag, "82 events, n 200 and 100"), "m9", list(p = p, direction = dr, events = 82, nr = 200, nc = 100), v, dr * half_z(p) / sqrt(v))
+}
+save_cases("survival", "Tierney 2007 methods 1 to 9: hazard ratio, ln(HR), SE, O-E and V", S)

@@ -1,0 +1,884 @@
+{
+  "about": "Median with IQR, range or both, to mean and SD",
+  "seed": 1,
+  "cases": [
+    {
+      "id": "iqr: plan example, very skewed",
+      "kind": "iqr",
+      "in": {
+        "n": 21,
+        "q1": 0.04,
+        "med": 0.1,
+        "q3": 0.56
+      },
+      "out": {
+        "mean": {
+          "luo": 0.243714285714286,
+          "wan": 0.233333333333333,
+          "qe": 2.13917486314091,
+          "bc": 1.43003916497808,
+          "cai": 0.228514697201179
+        },
+        "sd": {
+          "wan": 0.412698412698413,
+          "cochrane": 0.385185185185185,
+          "qe": 42.5390009118523,
+          "bc": 12.9499086342002,
+          "cai": 0.148271041675422
+        },
+        "skew": {
+          "stat": 0.769230769230769,
+          "cut": 0.564671966948509,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: median 4, IQR 2 to 6, n 30",
+      "kind": "iqr",
+      "in": {
+        "n": 30,
+        "q1": 2,
+        "med": 4,
+        "q3": 6
+      },
+      "out": {
+        "mean": {
+          "luo": 4,
+          "wan": 4,
+          "qe": 4,
+          "bc": 3.99056756327845,
+          "cai": 4.83213658710224
+        },
+        "sd": {
+          "wan": 3.09597523219814,
+          "cochrane": 2.96296296296296,
+          "qe": 2.9652044370112,
+          "bc": 2.07042289227668,
+          "cai": 4.34068438795724
+        },
+        "skew": {
+          "stat": 0,
+          "cut": 0.47715492579623,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: tiny n",
+      "kind": "iqr",
+      "in": {
+        "n": 10,
+        "q1": 12,
+        "med": 15,
+        "q3": 19
+      },
+      "out": {
+        "mean": {
+          "luo": 15.3695,
+          "wan": 15.3333333333333,
+          "qe": 15.9722457956877,
+          "bc": 16.3024701948322,
+          "cai": 15.5310044936212
+        },
+        "sd": {
+          "wan": 5.80431177446103,
+          "cochrane": 5.18518518518519,
+          "qe": 5.62894638872332,
+          "bc": 6.93739712319158,
+          "cai": 4.70492795224387
+        },
+        "skew": {
+          "stat": 0.142857142857143,
+          "cut": 0.778003579944621,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: last n in Wan's table",
+      "kind": "iqr",
+      "in": {
+        "n": 201,
+        "q1": 55,
+        "med": 62,
+        "q3": 70
+      },
+      "out": {
+        "mean": {
+          "luo": 62.3509701492537,
+          "wan": 62.3333333333333,
+          "qe": 63.0321849480594,
+          "bc": 62.8322972168582,
+          "cai": 62.976025148807
+        },
+        "sd": {
+          "wan": 11.1940298507463,
+          "cochrane": 11.1111111111111,
+          "qe": 11.3651410146266,
+          "bc": 11.7458506127047,
+          "cai": 11.4312706960977
+        },
+        "skew": {
+          "stat": 0.0666666666666667,
+          "cut": 0.186768077027063,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: first n past Wan's table",
+      "kind": "iqr",
+      "in": {
+        "n": 202,
+        "q1": 55,
+        "med": 62,
+        "q3": 70
+      },
+      "out": {
+        "mean": {
+          "luo": 62.3509653465347,
+          "wan": 62.3333333333333,
+          "qe": 63.0321849481409,
+          "bc": 62.8529223128367,
+          "cai": 62.9448633082553
+        },
+        "sd": {
+          "wan": 11.2001245451764,
+          "cochrane": 11.1111111111111,
+          "qe": 11.3651410144647,
+          "bc": 11.7624179149892,
+          "cai": 11.3591118439527
+        },
+        "skew": {
+          "stat": 0.0666666666666667,
+          "cut": 0.186306304946116,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: large n",
+      "kind": "iqr",
+      "in": {
+        "n": 640,
+        "q1": 1.2,
+        "med": 1.9,
+        "q3": 2.5
+      },
+      "out": {
+        "mean": {
+          "luo": 1.86496953125,
+          "wan": 1.86666666666667,
+          "qe": 1.86666666666667,
+          "bc": 1.82776222459065,
+          "cai": 1.83965958418429
+        },
+        "sd": {
+          "wan": 0.965889838948467,
+          "cochrane": 0.962962962962963,
+          "qe": 0.963691442028641,
+          "bc": 0.715318798607623,
+          "cai": 0.751569084712425
+        },
+        "skew": {
+          "stat": 0.0769230769230766,
+          "cut": 0.104735799055578,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: negative change",
+      "kind": "iqr",
+      "in": {
+        "n": 56,
+        "q1": -48,
+        "med": -35,
+        "q3": -20
+      },
+      "out": {
+        "mean": {
+          "luo": -34.2930357142857,
+          "wan": -34.3333333333333,
+          "qe": -34.3333333333333
+        },
+        "sd": {
+          "wan": 21.2765957446809,
+          "cochrane": 20.7407407407407,
+          "qe": 20.756431059079
+        },
+        "skew": {
+          "stat": 0.0714285714285714,
+          "cut": 0.35220788022784,
+          "skewed": false
+        },
+        "error": {
+          "bc": "needs positive values",
+          "cai": "needs positive values"
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: crosses zero",
+      "kind": "iqr",
+      "in": {
+        "n": 44,
+        "q1": -3.5,
+        "med": 0.5,
+        "q3": 4
+      },
+      "out": {
+        "mean": {
+          "luo": 0.322784090909091,
+          "wan": 0.333333333333333,
+          "qe": 0.333333333333328
+        },
+        "sd": {
+          "wan": 5.73833205814843,
+          "cochrane": 5.55555555555556,
+          "qe": 5.55975831939599
+        },
+        "skew": {
+          "stat": 0.0666666666666667,
+          "cut": 0.396403358011818,
+          "skewed": false
+        },
+        "error": {
+          "bc": "needs positive values",
+          "cai": "needs positive values"
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: small decimals",
+      "kind": "iqr",
+      "in": {
+        "n": 75,
+        "q1": 0.0021,
+        "med": 0.0034,
+        "q3": 0.0049
+      },
+      "out": {
+        "mean": {
+          "luo": 0.00347052,
+          "wan": 0.00346666666666667,
+          "qe": 0.00365778294312573,
+          "bc": 0.00361774116247006,
+          "cai": 0.004022034750904
+        },
+        "sd": {
+          "wan": 0.00211480362537764,
+          "cochrane": 0.00207407407407407,
+          "qe": 0.0020417006405214,
+          "bc": 0.00207061376020994,
+          "cai": 0.000357527447436558
+        },
+        "skew": {
+          "stat": 0.0714285714285713,
+          "cut": 0.304928976003835,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "iqr: right skew",
+      "kind": "iqr",
+      "in": {
+        "n": 120,
+        "q1": 3,
+        "med": 5,
+        "q3": 14
+      },
+      "out": {
+        "mean": {
+          "luo": 7.461375,
+          "wan": 7.33333333333333,
+          "qe": 13.852211061153,
+          "bc": 11.9467421864547,
+          "cai": 11.2097483082769
+        },
+        "sd": {
+          "wan": 8.25206301575394,
+          "cochrane": 8.14814814814815,
+          "qe": 31.350713794243,
+          "bc": 21.9670854239185,
+          "cai": 17.3113660987239
+        },
+        "skew": {
+          "stat": 0.636363636363636,
+          "cut": 0.241494129564782,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: Hozo formula limit",
+      "kind": "range",
+      "in": {
+        "n": 15,
+        "min": 2,
+        "med": 6,
+        "max": 11
+      },
+      "out": {
+        "mean": {
+          "luo": 6.17208755038114,
+          "wan": 6.26666666666667,
+          "hozo": 6.26666666666667,
+          "qe": 6.33333333333333,
+          "bc": 6.12463273190591,
+          "cai": 6.14986171694157
+        },
+        "sd": {
+          "wan": 2.59216589861751,
+          "hozo": 2.60208249933267,
+          "hozo_rule": 2.60208249933267,
+          "qe": 2.99782967914617,
+          "bc": 2.65452055577264,
+          "cai": 3.07161361381617
+        },
+        "skew": {
+          "stat": 0.111111111111111,
+          "cut": 0.470907980444125,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: first n past Hozo's formula",
+      "kind": "range",
+      "in": {
+        "n": 16,
+        "min": 2,
+        "med": 6,
+        "max": 11
+      },
+      "out": {
+        "mean": {
+          "luo": 6.16666666666667,
+          "wan": 6.265625,
+          "hozo": 6.265625,
+          "qe": 6.3333333333333,
+          "bc": 6.11885799154644,
+          "cai": 6.00327530610751
+        },
+        "sd": {
+          "wan": 2.54813137032843,
+          "hozo": 2.60208249933267,
+          "hozo_rule": 2.25,
+          "qe": 2.93327666888076,
+          "bc": 2.61038779289408,
+          "cai": 2.97003235935189
+        },
+        "skew": {
+          "stat": 0.111111111111111,
+          "cut": 0.457726290809218,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: last n in Wan's table",
+      "kind": "range",
+      "in": {
+        "n": 50,
+        "min": 20,
+        "med": 34,
+        "max": 61
+      },
+      "out": {
+        "mean": {
+          "luo": 35.1402000774597,
+          "wan": 37.315,
+          "hozo": 37.315,
+          "qe": 35.8435735552355,
+          "bc": 35.1921644604234,
+          "cai": 35.0270928733472
+        },
+        "sd": {
+          "wan": 9.11516229435304,
+          "hozo": 11.9834955946363,
+          "hozo_rule": 10.25,
+          "qe": 10.0977525708284,
+          "bc": 9.14873794021983,
+          "cai": 8.91706003862866
+        },
+        "skew": {
+          "stat": 0.317073170731707,
+          "cut": 0.294265669652968,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: first n past Wan's table",
+      "kind": "range",
+      "in": {
+        "n": 51,
+        "min": 20,
+        "med": 34,
+        "max": 61
+      },
+      "out": {
+        "mean": {
+          "luo": 35.1263036284647,
+          "wan": 37.3137254901961,
+          "hozo": 37.3137254901961,
+          "qe": 35.8327536304402,
+          "bc": 35.1821001737196,
+          "cai": 35.2001969936646
+        },
+        "sd": {
+          "wan": 9.10736415326829,
+          "hozo": 11.9834955946363,
+          "hozo_rule": 10.25,
+          "qe": 10.0531800541526,
+          "bc": 9.11014208262693,
+          "cai": 8.94420481791672
+        },
+        "skew": {
+          "stat": 0.317073170731707,
+          "cut": 0.292316259752895,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: last range/4",
+      "kind": "range",
+      "in": {
+        "n": 70,
+        "min": 20,
+        "med": 41,
+        "max": 61
+      },
+      "out": {
+        "mean": {
+          "luo": 40.9290791582858,
+          "wan": 40.7464285714286,
+          "hozo": 40.7464285714286,
+          "qe": 40.6666666666667,
+          "bc": 40.7836036751653,
+          "cai": 40.9294520446634
+        },
+        "sd": {
+          "wan": 8.65020690786876,
+          "hozo": 11.8365605927848,
+          "hozo_rule": 10.25,
+          "qe": 9.36351076309012,
+          "bc": 8.94487058727377,
+          "cai": 9.42869937965602
+        },
+        "skew": {
+          "stat": 0.024390243902439,
+          "cut": 0.264073136144789,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: first range/6",
+      "kind": "range",
+      "in": {
+        "n": 71,
+        "min": 20,
+        "med": 41,
+        "max": 61
+      },
+      "out": {
+        "mean": {
+          "luo": 40.9297241661576,
+          "wan": 40.7464788732394,
+          "hozo": 40.7464788732394,
+          "qe": 40.6666666666667,
+          "bc": 40.791309574648,
+          "cai": 41.0694105587938
+        },
+        "sd": {
+          "wan": 8.63118978357563,
+          "hozo": 11.8365605927848,
+          "hozo_rule": 6.83333333333333,
+          "qe": 9.33972900046931,
+          "bc": 8.92384528242229,
+          "cai": 9.39182468026055
+        },
+        "skew": {
+          "stat": 0.024390243902439,
+          "cut": 0.262927133640891,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: large n",
+      "kind": "range",
+      "in": {
+        "n": 500,
+        "min": 0.5,
+        "med": 4.1,
+        "max": 9.8
+      },
+      "out": {
+        "mean": {
+          "luo": 4.13827328216006,
+          "wan": 4.62605,
+          "hozo": 4.62605,
+          "qe": 3.97413923592113,
+          "bc": 4.20454849240961,
+          "cai": 4.22048882180365
+        },
+        "sd": {
+          "wan": 1.53795642028901,
+          "hozo": 2.70173555330643,
+          "hozo_rule": 1.55,
+          "qe": 1.54574593988723,
+          "bc": 1.61374798127814,
+          "cai": 1.63980904518149
+        },
+        "skew": {
+          "stat": 0.225806451612903,
+          "cut": 0.165440616153495,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: crosses zero",
+      "kind": "range",
+      "in": {
+        "n": 38,
+        "min": -12,
+        "med": -1,
+        "max": 9
+      },
+      "out": {
+        "mean": {
+          "luo": -1.10359927836818,
+          "wan": -1.25657894736842,
+          "hozo": -1.25657894736842,
+          "qe": -1.33333333333336
+        },
+        "sd": {
+          "wan": 4.90654205607477,
+          "hozo": 6.0638958874088,
+          "hozo_rule": 5.25,
+          "qe": 5.41814813433697
+        },
+        "skew": {
+          "stat": 0.0476190476190476,
+          "cut": 0.323832866274836,
+          "skewed": false
+        },
+        "error": {
+          "bc": "needs positive values",
+          "cai": "needs positive values"
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "range: right skew",
+      "kind": "range",
+      "in": {
+        "n": 90,
+        "min": 1,
+        "med": 3,
+        "max": 40
+      },
+      "out": {
+        "mean": {
+          "luo": 5.10715722970456,
+          "wan": 11.8472222222222,
+          "hozo": 11.8472222222222,
+          "qe": 5.81237978443695,
+          "bc": 4.37540076696502,
+          "cai": 4.03455235765639
+        },
+        "sd": {
+          "wan": 7.92322297432906,
+          "hozo": 12.3398068596447,
+          "hozo_rule": 6.5,
+          "qe": 9.13966644637075,
+          "bc": 3.96910149044984,
+          "cai": 2.99051817262208
+        },
+        "skew": {
+          "stat": 0.897435897435897,
+          "cut": 0.245094707658037,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: symmetric",
+      "kind": "five",
+      "in": {
+        "n": 41,
+        "min": 2,
+        "q1": 7,
+        "med": 10,
+        "q3": 13,
+        "max": 18
+      },
+      "out": {
+        "mean": {
+          "luo": 10,
+          "wan": 10,
+          "bland": 10,
+          "qe": 10,
+          "bc": 9.99648267754175,
+          "cai": 10.1990500824195
+        },
+        "sd": {
+          "wan": 4.14527246764373,
+          "shi": 4.05411035849954,
+          "bland": 4.03112887414927,
+          "qe": 4.10055756639658,
+          "bc": 4.0521876718474,
+          "cai": 5.13403726592688
+        },
+        "skew": {
+          "stat": 0,
+          "cut": 0.467940911033993,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: small n",
+      "kind": "five",
+      "in": {
+        "n": 13,
+        "min": 4,
+        "q1": 6,
+        "med": 7.5,
+        "q3": 10,
+        "max": 13
+      },
+      "out": {
+        "mean": {
+          "luo": 8.00536454231999,
+          "wan": 8,
+          "bland": 8,
+          "qe": 8.10099033293072,
+          "bc": 8.14125283081359,
+          "cai": 8.0047748398686
+        },
+        "sd": {
+          "wan": 3.0072956560125,
+          "shi": 2.8454091478285,
+          "bland": 2.41738495072671,
+          "qe": 3.19261900045012,
+          "bc": 3.39990760096318,
+          "cai": 2.87212438994607
+        },
+        "skew": {
+          "stat": 0.335496724566925,
+          "cut": 0.813843648912263,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: last n in Wan's range table",
+      "kind": "five",
+      "in": {
+        "n": 50,
+        "min": 18,
+        "q1": 33,
+        "med": 41,
+        "q3": 52,
+        "max": 70
+      },
+      "out": {
+        "mean": {
+          "luo": 42.2386404138651,
+          "wan": 42.5,
+          "bland": 42.5,
+          "qe": 42.8,
+          "bc": 42.4160036805028,
+          "cai": 42.3878082356797
+        },
+        "sd": {
+          "wan": 13.0156857393165,
+          "shi": 12.8209421058827,
+          "bland": 13.0144150848204,
+          "qe": 12.7985052630911,
+          "bc": 13.6037196119331,
+          "cai": 13.5915970541016
+        },
+        "skew": {
+          "stat": 0.157894736842105,
+          "cut": 0.423944068711929,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: first n past it",
+      "kind": "five",
+      "in": {
+        "n": 51,
+        "min": 18,
+        "q1": 33,
+        "med": 41,
+        "q3": 52,
+        "max": 70
+      },
+      "out": {
+        "mean": {
+          "luo": 42.2358471901279,
+          "wan": 42.5,
+          "bland": 42.5,
+          "qe": 42.8000000000009,
+          "bc": 42.4145200731611,
+          "cai": 42.4731305244768
+        },
+        "sd": {
+          "wan": 13.0107405766774,
+          "shi": 12.8033736106373,
+          "bland": 13.0144150848204,
+          "qe": 12.7522143369211,
+          "bc": 13.5724065802426,
+          "cai": 13.467852691777
+        },
+        "skew": {
+          "stat": 0.157894736842105,
+          "cut": 0.419782482061348,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: past both tables",
+      "kind": "five",
+      "in": {
+        "n": 202,
+        "min": 18,
+        "q1": 33,
+        "med": 41,
+        "q3": 52,
+        "max": 70
+      },
+      "out": {
+        "mean": {
+          "luo": 42.1100443870368,
+          "wan": 42.5,
+          "bland": 42.5,
+          "qe": 42.8000000000006,
+          "bc": 42.2371266041644,
+          "cai": 42.4493015861209
+        },
+        "sd": {
+          "wan": 11.8413169138912,
+          "shi": 12.4440175097145,
+          "bland": 13.0144150848204,
+          "qe": 10.3366863721157,
+          "bc": 12.3311552449539,
+          "cai": 12.6985014537254
+        },
+        "skew": {
+          "stat": 0.157894736842105,
+          "cut": 0.211074410468348,
+          "skewed": false
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: right skew",
+      "kind": "five",
+      "in": {
+        "n": 97,
+        "min": 0.2,
+        "q1": 1.1,
+        "med": 2,
+        "q3": 4.8,
+        "max": 21
+      },
+      "out": {
+        "mean": {
+          "luo": 3.18120347041012,
+          "wan": 4.625,
+          "bland": 4.625,
+          "qe": 3.68087650155976,
+          "bc": 3.76617955408692,
+          "cai": 3.66706253308439
+        },
+        "sd": {
+          "wan": 3.48117462166316,
+          "shi": 3.45256186533919,
+          "bland": 4.87935702731415,
+          "qe": 4.42851069683139,
+          "bc": 5.49930057656204,
+          "cai": 4.79413694978547
+        },
+        "skew": {
+          "stat": 0.904204296680114,
+          "cut": 0.304560022232825,
+          "skewed": true
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    },
+    {
+      "id": "five: crosses zero",
+      "kind": "five",
+      "in": {
+        "n": 60,
+        "min": -9,
+        "q1": -2,
+        "med": 0.5,
+        "q3": 3,
+        "max": 8
+      },
+      "out": {
+        "mean": {
+          "luo": 0.407400574371798,
+          "wan": 0.25,
+          "bland": 0.25,
+          "qe": 0.10000000000034
+        },
+        "sd": {
+          "wan": 3.73460415900572,
+          "shi": 3.73057056820717,
+          "bland": 3.99609184078645,
+          "qe": 3.96800592208236
+        },
+        "skew": {
+          "stat": 0.144231801172813,
+          "cut": 0.387113149435557,
+          "skewed": false
+        },
+        "error": {
+          "bc": "needs positive values",
+          "cai": "needs positive values"
+        }
+      },
+      "source": "meta (Luo, Wan, Shi 2020); estmeansd (QE, BC, Cai); formulas for the rest"
+    }
+  ]
+}

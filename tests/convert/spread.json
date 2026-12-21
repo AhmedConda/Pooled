@@ -1,0 +1,770 @@
+{
+  "about": "SE, CI, correlation and change scores to SD",
+  "seed": 1,
+  "cases": [
+    {
+      "id": "SE of a mean, n 8",
+      "kind": "se",
+      "in": {
+        "se": 0.388908729652601,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "90% CI by t, n 8",
+      "kind": "ci_t",
+      "in": {
+        "lower": 4.46318184146745,
+        "upper": 5.93681815853255,
+        "level": 0.9,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "90% CI by z, n 8",
+      "kind": "ci_z",
+      "in": {
+        "lower": 4.56030206547783,
+        "upper": 5.83969793452217,
+        "level": 0.9,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI by t, n 8",
+      "kind": "ci_t",
+      "in": {
+        "lower": 4.28037698620732,
+        "upper": 6.11962301379268,
+        "level": 0.95,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI by z, n 8",
+      "kind": "ci_z",
+      "in": {
+        "lower": 4.43775289660768,
+        "upper": 5.96224710339232,
+        "level": 0.95,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI by t, n 8",
+      "kind": "ci_t",
+      "in": {
+        "lower": 3.83902039638692,
+        "upper": 6.56097960361308,
+        "level": 0.99,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI by z, n 8",
+      "kind": "ci_z",
+      "in": {
+        "lower": 4.19823749775485,
+        "upper": 6.20176250224515,
+        "level": 0.99,
+        "n": 8
+      },
+      "out": {
+        "sd": 1.1
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "SE of a mean, n 30",
+      "kind": "se",
+      "in": {
+        "se": 1.1593460800526,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "90% CI by t, n 30",
+      "kind": "ci_t",
+      "in": {
+        "lower": -14.369876257723,
+        "upper": -10.430123742277,
+        "level": 0.9,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "90% CI by z, n 30",
+      "kind": "ci_z",
+      "in": {
+        "lower": -14.3069546046665,
+        "upper": -10.4930453953335,
+        "level": 0.9,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI by t, n 30",
+      "kind": "ci_t",
+      "in": {
+        "lower": -14.7711289684139,
+        "upper": -10.0288710315861,
+        "level": 0.95,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI by z, n 30",
+      "kind": "ci_z",
+      "in": {
+        "lower": -14.6722765625208,
+        "upper": -10.1277234374792,
+        "level": 0.95,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI by t, n 30",
+      "kind": "ci_t",
+      "in": {
+        "lower": -15.5956051925328,
+        "upper": -9.20439480746724,
+        "level": 0.99,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI by z, n 30",
+      "kind": "ci_z",
+      "in": {
+        "lower": -15.386277605954,
+        "upper": -9.41372239404596,
+        "level": 0.99,
+        "n": 30
+      },
+      "out": {
+        "sd": 6.35
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "SE of a mean, n 250",
+      "kind": "se",
+      "in": {
+        "se": 0.000765271193760748,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "90% CI by t, n 250",
+      "kind": "ci_t",
+      "in": {
+        "lower": 0.0327365402041114,
+        "upper": 0.0352634597958886,
+        "level": 0.9,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "90% CI by z, n 250",
+      "kind": "ci_z",
+      "in": {
+        "lower": 0.0327412409013412,
+        "upper": 0.0352587590986589,
+        "level": 0.9,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI by t, n 250",
+      "kind": "ci_t",
+      "in": {
+        "lower": 0.0324927701701451,
+        "upper": 0.0355072298298549,
+        "level": 0.95,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "95% CI by z, n 250",
+      "kind": "ci_z",
+      "in": {
+        "lower": 0.032500096021823,
+        "upper": 0.035499903978177,
+        "level": 0.95,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI by t, n 250",
+      "kind": "ci_t",
+      "in": {
+        "lower": 0.0320135719724601,
+        "upper": 0.0359864280275399,
+        "level": 0.99,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "99% CI by z, n 250",
+      "kind": "ci_z",
+      "in": {
+        "lower": 0.0320287920339492,
+        "upper": 0.0359712079660508,
+        "level": 0.99,
+        "n": 250
+      },
+      "out": {
+        "sd": 0.0121
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change score, r -0.3",
+      "kind": "change",
+      "in": {
+        "mean_base": 62,
+        "sd_base": 9.5,
+        "mean_final": 48,
+        "sd_final": 11.2,
+        "r": -0.3
+      },
+      "out": {
+        "mean": -14,
+        "sd": 16.7191506961329
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "correlation back from the SDs, r -0.3",
+      "kind": "r",
+      "in": {
+        "sd_base": 9.5,
+        "sd_final": 11.2,
+        "sd_change": 16.7191506961329
+      },
+      "out": {
+        "r": -0.3
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two CIs, r -0.3",
+      "kind": "change_ci",
+      "in": {
+        "n": 24,
+        "level": 0.95,
+        "base_lower": 57.988501818209,
+        "base_upper": 66.011498181791,
+        "final_lower": 43.2706547751516,
+        "final_upper": 52.7293452248484,
+        "r": -0.3
+      },
+      "out": {
+        "sd": 16.7191506961329
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two SEs, r -0.3",
+      "kind": "change_se",
+      "in": {
+        "n": 24,
+        "se_base": 1.93917937970335,
+        "se_final": 2.28619042659763,
+        "r": -0.3
+      },
+      "out": {
+        "sd": 16.7191506961329
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change score, r 0",
+      "kind": "change",
+      "in": {
+        "mean_base": 62,
+        "sd_base": 9.5,
+        "mean_final": 48,
+        "sd_final": 11.2,
+        "r": 0
+      },
+      "out": {
+        "mean": -14,
+        "sd": 14.6863882557966
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "correlation back from the SDs, r 0",
+      "kind": "r",
+      "in": {
+        "sd_base": 9.5,
+        "sd_final": 11.2,
+        "sd_change": 14.6863882557966
+      },
+      "out": {
+        "r": -1.4394972446615e-16
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two CIs, r 0",
+      "kind": "change_ci",
+      "in": {
+        "n": 24,
+        "level": 0.95,
+        "base_lower": 57.988501818209,
+        "base_upper": 66.011498181791,
+        "final_lower": 43.2706547751516,
+        "final_upper": 52.7293452248484,
+        "r": 0
+      },
+      "out": {
+        "sd": 14.6863882557966
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two SEs, r 0",
+      "kind": "change_se",
+      "in": {
+        "n": 24,
+        "se_base": 1.93917937970335,
+        "se_final": 2.28619042659763,
+        "r": 0
+      },
+      "out": {
+        "sd": 14.6863882557966
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change score, r 0.2",
+      "kind": "change",
+      "in": {
+        "mean_base": 62,
+        "sd_base": 9.5,
+        "mean_final": 48,
+        "sd_final": 11.2,
+        "r": 0.2
+      },
+      "out": {
+        "mean": -14,
+        "sd": 13.157887368419
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "correlation back from the SDs, r 0.2",
+      "kind": "r",
+      "in": {
+        "sd_base": 9.5,
+        "sd_final": 11.2,
+        "sd_change": 13.157887368419
+      },
+      "out": {
+        "r": 0.2
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two CIs, r 0.2",
+      "kind": "change_ci",
+      "in": {
+        "n": 24,
+        "level": 0.95,
+        "base_lower": 57.988501818209,
+        "base_upper": 66.011498181791,
+        "final_lower": 43.2706547751516,
+        "final_upper": 52.7293452248484,
+        "r": 0.2
+      },
+      "out": {
+        "sd": 13.157887368419
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two SEs, r 0.2",
+      "kind": "change_se",
+      "in": {
+        "n": 24,
+        "se_base": 1.93917937970335,
+        "se_final": 2.28619042659763,
+        "r": 0.2
+      },
+      "out": {
+        "sd": 13.157887368419
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change score, r 0.5",
+      "kind": "change",
+      "in": {
+        "mean_base": 62,
+        "sd_base": 9.5,
+        "mean_final": 48,
+        "sd_final": 11.2,
+        "r": 0.5
+      },
+      "out": {
+        "mean": -14,
+        "sd": 10.4541857645634
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "correlation back from the SDs, r 0.5",
+      "kind": "r",
+      "in": {
+        "sd_base": 9.5,
+        "sd_final": 11.2,
+        "sd_change": 10.4541857645634
+      },
+      "out": {
+        "r": 0.5
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two CIs, r 0.5",
+      "kind": "change_ci",
+      "in": {
+        "n": 24,
+        "level": 0.95,
+        "base_lower": 57.988501818209,
+        "base_upper": 66.011498181791,
+        "final_lower": 43.2706547751516,
+        "final_upper": 52.7293452248484,
+        "r": 0.5
+      },
+      "out": {
+        "sd": 10.4541857645634
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two SEs, r 0.5",
+      "kind": "change_se",
+      "in": {
+        "n": 24,
+        "se_base": 1.93917937970335,
+        "se_final": 2.28619042659763,
+        "r": 0.5
+      },
+      "out": {
+        "sd": 10.4541857645634
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change score, r 0.8",
+      "kind": "change",
+      "in": {
+        "mean_base": 62,
+        "sd_base": 9.5,
+        "mean_final": 48,
+        "sd_final": 11.2,
+        "r": 0.8
+      },
+      "out": {
+        "mean": -14,
+        "sd": 6.74166151627327
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "correlation back from the SDs, r 0.8",
+      "kind": "r",
+      "in": {
+        "sd_base": 9.5,
+        "sd_final": 11.2,
+        "sd_change": 6.74166151627327
+      },
+      "out": {
+        "r": 0.8
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two CIs, r 0.8",
+      "kind": "change_ci",
+      "in": {
+        "n": 24,
+        "level": 0.95,
+        "base_lower": 57.988501818209,
+        "base_upper": 66.011498181791,
+        "final_lower": 43.2706547751516,
+        "final_upper": 52.7293452248484,
+        "r": 0.8
+      },
+      "out": {
+        "sd": 6.74166151627327
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two SEs, r 0.8",
+      "kind": "change_se",
+      "in": {
+        "n": 24,
+        "se_base": 1.93917937970335,
+        "se_final": 2.28619042659763,
+        "r": 0.8
+      },
+      "out": {
+        "sd": 6.74166151627327
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change score, r 0.95",
+      "kind": "change",
+      "in": {
+        "mean_base": 62,
+        "sd_base": 9.5,
+        "mean_final": 48,
+        "sd_final": 11.2,
+        "r": 0.95
+      },
+      "out": {
+        "mean": -14,
+        "sd": 3.67831483154991
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "correlation back from the SDs, r 0.95",
+      "kind": "r",
+      "in": {
+        "sd_base": 9.5,
+        "sd_final": 11.2,
+        "sd_change": 3.67831483154991
+      },
+      "out": {
+        "r": 0.95
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two CIs, r 0.95",
+      "kind": "change_ci",
+      "in": {
+        "n": 24,
+        "level": 0.95,
+        "base_lower": 57.988501818209,
+        "base_upper": 66.011498181791,
+        "final_lower": 43.2706547751516,
+        "final_upper": 52.7293452248484,
+        "r": 0.95
+      },
+      "out": {
+        "sd": 3.67831483154991
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from two SEs, r 0.95",
+      "kind": "change_se",
+      "in": {
+        "n": 24,
+        "se_base": 1.93917937970335,
+        "se_final": 2.28619042659763,
+        "r": 0.95
+      },
+      "out": {
+        "sd": 3.67831483154991
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "change from median and IQR, r 0.5",
+      "kind": "change_iqr",
+      "in": {
+        "base": {
+          "n": 32,
+          "q1": 40,
+          "med": 52,
+          "q3": 66
+        },
+        "final": {
+          "n": 32,
+          "q1": 18,
+          "med": 25,
+          "q3": 38
+        },
+        "r": 0.5
+      },
+      "out": {
+        "mean_base": 52.7121875,
+        "sd_base": 20.1238390092879,
+        "mean_final": 27.1365625,
+        "sd_final": 15.4798761609907,
+        "mean": -25.575625,
+        "sd": 18.2505048336712
+      },
+      "source": "meta for each time point, then raw data"
+    },
+    {
+      "id": "change from median and IQR, r 0.2",
+      "kind": "change_iqr",
+      "in": {
+        "base": {
+          "n": 32,
+          "q1": 40,
+          "med": 52,
+          "q3": 66
+        },
+        "final": {
+          "n": 32,
+          "q1": 18,
+          "med": 25,
+          "q3": 38
+        },
+        "r": 0.2
+      },
+      "out": {
+        "mean_base": 52.7121875,
+        "sd_base": 20.1238390092879,
+        "mean_final": 27.1365625,
+        "sd_final": 15.4798761609907,
+        "mean": -25.575625,
+        "sd": 22.8032815211397
+      },
+      "source": "meta for each time point, then raw data"
+    },
+    {
+      "id": "change from median and range, r 0.5",
+      "kind": "change_range",
+      "in": {
+        "base": {
+          "n": 28,
+          "min": 10,
+          "med": 52,
+          "max": 95
+        },
+        "final": {
+          "n": 28,
+          "min": 4,
+          "med": 25,
+          "max": 70
+        },
+        "r": 0.5
+      },
+      "out": {
+        "mean_base": 52.1236691314385,
+        "sd_base": 21.1075242115719,
+        "mean_final": 27.9680591545248,
+        "sd_final": 16.3893717407499,
+        "mean": -24.1556099769138,
+        "sd": 19.1885388596489
+      },
+      "source": "meta for each time point, then raw data"
+    },
+    {
+      "id": "percent change -20%",
+      "kind": "percent",
+      "in": {
+        "base": 50,
+        "pct": -20,
+        "pct_lower": -30,
+        "pct_upper": -10
+      },
+      "out": {
+        "mean": 40,
+        "lower": 35,
+        "upper": 45
+      },
+      "source": "arithmetic"
+    },
+    {
+      "id": "percent change 12.5%",
+      "kind": "percent",
+      "in": {
+        "base": 7.4,
+        "pct": 12.5,
+        "pct_lower": 4,
+        "pct_upper": 21
+      },
+      "out": {
+        "mean": 8.325,
+        "lower": 7.696,
+        "upper": 8.954
+      },
+      "source": "arithmetic"
+    }
+  ]
+}

@@ -143,7 +143,9 @@ export function previewFit(scn, rows, m) {
   };
   let piLo = null, piHi = null;
   if (m.random && m.prediction && k >= 3) {
-    const tp = qt975(k - 2), s = Math.sqrt(tau2 + seR * seR);
+    // meta's default prediction interval (method.predict = "V", meta 8 and later) uses a
+    // t distribution with k - 1 degrees of freedom; the older HTS method used k - 2.
+    const tp = qt975(k - 1), s = Math.sqrt(tau2 + seR * seR);
     piLo = bt(muR - tp * s); piHi = bt(muR + tp * s);
   }
   const zC = muC / seC, zR = muR / seR;

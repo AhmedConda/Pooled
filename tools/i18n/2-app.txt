@@ -661,6 +661,10 @@ en: The studies differ more than chance would explain.
 tr: Çalışmalar, şansın açıklayabileceğinden daha fazla farklılık gösteriyor.
 ar: تختلف الدراسات أكثر مما تفسّره الصدفة.
 
+en: Weak evidence that the studies differ: p is below the 0.10 cut-off often used for this low-power test, but not below 0.05.
+tr: Çalışmaların farklı olduğuna dair zayıf kanıt var: p, gücü düşük bu test için sık kullanılan 0.10 eşiğinin altında, ancak 0.05'in altında değil.
+ar: دليل ضعيف على اختلاف الدراسات: القيمة الاحتمالية أقل من حدّ 0.10 الشائع لهذا الاختبار ضعيف القوة، لكنها ليست أقل من 0.05.
+
 en: No clear evidence that the studies differ, though this test has little power with few studies.
 tr: Çalışmaların farklı olduğuna dair açık bir kanıt yok; ancak bu testin az çalışmayla gücü düşüktür.
 ar: لا دليل واضحًا على اختلاف الدراسات، مع أن قوة هذا الاختبار ضعيفة مع قلة الدراسات.
@@ -741,13 +745,21 @@ en: Leaving out one study at a time gives pooled estimates from <b>{lo}</b> to <
 tr: Her seferinde bir çalışmayı dışarıda bırakmak <b>{lo}</b> ile <b>{hi}</b> arasında havuzlanmış tahminler veriyor.
 ar: يعطي حذف دراسة واحدة في كل مرة تقديرات مجمّعة من <b>{lo}</b> إلى <b>{hi}</b>.
 
-en: Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on that study.
-tr: <b>{studies}</b> dışarıda bırakılınca sonucun istatistiksel anlamlılığı değişiyor; yani sonuç o çalışmaya bağlı.
-ar: يغيّر حذف <b>{studies}</b> الدلالة الإحصائية للنتيجة، لذا يعتمد الاستنتاج على تلك الدراسة.
+en: Leaving out <b>{studies}</b> makes the pooled result no longer statistically significant, so the conclusion depends on that study.
+tr: <b>{studies}</b> dışarıda bırakılınca havuzlanmış sonuç artık istatistiksel olarak anlamlı olmuyor; yani sonuç o çalışmaya bağlı.
+ar: يؤدي حذف <b>{studies}</b> إلى أن تفقد النتيجة المجمّعة دلالتها الإحصائية، لذا يعتمد الاستنتاج على تلك الدراسة.
 
-en: Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on those studies.
-tr: <b>{studies}</b> dışarıda bırakılınca sonucun istatistiksel anlamlılığı değişiyor; yani sonuç bu çalışmalara bağlı.
-ar: يغيّر حذف <b>{studies}</b> الدلالة الإحصائية للنتيجة، لذا يعتمد الاستنتاج على تلك الدراسات.
+en: Leaving out <b>{studies}</b> makes the pooled result statistically significant, so the conclusion depends on that study.
+tr: <b>{studies}</b> dışarıda bırakılınca havuzlanmış sonuç istatistiksel olarak anlamlı hâle geliyor; yani sonuç o çalışmaya bağlı.
+ar: يؤدي حذف <b>{studies}</b> إلى أن تصبح النتيجة المجمّعة ذات دلالة إحصائية، لذا يعتمد الاستنتاج على تلك الدراسة.
+
+en: Leaving out any one of these studies on its own makes the pooled result no longer statistically significant: <b>{studies}</b>. The conclusion depends on each of them.
+tr: Bu çalışmalardan herhangi biri tek başına dışarıda bırakılınca havuzlanmış sonuç artık istatistiksel olarak anlamlı olmuyor: <b>{studies}</b>. Sonuç bu çalışmaların her birine bağlı.
+ar: يؤدي حذف أيٍّ من هذه الدراسات وحدها إلى أن تفقد النتيجة المجمّعة دلالتها الإحصائية: <b>{studies}</b>. يعتمد الاستنتاج على كلٍّ منها.
+
+en: Leaving out any one of these studies on its own makes the pooled result statistically significant: <b>{studies}</b>. The conclusion depends on each of them.
+tr: Bu çalışmalardan herhangi biri tek başına dışarıda bırakılınca havuzlanmış sonuç istatistiksel olarak anlamlı hâle geliyor: <b>{studies}</b>. Sonuç bu çalışmaların her birine bağlı.
+ar: يؤدي حذف أيٍّ من هذه الدراسات وحدها إلى أن تصبح النتيجة المجمّعة ذات دلالة إحصائية: <b>{studies}</b>. يعتمد الاستنتاج على كلٍّ منها.
 
 en: No single study changes whether the result is statistically significant.
 tr: Tek bir çalışma sonucun istatistiksel anlamlılığını değiştirmiyor.

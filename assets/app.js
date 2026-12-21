@@ -1131,7 +1131,11 @@ function interpret(f) {
   const sm = f.sm, L = lastFit.m.labels || {};
   // Each sentence is one whole string per direction, so translations can order the words freely.
   const e = esc(L.e || t('the experimental group')), c = esc(L.c || t('the control group'));
-  const out = esc(L.xlab ? lower(L.xlab) : t('the outcome'));
+  // "The risk of {out}" with an outcome named "Risk of aspiration" would read "risk of risk of",
+  // so drop a leading measure word that the sentence already supplies.
+  const MEASURE = { RR: /^(the\s+)?risks?\s+of\s+/i, OR: /^(the\s+)?odds\s+of\s+/i, HR: /^(the\s+)?hazards?\s+of\s+/i };
+  const outName = L.xlab ? lower(L.xlab).replace(MEASURE[sm] || /^$/, '').trim() || lower(L.xlab) : '';
+  const out = esc(outName || t('the outcome'));
   const sig = f.log_scale ? (P.lower > 1 || P.upper < 1) : (P.lower > 0 || P.upper < 0);
   const down = P.est < 1, pct = (Math.abs(1 - P.est) * 100).toFixed(0);
   const p = pText(P.p);
@@ -1206,7 +1210,7 @@ function renderSummary() {
       <div class="stat"><div class="t">${t('τ², between-study variance')}</div><div class="n">${fmt(het.tau2, 4)}</div>
         <p>${t(het.tau2_lower != null ? (f.log_scale ? 'τ = {tau}; 95% CI {lo} to {hi}, on the log scale.' : 'τ = {tau}; 95% CI {lo} to {hi}.') : (f.log_scale ? 'τ = {tau}, on the log scale.' : 'τ = {tau}.'), { tau: fmt(het.tau, 4), lo: fmt(het.tau2_lower, 4), hi: fmt(het.tau2_upper, 4) })}</p></div>
       <div class="stat"><div class="t">${t('Cochran’s Q')}</div><div class="n">${fmt(het.Q, 2)}<small>${t('df {n}', { n: het.df_Q })}</small></div>
-        <p>${ltr(pText(het.p_Q))}. ${t(het.p_Q < 0.1 ? 'The studies differ more than chance would explain.' : 'No clear evidence that the studies differ, though this test has little power with few studies.')}</p></div>
+        <p>${ltr(pText(het.p_Q))}. ${t(het.p_Q < 0.05 ? 'The studies differ more than chance would explain.' : het.p_Q < 0.1 ? 'Weak evidence that the studies differ: p is below the 0.10 cut-off often used for this low-power test, but not below 0.05.' : 'No clear evidence that the studies differ, though this test has little power with few studies.')}</p></div>
       <div class="stat"><div class="t">${t('Prediction interval')}</div><div class="n">${piOk ? `${ltr(show(f.predict.lower))}<small>${t('to')}</small> ${ltr(show(f.predict.upper))}` : '—'}</div>
         <p>${t(piOk ? (piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
     </div>
@@ -1468,7 +1472,10 @@ async function drawLoo() {
   const strip = s => s.replace(/^Omitting /, '');
   const flips = L.studlab.slice(0, k).filter((s, i) => sigAll(L.lower[i], L.upper[i]) !== base).map(strip);
   $('loo-read').innerHTML = t('Leaving out one study at a time gives pooled estimates from <b>{lo}</b> to <b>{hi}</b>.', { lo: show(Math.min(...n)), hi: show(Math.max(...n)) }) + ' ' +
-    (flips.length ? t(flips.length === 1 ? 'Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on that study.' : 'Leaving out <b>{studies}</b> changes whether the result is statistically significant, so the conclusion depends on those studies.', { studies: flips.map(esc).join(isRTL() ? '، ' : ', ') }) : t('No single study changes whether the result is statistically significant.'));
+    (flips.length ? t(flips.length === 1
+      ? (base ? 'Leaving out <b>{studies}</b> makes the pooled result no longer statistically significant, so the conclusion depends on that study.' : 'Leaving out <b>{studies}</b> makes the pooled result statistically significant, so the conclusion depends on that study.')
+      : (base ? 'Leaving out any one of these studies on its own makes the pooled result no longer statistically significant: <b>{studies}</b>. The conclusion depends on each of them.' : 'Leaving out any one of these studies on its own makes the pooled result statistically significant: <b>{studies}</b>. The conclusion depends on each of them.'),
+    { studies: new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(flips.map(esc)) }) : t('No single study changes whether the result is statistically significant.'));
   const H = [t('Omitting'), smName(f.sm), t('95% CI'), 'p', 'I²', 'τ²'].map(esc);
   const td = (j, v) => `<td data-l="${H[j]}">${v}</td>`;
   $('loo-table').innerHTML = `<thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +

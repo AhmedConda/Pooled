@@ -3,8 +3,8 @@
 <style>body{font:14px/1.5 system-ui,sans-serif;margin:24px;background:#fff;color:#111}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:left;font-family:ui-monospace,monospace;font-size:12.5px}.pass{color:#1a6b3a}.fail{color:#b00020;font-weight:600}</style></head>
 <body><h1>Pooled vs meta: agreement checks</h1><p id="sum">Running…</p><table id="t"><thead><tr><th>Case</th><th>Max abs diff</th><th>Script reruns</th><th>Result</th></tr></thead><tbody></tbody></table>
 <script type="module">
-import { SCENARIOS, PLOT_DEFAULTS, dataFrameCode, modelCode, fullScript } from './assets/scenarios.js';
-import { startEngine, results } from './assets/engine.js';
+import { SCENARIOS, PLOT_DEFAULTS, dataFrameCode, modelCode, fullScript, netCode } from './assets/scenarios.js';
+import { startEngine, results, ensurePackages } from './assets/engine.js';
 const tb = document.querySelector('#t tbody');
 const rowsOf = scn => SCENARIOS[scn].example.rows.map(r => Object.fromEntries(SCENARIOS[scn].cols.map((c, i) => [c.key, r[i]])));
 const rv = (v) => `c(${v.map(x => typeof x === 'string' ? JSON.stringify(x) : x).join(', ')})`;
@@ -26,9 +26,23 @@ for (const sm of ['MD', 'SMD']) for (const tau of ['REML', 'DL', 'PM']) for (con
 for (const [sm, method] of [['PLOGIT', 'GLMM'], ['PLOGIT', 'Inverse'], ['PFT', 'Inverse'], ['PRAW', 'Inverse']]) for (const hk of [false, true]) cases.push(['proportion', { ...base('proportion'), sm, method, hk }]);
 for (const sm of ['MRAW', 'MLN']) for (const tau of ['REML', 'DL']) cases.push(['mean', { ...base('mean'), sm, method_tau: tau }]);
 for (const tau of ['REML', 'DL', 'SJ']) for (const hk of [false, true]) cases.push(['generic', { ...base('generic'), method_tau: tau, hk }]);
-// one common-only case per type
-for (const scn of Object.keys(SCENARIOS)) cases.push([scn, { ...base(scn), random: false }]);
+// one common-only case per pairwise type (networks are checked separately below)
+for (const scn of Object.keys(SCENARIOS).filter(k => !SCENARIOS[k].network)) cases.push([scn, { ...base(scn), random: false }]);
+// Network meta-analysis: Pooled's netmeta call and its exported script, against pairwise() + netmeta() written by hand.
+const netCases = [];
+for (const [scn, sms] of [['netbin', ['OR', 'RR', 'RD']], ['netcont', ['MD', 'SMD']]]) for (const sm of sms) for (const tau of ['REML', 'DL']) {
+  const ex = SCENARIOS[scn].example;
+  netCases.push([scn, { ...base(scn), sm, method_tau: tau, ref: ex.ref, small: ex.small, prediction: false }]);
+}
+function netRefCall(scn, s) {
+  const X = SCENARIOS[scn].example.rows, col = i => rv(X.map(r => r[i]));
+  const arm = scn === 'netbin' ? `event = ${col(2)}, n = ${col(3)}` : `n = ${col(2)}, mean = ${col(3)}, sd = ${col(4)}`;
+  return `pr <- pairwise(treat = ${col(1)}, ${arm}, studlab = ${col(0)}, sm = "${s.sm}")
+    r <- netmeta(pr, reference.group = "${s.ref}", common = TRUE, random = TRUE, method.tau = "${s.method_tau}", small.values = "${s.small}")`;
+}
 
+// ?net runs only the network checks (netmeta needs ?cdn on localhost)
+if (new URLSearchParams(location.search).has('net')) cases.length = 0;
 await startEngine();
 let pass = 0, fail = 0;
 const FIELDS = 'c("TE.common","lower.common","upper.common","TE.random","lower.random","upper.random","lower.predict","upper.predict","tau2","I2","Q","pval.random","pval.common")';
@@ -57,7 +71,30 @@ for (const [scn, s] of cases) {
   good ? pass++ : fail++;
   const label = `${scn} · ${s.sm}${s.method ? ' · ' + s.method : ''} · ${s.random ? s.method_tau : 'common only'}${s.hk ? ' · HK' : ''}${s.common && s.random ? ' · both' : ''}`;
   tb.insertAdjacentHTML('beforeend', `<tr><td>${label}</td><td>${v ? v.maxdiff.toExponential(2) + ` (${v.fields} fields)` : 'ERR ' + (r.error || '')}</td><td>${v ? (v.script === true ? 'yes, diff ' + (v.script_diff ?? 0).toExponential(1) : 'ERR ' + v.script) : ''}</td><td class="${good ? 'pass' : 'fail'}">${good ? 'pass' : 'FAIL'}</td></tr>`);
-  document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${cases.length}`;
+  document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${cases.length + netCases.length}`;
 }
-document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${cases.length}. DONE`;
+const total = cases.length + netCases.length;
+await ensurePackages(['netmeta']);
+for (const [scn, s] of netCases) {
+  const rows = rowsOf(scn);
+  const script = fullScript(scn, rows, { ...s, plot: { ...PLOT_DEFAULTS } }, null);
+  const code = `
+    ${dataFrameCode(scn, rows, s)}
+    ${netCode(scn, s, rows)}
+    ${netRefCall(scn, s)}
+    cmp <- function(a, b) max(abs(c(a$TE.common - b$TE.common, a$seTE.common - b$seTE.common, a$TE.random - b$TE.random, a$seTE.random - b$seTE.random, a$tau2 - b$tau2, a$Q - b$Q, netrank(a)$ranking.random - netrank(b)$ranking.random)), na.rm = TRUE)
+    e <- new.env()
+    grDevices::pdf(NULL)
+    ok <- tryCatch({ eval(parse(text = SCRIPT), envir = e); TRUE }, error = function(err) conditionMessage(err))
+    grDevices::dev.off()
+    list(maxdiff = cmp(nm, r), fields = length(r$trts), script = ok, script_diff = if (isTRUE(ok)) cmp(e$nm, r) else NA, k = nm$k)`;
+  const r = await results(`SCRIPT <- ${JSON.stringify(script)}\n${code}`);
+  const v = r.ok ? r.value : null;
+  const good = v && v.maxdiff < 1e-6 && v.script === true && (v.script_diff == null || v.script_diff < 1e-6);
+  good ? pass++ : fail++;
+  const label = `${scn} · ${s.sm} · ${s.method_tau} · netmeta`;
+  tb.insertAdjacentHTML('beforeend', `<tr><td>${label}</td><td>${v ? v.maxdiff.toExponential(2) + ` (${v.fields} treatments, every comparison)` : 'ERR ' + (r.error || '')}</td><td>${v ? (v.script === true ? 'yes, diff ' + (v.script_diff ?? 0).toExponential(1) : 'ERR ' + v.script) : ''}</td><td class="${good ? 'pass' : 'fail'}">${good ? 'pass' : 'FAIL'}</td></tr>`);
+  document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${total}`;
+}
+document.getElementById('sum').textContent = `${pass} passed, ${fail} failed of ${total}. DONE`;
 </script></body></html>

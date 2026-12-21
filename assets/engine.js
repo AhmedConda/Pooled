@@ -94,6 +94,28 @@ export function fitModel(dataCode, modelCode) {
 
 export function results(code) { return runJSON(code); }
 
+// Extra packages (netmeta for networks, RTSA for trial sequential analysis) load the first time
+// they are needed, so everyone else starts as fast as before. They always come from the webR
+// repository: the local copy of the packages only holds what meta needs.
+const extra = new Map();
+export function ensurePackages(pkgs) {
+  const key = pkgs.join(',');
+  if (!extra.has(key)) {
+    const p = serial(async () => {
+      await startEngine();
+      const list = `c(${pkgs.map(rq).join(', ')})`;
+      const have = await webR.evalRString(`paste(${list}[vapply(${list}, function(p) nzchar(system.file(package = p)), TRUE)], collapse = ",")`);
+      const need = pkgs.filter(x => !have.split(',').includes(x));
+      if (need.length) await webR.installPackages(need, { repos: [REPO], quiet: true });
+      for (const x of pkgs) await webR.evalRVoid(`suppressPackageStartupMessages(library(${x}))`);
+      return true;
+    });
+    extra.set(key, p);
+    p.catch(() => extra.delete(key));
+  }
+  return extra.get(key);
+}
+
 export async function forestSVG(call) {
   const size = await runJSON(`pooled_forest_size(${rq(call)})`);
   if (!size.ok) return size;

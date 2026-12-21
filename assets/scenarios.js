@@ -126,10 +126,106 @@ export const SCENARIOS = {
       ],
     },
   },
+  netbin: {
+    name: 'Network, events',
+    short: 'Events / total in each arm, three or more treatments',
+    fn: 'netmeta',
+    network: true,
+    cols: [
+      { key: 'studlab', label: 'Study', type: 'text' },
+      { key: 'treat', label: 'Treatment', type: 'text' },
+      { key: 'event', label: 'Events', type: 'int' },
+      { key: 'n', label: 'Total', type: 'int' },
+    ],
+    sm: [['OR', 'Odds ratio'], ['RR', 'Risk ratio'], ['RD', 'Risk difference']],
+    smDefault: 'OR',
+    example: {
+      title: 'Smoking cessation: four interventions',
+      labels: { xlab: 'Smoking cessation' },
+      ref: 'No contact', small: 'undesirable',
+      // Hasselblad (1998), as distributed with the netmeta package (smokingcessation).
+      rows: [
+        ["Study 1",  "No contact",  9, 140], ["Study 1",  "Individual counselling",  23, 140], ["Study 1",  "Group counselling",  10, 138],
+        ["Study 2",  "Self-help",  11, 78], ["Study 2",  "Individual counselling",  12, 85], ["Study 2",  "Group counselling",  29, 170],
+        ["Study 3",  "No contact",  75, 731], ["Study 3",  "Individual counselling",  363, 714], ["Study 4",  "No contact",  2, 106],
+        ["Study 4",  "Individual counselling",  9, 205], ["Study 5",  "No contact",  58, 549], ["Study 5",  "Individual counselling",  237, 1561],
+        ["Study 6",  "No contact",  0, 33], ["Study 6",  "Individual counselling",  9, 48], ["Study 7",  "No contact",  3, 100],
+        ["Study 7",  "Individual counselling",  31, 98], ["Study 8",  "No contact",  1, 31], ["Study 8",  "Individual counselling",  26, 95],
+        ["Study 9",  "No contact",  6, 39], ["Study 9",  "Individual counselling",  17, 77], ["Study 10",  "No contact",  79, 702],
+        ["Study 10",  "Self-help",  77, 694], ["Study 11",  "No contact",  18, 671], ["Study 11",  "Self-help",  21, 535],
+        ["Study 12",  "No contact",  64, 642], ["Study 12",  "Individual counselling",  107, 761], ["Study 13",  "No contact",  5, 62],
+        ["Study 13",  "Individual counselling",  8, 90], ["Study 14",  "No contact",  20, 234], ["Study 14",  "Individual counselling",  34, 237],
+        ["Study 15",  "No contact",  0, 20], ["Study 15",  "Group counselling",  9, 20], ["Study 16",  "No contact",  8, 116],
+        ["Study 16",  "Self-help",  19, 149], ["Study 17",  "No contact",  95, 1107], ["Study 17",  "Individual counselling",  143, 1031],
+        ["Study 18",  "No contact",  15, 187], ["Study 18",  "Individual counselling",  36, 504], ["Study 19",  "No contact",  78, 584],
+        ["Study 19",  "Individual counselling",  73, 675], ["Study 20",  "No contact",  69, 1177], ["Study 20",  "Individual counselling",  54, 888],
+        ["Study 21",  "Self-help",  20, 49], ["Study 21",  "Individual counselling",  16, 43], ["Study 22",  "Self-help",  7, 66],
+        ["Study 22",  "Group counselling",  32, 127], ["Study 23",  "Individual counselling",  12, 76], ["Study 23",  "Group counselling",  20, 74],
+        ["Study 24",  "Individual counselling",  9, 55], ["Study 24",  "Group counselling",  3, 26],
+      ],
+    },
+  },
+  netcont: {
+    name: 'Network, means',
+    short: 'Mean, SD and n in each arm, three or more treatments',
+    fn: 'netmeta',
+    network: true,
+    cols: [
+      { key: 'studlab', label: 'Study', type: 'text' },
+      { key: 'treat', label: 'Treatment', type: 'text' },
+      { key: 'n', label: 'N', type: 'int' },
+      { key: 'mean', label: 'Mean', type: 'num' },
+      { key: 'sd', label: 'SD', type: 'num' },
+    ],
+    sm: [['MD', 'Mean difference'], ['SMD', 'Standardised mean difference (Hedges’ g)']],
+    smDefault: 'MD',
+    example: {
+      title: 'Parkinson’s disease: off-time reduction with dopamine agonists',
+      labels: { xlab: 'Change in off-time (hours)' },
+      ref: 'Placebo', small: 'desirable',
+      // Franchini et al. (2012), as distributed with the netmeta package (Franchini2012).
+      rows: [
+        ["Lieberman 1998",  "Placebo",  54, -1.22, 3.7], ["Lieberman 1998",  "Ropinirole",  95, -1.53, 4.28], ["Lieberman 1997",  "Placebo",  172, -0.7, 3.7],
+        ["Lieberman 1997",  "Pramipexole",  173, -2.4, 3.4], ["Guttman 1997",  "Placebo",  76, -0.3, 4.4], ["Guttman 1997",  "Pramipexole",  71, -2.6, 4.3],
+        ["Guttman 1997",  "Bromocriptine",  81, -1.2, 4.3], ["Brunt 2002, Group A",  "Ropinirole",  128, -0.24, 3], ["Brunt 2002, Group A",  "Bromocriptine",  72, -0.59, 3],
+        ["Brunt 2002, Group B",  "Ropinirole",  80, -0.73, 3], ["Brunt 2002, Group B",  "Bromocriptine",  46, -0.18, 3], ["Gershanik 1994b",  "Bromocriptine",  137, -2.2, 2.31],
+        ["Gershanik 1994b",  "Cabergoline",  131, -2.5, 2.18], ["Gershanik 1994a",  "Bromocriptine",  154, -1.8, 2.48], ["Gershanik 1994a",  "Cabergoline",  143, -2.1, 2.99],
+      ],
+    },
+  },
 };
+
+// Optional columns for the two-group and one-group data types: a subgroup (for subgroup
+// analysis) and a numeric covariate (for meta-regression). Each data type's model says
+// whether they are shown; the rows keep their values either way.
+export const EXTRA_COLS = {
+  subgroup: { key: 'subgroup', label: 'Subgroup', type: 'text', extra: true },
+  cov: { key: 'cov', label: 'Covariate', type: 'num', extra: true },
+};
+// Example values for the extra columns, taken from the example studies themselves (the year in each
+// study's name, or its size), so the example stays honest.
+export const EXTRA_EXAMPLE = {
+  binary: { subgroup: ['2020', 'Before 2020', 'Before 2020', '2020', '2020'], cov: [2020, 2013, 2019, 2020, 2020], sub: 'Publication period', covName: 'Publication year' },
+  continuous: { subgroup: ['Under 50 patients', 'Under 50 patients', '50 or more', '50 or more', 'Under 50 patients'], cov: [2020, 2020, 2020, 2020, 2022], sub: 'Study size', covName: 'Publication year' },
+  proportion: { subgroup: ['2020 onward', 'Before 2020', 'Before 2020', '2020 onward', '2020 onward', '2020 onward', '2020 onward', 'Before 2020', '2020 onward', '2020 onward'], cov: [2020, 2013, 2019, 2020, 2020, 2023, 2022, 2011, 2022, 2022], sub: 'Publication period', covName: 'Publication year' },
+  mean: { subgroup: ['2015 onward', '2015 onward', '2015 onward', 'Before 2015', 'Before 2015', 'Before 2015'], cov: [2019, 2018, 2022, 2013, 2013, 2011], sub: 'Publication period', covName: 'Publication year' },
+  generic: { subgroup: ['2015 onward', 'Before 2015', 'Before 2015', '2015 onward', 'Before 2015'], cov: [2018, 2012, 2011, 2017, 2013], sub: 'Publication period', covName: 'Publication year' },
+};
+// The columns of a data type's table, with the extra ones its model has switched on.
+export function colsOf(scn, m) {
+  const S = SCENARIOS[scn];
+  if (S.network) return S.cols;
+  return [...S.cols, ...(m?.use_sub ? [EXTRA_COLS.subgroup] : []), ...(m?.use_cov ? [EXTRA_COLS.cov] : [])];
+}
 
 export const RATIO = new Set(['OR', 'RR', 'HR', 'PLN', 'MLN', 'ROM']);
 
+// netmeta offers these three τ² estimators.
+export const NET_TAU = [
+  ['REML', 'Restricted maximum likelihood (REML)'],
+  ['DL', 'DerSimonian-Laird'],
+  ['ML', 'Maximum likelihood'],
+];
 export const TAU = [
   ['REML', 'Restricted maximum likelihood (REML)'],
   ['DL', 'DerSimonian-Laird'],
@@ -292,9 +388,8 @@ function forestLangArgs(scn, st) {
 const rStr = s => JSON.stringify(String(s ?? ''));
 const rNum = v => (v === '' || v == null || Number.isNaN(+v)) ? 'NA' : String(+v);
 
-export function dataFrameCode(scn, rows) {
-  const S = SCENARIOS[scn];
-  const lines = S.cols.map(c => {
+export function dataFrameCode(scn, rows, m) {
+  const lines = colsOf(scn, m).map(c => {
     const vals = rows.map(r => c.type === 'text' ? rStr(r[c.key]) : rNum(r[c.key]));
     return `  ${c.key.includes('.') ? '`' + c.key + '`' : c.key} = c(${vals.join(', ')})`;
   });
@@ -328,6 +423,7 @@ export function modelCode(scn, st) {
   }
   if (L.left) a.push(`label.left = ${rStr(L.left)}`);
   if (L.right) a.push(`label.right = ${rStr(L.right)}`);
+  if (st.use_sub) { a.push('subgroup = subgroup'); if (L.sub) a.push(`subgroup.name = ${rStr(L.sub)}`); }
   return `m <- ${S.fn}(${a.join(',\n' + ' '.repeat(S.fn.length + 6))})`;
 }
 
@@ -443,6 +539,7 @@ export function looForestCode(st) {
 
 const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Egger\'s test for funnel plot asymmetry', 'Egger\'s test needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis'];
 export function fullScript(scn, rows, st, versions) {
+  if (SCENARIOS[scn].network) return netScript(scn, rows, st, versions);
   const S = SCENARIOS[scn], L = plotText(st.plot);
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -457,7 +554,7 @@ export function fullScript(scn, rows, st, versions) {
     `# install.packages("meta")   ${c(3)}`,
     'library(meta)',
     '',
-    dataFrameCode(scn, rows),
+    dataFrameCode(scn, rows, st),
     '',
     modelCode(scn, st),
     'summary(m)',
@@ -476,5 +573,124 @@ export function fullScript(scn, rows, st, versions) {
     'm.inf',
     looForestCode(st),
     '',
+    ...moreScript(scn, st, k),
   ].join('\n');
 }
+
+// --- More analyses (two-group and one-group data) ---------------------------------
+// Comments in the script, in the plot language.
+const MORE_TXT = {
+  en: ['Subgroup analysis: the model above pools each subgroup and tests the difference', 'Meta-regression on the covariate', 'Bubble plot of the meta-regression', 'Trim-and-fill: adjusts for funnel plot asymmetry by imputing missing studies', 'Cumulative meta-analysis, adding studies in table order', 'Trial sequential analysis (needs the RTSA package)'],
+  tr: ['Alt grup analizi: yukarıdaki model her alt grubu birleştirir ve farkı test eder', 'Ortak değişken üzerinde meta-regresyon', 'Meta-regresyonun kabarcık grafiği', 'Kırp-ve-doldur: eksik çalışmaları ekleyerek huni grafiği asimetrisini düzeltir', 'Kümülatif meta-analiz, çalışmalar tablo sırasıyla eklenir', 'Ardışık deneme analizi (RTSA paketi gerekir)'],
+  ar: ['تحليل المجموعات الفرعية: يجمع النموذج أعلاه كل مجموعة فرعية ويختبر الفرق بينها', 'الانحدار التلوي على المتغيّر المصاحب', 'مخطط الفقاعات للانحدار التلوي', 'التشذيب والملء: يصحّح عدم تماثل مخطط القمع بإضافة الدراسات المفقودة', 'التحليل التلوي التراكمي، بإضافة الدراسات بترتيب الجدول', 'تحليل التجارب المتتابعة (يتطلب حزمة RTSA)'],
+};
+export function metaregCode(st) { return `mr <- metareg(m, ~ cov)`; }
+export function bubbleCode(st) {
+  const L = st.labels || {}, a = ['mr'];
+  if (L.cov) a.push(`xlab = ${rStr(L.cov)}`);
+  // A little room either side, so the outermost bubbles are not cut off.
+  a.push('xlim = range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))', 'col = "#8c1c24"', 'bg = "#8c1c2455"', 'studlab = TRUE', 'cex.studlab = 0.7');
+  return `bubble(${a.join(', ')})`;
+}
+export function trimfillCode() { return 'tf <- trimfill(m)'; }
+export function trimfillFunnelCode(st) {
+  const p = st.plot, a = ['tf'];
+  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+  a.push(`pch = ifelse(tf$trimfill, 1, 21)`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
+  return `funnel(${a.join(', ')})`;
+}
+export function cumCode(st) { return `m.cum <- metacum(m, pooled = "${st.random ? 'random' : 'common'}")`; }
+export function cumForestCode(st) {
+  const a = ['m.cum'];
+  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+  if (st.plot.font !== 'sans') a.push(`fontfamily = ${rStr(st.plot.font)}`);
+  return `forest(${a.join(', ')})`;
+}
+// Trial sequential analysis settings, with defaults.
+export const TSA_DEFAULTS = { alpha: 0.05, power: 0.9, mc: '', adj: 'D2', ran: false };
+export const tsaAvailable = (scn, sm) => (scn === 'binary' && ['RR', 'OR', 'RD'].includes(sm)) || (scn === 'continuous' && sm === 'MD');
+// The smallest effect worth detecting: the one entered, else a conventional default for ratios
+// (a 20% relative reduction) and risk differences (5 percentage points). Mean differences depend
+// on the outcome's units, so they have no default: null means the user must enter one.
+export function tsaMC(scn, st) {
+  const T = { ...TSA_DEFAULTS, ...(st.tsa || {}) };
+  if (T.mc !== '' && T.mc != null && Number.isFinite(+T.mc)) return +T.mc;
+  return st.sm === 'RD' ? -0.05 : st.sm === 'MD' ? null : 0.8;
+}
+export function tsaCode(scn, st) {
+  const T = { ...TSA_DEFAULTS, ...(st.tsa || {}) };
+  const mc = tsaMC(scn, st);
+  const data = scn === 'binary'
+    ? 'tsa_dat <- data.frame(study = dat$studlab, eI = dat$event.e, nI = dat$n.e, eC = dat$event.c, nC = dat$n.c)'
+    : 'tsa_dat <- data.frame(study = dat$studlab, mI = dat$mean.e, sdI = dat$sd.e, nI = dat$n.e, mC = dat$mean.c, sdC = dat$sd.c, nC = dat$n.c)';
+  const a = ['type = "analysis"', 'data = tsa_dat', `outcome = ${rStr(st.sm)}`, `mc = ${mc}`, 'side = 2',
+    `alpha = ${+T.alpha}`, `beta = ${+(1 - T.power).toFixed(3)}`, 'futility = "none"', 'es_alpha = "esOF"',
+    `random_adj = ${rStr(T.adj)}`, `fixed = ${st.random ? 'FALSE' : 'TRUE'}`];
+  return `${data}\ntsa <- RTSA(${a.join(', ')})`;
+}
+function moreScript(scn, st, k) {
+  const L = MORE_TXT[st.plot?.plot_lang] || MORE_TXT.en, c = i => '# ' + L[i], out = [];
+  if (st.use_sub) out.push(c(0), 'summary(m)', '');
+  if (st.use_cov) out.push(c(1), metaregCode(st), 'mr', c(2), bubbleCode(st), '');
+  out.push(c(3), trimfillCode(), 'tf', trimfillFunnelCode(st), '', c(4), cumCode(st), 'm.cum', cumForestCode(st), '');
+  // Trial sequential analysis needs an extra package, so it is in the script only once you have run it.
+  if (tsaAvailable(scn, st.sm) && st.tsa?.ran) {
+    if (tsaMC(scn, st) == null) out.push(c(5), '# Set mc to the smallest mean difference worth detecting, then remove the # signs:', ...['install.packages("RTSA")', 'library(RTSA)', ...tsaCode(scn, { ...st, tsa: { ...(st.tsa || {}), mc: 0 } }).replace('mc = 0,', 'mc = ...,').split('\n'), 'tsa', 'plot(tsa)'].map(x => '# ' + x), '');
+    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', 'plot(tsa)', '');
+  }
+  return out;
+}
+
+// --- Network meta-analysis (netmeta) ------------------------------------------------
+// The treatments in table order, and the reference: the chosen one if it is in the data, else the first.
+export function netTreatments(rows) { return [...new Set(rows.map(r => String(r.treat ?? '').trim()).filter(Boolean))]; }
+export function netRef(rows, st) { const T = netTreatments(rows); return T.includes(st.ref) ? st.ref : T[0] || ''; }
+export function netCode(scn, st, rows) {
+  const arm = scn === 'netbin' ? 'event = event, n = n' : 'n = n, mean = mean, sd = sd';
+  const a = ['p', `reference.group = ${rStr(netRef(rows, st))}`, `common = ${st.common ? 'TRUE' : 'FALSE'}`, `random = ${st.random ? 'TRUE' : 'FALSE'}`];
+  if (st.random) a.push(`method.tau = ${rStr(st.method_tau)}`);
+  a.push(`small.values = ${rStr(st.small || 'desirable')}`);
+  return `p <- pairwise(treat = treat, ${arm}, studlab = studlab, data = dat, sm = ${rStr(st.sm)})\nnm <- netmeta(${a.join(', ')})`;
+}
+export function netgraphCode() {
+  return 'netgraph(nm, thickness = "number.of.studies", lwd.max = 6, number.of.studies = TRUE, points = TRUE, cex.points = 4, col.points = "#8c1c24", col = "#5b5e66", multiarm = FALSE, plastic = FALSE, cex = 1.1, offset = 0.04)';
+}
+export function netForestCode(st) {
+  const a = ['nm', 'sortvar = -Pscore'];
+  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+  if (st.labels?.left) a.push(`label.left = ${rStr(st.labels.left)}`);
+  if (st.labels?.right) a.push(`label.right = ${rStr(st.labels.right)}`);
+  if (st.plot.font !== 'sans') a.push(`fontfamily = ${rStr(st.plot.font)}`);
+  return `forest(${a.join(', ')})`;
+}
+export function netsplitForestCode() { return 'forest(netsplit(nm), show = "both")'; }
+const NET_TXT = {
+  en: ['Network meta-analysis script written by Pooled on {date}', '{name}: netmeta(){ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Arm-level data to one row per comparison, then the network model', 'Network graph: line width is the number of studies', 'Forest plot against the reference, best P-score first', 'League table of every pair of treatments', 'Ranking by P-score', 'Consistency: direct against indirect evidence, and the design-by-treatment decomposition'],
+  tr: ['Pooled tarafından {date} tarihinde yazılan ağ meta-analizi betiği', '{name}: netmeta(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Kol düzeyindeki veriler karşılaştırma başına bir satıra, ardından ağ modeli', 'Ağ grafiği: çizgi kalınlığı çalışma sayısıdır', 'Referansa karşı orman grafiği, en yüksek P-skoru önce', 'Her tedavi çiftinin lig tablosu', 'P-skoruna göre sıralama', 'Tutarlılık: doğrudan ve dolaylı kanıt, tasarım-tedavi ayrıştırması'],
+  ar: ['نص تحليل تلوي شبكي كتبه Pooled بتاريخ {date}', '{name}: الدالة netmeta(){ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'بيانات الأذرع إلى صف لكل مقارنة، ثم نموذج الشبكة', 'مخطط الشبكة: عرض الخط هو عدد الدراسات', 'مخطط الغابة مقابل العلاج المرجعي، الأعلى في درجة P أولًا', 'جدول الدوري لكل زوج من العلاجات', 'الترتيب حسب درجة P', 'الاتساق: الدليل المباشر مقابل غير المباشر، وتفكيك التصميم والعلاج'],
+};
+function netScript(scn, rows, st, versions) {
+  const S = SCENARIOS[scn], lang = st.plot?.plot_lang;
+  const L = NET_TXT[lang] || NET_TXT.en;
+  const today = new Date();
+  const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const c = (i, v = {}) => '# ' + L[i].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
+  const name = { tr: { netbin: 'Ağ, olaylar', netcont: 'Ağ, ortalamalar' }, ar: { netbin: 'شبكة، أحداث', netcont: 'شبكة، متوسطات' } }[lang]?.[scn] || S.name;
+  return [
+    c(0, { date }),
+    c(1, { name, ver: versions ? ` (${versions.netmeta ? `netmeta ${versions.netmeta}, ` : ''}meta ${versions.meta}, ${versions.R})` : '' }),
+    c(2), '',
+    `# install.packages("netmeta")   ${c(3)}`,
+    'library(netmeta)', '',
+    dataFrameCode(scn, rows, st), '',
+    c(4),
+    netCode(scn, st, rows),
+    'summary(nm)', '',
+    c(5), netgraphCode(), '',
+    c(6), netForestCode(st), '',
+    c(7), 'netleague(nm, digits = 2)', '',
+    c(8), 'netrank(nm)', '',
+    c(9), 'netsplit(nm)', netsplitForestCode(), 'decomp.design(nm)', '',
+  ].join('\n');
+}
+

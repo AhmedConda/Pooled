@@ -1,6 +1,6 @@
 # Pooled
 
-Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via webR 0.6.1) and returns the pooled estimate, heterogeneity statistics, forest, funnel and leave-one-out plots, and the R script that reproduces every number.
+Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via webR 0.6.1) and returns the pooled estimate, heterogeneity statistics, forest, funnel and leave-one-out plots, and the R script that reproduces every number. It also does subgroup analysis, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis (`RTSA` 0.2.2) and network meta-analysis (`netmeta` 3.7.0).
 
 ## What is where
 
@@ -11,8 +11,10 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/config.js` | The Supabase project address, its publishable key, and whether Google sign-in is shown. |
 | `supabase/schema.sql` | The database: tables, access rules (row-level security), per-plan limits, account deletion. Run once in Supabase (not uploaded). |
 | `assets/app.js` | The interface: data table, checks, results, plot settings, exports. |
-| `assets/scenarios.js` | The five data types, example data, plot themes and the R code builders. |
-| `assets/engine.js` | Starts webR, installs meta, runs R. |
+| `assets/scenarios.js` | The seven data types (five pairwise, two network), example data, plot themes and the R code builders. |
+| `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
+| `assets/tour.js` | The guided tours on the home page, one per data type. |
+| `assets/engine.js` | Starts webR, installs meta, runs R; installs netmeta and RTSA the first time they are needed. |
 | `assets/pooled.R` | R helpers that return results as JSON and draw plots to SVG and PDF. |
 | `assets/preview.js` | Instant approximate results in JavaScript while R loads; R's exact numbers replace them. |
 | `assets/i18n.js` | Languages: picks English, Turkish or Arabic, translates the page and switches Arabic to right to left. |
@@ -24,7 +26,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `404.html` | Styled page for addresses that do not exist. |
 | `og.png`, `icon.svg`, `apple-touch-icon.png` | Link-preview image (1200 × 630, a capture of the home page at `?still`), tab icon and home-screen icon. |
 | `serve.py` | A small local web server that asks the browser to recheck files, for testing. |
-| `tests.html` | 60 checks: Pooled's numbers against hand-written meta calls, and each exported script rerun. |
+| `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost). |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |
 | `webr/`, `repo/` | A local copy of webR and the R packages, for fast offline testing on localhost only. Do not upload. |
 
@@ -36,6 +38,10 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Colour mode:** the button in the header cycles through *match device*, *light* and *dark*, and is remembered.
 - **Save and open:** *Save analysis* (Ctrl+S) writes one `.pooled.json` file with the data type, studies, model, labels, plot settings and the R script. *Open analysis* (Ctrl+O), or dropping the file on the page, restores it; Undo in the message puts back what was there. Pooled checks every field, and never applies the two *Extra forest() arguments* boxes from a file, because they are R code.
 - **Plot settings:** the forest, funnel and leave-one-out plots each have their own Customise panel. Every setting is written into the R script, so the exported script redraws the same plot.
+- **Subgroups and meta-regression:** *Subgroup column* and *Covariate column* under the data table add an optional column. With a subgroup column, every result shows each subgroup and the test for subgroup differences (`subgroup =` in the meta call). With a covariate column, *More analyses* runs `metareg()` and draws a bubble plot. On the example data, the extra columns fill in values taken from the studies themselves (the year in each study's name, or study size).
+- **More analyses:** trim-and-fill and a cumulative meta-analysis run whenever the tab opens. Trial sequential analysis runs on request (two-group data with RR, OR, RD or MD); it needs the smallest effect worth detecting, which has a conventional default for ratios (0.8) and risk differences (-0.05) and must be entered for mean differences. It appears in the R script once it has run.
+- **Network meta-analysis:** the *Network, events* and *Network, means* data types take one row per arm. Pooled runs `pairwise()` then `netmeta()`, and shows the P-score ranking, heterogeneity and inconsistency, the network graph, a forest plot against the reference, the league table (network estimates below the diagonal, direct estimates above) and node-splitting.
+- **Tours:** each card under *See how it works* on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends.
 
 ## Editing translations
 

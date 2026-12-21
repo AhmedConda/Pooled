@@ -119,10 +119,20 @@
   <div class="band kinds">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Five kinds of data, the five scenarios most reviews need</h2>
+        <h2>Seven kinds of data, from two-arm trials to whole networks</h2>
         <p>Pick what your extraction sheet holds. Each opens with an example you can overwrite.</p>
       </div>
       <ul class="kind-list" id="kind-list"></ul>
+    </div>
+  </div>
+
+  <div class="band tours" id="tours">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>See how it works, one minute per data type</h2>
+        <p>Each tour opens the real Analyze page on an example and walks you through it step by step: entering data, choosing the model, reading the results and exporting. Your own data is put back when the tour ends.</p>
+      </div>
+      <ul class="tour-list" id="tour-list"></ul>
     </div>
   </div>
 
@@ -136,6 +146,8 @@
           <li>Q, I² with its confidence interval, τ² and the prediction interval, each in plain English</li>
           <li>Forest plots in the meta, RevMan 5 and JAMA layouts, styled your way</li>
           <li>Funnel plot, Egger’s test from ten studies, leave-one-out analysis</li>
+          <li>Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis</li>
+          <li>Network meta-analysis with netmeta: network graph, P-score ranking, league table and consistency checks</li>
           <li>PNG, SVG, PDF and TIFF at journal resolution</li>
         </ul>
       </div>
@@ -145,8 +157,8 @@
 
   <div class="band trust">
     <div class="wrap trust-grid">
-      <div><h3>Computed by meta</h3><p>Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), running in a real copy of R compiled to WebAssembly.</p></div>
-      <div><h3>Private by design</h3><p>R runs on your computer. Nothing you paste is uploaded or stored on a server.</p></div>
+      <div><h3>Computed by meta</h3><p>Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), with netmeta for networks and RTSA for trial sequential analysis, running in a real copy of R compiled to WebAssembly.</p></div>
+      <div><h3>Private by design</h3><p>R runs on your computer. Nothing you paste is uploaded or stored on a server, unless you choose to save an analysis to your account.</p></div>
       <div><h3>Honest about loading</h3><p>Your first results appear at once, as a preview computed in your browser. R and the meta package then load: about 45 seconds on the first visit in our tests, and about 15 seconds after that, because Pooled keeps them on your device. R’s exact numbers then replace the preview.</p></div>
     </div>
   </div>
@@ -193,6 +205,10 @@
           <button class="btn sm" type="button" id="b-add">Add study</button>
           <button class="btn sm" type="button" id="b-undo" disabled>Undo</button>
           <button class="btn sm quiet" type="button" id="b-clear">Clear table</button>
+          <span class="col-tools" id="col-tools">
+            <button class="btn sm quiet" type="button" id="b-col-sub" aria-pressed="false" title="Add a column that puts each study in a subgroup, for subgroup analysis"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>Subgroup column</span></button>
+            <button class="btn sm quiet" type="button" id="b-col-cov" aria-pressed="false" title="Add a numeric column (for example publication year or mean age), for meta-regression"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>Covariate column</span></button>
+          </span>
         </div>
         <ul class="checks" id="checks" aria-live="polite"></ul>
       </section>
@@ -205,6 +221,8 @@
           <label class="f wide"><span>Outcome (axis title)</span><input id="l-xlab" type="text" autocomplete="off" placeholder="e.g. All-cause mortality"></label>
           <label class="f"><span>Left of the null line</span><input id="l-left" type="text" autocomplete="off" placeholder="e.g. Favours drug"></label>
           <label class="f"><span>Right of the null line</span><input id="l-right" type="text" autocomplete="off" placeholder="e.g. Favours placebo"></label>
+          <label class="f extra-sub"><span>Subgroup column name</span><input id="l-sub" type="text" autocomplete="off" placeholder="e.g. Study design"></label>
+          <label class="f extra-cov"><span>Covariate name</span><input id="l-cov" type="text" autocomplete="off" placeholder="e.g. Publication year"></label>
           <label class="f wide"><span>Plot language</span><select id="s-plotlang"><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option><option value="ar" lang="ar">العربية</option></select></label>
           <p class="hint wide" id="plotlang-hint">The words R draws in the plots (Study, Weight, Random effects model…) and in the R script. The labels you type above are used as written.</p>
         </div>
@@ -216,6 +234,8 @@
         <div class="fields">
           <label class="f wide"><span>Effect measure</span><select id="s-sm"></select></label>
           <label class="f wide" id="w-method"><span>Pooling method</span><select id="s-method"></select></label>
+          <label class="f wide net-only" id="w-ref"><span>Reference treatment</span><select id="s-ref"></select></label>
+          <label class="f wide net-only" id="w-small"><span>For ranking, smaller values of the outcome are</span><select id="s-small"><option value="desirable">Better (for example pain, deaths)</option><option value="undesirable">Worse (for example quitting smoking, recovery)</option></select></label>
           <fieldset class="f wide checks-row">
             <legend>Models to show</legend>
             <label class="chk"><input type="checkbox" id="c-random" checked> Random effects</label>
@@ -242,6 +262,10 @@
         <button role="tab" type="button" id="t-forest" aria-controls="p-forest" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 7h10M8 11h11M5 15h8"/><rect x="7.5" y="5.5" width="3" height="3"/><rect x="12" y="9.5" width="3" height="3"/><path d="M9 19l3-1.8 3 1.8-3 1.8z"/></svg>Forest plot</button>
         <button role="tab" type="button" id="t-funnel" aria-controls="p-funnel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L4 20h16z"/><path d="M12 4v16"/></svg>Funnel plot</button>
         <button role="tab" type="button" id="t-loo" aria-controls="p-loo" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M15 9l4 6M19 9l-4 6"/></svg>Leave-one-out</button>
+        <button role="tab" type="button" id="t-more" aria-controls="p-more" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>More analyses</button>
+        <button role="tab" type="button" id="t-netgraph" aria-controls="p-netgraph" aria-selected="false" tabindex="-1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.4 7h7.2M7.2 9.1l3.6 6.8M16.8 9.1l-3.6 6.8"/></svg>Network graph</button>
+        <button role="tab" type="button" id="t-league" aria-controls="p-league" aria-selected="false" tabindex="-1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>League table</button>
+        <button role="tab" type="button" id="t-split" aria-controls="p-split" aria-selected="false" tabindex="-1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h5l3-6 3 12 3-6h2"/></svg>Consistency</button>
         <button role="tab" type="button" id="t-code" aria-controls="p-code" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>R script</button>
         <button role="tab" type="button" id="t-export" aria-controls="p-export" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
       </div>
@@ -295,6 +319,21 @@
           <aside class="custom" id="loo-custom" aria-label="Leave-one-out plot settings"></aside>
         </div>
       </div>
+      <div role="tabpanel" id="p-more" aria-labelledby="t-more" class="panel" hidden><div id="more" class="more"></div></div>
+      <div role="tabpanel" id="p-netgraph" aria-labelledby="t-netgraph" class="panel" hidden>
+        <div id="netgraph-read" class="readout"></div>
+        <figure class="plate result-plate"><div class="plot-host" id="netgraph-host"></div></figure>
+      </div>
+      <div role="tabpanel" id="p-league" aria-labelledby="t-league" class="panel" hidden>
+        <div id="league-read" class="readout"></div>
+        <div class="scroll"><table class="league" id="league-table"></table></div>
+      </div>
+      <div role="tabpanel" id="p-split" aria-labelledby="t-split" class="panel" hidden>
+        <div id="split-read" class="readout"></div>
+        <div class="scroll"><table class="data stack" id="split-table"></table></div>
+        <h3 class="sub-h">Direct and indirect estimates</h3>
+        <figure class="plate result-plate"><div class="plot-host" id="split-host"></div></figure>
+      </div>
       <div role="tabpanel" id="p-code" aria-labelledby="t-code" class="panel" hidden>
         <div class="code-bar">
           <p>This is the exact script Pooled ran. Paste it into R or RStudio to get the same results.</p>
@@ -328,6 +367,12 @@
         <a href="#learn" data-to="zero">Zero cells</a>
         <a href="#learn" data-to="funnel">Funnel plots and Egger’s test</a>
         <a href="#learn" data-to="loo">Leave-one-out</a>
+        <a href="#learn" data-to="subgroups">Subgroup analysis</a>
+        <a href="#learn" data-to="metareg">Meta-regression</a>
+        <a href="#learn" data-to="trimfill">Trim-and-fill</a>
+        <a href="#learn" data-to="cumulative">Cumulative meta-analysis</a>
+        <a href="#learn" data-to="tsa">Trial sequential analysis</a>
+        <a href="#learn" data-to="nma">Network meta-analysis</a>
       </nav>
 
       <article id="reading">
@@ -389,6 +434,34 @@
         <h2>Leave-one-out analysis</h2>
         <p>Leave-one-out repeats the meta-analysis once for each study, leaving that study out. If one study changes the pooled estimate, its significance or the heterogeneity a lot, your conclusion depends on it, and you should say so and examine why that study is different.</p>
       </article>
+      <article id="subgroups">
+        <h2>Subgroup analysis</h2>
+        <p>Subgroup analysis pools the studies in each group separately, for example trials against observational studies, and then asks whether the pooled effects differ by more than chance would explain (the test for subgroup differences). Add a subgroup column to the table to run it.</p>
+        <p>Read it with care: subgroups are observational comparisons across studies, a difference can come from anything else that differs between the groups, and many subgroup tests will find something by chance. Plan subgroups in your protocol and report every one you looked at.</p>
+      </article>
+      <article id="metareg">
+        <h2>Meta-regression</h2>
+        <p>Meta-regression asks whether a number that describes each study, such as publication year, mean age or dose, explains why the studies’ effects differ. Pooled runs metareg() from meta, which uses metafor’s mixed-effects model with the same τ² estimator as your main analysis.</p>
+        <p>The slope says how much the effect changes for each one-unit increase in the covariate, and R² how much of the between-study variance it explains. With fewer than about 10 studies per covariate the test has little power, and like subgroups it is observational: it cannot show cause.</p>
+      </article>
+      <article id="trimfill">
+        <h2>Trim-and-fill</h2>
+        <p>Trim-and-fill looks for asymmetry in the funnel plot, imputes the studies that would make it symmetric (drawn as open circles), and recomputes the pooled estimate with them. It is a sensitivity analysis, not a correction: asymmetry can come from real differences between small and large studies, not only from missing studies.</p>
+      </article>
+      <article id="cumulative">
+        <h2>Cumulative meta-analysis</h2>
+        <p>A cumulative meta-analysis adds the studies one at a time and recomputes the pooled estimate at each step. Sorted by year, it shows when the evidence became clear, and whether later trials were needed. Pooled adds the studies in the order of your table, so sort it first.</p>
+      </article>
+      <article id="tsa">
+        <h2>Trial sequential analysis</h2>
+        <p>Each time a new trial is added and the meta-analysis is updated, there is another chance of a false positive. Trial sequential analysis works out the number of participants a conclusive meta-analysis needs (the required information size, adjusted for heterogeneity) and draws monitoring boundaries that allow for the repeated looks.</p>
+        <p>If the cumulative Z-curve crosses a boundary, the evidence is conclusive for the effect you set. If it has not, and the information size is not yet reached, more trials are needed. The answer depends heavily on the smallest effect worth detecting, so choose it from clinical reasoning before looking at the data. Pooled uses the RTSA package by Anne Lyngholm Soerensen and Markus Harboe Olsen, which implements the trial sequential analysis method of Wetterslev, Thorlund, Brok and Gluud.</p>
+      </article>
+      <article id="nma">
+        <h2>Network meta-analysis</h2>
+        <p>A network meta-analysis compares three or more treatments at once, combining direct evidence (trials that compared two treatments head to head) with indirect evidence through common comparators. Enter one row per arm: each study has a row for each treatment it included. Pooled runs the netmeta package by Gerta Rücker, Guido Schwarzer and colleagues, which uses the frequentist graph-theoretical method.</p>
+        <p>P-scores rank the treatments from 0 to 1; they are the frequentist analogue of SUCRA, and say nothing about the size of the differences, so always read them with the estimates. The league table gives every pair. Network meta-analysis assumes consistency: that direct and indirect evidence agree. Check it with the test between designs and the node-splitting table, and look for clinical reasons if they disagree.</p>
+      </article>
     </div>
   </div>
 </section>
@@ -401,7 +474,7 @@
       <p class="lede">Pooled is a free meta-analysis tool for people writing their first systematic review who need a correct forest plot without learning R first, and for R users who want a quick check or a starting script.</p>
 
       <h2>How the numbers are produced</h2>
-      <p>Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package, runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.</p>
+      <p>Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package (netmeta for network meta-analysis, metafor through meta for meta-regression, RTSA for trial sequential analysis), runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.</p>
       <p class="versions" id="about-versions">R and meta versions appear here once R has started.</p>
 
       <h2>How it is checked</h2>
@@ -413,6 +486,7 @@
       <h2>How to cite</h2>
       <p>Please cite the meta package, which does the analysis:</p>
       <blockquote>Balduzzi S, Rücker G, Schwarzer G. How to perform a meta-analysis with R: a practical tutorial. <i>Evidence-Based Mental Health</i>. 2019;22:153–160.</blockquote>
+      <p>For a network meta-analysis, also cite the netmeta package (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; R package), and for a trial sequential analysis the RTSA package (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; R package). The R script tab names the versions that ran.</p>
       <p>And, if you wish, R itself (R Core Team, R: A language and environment for statistical computing) and Pooled by name.</p>
 
       <h2>Who built it</h2>

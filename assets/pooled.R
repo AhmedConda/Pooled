@@ -51,7 +51,25 @@ pooled_results <- function(m) {
       H = .pooled_num(m$H)
     )
   )
+  if (!is.null(m$subgroup)) out$subgroup <- .pooled_subgroup(m)
   out
+}
+
+# Results per subgroup and the test for subgroup differences, from meta's own fields.
+.pooled_subgroup <- function(m) {
+  bt <- function(x) .pooled_bt(m, x)
+  rnd <- isTRUE(m$random[1])
+  list(
+    name = if (!is.null(m$subgroup.name)) m$subgroup.name else "",
+    levels = as.character(m$subgroup.levels), k = as.numeric(m$k.w),
+    est = bt(if (rnd) m$TE.random.w else m$TE.common.w),
+    lower = bt(if (rnd) m$lower.random.w else m$lower.common.w),
+    upper = bt(if (rnd) m$upper.random.w else m$upper.common.w),
+    I2 = as.numeric(m$I2.w), tau2 = as.numeric(m$tau2.w),
+    Q_b = .pooled_num(if (rnd) m$Q.b.random else m$Q.b.common),
+    df_b = .pooled_num(if (rnd) m$df.Q.b.random else m$df.Q.b.common),
+    p_b = .pooled_num(if (rnd) m$pval.Q.b.random else m$pval.Q.b.common)
+  )
 }
 
 pooled_loo <- function(mi, m) {
@@ -101,7 +119,7 @@ pooled_forest_size <- function(call_text) {
   f <- tempfile(fileext = ".pdf")
   txt <- sub("\\)\\s*$", paste0(", filename = \"", f, "\")"), call_text)
   eval(parse(text = txt), envir = globalenv())
-  x <- readLines(f, warn = FALSE, encoding = "latin1")
+  x <- suppressWarnings(readLines(f, warn = FALSE, encoding = "latin1"))
   mb <- regmatches(x, regexpr("/MediaBox \\[[^]]+\\]", x))[1]
   v <- as.numeric(strsplit(gsub("[^0-9. ]", "", mb), " +")[[1]])
   v <- v[!is.na(v)]
@@ -146,3 +164,110 @@ pooled_pdf <- function(call_text, w, h, path) {
   tryCatch(eval(parse(text = call_text), envir = globalenv()), finally = grDevices::dev.off())
   path
 }
+
+# ---------------------------------------------------------------- more analyses (pairwise)
+
+# Meta-regression on one covariate (metafor through meta::metareg).
+pooled_metareg <- function(mr, m) {
+  b <- as.numeric(mr$beta)
+  list(
+    k = mr$k, test = mr$test,
+    term = rownames(mr$beta), est = b, se = as.numeric(mr$se),
+    lower = as.numeric(mr$ci.lb), upper = as.numeric(mr$ci.ub), p = as.numeric(mr$pval),
+    QM = .pooled_num(mr$QM), QMdf = .pooled_num(mr$QMdf[1]), QMp = .pooled_num(mr$QMp),
+    tau2 = .pooled_num(mr$tau2), I2 = .pooled_num(mr$I2), R2 = .pooled_num(mr$R2),
+    log_scale = meta:::is_relative_effect(m$sm)
+  )
+}
+
+# Trim-and-fill: how many studies were imputed and the adjusted estimate.
+pooled_trimfill <- function(tf, m) {
+  bt <- function(x) .pooled_bt(m, x)
+  rnd <- isTRUE(m$random[1])
+  P <- function(o) list(
+    est = bt(if (rnd) o$TE.random else o$TE.common),
+    lower = bt(if (rnd) o$lower.random else o$lower.common),
+    upper = bt(if (rnd) o$upper.random else o$upper.common))
+  list(k0 = .pooled_num(tf$k0), side = if (isTRUE(tf$left)) "left" else "right",
+       k = tf$k, adjusted = P(tf), original = P(m))
+}
+
+# Cumulative meta-analysis, one row per study added in table order.
+pooled_cum <- function(mc, m) {
+  n <- length(m$studlab)
+  te <- mc$TE[seq_len(n)]; lo <- mc$lower[seq_len(n)]; up <- mc$upper[seq_len(n)]
+  bt <- function(x) .pooled_bt(m, x)
+  list(studlab = m$studlab, est = bt(te), lower = bt(lo), upper = bt(up),
+       p = as.numeric(mc$pval[seq_len(n)]), I2 = as.numeric(mc$I2[seq_len(n)]))
+}
+
+# Trial sequential analysis (RTSA). Reads the numbers the page explains.
+pooled_tsa <- function(x, random = TRUE) {
+  r <- x$results; df <- r$results_df
+  z <- if (random) df$z_random else df$z_fixed
+  both <- !is.na(z) & !is.na(df$upper)
+  crossed <- any(both & (z >= df$upper | z <= df$lower))
+  last_z <- utils::tail(z[!is.na(z)], 1)
+  lo <- if (random) df$TSAadjCIrandom_lower else df$TSAadjCIfixed_lower
+  up <- if (random) df$TSAadjCIrandom_upper else df$TSAadjCIfixed_upper
+  okci <- which(!is.na(lo) & !is.na(up))
+  est <- if (random) df$outcome_random else df$outcome_fixed
+  list(
+    ais = .pooled_num(r$AIS),
+    ris = .pooled_num(if (!is.null(r$SMA_HARIS)) r$SMA_HARIS else r$SMA_RIS),
+    ris_unadj = .pooled_num(r$SMA_RIS),
+    crossed = crossed, last_z = .pooled_num(last_z),
+    est = .pooled_num(utils::tail(est[!is.na(est)], 1)),
+    tsa_lower = if (length(okci)) lo[max(okci)] else NA, tsa_upper = if (length(okci)) up[max(okci)] else NA,
+    naive_lower = .pooled_num(utils::tail(na.omit(if (random) df$naiveCIrandom_lower else df$naiveCIfixed_lower), 1)),
+    naive_upper = .pooled_num(utils::tail(na.omit(if (random) df$naiveCIrandom_upper else df$naiveCIfixed_upper), 1)),
+    D2 = .pooled_num(x$ris$settings$D2), warnings = unname(unlist(x$warnings))
+  )
+}
+
+# ---------------------------------------------------------------- network meta-analysis (netmeta)
+pooled_net <- function(nm) {
+  rnd <- isTRUE(nm$random[1])
+  rel <- meta:::is_relative_effect(nm$sm)
+  bt <- function(x) if (rel) exp(x) else x
+  ref <- nm$reference.group
+  TE <- if (rnd) nm$TE.random else nm$TE.common
+  LO <- if (rnd) nm$lower.random else nm$lower.common
+  UP <- if (rnd) nm$upper.random else nm$upper.common
+  PV <- if (rnd) nm$pval.random else nm$pval.common
+  rk <- netrank(nm, small.values = nm$small.values)
+  ps <- if (rnd) rk$ranking.random else rk$ranking.common
+  others <- setdiff(nm$trts, ref)
+  dd <- tryCatch(decomp.design(nm), error = function(e) NULL)
+  ns <- tryCatch(netsplit(nm), error = function(e) NULL)
+  split <- NULL
+  if (!is.null(ns)) {
+    D <- if (rnd) ns$direct.random else ns$direct.common
+    I <- if (rnd) ns$indirect.random else ns$indirect.common
+    C <- if (rnd) ns$compare.random else ns$compare.common
+    keep <- !is.na(D$TE) & !is.na(I$TE)
+    split <- list(comparison = ns$comparison[keep], k = ns$k[keep],
+      direct = bt(D$TE[keep]), direct_lower = bt(D$lower[keep]), direct_upper = bt(D$upper[keep]),
+      indirect = bt(I$TE[keep]), indirect_lower = bt(I$lower[keep]), indirect_upper = bt(I$upper[keep]),
+      p = C$p[keep], sep = ns$sep.trts)
+  }
+  lg <- netleague(nm, digits = 2, bracket = "[", separator = "; ", common = !rnd, random = rnd)
+  L <- if (rnd) lg$random else lg$common
+  list(
+    net = TRUE, version = as.character(utils::packageVersion("netmeta")), sm = nm$sm, log_scale = rel, null_effect = if (rel) 1 else 0,
+    random = rnd, common = isTRUE(nm$common[1]), method_tau = nm$method.tau,
+    k = nm$k, n = nm$n, m = nm$m, d = nm$d, trts = nm$trts, reference = ref,
+    small_values = nm$small.values,
+    vs_ref = list(treat = others, est = bt(TE[others, ref]), lower = bt(LO[others, ref]),
+                  upper = bt(UP[others, ref]), p = as.numeric(PV[others, ref])),
+    pscore = as.list(ps),
+    het = list(tau2 = .pooled_num(if (isTRUE(nm$tau2 < 1e-8)) 0 else nm$tau2), tau = .pooled_num(if (isTRUE(nm$tau2 < 1e-8)) 0 else nm$tau), I2 = .pooled_num(nm$I2),
+               I2_lower = .pooled_num(nm$lower.I2), I2_upper = .pooled_num(nm$upper.I2),
+               Q = .pooled_num(nm$Q), df_Q = .pooled_num(nm$df.Q), p_Q = .pooled_num(nm$pval.Q),
+               Q_het = .pooled_num(nm$Q.heterogeneity), df_het = .pooled_num(nm$df.Q.heterogeneity), p_het = .pooled_num(nm$pval.Q.heterogeneity),
+               Q_inc = .pooled_num(nm$Q.inconsistency), df_inc = .pooled_num(nm$df.Q.inconsistency), p_inc = .pooled_num(nm$pval.Q.inconsistency)),
+    league = list(trts = colnames(L), cells = unname(as.matrix(L))),
+    split = split
+  )
+}
+

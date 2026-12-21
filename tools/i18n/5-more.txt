@@ -1,0 +1,830 @@
+# Subgroups, meta-regression, trim-and-fill, cumulative, trial sequential analysis,
+# network meta-analysis and the guided tours.
+
+en: Network, events
+tr: Ağ, olaylar
+ar: شبكة، أحداث
+
+en: Network, means
+tr: Ağ, ortalamalar
+ar: شبكة، متوسطات
+
+en: Events / total in each arm, three or more treatments
+tr: Her koldaki olay / toplam, üç veya daha fazla tedavi
+ar: الأحداث / الإجمالي في كل ذراع، ثلاثة علاجات أو أكثر
+
+en: Mean, SD and n in each arm, three or more treatments
+tr: Her koldaki ortalama, SS ve n, üç veya daha fazla tedavi
+ar: المتوسط والانحراف المعياري وn في كل ذراع، ثلاثة علاجات أو أكثر
+
+en: Smoking cessation: four interventions
+tr: Sigarayı bırakma: dört müdahale
+ar: الإقلاع عن التدخين: أربعة تدخلات
+
+en: Smoking cessation
+tr: Sigarayı bırakma
+ar: الإقلاع عن التدخين
+
+en: Parkinson’s disease: off-time reduction with dopamine agonists
+tr: Parkinson hastalığı: dopamin agonistleriyle “off” süresinde azalma
+ar: داء باركنسون: تقليل فترات الانطفاء بمنبهات الدوبامين
+
+en: Change in off-time (hours)
+tr: “Off” süresindeki değişim (saat)
+ar: التغيّر في فترة الانطفاء (ساعات)
+
+en: Publication period
+tr: Yayın dönemi
+ar: فترة النشر
+
+en: Study size
+tr: Çalışma büyüklüğü
+ar: حجم الدراسة
+
+en: Publication year
+tr: Yayın yılı
+ar: سنة النشر
+
+en: Treatment
+tr: Tedavi
+ar: العلاج
+
+en: Subgroup
+tr: Alt grup
+ar: المجموعة الفرعية
+
+en: Covariate
+tr: Ortak değişken
+ar: المتغيّر المصاحب
+
+en: Subgroup column
+tr: Alt grup sütunu
+ar: عمود المجموعة الفرعية
+
+en: Covariate column
+tr: Ortak değişken sütunu
+ar: عمود المتغيّر المصاحب
+
+en: Remove subgroup column
+tr: Alt grup sütununu kaldır
+ar: إزالة عمود المجموعة الفرعية
+
+en: Remove covariate column
+tr: Ortak değişken sütununu kaldır
+ar: إزالة عمود المتغيّر المصاحب
+
+en: Add a column that puts each study in a subgroup, for subgroup analysis
+tr: Alt grup analizi için her çalışmayı bir alt gruba koyan bir sütun ekleyin
+ar: أضف عمودًا يضع كل دراسة في مجموعة فرعية، لتحليل المجموعات الفرعية
+
+en: Add a numeric column (for example publication year or mean age), for meta-regression
+tr: Meta-regresyon için sayısal bir sütun ekleyin (örneğin yayın yılı veya ortalama yaş)
+ar: أضف عمودًا رقميًا (مثل سنة النشر أو متوسط العمر) للانحدار التلوي
+
+en: Subgroup column name
+tr: Alt grup sütununun adı
+ar: اسم عمود المجموعة الفرعية
+
+en: Covariate name
+tr: Ortak değişkenin adı
+ar: اسم المتغيّر المصاحب
+
+en: e.g. Study design
+tr: örn. Çalışma tasarımı
+ar: مثلًا: تصميم الدراسة
+
+en: e.g. Publication year
+tr: örn. Yayın yılı
+ar: مثلًا: سنة النشر
+
+en: Subgroup column added. Results now show each subgroup and the test for subgroup differences.
+tr: Alt grup sütunu eklendi. Sonuçlar artık her alt grubu ve alt gruplar arası fark testini gösteriyor.
+ar: أُضيف عمود المجموعة الفرعية. تعرض النتائج الآن كل مجموعة فرعية واختبار الفروق بينها.
+
+en: Covariate column added. See More analyses for the meta-regression.
+tr: Ortak değişken sütunu eklendi. Meta-regresyon için Diğer analizler sekmesine bakın.
+ar: أُضيف عمود المتغيّر المصاحب. انظر «تحليلات إضافية» للانحدار التلوي.
+
+en: {name}: a study needs at least two arms (one row per treatment).
+tr: {name}: bir çalışmanın en az iki kolu olmalı (her tedavi için bir satır).
+ar: {name}: تحتاج الدراسة إلى ذراعين على الأقل (صف لكل علاج).
+
+en: {name}: the same treatment appears twice. Combine those arms or name them differently.
+tr: {name}: aynı tedavi iki kez geçiyor. Bu kolları birleştirin veya farklı adlandırın.
+ar: {name}: يتكرر العلاج نفسه مرتين. اجمع هذين الذراعين أو سمِّهما باسمين مختلفين.
+
+en: A network meta-analysis needs at least 2 studies; the table has {n}.
+tr: Bir ağ meta-analizi en az 2 çalışma gerektirir; tabloda {n} var.
+ar: يحتاج التحليل التلوي الشبكي إلى دراستين على الأقل؛ في الجدول {n}.
+
+en: A network needs at least 3 treatments; the table has {n}. With 2, use Two groups instead.
+tr: Bir ağ en az 3 tedavi gerektirir; tabloda {n} var. 2 tedavi için İki grup türünü kullanın.
+ar: تحتاج الشبكة إلى 3 علاجات على الأقل؛ في الجدول {n}. مع علاجين، استخدم «مجموعتان» بدلًا من ذلك.
+
+en: {k} studies, {a} arms and {n} treatments ready.
+tr: {k} çalışma, {a} kol ve {n} tedavi hazır.
+ar: جاهز: {k} دراسة و{a} ذراعًا و{n} علاجات.
+
+en: Subgroup analysis needs at least 2 different subgroups. Fill in the subgroup column, or remove it.
+tr: Alt grup analizi en az 2 farklı alt grup gerektirir. Alt grup sütununu doldurun veya kaldırın.
+ar: يحتاج تحليل المجموعات الفرعية إلى مجموعتين مختلفتين على الأقل. املأ عمود المجموعة الفرعية أو أزله.
+
+en: The covariate has the same value in every study, so meta-regression cannot use it.
+tr: Ortak değişken her çalışmada aynı değere sahip, bu yüzden meta-regresyon onu kullanamaz.
+ar: للمتغيّر المصاحب القيمة نفسها في كل دراسة، لذا لا يمكن للانحدار التلوي استخدامه.
+
+en: {short}. {fn}() from the netmeta package.
+tr: {short}. netmeta paketinden {fn}().
+ar: {short}. الدالة {fn}() من حزمة netmeta.
+
+en: Reference treatment
+tr: Referans tedavi
+ar: العلاج المرجعي
+
+en: For ranking, smaller values of the outcome are
+tr: Sıralama için sonucun küçük değerleri
+ar: لأغراض الترتيب، القيم الأصغر للنتيجة
+
+en: Better (for example pain, deaths)
+tr: Daha iyidir (örneğin ağrı, ölüm)
+ar: أفضل (مثل الألم أو الوفيات)
+
+en: Worse (for example quitting smoking, recovery)
+tr: Daha kötüdür (örneğin sigarayı bırakma, iyileşme)
+ar: أسوأ (مثل الإقلاع عن التدخين أو التعافي)
+
+en: vs {ref}
+tr: {ref} ile karşılaştırma
+ar: مقابل {ref}
+
+en: Loading the netmeta package (first time only)…
+tr: netmeta paketi yükleniyor (yalnızca ilk kez)…
+ar: جارٍ تحميل حزمة netmeta (في المرة الأولى فقط)…
+
+en: Computed by netmeta {v} in {s} s · {k} studies, {n} treatments
+tr: netmeta {v} ile {s} sn’de hesaplandı · {k} çalışma, {n} tedavi
+ar: حُسب بواسطة netmeta {v} في {s} ث · {k} دراسة، {n} علاجات
+
+en: Network meta-analysis
+tr: Ağ meta-analizi
+ar: التحليل التلوي الشبكي
+
+en: The first network analysis loads the netmeta package into R, which takes about half a minute. After that, results update as you type.
+tr: İlk ağ analizi netmeta paketini R’a yükler; bu yaklaşık yarım dakika sürer. Sonrasında sonuçlar siz yazdıkça güncellenir.
+ar: يحمّل أول تحليل شبكي حزمة netmeta في R، ويستغرق ذلك نحو نصف دقيقة. بعد ذلك تتحدث النتائج أثناء الكتابة.
+
+en: I², heterogeneity
+tr: I², heterojenlik
+ar: I²، عدم التجانس
+
+en: Subgroups
+tr: Alt gruplar
+ar: المجموعات الفرعية
+
+en: <b>Test for subgroup differences:</b> Q = {q}, df = {df}, {p}.
+tr: <b>Alt gruplar arası fark testi:</b> Q = {q}, sd = {df}, {p}.
+ar: <b>اختبار الفروق بين المجموعات الفرعية:</b> Q = {q}، درجات الحرية = {df}، {p}.
+
+en: The pooled effect differs between subgroups more than chance would explain.
+tr: Birleştirilmiş etki, alt gruplar arasında şansın açıklayabileceğinden daha fazla farklılık gösteriyor.
+ar: يختلف التأثير المجمّع بين المجموعات الفرعية أكثر مما تفسّره الصدفة.
+
+en: No clear evidence that the effect differs between subgroups.
+tr: Etkinin alt gruplar arasında farklılık gösterdiğine dair açık bir kanıt yok.
+ar: لا يوجد دليل واضح على أن التأثير يختلف بين المجموعات الفرعية.
+
+en: Some subgroups have a single study, so their estimates are that study alone.
+tr: Bazı alt gruplarda tek bir çalışma var; bu nedenle tahminleri yalnızca o çalışmadır.
+ar: بعض المجموعات الفرعية فيها دراسة واحدة، فتقديرها هو تلك الدراسة وحدها.
+
+en: Best by P-score
+tr: P-skoruna göre en iyi
+ar: الأفضل حسب درجة P
+
+en: treatments
+tr: tedavi
+ar: علاجات
+
+en: best
+tr: en iyi
+ar: الأفضل
+
+en: P-score
+tr: P-skoru
+ar: درجة P
+
+en: reference
+tr: referans
+ar: مرجعي
+
+en: smaller values were treated as better
+tr: küçük değerler daha iyi kabul edildi
+ar: اعتُبرت القيم الأصغر أفضل
+
+en: larger values were treated as better
+tr: büyük değerler daha iyi kabul edildi
+ar: اعتُبرت القيم الأكبر أفضل
+
+en: Ranked first by P-score
+tr: P-skoruna göre birinci
+ar: الأول حسب درجة P
+
+en: P-score {p}
+tr: P-skoru {p}
+ar: درجة P {p}
+
+en: {k} studies · {n} treatments · {m} comparisons
+tr: {k} çalışma · {n} tedavi · {m} karşılaştırma
+ar: {k} دراسة · {n} علاجات · {m} مقارنة
+
+en: P-scores run from 0 to 1: the probability-like certainty that a treatment is better than the others, averaged over them ({small}). They rank treatments; they do not say how large the differences are, so read them with the estimates below.
+tr: P-skorları 0 ile 1 arasındadır: bir tedavinin diğerlerinden daha iyi olduğuna dair, diğerleri üzerinden ortalaması alınmış olasılık benzeri kesinlik ({small}). Tedavileri sıralarlar; farkların ne kadar büyük olduğunu söylemezler, bu yüzden aşağıdaki tahminlerle birlikte okuyun.
+ar: تتراوح درجات P بين 0 و1: وهي يقين شبيه بالاحتمال بأن العلاج أفضل من غيره، بمتوسط عبر العلاجات الأخرى ({small}). إنها ترتّب العلاجات ولا تبيّن حجم الفروق، فاقرأها مع التقديرات أدناه.
+
+en: Heterogeneity within designs
+tr: Tasarımlar içi heterojenlik
+ar: عدم التجانس داخل التصاميم
+
+en: No design has more than one study.
+tr: Hiçbir tasarımda birden fazla çalışma yok.
+ar: لا يحتوي أي تصميم على أكثر من دراسة واحدة.
+
+en: Inconsistency between designs
+tr: Tasarımlar arası tutarsızlık
+ar: عدم الاتساق بين التصاميم
+
+en: The network has no closed loops, so consistency cannot be tested.
+tr: Ağda kapalı döngü yok, bu yüzden tutarlılık test edilemez.
+ar: لا تحتوي الشبكة على حلقات مغلقة، لذا لا يمكن اختبار الاتساق.
+
+en: Direct and indirect evidence disagree somewhere; see Consistency.
+tr: Doğrudan ve dolaylı kanıt bir yerde uyuşmuyor; Tutarlılık sekmesine bakın.
+ar: يختلف الدليل المباشر وغير المباشر في موضع ما؛ انظر «الاتساق».
+
+en: No clear evidence that direct and indirect evidence disagree.
+tr: Doğrudan ve dolaylı kanıtın uyuşmadığına dair açık bir kanıt yok.
+ar: لا يوجد دليل واضح على اختلاف الدليل المباشر وغير المباشر.
+
+en: Treatments, best first
+tr: Tedaviler, en iyisi önce
+ar: العلاجات، الأفضل أولًا
+
+en: Notes from netmeta
+tr: netmeta’dan notlar
+ar: ملاحظات من netmeta
+
+en: R could not draw the network graph: {error}
+tr: R ağ grafiğini çizemedi: {error}
+ar: تعذّر على R رسم مخطط الشبكة: {error}
+
+en: Network graph
+tr: Ağ grafiği
+ar: مخطط الشبكة
+
+en: League table
+tr: Lig tablosu
+ar: جدول الدوري
+
+en: Consistency
+tr: Tutarlılık
+ar: الاتساق
+
+en: More analyses
+tr: Diğer analizler
+ar: تحليلات إضافية
+
+en: Each point is a treatment; each line joins two treatments compared head-to-head, and is thicker the more studies compare them. The numbers on the lines are those study counts. Treatments with no line between them are compared only indirectly, through the rest of the network.
+tr: Her nokta bir tedavidir; her çizgi doğrudan karşılaştırılan iki tedaviyi birleştirir ve onları karşılaştıran çalışma sayısı arttıkça kalınlaşır. Çizgilerdeki sayılar bu çalışma sayılarıdır. Aralarında çizgi olmayan tedaviler yalnızca dolaylı olarak, ağın geri kalanı üzerinden karşılaştırılır.
+ar: كل نقطة علاج، وكل خط يصل بين علاجين قورنا مباشرة، ويزداد سُمكه كلما زاد عدد الدراسات التي قارنتهما. الأرقام على الخطوط هي أعداد تلك الدراسات. أما العلاجات التي لا يربطها خط فتُقارن بشكل غير مباشر فقط عبر بقية الشبكة.
+
+en: The network has {k} studies, {m} pairwise comparisons and {d} different designs.
+tr: Ağda {k} çalışma, {m} ikili karşılaştırma ve {d} farklı tasarım var.
+ar: في الشبكة {k} دراسة و{m} مقارنة ثنائية و{d} تصاميم مختلفة.
+
+en: The network has {k} studies and {m} pairwise comparisons.
+tr: Ağda {k} çalışma ve {m} ikili karşılaştırma var.
+ar: في الشبكة {k} دراسة و{m} مقارنة ثنائية.
+
+en: Every pair of treatments ({measure}, 95% CI). <b>Below the diagonal:</b> estimates from the whole network, each the treatment in its column against the treatment in its row. <b>Above the diagonal:</b> direct estimates from head-to-head studies only, each the treatment in its row against the treatment in its column; a dot means no study compared that pair directly.
+tr: Her tedavi çifti ({measure}, %95 GA). <b>Köşegenin altında:</b> tüm ağdan elde edilen tahminler; her biri sütunundaki tedavinin satırındaki tedaviye karşı karşılaştırmasıdır. <b>Köşegenin üstünde:</b> yalnızca doğrudan karşılaştırma yapan çalışmalardan elde edilen tahminler; her biri satırındaki tedavinin sütunundaki tedaviye karşı karşılaştırmasıdır; nokta, o çifti doğrudan karşılaştıran çalışma olmadığı anlamına gelir.
+ar: كل زوج من العلاجات ({measure}، فترة الثقة 95%). <b>تحت القطر:</b> تقديرات من الشبكة كلها، كلٌّ منها هو علاج العمود مقابل علاج الصف. <b>فوق القطر:</b> تقديرات مباشرة من الدراسات التي قارنت بين العلاجين فقط، كلٌّ منها هو علاج الصف مقابل علاج العمود؛ وتعني النقطة أن أي دراسة لم تقارن هذا الزوج مباشرة.
+
+en: No comparison has both direct and indirect evidence, so there is nothing to split. That happens when the network has no closed loops.
+tr: Hiçbir karşılaştırmada hem doğrudan hem dolaylı kanıt yok, bu yüzden ayrılacak bir şey yok. Bu, ağda kapalı döngü olmadığında olur.
+ar: لا توجد مقارنة لها دليل مباشر وغير مباشر معًا، فلا شيء يمكن فصله. يحدث هذا عندما لا تحتوي الشبكة على حلقات مغلقة.
+
+en: No plot: no comparison has both kinds of evidence.
+tr: Grafik yok: hiçbir karşılaştırmada iki tür kanıt birden yok.
+ar: لا يوجد مخطط: لا توجد مقارنة لها نوعا الدليل.
+
+en: Comparison
+tr: Karşılaştırma
+ar: المقارنة
+
+en: Direct
+tr: Doğrudan
+ar: مباشر
+
+en: Indirect
+tr: Dolaylı
+ar: غير مباشر
+
+en: p (difference)
+tr: p (fark)
+ar: p (الفرق)
+
+en: Node-splitting compares, for each pair of treatments, the estimate from studies that compared them directly with the estimate the rest of the network implies.
+tr: Düğüm ayırma, her tedavi çifti için onları doğrudan karşılaştıran çalışmalardan gelen tahmini, ağın geri kalanının ima ettiği tahminle karşılaştırır.
+ar: يقارن فصل العُقد، لكل زوج من العلاجات، التقدير من الدراسات التي قارنتهما مباشرة بالتقدير الذي تقتضيه بقية الشبكة.
+
+en: <b>1 comparison</b> shows a difference at p < 0.05 (highlighted), a sign of inconsistency worth discussing.
+tr: <b>1 karşılaştırma</b> p < 0,05 düzeyinde fark gösteriyor (vurgulandı); bu, tartışılmaya değer bir tutarsızlık işaretidir.
+ar: <b>مقارنة واحدة</b> تُظهر فرقًا عند p < 0.05 (مظلَّلة)، وهي علامة على عدم اتساق تستحق النقاش.
+
+en: <b>{n} comparisons</b> show a difference at p < 0.05 (highlighted), a sign of inconsistency worth discussing.
+tr: <b>{n} karşılaştırma</b> p < 0,05 düzeyinde fark gösteriyor (vurgulandı); bu, tartışılmaya değer bir tutarsızlık işaretidir.
+ar: <b>{n} مقارنات</b> تُظهر فرقًا عند p < 0.05 (مظلَّلة)، وهي علامة على عدم اتساق تستحق النقاش.
+
+en: No comparison shows a clear difference between direct and indirect evidence.
+tr: Hiçbir karşılaştırma doğrudan ve dolaylı kanıt arasında açık bir fark göstermiyor.
+ar: لا تُظهر أي مقارنة فرقًا واضحًا بين الدليل المباشر وغير المباشر.
+
+en: Direct and indirect estimates
+tr: Doğrudan ve dolaylı tahminler
+ar: التقديرات المباشرة وغير المباشرة
+
+en: Treatments and the comparisons between them, 7 × 6.2 inches.
+tr: Tedaviler ve aralarındaki karşılaştırmalar, 7 × 6,2 inç.
+ar: العلاجات والمقارنات بينها، 7 × 6.2 بوصة.
+
+en: Every treatment against the reference, sized by meta; PDF is drawn by R itself.
+tr: Her tedavi referansa karşı, boyutu meta’ya göre; PDF’yi R’ın kendisi çizer.
+ar: كل علاج مقابل العلاج المرجعي، بالحجم الذي يحدده meta؛ ويرسم R نفسه ملف PDF.
+
+en: Forest plot of the node-splitting results.
+tr: Düğüm ayırma sonuçlarının orman grafiği.
+ar: مخطط غابة لنتائج فصل العُقد.
+
+en: Each treatment against the reference, P-scores and heterogeneity as CSV.
+tr: Her tedavi referansa karşı, P-skorları ve heterojenlik, CSV olarak.
+ar: كل علاج مقابل العلاج المرجعي، ودرجات P وعدم التجانس، بصيغة CSV.
+
+en: Every pair of treatments as CSV.
+tr: Her tedavi çifti, CSV olarak.
+ar: كل زوج من العلاجات بصيغة CSV.
+
+en: Further analyses of the same studies and model. Each one runs in R when you open this tab.
+tr: Aynı çalışmalar ve model üzerinde ek analizler. Her biri bu sekmeyi açtığınızda R’da çalışır.
+ar: تحليلات إضافية للدراسات والنموذج نفسيهما. يعمل كل منها في R عند فتح هذا التبويب.
+
+en: Subgroup analysis
+tr: Alt grup analizi
+ar: تحليل المجموعات الفرعية
+
+en: Meta-regression
+tr: Meta-regresyon
+ar: الانحدار التلوي
+
+en: Trim-and-fill
+tr: Kırp-ve-doldur
+ar: التشذيب والملء
+
+en: Cumulative meta-analysis
+tr: Kümülatif meta-analiz
+ar: التحليل التلوي التراكمي
+
+en: Trial sequential analysis
+tr: Ardışık deneme analizi
+ar: تحليل التجارب المتتابعة
+
+en: Compares the pooled effect between groups of studies, such as trial design or region, and tests whether the difference is more than chance.
+tr: Birleştirilmiş etkiyi, deneme tasarımı veya bölge gibi çalışma grupları arasında karşılaştırır ve farkın şanstan fazla olup olmadığını test eder.
+ar: يقارن التأثير المجمّع بين مجموعات من الدراسات، مثل تصميم التجربة أو المنطقة، ويختبر ما إذا كان الفرق أكبر من الصدفة.
+
+en: Add a subgroup column
+tr: Alt grup sütunu ekle
+ar: إضافة عمود مجموعة فرعية
+
+en: Tests whether a study-level number, such as publication year or mean age, explains differences between the studies’ effects.
+tr: Yayın yılı veya ortalama yaş gibi çalışma düzeyindeki bir sayının, çalışmaların etkileri arasındaki farkları açıklayıp açıklamadığını test eder.
+ar: يختبر ما إذا كان رقم على مستوى الدراسة، مثل سنة النشر أو متوسط العمر، يفسّر الفروق بين تأثيرات الدراسات.
+
+en: Add a covariate column
+tr: Ortak değişken sütunu ekle
+ar: إضافة عمود متغيّر مصاحب
+
+en: Asks whether the meta-analysis has enough participants to be conclusive, allowing for repeated testing as trials accumulate. It needs the smallest effect worth detecting.
+tr: Denemeler biriktikçe yapılan tekrarlı testleri hesaba katarak meta-analizin kesin sonuç için yeterli katılımcıya sahip olup olmadığını sorar. Saptanmaya değer en küçük etkiyi gerektirir.
+ar: يسأل هل في التحليل التلوي ما يكفي من المشاركين ليكون حاسمًا، مع مراعاة الاختبار المتكرر مع تراكم التجارب. ويحتاج إلى أصغر تأثير يستحق الكشف.
+
+en: Smallest effect worth detecting ({sm})
+tr: Saptanmaya değer en küçük etki ({sm})
+ar: أصغر تأثير يستحق الكشف ({sm})
+
+en: Type I error (alpha)
+tr: Tip I hata (alfa)
+ar: خطأ النوع الأول (ألفا)
+
+en: Power
+tr: Güç
+ar: القوة الإحصائية
+
+en: Heterogeneity correction
+tr: Heterojenlik düzeltmesi
+ar: تصحيح عدم التجانس
+
+en: D² (diversity)
+tr: D² (çeşitlilik)
+ar: D² (التنوع)
+
+en: For example 0.8 for a 20% relative reduction. Leave empty to use {d}.
+tr: Örneğin %20 göreli azalma için 0,8. {d} kullanmak için boş bırakın.
+ar: مثلًا 0.8 لانخفاض نسبي قدره 20%. اتركه فارغًا لاستخدام {d}.
+
+en: As a proportion: -0.05 is 5 fewer events per 100 patients. Leave empty to use {d}.
+tr: Oran olarak: -0,05, 100 hastada 5 daha az olay demektir. {d} kullanmak için boş bırakın.
+ar: كنسبة: ‎-0.05 تعني 5 أحداث أقل لكل 100 مريض. اتركه فارغًا لاستخدام {d}.
+
+en: Required: the smallest difference that matters to patients, in the units of the outcome.
+tr: Gerekli: hastalar için önemli olan en küçük fark, sonucun biriminde.
+ar: مطلوب: أصغر فرق ذي أهمية للمرضى، بوحدات النتيجة.
+
+en: Run again
+tr: Yeniden çalıştır
+ar: التشغيل مجددًا
+
+en: Run trial sequential analysis
+tr: Ardışık deneme analizini çalıştır
+ar: تشغيل تحليل التجارب المتتابعة
+
+en: Trial sequential analysis needs two-group data with a risk ratio, odds ratio, risk difference or mean difference.
+tr: Ardışık deneme analizi; risk oranı, odds oranı, risk farkı veya ortalama fark ile iki gruplu veri gerektirir.
+ar: يحتاج تحليل التجارب المتتابعة إلى بيانات مجموعتين بنسبة خطر أو نسبة أرجحية أو فرق خطر أو فرق متوسطات.
+
+en: Run the analysis to see the subgroups.
+tr: Alt grupları görmek için analizi çalıştırın.
+ar: شغّل التحليل لرؤية المجموعات الفرعية.
+
+en: Each subgroup’s pooled estimate is in Summary, and the forest plot shows the studies grouped by subgroup.
+tr: Her alt grubun birleştirilmiş tahmini Özet’te yer alır ve orman grafiği çalışmaları alt gruplara göre gruplanmış gösterir.
+ar: التقدير المجمّع لكل مجموعة فرعية في «الملخص»، ويعرض مخطط الغابة الدراسات مجمّعة حسب المجموعة الفرعية.
+
+en: Open the forest plot
+tr: Orman grafiğini aç
+ar: فتح مخطط الغابة
+
+en: R could not run the meta-regression: {error}
+tr: R meta-regresyonu çalıştıramadı: {error}
+ar: تعذّر على R تشغيل الانحدار التلوي: {error}
+
+en: the covariate
+tr: ortak değişken
+ar: المتغيّر المصاحب
+
+en: Each 1-unit increase in {cov} multiplies the {measure} by <b>{x}</b> (95% CI {lo} to {hi}), {p}.
+tr: {cov} içindeki her 1 birimlik artış {measure} değerini <b>{x}</b> ile çarpar (%95 GA {lo} ile {hi}), {p}.
+ar: كل زيادة بمقدار وحدة واحدة في {cov} تضرب {measure} في <b>{x}</b> (فترة الثقة 95% من {lo} إلى {hi})، {p}.
+
+en: Each 1-unit increase in {cov} changes the {measure} by <b>{x}</b> (95% CI {lo} to {hi}), {p}.
+tr: {cov} içindeki her 1 birimlik artış {measure} değerini <b>{x}</b> kadar değiştirir (%95 GA {lo} ile {hi}), {p}.
+ar: كل زيادة بمقدار وحدة واحدة في {cov} تغيّر {measure} بمقدار <b>{x}</b> (فترة الثقة 95% من {lo} إلى {hi})، {p}.
+
+en: Term
+tr: Terim
+ar: الحد
+
+en: SE
+tr: SH
+ar: الخطأ المعياري
+
+en: Intercept
+tr: Sabit terim
+ar: الحد الثابت
+
+en: The covariate explains about {r2}% of the between-study variance (R²); τ² left over is {tau2}.
+tr: Ortak değişken, çalışmalar arası varyansın yaklaşık %{r2} kadarını açıklıyor (R²); kalan τ² {tau2}.
+ar: يفسّر المتغيّر المصاحب نحو {r2}% من التباين بين الدراسات (R²)؛ وτ² المتبقي {tau2}.
+
+en: With {k} studies, meta-regression has little power; the Cochrane Handbook suggests at least 10 per covariate.
+tr: {k} çalışmayla meta-regresyonun gücü düşüktür; Cochrane El Kitabı her ortak değişken için en az 10 çalışma önerir.
+ar: مع {k} دراسات تكون قوة الانحدار التلوي ضعيفة؛ ويقترح دليل كوكرين 10 دراسات على الأقل لكل متغيّر مصاحب.
+
+en: Coefficients are on the log scale.
+tr: Katsayılar log ölçeğindedir.
+ar: المعاملات على المقياس اللوغاريتمي.
+
+en: Coefficients are in the units of the effect measure.
+tr: Katsayılar etki ölçüsünün birimindedir.
+ar: المعاملات بوحدات مقياس التأثير.
+
+en: Test of the covariate: {test} = {v}, {p}.
+tr: Ortak değişken testi: {test} = {v}, {p}.
+ar: اختبار المتغيّر المصاحب: {test} = {v}، {p}.
+
+en: Bubble plot
+tr: Kabarcık grafiği
+ar: مخطط الفقاعات
+
+en: R could not run trim-and-fill: {error}
+tr: R kırp-ve-doldur yöntemini çalıştıramadı: {error}
+ar: تعذّر على R تشغيل التشذيب والملء: {error}
+
+en: Trim-and-fill added <b>{k0}</b> hypothetical studies on the {side} of the funnel plot (open circles). The adjusted estimate is {adj}, against {orig} from the studies you entered.
+tr: Kırp-ve-doldur, huni grafiğinin {side} tarafına <b>{k0}</b> varsayımsal çalışma ekledi (boş daireler). Düzeltilmiş tahmin {adj}; girdiğiniz çalışmalardan elde edilen tahmin ise {orig}.
+ar: أضاف التشذيب والملء <b>{k0}</b> دراسات افتراضية على الجانب {side} من مخطط القمع (دوائر مفرغة). التقدير المعدَّل {adj}، مقابل {orig} من الدراسات التي أدخلتها.
+
+en: left
+tr: sol
+ar: الأيسر
+
+en: right
+tr: sağ
+ar: الأيمن
+
+en: Trim-and-fill found no asymmetry to fill, so the estimate is unchanged: {orig}.
+tr: Kırp-ve-doldur doldurulacak bir asimetri bulmadı, bu yüzden tahmin değişmedi: {orig}.
+ar: لم يجد التشذيب والملء عدم تماثل يحتاج إلى ملء، فبقي التقدير كما هو: {orig}.
+
+en: It is a sensitivity analysis: it shows what the result might be if small-study effects come from missing studies, not a corrected answer.
+tr: Bu bir duyarlılık analizidir: küçük çalışma etkileri eksik çalışmalardan kaynaklanıyorsa sonucun ne olabileceğini gösterir; düzeltilmiş bir cevap değildir.
+ar: إنه تحليل حساسية: يبيّن ما قد تكون عليه النتيجة لو كانت تأثيرات الدراسات الصغيرة ناتجة عن دراسات مفقودة، وليس إجابة مصحَّحة.
+
+en: Funnel plot with filled studies
+tr: Doldurulmuş çalışmalarla huni grafiği
+ar: مخطط القمع مع الدراسات المضافة
+
+en: R could not run the cumulative meta-analysis: {error}
+tr: R kümülatif meta-analizi çalıştıramadı: {error}
+ar: تعذّر على R تشغيل التحليل التلوي التراكمي: {error}
+
+en: Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.
+tr: Çalışmalar tablonuzdaki sırayla tek tek eklenir; zaman çizelgesi için tabloyu önce yıla göre sıralayın.
+ar: تُضاف الدراسات واحدة تلو الأخرى بترتيب جدولك، فرتّب الجدول حسب السنة أولًا للحصول على تسلسل زمني.
+
+en: The pooled result has excluded no effect since <b>{study}</b> was added ({n} of {k} studies).
+tr: Birleştirilmiş sonuç, <b>{study}</b> eklendiğinden beri etkisizliği dışlıyor ({n}. çalışma, toplam {k}).
+ar: يستبعد الناتج المجمّع غياب التأثير منذ إضافة <b>{study}</b> ({n} من {k} دراسات).
+
+en: The pooled result does not yet clearly exclude no effect.
+tr: Birleştirilmiş sonuç henüz etkisizliği açıkça dışlamıyor.
+ar: لا يستبعد الناتج المجمّع غياب التأثير بوضوح حتى الآن.
+
+en: Cumulative forest plot
+tr: Kümülatif orman grafiği
+ar: مخطط الغابة التراكمي
+
+en: Enter the smallest difference worth detecting first. Trial sequential analysis needs it, and only you can judge it for this outcome.
+tr: Önce saptanmaya değer en küçük farkı girin. Ardışık deneme analizi buna ihtiyaç duyar ve bu sonuç için onu yalnızca siz değerlendirebilirsiniz.
+ar: أدخل أولًا أصغر فرق يستحق الكشف. يحتاجه تحليل التجارب المتتابعة، وأنت وحدك من يقدّره لهذه النتيجة.
+
+en: Loading the RTSA package (first time only) and running…
+tr: RTSA paketi yükleniyor (yalnızca ilk kez) ve çalışıyor…
+ar: جارٍ تحميل حزمة RTSA (في المرة الأولى فقط) والتشغيل…
+
+en: The RTSA package could not be loaded: {error}
+tr: RTSA paketi yüklenemedi: {error}
+ar: تعذّر تحميل حزمة RTSA: {error}
+
+en: RTSA could not work out a required information size for this effect. The smallest effect worth detecting is probably too small for these data; try a larger one.
+tr: RTSA bu etki için gerekli bilgi büyüklüğünü hesaplayamadı. Saptanmaya değer en küçük etki bu veriler için muhtemelen çok küçük; daha büyük bir değer deneyin.
+ar: تعذّر على RTSA حساب حجم المعلومات المطلوب لهذا التأثير. ربما كان أصغر تأثير يستحق الكشف صغيرًا جدًا لهذه البيانات؛ جرّب قيمة أكبر.
+
+en: The required information size is already reached by the first study, so there is nothing to monitor. The smallest effect worth detecting may be too large; try a smaller one.
+tr: Gerekli bilgi büyüklüğüne ilk çalışmayla zaten ulaşılıyor, bu yüzden izlenecek bir şey yok. Saptanmaya değer en küçük etki çok büyük olabilir; daha küçük bir değer deneyin.
+ar: يبلغ حجم المعلومات المطلوب منذ الدراسة الأولى، فلا شيء يستدعي المراقبة. ربما كان أصغر تأثير يستحق الكشف كبيرًا جدًا؛ جرّب قيمة أصغر.
+
+en: R could not run the trial sequential analysis: {error}
+tr: R ardışık deneme analizini çalıştıramadı: {error}
+ar: تعذّر على R تشغيل تحليل التجارب المتتابعة: {error}
+
+en: The cumulative Z-curve <b>crossed the monitoring boundary</b>: the evidence is conclusive for this effect size, even allowing for repeated testing.
+tr: Kümülatif Z-eğrisi <b>izleme sınırını geçti</b>: tekrarlı testler hesaba katıldığında bile kanıt bu etki büyüklüğü için kesindir.
+ar: <b>تجاوز منحنى Z التراكمي حد المراقبة</b>: الدليل حاسم لهذا الحجم من التأثير، حتى مع مراعاة الاختبار المتكرر.
+
+en: The required information size is reached without crossing the boundary: an effect as large as the one you set is unlikely.
+tr: Gerekli bilgi büyüklüğüne sınır geçilmeden ulaşıldı: belirlediğiniz kadar büyük bir etki olası değil.
+ar: بُلغ حجم المعلومات المطلوب دون تجاوز الحد: من غير المرجح وجود تأثير بالحجم الذي حددته.
+
+en: The Z-curve has not crossed the boundary and only <b>{pct}%</b> of the required information is in, so the evidence is <b>not yet conclusive</b>; more trials are needed.
+tr: Z-eğrisi sınırı geçmedi ve gerekli bilginin yalnızca <b>%{pct}</b> kadarı mevcut, bu yüzden kanıt <b>henüz kesin değil</b>; daha fazla denemeye ihtiyaç var.
+ar: لم يتجاوز منحنى Z الحد، ولم يتوفر إلا <b>{pct}%</b> من المعلومات المطلوبة، لذا فالدليل <b>غير حاسم بعد</b>؛ يلزم مزيد من التجارب.
+
+en: TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own model, so it can differ slightly from the main result.
+tr: TSA ile düzeltilmiş %95 GA: {est} [{lo}; {hi}]. RTSA bunu kendi modeliyle tahmin eder, bu yüzden ana sonuçtan biraz farklı olabilir.
+ar: فترة الثقة 95% المعدّلة بتحليل التجارب المتتابعة: {est} [{lo}; {hi}]. يقدّرها RTSA بنموذجه الخاص، لذا قد تختلف قليلًا عن النتيجة الرئيسية.
+
+en: Required information size
+tr: Gerekli bilgi büyüklüğü
+ar: حجم المعلومات المطلوب
+
+en: Participants needed, adjusted for heterogeneity and repeated testing.
+tr: Heterojenlik ve tekrarlı test için düzeltilmiş gerekli katılımcı sayısı.
+ar: عدد المشاركين المطلوب، معدّلًا لعدم التجانس والاختبار المتكرر.
+
+en: Accrued information
+tr: Biriken bilgi
+ar: المعلومات المتراكمة
+
+en: {pct}% of the required size.
+tr: Gerekli büyüklüğün %{pct} kadarı.
+ar: {pct}% من الحجم المطلوب.
+
+en: Notes from RTSA
+tr: RTSA’dan notlar
+ar: ملاحظات من RTSA
+
+en: Trial sequential analysis plot
+tr: Ardışık deneme analizi grafiği
+ar: مخطط تحليل التجارب المتتابعة
+
+# ---- home page and tours
+
+en: Seven kinds of data, from two-arm trials to whole networks
+tr: Yedi tür veri, iki kollu denemelerden tüm ağlara kadar
+ar: سبعة أنواع من البيانات، من التجارب ذات الذراعين إلى الشبكات الكاملة
+
+en: See how it works, one minute per data type
+tr: Nasıl çalıştığını görün, her veri türü için bir dakika
+ar: شاهد كيف يعمل، دقيقة لكل نوع من البيانات
+
+en: Each tour opens the real Analyze page on an example and walks you through it step by step: entering data, choosing the model, reading the results and exporting. Your own data is put back when the tour ends.
+tr: Her tur, gerçek Analiz sayfasını bir örnekle açar ve sizi adım adım gezdirir: veri girme, model seçme, sonuçları okuma ve dışa aktarma. Tur bittiğinde kendi verileriniz geri konur.
+ar: تفتح كل جولة صفحة التحليل الحقيقية على مثال وتصحبك خطوة بخطوة: إدخال البيانات، واختيار النموذج، وقراءة النتائج، والتصدير. وتُعاد بياناتك عند انتهاء الجولة.
+
+en: Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis
+tr: Alt gruplar, meta-regresyon, kırp-ve-doldur, kümülatif ve ardışık deneme analizi
+ar: المجموعات الفرعية، والانحدار التلوي، والتشذيب والملء، والتحليل التراكمي، وتحليل التجارب المتتابعة
+
+en: Network meta-analysis with netmeta: network graph, P-score ranking, league table and consistency checks
+tr: netmeta ile ağ meta-analizi: ağ grafiği, P-skoru sıralaması, lig tablosu ve tutarlılık kontrolleri
+ar: التحليل التلوي الشبكي باستخدام netmeta: مخطط الشبكة، والترتيب حسب درجة P، وجدول الدوري، وفحوص الاتساق
+
+en: Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), with netmeta for networks and RTSA for trial sequential analysis, running in a real copy of R compiled to WebAssembly.
+tr: Her nihai sayı, grafik ve dışa aktarım meta paketinden (Balduzzi, Rücker ve Schwarzer) gelir; ağlar için netmeta, ardışık deneme analizi için RTSA kullanılır ve hepsi WebAssembly’ye derlenmiş gerçek bir R kopyasında çalışır.
+ar: كل رقم ومخطط وملف تصدير نهائي يأتي من حزمة meta (Balduzzi وRücker وSchwarzer)، مع netmeta للشبكات وRTSA لتحليل التجارب المتتابعة، وتعمل جميعها في نسخة حقيقية من R مُترجمة إلى WebAssembly.
+
+en: R runs on your computer. Nothing you paste is uploaded or stored on a server, unless you choose to save an analysis to your account.
+tr: R bilgisayarınızda çalışır. Bir analizi hesabınıza kaydetmeyi seçmediğiniz sürece yapıştırdığınız hiçbir şey bir sunucuya yüklenmez veya orada saklanmaz.
+ar: يعمل R على جهازك. لا يُرفع أي شيء تلصقه إلى خادم ولا يُخزَّن فيه، إلا إذا اخترت حفظ تحليل في حسابك.
+
+en: Play the tour
+tr: Turu oynat
+ar: تشغيل الجولة
+
+en: Tour: {name}
+tr: Tur: {name}
+ar: جولة: {name}
+
+en: {n} of {k}
+tr: {n} / {k}
+ar: {n} من {k}
+
+en: Close the tour
+tr: Turu kapat
+ar: إغلاق الجولة
+
+en: Back
+tr: Geri
+ar: رجوع
+
+en: Next
+tr: İleri
+ar: التالي
+
+en: Finish
+tr: Bitir
+ar: إنهاء
+
+en: Play
+tr: Oynat
+ar: تشغيل
+
+en: Pause
+tr: Duraklat
+ar: إيقاف مؤقت
+
+en: (R is still starting; the results appear here in a moment.)
+tr: (R hâlâ başlıyor; sonuçlar birazdan burada görünecek.)
+ar: (لا يزال R يبدأ؛ ستظهر النتائج هنا بعد لحظات.)
+
+en: Choose the kind of data your studies report. This tour uses the example for {name}.
+tr: Çalışmalarınızın bildirdiği veri türünü seçin. Bu tur {name} örneğini kullanır.
+ar: اختر نوع البيانات التي تقدمها دراساتك. تستخدم هذه الجولة مثال «{name}».
+
+en: One row per study: the events and the number of patients in each arm. Paste straight from Excel, upload a CSV or type.
+tr: Her çalışma için bir satır: her koldaki olaylar ve hasta sayısı. Doğrudan Excel’den yapıştırın, bir CSV yükleyin veya yazın.
+ar: صف لكل دراسة: الأحداث وعدد المرضى في كل ذراع. الصق مباشرة من Excel، أو ارفع ملف CSV، أو اكتب.
+
+en: One row per study: the number of patients, mean and SD in each arm.
+tr: Her çalışma için bir satır: her koldaki hasta sayısı, ortalama ve SS.
+ar: صف لكل دراسة: عدد المرضى والمتوسط والانحراف المعياري في كل ذراع.
+
+en: One row per study: the events and the total. Pooled works on the logit scale and shows proportions.
+tr: Her çalışma için bir satır: olaylar ve toplam. Pooled logit ölçeğinde çalışır ve oranları gösterir.
+ar: صف لكل دراسة: الأحداث والإجمالي. يعمل Pooled على مقياس اللوجيت ويعرض النسب.
+
+en: One row per study: the number of patients, the mean and the SD.
+tr: Her çalışma için bir satır: hasta sayısı, ortalama ve SS.
+ar: صف لكل دراسة: عدد المرضى والمتوسط والانحراف المعياري.
+
+en: One row per study: the ratio and its 95% confidence interval, exactly as the paper reports them.
+tr: Her çalışma için bir satır: oran ve %95 güven aralığı, tam olarak makalede bildirildiği gibi.
+ar: صف لكل دراسة: النسبة وفترة الثقة 95% لها، تمامًا كما تذكرها الورقة.
+
+en: One row per arm, not per study: each study has a row for every treatment it compared, with events and totals.
+tr: Çalışma başına değil, kol başına bir satır: her çalışmanın karşılaştırdığı her tedavi için olaylar ve toplamlarla bir satırı vardır.
+ar: صف لكل ذراع لا لكل دراسة: لكل دراسة صف لكل علاج قارنته، مع الأحداث والإجماليات.
+
+en: One row per arm, not per study: each study has a row for every treatment it compared, with N, mean and SD.
+tr: Çalışma başına değil, kol başına bir satır: her çalışmanın karşılaştırdığı her tedavi için N, ortalama ve SS ile bir satırı vardır.
+ar: صف لكل ذراع لا لكل دراسة: لكل دراسة صف لكل علاج قارنته، مع N والمتوسط والانحراف المعياري.
+
+en: Pooled checks every number as you type and says exactly what to fix, row by row.
+tr: Pooled siz yazdıkça her sayıyı kontrol eder ve neyin düzeltilmesi gerektiğini satır satır söyler.
+ar: يتحقق Pooled من كل رقم أثناء الكتابة ويحدد بالضبط ما يجب إصلاحه، صفًا صفًا.
+
+en: Choose the effect measure, the reference treatment and whether smaller values are better. That sets the ranking.
+tr: Etki ölçüsünü, referans tedaviyi ve küçük değerlerin daha iyi olup olmadığını seçin. Sıralamayı bu belirler.
+ar: اختر مقياس التأثير والعلاج المرجعي وما إذا كانت القيم الأصغر أفضل. هذا ما يحدد الترتيب.
+
+en: Choose the effect measure and the model. Every choice is written into the R script.
+tr: Etki ölçüsünü ve modeli seçin. Her seçim R betiğine yazılır.
+ar: اختر مقياس التأثير والنموذج. يُكتب كل اختيار في نص R.
+
+en: Treatments ranked by P-score, every estimate against the reference, and heterogeneity and inconsistency in plain words.
+tr: P-skoruna göre sıralanmış tedaviler, referansa karşı her tahmin ve sade bir dille heterojenlik ve tutarsızlık.
+ar: العلاجات مرتبة حسب درجة P، وكل تقدير مقابل العلاج المرجعي، وعدم التجانس وعدم الاتساق بكلمات بسيطة.
+
+en: The pooled result in plain words, with heterogeneity, τ² and the prediction interval beside it.
+tr: Sade bir dille birleştirilmiş sonuç; yanında heterojenlik, τ² ve tahmin aralığı.
+ar: النتيجة المجمّعة بكلمات بسيطة، وبجانبها عدم التجانس وτ² وفترة التنبؤ.
+
+en: The network graph shows which treatments were compared head-to-head, and by how many studies.
+tr: Ağ grafiği hangi tedavilerin doğrudan ve kaç çalışmayla karşılaştırıldığını gösterir.
+ar: يُظهر مخطط الشبكة العلاجات التي قورنت مباشرة، وبكم دراسة.
+
+en: The league table gives every pair of treatments; Consistency checks direct against indirect evidence.
+tr: Lig tablosu her tedavi çiftini verir; Tutarlılık doğrudan kanıtı dolaylı kanıta karşı kontrol eder.
+ar: يعطي جدول الدوري كل زوج من العلاجات؛ ويتحقق «الاتساق» من الدليل المباشر مقابل غير المباشر.
+
+en: The forest plot is drawn by meta, ready for a journal. Customise colours, columns and layout beside it.
+tr: Orman grafiğini meta çizer, dergiye hazırdır. Renkleri, sütunları ve düzeni yanında özelleştirin.
+ar: يرسم meta مخطط الغابة جاهزًا للمجلة. خصّص الألوان والأعمدة والتخطيط بجانبه.
+
+en: More analyses: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis and trial sequential analysis.
+tr: Diğer analizler: alt gruplar, meta-regresyon, kırp-ve-doldur, kümülatif meta-analiz ve ardışık deneme analizi.
+ar: تحليلات إضافية: المجموعات الفرعية، والانحدار التلوي، والتشذيب والملء، والتحليل التلوي التراكمي، وتحليل التجارب المتتابعة.
+
+en: Export plots at journal resolution, the results as CSV, and the exact R script that produced them.
+tr: Grafikleri dergi çözünürlüğünde, sonuçları CSV olarak ve onları üreten R betiğinin aynısını dışa aktarın.
+ar: صدّر المخططات بدقة المجلات، والنتائج بصيغة CSV، ونص R الذي أنتجها بالضبط.
+
+# ---- Learn and About
+
+en: Subgroup analysis pools the studies in each group separately, for example trials against observational studies, and then asks whether the pooled effects differ by more than chance would explain (the test for subgroup differences). Add a subgroup column to the table to run it.
+tr: Alt grup analizi, her gruptaki çalışmaları (örneğin denemeler ve gözlemsel çalışmalar) ayrı ayrı birleştirir ve ardından birleştirilmiş etkilerin şansın açıklayabileceğinden fazla farklı olup olmadığını sorar (alt gruplar arası fark testi). Çalıştırmak için tabloya bir alt grup sütunu ekleyin.
+ar: يجمع تحليل المجموعات الفرعية دراسات كل مجموعة على حدة، كالتجارب مقابل الدراسات الرصدية، ثم يسأل هل تختلف التأثيرات المجمّعة أكثر مما تفسّره الصدفة (اختبار الفروق بين المجموعات الفرعية). أضف عمود مجموعة فرعية إلى الجدول لتشغيله.
+
+en: Read it with care: subgroups are observational comparisons across studies, a difference can come from anything else that differs between the groups, and many subgroup tests will find something by chance. Plan subgroups in your protocol and report every one you looked at.
+tr: Dikkatle okuyun: alt gruplar çalışmalar arası gözlemsel karşılaştırmalardır; bir fark, gruplar arasında farklı olan başka herhangi bir şeyden kaynaklanabilir ve çok sayıda alt grup testi şans eseri bir şey bulacaktır. Alt grupları protokolünüzde planlayın ve baktığınız her birini raporlayın.
+ar: اقرأه بحذر: المجموعات الفرعية مقارنات رصدية بين الدراسات، وقد ينتج الفرق عن أي شيء آخر يختلف بين المجموعات، وكثرة اختبارات المجموعات الفرعية ستجد شيئًا بالصدفة. خطّط للمجموعات الفرعية في بروتوكولك وأبلغ عن كل واحدة نظرت فيها.
+
+en: Meta-regression asks whether a number that describes each study, such as publication year, mean age or dose, explains why the studies’ effects differ. Pooled runs metareg() from meta, which uses metafor’s mixed-effects model with the same τ² estimator as your main analysis.
+tr: Meta-regresyon, yayın yılı, ortalama yaş veya doz gibi her çalışmayı tanımlayan bir sayının, çalışmaların etkilerinin neden farklı olduğunu açıklayıp açıklamadığını sorar. Pooled, meta’dan metareg() çalıştırır; bu da ana analizinizle aynı τ² tahmincisiyle metafor’un karma etkiler modelini kullanır.
+ar: يسأل الانحدار التلوي هل يفسّر رقم يصف كل دراسة، مثل سنة النشر أو متوسط العمر أو الجرعة، سبب اختلاف تأثيرات الدراسات. يشغّل Pooled الدالة metareg() من meta، وهي تستخدم نموذج التأثيرات المختلطة من metafor بمقدّر τ² نفسه المستخدم في تحليلك الرئيسي.
+
+en: The slope says how much the effect changes for each one-unit increase in the covariate, and R² how much of the between-study variance it explains. With fewer than about 10 studies per covariate the test has little power, and like subgroups it is observational: it cannot show cause.
+tr: Eğim, ortak değişkendeki her bir birimlik artışta etkinin ne kadar değiştiğini; R² ise çalışmalar arası varyansın ne kadarını açıkladığını söyler. Ortak değişken başına yaklaşık 10’dan az çalışmayla testin gücü düşüktür ve alt gruplar gibi gözlemseldir: nedensellik gösteremez.
+ar: يبيّن الميل مقدار تغيّر التأثير مع كل زيادة بوحدة واحدة في المتغيّر المصاحب، ويبيّن R² مقدار ما يفسّره من التباين بين الدراسات. مع أقل من نحو 10 دراسات لكل متغيّر مصاحب تكون قوة الاختبار ضعيفة، وهو مثل المجموعات الفرعية رصدي: لا يمكنه إثبات السببية.
+
+en: Trim-and-fill looks for asymmetry in the funnel plot, imputes the studies that would make it symmetric (drawn as open circles), and recomputes the pooled estimate with them. It is a sensitivity analysis, not a correction: asymmetry can come from real differences between small and large studies, not only from missing studies.
+tr: Kırp-ve-doldur huni grafiğinde asimetri arar, grafiği simetrik yapacak çalışmaları tahmin ederek ekler (boş daireler) ve birleştirilmiş tahmini onlarla yeniden hesaplar. Bu bir düzeltme değil, duyarlılık analizidir: asimetri yalnızca eksik çalışmalardan değil, küçük ve büyük çalışmalar arasındaki gerçek farklardan da kaynaklanabilir.
+ar: يبحث التشذيب والملء عن عدم التماثل في مخطط القمع، ويضيف الدراسات التي تجعله متماثلًا (تُرسم دوائر مفرغة)، ثم يعيد حساب التقدير المجمّع بها. إنه تحليل حساسية لا تصحيح: فقد ينتج عدم التماثل عن فروق حقيقية بين الدراسات الصغيرة والكبيرة، لا عن الدراسات المفقودة فقط.
+
+en: A cumulative meta-analysis adds the studies one at a time and recomputes the pooled estimate at each step. Sorted by year, it shows when the evidence became clear, and whether later trials were needed. Pooled adds the studies in the order of your table, so sort it first.
+tr: Kümülatif meta-analiz çalışmaları tek tek ekler ve her adımda birleştirilmiş tahmini yeniden hesaplar. Yıla göre sıralandığında kanıtın ne zaman netleştiğini ve sonraki denemelere ihtiyaç olup olmadığını gösterir. Pooled çalışmaları tablonuzdaki sırayla ekler, bu yüzden önce tabloyu sıralayın.
+ar: يضيف التحليل التلوي التراكمي الدراسات واحدة تلو الأخرى ويعيد حساب التقدير المجمّع في كل خطوة. وعند ترتيبه حسب السنة يُظهر متى أصبح الدليل واضحًا وهل كانت التجارب اللاحقة ضرورية. يضيف Pooled الدراسات بترتيب جدولك، فرتّبه أولًا.
+
+en: Each time a new trial is added and the meta-analysis is updated, there is another chance of a false positive. Trial sequential analysis works out the number of participants a conclusive meta-analysis needs (the required information size, adjusted for heterogeneity) and draws monitoring boundaries that allow for the repeated looks.
+tr: Her yeni deneme eklenip meta-analiz güncellendiğinde, yanlış pozitif için yeni bir şans doğar. Ardışık deneme analizi, kesin bir meta-analizin ihtiyaç duyduğu katılımcı sayısını (heterojenlik için düzeltilmiş gerekli bilgi büyüklüğü) hesaplar ve tekrarlı bakışları hesaba katan izleme sınırları çizer.
+ar: في كل مرة تُضاف فيها تجربة جديدة ويُحدَّث التحليل التلوي، تنشأ فرصة أخرى لنتيجة إيجابية كاذبة. يحسب تحليل التجارب المتتابعة عدد المشاركين الذي يحتاجه تحليل تلوي حاسم (حجم المعلومات المطلوب، معدّلًا لعدم التجانس)، ويرسم حدود مراقبة تراعي النظرات المتكررة.
+
+en: If the cumulative Z-curve crosses a boundary, the evidence is conclusive for the effect you set. If it has not, and the information size is not yet reached, more trials are needed. The answer depends heavily on the smallest effect worth detecting, so choose it from clinical reasoning before looking at the data. Pooled uses the RTSA package by Anne Lyngholm Soerensen and Markus Harboe Olsen, which implements the trial sequential analysis method of Wetterslev, Thorlund, Brok and Gluud.
+tr: Kümülatif Z-eğrisi bir sınırı geçerse, kanıt belirlediğiniz etki için kesindir. Geçmediyse ve bilgi büyüklüğüne henüz ulaşılmadıysa, daha fazla denemeye ihtiyaç vardır. Cevap büyük ölçüde saptanmaya değer en küçük etkiye bağlıdır, bu yüzden onu verilere bakmadan önce klinik akıl yürütmeyle seçin. Pooled, Wetterslev, Thorlund, Brok ve Gluud’un ardışık deneme analizi yöntemini uygulayan, Anne Lyngholm Soerensen ve Markus Harboe Olsen’in RTSA paketini kullanır.
+ar: إذا تجاوز منحنى Z التراكمي حدًّا، فالدليل حاسم للتأثير الذي حددته. وإن لم يتجاوزه ولم يُبلغ حجم المعلومات بعد، فيلزم مزيد من التجارب. تعتمد الإجابة كثيرًا على أصغر تأثير يستحق الكشف، فاختره بالاستدلال السريري قبل النظر في البيانات. يستخدم Pooled حزمة RTSA من Anne Lyngholm Soerensen وMarkus Harboe Olsen، التي تطبّق طريقة تحليل التجارب المتتابعة لـ Wetterslev وThorlund وBrok وGluud.
+
+en: A network meta-analysis compares three or more treatments at once, combining direct evidence (trials that compared two treatments head to head) with indirect evidence through common comparators. Enter one row per arm: each study has a row for each treatment it included. Pooled runs the netmeta package by Gerta Rücker, Guido Schwarzer and colleagues, which uses the frequentist graph-theoretical method.
+tr: Ağ meta-analizi üç veya daha fazla tedaviyi aynı anda karşılaştırır; doğrudan kanıtı (iki tedaviyi doğrudan karşılaştıran denemeler) ortak karşılaştırıcılar üzerinden dolaylı kanıtla birleştirir. Kol başına bir satır girin: her çalışmanın içerdiği her tedavi için bir satırı vardır. Pooled, frekansçı çizge-kuramsal yöntemi kullanan, Gerta Rücker, Guido Schwarzer ve arkadaşlarının netmeta paketini çalıştırır.
+ar: يقارن التحليل التلوي الشبكي ثلاثة علاجات أو أكثر في آن واحد، جامعًا الدليل المباشر (تجارب قارنت علاجين وجهًا لوجه) مع الدليل غير المباشر عبر مقارنات مشتركة. أدخل صفًا لكل ذراع: لكل دراسة صف لكل علاج تضمنته. يشغّل Pooled حزمة netmeta من Gerta Rücker وGuido Schwarzer وزملائهما، التي تستخدم الطريقة التكرارية القائمة على نظرية الرسوم البيانية.
+
+en: P-scores rank the treatments from 0 to 1; they are the frequentist analogue of SUCRA, and say nothing about the size of the differences, so always read them with the estimates. The league table gives every pair. Network meta-analysis assumes consistency: that direct and indirect evidence agree. Check it with the test between designs and the node-splitting table, and look for clinical reasons if they disagree.
+tr: P-skorları tedavileri 0 ile 1 arasında sıralar; SUCRA’nın frekansçı karşılığıdır ve farkların büyüklüğü hakkında hiçbir şey söylemez, bu yüzden onları her zaman tahminlerle birlikte okuyun. Lig tablosu her çifti verir. Ağ meta-analizi tutarlılığı, yani doğrudan ve dolaylı kanıtın uyuştuğunu varsayar. Bunu tasarımlar arası testle ve düğüm ayırma tablosuyla kontrol edin; uyuşmuyorlarsa klinik nedenler arayın.
+ar: ترتّب درجات P العلاجات من 0 إلى 1؛ وهي المقابل التكراري لـ SUCRA، ولا تقول شيئًا عن حجم الفروق، فاقرأها دائمًا مع التقديرات. يعطي جدول الدوري كل زوج. يفترض التحليل التلوي الشبكي الاتساق: أن يتفق الدليل المباشر وغير المباشر. تحقّق منه باختبار ما بين التصاميم وجدول فصل العُقد، وابحث عن أسباب سريرية إن اختلفا.
+
+en: Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package (netmeta for network meta-analysis, metafor through meta for meta-regression, RTSA for trial sequential analysis), runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.
+tr: Pooled kendi başına hiçbir istatistik yapmaz. Verilerinizi ve ayarlarınızı meta paketini çağıran bir R betiği olarak yazar (ağ meta-analizi için netmeta, meta-regresyon için meta üzerinden metafor, ardışık deneme analizi için RTSA), bu betiği WebAssembly’ye derlenmiş R’da (webR) çalıştırır ve meta’nın döndürdüğünü gösterir. R betiği sekmesindeki betik, çalışan betiğin ta kendisidir.
+ar: لا يجري Pooled أي إحصاء بنفسه. بل يكتب بياناتك وإعداداتك نص R يستدعي حزمة meta (وnetmeta للتحليل التلوي الشبكي، وmetafor عبر meta للانحدار التلوي، وRTSA لتحليل التجارب المتتابعة)، ويشغّل ذلك النص في R مُترجم إلى WebAssembly ‏(webR)، ويعرض ما يُرجعه meta. النص الموجود في تبويب «نص R» هو الذي جرى تشغيله.
+
+en: For a network meta-analysis, also cite the netmeta package (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; R package), and for a trial sequential analysis the RTSA package (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; R package). The R script tab names the versions that ran.
+tr: Ağ meta-analizi için netmeta paketini de (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; R paketi), ardışık deneme analizi için RTSA paketini (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; R paketi) kaynak gösterin. R betiği sekmesi çalışan sürümleri belirtir.
+ar: للتحليل التلوي الشبكي، استشهد أيضًا بحزمة netmeta (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; حزمة R)، ولتحليل التجارب المتتابعة بحزمة RTSA (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; حزمة R). يذكر تبويب «نص R» الإصدارات التي جرى تشغيلها.

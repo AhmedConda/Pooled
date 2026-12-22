@@ -27,8 +27,10 @@ const show = (x, d = 4) => String(Number(x.toPrecision(d)));
 const median = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const half = raw => 0.5 * 10 ** -((String(raw).split(/[.,]/)[1] || '').length);   // what rounding may have hidden
 
-const CHANGE = /(?<!\p{L})(?:changes?|delta|reductions?|decreases?|increases?|improvements?|differences? from baseline)(?!\p{L})|[Δ∆]|değiş|تغي[ّ]?ر/iu;
-const HAS_R = /(?<!\p{L})(?:r|corr(?:elation)?(?: coefficient)?|korelasyon|الارتباط)\s*(?:=|:|≈|~|of|is)?\s*[-−]?(?:0?[.,٫]\d|[01](?![\d.,]))/iu;
+export const CHANGE = /(?<!\p{L})(?:changes?|delta|reductions?|decreases?|increases?|improvements?|differences? from baseline)(?!\p{L})|[Δ∆]|değiş|تغي[ّ]?ر/iu;
+const HAS_R = /(?<!\p{L})(?:r|corr(?:elation)?(?: coefficient)?|korelasyon|الارتباط)\s*(?:=|:|≈|~|of|is)?\s*([-−]?(?:0?[.,٫]\d+|[01](?![\d.,])))/iu;
+// The r stated in some words, such as r = 0.5, or ''.
+export const rIn = s => HAS_R.exec(s)?.[1].replace(/[,٫]/, '.').replace('−', '-').replace(/^(-?)\./, '$10.') || '';
 const GRAPH = /graph|figure|(?<!\p{L})fig(?!\p{L})|plot|digiti[sz]|grafi|şekil|الشكل|رسم/iu;
 const MEDIAN = /median|medyan|ortanca|الوسيط/iu;
 const SPREADS = ['meansd', 'meanse', 'meanci', 'iqr', 'range', 'five'];

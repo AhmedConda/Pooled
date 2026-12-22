@@ -117,11 +117,11 @@ await step('values', () => {
 });
 
 // ---- the page
-const used = new Set(), toasts = [], went = []; let saved = null, full = false;
+const used = new Set(), toasts = [], went = [], files = [], sent = []; let busy = 0; let saved = null, full = false;
 const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; };
 const host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)];
 let page;
-const start = (view = 'table') => { host.replaceChildren(); page = initExtract({ host: host.appendChild(document.createElement('div')), t, toast: x => toasts.push(x), go: v => { went.push(v); page.show(v); }, store: { read: () => structuredClone(saved), write: x => { if (full) throw new Error('full'); saved = structuredClone(x); } } }); page.show(view); };
+const start = (view = 'table') => { host.replaceChildren(); page = initExtract({ host: host.appendChild(document.createElement('div')), t, toast: x => toasts.push(x), go: v => { went.push(v); page.show(v); }, save: (name, data) => files.push({ name, data }), analyze: (h, force) => { if (busy && !force) return busy; sent.push(h); return 0; }, store: { read: () => structuredClone(saved), write: x => { if (full) throw new Error('full'); saved = structuredClone(x); } } }); page.show(view); };
 const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
 const act = a => $(`[data-act="${a}"]`).click();
 const cell = (row, f) => $$('tr[data-row]')[row].querySelector(`[data-f="${f}"]`);
@@ -247,6 +247,40 @@ await step('study details', () => {
   $('[data-study]').value = 'Cedar 2019'; $('[data-study]').dispatchEvent(new Event('change', { bubbles: true }));
   check('empty fields are folded away', [!!$('[data-field="Notes"]'), !!$('[data-field="Country"]')], [true, false]); act('all-fields'); check('and can be shown', !!$('[data-field="Country"]'), true);
   page.show('table'); $('[data-outcome]').value = $('[data-outcome]').options[0].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true })); check('renamed in the table too', cell(0, 'study').value, 'Alder 2020a');
+});
+await step('downloads and Analyze', () => {
+  const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('.xp'), null); act('example');
+  const xp = () => $('.xp').textContent.replace(/\s+/g, ' ');
+  check('says what is ready', /3 studies.*Intervention vs Control/.test(xp()), true); check('files are folded away', $('[data-act="xp-csv"]'), null);
+  act('xp-files'); check('three files', ['xp-xlsx', 'xp-csv', 'xp-r'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
+  act('xp-csv'); act('xp-xlsx'); act('xp-r'); check('named so the script finds its data', files.map(f => f.name), ['pooled-extraction.csv', 'pooled-extraction.xlsx', 'pooled-extraction.R']);
+  check('every outcome is in the CSV', files[0].data.trim().split('\n').length, 6); check('the Excel file is a zip', [...files[1].data.slice(0, 2)], [80, 75]); check('the script reads that CSV', files[2].data.includes('"pooled-extraction.csv"'), true);
+  act('xp-files'); check('and fold away again', $('[data-act="xp-csv"]'), null);
+  act('xp-go'); check('goes to Analyze', [sent[0].scn, sent[0].rows.length, sent[0].labels.xlab], ['continuous', 3, 'Pain score']);
+  busy = 5; act('xp-go'); check('asks before replacing a table there', [sent.length, /5 studies/.test(xp()), document.activeElement?.dataset.act], [1, true, 'xp-yes']); act('xp-no'); check('no', [$('[data-act="xp-yes"]'), sent.length], [null, 1]); act('xp-go'); act('xp-yes'); check('yes', [sent.length, $('[data-act="xp-yes"]')], [2, null]); busy = 0;
+  // a study with two time points, a row that cannot be used
+  act('add-row'); type(cell(3, 'study'), 'Example A 2019'); type(cell(3, 'time'), 'At 48 h'); for (const [k, v] of [['a.mean', '2'], ['a.sd', '1'], ['a.n', '40'], ['b.mean', '3'], ['b.sd', '1'], ['b.n', '41']]) type(cell(3, k), v);
+  act('add-row'); type(cell(4, 'study'), 'Example D 2024'); type(cell(4, 'a.mean'), '2'); check('kept up to date while you type', /1 study is left out/.test(xp()), true); check('with the reason', /Example D 2024: numbers are missing/.test(xp()), true);
+  const times = $('[data-use]'); check('a study with two time points can be chosen', [...times.options].map(o => o.textContent), ['At 24 h', 'At 48 h']); times.value = times.options[1].value; times.dispatchEvent(new Event('change', { bubbles: true }));
+  act('xp-go'); check('and that one goes', sent.at(-1).rows.map(r => r['mean.e']), [2.8, 3.4, 2]); check('saved', saved.p.rows[3 + 2]?.use ?? saved.p.rows.find(r => r.time === 'At 48 h').use, 'yes'); act('undo'); act('xp-go'); check('undo', sent.at(-1).rows[0]['mean.e'], 3.1);
+  // subgroups from the study details
+  page.show('studies'); type($('[data-field="Country"]'), 'Egypt'); page.show('table'); const by = $('[data-xp="sub"]'); check('details that make groups', [...by.options].map(o => o.textContent), ['No groups', 'Country']); by.value = 'Country'; by.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('go along', sent.at(-1).rows.map(r => r.subgroup), ['Egypt', 'Egypt', 'Japan']);
+  // three arms
+  act('add-arm'); type(cell(0, `${p3()}.mean`), '5'); type(cell(0, `${p3()}.sd`), '1'); type(cell(0, `${p3()}.n`), '20'); const cmp = $('[data-xp="cmp"]'); check('a comparison to choose', [...cmp.options].map(o => o.textContent), ['Intervention vs Control', 'Arm 3 vs Control']); cmp.value = '1'; cmp.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('goes with its own name', [sent.at(-1).labels.e, sent.at(-1).rows.length], ['Arm 3', 1]);
+  const ctl = $('[data-xp="control"]'); ctl.value = 'a'; ctl.dispatchEvent(new Event('change', { bubbles: true })); check('another control', [...$('[data-xp="cmp"]').options].map(o => o.textContent), ['Control vs Intervention', 'Arm 3 vs Intervention']); check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0);
+  saved = kept; start();
+  function p3() { return saved.p.arms[2].id; }
+});
+await step('a change from baseline and final values', () => {
+  const kept = structuredClone(saved); saved = null; start(); act('example'); $$('[data-act="source"]')[0].click(); const box = k => $(`[data-c="${k}"]`), note = () => $('.ex-chg').textContent.replace(/\s+/g, ' ');
+  $('.ex-chg').open = true; act('chg-use'); check('needs all its boxes', !!$('.ex-chg .cv-err').textContent, true);
+  // Example A already gives an SD of the change, 1.2: with 1.5 and 1.1 before and after, r = (1.5² + 1.1² − 1.2²) / (2 × 1.5 × 1.1)
+  type(box('s0'), '1.5'); type(box('s1'), '1.1'); const r = ((1.5 ** 2 + 1.1 ** 2 - 1.2 ** 2) / (2 * 1.5 * 1.1)).toFixed(2); check('a study with all three SDs has its own r', note().includes(`r = ${r}`), true); act('chg-keep'); check('kept for the others', [saved.p.rows[0].cells.a.src.s0, saved.p.rows[0].cells.a.src.r], ['1.5', undefined]);
+  $$('[data-act="source"]')[2].click(); $('.ex-chg').open = true; for (const [k, v] of [['m0', '62'], ['s0', '9.5'], ['m1', '48'], ['s1', '11.2']]) type(box(k), v); check('r starts at 0.5, assumed', [box('r').value, box('ra').checked], ['0.5', true]); check('the change is shown', /-14/.test(note()) && /10\.4542/.test(note()), true);
+  act('chg-use'); check('and used', [cell(1, 'a.mean').value, cell(1, 'a.sd').value, cell(1, 'a.n').value], ['-14', '10.4542', '62']); const src = () => saved.p.rows[1].cells.a.src; check('with how', [src().r, src().ra, src().by, /assumed/.test(src().how)], ['0.5', 'yes', 'r = 0.5', true]);
+  check('the files vary it', (files.length = 0, act('xp-files'), act('xp-csv'), files[0].data.split('\n')[0].includes('sd.e_r0.8')), true); const ar = $('[data-xp="r"]'); check('and Analyze can', [...ar.options].map(o => o.textContent), ['As in the table', 'r = 0.2', 'r = 0.5', 'r = 0.8']); ar.value = '0.8'; ar.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('with that r', sent.at(-1).rows[1]['sd.e'], 6.74166);
+  if (!$('.ex-chg')) $$('[data-act="source"]')[2].click(); $('.ex-chg').open = true; const from = $('[data-act="chg-r"]'); check('offers the r another study gives', from.textContent.includes(r) && from.textContent.includes('Example A 2019'), true); from.click(); check('which is not assumed', [box('r').value, box('ra').checked], [r, false]); act('chg-use'); check('and says where it is from', [src().ra, src().how.includes('Example A 2019')], [undefined, true]); check('nothing to vary then', $('[data-xp="r"]'), null);
+  type(cell(1, 'a.sd'), '9'); check('typing an SD over it forgets it', src().r, undefined); saved = kept; start();
 });
 await step('saving', () => {
   full = true; type(cell(0, 'a.mean'), '9'); check('says when the browser will not save', !!$('.ex-save').textContent, true); full = false; type(cell(0, 'a.mean'), '8'); check('and when it does again', $('.ex-save').textContent, '');

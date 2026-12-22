@@ -36,6 +36,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/extract-page.js` | The *Extraction table* and *Study details* tabs of the Convert page. Saved in the browser as `pooled.extract`. |
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
 | `assets/checks.js` | The nine checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
+| `assets/export.js` | Turns the extraction table into analyses, and those into the CSV, the Excel file (written here, no library), the R script and rows for Analyze. |
 | `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the Convert page's calculator and in the extraction table's source form. |
 | `assets/table.js` | Splits copied cells or a CSV file into rows; used by Analyze and by the extraction table. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
@@ -43,6 +44,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up. |
 | `tests/paper.html` | Checks the reader on about 240 made-up examples and some 2,900 generated ways of writing a result. |
 | `tests/checks.html` | Checks each of the nine checks with made-up tables: ones it must flag, and near misses it must not. |
+| `tests/export.html` | Checks the exported files on made-up tables. Add `?r` to run the exported script in R and compare it with `meta` called by hand. |
 | `tests/convert/*.json` | The right answers for the Convert page's conversions; the survival ones have no page yet. Generated: do not edit by hand. |
 | `tools/convert/reference.R`, `tools/convert/check.R` | The R script that writes those answers (from `meta`, `estmeansd` and raw data with known summaries), and one that works them out a second way. Run both from the repository's folder after changing either. |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |
@@ -64,6 +66,15 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **More analyses:** five cards at the top of the tab (subgroups, meta-regression, trim-and-fill, cumulative, trial sequential analysis); only the one picked is shown and run in R, and the browser remembers the pick. Trim-and-fill and the cumulative meta-analysis run as soon as they are picked. Trial sequential analysis runs on request (two-group data with RR, OR, RD or MD); it needs the smallest effect worth detecting, which has a conventional default for ratios (0.8) and risk differences (-0.05) and must be entered for mean differences. It appears in the R script once it has run.
 - **Network meta-analysis:** the *Network, events* and *Network, means* data types take one row per arm. Pooled runs `pairwise()` then `netmeta()`, and shows the P-score ranking, heterogeneity and inconsistency, the network graph, a forest plot against the reference, the league table (network estimates below the diagonal, direct estimates above) and node-splitting.
 - **Tours:** each card under *See how it works* on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends.
+
+## Exporting from the extraction table
+
+- **Analyze this outcome** fills the matching data type on the Analyze page. If that table holds other studies, Pooled asks first; Undo there brings them back.
+- **Download:** an Excel file (a sheet for each outcome, then every result, then the study details), a CSV, or an R script that reads the CSV and runs every outcome. The numbers have the column names `meta` uses (`n.e`, `mean.e`, `sd.e`, `event.e` and so on).
+- **One row for each study:** when a study has several time points, its first row is used unless you choose another. In the CSV and the *All results* sheet every row is there, and `analysis` is TRUE for the ones used.
+- **Three or more arms:** each arm is compared with the control, as its own analysis. The control group is then in more than one of them, so do not pool these together.
+- **Method, r, flags and source** go with every row, including your reasons for keeping a flagged number.
+- **Assumed correlations:** *Work out the change from baseline and final values*, in a result's source form, records r. When r was assumed, the files also give the SD at r = 0.2, 0.5 and 0.8, and the script repeats the analysis with each.
 
 ## Adding the videos
 

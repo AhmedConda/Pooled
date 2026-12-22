@@ -694,3 +694,14 @@ function netScript(scn, rows, st, versions) {
   ].join('\n');
 }
 
+// The settings a data type starts with, on the Analyze page and in the script the extraction table exports.
+export function defaultsFor(scn) {
+  const S = SCENARIOS[scn];
+  return {
+    sm: S.smDefault, method: S.methodDefault || '', common: false, random: true,
+    method_tau: 'REML', hk: false, prediction: true,
+    labels: { e: '', c: '', xlab: '', left: '', right: '', smlab: '', sub: '', cov: '' },
+    use_sub: false, use_cov: false, tsa: { ...TSA_DEFAULTS },
+    ...(S.network ? { ref: '', small: 'desirable', prediction: false } : {}),
+  };
+}

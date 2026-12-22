@@ -908,6 +908,28 @@ iframe.vmedia{background:#000}
 .ck-box:not(:empty){margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
 .ck-n{margin:0 0 6px;font:500 20px/1.3 var(--serif)}
 .ck-n:not(.some){color:var(--mute)}
+.xp{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.xp .cv-row{margin:10px 0 0;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));max-width:960px}
+.xp .cv-row>.f{max-width:420px}
+.xp>.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.xp .cv-why{margin:4px 0 0}
+.xp .cv-why ul{margin:0 0 8px;padding:0;list-style:none}
+.xp .cv-why li{padding:5px 0}
+.xp-cmp{margin:0;color:var(--mute)}
+.xp-files{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule-2)}
+.xp-files li{display:flex;align-items:center;gap:8px 16px;padding:10px 0;border-bottom:1px solid var(--rule-2);font-size:15px;color:var(--mute)}
+.xp-files .btn{flex:none;min-width:112px}
+.xp-files+.cv-note{margin-top:14px}
+.xp-ask{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper)}
+.xp-ask p{margin:0 0 10px;font-size:16px}
+.xp-ask .tools{display:flex;flex-wrap:wrap;gap:8px}
+.ex .ex-chg .cv-row{grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));margin:6px 0 4px;align-items:end}
+.ex-chg{margin:0 0 14px}
+.ex-chg .ck-all{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}
+.ex .ex-chg .ck-all input{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--acc)}
+.ex-chg-r .btn{display:flex;margin:0 0 8px;max-width:100%;white-space:normal;text-align:start}
+.ex-chg .ex-chg-n{margin:4px 0 10px;font:500 20px/1.3 var(--serif)}
+@media (max-width:720px){.xp .btn,.ex-chg .btn{min-height:44px}.xp-files li{align-items:flex-start;flex-direction:column}.xp-files .btn{width:100%}}
 .ck,.ck-kept{border-bottom:1px solid var(--rule-2)}
 .ck summary,.ck-kept summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;font-size:16px;list-style:none}
 .ck summary::-webkit-details-marker,.ck-kept summary::-webkit-details-marker{display:none}

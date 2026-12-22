@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Export: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}</style>
+<h1>Export: tests</h1><p id="sum">Running…</p><table id="bad"></table>
+<script type="module">
+// Tests assets/export.js on made-up tables: what goes into an analysis, the CSV, the Excel file and the R script.
+// Add ?r to run the script in R as well (webR, about 20 seconds). window.pageResult holds the outcome.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const X = await load('extract.js'), E = await load('export.js'), { parseTable } = await load('table.js');
+
+// 'Study | time | 1.2 0.3 20 | 1.4 0.4 21' under 'Outcome' (mean sd n) or 'Outcome #' (event n)
+function table(spec, { info = {}, arms = ['Intervention', 'Control'] } = {}) {
+  const p = X.empty(); p.arms = arms.map((name, i) => ({ id: 'abcdef'[i], name })); p.seq = 100;
+  for (const [head, lines] of Object.entries(spec)) {
+    const kind = head.endsWith('#') ? 'event' : 'mean', o = { id: X.nextId(p, 'o'), name: head.replace(/\s*#$/, ''), kind }; p.outcomes.push(o);
+    for (const l of lines) {
+      const [study, time, ...cells] = l.split('|').map(x => x.trim()); if (!X.findStudy(p, study)) p.studies.push({ name: study, info: info[study] || {} });
+      const row = { id: X.nextId(p, 'r'), study, outcome: o.id, time, cells: {} };
+      cells.forEach((c, i) => { if (!c) return; const v = c.split(/\s+/), cell = row.cells[p.arms[i].id] = {}; X.KEYS[kind].forEach((k, j) => { if (v[j] && v[j] !== '-') cell[k] = v[j]; }); });
+      p.rows.push(row);
+    }
+  }
+  p.fields = [...new Set(p.studies.flatMap(s => Object.keys(s.info)))]; return p;
+}
+const used = a => a.rows.filter(r => r.use).map(r => r.study), out = a => a.rows.filter(r => r.why && r.why !== 'time').map(r => `${r.study}: ${r.why}`);
+const grid = (p, o) => { const [h, ...b] = parseTableRaw(E.toCSV(p, o)); return b.map(r => Object.fromEntries(h.map((k, i) => [k, r[i]]))); };
+const parseTableRaw = s => { const t = parseTable(s); const w = t[0].length; return t.map(r => Array.from({ length: w }, (_, i) => r[i] ?? '')); };
+
+check('loads', E.failed, undefined);
+const BASIC = () => table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.2 40 | 4.2 1.4 41', 'Birch 2021 | At 24 h | 2.8 1.5 62 | 3.9 1.6 60'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41', 'Birch 2021 | | 9 62 | 17 60'] });
+
+await step('what is analysed', () => {
+  const [pain, nausea] = E.analyses(BASIC());
+  check('one analysis for each outcome', [pain.label, pain.scn, nausea.label, nausea.scn], ['Pain', 'continuous', 'Nausea', 'binary']); check('every study in it', [used(pain), used(nausea)], [['Ash 2020', 'Birch 2021'], ['Ash 2020', 'Birch 2021']]);
+  check('two arms, two names', [pain.e.name, pain.c.name], ['Intervention', 'Control']);
+  const times = table({ 'Nausea #': ['Ash 2020 | At 1 h | 3 30 | 9 30', 'Ash 2020 | At 24 h | 4 30 | 9 30', 'Birch 2021 | | 4 30 | 9 30'] }), a = () => E.analyses(times)[0];
+  check('each study once: the first row', a().rows.map(r => r.use), [true, false, true]); check('the rest say why', a().rows[1].why, 'time');
+  check('and can be chosen from', E.choices(a()).map(c => [c.study, c.rows.length]), [['Ash 2020', 2]]);
+  E.choose(times, times.rows[1].id); check('or the one you choose', a().rows.map(r => r.use), [false, true, true]); E.choose(times, times.rows[0].id); check('one at a time', a().rows.map(r => r.use), [true, false, true]);
+  E.choose(times, times.rows[1].id); check('changing your mind', a().rows.map(r => r.use), [false, true, true]); E.choose(times, times.rows[0].id);
+  check('your choice survives saving', E.analyses(X.valid(JSON.parse(JSON.stringify(times))))[0].rows.map(r => r.use), [true, false, true]);
+  const bad = table({ Pain: ['Ash 2020 | | 3.1 1.2 40 | 4.2 1.4 ', 'Birch 2021 | | 3.1 0 40 | 4.2 1.4 41', 'Cedar 2022 | | 3.1 1,234 40 | 4.2 1.4 41', 'Dogwood 2022 | | 3.1 1.2 1 | 4.2 1.4 41', 'Elm 2024 | | 3,1 1.2 40 | 4.2 1.4 41', 'Fir 2024 | | 3.1 1.2 40 | '], 'Nausea #': ['Ash 2020 | | 45 40 | 13 41', 'Birch 2021 | | 40 40 | 0 41'] }), [p, n] = E.analyses(bad);
+  check('numbers an analysis cannot use', out(p), ['Ash 2020: missing', 'Birch 2021: sd0', 'Cedar 2022: unread', 'Dogwood 2022: small', 'Fir 2024: missing']); check('the others go in', used(p), ['Elm 2024']); check('more events than people', [out(n), used(n)], [['Ash 2020: events'], ['Birch 2021']]);
+  check('a study with numbers for the control only is named, not dropped', out(E.analyses(table({ 'Nausea #': ['Ash 2020 | | 3 30 | 9 30', 'Birch 2021 | | | 9 30'] }))[0]), ['Birch 2021: missing']);
+  const first = table({ Pain: ['Ash 2020 | 1 h | 0 0 29 | 1 1 29', 'Ash 2020 | 2 h | 1 1 29 | 2 1 29'] }); check('an unusable first row is not quietly swapped for the next', [used(E.analyses(first)[0]), out(E.analyses(first)[0])], [[], ['Ash 2020: sd0']]);
+  check('an empty row is not a row', E.analyses(table({ 'Nausea #': ['Ash 2020 | 1 h |  | ', 'Ash 2020 | 2 h | 4 30 | 9 30'] }))[0].rows.map(r => [r.time, r.use]), [['2 h', true]]); check('nor an outcome without numbers', E.analyses(table({ Pain: ['Ash 2020 | | | '], 'Nausea #': ['Ash 2020 | | 4 30 | 9 30'] })).length, 1); check('nothing at all', E.analyses(X.empty()), []);
+});
+await step('one arm, or more than two', () => {
+  const one = E.analyses(table({ Pain: ['Ash 2020 | | 3.1 1.2 40'], 'Nausea #': ['Ash 2020 | | 6 40'] }, { arms: ['All patients'] })); check('one arm', one.map(a => [a.scn, a.c, a.comparison]), [['mean', null, ''], ['proportion', null, '']]);
+  check('two arms, but only one is ever filled', E.analyses(table({ 'Nausea #': ['Ash 2020 | | 6 40 | ', 'Birch 2021 | | 7 40 | '] })).map(a => [a.scn, a.e.name, used(a).length]), [['proportion', 'Intervention', 2]]);
+  const p = table({ 'Nausea #': ['Ash 2020 | | 3 30 | 4 31 | 9 32', 'Birch 2021 | | 3 30 | | 9 32'] }, { arms: ['Low dose', 'High dose', 'Placebo'] }), a = E.analyses(p);
+  check('each arm against the control', a.map(x => [x.comparison, used(x)]), [['Low dose vs Placebo', ['Ash 2020', 'Birch 2021']], ['High dose vs Placebo', ['Ash 2020']]]);
+  check('another control', E.analyses(p, { control: 'a' }).map(x => x.comparison), ['High dose vs Low dose', 'Placebo vs Low dose']); check('no arm called control: the second', E.analyses(table({ 'Nausea #': ['Ash 2020 | | 3 30 | 4 31 | 9 32'] }, { arms: ['A', 'B', 'C'] })).map(x => x.comparison), ['A vs B', 'C vs B']);
+});
+await step('CSV', () => {
+  const p = BASIC(); Object.assign(p.rows[0].cells.a, { src: { page: '5', place: 'Table 2', quote: '3.1 (1.2), "n" = 40\nper arm', how: 'as printed' } }); const csv = E.toCSV(p), rows = grid(p);
+  check('the names R meta expects', csv.split('\n')[0], 'outcome,timepoint,comparison,studlab,n.e,mean.e,sd.e,n.c,mean.c,sd.c,event.e,event.c,subgroup,analysis,method,r_used,flags,source');
+  check('a row for each study and outcome', rows.length, 4); check('means', ['outcome', 'timepoint', 'comparison', 'studlab', 'n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c', 'event.e', 'analysis'].map(k => rows[0][k]), ['Pain', 'At 24 h', 'Intervention vs Control', 'Ash 2020', '40', '3.1', '1.2', '41', '4.2', '1.4', '', 'TRUE']);
+  check('events', ['event.e', 'n.e', 'event.c', 'n.c', 'mean.e'].map(k => rows[2][k]), ['6', '40', '13', '41', '']); check('source and method', [rows[0].source, rows[0].method], ['Intervention: p. 5, Table 2, "3.1 (1.2), "n" = 40 per arm"', 'Intervention: as printed']);
+  check('no line breaks inside a cell', csv.trim().split('\n').length, 5);
+  check('one arm', E.toCSV(table({ Pain: ['Ash 2020 | | 3.1 1.2 40'] }, { arms: ['All'] })).split('\n')[0], 'outcome,timepoint,comparison,studlab,n,mean,sd,subgroup,analysis,method,r_used,flags,source');
+  const odd = grid(table({ Pain: ['Ash 2020 | | 3,1 1,234 1,234 | −4.2 1.4 41'] }))[0]; check('numbers R can read, blank when unsure', [odd['mean.e'], odd['sd.e'], odd['n.e'], odd['mean.c']], ['3.1', '', '1234', '-4.2']); check('and the file says so', /1,234/.test(odd.flags), true);
+  check('a cell is never a formula', grid(table({ '=1+1': ['Ash 2020 | | 3.1 1.2 40 | 4.2 1.4 41'] }))[0].outcome, "'=1+1");
+  const both = table({ Nausea: ['Ash 2020 | | 3.1 1.2 40 | 4.2 1.4 41'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41'] }); check('two outcomes with one name are told apart', [...new Set(grid(both).map(r => r.outcome))], ['Nausea', 'Nausea (events)']);
+});
+await step('flags, method and r', () => {
+  const p = table({ 'Nausea #': ['Ash 2020 | | 7 56 | 20 55', 'Birch 2021 | | 9 62 | 17 60'], 'Vomiting #': ['Ash 2020 | | 7 56 | 20 55'] }); let r = grid(p);
+  check('an open flag', r[0].flags, 'Same numbers in two outcomes: 7/56, 20/55 under both Nausea and Vomiting.'); check('on its own rows only', r[1].flags, '');
+  p.kept = { [JSON.stringify(['same', 'Ash 2020', p.rows[0].id, p.rows[2].id, '7/56', '20/55'])]: 'confirmed by the authors' }; check('a kept one, with the reason', grid(p)[0].flags, 'Same numbers in two outcomes: 7/56, 20/55 under both Nausea and Vomiting. Kept: confirmed by the authors');
+  const c = table({ 'Change in volume': ['Ash 2020 | | -35 26.9 56 | -1 49.5 55'] }); c.rows[0].cells.a.src = { how: 'r = 0.5 assumed' }; c.rows[0].cells.b.src = { how: 'r = 0.5 assumed' }; r = grid(c)[0]; check('the same for both arms: said once', [r.r_used, r.method], ['0.5', 'r = 0.5 assumed']);
+  c.rows[0].cells.b.src = { how: 'r = 0,7' }; check('different r', grid(c)[0].r_used, 'Intervention: 0.5; Control: 0.7'); c.rows[0].cells.a.src = { by: 'Luo / Wan' }; c.rows[0].cells.b.src = { by: 'Luo / Wan' }; check('the conversion', grid(c)[0].method, 'Luo / Wan'); check('and no r', grid(c)[0].r_used, '');
+});
+await step('how much r matters', () => {
+  const p = table({ 'Change in volume': ['Ash 2020 | | -14 10.4542 24 | -2 9 25', 'Birch 2021 | | -10 8 30 | -1 8 30'] }); check('nothing to vary', [E.varies(E.analyses(p)[0]), E.toCSV(p).includes('_r0.2')], [false, false]);
+  p.rows[0].cells.a.src = { s0: '9.5', s1: '11.2', r: '0.5', ra: 'yes', by: 'r = 0.5' }; check('an assumed r', E.varies(E.analyses(p)[0]), true); const r = grid(p);
+  // by hand: sqrt(9.5² + 11.2² − 2 r × 9.5 × 11.2)
+  check('the SD at each r', ['sd.e_r0.2', 'sd.e_r0.5', 'sd.e_r0.8'].map(k => +r[0][k]), [0.2, 0.5, 0.8].map(x => +Math.sqrt(9.5 ** 2 + 11.2 ** 2 - 2 * x * 9.5 * 11.2).toPrecision(6))); check('the others stay as they are', [r[0]['sd.c_r0.2'], r[1]['sd.e_r0.8']], ['9', '8']);
+  p.rows[0].cells.a.src.ra = ''; check('an r from a study is not varied', E.varies(E.analyses(p)[0]), false);
+  p.rows[0].cells.a.src.ra = 'yes'; check('typing another n keeps the r', (X.typedOver(p.rows[0].cells.a, 'n'), p.rows[0].cells.a.src.r), '0.5'); check('typing another SD does not', (X.typedOver(p.rows[0].cells.a, 'sd'), p.rows[0].cells.a.src), {});
+});
+await step('Analyze', () => {
+  const p = table({ Pain: ['Ash 2020 | 1 h | 3,1 1.2 40 | 4.2 1.4 41', 'Ash 2020 | 2 h | 3 1 40 | 4 1 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60', 'Cedar 2022 | | 2.8 1.5 62 | '] }, { info: { 'Ash 2020': { Country: 'Spain' }, 'Birch 2021': {} }, arms: ['Ondansetron', 'Placebo'] }), a = E.analyses(p)[0];
+  check('rows for the table there', E.handOver(p, a), { scn: 'continuous', labels: { e: 'Ondansetron', c: 'Placebo', xlab: 'Pain', sub: '' }, sub: false, rows: [{ studlab: 'Ash 2020', 'n.e': 40, 'mean.e': 3.1, 'sd.e': 1.2, 'n.c': 41, 'mean.c': 4.2, 'sd.c': 1.4 }, { studlab: 'Birch 2021', 'n.e': 62, 'mean.e': 2.8, 'sd.e': 1.5, 'n.c': 60, 'mean.c': 3.9, 'sd.c': 1.6 }] });
+  const s = E.handOver(p, a, { subgroup: 'Country' }); check('with subgroups', [s.sub, s.labels.sub, s.rows.map(r => r.subgroup)], [true, 'Country', ['Spain', 'Not reported']]);
+  check('one arm', E.handOver(p, E.analyses(table({ 'Nausea #': ['Ash 2020 | | 6 40'] }, { arms: ['All'] }))[0]).rows, [{ studlab: 'Ash 2020', event: 6, n: 40 }]);
+  const c = table({ 'Change in volume': ['Ash 2020 | | -14 10.4542 24 | -2 9 25'] }); c.rows[0].cells.a.src = { s0: '9.5', s1: '11.2', r: '0.5', ra: 'yes' }; check('at another r', E.handOver(c, E.analyses(c)[0], { r: 0.8 }).rows[0]['sd.e'], 6.74166);
+  const info = { A: { Country: 'Spain', Design: 'RCT', Notes: 'x'.repeat(90), DOI: '1' }, B: { Country: 'Spain', Design: 'RCT', Notes: 'x'.repeat(90), DOI: '2' }, C: { Country: 'Egypt', Design: 'RCT', Notes: 'z', DOI: '3' } }; const q = table({ 'Nausea #': ['A | | 6 40 | 7 40', 'B | | 6 41 | 7 40', 'C | | 6 42 | 7 40'] }, { info }); check('only details that make groups are offered', E.groupings(q, E.analyses(q)[0]), ['Country']);
+});
+
+// ---- the Excel file, read back with a small unzipper (stored files only)
+const unzip = b => { const d = new DataView(b.buffer, b.byteOffset), out = {}; let i = 0; while (d.getUint32(i, true) === 0x04034b50) { const n = d.getUint32(i + 18, true), l = d.getUint16(i + 26, true), x = d.getUint16(i + 28, true), name = new TextDecoder().decode(b.slice(i + 30, i + 30 + l)); out[name] = new TextDecoder().decode(b.slice(i + 30 + l + x, i + 30 + l + x + n)); i += 30 + l + x + n; } return out; };
+const xml = s => { const d = new DOMParser().parseFromString(s, 'application/xml'); if (d.querySelector('parsererror')) throw new Error('bad XML'); return d; };
+const sheets = files => [...xml(files['xl/workbook.xml']).querySelectorAll('sheet')].map((s, i) => ({ name: s.getAttribute('name'), rows: [...xml(files[`xl/worksheets/sheet${i + 1}.xml`]).querySelectorAll('row')].map(r => [...r.querySelectorAll('c')].map(c => c.querySelector('v')?.textContent ?? c.querySelector('t')?.textContent)) }));
+await step('Excel', () => {
+  const p = table({ Pain: ['Ash 2020 | 1 h | 3.1 1.2 40 | 4.2 1.4 41', 'Ash 2020 | 2 h | 3 1 40 | 4 1 41', 'Birch & Co <2021> | | 2.8 1.5 62 | 3.9 1.6 60'], 'Nausea: any [0/1] in the first twenty-four hours #': ['Ash 2020 | | 6 40 | 13 41'], 'Nausea: any [0/1] in the first twenty-four days #': ['Ash 2020 | | 7 40 | 13 41'] }, { info: { 'Ash 2020': { Country: 'Türkiye', Notes: 'two\nlines' } } });
+  const s = sheets(unzip(E.toXLSX(p))); check('a tab for each outcome, then everything, then the studies', s.map(x => x.name), ['Pain', 'Nausea any 01 in the first tw', 'Nausea any 01 in the first (2)', 'All results', 'Study details'].map((n, i) => (i === 1 ? s[1].name : i === 2 ? s[2].name : n)));
+  check('names Excel accepts', s.every(x => x.name.length <= 31 && !/[[\]:*?/\\]/.test(x.name)) && new Set(s.map(x => x.name.toLowerCase())).size === s.length, true);
+  check('an outcome tab is ready to analyse: each study once', s[0].rows.map(r => r.slice(0, 7)), [['studlab', 'n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], ['Ash 2020', '40', '3.1', '1.2', '41', '4.2', '1.4'], ['Birch & Co <2021>', '62', '2.8', '1.5', '60', '3.9', '1.6']]);
+  check('all results has every row', s[3].rows.length, 6); check('study details', s[4].rows, [['studlab', 'Country', 'Notes'], ['Ash 2020', 'Türkiye', 'two\nlines'], ['Birch & Co <2021>']]);
+  const raw = unzip(E.toXLSX(p))['xl/worksheets/sheet1.xml']; check('numbers are numbers, names are text', /<c r="B2"><v>40<\/v>/.test(raw) && /<c r="A2" t="inlineStr"/.test(raw), true); check('an outcome with nothing to analyse has no tab', sheets(unzip(E.toXLSX(table({ Pain: ['Ash 2020 | | 3 0 40 | 4 1 41'] })))).map(x => x.name), ['All results', 'Study details']);
+  check('checksum', E.crc32(new TextEncoder().encode('123456789')), 0xcbf43926);   // the standard check value
+  const b = E.toXLSX(p), d = new DataView(b.buffer), n = Object.keys(unzip(b)).length, end = b.length - 22; check('the index lists every part', [d.getUint32(end, true), d.getUint16(end + 8, true), d.getUint16(end + 10, true), d.getUint32(end + 12, true) + d.getUint32(end + 16, true)], [0x06054b50, n, n, end]);
+  const at = d.getUint32(end + 16, true), size = d.getUint32(18, true), body = 30 + d.getUint16(26, true); check('with its checksum, in both places', [d.getUint32(14, true), d.getUint32(at + 16, true)], Array(2).fill(E.crc32(b.slice(body, body + size))));
+  check('characters XML does not allow are dropped', sheets(unzip(E.toXLSX(table({ Pain: ['Ash\u0002 2020 | | 3 1 40 | 4 1 41'] }))))[0].rows[1][0], 'Ash 2020');
+});
+await step('R script', () => {
+  const p = BASIC(), s = E.toR(p); check('reads the CSV', s.includes('read.csv("pooled-extraction.csv"'), true); check('the right function for each', [/m1 <- metacont\(/.test(s), /m2 <- metabin\(/.test(s)], [true, true]);
+  check('only the rows to analyse', s.includes('d1 <- subset(dat, outcome == "Pain" & analysis)'), true); check('arm names', /label\.e = "Intervention"/.test(s), true); check('no r to vary', s.includes('0.8'), false);
+  const three = table({ 'Nausea #': ['Ash 2020 | | 3 30 | 4 31 | 9 32', 'Birch 2021 | | 3 30 | 5 30 | 9 32'] }, { arms: ['Low', 'High', 'Placebo'] }); check('one comparison at a time', E.toR(three).includes('comparison == "High vs Placebo" & analysis'), true);
+  check('one study is not pooled', /only one study/.test(E.toR(table({ Pain: ['Ash 2020 | | 3 1 40 | 4 1 41'] }))) && !/metacont/.test(E.toR(table({ Pain: ['Ash 2020 | | 3 1 40 | 4 1 41'] }))), true);
+  check('names cannot break out of the script', E.toR(table({ 'Pain\n"); q(); #': ['Ash | | 3 1 40 | 4 1 41', 'Birch | | 3 1 40 | 4 1 41'] })).split('\n').some(l => l.startsWith('"); q()')), false);
+});
+if (new URLSearchParams(location.search).has('r')) await step('in R', async () => {
+  const { startEngine, results } = await import('../assets/engine.js'); await startEngine();
+  const p = table({ Pain: ['Ash 2020 | 1 h | 3.1 1.2 40 | 4.2 1.4 41', 'Ash 2020 | 2 h | 9 1 40 | 1 1 41', 'Birch "B" 2021 | | 2.8 1.5 62 | 3.9 1.6 60', 'Çelik 2022 | | 3.4 1.1 35 | 3.8 1.3 36'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41', 'Birch "B" 2021 | | 9 62 | 17 60', 'Çelik 2022 | | 50 40 | 3 41'], 'Change in volume': ['Ash 2020 | | -14 10.4542 24 | -2 9 25', 'Birch "B" 2021 | | -10 8 30 | -1 8 30'], 'Rate #': ['Ash 2020 | | 6 40 | ', 'Çelik 2022 | | 9 62 | '] });
+  p.rows.find(r => r.cells.a.mean === '-14').cells.a.src = { s0: '9.5', s1: '11.2', r: '0.5', ra: 'yes', by: 'r = 0.5' };
+  const code = E.toR(p).replace(/^forest\(.*$/gm, ''), J = JSON.stringify;
+  const res = await results(`local({ writeLines(enc2utf8(${J(E.toCSV(p))}), "pooled-extraction.csv", useBytes = TRUE)\n${code}\n
+    a1 <- metacont(c(40, 62, 35), c(3.1, 2.8, 3.4), c(1.2, 1.5, 1.1), c(41, 60, 36), c(4.2, 3.9, 3.8), c(1.4, 1.6, 1.3), sm = "MD"); a2 <- metabin(c(6, 9), c(40, 62), c(13, 17), c(41, 60), sm = "RR")
+    list(lab = as.character(m1$studlab), d1 = abs(m1$TE.random - a1$TE.random) + abs(m1$seTE.random - a1$seTE.random), k2 = m2$k, d2 = abs(m2$TE.random - a2$TE.random), k3 = m3$k, k4 = m4$k, cls = class(m4)[1], names = names(dat)[1]) })`);
+  const got = res.value || {}; check("the script runs", res.error, undefined);
+  check('the script runs and matches meta called by hand', [got.lab, got.d1 < 1e-9, +got.k2, got.d2 < 1e-9, +got.k3, +got.k4, String(got.cls), String(got.names)], [['Ash 2020', 'Birch "B" 2021', 'Çelik 2022'], true, 2, true, 2, 2, 'metaprop', 'outcome']);
+});
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('bad').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></html>

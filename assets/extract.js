@@ -3,8 +3,9 @@
 //
 // A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept }.
 //   kind: 'mean' (mean, sd, n) or 'event' (event, n)
-//   row: { id, study, outcome, time, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
+//   row: { id, study, outcome, time, use: 'yes' if it is the one to analyse, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
 //     by: the conversion that filled in the numbers, such as 'Luo / Wan'
+//     m0, s0, m1, s1, r, ra: means and SDs before and after, and their correlation, when the change was worked out here (ra: r was assumed)
 //     read, skew: 'yes' when the numbers came from the paper's words, and when those looked skewed
 //   study: { name, info: { field: text } }
 //   min, max: the ends of the scale, if there is one. kept: { flag: reason }, see assets/checks.js
@@ -22,7 +23,8 @@ export const same = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowe
 export const findStudy = (p, name) => p.studies.find(s => same(s.name) === same(name));
 export const filled = c => !!c && ['mean', 'sd', 'n', 'event'].some(k => c[k]);
 // Once a number is changed, how the old one was worked out no longer holds.
-export const typedOver = c => { if (c?.src) for (const k of ['by', 'read', 'skew']) delete c.src[k]; };
+// The exception is another n under a change worked out from its two SDs, which does not depend on n.
+export const typedOver = (c, key) => { if (c?.src && !(key === 'n' && c.src.r)) for (const k of ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra']) delete c.src[k]; };
 export const sourced = c => !!c?.src && ['page', 'place', 'quote'].some(k => c.src[k]);
 
 // What is wrong with a number, in words, or null.
@@ -175,7 +177,7 @@ export function merge(old, read, { name = '' } = {}) {
       row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };
       const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
     }
-    r.cells.forEach((c, i) => { const to = row.cells[p.arms[i].id] ??= {}; for (const k in c) { out.numbers++; if (to[k] && to[k] !== c[k]) { out.replaced++; typedOver(to); } to[k] = c[k]; } });
+    r.cells.forEach((c, i) => { const to = row.cells[p.arms[i].id] ??= {}; for (const k in c) { out.numbers++; if (to[k] && to[k] !== c[k]) { out.replaced++; typedOver(to, k); } to[k] = c[k]; } });
   }
   return out;
 }

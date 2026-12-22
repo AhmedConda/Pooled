@@ -1,4 +1,4 @@
-import { SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF, ensurePackages } from './engine.js';
@@ -100,16 +100,6 @@ const smName = sm => t(SM_NAME[sm] || sm);
 
 // ---------------------------------------------------------------- state
 const SKEYS = Object.keys(SCENARIOS);
-function defaultsFor(scn) {
-  const S = SCENARIOS[scn];
-  return {
-    sm: S.smDefault, method: S.methodDefault || '', common: false, random: true,
-    method_tau: 'REML', hk: false, prediction: true,
-    labels: { e: '', c: '', xlab: '', left: '', right: '', smlab: '', sub: '', cov: '' },
-    use_sub: false, use_cov: false, tsa: { ...TSA_DEFAULTS },
-    ...(S.network ? { ref: '', small: 'desirable', prediction: false } : {}),
-  };
-}
 function exampleRows(scn) {
   const S = SCENARIOS[scn];
   return S.example.rows.map(r => Object.fromEntries(S.cols.map((c, i) => [c.key, r[i] ?? ''])));
@@ -234,7 +224,7 @@ function showConvert(tab) {
   $('convert').hidden = tab !== 'calc'; $('extract').hidden = tab === 'calc';
   if (tab !== 'calc') {   // extract-page.js
     extractor ??= import('./extract-page.js').then(m => m.initExtract({
-      host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; },
+      host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction,
       store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
     })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
     extractor.then(x => x?.show(tab)); return;
@@ -518,6 +508,17 @@ $('b-clear').addEventListener('click', () => {
   renderGrid(); renderModel(); changed(); toast(t('Table cleared. Undo brings it back.'));
 });
 // Load the example into the current table. Undo puts back what was there.
+// Rows sent here by the extraction table. Returns the number of studies already in that table, if they
+// are your own and replace is not set; then nothing changes.
+function fromExtraction({ scn, labels, sub, rows: list }, replace) {
+  const was = st.data[scn] || [], cols = colsOf(scn, st.model[scn]), full = r => !isBlank([r], cols), text = l => JSON.stringify(l.map(r => SCENARIOS[scn].cols.map(c => String(r[c.key] ?? ''))));
+  const mine = was.filter(full); if (mine.length && !replace && text(mine) !== text(list) && text(mine) !== text(exampleRows(scn))) return mine.length;
+  setScenario(scn); pushHistory(); unlinkType(scn);
+  const m = cur(); m.use_sub = !!sub; m.use_cov = false; Object.assign(m.labels, { left: '', right: '', smlab: '', cov: '' }, labels);
+  st.data[scn] = list.map(r => Object.fromEntries(colsOf(scn, m).map(c => [c.key, String(r[c.key] ?? '')])));
+  renderGrid(); renderModel(); changed(); location.hash = 'analyze';
+  toast(t(list.length === 1 ? '1 study added from your extraction table' : '{n} studies added from your extraction table', { n: list.length })); return 0;
+}
 function loadExample() {
   pushHistory(); unlinkType(st.scn); applyExample(st.scn);
   renderGrid(); renderModel(); changed(); toast(t('Example loaded: {title}', { title: t(SCENARIOS[st.scn].example.title) }));

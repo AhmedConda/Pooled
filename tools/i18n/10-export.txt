@@ -1,0 +1,223 @@
+en: Use these results
+tr: Bu sonuçları kullan
+ar: استخدام هذه النتائج
+
+en: 1 study is ready to analyze
+tr: 1 çalışma analize hazır
+ar: دراسة واحدة جاهزة للتحليل
+
+en: {n} studies are ready to analyze
+tr: {n} çalışma analize hazır
+ar: عدد الدراسات الجاهزة للتحليل: {n}
+
+en: Compare with
+tr: Şununla karşılaştır
+ar: المقارنة مع
+
+en: No groups
+tr: Grup yok
+ar: بلا مجموعات
+
+en: Assumed correlation (r)
+tr: Varsayılan korelasyon (r)
+ar: الارتباط المفترض (r)
+
+en: As in the table
+tr: Tablodaki gibi
+ar: كما في الجدول
+
+en: The files also hold the SDs at each of these.
+tr: Dosyalar, bu değerlerin her birindeki SS'leri de içerir.
+ar: تتضمن الملفات أيضًا الانحرافات المعيارية عند كل قيمة من هذه القيم.
+
+en: 1 study has more than one row. Choose which counts
+tr: 1 çalışmanın birden fazla satırı var. Hangisinin sayılacağını seçin
+ar: لدراسة واحدة أكثر من صف. اختر الصف المعتمد
+
+en: {n} studies have more than one row. Choose which count
+tr: {n} çalışmanın birden fazla satırı var. Hangilerinin sayılacağını seçin
+ar: دراسات لها أكثر من صف: {n}. اختر الصفوف المعتمدة
+
+en: An analysis uses each study once. Pooled takes its first row unless you choose another.
+tr: Bir analiz her çalışmayı bir kez kullanır. Başka bir satır seçmezseniz Pooled ilk satırı alır.
+ar: يستخدم التحليل كل دراسة مرة واحدة. يأخذ Pooled صفها الأول ما لم تختر غيره.
+
+en: 1 study is left out
+tr: 1 çalışma dışarıda kaldı
+ar: استُبعدت دراسة واحدة
+
+en: {n} studies are left out
+tr: {n} çalışma dışarıda kaldı
+ar: عدد الدراسات المستبعدة: {n}
+
+en: numbers are missing
+tr: eksik sayılar var
+ar: توجد أرقام ناقصة
+
+en: a number cannot be read
+tr: bir sayı okunamıyor
+ar: رقم لا يمكن قراءته
+
+en: an SD is 0
+tr: bir SS 0
+ar: أحد الانحرافات المعيارية يساوي 0
+
+en: an arm has only 1 person
+tr: bir kolda yalnızca 1 kişi var
+ar: في أحد الأذرع شخص واحد فقط
+
+en: more events than people
+tr: olay sayısı kişi sayısından fazla
+ar: عدد الأحداث أكبر من عدد الأشخاص
+
+en: Analyze already holds a table with 1 study of this kind of data. Replace it?
+tr: Analiz sayfasında bu veri türünden 1 çalışmalık bir tablo zaten var. Değiştirilsin mi?
+ar: في صفحة التحليل جدول فيه دراسة واحدة من هذا النوع من البيانات. هل تريد استبداله؟
+
+en: Analyze already holds a table with {n} studies of this kind of data. Replace it?
+tr: Analiz sayfasında bu veri türünden {n} çalışmalık bir tablo zaten var. Değiştirilsin mi?
+ar: في صفحة التحليل جدول من هذا النوع من البيانات، وعدد دراساته {n}. هل تريد استبداله؟
+
+en: Replace it
+tr: Değiştir
+ar: استبدال
+
+en: Analyze this outcome
+tr: Bu sonlanımı analiz et
+ar: تحليل هذه النتيجة
+
+en: Excel file
+tr: Excel dosyası
+ar: ملف Excel
+
+en: A sheet for each outcome, then every result with its source, and the study details.
+tr: Her sonlanım için bir sayfa, ardından kaynaklarıyla birlikte tüm sonuçlar ve çalışma ayrıntıları.
+ar: ورقة لكل نتيجة، ثم كل الأرقام مع مصادرها، ثم تفاصيل الدراسات.
+
+en: CSV file
+tr: CSV dosyası
+ar: ملف CSV
+
+en: Every outcome in one table, with the column names R’s meta package expects.
+tr: Tüm sonlanımlar tek tabloda, R'nin meta paketinin beklediği sütun adlarıyla.
+ar: كل النتائج في جدول واحد، بأسماء الأعمدة التي تتوقعها حزمة meta في R.
+
+en: Runs every outcome from the CSV file. Keep both files in one folder.
+tr: CSV dosyasındaki her sonlanımı çalıştırır. İki dosyayı aynı klasörde tutun.
+ar: يشغّل تحليل كل نتيجة من ملف CSV. احفظ الملفين في مجلد واحد.
+
+en: 1 check is still open in your table. It is noted in the files, next to its numbers.
+tr: Tablonuzda 1 kontrol hâlâ açık. Dosyalarda ilgili sayıların yanında belirtilir.
+ar: في جدولك ملاحظة تحقق واحدة ما زالت مفتوحة، وتُذكر في الملفات بجانب أرقامها.
+
+en: {n} checks are still open in your table. They are noted in the files, next to their numbers.
+tr: Tablonuzda {n} kontrol hâlâ açık. Dosyalarda ilgili sayıların yanında belirtilir.
+ar: ملاحظات التحقق المفتوحة في جدولك: {n}. وتُذكر في الملفات بجانب أرقامها.
+
+en: Work out the change from baseline and final values
+tr: Değişimi başlangıç ve son değerlerden hesapla
+ar: حساب التغيّر من القيم الأولية والنهائية
+
+en: Baseline SD
+tr: Başlangıç SS
+ar: الانحراف المعياري الأولي
+
+en: This r is assumed, not taken from a study
+tr: Bu r varsayımdır, bir çalışmadan alınmadı
+ar: قيمة r هذه مفترضة وليست مأخوذة من دراسة
+
+en: Use this change
+tr: Bu değişimi kullan
+ar: استخدام هذا التغيّر
+
+en: Change {mean}, SD {sd}
+tr: Değişim {mean}, SS {sd}
+ar: التغيّر ⁦{mean}⁩، الانحراف المعياري ⁦{sd}⁩
+
+en: With the SD already in the table, {sd}, this study’s own correlation is r = {r}.
+tr: Tablodaki SS ({sd}) ile bu çalışmanın kendi korelasyonu r = {r}.
+ar: بالانحراف المعياري الموجود في الجدول (⁦{sd}⁩)، يكون ارتباط هذه الدراسة نفسها ⁦r = {r}⁩.
+
+en: Keep it for the other studies
+tr: Diğer çalışmalar için sakla
+ar: الاحتفاظ به للدراسات الأخرى
+
+en: Use r = {r} from {study}, {arm}
+tr: r = {r} kullan: {study}, {arm}
+ar: استخدام ⁦r = {r}⁩ من {study}، {arm}
+
+en: r has to be between −1 and 1.
+tr: r, −1 ile 1 arasında olmalıdır.
+ar: يجب أن تكون r بين ⁦−1⁩ و1.
+
+en: An SD cannot be negative.
+tr: SS negatif olamaz.
+ar: لا يمكن أن يكون الانحراف المعياري سالبًا.
+
+en: Fill in both means, both SDs and r with plain numbers.
+tr: İki ortalamayı, iki SS'yi ve r değerini sayı olarak girin.
+ar: أدخل المتوسطين والانحرافين المعياريين وقيمة r أرقامًا.
+
+en: Change from baseline and final values, r = {r} assumed
+tr: Başlangıç ve son değerlerden değişim, r = {r} varsayıldı
+ar: التغيّر من القيم الأولية والنهائية، بافتراض ⁦r = {r}⁩
+
+en: Change from baseline and final values, r = {r} from {study}
+tr: Başlangıç ve son değerlerden değişim, r = {r}, kaynak: {study}
+ar: التغيّر من القيم الأولية والنهائية، ⁦r = {r}⁩ من {study}
+
+en: Change from baseline and final values, r = {r}
+tr: Başlangıç ve son değerlerden değişim, r = {r}
+ar: التغيّر من القيم الأولية والنهائية، ⁦r = {r}⁩
+
+en: {name} (events)
+tr: {name} (olaylar)
+ar: {name} (أحداث)
+
+en: Not reported
+tr: Bildirilmemiş
+ar: غير مذكور
+
+en: Kept: {reason}
+tr: Tutuldu: {reason}
+ar: أُبقي عليه: {reason}
+
+en: Not read, left empty: {list}
+tr: Okunamadı, boş bırakıldı: {list}
+ar: لم يُقرأ وتُرك فارغًا: {list}
+
+en: All results
+tr: Tüm sonuçlar
+ar: كل الأرقام
+
+en: Meta-analysis script written by Pooled from your extraction table
+tr: Pooled'un veri çıkarma tablonuzdan yazdığı meta-analiz betiği
+ar: نص تحليل تلوي كتبه Pooled من جدول الاستخراج
+
+en: Keep it in one folder with {file}, and set that as the working directory.
+tr: {file} ile aynı klasörde tutun ve o klasörü çalışma dizini yapın.
+ar: احفظه مع {file} في مجلد واحد، واجعله مجلد العمل.
+
+en: The column “analysis” is TRUE for the rows used: each study once in an outcome.
+tr: “analysis” sütunu, kullanılan satırlarda TRUE'dur: her çalışma bir sonlanımda bir kez.
+ar: العمود “analysis” قيمته TRUE للصفوف المستخدمة: كل دراسة مرة واحدة لكل نتيجة.
+
+en: Left out: only one study, so there is nothing to pool.
+tr: Atlandı: yalnızca bir çalışma var, birleştirilecek bir şey yok.
+ar: تُرك: دراسة واحدة فقط، فلا يوجد ما يُجمَّع.
+
+en: Left out: no study has all the numbers.
+tr: Atlandı: hiçbir çalışmada tüm sayılar yok.
+ar: تُرك: لا توجد دراسة أرقامها كاملة.
+
+en: Some r values were assumed. The same analysis with each of them at 0.2, 0.5 and 0.8:
+tr: Bazı r değerleri varsayıldı. Aynı analiz, her biri 0.2, 0.5 ve 0.8 iken:
+ar: بعض قيم r مفترضة. التحليل نفسه عند 0.2 و0.5 و0.8:
+
+en: 1 study added from your extraction table
+tr: Veri çıkarma tablonuzdan 1 çalışma eklendi
+ar: أُضيفت دراسة واحدة من جدول الاستخراج
+
+en: {n} studies added from your extraction table
+tr: Veri çıkarma tablonuzdan {n} çalışma eklendi
+ar: عدد الدراسات المضافة من جدول الاستخراج: {n}

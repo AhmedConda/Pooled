@@ -6,10 +6,13 @@
 //   groups: [{ name, n }], items: [{ g, time, p: { m, hi, lo } or { min, q1, med, q3, max }, skip }], now: { g, time } }
 // A mark: { x, y, v }, a place in the picture's own pixels and the value typed for it; no x and y until it is clicked. y is the axis with the values.
 import { readNumber } from './convert-page.js';
-import { fromMedian, sdFromSE, sdFromCI } from './convert.js';
+// A survival curve (kind 'km') has km instead of items: { dir: 'down' | 'up', pick: 'auto' | 'hand', curves: places on each
+//   group's line, t, r: the times and numbers at risk as typed, min, max: follow-up, pair: [intervention, control] }
+import { fromMedian, sdFromSE, sdFromCI, curveFollow, curveAtRisk } from './convert.js';
 import { same } from './extract.js';
+import { traceLine } from './trace.js';
 
-export const KINDS = ['xy', 'bar', 'box'];
+export const KINDS = ['xy', 'bar', 'box', 'km'];
 export const ERRS = ['sd', 'se', 'ci', 'iqr', 'unsure', 'none'];
 export const empty = () => ({ v: 1, name: '', kind: '', err: '', ends: 2, whisk: '', log: false, xlog: false, xon: false, tilt: false, y: [{ v: '' }, { v: '' }], x: [{ v: '' }, { v: '' }], groups: [{ name: 'Intervention', n: '' }, { name: 'Control', n: '' }], items: [], now: { g: 0, time: '' } });
 
@@ -50,6 +53,7 @@ export function parts(f, item) {
 }
 export function next(f) {
   for (const a of f.xon ? ['y', 'x'] : ['y']) for (const i of [0, 1]) if (!placed(f[a][i])) return { axis: a, i };
+  if (f.kind === 'km') return { curve: f.now.g };
   for (const [item, x] of f.items.entries()) { const key = parts(f, x).find(k => !x.p[k]); if (key) return { item, key }; }
   return { item: f.items.length, key: parts(f)[0] };
 }
@@ -58,6 +62,7 @@ const has = (f, g, time) => f.items.some(i => i.g === g && same(i.time) === same
 export function place(f, at) {
   const n = next(f), p = { x: at.x, y: at.y };
   if (n.axis) { f[n.axis][n.i] = { ...p, v: f[n.axis][n.i]?.v ?? '' }; return n; }
+  if ('curve' in n) { (f.km.curves[n.curve] ??= []).push(p); return { ...n, i: f.km.curves[n.curve].length - 1 }; }
   const item = f.items[n.item] ??= { g: f.now.g, time: f.now.time, p: {} }; item.p[n.key] = p;
   // A finished reading: go on to the next time point this group does not have yet.
   if (parts(f, item).every(k => item.p[k]) && item.g === f.now.g) { const l = times(f), at = l.findIndex(x => same(x) === same(item.time)); f.now.time = l.slice(at + 1).find(x => !has(f, item.g, x)) || ''; }
@@ -122,9 +127,88 @@ export function rows(f, t) {
   }));
 }
 export function toCSV(f, t) {
+  if (f.kind === 'km') return curvesCSV(f, t);
   const q = v => { const s = typeof v === 'string' && /^[=+@\t-]/.test(v) && !Number.isFinite(Number(v)) ? `'${v}` : String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const shows = { sd: 'SD', se: 'SE', ci: '95% CI', iqr: 'IQR', unsure: 'not stated', none: '' };
   return [['group', 'time', 'x', 'middle', 'lower', 'upper', 'min', 'max', 'n', 'mean', 'sd', 'error_bars'], ...f.items.map(i => { const { show: s } = measure(f, i), g = f.groups[i.g]; return [t(g.name), i.time, s.x, s.m ?? s.med, s.lo ?? s.q1, s.hi ?? s.q3, s.min, s.max, g.n, s.mean, s.sd, f.kind === 'box' ? 'box plot' : i.skip ? '' : t(shows[f.err])]; })].map(r => r.map(q).join(',')).join('\n') + '\n';
+}
+
+// ---- survival curves
+export const km = () => ({ dir: '', pick: 'auto', curves: [], t: '', r: [], min: '', max: '', pair: [0, 1] });
+const PERCENT = f => Math.max(...f.y.map(m => Math.abs(val(m.v)))) > 1.5 ? 100 : 1;
+// Follow a line by its colour from the place clicked. img: the picture's pixels, as from getImageData.
+export function trace(img, at, f) {
+  const [a, b] = f.y, [c, d] = f.x, x0 = Math.min(c.x, d.x), x1 = Math.max(c.x, d.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), s = scales(f), top = PERCENT(f);
+  // The curve starts at time 0, and lies between 0 and 100% even when the marks do not reach that far.
+  const zero = s.x.error ? null : x0 - (s.x.value({ x: x0, y: y1 }) - 0) / s.x.per({ x: x0, y: y1 }), rows = s.y.error ? [y0, y1] : [0, top].map(v => y1 - (v - s.y.value({ x: x0, y: y1 })) / s.y.per({ x: x0, y: y1 })), pad = 0.012 * (y1 - y0) + 2;
+  const r = traceLine(img, at, { left: (zero ?? x0) - 1, right: x1 + 0.35 * (x1 - x0), top: Math.min(...rows) - pad, bottom: Math.max(...rows) + pad, rising: f.km.dir === 'up' }); if (r.error) return r;
+  return { pts: r.pts, hidden: r.hidden.map(l => l.map(x => s.x.value({ x, y: y1 }))).filter(([from]) => from >= 0) };
+}
+// A group's curve as steps: from time t[i] on, the share s[i] is event-free. → { t, s, end, flags } or { error }
+export function curve(f, g) {
+  const sc = scales(f), pts = f.km?.curves[g] || []; if (sc.y.error || !sc.x || sc.x.error) return { error: 'axis' }; if (!pts.length) return { error: 'open' };
+  const top = PERCENT(f), all = pts.map(p => { const v = sc.y.value(p) / top; return { t: Math.max(0, sc.x.value(p)), s: f.km.dir === 'up' ? 1 - v : v }; }).sort((a, b) => a.t - b.t || b.s - a.s), flags = [], tol = Math.max(0.012, 3 * sc.y.per(pts[0]) / top);
+  if (all.some(p => p.s > 1 + tol || p.s < -tol)) flags.push({ code: 'outside', text: ['This curve goes past 0 or 100%. Check the axis marks and the points.'] });
+  const low = Math.min(1, Math.max(0, all[0].s)); if (low < 0.9) flags.push({ code: 'start', text: ['This curve starts at {a}%, not at 100%. Check its first part.', { a: Math.round(100 * low) }] });
+  // Everyone is event-free at time 0, also when the curve falls within its first pixel.
+  const t = [0], s = [1], soon = sc.x.per(pts[0]) / 1e6; let up = false;
+  for (const p of all) { const v = Math.min(1, Math.max(0, p.s)); if (v > s.at(-1) + tol) up = true; const now = Math.min(v, s.at(-1)), at = now < 1 ? p.t || soon : p.t; if (at <= t.at(-1)) s[s.length - 1] = now; else { t.push(at); s.push(now); } }
+  if (up) flags.push({ code: 'up', text: [f.km.dir === 'up' ? 'This curve goes down somewhere, and a curve of events cannot. Check its points.' : 'This curve goes up somewhere, and survival cannot. Check its points.'] });
+  return { t, s, end: all.at(-1).t, flags };
+}
+export function readAt(c, t) { let lo = 0, hi = c.t.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (c.t[m] <= t) lo = m; else hi = m - 1; } return c.s[lo]; }
+// Numbers typed or pasted in a row: "491 372 283" or "491, 372, 283". → a list with null for what is not a number
+export const list = (text, whole) => String(text ?? '').trim().split(/\s*[;|\t\n]\s*|,\s+|\s+/).filter(Boolean).map(x => { const v = readNumber(x, whole); return typeof v === 'number' && Number.isFinite(v) ? v : null; });
+// Where to read two curves when the numbers at risk are not known: about every 1/15 of the follow-up, sooner when a
+// curve falls by a fifth, and later while either group has had no event, because such a stretch would not count.
+export function readTimes(a, b, last = Infinity) {
+  const end = Math.min(a.end, b.end, last), raw = end / 15, ten = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 3, 5, 6, 10].map(x => x * ten).find(x => x >= raw * (1 - 1e-9)), out = [0], fall = (c, from, to) => { const s = readAt(c, from); return s > 0 ? 1 - readAt(c, to) / s : 0; };
+  for (let k = 1; k * step / 4 < end * (1 - 1e-9); k++) { const g = Number((k * step / 4).toPrecision(12)), x = fall(a, out.at(-1), g), y = fall(b, out.at(-1), g); if (x > 1e-9 && y > 1e-9 && (g - out.at(-1) >= step * (1 - 1e-9) || Math.max(x, y) > 0.15)) out.push(g); }
+  const e = Number(end.toPrecision(6)) > end ? end : Number(end.toPrecision(6)); if (out.length > 1 && !(fall(a, out.at(-1), e) > 1e-9 && fall(b, out.at(-1), e) > 1e-9)) out.pop(); out.push(e); return out;
+}
+// The hazard ratio from two curves. → { need: 'curves' | 'follow', bad: [{ code, field, text }], methods, main, notes, rows }
+// methods: 11 and 12 with the numbers at risk, 10 with the follow-up, the best first. rows: the stretches behind main.
+export function survival(f) {
+  const k = f.km, pair = k.pair, c = pair.map(g => curve(f, g)), out = { methods: [], notes: [], bad: null, rows: [] }, bad = [];
+  if (c.some(x => x.error)) return { ...out, need: 'curves' };
+  const wrong = (code, field, ...text) => bad.push({ code, field, text }), N = pair.map(g => readNumber(f.groups[g]?.n, true)), end = Math.min(c[0].end, c[1].end), span = Math.max(c[0].end, c[1].end);
+  const risk = String(k.t || '').trim() || pair.some(g => String(k.r[g] || '').trim());
+  if (risk) {
+    const t = list(k.t), r = pair.map(g => list(k.r[g], true)); if (!t.length || t.includes(null)) wrong('number', 't', 'Type the times as numbers, such as 0 6 12 18.'); else if (t.some((x, i) => i ? x <= t[i - 1] : x < 0)) wrong('times', 't', 'Each time has to be later than the one before.');
+    r.forEach((l, i) => { const field = `r${pair[i]}`; if (l.includes(null) || l.some(x => x < 0 || !Number.isInteger(x))) wrong('number', field, 'Type whole numbers, such as 120 98 71.'); else if (l.length !== t.length) wrong('count', field, 'There are {a} times and {b} numbers here. Each time needs one.', { a: t.length, b: l.length }); else if (l.some((x, j) => j && x > l[j - 1])) wrong('atrisk', field, 'The number at risk cannot go up.'); });
+    if (!bad.length) {
+      const use = t.filter(x => x <= end + 0.02 * span), at = l => l.slice(0, use.length);
+      if (use.length < 2) wrong('short', 't', 'The curves have to reach at least the second of these times.');
+      else {
+        const s = c.map(x => use.map(v => readAt(x, Math.min(v, x.end)))), a = curveAtRisk({ t: use, s1: s[0], s0: s[1], r1: at(r[0]), r0: at(r[1]) });
+        if (!a.error) {
+          for (const [id, m] of [['11', a.m11], ['12', a.m12]]) if (m) out.methods.push({ id, low: false, ...m });
+          out.rows = use.slice(1).map((v, i) => ({ from: use[i], to: v, s: [s[0][i + 1], s[1][i + 1]], risk: [a.risk1[i], a.risk0[i]], d: [a.d1[i], a.d0[i]] }));
+          if (a.conflict.length) out.notes.push({ code: 'conflict', text: ['Between {a} and {b}, more people stay at risk than the curve allows. Check the numbers at risk, the axis and the curve there.', { a: use[a.conflict[0]], b: use[a.conflict[0] + 1] }] });
+          const steep = use.findIndex((v, i) => i && s.some(l => l[i - 1] > 0 && 1 - l[i] / l[i - 1] > 0.4)); if (steep > 0) out.notes.push({ code: 'steep', text: ['A group loses more than 40% between {a} and {b}, so this is less exact. That is as fine as the numbers at risk allow.', { a: use[steep - 1], b: use[steep] }] });
+        }
+        if (t[0] === 0) pair.forEach((g, i) => { if (Number.isInteger(N[i]) && N[i] !== r[i][0]) out.notes.push({ code: 'n', text: ['{group}: n is {a}, but {b} people are at risk at the start.', { group: g, a: N[i], b: r[i][0] }] }); else if (N[i] === null) N[i] = r[i][0]; });
+        else out.notes.push({ code: 'start', text: ['The numbers at risk start at {a}, not at 0, so the events before that are left out.', { a: t[0] }] });
+      }
+    }
+  }
+  const lim = ['min', 'max'].map(x => readNumber(k[x])), typed = lim.map(x => x !== null);
+  lim.forEach((x, i) => { if (typed[i] && !(typeof x === 'number' && Number.isFinite(x) && x >= 0)) wrong('number', ['min', 'max'][i], 'Type a number, such as 12.'); });
+  if (!bad.some(b => ['min', 'max'].includes(b.field)) && typed.every(Boolean)) {
+    if (lim[0] > lim[1]) wrong('followup', 'max', 'The longest follow-up cannot be shorter than the shortest.');
+    else if (N.every(n => Number.isInteger(n) && n > 0)) {
+      const t = readTimes(...c, lim[1]), s = c.map(x => t.map(v => readAt(x, v))), m = curveFollow({ t, s1: s[0], s0: s[1], n1: N[0], n0: N[1], min: lim[0], max: Math.max(lim[1], t.at(-1)) });
+      if (!m.error) { const { d1, d0, risk1, risk0, ...rest } = m; out.methods.push({ id: '10', low: true, ...rest }); if (!out.rows.length) out.rows = t.slice(1).map((v, i) => ({ from: t[i], to: v, s: [s[0][i + 1], s[1][i + 1]], risk: [risk1[i], risk0[i]], d: [d1[i], d0[i]] })); }
+    } else out.lack = 'n';
+  }
+  if (bad.length) out.bad = bad;
+  out.main = out.methods.find(m => m.id === k.use) || out.methods[0] || null; if (!out.main && !out.bad) out.need = out.lack || (risk || typed.every(Boolean) ? 'events' : 'follow');
+  return out;
+}
+function curvesCSV(f, t) {
+  const q = v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : /^[=+@\t-]/.test(v) ? `'${v}` : v, out = ['group,time,survival'], d = c => Math.max(3, Math.ceil(-Math.log10((c.end || 1) / 5000)));
+  f.groups.forEach((g, i) => { const c = curve(f, i); if (!c.error) c.t.forEach((x, j) => out.push([q(t(g.name)), Number(x.toFixed(d(c))), Number(c.s[j].toFixed(5))].join(','))); });
+  return out.join('\n') + '\n';
 }
 
 // A saved figure, or null if it is not one this version understands.
@@ -133,7 +217,13 @@ export function valid(f) {
   const marks = l => Array.isArray(l) && l.length <= 2 && l.every(m => obj(m) && text(m.v) && (m.x === undefined || spot(m))), flag = x => typeof x === 'boolean', at = g => Number.isInteger(g) && !!f.groups[g];
   const ok = obj(f) && f.v === 1 && text(f.name) && ['', ...KINDS].includes(f.kind) && ['', ...ERRS].includes(f.err) && [1, 2].includes(f.ends) && ['', 'range', 'other'].includes(f.whisk) && [f.log, f.xlog, f.xon, f.tilt].every(flag)
     && marks(f.y) && marks(f.x) && Array.isArray(f.groups) && f.groups.length > 0 && f.groups.every(g => obj(g) && text(g.name) && text(g.n)) && obj(f.now) && at(f.now.g) && text(f.now.time)
+    && (f.kind !== 'km' ? f.km === undefined || curveOK(f) : curveOK(f))
     && (f.to === undefined || (obj(f.to) && ['study', 'outcome', 'place', 'page'].every(k => text(f.to[k]))))
     && Array.isArray(f.items) && f.items.length < 2000 && f.items.every(i => obj(i) && at(i.g) && text(i.time) && obj(i.p) && Object.entries(i.p).every(([k, p]) => ['m', 'hi', 'lo', ...BOX].includes(k) && spot(p)));
   return ok ? f : null;
+}
+function curveOK(f) {
+  const k = f.km, text = x => typeof x === 'string' && x.length < 4000, at = g => Number.isInteger(g) && !!f.groups[g];
+  return !!k && typeof k === 'object' && ['', 'down', 'up'].includes(k.dir) && ['auto', 'hand'].includes(k.pick) && [k.t, k.min, k.max, k.use ?? ''].every(text) && Array.isArray(k.r) && k.r.every(x => x == null || text(x)) && Array.isArray(k.pair) && k.pair.length === 2 && k.pair.every(at)
+    && Array.isArray(k.curves) && k.curves.length <= f.groups.length && k.curves.every(c => c == null || (Array.isArray(c) && c.length < 5000 && c.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))));
 }

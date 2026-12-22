@@ -1157,6 +1157,29 @@ iframe.vmedia{background:#000}
 .gr-dot.end{width:15px;height:7px;margin:-3.5px 0 0 -7.5px;border-radius:2px}
 .gr-dot.ax{border-color:#0a5aa8;border-radius:2px;transform:rotate(45deg);width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
 .gr-dot.on{outline:2px solid #16181d;outline-offset:3px;z-index:1}
+/* The lines Pooled read, over the picture: bright, so they stand out from the curves themselves. */
+.gr-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gr-lines path{fill:none;stroke-width:1.75;stroke-linejoin:miter;vector-effect:non-scaling-stroke;stroke:#e5007d}
+.gr-lines .l1{stroke:#009fe3}.gr-lines .l2{stroke:#f29100}.gr-lines .l3{stroke:#5fb233}
+.gr-dot.step{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-width:1.5px}
+.gr-dot.step::after{inset:-5px}
+.gr-risk{max-width:760px;display:grid;gap:10px}
+.gr-risk .f{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:4px 14px}
+.gr-risk .f label{margin:0;overflow-wrap:anywhere}
+.gr-risk .f .cv-err{grid-column:2}
+.gr-risk .cv-err:empty{display:none}
+.gr-risk input{font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em}
+.gr-follow .cv-row{margin-top:12px;max-width:760px}
+.gr-hr{margin-top:22px;padding-top:20px;border-top:1px solid var(--rule)}
+.gr-main{margin:0 0 14px}
+.gr-main b{display:block;font:500 clamp(28px,4vw,38px)/1.15 var(--serif);font-variant-numeric:lining-nums}
+.gr-main b span{color:var(--mute);font-size:.72em;white-space:nowrap}
+.gr-main small{display:block;margin-top:4px;color:var(--mute);font-size:15px}
+[dir="rtl"] .gr-main b{text-align:right}
+.gr-wait{margin:0 0 12px;font-size:16px;color:var(--mute)}
+.gr-hr .cv-ways{max-width:760px}
+.gr-sums table{margin-top:10px}
+.gr-sums th,.gr-sums td{text-align:start}
 .gr-lens{position:absolute;top:10px;right:10px;width:140px;height:140px;border:1px solid #16181d;border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.25);pointer-events:none;background:#fff}
 .gr-lens.at-left{right:auto;left:10px}
 .gr-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
@@ -1195,6 +1218,8 @@ iframe.vmedia{background:#000}
   .gr-steps{gap:0;justify-content:space-between}
   .gr-steps button,[dir="rtl"] .gr-steps button{padding:8px 0;gap:6px;font-size:14px}
   .gr-lens{width:120px;height:120px}
+  .gr-risk .f{grid-template-columns:minmax(0,1fr)}
+  .gr-risk .f .cv-err{grid-column:1}
   .gr-out .table-wrap{max-height:none;border:0}
   .gr-table thead{display:none}
   .gr-table,.gr-table tbody,.gr-table tr,.gr-table td{display:block}

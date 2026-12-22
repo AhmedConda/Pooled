@@ -10,7 +10,7 @@ json <- function(x) {
   else if (is.character(x)) paste0('"', x, '"') else if (is.na(x)) "null" else format(x, digits = 10, scientific = FALSE)
 }
 fig <- function(name, file, draw, w = 900, h = 600, res = 110) {
-  W <<- w; H <<- h; png(file, w, h, res = res, type = "cairo"); par(mar = c(4.2, 4.4, 1, 1), las = 1, family = "sans")
+  W <<- w; H <<- h; if (grepl("jpg$", file)) jpeg(file, w, h, res = res, quality = 80, type = "cairo") else png(file, w, h, res = res, type = "cairo"); par(mar = c(4.2, 4.4, 1, 1), las = 1, family = "sans")
   out[[name]] <<- draw(); dev.off()
 }
 marks <- function(at, y = TRUE) lapply(at, function(v) c(px(if (y) grconvertX(0, "npc", "user") else v, if (y) v else grconvertY(0, "npc", "user")), v = v))
@@ -56,4 +56,35 @@ fig("flat", "tests/graph/flat.png", function() {
   m <- c(23.4, 17.9); s <- c(2.1, 1.8); g <- c("Intervention", "Control"); b <- barplot(m, horiz = TRUE, xlim = c(0, 30), names.arg = g, xlab = "Minutes", col = "grey70"); arrows(m, b, m + s, b, angle = 90, length = .06)
   list(y = marks(c(0, 30), FALSE), points = lapply(1:2, function(i) list(g = g[i], m = m[i], err = s[i], at = list(m = px(m[i], b[i]), hi = px(m[i] + s[i], b[i])))))
 })
+# 6 to 9. Survival curves. Made-up patients, so survival::survfit knows every step and coxph the hazard ratio.
+library(survival)
+km <- function(n1, n0, hr, seed, months = 36, visits = 0, early = 0) {
+  set.seed(seed); arm <- rep(1:0, c(n1, n0)); t <- rexp(n1 + n0, 0.045 * ifelse(arm == 1, hr, 1)); cens <- runif(n1 + n0, 9, months + 6)
+  if (early) t <- ifelse(runif(n1 + n0) < early, rexp(n1 + n0, 2.5), t)       # many events in the first weeks
+  if (visits) { t <- ceiling(t / visits) * visits; cens <- floor(cens / visits) * visits + .5 }      # events found only at visits: fewer, larger drops
+  data.frame(arm, time = pmin(t, cens, months), event = as.integer(t <= pmin(cens, months)))
+}
+curves <- function(d, scale = 100, up = FALSE, col = c("#c0392b", "#1f5fa8"), lty = c(1, 1), lwd = 2, ticks = TRUE, every = 6, months = 36, title = "Overall survival (%)", names = c("Intervention", "Control"), legend = "bottomleft", bty = "l", table = FALSE, ci = "") function() {
+  if (table) par(mar = c(7.6, 7.4, 1, 1))
+  sh <- function(s) scale * if (up) 1 - s else s
+  plot(NA, xlim = c(0, months), ylim = c(0, scale), xlab = "Months", ylab = title, xaxt = "n", bty = bty); axis(1, seq(0, months, every)); arms <- list(NULL, NULL)
+  if (ci != "") { abline(h = pretty(c(0, scale)), col = "#e3eef0"); for (g in 1:2) { x <- d[d$arm == 2 - g, ]; f <- survfit(Surv(time, event) ~ 1, x); at <- c(0, f$time); lo <- sh(c(1, f$lower)); hi <- sh(c(1, f$upper)); lo[is.na(lo)] <- sh(0); hi[is.na(hi)] <- sh(1)   # confidence limits, paler than the curve
+    if (ci == "lines") for (v in list(lo, hi)) lines(at, v, type = "s", col = adjustcolor(col[g], .5), lty = 3, lwd = lwd) else { k <- length(at); sx <- c(at[1], rep(at[-1], each = 2)); st <- function(v) c(rep(v[-k], each = 2), v[k]); polygon(c(sx, rev(sx)), c(st(lo), rev(st(hi))), col = adjustcolor(col[g], .25), border = NA) } } }
+  for (g in 1:2) { x <- d[d$arm == 2 - g, ]; f <- survfit(Surv(time, event) ~ 1, x); hit <- f$n.event > 0; at <- c(0, f$time[hit]); s <- c(1, f$surv[hit]); end <- max(x$time)
+    lines(c(at, end), sh(c(s, s[length(s)])), type = "s", col = col[g], lty = lty[g], lwd = lwd)
+    if (ticks) { w <- f$n.censor > 0 & f$time < end; points(f$time[w], sh(f$surv[w]), pch = 3, col = col[g], cex = .7) }
+    grid <- seq(0, months, every); wide <- which.max(diff(c(at, end)))
+    arms[[g]] <- list(g = names[g], n = nrow(x), t = at, s = s, end = end, risk = vapply(grid, function(v) sum(x$time >= v), 0), on = px((c(at, end)[wide] + c(at, end)[wide + 1]) / 2, sh(s[wide]))) }
+  if (table) { mtext("Number at risk", 1, 3.6, at = 0, adj = .5, cex = .85, font = 2); for (g in 1:2) { mtext(arms[[g]]$risk, 1, 4.1 + g, at = seq(0, months, every), cex = .85); mtext(names[g], 1, 4.1 + g, at = -2.6, adj = 1, cex = .85) } }
+  legend(legend, names, col = col, lty = lty, lwd = lwd, bty = "n"); cx <- summary(coxph(Surv(time, event) ~ arm, d))$coefficients
+  list(y = marks(c(0, scale)), x = marks(c(0, months), FALSE), every = every, min = min(d$time[d$event == 0]), max = max(d$time), cox = list(lnhr = cx[1], se = cx[3]), arms = arms)
+}
+fig("km", "tests/graph/km.png", curves(km(160, 155, .62, 11)))                                         # two colours, censoring ticks
+fig("km_black", "tests/graph/km-black.png", curves(km(48, 45, .55, 5), scale = 1, col = c("black", "black"), lty = c(1, 2), ticks = FALSE, title = "Survival"))   # one colour: a solid and a dashed line
+fig("km_up", "tests/graph/km-up.jpg", curves(km(300, 150, .75, 8), up = TRUE, title = "Relapse (%)", legend = "topleft", col = c("#e67e22", "#27ae60"), ticks = FALSE))   # events going up, and a JPEG
+fig("km_ci", "tests/graph/km-ci.png", curves(km(150, 150, .45, 14, visits = 2), scale = 1, col = c("#90353b", "#1a476f"), lwd = 2.5, ticks = FALSE, ci = "lines", title = "Proportion without relapse"))   # pale dashed confidence limits beside each curve, and grid lines
+fig("km_band", "tests/graph/km-band.png", curves(km(150, 150, .55, 17), col = c("#00a1d5", "#e64b35"), ci = "band"))   # shaded confidence bands that overlap
+fig("km_steep", "tests/graph/km-steep.png", curves(km(700, 700, .8, 9, early = .4), scale = 1, ticks = FALSE, title = "Survival"), 1800, 1200, 220)   # a near-vertical start, in a large picture
+fig("km_example", "assets/km-example.png", curves(km(120, 118, .6, 3), table = TRUE), 760, 540, 95)     # the page's own example
+fig("km_small", "tests/graph/km-small.png", curves(km(90, 90, .8, 21), title = "Survival (%)", lwd = 1.4, col = c("#7b3fa0", "#111111"), bty = "o"), 460, 320, 62)   # a small picture with a frame, one line black like the axes
 writeLines(json(out), "tests/graph/figures.json", useBytes = TRUE)

@@ -235,7 +235,7 @@ function showConvert(tab, key) {
   if (tab === 'graph') {   // graph-page.js
     const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
     grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
-      host: $('graph'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
+      host: $('graph'), t, toast, copy: copyText, go: to => { location.hash = `convert/${to}`; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
     })).catch(() => { grapher = null; $('graph').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
     grapher.then(x => x?.show(key)); return;
   }

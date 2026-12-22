@@ -8,9 +8,9 @@ en: Read numbers off a graph
 tr: Grafikten sayı okuma
 ar: قراءة الأرقام من رسم بياني
 
-en: For results a paper shows only in a figure. Open a picture of the graph, mark two numbers on its axis, then click the points.
-tr: Makalenin yalnızca şekil olarak verdiği sonuçlar için. Grafiğin resmini açın, ekseninde iki sayıyı işaretleyin, sonra noktalara tıklayın.
-ar: للنتائج التي يعرضها البحث في شكل فقط. افتح صورة الرسم، وحدّد رقمين على محوره، ثم انقر على النقاط.
+en: For results a paper shows only in a figure. Open a picture of the graph, mark two numbers on its axis, then click the points. Survival curves can be followed by their colour.
+tr: Makalenin yalnızca şekil olarak verdiği sonuçlar için. Grafiğin resmini açın, ekseninde iki sayıyı işaretleyin, sonra noktalara tıklayın. Sağkalım eğrileri rengine göre izlenebilir.
+ar: للنتائج التي يعرضها البحث في شكل فقط. افتح صورة الرسم، وحدّد رقمين على محوره، ثم انقر على النقاط. ويمكن تتبّع منحنيات البقاء حسب لونها.
 
 en: Choose a picture
 tr: Resim seç
@@ -475,3 +475,273 @@ ar: غير مذكور
 en: Check the answers, then go on to the axis.
 tr: Yanıtları kontrol edin, sonra eksene geçin.
 ar: تحقق من الإجابات، ثم انتقل إلى المحور.
+
+# Survival curves (Kaplan-Meier)
+
+en: Example: survival curves
+tr: Örnek: sağkalım eğrileri
+ar: مثال: منحنيات البقاء
+
+en: Survival curves (Kaplan-Meier)
+tr: Sağkalım eğrileri (Kaplan-Meier)
+ar: منحنيات البقاء (Kaplan-Meier)
+
+en: The curves
+tr: Eğriler
+ar: المنحنيات
+
+en: What does the curve show?
+tr: Eğri neyi gösteriyor?
+ar: ماذا يُظهر المنحنى؟
+
+en: Survival, going down from 100%
+tr: Sağkalım, %100’den aşağı iner
+ar: البقاء، ينزل من 100%
+
+en: Events, going up from 0%
+tr: Olaylar, %0’dan yukarı çıkar
+ar: الأحداث، تصعد من 0%
+
+en: Time axis
+tr: Zaman ekseni
+ar: محور الزمن
+
+en: Next: the curves
+tr: Sonraki: eğriler
+ar: التالي: المنحنيات
+
+en: How to read the line
+tr: Çizgi nasıl okunsun
+ar: طريقة قراءة الخط
+
+en: Follow it by its colour
+tr: Rengine göre izle
+ar: تتبّعه حسب لونه
+
+en: Click each drop myself
+tr: Her düşüşe kendim tıklayacağım
+ar: سأنقر على كل هبوط بنفسي
+
+en: If two lines have the same colour, check the places where they touch. To mend a line, choose “Click each drop myself”.
+tr: İki çizgi aynı renkteyse birbirine değdikleri yerleri kontrol edin. Bir çizgiyi düzeltmek için “Her düşüşe kendim tıklayacağım”ı seçin.
+ar: إذا كان للخطين اللون نفسه، فتحقق من المواضع التي يتلامسان فيها. لإصلاح خط، اختر “سأنقر على كل هبوط بنفسي”.
+
+en: Drag a point to move it, or use the arrow keys.
+tr: Bir noktayı taşımak için sürükleyin veya ok tuşlarını kullanın.
+ar: اسحب النقطة لتحريكها، أو استخدم مفاتيح الأسهم.
+
+en: {group}: click the line, at a place where it is clear of other lines.
+tr: {group}: çizgiye, diğer çizgilerden uzak olduğu bir yerden tıklayın.
+ar: ‏{group}: انقر على الخط في موضع بعيد عن الخطوط الأخرى.
+
+en: {group}: click the bottom of each drop, from left to right, then the end of the line.
+tr: {group}: soldan sağa her düşüşün altına, sonra çizginin sonuna tıklayın.
+ar: ‏{group}: انقر أسفل كل هبوط من اليسار إلى اليمين، ثم على نهاية الخط.
+
+en: Check that each coloured line follows its curve. The results are below.
+tr: Her renkli çizginin kendi eğrisini izlediğini kontrol edin. Sonuçlar aşağıda.
+ar: تأكد من أن كل خط ملوّن يتبع منحناه. النتائج في الأسفل.
+
+en: There is no line at that place. Click right on the line.
+tr: Orada çizgi yok. Tam çizginin üstüne tıklayın.
+ar: لا يوجد خط في هذا الموضع. انقر على الخط نفسه.
+
+en: Read this line again
+tr: Bu çizgiyi yeniden oku
+ar: إعادة قراءة هذا الخط
+
+en: Remove this point
+tr: Bu noktayı kaldır
+ar: إزالة هذه النقطة
+
+en: Remove the points after it
+tr: Sonraki noktaları kaldır
+ar: إزالة النقاط التي بعدها
+
+en: Hazard ratio from the curves
+tr: Eğrilerden hazard oranı
+ar: نسبة المخاطر من المنحنيات
+
+en: Compare
+tr: Karşılaştırılan
+ar: المقارَنة
+
+en: Against
+tr: Karşısındaki
+ar: مقابل
+
+en: Numbers at risk
+tr: Risk altındaki kişi sayıları
+ar: أعداد المعرّضين للخطر
+
+en: Usually printed under the curves. Type or paste each row, with spaces between.
+tr: Genellikle eğrilerin altında yazar. Her satırı, sayılar arasında boşluk bırakarak yazın veya yapıştırın.
+ar: تُطبع عادةً أسفل المنحنيات. اكتب كل صف أو الصقه، مع مسافات بين الأرقام.
+
+en: Times
+tr: Zamanlar
+ar: الأزمنة
+
+en: No numbers at risk? Use the length of follow-up
+tr: Risk altındaki sayılar yok mu? Takip süresini kullanın
+ar: لا توجد أعداد للمعرّضين للخطر؟ استخدم مدة المتابعة
+
+en: Shortest follow-up
+tr: En kısa takip
+ar: أقصر متابعة
+
+en: Longest follow-up
+tr: En uzun takip
+ar: أطول متابعة
+
+en: In the same unit as the time axis, and counting only people without the event. If the curves have tick marks, the first and last tick are a good guess. With a median follow-up and a recruitment period, take the median minus and plus half that period.
+tr: Zaman ekseniyle aynı birimde ve yalnızca olayı yaşamayan kişiler için. Eğrilerde çentikler varsa ilk ve son çentik iyi bir tahmindir. Medyan takip ve katılımcı alım süresi verilmişse medyandan bu sürenin yarısını çıkarın ve ekleyin.
+ar: بوحدة محور الزمن نفسها، وللأشخاص الذين لم يقع لهم الحدث فقط. إن كانت على المنحنيات علامات صغيرة، فأول علامة وآخر علامة تقدير جيد. وإن ذُكر وسيط المتابعة ومدة ضمّ المشاركين، فاطرح نصف تلك المدة من الوسيط ثم أضفه إليه.
+
+en: Read a line for both groups to get the hazard ratio.
+tr: Hazard oranı için iki grubun da çizgisini okuyun.
+ar: اقرأ خطًا لكلتا المجموعتين للحصول على نسبة المخاطر.
+
+en: Now add the numbers at risk, or the length of follow-up.
+tr: Şimdi risk altındaki sayıları veya takip süresini ekleyin.
+ar: أضف الآن أعداد المعرّضين للخطر أو مدة المتابعة.
+
+en: Type how many people were in each group.
+tr: Her grupta kaç kişi olduğunu yazın.
+ar: اكتب عدد الأشخاص في كل مجموعة.
+
+en: There are not enough events in both groups for a hazard ratio.
+tr: Hazard oranı için iki grupta yeterli olay yok.
+ar: لا توجد أحداث كافية في المجموعتين لحساب نسبة المخاطر.
+
+en: Correct the numbers marked above.
+tr: Yukarıda işaretlenen sayıları düzeltin.
+ar: صحّح الأرقام المحددة أعلاه.
+
+en: Type the times as numbers, such as 0 6 12 18.
+tr: Zamanları sayı olarak yazın, örneğin 0 6 12 18.
+ar: اكتب الأزمنة أرقامًا، مثل ⁦0 6 12 18⁩.
+
+en: Type a number, such as 12.
+tr: Bir sayı yazın, örneğin 12.
+ar: اكتب رقمًا، مثل 12.
+
+en: Each time has to be later than the one before.
+tr: Her zaman bir öncekinden sonra olmalıdır.
+ar: يجب أن يأتي كل زمن بعد الذي قبله.
+
+en: Type whole numbers, such as 120 98 71.
+tr: Tam sayılar yazın, örneğin 120 98 71.
+ar: اكتب أعدادًا صحيحة، مثل ⁦120 98 71⁩.
+
+en: There are {a} times and {b} numbers here. Each time needs one.
+tr: Zaman sayısı {a}, buradaki sayı adedi {b}. Her zaman için bir sayı gerekir.
+ar: عدد الأزمنة {a} وعدد الأرقام هنا {b}. يحتاج كل زمن إلى رقم واحد.
+
+en: The number at risk cannot go up.
+tr: Risk altındaki kişi sayısı artamaz.
+ar: لا يمكن أن يزداد عدد المعرّضين للخطر.
+
+en: The curves have to reach at least the second of these times.
+tr: Eğriler bu zamanların en az ikincisine ulaşmalıdır.
+ar: يجب أن تصل المنحنيات إلى الزمن الثاني من هذه الأزمنة على الأقل.
+
+en: The longest follow-up cannot be shorter than the shortest.
+tr: En uzun takip en kısasından kısa olamaz.
+ar: لا يمكن أن تكون أطول متابعة أقل من أقصرها.
+
+en: Between {a} and {b}, more people stay at risk than the curve allows. Check the numbers at risk, the axis and the curve there.
+tr: {a} ile {b} arasında, eğrinin izin verdiğinden fazla kişi risk altında kalıyor. Orada risk altındaki sayıları, ekseni ve eğriyi kontrol edin.
+ar: بين {a} و{b} يبقى عدد من المعرّضين للخطر أكبر مما يسمح به المنحنى. تحقق من الأعداد والمحور والمنحنى في هذا الموضع.
+
+en: A group loses more than 40% between {a} and {b}, so this is less exact. That is as fine as the numbers at risk allow.
+tr: Bir grup {a} ile {b} arasında %40’tan fazla azalıyor; bu yüzden sonuç daha az kesindir. Risk altındaki sayılar daha ince bir okumaya izin vermiyor.
+ar: تفقد إحدى المجموعتين أكثر من 40% بين {a} و{b}، لذا فالنتيجة أقل دقة. وهذا أدق ما تسمح به أعداد المعرّضين للخطر.
+
+en: {group}: n is {a}, but {b} people are at risk at the start.
+tr: {group}: n {a}, ancak başlangıçta {b} kişi risk altında.
+ar: ‏{group}: قيمة n هي {a}، لكن عدد المعرّضين للخطر في البداية {b}.
+
+en: The numbers at risk start at {a}, not at 0, so the events before that are left out.
+tr: Risk altındaki sayılar 0’dan değil {a} zamanından başlıyor; bu yüzden öncesindeki olaylar dışarıda kalıyor.
+ar: تبدأ أعداد المعرّضين للخطر عند {a} وليس عند 0، لذا لا تُحسب الأحداث التي قبل ذلك.
+
+en: This curve starts at {a}%, not at 100%. Check its first part.
+tr: Bu eğri %100’den değil %{a} değerinden başlıyor. İlk bölümünü kontrol edin.
+ar: يبدأ هذا المنحنى من {a}% وليس من 100%. تحقق من جزئه الأول.
+
+en: This curve goes past 0 or 100%. Check the axis marks and the points.
+tr: Bu eğri %0 veya %100 sınırını aşıyor. Eksen işaretlerini ve noktaları kontrol edin.
+ar: يتجاوز هذا المنحنى 0 أو 100%. تحقق من علامات المحور والنقاط.
+
+en: This curve goes down somewhere, and a curve of events cannot. Check its points.
+tr: Bu eğri bir yerde aşağı iniyor; olay eğrisi inemez. Noktalarını kontrol edin.
+ar: ينزل هذا المنحنى في موضع ما، ومنحنى الأحداث لا يمكن أن ينزل. تحقق من نقاطه.
+
+en: This curve goes up somewhere, and survival cannot. Check its points.
+tr: Bu eğri bir yerde yukarı çıkıyor; sağkalım artamaz. Noktalarını kontrol edin.
+ar: يصعد هذا المنحنى في موضع ما، والبقاء لا يمكن أن يزداد. تحقق من نقاطه.
+
+en: {group}: this line is hidden behind another one between {a} and {b}. Check it there.
+tr: {group}: bu çizgi {a} ile {b} arasında başka bir çizginin arkasında kalıyor. Orayı kontrol edin.
+ar: ‏{group}: هذا الخط مخفي خلف خط آخر بين {a} و{b}. تحقق منه في هذا الموضع.
+
+en: Low confidence
+tr: Düşük güven
+ar: ثقة منخفضة
+
+en: Low confidence: without the numbers at risk, who left the study and when is a guess. Use the numbers at risk if the paper prints them.
+tr: Düşük güven: risk altındaki sayılar olmadan kimin ne zaman çalışmadan ayrıldığı bir tahmindir. Makalede varsa risk altındaki sayıları kullanın.
+ar: ثقة منخفضة: دون أعداد المعرّضين للخطر، يبقى تحديد من غادر الدراسة ومتى مجرد تقدير. استخدم هذه الأعداد إن كان البحث يذكرها.
+
+en: An HR below 1 means the event came less often in {a} than in {b}.
+tr: 1’den küçük bir HR, olayın {a} grubunda {b} grubundan daha seyrek görüldüğü anlamına gelir.
+ar: إذا كانت HR أقل من 1 فالحدث أقل وقوعًا في {a} منه في {b}.
+
+en: If the paper reports an HR with its CI, use that instead: it is more exact than any reading of a curve.
+tr: Makale HR’yi GA ile veriyorsa onu kullanın: eğriden yapılan her okumadan daha kesindir.
+ar: إذا ذكر البحث نسبة المخاطر مع فترة الثقة فاستخدمها بدلًا من ذلك: فهي أدق من أي قراءة لمنحنى.
+
+en: Swap the groups
+tr: Grupların yerini değiştir
+ar: تبديل المجموعتين
+
+en: Curves and numbers at risk
+tr: Eğriler ve risk altındaki sayılar
+ar: المنحنيات وأعداد المعرّضين للخطر
+
+en: The same, with V from the events
+tr: Aynısı, V olaylardan
+ar: الطريقة نفسها، مع حساب V من الأحداث
+
+en: Curves and length of follow-up
+tr: Eğriler ve takip süresi
+ar: المنحنيات ومدة المتابعة
+
+en: Method 11 (Williamson 2002): the numbers at risk show how many people left between two times, so the curves give the events. V comes from the numbers at risk.
+tr: Yöntem 11 (Williamson 2002): risk altındaki sayılar iki zaman arasında kaç kişinin ayrıldığını gösterir; böylece eğriler olay sayısını verir. V, risk altındaki sayılardan gelir.
+ar: الطريقة 11 (Williamson 2002): تُظهر أعداد المعرّضين للخطر كم شخصًا غادر بين زمنين، فتعطي المنحنيات عدد الأحداث. وتُحسب V من أعداد المعرّضين للخطر.
+
+en: Method 12 (Williamson 2002): as method 11, but V comes from the events in each group alone.
+tr: Yöntem 12 (Williamson 2002): yöntem 11 gibi, ancak V yalnızca her gruptaki olaylardan gelir.
+ar: الطريقة 12 (Williamson 2002): مثل الطريقة 11، لكن تُحسب V من أحداث كل مجموعة فقط.
+
+en: Method 10 (Parmar 1998): people are taken to leave at a steady rate between the shortest and the longest follow-up.
+tr: Yöntem 10 (Parmar 1998): kişilerin en kısa ve en uzun takip arasında sabit bir hızla ayrıldığı varsayılır.
+ar: الطريقة 10 (Parmar 1998): يُفترض أن الأشخاص يغادرون بمعدل ثابت بين أقصر متابعة وأطولها.
+
+en: Then ln(HR) = sum of (O − E) / sum of V, and SE = 1 / √(sum of V) (Tierney 2007). Here O − E = {oe} and V = {v}.
+tr: Sonra ln(HR) = (O − E) toplamı / V toplamı ve SH = 1 / √(V toplamı) (Tierney 2007). Burada O − E = {oe} ve V = {v}.
+ar: ثم ⁦ln(HR)⁩ = مجموع ⁦(O − E)⁩ ÷ مجموع V، والخطأ المعياري = 1 ÷ الجذر التربيعي لمجموع V ‏(Tierney 2007). هنا ⁦O − E = {oe}⁩ و⁦V = {v}⁩.
+
+en: Time
+tr: Zaman
+ar: الزمن
+
+en: Survival at the end, %
+tr: Sondaki sağkalım, %
+ar: البقاء في النهاية، %
+
+en: At risk
+tr: Risk altında
+ar: المعرّضون للخطر

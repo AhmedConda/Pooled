@@ -6,7 +6,8 @@
 <script type="module">
 // assets/convert.js against the answers in tests/convert/*.json (written by tools/convert/reference.R).
 const TOL = 1e-9;   // relative; the site needs about 6 significant digits
-const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'survival', 'lookup'];
+const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'survival', 'curve', 'lookup'];
+const FOLLOW = { t: [0, 6, 12], s1: [100, 80, 50], s0: [100, 60, 30], n1: 40, n0: 40, min: 6, max: 14 }, ATRISK = { t: [0, 6, 12], s1: [100, 80, 50], s0: [100, 60, 30], r1: [40, 31, 15], r0: [40, 23, 9] };
 const DATA = Object.fromEntries(await Promise.all(FILES.map(async f => [f, (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases])));
 
 // Which library call answers each kind of case, and what it must return.
@@ -26,6 +27,7 @@ const CALLS = {
   ratio_ci: (C, i) => C.logRatio(i),
   combine_events: (C, i) => C.combineEvents(i.groups), absolute: (C, i) => C.absoluteEffect(i), fisher: (C, i) => C.fisherZ(i), fisher_back: (C, i) => C.fromFisherZ(i), rom: (C, i) => C.ratioOfMeans(i), diagnostic: (C, i) => C.diagnosticTable(i),
   ...Object.fromEntries(['1', '2a', '2b', '2c', '3', '4', '5', '6', '7', '8', '9', 'p'].map(m => ['m' + m, (C, i) => C.hazard(i).methods?.find(x => x.id === m)])),
+  follow: (C, i) => C.curveFollow(i), atrisk: (C, i) => C.curveAtRisk(i),
   wan_iqr: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }), wan_range: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }),
   t: (C, i) => ({ t: i.tail.map(a => C.tUpper(a, i.df)) }), z: (C, i) => ({ z: i.tail.map(a => C.zUpper(a)) }),
 };
@@ -40,6 +42,8 @@ const EV = { hr: 0.7, or: 34, oc: 48 }, PV = { p: 0.03, direction: -1, events: 8
 const ABS = { sm: 'OR', est: 0.5, acr: 0.2 }, FIS = { r: 0.5, n: 30 }, DIAG = { sens: 85, spec: 90, n_dis: 100, n_nondis: 200 };
 const REFUSE = [
   ['hazard', {}, {}, 'missing'], ['hazard', EV, { hr: null }, 'missing'], ['hazard', EV, { oc: null }, 'missing'], ['hazard', { hr: 0.7 }, {}, 'missing'], ['hazard', { p: 0.03, direction: -1 }, {}, 'missing'], ['hazard', PV, { direction: null }, 'missing'], ['hazard', { or: 34, oc: 48, er: 41 }, {}, 'missing'],
+  ...[[{ n1: null }, 'missing'], [{ max: null }, 'missing'], [{ t: [0] , s1: [100], s0: [100] }, 'missing'], [{ s1: [100, 80] }, 'missing'], [{ t: [0, 6, 6] }, 'times'], [{ s0: [100, 60, 70] }, 'up'], [{ s0: [100, 60, -1] }, 'percent'], [{ s1: [104, 60, 50] }, 'percent'], [{ n1: 0 }, 'n'], [{ n0: 30.5 }, 'n'], [{ min: 13, max: 12 }, 'followup'], [{ max: 11 }, 'followup'], [{ min: -1 }, 'followup'], [{ s1: [100, 100, 100] }, 'events']].map(([o, code]) => ['curveFollow', FOLLOW, o, code]),
+  ...[[{ r1: null }, 'missing'], [{ r0: [40, 30] }, 'missing'], [{ t: [0, 12, 6] }, 'times'], [{ s1: [100, 60, 70] }, 'up'], [{ r1: [40, 20, 21] }, 'atrisk'], [{ r1: [40, 20.5, 9] }, 'n'], [{ r0: [40, -1, -2] }, 'n'], [{ s1: [100, 100, 100], s0: [100, 100, 100] }, 'events']].map(([o, code]) => ['curveAtRisk', ATRISK, o, code]),
   ['hazard', EV, { hr: 0 }, 'positive'], ['hazard', EV, { hr: -0.7 }, 'positive'], ['hazard', { oe: -7, v: 20 }, { v: 0 }, 'positive'], ['hazard', { or: 34, er: 41.2, oc: 48, ec: 40.8 }, { er: 0 }, 'positive'],
   ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { lower: 0.8 }, 'order'], ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { upper: 0.4 }, 'order'], ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { lower: 0 }, 'positive'], ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { level: 95 }, 'level'],
   ['hazard', EV, { or: 3.5 }, 'events'], ['hazard', EV, { oc: -1 }, 'events'], ['hazard', EV, { or: 0, oc: 0 }, 'events'], ['hazard', { hr: 0.7, events: 0 }, {}, 'events'], ['hazard', EV, { events: 81 }, 'events'], ['hazard', EV, { nr: 33, nc: 60 }, 'events'], ['hazard', { hr: 0.7, events: 82, nr: 40, nc: 41 }, {}, 'events'], ['hazard', EV, { nr: 100.5, nc: 100 }, 'n'],
@@ -130,6 +134,9 @@ function runConvert(C) {
   t('an HR of exactly 1 keeps its events methods', () => [ids({ ...EV, hr: 1 }), ids({ ...EV, hr: 1, p: 0.9 })], ['4 5', '4 5']);
   t('no events in one group leaves the methods that use the total', () => [ids({ ...EV, or: 0, nr: 50, nc: 50 }), ids({ ...EV, or: 0 }), ids({ hr: 0.7, ...CIx, or: 0, oc: 5 })], ['6 5', '5', '3 5']);
   t('observed events of 0 are fine with expected ones', () => C.hazard({ or: 0, er: 2.5, oc: 5, ec: 2.5 }).methods[0], { id: '1', oe: -2.5, v: 1.25 });
+  t('one interval with no events in a group is left out by 10', () => { const r = C.curveFollow({ ...FOLLOW, s1: [100, 80, 80] }), q = C.curveFollow({ t: [0, 6], s1: [100, 80], s0: [100, 60], n1: 40, n0: 40, min: 6, max: 14 }); return [r.v - q.v, r.hr - q.hr]; }, [0, 0]);
+  t('numbers at risk that the curve does not allow', () => [C.curveAtRisk(ATRISK).conflict, C.curveAtRisk({ ...ATRISK, r0: [40, 30, 20] }).conflict], [[], [0]]);
+  t('proportions and percentages agree', () => C.curveAtRisk({ ...ATRISK, s1: [1, .8, .5], s0: [1, .6, .3] }).m11.hr - C.curveAtRisk(ATRISK).m11.hr, 0);
   t('the 95% CI of the result', () => { const m = C.hazard({ oe: 0, v: 4 }).methods[0]; return [Math.log(m.lower), Math.log(m.upper)]; }, [-0.979981992270027, 0.979981992270027]);
   t('a reported 95% CI is given back as printed', () => { const m = C.hazard({ hr: 0.72, lower: 0.55, upper: 0.94 }).methods[0]; return [m.lower, m.upper]; }, [0.55, 0.94]);
   t('a reported 90% CI comes back as a 95% one', () => { const m = C.hazard({ hr: 1, lower: Math.exp(-1.64485362695147), upper: Math.exp(1.64485362695147), level: 0.9 }).methods[0]; return [m.se, Math.log(m.upper)]; }, [1, 1.95996398454005]);

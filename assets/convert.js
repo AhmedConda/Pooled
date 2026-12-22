@@ -354,6 +354,51 @@ export function hazard(i) {
   return fail(total === 0 ? 'events' : ln && has('p') ? 'p' : 'missing');   // no events at all, or an HR with a p value of 1
 }
 
+// ---- a hazard ratio from a survival curve (Tierney 2007, methods 10 to 12)
+// t: times, starting at the first reading. s1, s0: the share still event-free at each of them, in the intervention
+// and control groups (as proportions or percentages). Each stretch between two times gives its own O - E and V.
+const pool = (oe, v) => { const lnhr = oe / v, se = 1 / Math.sqrt(v), half = zUpper(0.025) * se; return { hr: Math.exp(lnhr), lnhr, se, lower: Math.exp(lnhr - half), upper: Math.exp(lnhr + half), oe, v }; };
+function badCurve(i, also) {
+  const lists = ['t', 's1', 's0', ...also]; if (!lists.every(k => Array.isArray(i?.[k]) && i[k].length === i.t.length && i[k].every(isNum)) || i.t.length < 2) return 'missing';
+  if (i.t.some((x, j) => j ? x <= i.t[j - 1] : x < 0)) return 'times';
+  const top = Math.max(...i.s1, ...i.s0) > 1 ? 100 : 1;
+  if ([...i.s1, ...i.s0].some(x => x < 0 || x > top * (1 + 1e-9))) return 'percent';
+  return [i.s1, i.s0].some(s => s.some((x, j) => j && x > s[j - 1] * (1 + 1e-9))) ? 'up' : null;
+}
+// Method 10 (Parmar 1998): n1 and n0 people at the start, and the shortest and longest follow-up (min, max).
+// Between those two, people are taken to leave at a steady rate, and on average halfway through a stretch.
+export function curveFollow(i) {
+  const bad = missing(i, ['n1', 'n0', 'min', 'max']) ? 'missing' : badCurve(i, []) || (badN(i.n1, 1) || badN(i.n0, 1) ? 'n' : i.min < 0 || i.min > i.max || i.max < i.t.at(-1) ? 'followup' : null); if (bad) return fail(bad);
+  const arm = (s, n) => {
+    let free = n; const d = [], risk = [];
+    for (let j = 0; j + 1 < s.length; j++) {
+      const lost = i.t[j] >= i.min ? free * (i.t[j + 1] - i.t[j]) / (2 * (i.max - i.t[j])) : 0; risk[j] = free - lost;
+      d[j] = s[j] > 0 ? risk[j] * (s[j] - s[j + 1]) / s[j] : 0; free = risk[j] - d[j];
+    }
+    return { d, risk };
+  };
+  const a = arm(i.s1, i.n1), b = arm(i.s0, i.n0); let oe = 0, v = 0;
+  a.d.forEach((d, j) => { if (!(d > 0 && b.d[j] > 0)) return; const w = 1 / (1 / d - 1 / a.risk[j] + 1 / b.d[j] - 1 / b.risk[j]); if (!isNum(w)) return; v += w; oe += w * Math.log(d / a.risk[j] / (b.d[j] / b.risk[j])); });
+  return v > 0 ? { ...pool(oe, v), d1: a.d, d0: b.d, risk1: a.risk, risk0: b.risk } : fail('events');
+}
+// Methods 11 and 12 (Williamson 2002): r1 and r0 people at risk at each time. They share O - E;
+// V comes from the numbers at risk (m11), or from the events alone (m12).
+// conflict: stretches where more people are at risk at the end than the curve leaves room for.
+export function curveAtRisk(i) {
+  const bad = badCurve(i, ['r1', 'r0']) || ([...i.r1, ...i.r0].some(x => badN(x, 0)) ? 'n' : [i.r1, i.r0].some(r => r.some((x, j) => j && x > r[j - 1])) ? 'atrisk' : null); if (bad) return fail(bad);
+  const conflict = new Set(), arm = (s, r) => {
+    const d = [], risk = [];
+    for (let j = 0; j + 1 < s.length; j++) {
+      const both = s[j] + s[j + 1], k = both > 0 ? (r[j] + r[j + 1]) / both : 0; risk[j] = k * s[j]; d[j] = k * (s[j] - s[j + 1]);
+      if (r[j + 1] - r[j] * (s[j] > 0 ? s[j + 1] / s[j] : 1) > Math.max(1, 0.03 * r[j])) conflict.add(j);
+    }
+    return { d, risk };
+  };
+  const a = arm(i.s1, i.r1), b = arm(i.s0, i.r0); let oe = 0, v11 = 0, v12 = 0;
+  a.d.forEach((d, j) => { const D = d + b.d[j], N = a.risk[j] + b.risk[j]; if (!(D > 0 && N > 0)) return; oe += d - D * a.risk[j] / N; v11 += D * a.risk[j] * b.risk[j] / N ** 2; v12 += d * b.d[j] / D; });
+  return v11 > 0 ? { m11: pool(oe, v11), m12: v12 > 0 ? pool(oe, v12) : null, d1: a.d, d0: b.d, risk1: a.risk, risk0: b.risk, conflict: [...conflict].sort((x, y) => x - y) } : fail('events');
+}
+
 // ---- correlations
 export function fisherZ(i) {
   if (missing(i, ['r', 'n'])) return fail('missing');

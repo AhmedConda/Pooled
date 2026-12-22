@@ -195,7 +195,7 @@ for (a in list(c(85, 90, 100, 200), c(87, 78.3, 23, 60), c(85, 90, 23, 41), c(10
 save_cases("effects", "Absolute effects, Fisher's z, ratio of means and diagnostic 2x2 tables", S)
 
 # ---------------------------------------------------------------- survival summaries
-# Tierney 2007, methods 1 to 9. Curve methods (10 to 12) and curve reconstruction get their own reference in their build steps.
+# Tierney 2007, methods 1 to 9. The curve methods (10 to 12) are further down.
 S <- list(); TI <- "Tierney 2007 (formula)"
 surv <- function(id, kind, i, v, lnhr, source = TI) add(id, kind, i, list(hr = exp(lnhr), lnhr = lnhr, se = sqrt(1 / v), oe = lnhr * v, v = v), source)
 half_z <- function(p) sqrt(qchisq(1 - p, 1))   # the z of a two-sided p value
@@ -218,6 +218,37 @@ for (p in c(0.03, 0.0004)) for (dr in c(-1, 1)) {
 for (a in list(c(0.7, 0.03, 2), c(1.4, 0.2, 2), c(0.7, 0.015, 1))) { m <- metagen(TE = log(a[1]), pval = a[2] * if (a[3] == 1) 2 else 1, sm = "HR")
   surv(sprintf("HR %g and p %g, %s", a[1], a[2], if (a[3] == 1) "one-tailed" else "two-tailed"), "mp", list(hr = a[1], p = a[2], tails = a[3]), 1 / m$seTE^2, m$TE, "meta (metagen)") }
 save_cases("survival", "Tierney 2007 methods 1 to 9, and an HR with its p value: hazard ratio, ln(HR), SE, O-E and V", S)
+
+# ---------------------------------------------------------------- survival curves
+# Tierney 2007, methods 10 to 12: survival read off a Kaplan-Meier curve at set times (s1 research, s0 control, in %).
+# 10 has the shortest and longest follow-up (Parmar 1998). 11 and 12 have the numbers at risk (Williamson 2002);
+# they share O - E, and differ in V: from the numbers at risk, or from the events alone.
+S <- list(); CU <- "Tierney 2007, appendix 1 (formula)"
+pooled <- function(oe, v) list(hr = exp(sum(oe) / sum(v)), lnhr = sum(oe) / sum(v), se = sqrt(1 / sum(v)), oe = sum(oe), v = sum(v))
+follow <- function(id, t, s1, s0, n1, n0, min, max, source = CU) {
+  arm <- function(s, n) { free <- n; o <- NULL
+    for (i in seq_len(length(t) - 1)) { cens <- if (t[i] >= min) free * (t[i + 1] - t[i]) / (2 * (max - t[i])) else 0
+      risk <- free - cens; d <- if (s[i] > 0) risk * (s[i] - s[i + 1]) / s[i] else 0; o <- rbind(o, data.frame(risk, d, cens)); free <- free - cens - d }
+    o }
+  a <- arm(s1, n1); b <- arm(s0, n0); on <- a$d > 0 & b$d > 0   # an interval needs events in both groups
+  v <- (1 / (1 / a$d - 1 / a$risk + 1 / b$d - 1 / b$risk))[on]; l <- log((a$d / a$risk) / (b$d / b$risk))[on]
+  add(id, "follow", list(t = t, s1 = s1, s0 = s0, n1 = n1, n0 = n0, min = min, max = max), c(pooled(l * v, v), list(d1 = I(a$d), d0 = I(b$d), risk1 = I(a$risk), risk0 = I(b$risk))), source)
+}
+atrisk <- function(id, t, s1, s0, r1, r0, source = CU) {
+  i <- seq_len(length(t) - 1); j <- i + 1
+  arm <- function(s, r) { sum <- s[i] + s[j]; k <- ifelse(sum > 0, (r[i] + r[j]) / sum, 0); data.frame(n = k * s[i], d = k * (s[i] - s[j])) }
+  a <- arm(s1, r1); b <- arm(s0, r0); D <- a$d + b$d; N <- a$n + b$n; oe <- a$d - ifelse(N > 0, D * a$n / N, 0)
+  add(id, "atrisk", list(t = t, s1 = s1, s0 = s0, r1 = r1, r0 = r0), list(m11 = pooled(oe, ifelse(N > 0, D * a$n * b$n / N^2, 0)), m12 = pooled(oe, ifelse(D > 0, a$d * b$d / D, 0)), d1 = I(a$d), d0 = I(b$d), risk1 = I(a$n), risk0 = I(b$n)), source)
+}
+# The bladder cancer trial the paper works through: it prints HR 0.88 and V 128.81 for 10, and HR 0.88 and V 119.80 for 11.
+bt <- c(0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 42, 48, 54, 60); yr <- bt %in% seq(0, 60, 12)
+b1 <- c(100, 97, 92, 86, 78, 73, 68, 65, 62, 60, 58, 56, 54, 52, 51, 49, 49); b0 <- c(100, 97, 92, 84, 75, 70, 63, 60, 58, 56, 54, 52, 51, 49, 46, 44, 43)
+follow("10: bladder cancer trial", bt, b1, b0, 491, 485, 14, 82)
+follow("10: bladder cancer trial, nobody censored before 60 months", bt, b1, b0, 491, 485, 60, 82)
+atrisk("11 and 12: bladder cancer trial", bt[yr], b1[yr], b0[yr], c(491, 372, 283, 200, 139, 93), c(485, 355, 257, 187, 132, 80))
+follow("10: small trial, one interval with no events in a group, the curve ends at 0", c(0, 4, 8, 12, 20), c(100, 90, 90, 60, 25), c(100, 70, 55, 30, 0), 20, 22, 4, 21)
+atrisk("11 and 12: small trial, one group runs out", c(0, 4, 8, 12, 20), c(100, 90, 90, 60, 25), c(100, 70, 55, 0, 0), c(20, 17, 14, 7, 1), c(22, 15, 10, 0, 0))
+save_cases("curve", "Tierney 2007 methods 10 to 12: a hazard ratio from readings of a Kaplan-Meier curve", S)
 
 # ---------------------------------------------------------------- lookups
 # Wan's printed tables at every sample size they cover (and just past them), and the quantiles

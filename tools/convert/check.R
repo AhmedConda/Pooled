@@ -137,6 +137,22 @@ if (requireNamespace("survival", quietly = TRUE)) { S <- survival::Surv
   near("colon trial: ln(HR) by m1", (o[1] - e[1]) / v[["m1"]], cox[1], 0.02)
   for (k in c("m4", "m5", "m6")) near(paste("colon trial: ln(HR) from the p value, V as in", k), z / sqrt(v[[k]]), cox[1], 0.02) }
 
+# ---- survival curves (Tierney 2007 methods 10 to 12)
+U <- cases("curve"); has(U, c("follow", "atrisk"), "curve"); by_id <- function(id) Filter(function(x) x$id == id, U)[[1]]$out
+# What the paper itself prints for its worked example.
+o <- by_id("10: bladder cancer trial"); near("paper: HR by 10", o$hr, 0.88, 0.005); near("paper: V by 10", o$v, 128.81, 5e-5); near("paper: O-E by 10", o$oe, -16.35, 5e-4)
+near("paper: at risk, months 15 to 18", unlist(o$risk1)[6], 350.41, 2e-5); near("paper: events, months 15 to 18", unlist(o$d0)[6], 33.19, 2e-4)
+near("paper: V with no censoring", by_id("10: bladder cancer trial, nobody censored before 60 months")$v, 136.23, 5e-5)
+o <- by_id("11 and 12: bladder cancer trial"); near("paper: HR by 11", o$m11$hr, 0.88, 0.005); near("paper: V by 11", o$m11$v, 119.80, 5e-5); near("paper: events in year 1", unlist(o$d0)[1], 120, 1e-9)
+# Each interval again, solved from what defines it: everyone at risk at its start has the event, is censored or goes on.
+for (x in U) { i <- lapply(x[["in"]], unlist); o <- x$out; k <- seq_len(length(i$t) - 1); d1 <- unlist(o$d1); d0 <- unlist(o$d0); n1 <- unlist(o$risk1); n0 <- unlist(o$risk0)
+  for (g in 1:2) { s <- list(i$s1, i$s0)[[g]]; d <- list(d1, d0)[[g]]; n <- list(n1, n0)[[g]]
+    for (j in k) if (s[j] > 0) near(paste(x$id, "fall in interval", j, "group", g), n[j] * s[j + 1], (n[j] - d[j]) * s[j], 1e-6 + 1e-9)
+    if (x$kind == "atrisk") { r <- list(i$r1, i$r0)[[g]]; for (j in k) if (s[j] > 0) { cens <- r[j] - r[j + 1] - d[j]; near(paste(x$id, "half the censored leave the risk set", j, g), n[j], r[j] - cens / 2, 1e-6) } }
+    else { free <- c(i$n1, i$n0)[g]; for (j in k) { lost <- if (i$t[j] < i$min) 0 else (i$t[j + 1] - i$t[j]) / (i$max - i$t[j]) / 2; near(paste(x$id, "at risk", j, g), n[j], free * (1 - lost), 1e-6); free <- free * (1 - lost) - d[j] } } }
+  if (x$kind == "atrisk") { E <- (d1 + d0) * n1 / (n1 + n0); E[n1 + n0 == 0] <- 0; near(paste(x$id, "O-E"), o$m11$oe, sum(d1 - E)); near(paste(x$id, "same O-E"), o$m12$oe, o$m11$oe)
+    near(paste(x$id, "V by 12"), 1 / o$m12$se^2, sum(ifelse(d1 * d0 > 0, 1 / (1 / d1 + 1 / d0), 0))) } }
+
 # ---- Wan's printed tables at every sample size, and the t and normal quantiles
 L <- cases("lookup"); has(L, c("wan_iqr", "wan_range", "t", "z"), "lookup")
 for (x in L) { i <- x[["in"]]; o <- x$out; v <- unlist(o)

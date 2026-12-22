@@ -6,7 +6,7 @@
 // Codes: missing, n (sample size), order (numbers in the wrong order), negative, positive (must be
 // above zero), level (0.95, not 95), p, r (-1 to 1), tails, direction, percent, decimals,
 // zero (a difference of 0), impossible (no correlation or risk fits these numbers), method,
-// events (more than the people, or not whole), risk (a control risk of 0.2, not 20).
+// events (none, more than the people, or not whole), risk (a control risk of 0.2, not 20).
 
 // ---- checking the input
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -306,6 +306,52 @@ export function absoluteEffect(i) {
   const rr = i.sm === 'RR' ? i.est : i.est / (1 - i.acr + i.acr * i.est), or = i.sm === 'OR' ? i.est : i.est * (1 - i.acr) / (1 - i.est * i.acr);
   const rd = i.acr * (rr - 1);
   return { or, rr, rd, nnt: 1 / Math.abs(rd), side: rd < 0 ? 'benefit' : 'harm' };
+}
+
+// ---- survival results: a hazard ratio from whatever the paper reports (Tierney 2007, methods 1 to 9)
+// or, oc: events seen in the intervention and control groups. er, ec: events expected there by the log-rank test.
+// events: all events. nr, nc: people analysed. oe, v: the log-rank O - E and its variance. direction: -1 when the
+// intervention group did better (an HR below 1); only needed when there is no HR to take it from.
+// Returns every method these numbers allow, the most direct first. equal marks the ones that assume groups of
+// the same size; they move down when the sizes are known to differ (uneven).
+export function hazard(i) {
+  const has = (...keys) => keys.every(k => isNum(i?.[k])), level = i?.level ?? 0.95, tails = i?.tails ?? 2;
+  if (['hr', 'lower', 'upper', 'v', 'er', 'ec'].some(k => has(k) && i[k] <= 0)) return fail('positive');
+  if (['or', 'oc', 'events'].some(k => has(k) && badN(i[k], 0))) return fail('events');
+  if (['nr', 'nc'].some(k => has(k) && badN(i[k], 1))) return fail('n');
+  if (badLevel(level)) return fail('level');
+  if (has('lower', 'upper') && (i.lower >= i.upper || (has('hr') && (i.hr < i.lower || i.hr > i.upper)))) return fail('order');
+  if (tails !== 1 && tails !== 2) return fail('tails');
+  if (has('p') && !(i.p > 0 && i.p <= 1 && i.p < tails)) return fail('p');
+  if (has('direction') && Math.abs(i.direction) !== 1) return fail('direction');
+  const arms = has('or', 'oc'), total = arms ? i.or + i.oc : i?.events, sizes = has('nr', 'nc');
+  if ((arms && has('events') && i.events !== total) || (sizes && ((has('or') && i.or > i.nr) || (has('oc') && i.oc > i.nc) || total > i.nr + i.nc))) return fail('events');
+  const ln = has('hr') ? Math.log(i.hr) : null;
+  if (has('hr', 'oe') && Math.sign(ln) !== Math.sign(i.oe)) return fail('impossible');
+
+  const R = sizes ? i.nr / i.nc : null, uneven = R === null ? null : Math.max(R, 1 / R) > 1.5;
+  const z = has('p') ? zUpper(i.p / tails) * (ln === null ? i.direction ?? NaN : Math.sign(ln)) : NaN;
+  const vArms = arms ? i.or * i.oc / total : NaN, vTotal = total / 4, vSizes = sizes ? total * R / (1 + R) ** 2 : NaN;
+  const methods = [], add = (id, lnhr, v, equal = false, printed = {}) => {
+    if (!isNum(lnhr) || !(v > 0) || !isNum(v)) return;
+    const se = 1 / Math.sqrt(v), half = zUpper(0.025) * se;
+    methods.push({ id, equal, hr: Math.exp(lnhr), lnhr, se, lower: Math.exp(lnhr - half), upper: Math.exp(lnhr + half), oe: lnhr * v, v, ...printed });
+  };
+  const byEvents = (ids, lnhr) => {          // ids: events in each group, all events with the sizes, all events
+    const each = () => add(ids[0], lnhr(vArms), vArms, true), withSizes = () => add(ids[1], lnhr(vSizes), vSizes);
+    if (uneven) { withSizes(); each(); } else { each(); withSizes(); }
+    add(ids[2], lnhr(vTotal), vTotal, true);
+  };
+  if (has('hr', 'lower', 'upper')) add('3', ln, (2 * zUpper((1 - level) / 2) / Math.log(i.upper / i.lower)) ** 2, false, level === 0.95 ? { lower: i.lower, upper: i.upper } : {});   // a 95% CI stays as the paper prints it
+  if (arms && has('er', 'ec')) { const v = i.er * i.ec / (i.er + i.ec); add('1', (i.or - i.er) / v, v); }
+  if (has('oe', 'v')) add('2a', i.oe / i.v, i.v);
+  if (has('hr', 'oe')) add('2b', ln, i.oe / ln);
+  if (has('hr', 'v')) add('2c', ln, i.v);
+  if (ln !== null) byEvents(['4', '6', '5'], () => ln);
+  if (ln) add('p', ln, (z / ln) ** 2);
+  if (ln !== 0 || has('direction')) byEvents(['7', '9', '8'], v => z / Math.sqrt(v));
+  if (methods.length) return { methods, uneven };
+  return fail(total === 0 ? 'events' : ln && has('p') ? 'p' : 'missing');   // no events at all, or an HR with a p value of 1
 }
 
 // ---- correlations

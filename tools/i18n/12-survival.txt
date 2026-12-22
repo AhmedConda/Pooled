@@ -1,0 +1,223 @@
+en: Survival
+tr: Sağkalım
+ar: البقاء على قيد الحياة
+
+en: Survival results
+tr: Sağkalım sonuçları
+ar: نتائج البقاء
+
+en: hazard ratio
+tr: hazard oranı
+ar: نسبة المخاطر
+
+en: For time to an event, such as death or relapse, when the paper does not give a ready HR with its CI. Tick everything it gives, and Pooled compares every method that fits.
+tr: Ölüm veya nüks gibi bir olaya kadar geçen süre için, makale HR’yi GA’sıyla hazır vermediğinde. Verdiği her şeyi işaretleyin; Pooled uygun olan tüm yöntemleri karşılaştırır.
+ar: للزمن حتى وقوع حدث مثل الوفاة أو الانتكاس، عندما لا يذكر البحث HR جاهزة مع فترة ثقتها. ضع علامة على كل ما يذكره، ويقارن Pooled كل الطرق المناسبة.
+
+en: Hazard ratio (HR)
+tr: Hazard oranı (HR)
+ar: نسبة المخاطر (HR)
+
+en: CI of the HR
+tr: HR’nin GA’sı
+ar: فترة ثقة HR
+
+en: People analysed
+tr: Analiz edilen kişiler
+ar: عدد الأشخاص في التحليل
+
+en: Expected events
+tr: Beklenen olaylar
+ar: الأحداث المتوقعة
+
+en: Expected events (log-rank test)
+tr: Beklenen olaylar (log-rank testi)
+ar: الأحداث المتوقعة (اختبار log-rank)
+
+en: Log-rank O − E or V
+tr: Log-rank O − E veya V
+ar: قيمة ⁦O − E⁩ أو V من اختبار log-rank
+
+en: Or both together
+tr: Veya ikisi birlikte
+ar: أو المجموعتان معًا
+
+en: Which group had the event less often?
+tr: Olay hangi grupta daha az görüldü?
+ar: في أي المجموعتين كان الحدث أقل؟
+
+en: For “p < 0.001”, type 0.001. The result then errs on the cautious side.
+tr: “p < 0.001” için 0.001 yazın. O zaman sonuç temkinli yönde kalır.
+ar: إذا ذُكر “⁦p < 0.001⁩” فاكتب 0.001. عندها تميل النتيجة إلى الجانب الحذر.
+
+en: 95% CI, lower
+tr: %95 GA, alt
+ar: فترة الثقة 95%، الأدنى
+
+en: 95% CI, upper
+tr: %95 GA, üst
+ar: فترة الثقة 95%، الأعلى
+
+en: HR (95% CI)
+tr: HR (%95 GA)
+ar: ‏HR (فترة الثقة 95%)
+
+en: Every method that fits these numbers
+tr: Bu sayılara uyan tüm yöntemler
+ar: كل الطرق المناسبة لهذه الأرقام
+
+en: Choose
+tr: Seç
+ar: اختيار
+
+en: Use
+tr: Kullan
+ar: استخدام
+
+en: In use
+tr: Kullanılıyor
+ar: مستخدمة
+
+en: Use: {method}
+tr: Kullan: {method}
+ar: استخدام: {method}
+
+en: Assumes groups of the same size
+tr: Grupların eşit büyüklükte olduğunu varsayar
+ar: تفترض تساوي حجم المجموعتين
+
+en: HR and its CI
+tr: HR ve GA’sı
+ar: ‏HR وفترة ثقتها
+
+en: HR and its p value
+tr: HR ve p değeri
+ar: ‏HR وقيمتها الاحتمالية p
+
+en: HR and O − E
+tr: HR ve O − E
+ar: ‏HR و⁦O − E⁩
+
+en: HR and V
+tr: HR ve V
+ar: ‏HR وV
+
+en: O − E and V
+tr: O − E ve V
+ar: ‏⁦O − E⁩ وV
+
+en: Observed and expected events
+tr: Gözlenen ve beklenen olaylar
+ar: الأحداث المرصودة والمتوقعة
+
+en: HR and events in each group
+tr: HR ve her gruptaki olaylar
+ar: ‏HR والأحداث في كل مجموعة
+
+en: HR and all events
+tr: HR ve tüm olaylar
+ar: ‏HR وجميع الأحداث
+
+en: HR, all events and group sizes
+tr: HR, tüm olaylar ve grup büyüklükleri
+ar: ‏HR وجميع الأحداث وحجم المجموعتين
+
+en: p value and events in each group
+tr: p değeri ve her gruptaki olaylar
+ar: القيمة الاحتمالية p والأحداث في كل مجموعة
+
+en: p value and all events
+tr: p değeri ve tüm olaylar
+ar: القيمة الاحتمالية p وجميع الأحداث
+
+en: p value, all events and group sizes
+tr: p değeri, tüm olaylar ve grup büyüklükleri
+ar: القيمة الاحتمالية p وجميع الأحداث وحجم المجموعتين
+
+en: V = 1 / (1 / E1 + 1 / E2), where E1 and E2 are the expected events in each group, and ln(HR) = (O − E) / V.
+tr: V = 1 / (1 / E1 + 1 / E2); burada E1 ve E2 her gruptaki beklenen olaylardır. ln(HR) = (O − E) / V.
+ar: ‏⁦V = 1 / (1 / E1 + 1 / E2)⁩، حيث E1 وE2 هما الأحداث المتوقعة في كل مجموعة، و⁦ln(HR) = (O − E) / V⁩.
+
+en: ln(HR) = (O − E) / V, and SE = 1 / √V.
+tr: ln(HR) = (O − E) / V ve SH = 1 / √V.
+ar: ‏⁦ln(HR) = (O − E) / V⁩، والخطأ المعياري = ⁦1 / √V⁩.
+
+en: V = (O − E) / ln(HR), and SE = 1 / √V.
+tr: V = (O − E) / ln(HR) ve SH = 1 / √V.
+ar: ‏⁦V = (O − E) / ln(HR)⁩، والخطأ المعياري = ⁦1 / √V⁩.
+
+en: SE = 1 / √V.
+tr: SH = 1 / √V.
+ar: الخطأ المعياري = ⁦1 / √V⁩.
+
+en: V = events in one group × events in the other / all events, and SE = 1 / √V.
+tr: V = bir gruptaki olaylar × diğer gruptaki olaylar / tüm olaylar ve SH = 1 / √V.
+ar: ‏V = أحداث إحدى المجموعتين × أحداث الأخرى ÷ جميع الأحداث، والخطأ المعياري = ⁦1 / √V⁩.
+
+en: V = all events / 4, and SE = 1 / √V.
+tr: V = tüm olaylar / 4 ve SH = 1 / √V.
+ar: ‏V = جميع الأحداث ÷ 4، والخطأ المعياري = ⁦1 / √V⁩.
+
+en: V = all events × n1 × n2 / (n1 + n2)², where n1 and n2 are the people analysed in each group, and SE = 1 / √V.
+tr: V = tüm olaylar × n1 × n2 / (n1 + n2)²; burada n1 ve n2 her grupta analiz edilen kişi sayısıdır. SH = 1 / √V.
+ar: ‏V = جميع الأحداث × ⁦n1 × n2 / (n1 + n2)²⁩، حيث n1 وn2 هما عدد الأشخاص في تحليل كل مجموعة، والخطأ المعياري = ⁦1 / √V⁩.
+
+en: The p value gives z, and ln(HR) = z / √V.
+tr: p değeri z’yi verir ve ln(HR) = z / √V.
+ar: تعطي القيمة الاحتمالية p قيمة z، و⁦ln(HR) = z / √V⁩.
+
+en: The p value gives z, and SE = ln(HR) / z, without its sign.
+tr: p değeri z’yi verir ve işareti dikkate alınmadan SH = ln(HR) / z.
+ar: تعطي القيمة الاحتمالية p قيمة z، والخطأ المعياري = ⁦ln(HR) / z⁩ دون إشارته.
+
+en: Pooled starts with the most direct numbers: an HR with its CI, then the log-rank numbers, then the HR with events, then a p value (Tierney 2007).
+tr: Pooled en doğrudan sayılardan başlar: GA’sıyla HR, sonra log-rank sayıları, sonra olaylarla birlikte HR, sonra p değeri (Tierney 2007).
+ar: يبدأ Pooled بأكثر الأرقام مباشرة: HR مع فترة ثقتها، ثم أرقام log-rank، ثم HR مع الأحداث، ثم القيمة الاحتمالية p ⁦(Tierney 2007)⁩.
+
+en: An HR on its own has no SE. Tick what else the paper gives: its CI, a p value or the number of events.
+tr: Tek başına bir HR’nin SH’si yoktur. Makalenin verdiği diğer bilgileri işaretleyin: GA’sı, p değeri veya olay sayısı.
+ar: ليس لقيمة HR وحدها خطأ معياري. ضع علامة على ما يذكره البحث أيضًا: فترة ثقتها أو القيمة الاحتمالية p أو عدد الأحداث.
+
+en: These do not give an HR yet. Tick what else the paper gives, such as the HR, a p value or the number of events.
+tr: Bunlardan henüz bir HR çıkmaz. Makalenin verdiği diğer bilgileri işaretleyin; örneğin HR, p değeri veya olay sayısı.
+ar: لا تكفي هذه للحصول على HR بعد. ضع علامة على ما يذكره البحث أيضًا، مثل HR أو القيمة الاحتمالية p أو عدد الأحداث.
+
+en: The events in the two groups add up to {n}.
+tr: İki gruptaki olayların toplamı: {n}.
+ar: مجموع الأحداث في المجموعتين: {n}.
+
+en: With no events there is no HR.
+tr: Hiç olay yoksa HR de yoktur.
+ar: من دون أحداث لا توجد HR.
+
+en: There are more events than people here.
+tr: Burada olay sayısı kişi sayısından fazla.
+ar: عدد الأحداث هنا أكبر من عدد الأشخاص.
+
+en: O − E and the HR point in opposite directions. An HR below 1 goes with a negative O − E.
+tr: O − E ile HR zıt yönleri gösteriyor. 1’in altındaki bir HR, negatif bir O − E ile birlikte olur.
+ar: تشير ⁦O − E⁩ وHR إلى اتجاهين متعاكسين. عندما تكون HR أقل من 1 تكون ⁦O − E⁩ سالبة.
+
+en: The groups were not the same size, and this method assumes they were. Choose one that uses the group sizes.
+tr: Gruplar eşit büyüklükte değildi, ancak bu yöntem eşit olduklarını varsayar. Grup büyüklüklerini kullanan bir yöntem seçin.
+ar: لم تكن المجموعتان متساويتين في الحجم، وهذه الطريقة تفترض تساويهما. اختر طريقة تستخدم حجم المجموعتين.
+
+en: This assumes the two groups were about the same size. If they were not, tick “People analysed” and type the numbers.
+tr: Bu, iki grubun yaklaşık eşit büyüklükte olduğunu varsayar. Değillerse “Analiz edilen kişiler” kutusunu işaretleyip sayıları yazın.
+ar: يفترض هذا أن المجموعتين متقاربتان في الحجم. إن لم تكونا كذلك، فضع علامة على “عدد الأشخاص في التحليل” واكتب الأرقام.
+
+en: These methods do not agree closely, so check the numbers against the paper. An HR adjusted for other factors can also cause this.
+tr: Bu yöntemler birbirine yakın sonuç vermiyor; sayıları makaleyle karşılaştırın. Başka etkenlere göre düzeltilmiş bir HR de buna yol açabilir.
+ar: نتائج هذه الطرق غير متقاربة، فراجع الأرقام في البحث. قد يحدث هذا أيضًا إذا كانت HR معدَّلة وفق عوامل أخرى.
+
+en: Observed and expected events should have the same total: {a} and {b} here.
+tr: Gözlenen ve beklenen olayların toplamı aynı olmalıdır; burada {a} ve {b}.
+ar: ينبغي أن يتساوى مجموع الأحداث المرصودة ومجموع المتوقعة، وهما هنا {a} و{b}.
+
+en: To pool it here, copy the HR and its limits into the “Ratios from papers” data type.
+tr: Burada havuzlamak için HR’yi ve sınırlarını “Makalelerden oranlar” veri türüne kopyalayın.
+ar: لدمجها هنا، انسخ HR وحدَّيها إلى نوع البيانات “نسب من الأبحاث”.
+
+en: For the Peto method: O − E = {oe} and V = {v}.
+tr: Peto yöntemi için: O − E = {oe} ve V = {v}.
+ar: لطريقة Peto: ⁦O − E = {oe}⁩ و⁦V = {v}⁩.

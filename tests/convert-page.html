@@ -9,7 +9,7 @@
 let pass = 0; const fails = [];
 const check = (label, got, want, ok = got === want) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
 const data = async f => (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases;
-const [median, spread, between, groups, ratio, effects] = await Promise.all(['median', 'spread', 'between', 'groups', 'ratio', 'effects'].map(data));
+const [median, spread, between, groups, ratio, effects, survival] = await Promise.all(['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'survival'].map(data));
 const { initConvert, readNumber } = await import(`../assets/convert-page.js?t=${Date.now()}`).catch(() => ({}));
 const [tr, ar] = (await Promise.all(['tr', 'ar'].map(l => import(`../assets/i18n/${l}.js?t=${Date.now()}`)))).map(m => m.default);
 
@@ -30,7 +30,7 @@ const near = (label, got, want) => check(label, got, want, got !== null && got !
 const tick = () => new Promise(r => setTimeout(r, 0));
 const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
 
-const CARDS = ['iqr', 'range', 'five', 'se', 'ci', 'change', 'corr', 'pct', 'p_sd', 'ci_sd', 'p_smd', 'smd', 'rom', 'g', 'ratio', 'absolute', 'fisher', 'combine', 'list', 'events', 'diagnostic'];
+const CARDS = ['iqr', 'range', 'five', 'se', 'ci', 'change', 'corr', 'pct', 'p_sd', 'ci_sd', 'p_smd', 'smd', 'rom', 'g', 'ratio', 'absolute', 'fisher', 'hr', 'combine', 'list', 'events', 'diagnostic'];
 await step('page starts', () => { start(); });
 await step('cards', () => {
   check('every conversion has a card', $$('button[data-card]').map(b => b.dataset.card).join(), CARDS.join());
@@ -98,6 +98,58 @@ for (const c of effects.filter(x => x.kind === 'diagnostic')) await step(c.id, (
   for (const k of ['tp', 'fp', 'fn', 'tn']) near(`${c.id}: ${k}`, out(k), c.out[k]);
   for (const k of ['lr_pos', 'lr_neg', 'ppv', 'npv']) c.out[k] === null ? check(`${c.id}: ${k}`, out(k), '–') : near(`${c.id}: ${k}`, out(k), k[1] === 'r' ? c.out[k] : 100 * c.out[k]);
   check(`${c.id}: flags a shift of more than half a point`, /more than 0\.5/.test(notes()), !c.out.fits);
+});
+
+// Survival results: tick what the paper gives, type it, and choose each method in turn.
+const BOXES = { hr: ['hr'], ci: ['lower', 'upper'], p: ['p'], ev: ['or', 'oc', 'events'], n: ['nr', 'nc'], ex: ['er', 'ec'], oe: ['oe', 'v'] }, TICKS = Object.keys(BOXES);
+const tickOnly = on => { for (const k of TICKS) if ($(`[data-k="t_${k}"]`).checked !== on.includes(k)) $(`[data-k="t_${k}"]`).click(); };
+const paper = o => { tickOnly(TICKS.filter(k => BOXES[k].some(b => b in o))); fill(o); };
+const using = () => $('.cv-ways [aria-current]')?.dataset.way ?? null, ways = () => $$('.cv-ways [data-way]').map(x => x.dataset.way).join(' ');
+const peto = () => (notes().match(/O − E = (\S+) and V = (\S+)\./) || []).slice(1);
+for (const c of survival) await step(c.id, () => {
+  const { direction, tails, level, ...i } = c.in; pick('hr'); clear(); paper(i);
+  if (level) type('level', pct(level)); if (tails) type('tails', String(tails)); if (direction && !i.hr) type('direction', String(direction));
+  const id = c.kind.slice(1), b = $(`[data-use="${id}"]`); if (b) b.click();
+  if (ways()) check(`${c.id}: the method in use`, using(), id);
+  near(`${c.id}: HR`, out('hr'), c.out.hr); near(`${c.id}: ln(HR)`, out('lnhr'), c.out.lnhr); near(`${c.id}: SE`, out('se'), c.out.se);
+  near(`${c.id}: O - E`, peto()[0], c.out.oe); near(`${c.id}: V`, peto()[1], c.out.v);
+});
+await step('survival card', () => {
+  pick('hr'); clear();
+  check('starts with an HR and its CI', TICKS.filter(k => $(`[data-k="t_${k}"]`).checked).join(), 'hr,ci');
+  check('only the boxes ticked are shown', $$('.cv-card [data-k]').map(x => x.dataset.k).filter(k => !k.startsWith('t_')).join(), 'hr,lower,upper,level');
+  $('[data-act="example"]').click(); check('the example compares methods', ways(), '3 4 5'); check('and uses the reported CI', using(), '3'); check('no disagreement in the example', /do not agree/.test(notes()), false);
+  $('[data-act="copy"]').click(); check('copies the HR and its limits', copied.at(-1), [out('hr'), out('lower'), out('upper')].join('\t'));
+  $('[data-use="4"]').click(); check('another method can be used', using(), '4'); check('focus stays on the table', !!document.activeElement?.closest('.cv-ways'), true);
+  check('why follows the method', /events in one group × events in the other/.test($('.cv-why-t').textContent), true);
+  $('[data-k="t_ev"]').click(); check('unticking takes the boxes and their methods away', [$('[data-k="or"]'), ways(), out('se') !== ''].join(), ',,true'); check('focus stays on the tick', document.activeElement?.dataset.k, 't_ev');
+  $('[data-k="t_ev"]').click(); check('what was typed comes back', [$('[data-k="or"]').value, $('[data-k="oc"]').value].join(), '90,122'); check('with the method chosen before', using(), '4');
+  start(); check('it is all kept for the next visit', [$('.cv-card').dataset.id, $('[data-k="t_ev"]').checked, using()].join(), 'hr,true,4');
+  clear(); check('Clear goes back to the start', [$('[data-k="t_ev"]').checked, $('[data-k="hr"]').value].join(), 'false,');
+});
+await step('survival messages', () => {
+  const wait = () => $('.cv-wait')?.textContent || '';
+  pick('hr'); clear(); tickOnly(['hr']); check('an HR alone needs more', /no SE/.test(wait()), true);
+  tickOnly([]); check('nothing ticked', /do not give an HR yet/.test(wait()), true); tickOnly(['p']); check('a p value alone needs more', /do not give an HR yet/.test(wait()), true);
+  for (const on of [['hr', 'ci'], ['hr', 'p'], ['hr', 'ev'], ['p', 'ev'], ['ev', 'ex'], ['oe'], ['hr', 'oe']]) { tickOnly(on); check(`${on.join(' + ')} is enough`, /once the boxes/.test(wait()), true); }
+  clear(); paper({ p: 0.03, or: 34, oc: 48 }); check('a p value needs a direction', [wait() !== '', out('hr')].join(), 'true,'); type('direction', '-1'); check('then it gives an HR below 1', Number(out('hr')) < 1 && out('hr') !== '', true);
+  type('direction', '1'); check('or above it', Number(out('hr')) > 1, true);
+  clear(); paper({ hr: 1.4, p: 0.03, or: 34, oc: 48 }); check('with an HR there is no direction to ask', $('[data-k="direction"]'), null);
+  clear(); paper({ hr: 0.7, or: 34, oc: 48, events: 80 }); check('totals that do not add up', /add up to 82/.test(err('events')), true);
+  clear(); paper({ hr: 0.7, or: 34, oc: 48, nr: 30, nc: 60 }); check('more events than people', /more events than people/i.test(err('or')), true);
+  fill({ nr: 60, nc: 40 }); check('in the control group too', /more events than people/i.test(err('oc')), true);
+  clear(); paper({ hr: 0.7, events: 90, nr: 40, nc: 40 }); check('and in all', /more events than people/i.test(err('events')), true);
+  clear(); paper({ hr: 0.7, or: 0, oc: 0 }); check('no events at all', /no events/i.test(err('or')), true);
+  clear(); paper({ hr: 0.7, oe: 7 }); check('O - E on the wrong side', /opposite/.test(err('oe')), true);
+  clear(); paper({ hr: 0.7, lower: 0.8, upper: 0.9 }); check('an HR outside its CI', /between the two limits/.test(err('hr')), true);
+  clear(); paper({ hr: 0.7, or: 34, oc: 48 }); check('says when it assumes equal groups', /same size/.test(notes()), true); check('and marks those methods', $$('.cv-ways small').length, 2);
+  $('[data-k="t_n"]').click(); fill({ nr: 200, nc: 100 }); check('unequal groups use the sizes', using(), '6'); $('[data-use="5"]').click(); check('and the others get a warning', /not the same size/.test(notes()), true);
+  fill({ nr: 150, nc: 150 }); check('equal groups need no mark', [$$('.cv-ways small').length, /same size/.test(notes())].join(), '0,false');
+  clear(); paper({ hr: 0.7, lower: 0.5, upper: 0.98, or: 200, oc: 220 }); check('methods far apart get a warning', /do not agree/.test(notes()), true);
+  clear(); paper({ hr: 0.7, or: 34, oc: 48, nr: 400, nc: 100 }); check('but not because of a method that does not suit', /do not agree/.test(notes()), false);
+  clear(); paper({ or: 34, oc: 48, er: 41.2, ec: 50 }); check('expected events that do not add up', /same total: 82 and 91\.2/.test(notes()), true); fill({ ec: 40.8 }); check('and ones that do', /same total/.test(notes()), false);
+  clear(); paper({ hr: 0.7, p: 1 }); check('an HR with a p value of 1', /do not fit together/.test(notes()), true);
+  clear();
 });
 
 // ---- typing
@@ -201,7 +253,7 @@ await step('methods in R', async () => {
   type('mean_by', 'bc'); fill({ q1: 0 }); check('Box-Cox needs positive numbers', /above 0/.test($('.cv-card').textContent) && !out('mean'), true); type('mean_by', 'luo');
 });
 // Every text used so far has a Turkish and an Arabic translation. R's method names and symbols are the same everywhere.
-const SAME = new Set(['n', 'r', 'IQR', 'Q1', 'Q3', 'SMD', 'Cohen’s d', 'Hedges’ g', 'RoM', 'TP', 'FP', 'FN', 'TN', 'NNT']);
+const SAME = new Set(['HR', 'V', 'O − E', 'n', 'r', 'IQR', 'Q1', 'Q3', 'SMD', 'Cohen’s d', 'Hedges’ g', 'RoM', 'TP', 'FP', 'FN', 'TN', 'NNT']);
 for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 150); }
 
 window.pageResult = { pass, fails };

@@ -1,5 +1,5 @@
 {
-  "about": "Tierney 2007 methods 1 to 9: hazard ratio, ln(HR), SE, O-E and V",
+  "about": "Tierney 2007 methods 1 to 9, and an HR with its p value: hazard ratio, ln(HR), SE, O-E and V",
   "seed": 1,
   "cases": [
     {
@@ -423,6 +423,57 @@
         "v": 18.2222222222222
       },
       "source": "Tierney 2007 (formula)"
+    },
+    {
+      "id": "HR 0.7 and p 0.03, two-tailed",
+      "kind": "mp",
+      "in": {
+        "hr": 0.7,
+        "p": 0.03,
+        "tails": 2
+      },
+      "out": {
+        "hr": 0.7,
+        "lnhr": -0.356674943938732,
+        "se": 0.164359488260453,
+        "oe": -13.2033167087118,
+        "v": 37.0177858946541
+      },
+      "source": "meta (metagen)"
+    },
+    {
+      "id": "HR 1.4 and p 0.2, two-tailed",
+      "kind": "mp",
+      "in": {
+        "hr": 1.4,
+        "p": 0.2,
+        "tails": 2
+      },
+      "out": {
+        "hr": 1.4,
+        "lnhr": 0.336472236621213,
+        "se": 0.262550681273779,
+        "oe": 4.88115878933196,
+        "v": 14.50686938794
+      },
+      "source": "meta (metagen)"
+    },
+    {
+      "id": "HR 0.7 and p 0.015, one-tailed",
+      "kind": "mp",
+      "in": {
+        "hr": 0.7,
+        "p": 0.015,
+        "tails": 1
+      },
+      "out": {
+        "hr": 0.7,
+        "lnhr": -0.356674943938732,
+        "se": 0.164359488260453,
+        "oe": -13.2033167087118,
+        "v": 37.0177858946541
+      },
+      "source": "meta (metagen)"
     }
   ]
 }

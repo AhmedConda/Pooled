@@ -214,7 +214,10 @@ for (p in c(0.03, 0.0004)) for (dr in c(-1, 1)) {
   v <- 82 / 4; surv(paste("8:", tag, "82 events, 1:1"), "m8", list(p = p, direction = dr, events = 82), v, dr * half_z(p) / sqrt(v))
   v <- 82 * 2 / 9; surv(paste("9:", tag, "82 events, n 200 and 100"), "m9", list(p = p, direction = dr, events = 82, nr = 200, nc = 100), v, dr * half_z(p) / sqrt(v))
 }
-save_cases("survival", "Tierney 2007 methods 1 to 9: hazard ratio, ln(HR), SE, O-E and V", S)
+# Not one of Tierney's: an HR with a p value and nothing else. meta works the SE out itself.
+for (a in list(c(0.7, 0.03, 2), c(1.4, 0.2, 2), c(0.7, 0.015, 1))) { m <- metagen(TE = log(a[1]), pval = a[2] * if (a[3] == 1) 2 else 1, sm = "HR")
+  surv(sprintf("HR %g and p %g, %s", a[1], a[2], if (a[3] == 1) "one-tailed" else "two-tailed"), "mp", list(hr = a[1], p = a[2], tails = a[3]), 1 / m$seTE^2, m$TE, "meta (metagen)") }
+save_cases("survival", "Tierney 2007 methods 1 to 9, and an HR with its p value: hazard ratio, ln(HR), SE, O-E and V", S)
 
 # ---------------------------------------------------------------- lookups
 # Wan's printed tables at every sample size they cover (and just past them), and the quantiles

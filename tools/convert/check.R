@@ -118,13 +118,24 @@ for (x in E) { i <- x[["in"]]; o <- x$out; id <- x$id
 ok("effects.json has tables that fit and ones that do not", length(unique(vapply(Filter(function(x) x$kind == "diagnostic", E), function(x) x$out$fits, NA))) == 2)
 
 # ---- survival summaries (Tierney 2007 methods 1 to 9)
-V <- cases("survival"); has(V, c("m1", "m2a", "m2b", "m2c", "m3", "m4", "m5", "m6", "m7", "m8", "m9"), "survival")
-for (x in V) { i <- x[["in"]]; o <- x$out; id <- x$id; z <- if (!is.null(i$p)) qnorm(1 - i$p / 2)
+V <- cases("survival"); has(V, c("m1", "m2a", "m2b", "m2c", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "mp"), "survival")
+for (x in V) { i <- x[["in"]]; o <- x$out; id <- x$id; z <- if (!is.null(i$p)) qnorm(1 - i$p / if (is.null(i$tails)) 2 else i$tails)
   v <- switch(x$kind, m1 = i$er * i$ec / (i$er + i$ec), m2a = i$v, m2b = i$oe / log(i$hr), m2c = i$v,
     m3 = (2 * qnorm(1 - (1 - i$level) / 2) / log(i$upper / i$lower))^2,
-    m4 = , m7 = i$or * i$oc / (i$or + i$oc), m5 = , m8 = i$events / 4, m6 = , m9 = i$events * i$nr * i$nc / (i$nr + i$nc)^2)
-  lhr <- switch(x$kind, m1 = (i$or - i$er) / v, m2a = i$oe / i$v, m2b = , m2c = , m3 = , m4 = , m5 = , m6 = log(i$hr), i$direction * z / sqrt(v))
+    m4 = , m7 = i$or * i$oc / (i$or + i$oc), m5 = , m8 = i$events / 4, m6 = , m9 = i$events * i$nr * i$nc / (i$nr + i$nc)^2, mp = (z / log(i$hr))^2)
+  lhr <- switch(x$kind, m1 = (i$or - i$er) / v, m2a = i$oe / i$v, m2b = , m2c = , m3 = , m4 = , m5 = , m6 = , mp = log(i$hr), i$direction * z / sqrt(v))
   near(paste(id, "V"), o$v, v); near(paste(id, "ln(HR)"), o$lnhr, lhr); near(paste(id, "SE"), o$se, 1 / sqrt(v)); near(paste(id, "O-E"), o$oe, lhr * v); near(paste(id, "HR"), o$hr, exp(lhr)) }
+
+# The same methods on a real trial's patients (survival::colon, two arms of about 300), where a Cox model gives the answer.
+# They are approximations: with groups of the same size they should land within 2% of it.
+if (requireNamespace("survival", quietly = TRUE)) { S <- survival::Surv
+  d <- subset(survival::colon, etype == 2 & rx != "Lev"); d$g <- as.integer(d$rx == "Lev+5FU")
+  cox <- summary(survival::coxph(S(time, status) ~ g, d))$coefficients; lr <- survival::survdiff(S(time, status) ~ g, d)
+  o <- rev(lr$obs); e <- rev(lr$exp); n <- rev(as.numeric(lr$n)); z <- sign(o[1] - e[1]) * sqrt(lr$chisq); all <- sum(o)
+  v <- c(m1 = e[1] * e[2] / sum(e), m4 = o[1] * o[2] / all, m5 = all / 4, m6 = all * n[1] * n[2] / sum(n)^2)
+  for (k in names(v)) near(paste("colon trial: SE by", k), 1 / sqrt(v[[k]]), cox[3], 0.02)
+  near("colon trial: ln(HR) by m1", (o[1] - e[1]) / v[["m1"]], cox[1], 0.02)
+  for (k in c("m4", "m5", "m6")) near(paste("colon trial: ln(HR) from the p value, V as in", k), z / sqrt(v[[k]]), cox[1], 0.02) }
 
 # ---- Wan's printed tables at every sample size, and the t and normal quantiles
 L <- cases("lookup"); has(L, c("wan_iqr", "wan_range", "t", "z"), "lookup")

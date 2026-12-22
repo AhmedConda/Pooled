@@ -64,7 +64,7 @@ const WHY = {
 };
 
 // ---- the cards
-// A box is [key, label, kind, options]. Kinds: n (people), n1 (1 or more), n0 (0 or more), sd (0 or more), pos (above 0), num, p, r, pct, list, or a select.
+// A box is [key, label, kind, options]. Kinds: n (people), n1 (1 or more), n0 (0 or more), sd (0 or more), pos (above 0), num, p, r, pct, list, a select, or a tick ('1' or '').
 const LEVEL = ['level', 'CI level', 'select', { options: [['95', '95%'], ['90', '90%'], ['99', '99%']] }];
 const DIST = ['dist', 'Method', 'select', { options: [['t', 't distribution (default)', 1], ['z', 'z (1.96 for a 95% CI)', 1]] }];
 const TAILS = ['tails', 'Type of test', 'select', { options: [['2', 'Two-tailed', 1], ['1', 'One-tailed', 1]] }];
@@ -99,6 +99,22 @@ const medianCard = (id, title, lead, eg) => ({
     return out;
   },
 });
+
+// Survival results: what the paper may give (a tick and its boxes), and what each method is called and does.
+const GIVES = [['hr', 'Hazard ratio (HR)', 1], ['ci', 'CI of the HR', 1], ['p', 'p value'], ['ev', 'Number of events'], ['n', 'People analysed'], ['ex', 'Expected events'], ['oe', 'Log-rank O − E or V']];
+const ticked = (raw, ...ks) => ks.every(k => raw['t_' + k] === '1');
+const Z_WHY = 'The p value gives z, and ln(HR) = z / √V.';
+const V_EACH = 'V = events in one group × events in the other / all events, and SE = 1 / √V.', V_ALL = 'V = all events / 4, and SE = 1 / √V.', V_SIZES = 'V = all events × n1 × n2 / (n1 + n2)², where n1 and n2 are the people analysed in each group, and SE = 1 / √V.';
+const HR_WAYS = {
+  1: ['Observed and expected events', 'V = 1 / (1 / E1 + 1 / E2), where E1 and E2 are the expected events in each group, and ln(HR) = (O − E) / V.'],
+  '2a': ['O − E and V', 'ln(HR) = (O − E) / V, and SE = 1 / √V.'],
+  '2b': ['HR and O − E', 'V = (O − E) / ln(HR), and SE = 1 / √V.'],
+  '2c': ['HR and V', 'SE = 1 / √V.'],
+  3: ['HR and its CI', 'SE = (ln of the upper limit − ln of the lower limit) / (2 × 1.96) for a 95% CI.'],
+  4: ['HR and events in each group', V_EACH], 5: ['HR and all events', V_ALL], 6: ['HR, all events and group sizes', V_SIZES],
+  7: ['p value and events in each group', V_EACH, Z_WHY], 8: ['p value and all events', V_ALL, Z_WHY], 9: ['p value, all events and group sizes', V_SIZES, Z_WHY],
+  p: ['HR and its p value', 'The p value gives z, and SE = ln(HR) / z, without its sign.'],
+};
 
 const CARDS = [
   medianCard('iqr', 'Median and IQR', 'For a median with its quartiles, such as 4 (2 to 6).', { n: '30', q1: '2', med: '4', q3: '6' }),
@@ -232,6 +248,50 @@ const CARDS = [
     wrong: (v, raw) => raw.dir === 'r' ? null : Math.abs(v.r) === 1 ? ['r', 'A correlation of exactly 1 or −1 has no Fisher’s z.'] : v.n !== null && v.n < 4 ? ['n', 'Fisher’s z needs at least 4 people.'] : null,
   },
   {
+    id: 'hr', group: 'Survival', title: 'Survival results', to: 'hazard ratio', lead: 'For time to an event, such as death or relapse, when the paper does not give a ready HR with its CI. Tick everything it gives, and Pooled compares every method that fits.',
+    eg: { t_hr: '1', t_ci: '1', t_ev: '1', hr: '0.72', lower: '0.55', upper: '0.94', or: '90', oc: '122' },
+    boxes: raw => [
+      { legend: 'What does the paper give?', ticks: 1, f: GIVES.map(([k, label, on]) => ['t_' + k, label, 'tick', { value: on ? '1' : '' }]) },
+      ...(ticked(raw, 'hr') || ticked(raw, 'ci') ? [{ legend: 'Hazard ratio', f: [...(ticked(raw, 'hr') ? [['hr', 'HR', 'pos']] : []), ...(ticked(raw, 'ci') ? [['lower', 'Lower limit', 'pos'], ['upper', 'Upper limit', 'pos'], LEVEL] : [])] }] : []),
+      ...(ticked(raw, 'p') ? [{ legend: 'p value', f: [['p', 'p value', 'p', { hint: 'For “p < 0.001”, type 0.001. The result then errs on the cautious side.' }], TAILS,
+        ...(ticked(raw, 'hr') ? [] : [['direction', 'Which group had the event less often?', 'select', { options: [['', 'Choose…', 1], ['-1', 'Intervention', 1], ['1', 'Control', 1]] }]])] }] : []),
+      ...(ticked(raw, 'ev') ? [{ legend: 'Number of events', f: [['or', 'Intervention', 'n0'], ['oc', 'Control', 'n0'], ['events', 'Or both together', 'n1']] }] : []),
+      ...(ticked(raw, 'n') ? [{ legend: 'People analysed', f: [['nr', 'Intervention', 'n1'], ['nc', 'Control', 'n1']] }] : []),
+      ...(ticked(raw, 'ex') ? [{ legend: 'Expected events (log-rank test)', f: [['er', 'Intervention', 'pos'], ['ec', 'Control', 'pos']] }] : []),
+      ...(ticked(raw, 'oe') ? [{ legend: 'Log-rank O − E or V', f: [['oe', 'O − E', 'num'], ['v', 'V', 'pos']] }] : []),
+    ],
+    limits: () => [['lower', 'upper', 'hr']],
+    run: (v, raw) => {
+      const r = C.hazard({ ...v, level: raw.level && ticked(raw, 'ci') ? level(v) : 0.95, tails: Number(v.tails || 2), direction: v.direction ? Number(v.direction) : null });
+      return r.error ? r : { ...(r.methods.find(m => m.id === raw.use) || r.methods[0]), methods: r.methods, uneven: r.uneven };
+    },
+    out: () => [['hr', 'HR'], ['lower', '95% CI, lower'], ['upper', '95% CI, upper'], ['lnhr', 'ln(HR)', 1], ['se', 'SE']], copy: ['hr', 'lower', 'upper'],
+    why: (raw, r) => [...(r ? HR_WAYS[r.id].slice(1) : []), 'Pooled starts with the most direct numbers: an HR with its CI, then the log-rank numbers, then the HR with events, then a p value (Tierney 2007).'],
+    // What to say while there is no result: do the ticks lead anywhere at all?
+    need: raw => ['ci', 'p', 'ev', 'oe'].some(k => ticked(raw, 'hr', k)) || ticked(raw, 'p', 'ev') || ticked(raw, 'ev', 'ex') || ticked(raw, 'oe') ? null
+      : ticked(raw, 'hr') ? 'An HR on its own has no SE. Tick what else the paper gives: its CI, a p value or the number of events.' : 'These do not give an HR yet. Tick what else the paper gives, such as the HR, a p value or the number of events.',
+    wrong: (v, raw) => {
+      const n = isNum(v.or) && isNum(v.oc) ? v.or + v.oc : null, all = n ?? v.events, more = 'There are more events than people here.';
+      return n !== null && isNum(v.events) && v.events !== n ? ['events', 'The events in the two groups add up to {n}.', { n }]
+        : n === 0 ? ['or', 'With no events there is no HR.']
+          : isNum(v.nr) && v.or > v.nr ? ['or', more] : isNum(v.nc) && v.oc > v.nc ? ['oc', more] : isNum(v.nr) && isNum(v.nc) && all > v.nr + v.nc ? ['events', more]
+            : isNum(v.hr) && isNum(v.oe) && Math.sign(Math.log(v.hr)) !== Math.sign(v.oe) ? ['oe', 'O − E and the HR point in opposite directions. An HR below 1 goes with a negative O − E.']
+              : v.p === 1 && raw.tails === '1' ? ['p', 'A p value lies between 0 and 1.'] : null;
+    },
+    notes: (r, v) => {
+      const fair = r.methods.filter(m => !(m.equal && r.uneven)), spread = k => Math.max(...fair.map(m => m[k])) / Math.min(...fair.map(m => m[k]));
+      const seen = v.or + v.oc, due = v.er + v.ec, out = [];
+      if (r.equal && r.uneven) out.push(['warn', 'The groups were not the same size, and this method assumes they were. Choose one that uses the group sizes.']);
+      if (r.equal && r.uneven === null) out.push(['info', 'This assumes the two groups were about the same size. If they were not, tick “People analysed” and type the numbers.']);
+      if (fair.length > 1 && (spread('hr') > 1.1 || spread('se') > 1.25)) out.push(['warn', 'These methods do not agree closely, so check the numbers against the paper. An HR adjusted for other factors can also cause this.']);
+      if (Math.abs(seen - due) > 1) out.push(['warn', 'Observed and expected events should have the same total: {a} and {b} here.', { a: show(seen), b: show(due) }]);
+      return [...out, ['info', 'To pool it here, copy the HR and its limits into the “Ratios from papers” data type.'], ['info', 'For the Peto method: O − E = {oe} and V = {v}.', { oe: show(r.oe), v: show(r.v) }]];
+    },
+    extra: (r, v, tt) => r.methods.length < 2 ? '' : `<table class="data cv-ways"><caption>${tt('Every method that fits these numbers')}</caption><thead><tr><th scope="col">${tt('Method')}</th><th scope="col">${tt('HR (95% CI)')}</th><th scope="col">${tt('SE')}</th><th scope="col"><span class="sr">${tt('Choose')}</span></th></tr></thead><tbody>${
+      r.methods.map(m => `<tr data-way="${m.id}"${m.id === r.id ? ' aria-current="true"' : ''}><th scope="row">${tt(HR_WAYS[m.id][0])}${m.equal && r.uneven !== false ? `<small>${tt('Assumes groups of the same size')}</small>` : ''}</th><td dir="ltr">${m.hr.toFixed(2)} <span>(${m.lower.toFixed(2)}–${m.upper.toFixed(2)})</span></td><td dir="ltr">${m.se.toFixed(3)}</td><td>${
+        m.id === r.id ? `<b tabindex="-1">${tt('In use')}</b>` : `<button class="btn sm" type="button" data-use="${m.id}" aria-label="${tt('Use: {method}', { method: [HR_WAYS[m.id][0]] })}">${tt('Use')}</button>`}</td></tr>`).join('')}</tbody></table>`,
+  },
+  {
     id: 'combine', group: 'Other', title: 'Several subgroups', to: 'one group', lead: 'For an arm split into parts, such as two doses or men and women, that your review counts as one group.', eg: { gives: 'means', rows: '2', n_0: '18', mean_0: '5.1', sd_0: '1.2', n_1: '25', mean_1: '6.4', sd_1: '1.9' },
     boxes: raw => [{ f: [['gives', 'The paper gives', 'select', { options: [['means', 'Means and SDs', 1], ['events', 'Events and totals', 1]] }]] },
       ...Array.from({ length: rowsOf(raw) }, (_, j) => ({ legend: 'Group {n}', n: j + 1, row: j, f: raw.gives === 'events' ? [['events_' + j, 'Events', 'n0'], ['n_' + j, 'Total (n)', 'n1']] : [['n_' + j, 'n', 'n'], ['mean_' + j, 'Mean', 'num'], ['sd_' + j, 'SD', 'sd']] }))],
@@ -276,7 +336,7 @@ function problems(card, raw, v) {
   const out = {}, put = (k, ...msg) => { out[k] ??= msg; }, boxes = allBoxes(card, raw), name = Object.fromEntries(boxes.map(b => [b[0], b[1]]));
   for (const box of boxes) {
     const [k, , kind, o = {}] = box;
-    const x = v[k]; if (kind === 'select' || x === null) continue;
+    const x = v[k]; if (kind === 'select' || kind === 'tick' || x === null) continue;
     if (kind === 'list') {
       const bad = listOf(box, raw[k]).find(([, n]) => !isNum(n));
       if (bad) put(k, bad[1] === 'ambiguous' ? AMBIGUOUS : '“{x}” is not a number.', bad[1] === 'ambiguous' ? clash(bad[0]) : { x: bad[0] });
@@ -328,10 +388,11 @@ export function initConvert({ host, t, copy, runR, store }) {
     return kept;
   }
   const save = () => { st.card = card.id; try { store.write(st); } catch { /* storage unavailable */ } };
-  const values = raw => Object.fromEntries(allBoxes(card, raw).map(b => { const [k, , kind] = b; return [k, kind === 'select' ? raw[k] : kind === 'list' ? (raw[k].trim() ? listOf(b, raw[k]).map(x => x[1]) : null) : readNumber(raw[k], WHOLE.includes(kind))]; }));
+  const values = raw => Object.fromEntries(allBoxes(card, raw).map(b => { const [k, , kind] = b; return [k, kind === 'select' || kind === 'tick' ? raw[k] : kind === 'list' ? (raw[k].trim() ? listOf(b, raw[k]).map(x => x[1]) : null) : readNumber(raw[k], WHOLE.includes(kind))]; }));
 
   // ---- drawing
   function boxHTML([k, label, kind, o = {}], raw) {
+    if (kind === 'tick') return `<label class="chk"><input type="checkbox" value="1" data-k="${k}"${raw[k] === '1' ? ' checked' : ''}> ${T(label)}</label>`;
     const id = `cv-${k}`, about = `${o.hint ? `${id}-h ` : ''}${id}-e`;
     let field;
     if (kind === 'select') {
@@ -346,7 +407,7 @@ export function initConvert({ host, t, copy, runR, store }) {
   function drawCard() {
     const raw = rawOf(card), rows = card.id === 'combine' ? rowsOf(raw) : 0, how = card.methods?.(raw) || [];
     const set = b => {
-      const inner = `<div class="cv-row">${b.f.map(x => boxHTML(x, raw)).join('')}</div>`;
+      const inner = `<div class="${b.ticks ? 'cv-ticks' : 'cv-row'}">${b.f.map(x => boxHTML(x, raw)).join('')}</div>`;
       if (!b.legend) return inner;
       return `<fieldset class="cv-set"${b.row === undefined ? '' : ` data-row="${b.row}"`}><legend>${T(b.legend, b.n ? { n: b.n } : undefined)}</legend>${inner}${rows > 2 ? `<button class="btn sm quiet" type="button" data-act="remove" data-j="${b.row}" aria-label="${T('Remove group {n}', { n: b.n })}">${T('Remove')}</button>` : ''}</fieldset>`;
     };
@@ -408,9 +469,9 @@ export function initConvert({ host, t, copy, runR, store }) {
       if (el.innerHTML !== msg) el.innerHTML = msg;
       if (msg) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
     }
-    $('.cv-why-t').innerHTML = card.why(raw).map(x => `<p>${T(x)}</p>`).join('');
+    $('.cv-why-t').innerHTML = card.why(raw, a.r).map(x => `<p>${T(x)}</p>`).join('');
     const cells = card.out(raw, a.r).map(([k, label, plain]) => `<div><dt>${plain ? `<bdi dir="ltr">${esc(label)}</bdi>` : T(label)}</dt><dd data-out="${k}" dir="ltr">${a.r ? show(a.r[k]) : ''}</dd></div>`).join('');
-    const say = a.wait ? `<p class="cv-wait">${T(starting ? 'Working in R… The first time takes up to a minute.' : 'Working in R…')}</p>` : a.bad ? `<p class="cv-note warn">${T(a.bad)}</p>${a.retry ? `<button class="btn sm" type="button" data-act="retry">${T('Try again')}</button>` : ''}` : a.r ? '' : `<p class="cv-wait">${T('The result appears here once the boxes are filled in.')}</p>`;
+    const say = a.wait ? `<p class="cv-wait">${T(starting ? 'Working in R… The first time takes up to a minute.' : 'Working in R…')}</p>` : a.bad ? `<p class="cv-note warn">${T(a.bad)}</p>${a.retry ? `<button class="btn sm" type="button" data-act="retry">${T('Try again')}</button>` : ''}` : a.r ? '' : `<p class="cv-wait">${T(card.need?.(raw) || 'The result appears here once the boxes are filled in.')}</p>`;
     const notes = () => (card.notes?.(a.r, v, raw) || []).map(([kind, text, vars]) => `<p class="cv-note ${kind}">${T(text, vars)}</p>`).join(''), more = () => card.extra?.(a.r, v, T, raw) || '';   // a card whose answer is a table shows it first
     const html = `<div class="cv-res${a.r ? '' : ' cv-none'}">${cells ? `<dl>${cells}</dl>` : ''}${a.r ? `<button class="btn sm" type="button" data-act="copy">${T('Copy')}</button>` : ''}</div>${say}${a.r ? (card.text ? more() + notes() : notes() + more()) : ''}`;
     if ($('.cv-out').innerHTML !== html) $('.cv-out').innerHTML = html;
@@ -428,14 +489,15 @@ export function initConvert({ host, t, copy, runR, store }) {
   const reset = raw => { st.v[card.id] = raw; done.clear(); };
   host.oninput = e => {
     if ('paper' in e.target.dataset) { said = e.target.value; answers = {}; return readSaid(); }
-    const k = e.target.dataset.k; if (!k || e.target.tagName === 'SELECT') return;
+    const k = e.target.dataset.k; if (!k || e.target.tagName === 'SELECT' || e.target.type === 'checkbox') return;
     rawOf(card)[k] = e.target.value; done.delete(k); save(); update();
   };
   host.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && 'paper' in e.target.dataset) { e.preventDefault(); fillCard(); } };
   host.onchange = e => {
     if (e.target.matches('[data-pick]')) return go(e.target.value);
     const k = e.target.dataset.k; if (!k) return;
-    const raw = rawOf(card); raw[k] = e.target.value; done.add(k);
+    const raw = rawOf(card); raw[k] = e.target.type === 'checkbox' && !e.target.checked ? '' : e.target.value; done.add(k);
+    if (e.target.type === 'checkbox') return redraw(`[data-k="${k}"]`);
     if (e.target.tagName !== 'SELECT') { save(); return update(); }
     if (k === 'mean_by' || k === 'sd_by') {  // the R methods give both numbers, so the two menus move together
       const other = k === 'mean_by' ? 'sd_by' : 'mean_by';
@@ -460,6 +522,7 @@ export function initConvert({ host, t, copy, runR, store }) {
       raw.rows = String(n - 1); redraw('[data-act="add"]');
     }
     if (act === 'copy' && latest) copy(latest);
+    if (b.dataset.use) { raw.use = b.dataset.use; save(); update(); $('.cv-ways [aria-current] b')?.focus(); }
     if (act === 'retry') { failed = null; update(); }
   };
   host.addEventListener('toggle', e => { if (e.target.matches('.cv-why') && !!st.why !== e.target.open) { st.why = e.target.open; save(); } }, true);

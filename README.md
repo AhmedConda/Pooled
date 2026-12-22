@@ -48,7 +48,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/checks.html` | Checks each of the nine checks with made-up tables: ones it must flag, and near misses it must not. |
 | `tests/export.html` | Checks the exported files on made-up tables. Add `?r` to run the exported script in R and compare it with `meta` called by hand. |
 | `tests/ggforest.html` | Checks the ggplot2 style and the several-outcome figure. Add `?r` to compare every number it draws with what `meta` reports (about two minutes; the figure needs the network for `patchwork`), and `?r&show` to see the plots. |
-| `tests/convert/*.json` | The right answers for the Convert page's conversions; the survival ones have no page yet. Generated: do not edit by hand. |
+| `tests/convert/*.json` | The right answers for the Convert page's conversions. Generated: do not edit by hand. |
 | `tools/convert/reference.R`, `tools/convert/check.R` | The R script that writes those answers (from `meta`, `estmeansd` and raw data with known summaries), and one that works them out a second way. Run both from the repository's folder after changing either. |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |
 | `webr/`, `repo/` | A local copy of webR and the R packages, for fast offline testing on localhost only. Do not upload. |
@@ -76,6 +76,14 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Axis:** worked out from the results. A very wide interval does not set the scale; it ends in an arrow and its numbers are given in full. *Axis from / to* and *Tick marks* override this.
 - **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it.
 - **To change the drawing itself**, edit `tools/ggforest/ggforest.R` (plain R, works on its own with `meta` and `ggplot2`), then run `py -3 tools/ggforest/build.py`.
+
+## Hazard ratios from what a paper reports
+
+- **Convert › Survival results:** tick what the paper gives (HR, CI, p value, events, people analysed, expected events, log-rank O − E or V). Only those boxes appear.
+- **Methods:** methods 1 to 9 of Tierney 2007, and an HR with only a p value. Every method that fits is in one table; the most direct one is used unless you choose another.
+- **Group sizes:** four of the event methods assume groups of the same size. When the sizes typed differ by more than 3 to 2, those move down the list and get a warning.
+- **How it is checked:** against `meta` where it has the method, against the formulas worked out a second way, and against a Cox model on a real trial (`survival::colon`), where every event method comes within 2%. Not yet compared with the MRC CTU spreadsheet.
+- **Curves** (methods 10 to 12 and reconstruction from Kaplan-Meier plots) are not built yet.
 
 ## Exporting from the extraction table
 

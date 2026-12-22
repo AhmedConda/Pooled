@@ -6,7 +6,7 @@
 <script type="module">
 // assets/convert.js against the answers in tests/convert/*.json (written by tools/convert/reference.R).
 const TOL = 1e-9;   // relative; the site needs about 6 significant digits
-const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'lookup'];
+const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'survival', 'lookup'];
 const DATA = Object.fromEntries(await Promise.all(FILES.map(async f => [f, (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases])));
 
 // Which library call answers each kind of case, and what it must return.
@@ -25,6 +25,7 @@ const CALLS = {
   combine: (C, i) => C.combineGroups(i.groups), list: (C, i) => C.summarise(i.values), percent_events: (C, i) => C.eventsFromPercent(i),
   ratio_ci: (C, i) => C.logRatio(i),
   combine_events: (C, i) => C.combineEvents(i.groups), absolute: (C, i) => C.absoluteEffect(i), fisher: (C, i) => C.fisherZ(i), fisher_back: (C, i) => C.fromFisherZ(i), rom: (C, i) => C.ratioOfMeans(i), diagnostic: (C, i) => C.diagnosticTable(i),
+  ...Object.fromEntries(['1', '2a', '2b', '2c', '3', '4', '5', '6', '7', '8', '9', 'p'].map(m => ['m' + m, (C, i) => C.hazard(i).methods?.find(x => x.id === m)])),
   wan_iqr: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }), wan_range: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }),
   t: (C, i) => ({ t: i.tail.map(a => C.tUpper(a, i.df)) }), z: (C, i) => ({ z: i.tail.map(a => C.zUpper(a)) }),
 };
@@ -35,8 +36,14 @@ const IQR = { n: 30, q1: 2, med: 4, q3: 6 }, RNG = { n: 30, min: 1, med: 4, max:
 const CHG = { mean_base: 10, sd_base: 2, mean_final: 8, sd_final: 2, r: 0.5 }, DCI = { lower: 1, upper: 3, level: 0.95, n1: 20, n2: 20 };
 const PSD = { md: 1, p: 0.03, tails: 2, n1: 20, n2: 20 }, PSMD = { p: 0.03, tails: 2, direction: 1, n1: 20, n2: 20 };
 const SMD = { n1: 12, mean1: 5, sd1: 1, n2: 10, mean2: 4, sd2: 1 }, HR = { est: 0.7, lower: 0.5, upper: 0.9, level: 0.95 }, PCT = { pct: 30, n: 40, decimals: 0 };
+const EV = { hr: 0.7, or: 34, oc: 48 }, PV = { p: 0.03, direction: -1, events: 82 };
 const ABS = { sm: 'OR', est: 0.5, acr: 0.2 }, FIS = { r: 0.5, n: 30 }, DIAG = { sens: 85, spec: 90, n_dis: 100, n_nondis: 200 };
 const REFUSE = [
+  ['hazard', {}, {}, 'missing'], ['hazard', EV, { hr: null }, 'missing'], ['hazard', EV, { oc: null }, 'missing'], ['hazard', { hr: 0.7 }, {}, 'missing'], ['hazard', { p: 0.03, direction: -1 }, {}, 'missing'], ['hazard', PV, { direction: null }, 'missing'], ['hazard', { or: 34, oc: 48, er: 41 }, {}, 'missing'],
+  ['hazard', EV, { hr: 0 }, 'positive'], ['hazard', EV, { hr: -0.7 }, 'positive'], ['hazard', { oe: -7, v: 20 }, { v: 0 }, 'positive'], ['hazard', { or: 34, er: 41.2, oc: 48, ec: 40.8 }, { er: 0 }, 'positive'],
+  ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { lower: 0.8 }, 'order'], ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { upper: 0.4 }, 'order'], ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { lower: 0 }, 'positive'], ['hazard', { hr: 0.7, lower: 0.5, upper: 0.9 }, { level: 95 }, 'level'],
+  ['hazard', EV, { or: 3.5 }, 'events'], ['hazard', EV, { oc: -1 }, 'events'], ['hazard', EV, { or: 0, oc: 0 }, 'events'], ['hazard', { hr: 0.7, events: 0 }, {}, 'events'], ['hazard', EV, { events: 81 }, 'events'], ['hazard', EV, { nr: 33, nc: 60 }, 'events'], ['hazard', { hr: 0.7, events: 82, nr: 40, nc: 41 }, {}, 'events'], ['hazard', EV, { nr: 100.5, nc: 100 }, 'n'],
+  ['hazard', PV, { p: 0 }, 'p'], ['hazard', PV, { p: 1.2 }, 'p'], ['hazard', PV, { p: 1, tails: 1 }, 'p'], ['hazard', PV, { tails: 3 }, 'tails'], ['hazard', PV, { direction: 0 }, 'direction'], ['hazard', { hr: 0.7, p: 1 }, {}, 'p'], ['hazard', { hr: 0.7, oe: 7 }, {}, 'impossible'], ['hazard', { hr: 1, oe: -7 }, {}, 'impossible'],
   ['fromMedian', IQR, { med: null }, 'missing'], ['fromMedian', IQR, { med: '' }, 'missing'], ['fromMedian', IQR, { med: '4' }, 'missing'], ['fromMedian', IQR, { med: NaN }, 'missing'], ['fromMedian', IQR, { n: undefined }, 'missing'],
   ['fromMedian', IQR, { q3: null }, 'missing'], ['fromMedian', IQR, { min: 1 }, 'missing'], ['fromMedian', RNG, { max: null }, 'missing'], ['fromMedian', { n: 30, med: 4 }, {}, 'missing'], ['fromMedian', { ...IQR, ...RNG }, { q1: null }, 'missing'], ['fromMedian', { ...IQR, ...RNG }, { max: null }, 'missing'],
   ['fromMedian', IQR, { n: 1 }, 'n'], ['fromMedian', IQR, { n: 20.5 }, 'n'], ['fromMedian', IQR, { q1: 5 }, 'order'], ['fromMedian', IQR, { q3: 3 }, 'order'], ['fromMedian', RNG, { min: 5 }, 'order'], ['fromMedian', { ...IQR, min: 3, max: 9 }, {}, 'order'], ['fromMedian', { ...IQR, min: 1, max: 5 }, {}, 'order'],
@@ -108,6 +115,24 @@ function runConvert(C) {
   t('close values keep their SD', () => C.summarise([1e9 + 1, 1e9 + 2, 1e9 + 3]).sd, 1);
   t('R code is refused without positive values', () => ['bc', 'cai'].map(m => C.rMedianCode({ ...IQR, q1: 0 }, m).error), ['positive', 'positive']);
   t('R code is refused for bad input', () => [C.rMedianCode({ ...IQR, q1: 5 }, 'qe').error, C.rMedianCode(IQR, 'luo').error], ['order', 'method']);
+  // Hazard ratios: everything that fits the numbers, the best one first.
+  const ids = i => C.hazard(i).methods?.map(m => m.id).join(' '), CIx = { lower: 0.5, upper: 0.98 }, N = { nr: 150, nc: 150 }, N2 = { nr: 200, nc: 100 };
+  t('every method that fits, best first', () => [ids({ hr: 0.7, ...CIx, ...EV, p: 0.03 }), ids({ ...EV, ...N, p: 0.03 }), ids({ ...EV, er: 41.2, ec: 40.8, oe: -7.2, v: 20.4 }), ids({ or: 34, oc: 48, p: 0.03, direction: -1 })], ['3 4 5 p 7 8', '4 6 5 p 7 9 8', '1 2a 2b 2c 4 5', '7 8']);
+  t('with groups of different sizes, the methods that use the sizes come first', () => [ids({ ...EV, ...N2 }), ids({ ...PV, ...N2 }), ids({ ...EV, ...N2, p: 0.03 })], ['6 4 5', '9 8', '6 4 5 p 9 7 8']);
+  t('and the ones that assume equal groups are marked', () => C.hazard({ ...EV, ...N2, p: 0.03 }).methods.map(m => m.equal), [false, true, true, false, false, true, true]);
+  t('3 to 2 is close enough to equal, a little more is not', () => [ids({ hr: 0.7, events: 82, nr: 150, nc: 100 }), ids({ hr: 0.7, events: 82, nr: 151, nc: 100 }), ids({ hr: 0.7, or: 34, oc: 48, nr: 100, nc: 150 }), ids({ hr: 0.7, or: 34, oc: 48, nr: 100, nc: 151 })], ['6 5', '6 5', '4 6 5', '6 4 5']);
+  t('are the sizes unequal, and are they known', () => [C.hazard({ ...EV, ...N2 }).uneven, C.hazard({ ...EV, ...N }).uneven, C.hazard(EV).uneven], [true, false, null]);
+  t('events in each group give the total', () => C.hazard(EV).methods[1].v, 20.5);
+  t('a p value takes its direction from the HR', () => [0.7, 1.4].map(hr => Math.sign(C.hazard({ ...EV, hr, p: 0.03, direction: undefined }).methods.find(m => m.id === '7').lnhr)), [-1, 1]);
+  t('two-tailed unless told otherwise', () => C.hazard(PV).methods[0].hr - C.hazard({ ...PV, tails: 2 }).methods[0].hr, 0);
+  t('a one-tailed p is half the two-tailed one', () => C.hazard({ ...PV, tails: 1, p: 0.015 }).methods[0].lnhr - C.hazard(PV).methods[0].lnhr, 0);
+  t('p of 1 with events is an HR of 1', () => C.hazard({ ...PV, p: 1 }).methods[0], { hr: 1, lnhr: 0, oe: 0, v: 20.5 });
+  t('an HR of exactly 1 keeps its events methods', () => [ids({ ...EV, hr: 1 }), ids({ ...EV, hr: 1, p: 0.9 })], ['4 5', '4 5']);
+  t('no events in one group leaves the methods that use the total', () => [ids({ ...EV, or: 0, nr: 50, nc: 50 }), ids({ ...EV, or: 0 }), ids({ hr: 0.7, ...CIx, or: 0, oc: 5 })], ['6 5', '5', '3 5']);
+  t('observed events of 0 are fine with expected ones', () => C.hazard({ or: 0, er: 2.5, oc: 5, ec: 2.5 }).methods[0], { id: '1', oe: -2.5, v: 1.25 });
+  t('the 95% CI of the result', () => { const m = C.hazard({ oe: 0, v: 4 }).methods[0]; return [Math.log(m.lower), Math.log(m.upper)]; }, [-0.979981992270027, 0.979981992270027]);
+  t('a reported 95% CI is given back as printed', () => { const m = C.hazard({ hr: 0.72, lower: 0.55, upper: 0.94 }).methods[0]; return [m.lower, m.upper]; }, [0.55, 0.94]);
+  t('a reported 90% CI comes back as a 95% one', () => { const m = C.hazard({ hr: 1, lower: Math.exp(-1.64485362695147), upper: Math.exp(1.64485362695147), level: 0.9 }).methods[0]; return [m.se, Math.log(m.upper)]; }, [1, 1.95996398454005]);
   // Edges: allowed values sitting right next to refused ones.
   t('two-tailed p of 1 is an SMD of 0', () => C.smdFromP({ ...PSMD, p: 1 }), { d: 0, se: Math.sqrt(0.1) });
   t('an SD or SE of 0 is allowed', () => [C.seFromSD({ sd: 0, n: 9 }).se, C.sdFromSE({ se: 0, n: 9 }).sd, C.change({ ...CHG, sd_base: 0 }).sd, C.change({ ...CHG, sd_final: 0 }).sd, C.combineGroups([{ n: 5, mean: 1, sd: 0 }]).sd], [0, 0, 2, 2, 0]);

@@ -183,3 +183,14 @@ for (p in c(0.03, 0.0004)) for (dr in c(-1, 1)) {
   v <- 82 * 2 / 9; surv(paste("9:", tag, "82 events, n 200 and 100"), "m9", list(p = p, direction = dr, events = 82, nr = 200, nc = 100), v, dr * half_z(p) / sqrt(v))
 }
 save_cases("survival", "Tierney 2007 methods 1 to 9: hazard ratio, ln(HR), SE, O-E and V", S)
+
+# ---------------------------------------------------------------- lookups
+# Wan's printed tables at every sample size they cover (and just past them), and the quantiles
+# JavaScript has no functions for. Tails are upper-tail areas, so tiny p values keep their precision.
+S <- list(); n1 <- 2:205; n2 <- 2:55
+add("Wan 2014 SD from an IQR of 1 at every n", "wan_iqr", list(n = n1, q1 = 0, med = 0.5, q3 = 1), list(sd = vapply(n1, function(n) by_meta(q(n, 0, 0.5, 1), "Luo", "Wan")$sd, 0)), "meta")
+add("Wan 2014 SD from a range of 1 at every n", "wan_range", list(n = n2, min = 0, med = 0.5, max = 1), list(sd = vapply(n2, function(n) by_meta(r(n, 0, 0.5, 1), "Luo", "Wan")$sd, 0)), "meta")
+TAILS <- c(1e-12, 1e-6, 0.0002, 0.005, 0.025, 0.05, 0.1, 0.3, 0.49, 0.5, 0.6, 0.975)
+for (df in c(1, 2, 3, 7, 23, 58, 340, 5000, 1e6)) add(sprintf("t quantiles, df %d", as.integer(df)), "t", list(df = df, tail = TAILS), list(t = qt(TAILS, df, lower.tail = FALSE)), "base R")
+add("normal quantiles", "z", list(tail = TAILS), list(z = qnorm(TAILS, lower.tail = FALSE)), "base R")
+save_cases("lookup", "Wan 2014's tables at every sample size, and t and normal quantiles", S)

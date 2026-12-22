@@ -1,0 +1,278 @@
+// Convert page: the conversions, as plain functions with no page or network access.
+// Each takes one object of numbers and returns its results, or { error: code } when the input
+// cannot be right: a wrong number is worse than no number. Blank inputs are null, undefined or ''.
+// tests/convert.html checks every function against R (tools/convert/reference.R).
+//
+// Codes: missing, n (sample size), order (numbers in the wrong order), negative, positive (must be
+// above zero), level (0.95, not 95), p, r (-1 to 1), tails, direction, percent, decimals,
+// zero (a difference of 0), impossible (no correlation fits these SDs), method.
+
+// ---- checking the input
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isBlank = v => v === null || v === undefined || v === '';
+const missing = (i, keys) => !i || keys.some(k => !isNum(i[k]));
+const badN = (n, least = 2) => !Number.isInteger(n) || n < least;
+const badLevel = v => !(v > 0 && v < 1);
+const fail = error => ({ error });
+
+// ---- t and normal quantiles. "Upper" is the area above the value, so 0.025 gives about 1.96;
+// working with the small area keeps tiny p values exact.
+// Gamma(a + 1/2) / Gamma(a): a series that is exact to 15 digits once a is 50 or more.
+function gammaRatio(a) {
+  let k = 1; for (; a < 50; a++) k *= a / (a + 0.5);
+  return k * Math.sqrt(a) * (1 + (-1 / 8 + (1 / 128 + (5 / 1024 + (-21 / 32768 - 399 / 262144 / a) / a) / a) / a) / a);
+}
+function betaFraction(a, b, x) {             // continued fraction of the incomplete beta function (Lentz)
+  let c = 1, d = 1 / (1 - (a + b) * x / (a + 1)), h = d;
+  for (let m = 1; m < 1e4; m++) {
+    const even = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)), odd = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1));
+    d = 1 / (1 + even * d); c = 1 + even / c; h *= d * c;
+    d = 1 / (1 + odd * d); c = 1 + odd / c; h *= d * c;
+    if (Math.abs(d * c - 1) < 1e-15) break;
+  }
+  return h;
+}
+function tCurve(df) {
+  const a = df / 2, g = gammaRatio(a) / Math.sqrt(Math.PI);
+  return {
+    density: t => g / Math.sqrt(df) * Math.exp(-(a + 0.5) * Math.log1p(t * t / df)),
+    area: t => {
+      const x = df / (df + t * t), y = t * t / (df + t * t), front = g * Math.exp(-a * Math.log1p(t * t / df)) * Math.sqrt(y);
+      return x < (a + 1) / (a + 2.5) ? front * betaFraction(a, 0.5, x) / a / 2 : 0.5 - front * betaFraction(0.5, a, y);
+    },
+  };
+}
+const NORMAL = {
+  density: z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI),
+  area: z => {
+    if (z < 3) { let sum = z, term = z; for (let k = 3; k < 120; k += 2) sum += term *= z * z / k; return 0.5 - NORMAL.density(z) * sum; }
+    let f = z; for (let k = 200; k > 0; k--) f = z + k / f;
+    return NORMAL.density(z) / f;
+  },
+};
+function upper(curve, area) {                // Newton's method on the log of the area, kept inside a bracket
+  if (area > 0.5) return -upper(curve, 1 - area);
+  if (area === 0.5) return 0;
+  let lo = 0, hi = Infinity, t = 0;
+  for (let i = 0; i < 400; i++) {
+    const p = curve.area(t); if (p > area) lo = t; else hi = t;
+    let next = t + Math.log(p / area) * p / curve.density(t);
+    if (!(next >= lo && next <= hi)) next = hi === Infinity ? 2 * t + 1 : (lo + hi) / 2;
+    if (Math.abs(next - t) <= 1e-14 * next) return next;
+    t = next;
+  }
+  return t;
+}
+export const tUpper = (area, df) => upper(tCurve(df), area);
+export const zUpper = area => upper(NORMAL, area);
+// How many standard errors a CI reaches either side: t with these degrees of freedom, or z.
+const reach = (level, df, dist) => dist === 'z' ? zUpper((1 - level) / 2) : tUpper((1 - level) / 2, df);
+
+// ---- median with quartiles, range or both, to mean and SD
+// Wan 2014 prints these two tables for small samples and a formula for larger ones. R's meta
+// uses the tables, so the page does too. The first is for n = 1 to 50, the second for n = 4Q + 1, Q = 1 to 50.
+const WAN_RANGE = [
+  0, 1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078, 3.173, 3.259, 3.336, 3.407, 3.472, 3.532, 3.588, 3.64, 3.689, 3.735, 3.778, 3.819,
+  3.858, 3.895, 3.931, 3.964, 3.997, 4.027, 4.057, 4.086, 4.113, 4.139, 4.165, 4.189, 4.213, 4.236, 4.259, 4.28, 4.301, 4.322, 4.341, 4.361, 4.379,
+  4.398, 4.415, 4.433, 4.45, 4.466, 4.482, 4.498
+];
+const WAN_IQR = [
+  0.99, 1.144, 1.206, 1.239, 1.26, 1.274, 1.284, 1.292, 1.298, 1.303, 1.307, 1.311, 1.313, 1.316, 1.318, 1.32, 1.322, 1.323, 1.324, 1.326, 1.327,
+  1.328, 1.329, 1.33, 1.33, 1.331, 1.332, 1.332, 1.333, 1.333, 1.334, 1.334, 1.335, 1.335, 1.336, 1.336, 1.336, 1.337, 1.337, 1.337, 1.338, 1.338,
+  1.338, 1.338, 1.339, 1.339, 1.339, 1.339, 1.339, 1.34
+];
+const wanRange = n => n > 50 ? 2 * zUpper(1 - (n - 0.375) / (n + 0.25)) : WAN_RANGE[n - 1];
+const wanIQR = n => n > 201 ? 2 * zUpper(1 - (0.75 * n - 0.125) / (n + 0.25)) : WAN_IQR[Math.ceil((n - 1) / 4) - 1];
+
+// The method the page picks unless the user chooses another.
+export const DEFAULTS = { iqr: { mean: 'luo', sd: 'wan' }, range: { mean: 'luo', sd: 'wan' }, five: { mean: 'luo', sd: 'shi' } };
+
+function readMedian(i) {
+  const given = k => !isBlank(i?.[k]), hasIQR = given('q1') || given('q3'), hasRange = given('min') || given('max');
+  const keys = [...(hasRange ? ['min'] : []), ...(hasIQR ? ['q1'] : []), 'med', ...(hasIQR ? ['q3'] : []), ...(hasRange ? ['max'] : [])];
+  if (keys.length === 1 || missing(i, ['n', ...keys])) return fail('missing');
+  if (badN(i.n)) return fail('n');
+  if (keys.some((k, j) => j && i[k] < i[keys[j - 1]])) return fail('order');
+  return { kind: hasIQR && hasRange ? 'five' : hasIQR ? 'iqr' : 'range', keys };
+}
+
+// Every method for the numbers given. Hozo's mean is the same formula as Wan's, so both are returned but the page shows one.
+export function fromMedian(i) {
+  const { kind, error } = readMedian(i); if (error) return fail(error);
+  const { n, min, q1, med, q3, max } = i, mean = {}, sd = {};
+  const lean = (lo, hi) => hi > lo ? Math.abs(lo + hi - 2 * med) / (hi - lo) : null;   // 0 when the median is in the middle
+  let stat, cut;                             // Shi 2023: skewed when the statistic is above the cut-off
+  if (kind === 'iqr') {
+    mean.luo = (0.7 + 0.39 / n) * (q1 + q3) / 2 + (0.3 - 0.39 / n) * med;
+    mean.wan = (q1 + med + q3) / 3;
+    sd.wan = (q3 - q1) / wanIQR(n);
+    sd.cochrane = (q3 - q1) / 1.35;
+    stat = lean(q1, q3); cut = 2.65 / Math.sqrt(n) - 6 / n ** 2;
+  } else if (kind === 'range') {
+    const w = 4 / (4 + n ** 0.75), bend = min - 2 * med + max;
+    mean.luo = w * (min + max) / 2 + (1 - w) * med;
+    mean.wan = mean.hozo = (min + 2 * med + max) / 4 + bend / (4 * n);
+    sd.wan = (max - min) / wanRange(n);
+    sd.hozo = Math.sqrt((bend ** 2 / 4 + (max - min) ** 2) / 12);
+    sd.hozo_rule = n <= 15 ? sd.hozo : (max - min) / (n <= 70 ? 4 : 6);
+    stat = lean(min, max); cut = 1 / Math.log(n + 9) + 2.5 / (n + 1);
+  } else {
+    const w1 = 2.2 / (2.2 + n ** 0.75), w2 = 0.7 - 0.72 / n ** 0.55;
+    mean.luo = w1 * (min + max) / 2 + w2 * (q1 + q3) / 2 + (1 - w1 - w2) * med;
+    mean.wan = mean.bland = (min + 2 * q1 + 2 * med + 2 * q3 + max) / 8;
+    sd.wan = ((max - min) / wanRange(n) + (q3 - q1) / wanIQR(n)) / 2;
+    sd.shi = (max - min) / ((2 + 0.14 * n ** 0.6) * zUpper(1 - (n - 0.375) / (n + 0.25))) + (q3 - q1) / ((2 + 2 / (0.07 * n ** 0.6)) * zUpper(1 - (0.75 * n - 0.125) / (n + 0.25)));
+    const middles = [min + q1, q1 + med, med + q3, q3 + max].map(x => x / 2);
+    sd.bland = Math.sqrt(middles.reduce((s, x) => s + (x - mean.bland) ** 2, 0) / 4);
+    const outer = lean(min, max), inner = lean(q1, q3);
+    stat = outer === null || inner === null ? null : Math.max(2.65 * Math.log(0.6 * n) / Math.sqrt(n) * outer, inner); cut = 3 / Math.sqrt(n) - 40 / n ** 3;
+  }
+  return { kind, mean, sd, skew: { stat, cut, skewed: stat === null ? null : stat > cut } };
+}
+
+// Quantile estimation, Box-Cox (McGrath 2020) and Cai 2021 run in R's estmeansd package. This writes
+// the call. Box-Cox and Cai draw random numbers, so the seed is fixed to give the same answer every time.
+const IN_R = { qe: 'qe.mean.sd', bc: 'bc.mean.sd', cai: 'mln.mean.sd' };
+export function rMedianCode(i, method) {
+  if (!Object.hasOwn(IN_R, method)) return fail('method');
+  const { keys, error } = readMedian(i); if (error) return fail(error);
+  if (method !== 'qe' && i[keys[0]] <= 0) return fail('positive');
+  return `local({ set.seed(1); r <- estmeansd::${IN_R[method]}(${keys.map(k => `${k}.val = ${i[k]}`).join(', ')}, n = ${i.n}); list(mean = r$est.mean, sd = r$est.sd) })`;
+}
+
+// ---- SE and CI of one group's mean
+export function sdFromSE(i) {
+  if (missing(i, ['se', 'n'])) return fail('missing');
+  if (badN(i.n)) return fail('n');
+  return i.se < 0 ? fail('negative') : { sd: i.se * Math.sqrt(i.n) };
+}
+export function seFromSD(i) {
+  if (missing(i, ['sd', 'n'])) return fail('missing');
+  if (badN(i.n)) return fail('n');
+  return i.sd < 0 ? fail('negative') : { se: i.sd / Math.sqrt(i.n) };
+}
+export function sdFromCI(i) {
+  const level = i?.level ?? 0.95;
+  if (missing(i, ['lower', 'upper', 'n'])) return fail('missing');
+  if (badN(i.n)) return fail('n');
+  if (badLevel(level)) return fail('level');
+  if (i.lower >= i.upper) return fail('order');
+  return { mean: (i.lower + i.upper) / 2, sd: Math.sqrt(i.n) * (i.upper - i.lower) / 2 / reach(level, i.n - 1, i.dist) };
+}
+
+// ---- change from baseline
+export function correlation(i) {
+  if (missing(i, ['sd_base', 'sd_final', 'sd_change'])) return fail('missing');
+  if (i.sd_base < 0 || i.sd_final < 0 || i.sd_change < 0) return fail('negative');
+  if (!i.sd_base || !i.sd_final) return fail('positive');
+  const r = (i.sd_base ** 2 + i.sd_final ** 2 - i.sd_change ** 2) / (2 * i.sd_base * i.sd_final);
+  return Math.abs(r) > 1 + 1e-9 ? fail('impossible') : { r: Math.max(-1, Math.min(1, r)) };
+}
+export function change(i) {
+  if (missing(i, ['mean_base', 'sd_base', 'mean_final', 'sd_final', 'r'])) return fail('missing');
+  if (i.sd_base < 0 || i.sd_final < 0) return fail('negative');
+  if (Math.abs(i.r) > 1) return fail('r');
+  // Cochrane's a² + b² - 2rab, arranged so that rounding cannot push it below zero.
+  return { mean: i.mean_final - i.mean_base, sd: Math.sqrt((i.sd_base - i.sd_final) ** 2 + 2 * (1 - i.r) * i.sd_base * i.sd_final) };
+}
+export function changeFromMedians(i) {
+  const out = {};
+  for (const when of ['base', 'final']) {
+    const m = fromMedian(i[when]); if (m.error) return m;
+    const mean = i.mean ?? DEFAULTS[m.kind].mean, sd = i.sd ?? DEFAULTS[m.kind].sd;
+    if (!Object.hasOwn(m.mean, mean) || !Object.hasOwn(m.sd, sd)) return fail('method');
+    out[`mean_${when}`] = m.mean[mean]; out[`sd_${when}`] = m.sd[sd];
+  }
+  const c = change({ ...out, r: i.r });
+  return c.error ? c : { ...out, ...c };
+}
+// Approximate: it ignores the spread of the baseline values.
+export function percentChange(i) {
+  const ci = !isBlank(i?.pct_lower) || !isBlank(i?.pct_upper);
+  if (missing(i, ['base', 'pct', ...(ci ? ['pct_lower', 'pct_upper'] : [])])) return fail('missing');
+  if (i.base <= 0) return fail('positive');
+  if (ci && !(i.pct_lower <= i.pct && i.pct <= i.pct_upper)) return fail('order');
+  const scale = pct => i.base * (1 + pct / 100);
+  return { mean: scale(i.pct), ...(ci ? { lower: scale(i.pct_lower), upper: scale(i.pct_upper) } : {}) };
+}
+
+// ---- between two groups. These assume both groups have the same SD.
+const perSE = i => Math.sqrt(1 / i.n1 + 1 / i.n2);
+function badP(i) {
+  if (badN(i.n1) || badN(i.n2)) return 'n';
+  if (i.tails !== 1 && i.tails !== 2) return 'tails';
+  return i.p > 0 && i.p <= 1 && i.p < i.tails ? null : 'p';   // two-tailed p = 1 means no difference; one-tailed p = 1 has no answer
+}
+export function sdFromP(i) {
+  if (missing(i, ['md', 'p', 'tails', 'n1', 'n2'])) return fail('missing');
+  const bad = badP(i); if (bad) return fail(bad);
+  if (!i.md) return fail('zero');
+  const t = tUpper(i.p / i.tails, i.n1 + i.n2 - 2);
+  return t ? { sd: Math.abs(i.md / t) / perSE(i) } : fail('p');
+}
+export function sdFromDiffCI(i) {
+  const level = i?.level ?? 0.95;
+  if (missing(i, ['lower', 'upper', 'n1', 'n2'])) return fail('missing');
+  if (badN(i.n1) || badN(i.n2)) return fail('n');
+  if (badLevel(level)) return fail('level');
+  if (i.lower >= i.upper) return fail('order');
+  return { sd: (i.upper - i.lower) / 2 / reach(level, i.n1 + i.n2 - 2, i.dist) / perSE(i) };
+}
+const seOfD = (d, n1, n2) => Math.sqrt((n1 + n2) / (n1 * n2) + d ** 2 / (2 * (n1 + n2)));
+// direction is 1 or -1 and has to come from the user: a p value has no sign.
+export function smdFromP(i) {
+  if (missing(i, ['p', 'tails', 'direction', 'n1', 'n2'])) return fail('missing');
+  const bad = badP(i); if (bad) return fail(bad);
+  if (Math.abs(i.direction) !== 1) return fail('direction');
+  const d = i.direction * tUpper(i.p / i.tails, i.n1 + i.n2 - 2) * perSE(i);
+  return { d, se: seOfD(d, i.n1, i.n2) };
+}
+// Hedges' g with the exact correction, as R's meta does it. g_approx uses 1 - 3 / (4 df - 1).
+export function hedges(i) {
+  if (missing(i, ['d', 'n1', 'n2'])) return fail('missing');
+  if (badN(i.n1) || badN(i.n2)) return fail('n');
+  const df = i.n1 + i.n2 - 2, J = gammaRatio((df - 1) / 2) / Math.sqrt(df / 2), g = J * i.d;
+  return { g, se_g: Math.sqrt(1 / i.n1 + 1 / i.n2 + g ** 2 * (1 - (df - 2) / (df * J ** 2))), g_approx: i.d * (1 - 3 / (4 * df - 1)) };
+}
+export function smd(i) {
+  if (missing(i, ['n1', 'mean1', 'sd1', 'n2', 'mean2', 'sd2'])) return fail('missing');
+  if (badN(i.n1) || badN(i.n2)) return fail('n');
+  if (i.sd1 < 0 || i.sd2 < 0) return fail('negative');
+  if (!i.sd1 && !i.sd2) return fail('positive');
+  const d = (i.mean1 - i.mean2) / Math.sqrt(((i.n1 - 1) * i.sd1 ** 2 + (i.n2 - 1) * i.sd2 ** 2) / (i.n1 + i.n2 - 2));
+  return { d, se_d: seOfD(d, i.n1, i.n2), ...hedges({ d, n1: i.n1, n2: i.n2 }) };
+}
+
+// ---- subgroups, lists and percentages
+export function combineGroups(groups) {
+  if (!groups?.length || groups.some(g => missing(g, ['n', 'mean', 'sd']))) return fail('missing');
+  if (groups.some(g => badN(g.n))) return fail('n');
+  if (groups.some(g => g.sd < 0)) return fail('negative');
+  const n = groups.reduce((s, g) => s + g.n, 0), mean = groups.reduce((s, g) => s + g.n * g.mean, 0) / n;
+  return { n, mean, sd: Math.sqrt(groups.reduce((s, g) => s + (g.n - 1) * g.sd ** 2 + g.n * (g.mean - mean) ** 2, 0) / (n - 1)) };
+}
+export function summarise(values) {
+  if (!(values?.length >= 2)) return fail('n');
+  if (!values.every(isNum)) return fail('missing');
+  const n = values.length, mean = values.reduce((s, x) => s + x, 0) / n;
+  return { n, mean, sd: Math.sqrt(values.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1)) };
+}
+// decimals is how many the paper printed. fits is false when no whole number of people gives that percentage.
+export function eventsFromPercent(i) {
+  if (missing(i, ['pct', 'n', 'decimals'])) return fail('missing');
+  if (badN(i.n, 1)) return fail('n');
+  if (i.pct < 0 || i.pct > 100) return fail('percent');
+  if (badN(i.decimals, 0)) return fail('decimals');
+  const events = Math.round(i.pct * i.n / 100);
+  return { events, fits: Math.abs(100 * events / i.n - i.pct) <= 0.5 * 10 ** -i.decimals + 1e-9 };
+}
+
+// ---- HR, OR or RR with a CI
+export function logRatio(i) {
+  const level = i?.level ?? 0.95;
+  if (missing(i, ['est', 'lower', 'upper'])) return fail('missing');
+  if (i.est <= 0 || i.lower <= 0 || i.upper <= 0) return fail('positive');
+  if (badLevel(level)) return fail('level');
+  if (i.lower >= i.upper || i.est < i.lower || i.est > i.upper) return fail('order');
+  return { te: Math.log(i.est), se: Math.log(i.upper / i.lower) / 2 / zUpper((1 - level) / 2) };
+}

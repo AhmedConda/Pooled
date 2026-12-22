@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Convert checks</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:24px;background:#fff;color:#111}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}.fail{color:#a11}</style></head>
+<body><h1>Convert library vs R: agreement checks</h1><p id="sum">Running…</p><p id="r">R methods: open with ?r to check them too (starts R, about 20 s).</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table>
+<script type="module">
+// assets/convert.js against the answers in tests/convert/*.json (written by tools/convert/reference.R).
+const TOL = 1e-9;   // relative; the site needs about 6 significant digits
+const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'lookup'];
+const DATA = Object.fromEntries(await Promise.all(FILES.map(async f => [f, (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases])));
+
+// Which library call answers each kind of case, and what it must return.
+const CALLS = {
+  iqr: (C, i) => C.fromMedian(i), range: (C, i) => C.fromMedian(i), five: (C, i) => C.fromMedian(i),
+  se: (C, i) => C.sdFromSE(i),
+  ci_t: (C, i) => C.sdFromCI(i), ci_z: (C, i) => C.sdFromCI({ ...i, dist: 'z' }),
+  r: (C, i) => C.correlation(i),
+  change: (C, i) => C.change(i),
+  change_ci: (C, i) => { const b = C.sdFromCI({ lower: i.base_lower, upper: i.base_upper, n: i.n, level: i.level }), f = C.sdFromCI({ lower: i.final_lower, upper: i.final_upper, n: i.n, level: i.level }); return C.change({ mean_base: b.mean, sd_base: b.sd, mean_final: f.mean, sd_final: f.sd, r: i.r }); },
+  change_se: (C, i) => C.change({ mean_base: 0, mean_final: 0, sd_base: C.sdFromSE({ se: i.se_base, n: i.n }).sd, sd_final: C.sdFromSE({ se: i.se_final, n: i.n }).sd, r: i.r }),
+  change_iqr: (C, i) => C.changeFromMedians(i), change_range: (C, i) => C.changeFromMedians(i),
+  percent: (C, i) => C.percentChange(i),
+  p_sd: (C, i) => C.sdFromP(i), ci_sd_t: (C, i) => C.sdFromDiffCI(i), ci_sd_z: (C, i) => C.sdFromDiffCI({ ...i, dist: 'z' }),
+  p_smd: (C, i) => C.smdFromP(i), smd: (C, i) => C.smd(i),
+  combine: (C, i) => C.combineGroups(i.groups), list: (C, i) => C.summarise(i.values), percent_events: (C, i) => C.eventsFromPercent(i),
+  ratio_ci: (C, i) => C.logRatio(i),
+  wan_iqr: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }), wan_range: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }),
+  t: (C, i) => ({ t: i.tail.map(a => C.tUpper(a, i.df)) }), z: (C, i) => ({ z: i.tail.map(a => C.zUpper(a)) }),
+};
+const IN_R = new Set(['qe', 'bc', 'cai', 'error']);   // these run in R, and are checked at the end
+
+// Inputs that must be refused, with the reason. A wrong number is worse than no number.
+const IQR = { n: 30, q1: 2, med: 4, q3: 6 }, RNG = { n: 30, min: 1, med: 4, max: 9 }, CI = { lower: 1, upper: 3, n: 20, level: 0.95 };
+const CHG = { mean_base: 10, sd_base: 2, mean_final: 8, sd_final: 2, r: 0.5 }, DCI = { lower: 1, upper: 3, level: 0.95, n1: 20, n2: 20 };
+const PSD = { md: 1, p: 0.03, tails: 2, n1: 20, n2: 20 }, PSMD = { p: 0.03, tails: 2, direction: 1, n1: 20, n2: 20 };
+const SMD = { n1: 12, mean1: 5, sd1: 1, n2: 10, mean2: 4, sd2: 1 }, HR = { est: 0.7, lower: 0.5, upper: 0.9, level: 0.95 }, PCT = { pct: 30, n: 40, decimals: 0 };
+const REFUSE = [
+  ['fromMedian', IQR, { med: null }, 'missing'], ['fromMedian', IQR, { med: '' }, 'missing'], ['fromMedian', IQR, { med: '4' }, 'missing'], ['fromMedian', IQR, { med: NaN }, 'missing'], ['fromMedian', IQR, { n: undefined }, 'missing'],
+  ['fromMedian', IQR, { q3: null }, 'missing'], ['fromMedian', IQR, { min: 1 }, 'missing'], ['fromMedian', RNG, { max: null }, 'missing'], ['fromMedian', { n: 30, med: 4 }, {}, 'missing'], ['fromMedian', { ...IQR, ...RNG }, { q1: null }, 'missing'], ['fromMedian', { ...IQR, ...RNG }, { max: null }, 'missing'],
+  ['fromMedian', IQR, { n: 1 }, 'n'], ['fromMedian', IQR, { n: 20.5 }, 'n'], ['fromMedian', IQR, { q1: 5 }, 'order'], ['fromMedian', IQR, { q3: 3 }, 'order'], ['fromMedian', RNG, { min: 5 }, 'order'], ['fromMedian', { ...IQR, min: 3, max: 9 }, {}, 'order'], ['fromMedian', { ...IQR, min: 1, max: 5 }, {}, 'order'],
+  ['sdFromSE', { se: 1, n: 10 }, { se: -1 }, 'negative'], ['sdFromSE', { se: 1, n: 10 }, { n: 0 }, 'n'], ['sdFromSE', { se: 1, n: 10 }, { se: null }, 'missing'],
+  ['seFromSD', { sd: 1, n: 10 }, { sd: -1 }, 'negative'], ['seFromSD', { sd: 1, n: 10 }, { n: 1 }, 'n'],
+  ['sdFromCI', CI, { lower: 4 }, 'order'], ['sdFromCI', CI, { lower: 3 }, 'order'], ['sdFromCI', CI, { level: 95 }, 'level'], ['sdFromCI', CI, { level: 0 }, 'level'], ['sdFromCI', CI, { n: 1 }, 'n'], ['sdFromCI', CI, { upper: null }, 'missing'],
+  ['correlation', { sd_base: 1, sd_final: 1, sd_change: 1 }, { sd_change: 3 }, 'impossible'], ['correlation', { sd_base: 1, sd_final: 1, sd_change: 1 }, { sd_change: 2.002 }, 'impossible'], ['correlation', { sd_base: 1, sd_final: 1, sd_change: 1 }, { sd_final: 0 }, 'positive'], ['correlation', { sd_base: 1, sd_final: 1, sd_change: 1 }, { sd_final: -1 }, 'negative'], ['correlation', { sd_base: 1, sd_final: 2, sd_change: 1.5 }, { sd_change: 0.5 }, 'impossible'], ['correlation', { sd_base: 1, sd_final: 1, sd_change: 1 }, { sd_base: 0 }, 'positive'], ['correlation', { sd_base: 1, sd_final: 1, sd_change: 1 }, { sd_change: -1 }, 'negative'],
+  ['change', CHG, { r: null }, 'missing'], ['change', CHG, { r: 1.005 }, 'r'], ['change', CHG, { sd_base: -2 }, 'negative'], ['change', CHG, { r: -1.2 }, 'r'], ['change', CHG, { sd_final: -2 }, 'negative'],
+  ['changeFromMedians', { base: IQR, final: { ...IQR, q1: 9 }, r: 0.5 }, {}, 'order'], ['changeFromMedians', { base: { ...IQR, n: 1 }, final: IQR, r: 0.5 }, {}, 'n'], ['changeFromMedians', { base: IQR, final: IQR }, {}, 'missing'], ['changeFromMedians', { base: IQR, final: IQR, r: 0.5 }, { mean: 'bland' }, 'method'], ['changeFromMedians', { base: IQR, r: 0.5 }, {}, 'missing'],
+  ['percentChange', { base: 50, pct: -20 }, { base: null }, 'missing'], ['percentChange', { base: 50, pct: -20 }, { base: -5 }, 'positive'], ['percentChange', { base: 50, pct: -20 }, { base: 0 }, 'positive'], ['percentChange', { base: 50, pct: -20, pct_lower: -30, pct_upper: -10 }, { pct_lower: 0 }, 'order'], ['percentChange', { base: 50, pct: -20, pct_lower: -30, pct_upper: -10 }, { pct_upper: null }, 'missing'],
+  ['sdFromP', PSD, { p: 0 }, 'p'], ['sdFromP', PSD, { p: 1 }, 'p'], ['sdFromP', PSD, { p: 0.5, tails: 1 }, 'p'], ['sdFromP', PSD, { md: 0 }, 'zero'], ['sdFromP', PSD, { tails: 3 }, 'tails'], ['sdFromP', PSD, { n2: 0 }, 'n'],
+  ['smdFromP', PSMD, { direction: null }, 'missing'], ['smdFromP', PSMD, { direction: 0 }, 'direction'], ['smdFromP', PSMD, { p: 1.005 }, 'p'], ['smdFromP', PSMD, { p: 1, tails: 1 }, 'p'], ['smdFromP', PSMD, { tails: 0 }, 'tails'],
+  ['sdFromDiffCI', DCI, { lower: 5 }, 'order'], ['sdFromDiffCI', DCI, { lower: 3 }, 'order'], ['sdFromDiffCI', DCI, { level: 1 }, 'level'], ['sdFromDiffCI', DCI, { n1: 1.5 }, 'n'],
+  ['smd', SMD, { sd1: 0, sd2: 0 }, 'positive'], ['smd', SMD, { sd1: -1 }, 'negative'], ['smd', SMD, { sd2: -1 }, 'negative'], ['smd', SMD, { n2: 1 }, 'n'], ['smd', SMD, { mean2: null }, 'missing'],
+  ['hedges', { d: 0.5, n1: 12, n2: 10 }, { d: null }, 'missing'], ['hedges', { d: 0.5, n1: 12, n2: 10 }, { n1: 1 }, 'n'],
+  ['logRatio', HR, { lower: 0 }, 'positive'], ['logRatio', HR, { est: 0 }, 'positive'], ['logRatio', HR, { est: 0.7, lower: 0.7, upper: 0.7 }, 'order'], ['logRatio', HR, { upper: 0.6 }, 'order'], ['logRatio', HR, { lower: 0.8 }, 'order'], ['logRatio', HR, { level: 95 }, 'level'],
+  ['eventsFromPercent', PCT, { pct: 101 }, 'percent'], ['eventsFromPercent', PCT, { pct: -1 }, 'percent'], ['eventsFromPercent', PCT, { n: 0 }, 'n'], ['eventsFromPercent', PCT, { decimals: null }, 'missing'], ['eventsFromPercent', PCT, { decimals: -1 }, 'decimals'],
+];
+
+function runConvert(C) {
+  let pass = 0; const fails = [];
+  const check = (label, got, want, ok = got === want) => { ok ? pass++ : fails.push([label, JSON.stringify(got) ?? 'nothing', JSON.stringify(want)]); };
+  const same = (label, got, want) => {
+    if (typeof want === 'number') return check(label, got, want, typeof got === 'number' && Math.abs(got - want) <= TOL * Math.max(1e-3, Math.abs(want)));
+    if (want && typeof want === 'object') { for (const k in want) if (!IN_R.has(k)) same(`${label} / ${k}`, got?.[k], want[k]); return; }
+    check(label, got, want);
+  };
+  const call = (label, fn) => { try { return fn(); } catch (e) { return { crashed: e.message }; } };
+  for (const f of FILES) for (const c of DATA[f]) { const label = `${f}: ${c.id}`, got = call(label, () => CALLS[c.kind](C, structuredClone(c.in))); same(label, got?.crashed ? undefined : got, c.out); }
+
+  for (const [fn, ok, bad, code] of REFUSE) {
+    const got = call(fn, () => C[fn]({ ...structuredClone(ok), ...bad }));
+    check(`${fn} refuses ${JSON.stringify(bad)}${Object.keys(bad).length ? '' : ' ' + JSON.stringify(ok)}`, got?.error ?? got, code);
+  }
+  for (const [fn, arg, code] of [['combineGroups', [], 'missing'], ['combineGroups', [{ n: 5, mean: 1, sd: 1 }, { n: 5, mean: null, sd: 1 }], 'missing'], ['combineGroups', [{ n: 5, mean: 1, sd: 1 }, { n: 5, mean: 1, sd: -1 }], 'negative'], ['combineGroups', [{ n: 5, mean: 1, sd: 1 }, { n: 1, mean: 1, sd: 1 }], 'n'], ['summarise', [3], 'n'], ['summarise', [3, null, 4], 'missing'], ['summarise', [], 'n']])
+    check(`${fn} refuses ${JSON.stringify(arg)}`, call(fn, () => C[fn](arg))?.error, code);
+
+  // Behaviour the reference files don't show.
+  const t = (label, fn, want) => same(label, call(label, fn), want);
+  t('SD to SE is SE to SD backwards', () => C.sdFromSE({ se: C.seFromSD({ sd: 3.7, n: 19 }).se, n: 19 }).sd, 3.7);
+  t('the default methods', () => C.DEFAULTS, { iqr: { mean: 'luo', sd: 'wan' }, range: { mean: 'luo', sd: 'wan' }, five: { mean: 'luo', sd: 'shi' } });
+  t('the kind of summary is reported', () => ['iqr', 'range', 'five'].map((k, j) => C.fromMedian([IQR, RNG, { ...IQR, ...RNG }][j]).kind === k), [true, true, true]);
+  t('blank boxes are not read as zero', () => C.fromMedian({ ...IQR, min: null, max: undefined }).kind, 'iqr');
+  t('a CI level left out means 95%', () => C.sdFromCI({ lower: 1, upper: 3, n: 20 }).sd === C.sdFromCI(CI).sd, true);
+  t('a CI gives the mean too', () => C.sdFromCI(CI).mean, 2);
+  t('change from medians can use another method', () => { const m = C.fromMedian(IQR); return C.changeFromMedians({ base: IQR, final: IQR, r: 0, mean: 'wan', sd: 'cochrane' }).sd / m.sd.cochrane; }, Math.SQRT2);
+  t('with no spread there is an SD of 0 and no skewness verdict', () => { const m = C.fromMedian({ n: 40, q1: 0, med: 0, q3: 0 }); return [m.sd.wan, m.mean.luo, m.skew.stat, m.skew.skewed]; }, [0, 0, null, null]);
+  t('r of 1 with equal SDs gives 0, not an error', () => C.change({ ...CHG, sd_base: 0.1, sd_final: 0.1, r: 1 }).sd, 0);
+  t('a percentage change needs no CI', () => { const p = C.percentChange({ base: 50, pct: 10 }); return [p.mean, 'lower' in p]; }, [55, false]);
+  t('a negative difference still gives a positive SD', () => C.sdFromP({ ...PSD, md: -1 }).sd === C.sdFromP(PSD).sd, true);
+  t('a one-tailed p above 0.5 points the other way', () => C.smdFromP({ ...PSMD, tails: 1, p: 0.9 }).d + C.smdFromP({ ...PSMD, tails: 1, p: 0.1 }).d, 0);
+  t('d to g matches means and SDs to g', () => { const s = C.smd(SMD), h = C.hedges({ d: s.d, n1: SMD.n1, n2: SMD.n2 }); return [h.g - s.g, h.se_g - s.se_g]; }, [0, 0]);
+  t('one group combined is itself', () => C.combineGroups([{ n: 7, mean: 2, sd: 1.5 }]), { n: 7, mean: 2, sd: 1.5 });
+  t('close values keep their SD', () => C.summarise([1e9 + 1, 1e9 + 2, 1e9 + 3]).sd, 1);
+  t('R code is refused without positive values', () => ['bc', 'cai'].map(m => C.rMedianCode({ ...IQR, q1: 0 }, m).error), ['positive', 'positive']);
+  t('R code is refused for bad input', () => [C.rMedianCode({ ...IQR, q1: 5 }, 'qe').error, C.rMedianCode(IQR, 'luo').error], ['order', 'method']);
+  // Edges: allowed values sitting right next to refused ones.
+  t('two-tailed p of 1 is an SMD of 0', () => C.smdFromP({ ...PSMD, p: 1 }), { d: 0, se: Math.sqrt(0.1) });
+  t('an SD or SE of 0 is allowed', () => [C.seFromSD({ sd: 0, n: 9 }).se, C.sdFromSE({ se: 0, n: 9 }).sd, C.change({ ...CHG, sd_base: 0 }).sd, C.change({ ...CHG, sd_final: 0 }).sd, C.combineGroups([{ n: 5, mean: 1, sd: 0 }]).sd], [0, 0, 2, 2, 0]);
+  t('one SD of 0 still gives an SMD', () => C.smd({ ...SMD, n1: 11, n2: 11, sd1: 0, sd2: Math.SQRT2 }).d, 1);
+  t('an SD below 1 is allowed', () => C.seFromSD({ sd: 0.5, n: 25 }).se, 0.1);
+  t('no change in spread means r is 1', () => C.correlation({ sd_base: 1, sd_final: 1, sd_change: 0 }).r, 1);
+  t('rounding never pushes r past 1', () => { let worst = 0; for (let a = 1; a < 40; a++) for (let b = 1; b < 40; b++) for (const c of [a - b, a + b]) worst = Math.max(worst, Math.abs(C.correlation({ sd_base: a / 10, sd_final: b / 10, sd_change: Math.abs(c) / 10 }).r)); return worst <= 1; }, true);
+  t('a small baseline is allowed', () => C.percentChange({ base: 0.5, pct: 10 }).mean, 0.55);
+  t('an estimate rounded onto its CI limit is allowed', () => [C.logRatio({ ...HR, est: 0.5 }).te, C.logRatio({ ...HR, est: 0.9 }).te, C.percentChange({ base: 50, pct: 10, pct_lower: 10, pct_upper: 20 }).lower, C.percentChange({ base: 50, pct: 20, pct_lower: 10, pct_upper: 20 }).upper], [Math.log(0.5), Math.log(0.9), 55, 60]);
+  t('every CI level left out means 95%', () => { const { level, ...d } = DCI, { level: l2, ...h } = HR; return [C.sdFromDiffCI(d).sd - C.sdFromDiffCI(DCI).sd, C.logRatio(h).se - C.logRatio(HR).se]; }, [0, 0]);
+  t('two values are enough for an SD', () => C.summarise([1, 3]), { n: 2, mean: 2, sd: Math.SQRT2 });
+  t('one person is enough for a percentage', () => C.eventsFromPercent({ pct: 100, n: 1, decimals: 0 }), { events: 1, fits: true });
+  t('percentages of large groups', () => C.eventsFromPercent({ pct: 50, n: 1000, decimals: 1 }), { events: 500, fits: true });
+  t('a percentage rounded up from a half fits', () => [C.eventsFromPercent({ pct: 13, n: 8, decimals: 0 }).fits, C.eventsFromPercent({ pct: 13.003, n: 8, decimals: 0 }).fits, C.eventsFromPercent({ pct: 12.55, n: 8, decimals: 1 }).fits, C.eventsFromPercent({ pct: 12.551, n: 8, decimals: 1 }).fits], [true, false, true, false]);
+  t('no skewness verdict when only the quartiles coincide', () => C.fromMedian({ n: 40, min: 1, q1: 3, med: 3, q3: 3, max: 9 }).skew.skewed, null);
+  t('the R code itself', () => C.rMedianCode({ n: 30, q1: 0.5, med: 4, q3: 6 }, 'bc'), 'local({ set.seed(1); r <- estmeansd::bc.mean.sd(q1.val = 0.5, med.val = 4, q3.val = 6, n = 30); list(mean = r$est.mean, sd = r$est.sd) })');
+  t('quantile estimation accepts negative values', () => typeof C.rMedianCode({ n: 30, q1: -5, med: 4, q3: 6 }, 'qe'), 'string');
+  t('inputs are left alone', () => { const g = [{ n: 7, mean: 2, sd: 1.5 }, { n: 9, mean: 3, sd: 1 }], b = JSON.stringify(g); C.combineGroups(g); return JSON.stringify(g) === b; }, true);
+  return { pass, fails };
+}
+
+const lib = await import(`../assets/convert.js?t=${Date.now()}`).catch(() => ({}));
+const show = res => { document.getElementById('sum').textContent = `${res.pass} passed, ${res.fails.length} failed. DONE`; document.getElementById('t').innerHTML = ''; for (const f of res.fails) { const tr = document.createElement('tr'); tr.className = 'fail'; for (const x of f) tr.insertCell().textContent = x; document.getElementById('t').append(tr); } };
+window.runConvert = runConvert; window.convertResult = runConvert(lib); show(window.convertResult);
+
+// The methods that run in R (quantile estimation, Box-Cox, Cai): the code the library writes, run in the site's own R.
+if (new URLSearchParams(location.search).has('r')) {
+  const out = document.getElementById('r'); out.textContent = 'R methods: starting R…';
+  const { ensurePackages, results } = await import('../assets/engine.js');
+  await ensurePackages(['estmeansd']);
+  let pass = 0; const fails = [];
+  for (const c of DATA.median) for (const m of ['qe', 'bc', 'cai']) {
+    const code = lib.rMedianCode?.(c.in, m);
+    if (c.out.error?.[m]) { code?.error ? pass++ : fails.push([c.id, m, 'should be refused']); continue; }
+    const v = await results(code).catch(e => ({ error: e.message })), got = v.value ?? v;
+    // R hands the page about 7 digits or more, so this is compared to 6.
+    [[got.mean, c.out.mean[m]], [got.sd, c.out.sd[m]]].every(([a, b]) => Math.abs(a - b) <= 1e-6 * Math.max(1e-3, Math.abs(b))) ? pass++ : fails.push([c.id, m, JSON.stringify(v)]);
+  }
+  window.convertR = { pass, fails }; out.textContent = `R methods: ${pass} passed, ${fails.length} failed. DONE`;
+}
+</script></body></html>

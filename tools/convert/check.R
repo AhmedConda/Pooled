@@ -106,5 +106,16 @@ for (x in V) { i <- x[["in"]]; o <- x$out; id <- x$id; z <- if (!is.null(i$p)) q
   lhr <- switch(x$kind, m1 = (i$or - i$er) / v, m2a = i$oe / i$v, m2b = , m2c = , m3 = , m4 = , m5 = , m6 = log(i$hr), i$direction * z / sqrt(v))
   near(paste(id, "V"), o$v, v); near(paste(id, "ln(HR)"), o$lnhr, lhr); near(paste(id, "SE"), o$se, 1 / sqrt(v)); near(paste(id, "O-E"), o$oe, lhr * v); near(paste(id, "HR"), o$hr, exp(lhr)) }
 
+# ---- Wan's printed tables at every sample size, and the t and normal quantiles
+L <- cases("lookup"); has(L, c("wan_iqr", "wan_range", "t", "z"), "lookup")
+for (x in L) { i <- x[["in"]]; o <- x$out; v <- unlist(o)
+  if (x$kind == "wan_iqr") { n <- unlist(i$n); ok("Wan IQR covers every n from 2 to 205", identical(as.numeric(n), as.numeric(2:205)))
+    # The table is for n = 4Q + 1, so compare there; between those it holds the next step's value.
+    for (k in which(n %% 4 == 1 & n >= 9)) near(paste("Wan IQR SD at n", n[k]), v[k], (i$q3 - i$q1) / (2 * z_iqr(n[k])), 0.006) }
+  if (x$kind == "wan_range") { n <- unlist(i$n); ok("Wan range covers every n from 2 to 55", identical(as.numeric(n), as.numeric(2:55)))
+    for (k in seq_along(n)) near(paste("Wan range SD at n", n[k]), v[k], (i$max - i$min) / integrate(function(x) 1 - pnorm(x)^n[k] - (1 - pnorm(x))^n[k], -Inf, Inf, rel.tol = 1e-10)$value, if (n[k] > 50) 0.01 else 6e-4) }
+  if (x$kind == "t") { tail <- unlist(i$tail); near(paste(x$id, "covers"), length(v), length(tail)); for (k in seq_along(v)) near(paste(x$id, "tail", tail[k]), pt(v[k], i$df, lower.tail = FALSE), tail[k], 1e-9) }
+  if (x$kind == "z") { tail <- unlist(i$tail); near(paste(x$id, "covers"), length(v), length(tail)); for (k in seq_along(v)) near(paste("z, tail", tail[k]), pnorm(v[k], lower.tail = FALSE), tail[k], 1e-9) } }
+
 cat(sprintf("%d checks passed, %d failed\n", n_ok, fails))
 quit(status = if (fails) 1 else 0)

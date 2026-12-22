@@ -53,6 +53,7 @@
     </a>
     <nav aria-label="Main">
       <a href="#analyze" data-nav="analyze">Analyze</a>
+      <a href="#convert" data-nav="convert">Convert</a>
       <a href="#learn" data-nav="learn">Learn</a>
       <a href="#about" data-nav="about">About</a>
     </nav>
@@ -357,6 +358,14 @@
 </section>
 
 <!-- ============ LEARN ============ -->
+<section class="view" data-view="convert" aria-labelledby="conv-h" hidden>
+  <div class="band cv-band">
+    <h1 id="conv-h">Convert</h1>
+    <p class="lede">Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.</p>
+    <div id="convert"></div>
+  </div>
+</section>
+
 <section class="view" data-view="learn" aria-labelledby="learn-h" hidden>
   <nav class="rail" id="learn-rail" aria-label="Contents">
     <p class="rail-h">Contents</p>
@@ -521,7 +530,8 @@
       <p class="lede">Pooled is a free meta-analysis tool for people writing their first systematic review who need a correct forest plot without learning R first, and for R users who want a quick check or a starting script.</p>
 
       <h2>How the numbers are produced</h2>
-      <p>Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package (netmeta for network meta-analysis, metafor through meta for meta-regression, RTSA for trial sequential analysis), runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.</p>
+      <p>For an analysis, Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package (netmeta for network meta-analysis, metafor through meta for meta-regression, RTSA for trial sequential analysis), runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.</p>
+      <p>The Convert page is different: its formulas run in Pooled’s own code, and each one is tested against R, the Cochrane Handbook’s formulas or the original paper. The McGrath and Cai methods run in R’s estmeansd package.</p>
       <p class="versions" id="about-versions">R and meta versions appear here once R has started.</p>
 
       <h2>How it is checked</h2>
@@ -617,7 +627,7 @@
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
   </div>
 </footer>
 

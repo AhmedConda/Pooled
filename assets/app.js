@@ -211,7 +211,7 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'learn', 'about', 'library', 'profile', 'privacy'];
+const VIEWS = ['home', 'analyze', 'convert', 'learn', 'about', 'library', 'profile', 'privacy'];
 const viewTitle = v => v === 'home' ? 'Pooled' : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 function route() {
   const h = location.hash.slice(1);
@@ -221,10 +221,20 @@ function route() {
   document.title = viewTitle(view);
   if (view === 'library') renderLibrary();
   if (view === 'profile') renderProfile();
+  if (view === 'convert') showConvert();
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 addEventListener('hashchange', route);
+// The Convert page loads the first time it is opened (convert-page.js).
+let converter = null;
+function showConvert() {
+  converter ??= import('./convert-page.js').then(m => m.initConvert({
+    host: $('convert'), t, copy: copyText, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
+    store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
+  })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+}
+onLang.push(() => converter?.then(c => c?.redraw()));
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }

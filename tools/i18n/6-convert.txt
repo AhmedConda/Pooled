@@ -1,0 +1,741 @@
+# The Convert page.
+
+en: Convert
+tr: Dönüştür
+ar: التحويل
+
+en: Conversions
+tr: Dönüşümler
+ar: التحويلات
+
+en: Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.
+tr: Makaleler çoğu zaman medyan, standart hata veya p değeri verir. Bunları meta-analizin gerektirdiği ortalama ve SS değerlerine çevirin: makalenin verdiğini seçin, sayıları yazın ve sonucu kopyalayın.
+ar: كثيرًا ما تذكر الأبحاث الوسيط أو الخطأ المعياري أو قيمة p. حوّلها إلى المتوسط والانحراف المعياري اللذين يحتاجهما التحليل التلوي: اختر ما يذكره البحث، واكتب الأرقام، وانسخ النتيجة.
+
+en: This page could not load. Check your connection and reload.
+tr: Bu sayfa yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.
+ar: تعذّر تحميل هذه الصفحة. تحقق من اتصالك وأعد التحميل.
+
+en: The Convert page is different: its formulas run in Pooled’s own code, and each one is tested against R, the Cochrane Handbook’s formulas or the original paper. The McGrath and Cai methods run in R’s estmeansd package.
+tr: Dönüştür sayfası farklıdır: formülleri Pooled’ın kendi kodunda çalışır ve her biri R’a, Cochrane El Kitabı’nın formüllerine veya özgün makaleye karşı test edilir. McGrath ve Cai yöntemleri R’ın estmeansd paketinde çalışır.
+ar: تختلف صفحة التحويل: تعمل معادلاتها في شيفرة Pooled نفسها، وتُختبر كل منها مقابل R أو معادلات دليل Cochrane أو البحث الأصلي. وتعمل طريقتا McGrath وCai في حزمة estmeansd في R.
+
+en: Medians
+tr: Medyanlar
+ar: الوسيط
+
+en: Median and IQR
+tr: Medyan ve IQR
+ar: الوسيط والمدى الربيعي
+
+en: mean and SD
+tr: ortalama ve SS
+ar: المتوسط والانحراف المعياري
+
+en: Median and range
+tr: Medyan ve aralık
+ar: الوسيط والمدى
+
+en: Median, IQR and range
+tr: Medyan, IQR ve aralık
+ar: الوسيط والمدى الربيعي والمدى
+
+en: One group
+tr: Tek grup
+ar: مجموعة واحدة
+
+en: Standard error
+tr: Standart hata
+ar: الخطأ المعياري
+
+en: SD
+tr: SS
+ar: الانحراف المعياري
+
+en: CI of a mean
+tr: Bir ortalamanın GA’sı
+ar: فترة ثقة متوسط
+
+en: Baseline and final values
+tr: Başlangıç ve son değerler
+ar: القيم الأولية والنهائية
+
+en: change from baseline
+tr: başlangıca göre değişim
+ar: التغيّر عن القيمة الأولية
+
+en: Correlation from three SDs
+tr: Üç SS’den korelasyon
+ar: الارتباط من ثلاثة انحرافات معيارية
+
+en: r
+tr: r
+ar: r
+
+en: Percent change
+tr: Yüzde değişim
+ar: التغيّر المئوي
+
+en: final mean
+tr: son ortalama
+ar: المتوسط النهائي
+
+en: Two groups
+tr: İki grup
+ar: مجموعتان
+
+en: Difference and its p value
+tr: Fark ve p değeri
+ar: الفرق وقيمة p
+
+en: CI of a difference
+tr: Bir farkın GA’sı
+ar: فترة ثقة فرق
+
+en: p value only
+tr: Yalnızca p değeri
+ar: قيمة p فقط
+
+en: SMD
+tr: SMD
+ar: SMD
+
+en: Means and SDs
+tr: Ortalamalar ve SS’ler
+ar: المتوسطات والانحرافات المعيارية
+
+en: Cohen’s d
+tr: Cohen d
+ar: Cohen’s d
+
+en: Hedges’ g
+tr: Hedges g
+ar: Hedges’ g
+
+en: Other
+tr: Diğer
+ar: أخرى
+
+en: Several subgroups
+tr: Birkaç alt grup
+ar: عدة مجموعات فرعية
+
+en: one group
+tr: tek grup
+ar: مجموعة واحدة
+
+en: Individual values
+tr: Tek tek değerler
+ar: القيم الفردية
+
+en: Percentage of people
+tr: Kişi yüzdesi
+ar: نسبة الأشخاص
+
+en: number of events
+tr: olay sayısı
+ar: عدد الأحداث
+
+en: HR, OR or RR with its CI
+tr: GA’sıyla HR, OR veya RR
+ar: HR أو OR أو RR مع فترة الثقة
+
+en: log effect and SE
+tr: log etki ve SH
+ar: لوغاريتم التأثير والخطأ المعياري
+
+en: What does the paper give?
+tr: Makale ne veriyor?
+ar: ماذا يذكر البحث؟
+
+en: Clear
+tr: Temizle
+ar: مسح
+
+en: For a median with its quartiles, such as 4 (2 to 6).
+tr: Çeyrekleriyle verilen bir medyan için; örneğin 4 (2 – 6).
+ar: لوسيط مع ربيعيّيه، مثل 4 (من 2 إلى 6).
+
+en: n
+tr: n
+ar: n
+
+en: Q1
+tr: Q1
+ar: Q1
+
+en: Median
+tr: Medyan
+ar: الوسيط
+
+en: Q3
+tr: Q3
+ar: Q3
+
+en: default
+tr: varsayılan
+ar: الافتراضي
+
+en: For skewed data (runs in R)
+tr: Çarpık veriler için (R’da çalışır)
+ar: للبيانات الملتوية (تعمل في R)
+
+en: Mean by
+tr: Ortalama yöntemi
+ar: طريقة المتوسط
+
+en: SD by
+tr: SS yöntemi
+ar: طريقة الانحراف المعياري
+
+en: Why this method?
+tr: Neden bu yöntem?
+ar: لماذا هذه الطريقة؟
+
+en: The mean uses Luo 2018, the default: it weighs the numbers by sample size and had the smallest error in simulations.
+tr: Ortalama, varsayılan yöntem olan Luo 2018 ile hesaplanır: sayıları örneklem büyüklüğüne göre ağırlıklandırır ve simülasyonlarda en küçük hatayı vermiştir.
+ar: يُحسب المتوسط بطريقة Luo 2018 الافتراضية: فهي ترجّح الأرقام بحسب حجم العينة وكان خطؤها الأصغر في المحاكاة.
+
+en: The mean uses Wan 2014, a simple weighted average of the numbers. It is widely used, but Luo 2018 is usually closer.
+tr: Ortalama, sayıların basit bir ağırlıklı ortalaması olan Wan 2014 ile hesaplanır. Yaygın kullanılır, ancak Luo 2018 genellikle gerçeğe daha yakındır.
+ar: يُحسب المتوسط بطريقة Wan 2014، وهي متوسط مرجّح بسيط للأرقام. إنها شائعة الاستخدام، لكن Luo 2018 أقرب عادةً.
+
+en: The SD uses Wan 2014, which divides the IQR or range by a number that depends on the sample size. It stays close to the true SD in small and large studies.
+tr: SS, IQR’yi veya aralığı örneklem büyüklüğüne bağlı bir sayıya bölen Wan 2014 ile hesaplanır. Küçük ve büyük çalışmalarda gerçek SS’ye yakın kalır.
+ar: يُحسب الانحراف المعياري بطريقة Wan 2014 التي تقسم المدى الربيعي أو المدى على عدد يعتمد على حجم العينة. وتبقى قريبة من القيمة الحقيقية في الدراسات الصغيرة والكبيرة.
+
+en: The SD uses Shi 2020, the default when a paper gives both the IQR and the range: it combines the two, weighted by sample size.
+tr: SS, makale hem IQR’yi hem aralığı verdiğinde varsayılan olan Shi 2020 ile hesaplanır: ikisini örneklem büyüklüğüne göre ağırlıklandırarak birleştirir.
+ar: يُحسب الانحراف المعياري بطريقة Shi 2020، وهي الافتراضية عندما يذكر البحث المدى الربيعي والمدى معًا: إذ تجمع بينهما بترجيح يعتمد على حجم العينة.
+
+en: The SD is the IQR divided by 1.35, as in the Cochrane Handbook. This suits large, symmetrical samples; in small ones the SD comes out too low.
+tr: SS, Cochrane El Kitabı’ndaki gibi IQR’nin 1.35’e bölünmesidir. Büyük ve simetrik örneklemlere uygundur; küçüklerde SS olduğundan düşük çıkar.
+ar: الانحراف المعياري هو المدى الربيعي مقسومًا على 1.35 كما في دليل Cochrane. يناسب ذلك العينات الكبيرة المتناظرة؛ أما في الصغيرة فيكون الناتج أقل من الحقيقي.
+
+en: The SD uses the Hozo 2005 formula, which ignores the sample size: it comes out too low in small studies and too high in large ones.
+tr: SS, örneklem büyüklüğünü dikkate almayan Hozo 2005 formülüyle hesaplanır: küçük çalışmalarda düşük, büyüklerde yüksek çıkar.
+ar: يُحسب الانحراف المعياري بمعادلة Hozo 2005 التي تتجاهل حجم العينة: فيكون أقل من الحقيقي في الدراسات الصغيرة وأعلى منه في الكبيرة.
+
+en: The SD uses the Hozo 2005 rule of thumb: the formula up to 15 people, range / 4 up to 70, and range / 6 above that. It is a rough guide.
+tr: SS, Hozo 2005’in pratik kuralıyla hesaplanır: 15 kişiye kadar formül, 70 kişiye kadar aralık / 4, daha fazlasında aralık / 6. Kaba bir yaklaşımdır.
+ar: يُحسب الانحراف المعياري بقاعدة Hozo 2005 التقريبية: المعادلة حتى 15 شخصًا، ثم المدى مقسومًا على 4 حتى 70، ثم على 6 لما فوق ذلك. إنها تقدير تقريبي.
+
+en: The SD uses Bland 2015, which takes all five numbers but ignores the sample size.
+tr: SS, beş sayının tümünü kullanan ama örneklem büyüklüğünü dikkate almayan Bland 2015 ile hesaplanır.
+ar: يُحسب الانحراف المعياري بطريقة Bland 2015 التي تستخدم الأرقام الخمسة كلها لكنها تتجاهل حجم العينة.
+
+en: Quantile estimation (McGrath 2020) tries several shapes, some of them skewed, and keeps the one that fits best. It gives the mean and SD together.
+tr: Kantil tahmini (McGrath 2020), bazıları çarpık olan birkaç dağılım dener ve en iyi uyanı seçer. Ortalamayı ve SS’yi birlikte verir.
+ar: يجرّب تقدير الكميّات (McGrath 2020) عدة توزيعات، بعضها ملتوٍ، ويختار الأنسب منها. وهو يعطي المتوسط والانحراف المعياري معًا.
+
+en: Box-Cox (McGrath 2020) looks for a transformation that makes the numbers symmetrical, then converts back. It gives the mean and SD together and needs numbers above 0.
+tr: Box-Cox (McGrath 2020), sayıları simetrik yapan bir dönüşüm arar, sonra geri çevirir. Ortalamayı ve SS’yi birlikte verir; 0’dan büyük sayılar gerektirir.
+ar: تبحث طريقة Box-Cox (McGrath 2020) عن تحويل يجعل الأرقام متناظرة ثم تعيدها إلى مقياسها. وهي تعطي المتوسط والانحراف المعياري معًا وتحتاج إلى أرقام أكبر من 0.
+
+en: Cai 2021 is a likelihood version of the Box-Cox method. It gives the mean and SD together, needs numbers above 0, and can be far off, so compare it with Wan 2014.
+tr: Cai 2021, Box-Cox yönteminin olabilirliğe dayalı bir sürümüdür. Ortalamayı ve SS’yi birlikte verir, 0’dan büyük sayılar gerektirir ve çok sapabilir; bu yüzden Wan 2014 ile karşılaştırın.
+ar: طريقة Cai 2021 نسخة من Box-Cox تعتمد على الإمكان الأعظم. تعطي المتوسط والانحراف المعياري معًا، وتحتاج إلى أرقام أكبر من 0، وقد تبتعد كثيرًا عن الصواب، لذا قارنها بطريقة Wan 2014.
+
+en: The result appears here once the boxes are filled in.
+tr: Kutular doldurulunca sonuç burada görünür.
+ar: تظهر النتيجة هنا بعد ملء الخانات.
+
+en: These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. Try a method for skewed data, or repeat the analysis without this study.
+tr: Bu sayılar çarpık görünüyor (Shi 2023 testi); ortalama ve SS onları iyi anlatmaz. Çarpık veriler için bir yöntem deneyin veya analizi bu çalışma olmadan yineleyin.
+ar: تبدو هذه الأرقام ملتوية (اختبار Shi 2023)، لذا لا يصفها المتوسط والانحراف المعياري جيدًا. جرّب طريقة للبيانات الملتوية، أو أعد التحليل من دون هذه الدراسة.
+
+en: These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. Consider repeating the analysis without this study.
+tr: Bu sayılar çarpık görünüyor (Shi 2023 testi); ortalama ve SS onları iyi anlatmaz. Analizi bu çalışma olmadan yinelemeyi düşünün.
+ar: تبدو هذه الأرقام ملتوية (اختبار Shi 2023)، لذا لا يصفها المتوسط والانحراف المعياري جيدًا. فكّر في إعادة التحليل من دون هذه الدراسة.
+
+en: The skewness test (Shi 2023) finds no clear sign of skew.
+tr: Çarpıklık testi (Shi 2023) belirgin bir çarpıklık bulmuyor.
+ar: لا يجد اختبار الالتواء (Shi 2023) علامة واضحة على الالتواء.
+
+en: An SD of 0 cannot be used in a meta-analysis. Check these numbers against the paper.
+tr: 0 olan bir SS meta-analizde kullanılamaz. Bu sayıları makaleyle karşılaştırın.
+ar: لا يمكن استخدام انحراف معياري يساوي 0 في التحليل التلوي. راجع هذه الأرقام في البحث.
+
+en: This SD is far from the one by Wan 2014 ({sd}). These methods can go badly wrong in small or very skewed samples, so do not use it unless you can explain the gap.
+tr: Bu SS, Wan 2014 sonucundan ({sd}) çok uzak. Bu yöntemler küçük veya çok çarpık örneklemlerde ciddi biçimde yanılabilir; farkı açıklayamıyorsanız kullanmayın.
+ar: هذا الانحراف المعياري بعيد عن نتيجة Wan 2014 ({sd}). قد تخطئ هذه الطرق كثيرًا في العينات الصغيرة أو شديدة الالتواء، فلا تستخدمه ما لم تستطع تفسير الفرق.
+
+en: For a median with the smallest and largest value.
+tr: En küçük ve en büyük değeriyle verilen bir medyan için.
+ar: لوسيط مع أصغر قيمة وأكبر قيمة.
+
+en: Minimum
+tr: En küçük
+ar: أصغر قيمة
+
+en: Maximum
+tr: En büyük
+ar: أكبر قيمة
+
+en: Hozo 2005, range / 4 or / 6
+tr: Hozo 2005, aralık / 4 veya / 6
+ar: Hozo 2005، المدى ÷ 4 أو ÷ 6
+
+en: For a median with both its quartiles and the smallest and largest value.
+tr: Hem çeyrekleri hem en küçük ve en büyük değeriyle verilen bir medyan için.
+ar: لوسيط مع ربيعيّيه ومع أصغر قيمة وأكبر قيمة.
+
+en: For a mean ± SE (also written SEM). It works the other way round too.
+tr: Ortalama ± SH için (SEM olarak da yazılır). Ters yönde de çalışır.
+ar: لمتوسط ± الخطأ المعياري (يُكتب أيضًا SE أو SEM). ويعمل في الاتجاه المعاكس أيضًا.
+
+en: SE to SD
+tr: SH’den SS’ye
+ar: من الخطأ المعياري إلى الانحراف المعياري
+
+en: SD to SE
+tr: SS’den SH’ye
+ar: من الانحراف المعياري إلى الخطأ المعياري
+
+en: How it is worked out
+tr: Nasıl hesaplanıyor?
+ar: كيف تُحسب؟
+
+en: SD = SE × √n.
+tr: SS = SH × √n.
+ar: ⁦SD = SE × √n⁩
+
+en: SE = SD / √n.
+tr: SH = SS / √n.
+ar: ⁦SE = SD / √n⁩
+
+en: For the confidence interval of one group’s mean, not of a difference between groups.
+tr: Gruplar arasındaki farkın değil, tek bir grubun ortalamasının güven aralığı için.
+ar: لفترة ثقة متوسط مجموعة واحدة، وليس لفرق بين المجموعات.
+
+en: Lower limit
+tr: Alt sınır
+ar: الحد الأدنى
+
+en: Upper limit
+tr: Üst sınır
+ar: الحد الأعلى
+
+en: CI level
+tr: GA düzeyi
+ar: مستوى الثقة
+
+en: t distribution (default)
+tr: t dağılımı (varsayılan)
+ar: توزيع t (الافتراضي)
+
+en: z (1.96 for a 95% CI)
+tr: z (%95 GA için 1.96)
+ar: z ‏(1.96 لفترة ثقة 95%)
+
+en: Method
+tr: Yöntem
+ar: الطريقة
+
+en: The t distribution is right at every sample size, and the same as z in large samples. Choose z only if the paper says it used 1.96.
+tr: t dağılımı her örneklem büyüklüğünde doğrudur ve büyük örneklemlerde z ile aynıdır. z’yi yalnızca makale 1.96 kullandığını söylüyorsa seçin.
+ar: توزيع t صحيح عند كل حجم للعينة، ويطابق z في العينات الكبيرة. لا تختر z إلا إذا ذكر البحث أنه استخدم 1.96.
+
+en: The mean is the middle of the interval.
+tr: Ortalama, aralığın tam ortasıdır.
+ar: المتوسط هو منتصف الفترة.
+
+en: For one group measured twice, when the paper gives no SD for the change.
+tr: İki kez ölçülen tek bir grup için; makale değişimin SS’sini vermediğinde.
+ar: لمجموعة واحدة قيست مرتين، عندما لا يذكر البحث الانحراف المعياري للتغيّر.
+
+en: Mean and SD
+tr: Ortalama ve SS
+ar: المتوسط والانحراف المعياري
+
+en: Mean with its CI
+tr: GA’sıyla ortalama
+ar: المتوسط مع فترة ثقته
+
+en: Mean and SE
+tr: Ortalama ve SH
+ar: المتوسط والخطأ المعياري
+
+en: Each time, the paper gives
+tr: Makale her ölçüm için ne veriyor?
+ar: يذكر البحث عند كل قياس
+
+en: Baseline
+tr: Başlangıç
+ar: القياس الأولي
+
+en: Final
+tr: Son
+ar: القياس النهائي
+
+en: Correlation (r)
+tr: Korelasyon (r)
+ar: الارتباط (r)
+
+en: Between the two measurements. Take it from a study in your review if one gives it; 0.5 is a common assumption.
+tr: İki ölçüm arasındaki korelasyon. Derlemenizdeki bir çalışma veriyorsa oradan alın; 0.5 yaygın bir varsayımdır.
+ar: بين القياسين. خذه من دراسة في مراجعتك إن ذكرته إحداها؛ و0.5 افتراض شائع.
+
+en: The SD of a change depends on how strongly the two measurements go together (r): the higher r is, the smaller the SD. This is the Cochrane Handbook formula.
+tr: Bir değişimin SS’si, iki ölçümün ne kadar birlikte değiştiğine (r) bağlıdır: r büyüdükçe SS küçülür. Bu, Cochrane El Kitabı’nın formülüdür.
+ar: يعتمد الانحراف المعياري للتغيّر على قوة الارتباط بين القياسين (r): كلما زاد r صغر الانحراف المعياري. هذه معادلة دليل Cochrane.
+
+en: Mean change
+tr: Ortalama değişim
+ar: متوسط التغيّر
+
+en: SD of the change
+tr: Değişimin SS’si
+ar: الانحراف المعياري للتغيّر
+
+en: The change is final minus baseline.
+tr: Değişim, son değer eksi başlangıç değeridir.
+ar: التغيّر هو القيمة النهائية ناقص الأولية.
+
+en: Unless a study reported it, r = {r} is an assumption. State it in your methods and repeat the analysis with the SDs below.
+tr: Bir çalışma bildirmediyse r = {r} bir varsayımdır. Bunu yöntem bölümünde belirtin ve analizi aşağıdaki SS’lerle yineleyin.
+ar: ما لم تذكره دراسة، فإن ⁦r = {r}⁩ افتراض. اذكره في قسم الطرق وأعد التحليل بالانحرافات المعيارية أدناه.
+
+en: If r were different
+tr: r farklı olsaydı
+ar: لو كان r مختلفًا
+
+en: For a study that gives the SD at baseline, at the end and of the change. Use its r for the studies that leave the change SD out.
+tr: Başlangıçtaki, sondaki ve değişimin SS’sini veren bir çalışma için. Bulduğunuz r’yi değişim SS’sini vermeyen çalışmalarda kullanın.
+ar: لدراسة تذكر الانحراف المعياري عند البداية وعند النهاية وللتغيّر. استخدم r الناتج في الدراسات التي لا تذكر الانحراف المعياري للتغيّر.
+
+en: SD at baseline
+tr: Başlangıçtaki SS
+ar: الانحراف المعياري الأولي
+
+en: Final SD
+tr: Son SS
+ar: الانحراف المعياري النهائي
+
+en: This is the Cochrane Handbook formula for a change SD, solved for r.
+tr: Bu, Cochrane El Kitabı’nın değişim SS’si formülünün r için çözülmüş hâlidir.
+ar: هذه معادلة دليل Cochrane للانحراف المعياري للتغيّر، محلولة لإيجاد r.
+
+en: For a baseline mean and a percent change. Type a reduction as a negative number.
+tr: Başlangıç ortalaması ve yüzde değişim için. Azalmayı eksi sayı olarak yazın.
+ar: لمتوسط أولي مع تغيّر مئوي. اكتب الانخفاض رقمًا سالبًا.
+
+en: Baseline mean
+tr: Başlangıç ortalaması
+ar: المتوسط الأولي
+
+en: Change, %
+tr: Değişim, %
+ar: التغيّر، %
+
+en: Lower limit, %
+tr: Alt sınır, %
+ar: الحد الأدنى، %
+
+en: Upper limit, %
+tr: Üst sınır, %
+ar: الحد الأعلى، %
+
+en: CI of the change (optional)
+tr: Değişimin GA’sı (isteğe bağlı)
+ar: فترة ثقة التغيّر (اختياري)
+
+en: Final mean = baseline × (1 + change / 100). The limits are scaled the same way.
+tr: Son ortalama = başlangıç × (1 + değişim / 100). Sınırlar da aynı şekilde ölçeklenir.
+ar: المتوسط النهائي = المتوسط الأولي × (1 + التغيّر ÷ 100). ويُحوَّل الحدّان بالطريقة نفسها.
+
+en: Final mean
+tr: Son ortalama
+ar: المتوسط النهائي
+
+en: This is approximate, because it ignores how much baseline values vary between people.
+tr: Bu yaklaşık bir sonuçtur; çünkü başlangıç değerlerinin kişiler arasında ne kadar değiştiğini dikkate almaz.
+ar: هذه نتيجة تقريبية، لأنها تتجاهل مدى اختلاف القيم الأولية بين الأشخاص.
+
+en: For a difference between two means with a p value from a t test.
+tr: t testinden p değeriyle verilen, iki ortalama arasındaki fark için.
+ar: لفرق بين متوسطين مع قيمة p من اختبار t.
+
+en: Difference in means
+tr: Ortalamalar arası fark
+ar: الفرق بين المتوسطين
+
+en: For “p < 0.001”, type 0.001. The SD then comes out a little too large, which is the cautious side.
+tr: “p < 0.001” için 0.001 yazın. O zaman SS biraz büyük çıkar; bu, temkinli yöndür.
+ar: إذا ذُكر “⁦p < 0.001⁩” فاكتب 0.001. عندها يكون الانحراف المعياري أكبر قليلًا، وهو الجانب الحذر.
+
+en: Two-tailed
+tr: İki yönlü
+ar: ثنائي الطرف
+
+en: One-tailed
+tr: Tek yönlü
+ar: أحادي الطرف
+
+en: Type of test
+tr: Test türü
+ar: نوع الاختبار
+
+en: n, group 1
+tr: n, grup 1
+ar: n، المجموعة 1
+
+en: n, group 2
+tr: n, grup 2
+ar: n، المجموعة 2
+
+en: The p value gives t, t gives the standard error of the difference, and that gives the SD. This is the Cochrane Handbook method.
+tr: p değerinden t, t’den farkın standart hatası, ondan da SS bulunur. Bu, Cochrane El Kitabı’nın yöntemidir.
+ar: من قيمة p نحصل على t، ومن t على الخطأ المعياري للفرق، ومنه على الانحراف المعياري. هذه طريقة دليل Cochrane.
+
+en: SD in each group
+tr: Her gruptaki SS
+ar: الانحراف المعياري في كل مجموعة
+
+en: This assumes both groups have the same SD, so use it for both.
+tr: Bu, iki grubun SS’sinin aynı olduğunu varsayar; ikisi için de bunu kullanın.
+ar: يفترض هذا أن للمجموعتين الانحراف المعياري نفسه، فاستخدمه لكلتيهما.
+
+en: For the confidence interval of the difference between two means.
+tr: İki ortalama arasındaki farkın güven aralığı için.
+ar: لفترة ثقة الفرق بين متوسطين.
+
+en: For a t test’s p value when the paper gives no means. A p value has no direction, so you have to say which group was higher.
+tr: Makale ortalama vermediğinde t testinin p değeri için. p değerinin yönü yoktur; hangi grubun daha yüksek olduğunu sizin söylemeniz gerekir.
+ar: لقيمة p من اختبار t عندما لا يذكر البحث المتوسطات. ليس لقيمة p اتجاه، لذا عليك تحديد المجموعة الأعلى.
+
+en: For “p < 0.001”, type 0.001. The SMD then comes out a little too small, which is the cautious side.
+tr: “p < 0.001” için 0.001 yazın. O zaman SMD biraz küçük çıkar; bu, temkinli yöndür.
+ar: إذا ذُكر “⁦p < 0.001⁩” فاكتب 0.001. عندها يكون SMD أصغر قليلًا، وهو الجانب الحذر.
+
+en: Choose…
+tr: Seçin…
+ar: اختر…
+
+en: Group 1
+tr: Grup 1
+ar: المجموعة 1
+
+en: Group 2
+tr: Grup 2
+ar: المجموعة 2
+
+en: Which group was higher?
+tr: Hangi grup daha yüksekti?
+ar: أي المجموعتين كانت أعلى؟
+
+en: The p value gives t, and t with the group sizes gives d. Pool it with its SE as a generic effect.
+tr: p değerinden t, t ile grup büyüklüklerinden d bulunur. Bunu SH’siyle birlikte genel etki olarak havuzlayın.
+ar: من قيمة p نحصل على t، ومن t وحجم المجموعتين على d. اجمعه مع خطئه المعياري كتأثير عام.
+
+en: SMD (Cohen’s d)
+tr: SMD (Cohen d)
+ar: SMD ‏(Cohen’s d)
+
+en: A positive SMD means group 1 was higher.
+tr: Artı bir SMD, grup 1’in daha yüksek olduğu anlamına gelir.
+ar: القيمة الموجبة لـ SMD تعني أن المجموعة 1 كانت أعلى.
+
+en: To get Hedges’ g, take this d to the “Cohen’s d” card.
+tr: Hedges g için bu d’yi “Cohen d” kartına girin.
+ar: للحصول على Hedges’ g، أدخل قيمة d هذه في بطاقة “Cohen’s d”.
+
+en: For a table that lists every person’s value.
+tr: Her kişinin değerini listeleyen bir tablo için.
+ar: لجدول يسرد قيمة كل شخص.
+
+en: Values
+tr: Değerler
+ar: القيم
+
+en: Paste a column, or type them with spaces or commas between.
+tr: Bir sütun yapıştırın veya araya boşluk ya da virgül koyarak yazın.
+ar: الصق عمودًا، أو اكتبها مع مسافات أو فواصل بينها.
+
+en: This is the sample SD, which divides by n − 1.
+tr: Bu, n − 1’e bölünen örneklem SS’sidir.
+ar: هذا هو الانحراف المعياري للعينة، بالقسمة على ⁦n − 1⁩.
+
+en: These numbers do not fit together. Check them against the paper.
+tr: Bu sayılar birbiriyle uyuşmuyor. Makaleyle karşılaştırın.
+ar: هذه الأرقام لا تتوافق معًا. راجعها في البحث.
+
+en: For a paper that gives “30% of 40” instead of 12/40.
+tr: 12/40 yerine “40 kişinin %30’u” yazan bir makale için.
+ar: لبحث يذكر “30% من 40” بدلًا من ⁦12/40⁩.
+
+en: Percentage
+tr: Yüzde
+ar: النسبة المئوية
+
+en: Type it as printed: 12.0 and 12 are checked differently.
+tr: Basıldığı gibi yazın: 12.0 ile 12 farklı denetlenir.
+ar: اكتبها كما طُبعت: يُتحقق من 12.0 و12 بطريقتين مختلفتين.
+
+en: Total (n)
+tr: Toplam (n)
+ar: العدد الكلي (n)
+
+en: Events = percentage × n / 100, rounded to a whole number.
+tr: Olay = yüzde × n / 100, tam sayıya yuvarlanır.
+ar: الأحداث = النسبة المئوية × n ÷ 100، مقرّبة إلى عدد صحيح.
+
+en: {k} of {n} is {p}%, which matches.
+tr: {k} / {n} = %{p}; uyuşuyor.
+ar: {k} من {n} يساوي {p}%، وهذا مطابق.
+
+en: No whole number of people gives this percentage: {k} of {n} is {p}%. The paper may have used a different total.
+tr: Hiçbir tam kişi sayısı bu yüzdeyi vermiyor: {k} / {n} = %{p}. Makale farklı bir toplam kullanmış olabilir.
+ar: لا يعطي أي عدد صحيح من الأشخاص هذه النسبة: {k} من {n} يساوي {p}%. ربما استخدم البحث عددًا كليًا مختلفًا.
+
+en: For pooling ratios as a generic effect.
+tr: Oranları genel etki olarak havuzlamak için.
+ar: لتجميع النسب كتأثير عام.
+
+en: Ratio
+tr: Oran
+ar: النسبة
+
+en: SE = (ln of the upper limit − ln of the lower limit) / (2 × 1.96) for a 95% CI.
+tr: %95 GA için SH = (üst sınırın ln’i − alt sınırın ln’i) / (2 × 1.96).
+ar: لفترة ثقة 95%: الخطأ المعياري = (ln الحد الأعلى − ln الحد الأدنى) ÷ (2 × 1.96).
+
+en: Pooled’s “Ratios from papers” data type takes the ratio and its CI directly, so you only need this for other software.
+tr: Pooled’ın “Makalelerden oranlar” veri türü oranı ve GA’sını doğrudan alır; buna yalnızca başka yazılımlar için ihtiyacınız olur.
+ar: يأخذ نوع البيانات “نسب من الأبحاث” في Pooled النسبة وفترة ثقتها مباشرة، لذا لا تحتاج إلى هذا إلا لبرامج أخرى.
+
+en: For two groups measured on a scale that differs between studies.
+tr: Çalışmalar arasında farklı ölçeklerle ölçülen iki grup için.
+ar: لمجموعتين قيستا بمقياس يختلف بين الدراسات.
+
+en: Group {n}
+tr: Grup {n}
+ar: المجموعة {n}
+
+en: Hedges’ g (default)
+tr: Hedges g (varsayılan)
+ar: Hedges’ g ‏(الافتراضي)
+
+en: Type of SMD
+tr: SMD türü
+ar: نوع SMD
+
+en: Hedges’ g is the default because it corrects the small-sample bias in Cohen’s d. It uses the exact correction, as R’s meta package does.
+tr: Hedges g varsayılandır, çünkü Cohen d’deki küçük örneklem yanlılığını düzeltir. R’ın meta paketi gibi kesin düzeltmeyi kullanır.
+ar: Hedges’ g هو الافتراضي لأنه يصحّح انحياز العينات الصغيرة في Cohen’s d. ويستخدم التصحيح الدقيق كما تفعل حزمة meta في R.
+
+en: Cohen’s d comes out a little too large in small studies. Hedges’ g corrects this, so it is the default.
+tr: Cohen d küçük çalışmalarda biraz büyük çıkar. Hedges g bunu düzeltir; bu yüzden varsayılandır.
+ar: يكون Cohen’s d أكبر قليلًا من الحقيقي في الدراسات الصغيرة. ويصحّح Hedges’ g ذلك، ولهذا هو الافتراضي.
+
+en: For a paper that gives Cohen’s d, to match the Hedges’ g of your other studies.
+tr: Cohen d veren bir makale için; diğer çalışmalarınızdaki Hedges g ile uyumlu olsun diye.
+ar: لبحث يذكر Cohen’s d، ليتوافق مع Hedges’ g في دراساتك الأخرى.
+
+en: Hedges’ g is d times a small-sample correction. This uses the exact correction, as R’s meta package does.
+tr: Hedges g, d’nin küçük örneklem düzeltmesiyle çarpımıdır. Burada R’ın meta paketi gibi kesin düzeltme kullanılır.
+ar: Hedges’ g هو d مضروبًا في تصحيح للعينات الصغيرة. ويُستخدم هنا التصحيح الدقيق كما تفعل حزمة meta في R.
+
+en: For an arm split into parts, such as two doses or men and women, that your review counts as one group.
+tr: İki doz ya da kadın ve erkek gibi parçalara bölünmüş, ama derlemenizin tek grup saydığı bir kol için.
+ar: لذراع مقسّمة إلى أجزاء، مثل جرعتين أو رجال ونساء، تعدّها مراجعتك مجموعة واحدة.
+
+en: Add a group
+tr: Grup ekle
+ar: أضف مجموعة
+
+en: This is the Cochrane Handbook formula. It gives the same mean and SD as putting everyone in one group.
+tr: Bu, Cochrane El Kitabı’nın formülüdür. Herkesi tek grupta toplamakla aynı ortalamayı ve SS’yi verir.
+ar: هذه معادلة دليل Cochrane. وتعطي المتوسط والانحراف المعياري نفسيهما كما لو وُضع الجميع في مجموعة واحدة.
+
+en: Remove group {n}
+tr: {n}. grubu kaldır
+ar: أزل المجموعة {n}
+
+en: {a} cannot be smaller than {b}.
+tr: {a}, {b} değerinden küçük olamaz.
+ar: لا يمكن أن تقل قيمة {a} عن {b}.
+
+en: Type a whole number, 2 or more.
+tr: 2 veya daha büyük bir tam sayı yazın.
+ar: اكتب عددًا صحيحًا، 2 أو أكثر.
+
+en: Type a whole number, 1 or more.
+tr: 1 veya daha büyük bir tam sayı yazın.
+ar: اكتب عددًا صحيحًا، 1 أو أكثر.
+
+en: Type a number, such as 4.2.
+tr: Bir sayı yazın; örneğin 4.2.
+ar: اكتب رقمًا، مثل 4.2.
+
+en: Is this a decimal or a thousand? Type {a} or {b}.
+tr: Bu ondalık mı, binlik mi? {a} veya {b} yazın.
+ar: هل هذا كسر عشري أم ألف؟ اكتب {a} أو {b}.
+
+en: This cannot be negative.
+tr: Bu eksi olamaz.
+ar: لا يمكن أن يكون هذا سالبًا.
+
+en: The upper limit has to be larger than the lower limit.
+tr: Üst sınır, alt sınırdan büyük olmalı.
+ar: يجب أن يكون الحد الأعلى أكبر من الحد الأدنى.
+
+en: A correlation lies between -1 and 1.
+tr: Korelasyon -1 ile 1 arasındadır.
+ar: يقع الارتباط بين ⁦-1⁩ و1.
+
+en: No correlation fits these three SDs. Check them, for example that none of them is an SE.
+tr: Bu üç SS’ye uyan bir korelasyon yok. Onları kontrol edin; örneğin biri aslında SH olabilir.
+ar: لا يوجد ارتباط يناسب هذه الانحرافات المعيارية الثلاثة. تحقق منها، مثلًا من أن أيًا منها ليس خطأً معياريًا.
+
+en: This has to be above 0.
+tr: Bu, 0’dan büyük olmalı.
+ar: يجب أن يكون هذا أكبر من 0.
+
+en: This has to lie between the two limits.
+tr: Bu, iki sınırın arasında olmalı.
+ar: يجب أن يقع هذا بين الحدّين.
+
+en: A p value lies between 0 and 1.
+tr: p değeri 0 ile 1 arasındadır.
+ar: تقع قيمة p بين 0 و1.
+
+en: This p value means no difference at all, so it cannot give an SD.
+tr: Bu p değeri hiç fark olmadığı anlamına gelir; bu yüzden SS vermez.
+ar: تعني قيمة p هذه عدم وجود أي فرق، لذا لا يمكن استخراج انحراف معياري منها.
+
+en: With a difference of 0, the p value says nothing about the SD.
+tr: Fark 0 olduğunda p değeri SS hakkında bir şey söylemez.
+ar: عندما يكون الفرق 0 لا تدل قيمة p على الانحراف المعياري.
+
+en: At least one SD has to be above 0.
+tr: En az bir SS 0’dan büyük olmalı.
+ar: يجب أن يكون انحراف معياري واحد على الأقل أكبر من 0.
+
+en: “{x}” is not a number.
+tr: “{x}” bir sayı değil.
+ar: “{x}” ليس رقمًا.
+
+en: Type at least two values.
+tr: En az iki değer yazın.
+ar: اكتب قيمتين على الأقل.
+
+en: A percentage lies between 0 and 100.
+tr: Yüzde, 0 ile 100 arasındadır.
+ar: تقع النسبة المئوية بين 0 و100.
+
+en: Working in R… The first time takes up to a minute.
+tr: R’da hesaplanıyor… İlk seferde bir dakika kadar sürebilir.
+ar: يُحسب في R… قد تستغرق المرة الأولى دقيقة.
+
+en: Working in R…
+tr: R’da hesaplanıyor…
+ar: يُحسب في R…
+
+en: R could not work this out. Check your connection and try again, or choose another method.
+tr: R bunu hesaplayamadı. Bağlantınızı kontrol edip tekrar deneyin veya başka bir yöntem seçin.
+ar: تعذّر على R حساب ذلك. تحقق من اتصالك وحاول مرة أخرى، أو اختر طريقة أخرى.
+
+en: This method needs every number to be above 0. Choose another one.
+tr: Bu yöntem her sayının 0’dan büyük olmasını gerektirir. Başka bir yöntem seçin.
+ar: تحتاج هذه الطريقة إلى أن تكون كل الأرقام أكبر من 0. اختر طريقة أخرى.

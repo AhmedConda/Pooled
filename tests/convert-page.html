@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Convert page checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Convert page checks</b></p><p id="sum">Running…</p>
+<table id="tt"><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Drives the Convert page (assets/convert-page.js) as a user would: picks a card, types R's test cases
+// into the boxes and reads the answers off the screen. The formulas themselves are checked in convert.html.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = got === want) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const data = async f => (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases;
+const [median, spread, between, groups, ratio] = await Promise.all(['median', 'spread', 'between', 'groups', 'ratio'].map(data));
+const { initConvert, readNumber } = await import(`../assets/convert-page.js?t=${Date.now()}`).catch(() => ({}));
+const [tr, ar] = (await Promise.all(['tr', 'ar'].map(l => import(`../assets/i18n/${l}.js?t=${Date.now()}`)))).map(m => m.default);
+
+const used = new Set(), copied = [], rCalls = [];
+let saved = {}, rReply = async () => ({ ok: true, value: { mean: 4.5, sd: 3.25 } });
+const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; };
+const host = document.getElementById('host');
+const start = () => { host.replaceChildren(); const d = host.appendChild(document.createElement('div')); return initConvert({ host: d, t, copy: x => copied.push(x), runR: code => { rCalls.push(code); return rReply(); }, store: { read: () => structuredClone(saved), write: x => { saved = structuredClone(x); } } }); };
+const $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)];
+const pick = id => { $(`button[data-card="${id}"]`).click(); };
+const type = (k, v, blur = true) => { const el = $(`[data-k="${k}"]`); if (!el) throw new Error(`no box ${k}`); el.value = v; if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change', { bubbles: true })); else { el.dispatchEvent(new Event('input', { bubbles: true })); if (blur) el.dispatchEvent(new Event('change', { bubbles: true })); } };
+const fill = o => { for (const k in o) type(k, String(o[k])); };
+const clear = () => $('[data-act="clear"]').click();
+const out = k => $(`[data-out="${k}"]`)?.textContent ?? null;
+const err = k => $(`[data-err="${k}"]`)?.textContent || '';
+const notes = () => $$('.cv-note').map(x => x.textContent).join(' | ');
+const near = (label, got, want) => check(label, got, want, got !== null && got !== '' && Math.abs(Number(got) - want) <= 6e-6 * Math.max(1e-6, Math.abs(want)));   // shown to 6 significant digits
+const tick = () => new Promise(r => setTimeout(r, 0));
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+
+const CARDS = ['iqr', 'range', 'five', 'se', 'ci', 'change', 'corr', 'pct', 'p_sd', 'ci_sd', 'p_smd', 'smd', 'g', 'combine', 'list', 'events', 'ratio'];
+await step('page starts', () => { start(); });
+await step('cards', () => {
+  check('every conversion has a card', $$('button[data-card]').map(b => b.dataset.card).join(), CARDS.join());
+  check('only one card is open', $$('.cv-card').length, 1);
+  check('the phone menu lists the same cards', $$('[data-pick] option').map(o => o.value).join(), CARDS.join());
+});
+const pct = l => String(Math.round(l * 100));
+
+// ---- R's cases, through the screen
+for (const c of median) await step(c.id, () => {
+  pick(c.kind); clear(); fill(c.in);
+  const def = c.kind === 'five' ? 'shi' : 'wan';
+  check(`${c.id}: default methods`, [$('[data-k="mean_by"]').value, $('[data-k="sd_by"]').value].join(), `luo,${def}`);
+  near(`${c.id}: default mean`, out('mean'), c.out.mean.luo); near(`${c.id}: default SD`, out('sd'), c.out.sd[def]);
+  for (const m of ['luo', 'wan']) { type('mean_by', m); near(`${c.id}: mean by ${m}`, out('mean'), c.out.mean[m]); }
+  for (const s in c.out.sd) if (!['qe', 'bc', 'cai'].includes(s)) { type('sd_by', s); near(`${c.id}: SD by ${s}`, out('sd'), c.out.sd[s]); }
+  check(`${c.id}: skew warning`, /look skewed/.test(notes()), c.out.skew.skewed);
+  type('mean_by', 'luo'); type('sd_by', def);
+});
+const FORM = {
+  se: i => ['se', i, ['sd']], ci_t: i => ['ci', { ...i, level: pct(i.level), dist: 't' }, ['sd']], ci_z: i => ['ci', { ...i, level: pct(i.level), dist: 'z' }, ['sd']],
+  r: i => ['corr', i, ['r']], change: i => ['change', { gives: 'sd', ...i }, ['mean', 'sd']],
+  change_ci: i => ['change', { gives: 'ci', n: i.n, level: pct(i.level), lower_base: i.base_lower, upper_base: i.base_upper, lower_final: i.final_lower, upper_final: i.final_upper, r: i.r }, ['sd']],
+  change_se: i => ['change', { gives: 'se', n: i.n, mean_base: 0, mean_final: 0, se_base: i.se_base, se_final: i.se_final, r: i.r }, ['sd']],
+  change_iqr: i => ['change', { gives: 'iqr', n: i.base.n, q1_base: i.base.q1, med_base: i.base.med, q3_base: i.base.q3, q1_final: i.final.q1, med_final: i.final.med, q3_final: i.final.q3, r: i.r }, ['mean', 'sd']],
+  change_range: i => ['change', { gives: 'range', n: i.base.n, min_base: i.base.min, med_base: i.base.med, max_base: i.base.max, min_final: i.final.min, med_final: i.final.med, max_final: i.final.max, r: i.r }, ['mean', 'sd']],
+  percent: i => ['pct', i, ['mean', 'lower', 'upper']],
+  p_sd: i => ['p_sd', i, ['sd']], ci_sd_t: i => ['ci_sd', { ...i, level: pct(i.level), dist: 't' }, ['sd']], ci_sd_z: i => ['ci_sd', { ...i, level: pct(i.level), dist: 'z' }, ['sd']],
+  p_smd: i => ['p_smd', i, ['d', 'se']], list: i => ['list', { values: i.values.join('\n') }, ['n', 'mean', 'sd']],
+  percent_events: i => ['events', { pct: i.pct.toFixed(i.decimals), n: i.n }, ['events']],
+  ratio_ci: i => ['ratio', { ...i, level: pct(i.level) }, ['te', 'se']],
+};
+for (const c of [...spread, ...between, ...groups, ...ratio]) if (FORM[c.kind]) await step(c.id, () => {
+  const [card, values, outs] = FORM[c.kind](c.in); pick(card); clear(); fill(values);
+  for (const k of outs) near(`${c.id}: ${k}`, out(k), c.out[k]);
+  if (c.kind === 'percent_events') check(`${c.id}: says when it does not fit`, /No whole number/.test(notes()), !c.out.fits);
+});
+for (const c of between.filter(x => x.kind === 'smd')) await step(c.id, () => {
+  pick('smd'); clear(); fill(c.in); check(`${c.id}: g is the default`, $('[data-k="kind"]').value, 'g');
+  near(`${c.id}: g`, out('g'), c.out.g); near(`${c.id}: SE of g`, out('se_g'), c.out.se_g);
+  type('kind', 'd'); near(`${c.id}: d`, out('d'), c.out.d); near(`${c.id}: SE of d`, out('se_d'), c.out.se_d); type('kind', 'g');
+  pick('g'); clear(); fill({ d: c.out.d, n1: c.in.n1, n2: c.in.n2 }); near(`${c.id}: g from d`, out('g'), c.out.g);
+});
+for (const c of groups.filter(x => x.kind === 'combine')) await step(c.id, () => {
+  pick('combine'); clear(); while ($$('[data-row]').length < c.in.groups.length) $('[data-act="add"]').click();
+  c.in.groups.forEach((g, j) => fill({ [`n_${j}`]: g.n, [`mean_${j}`]: g.mean, [`sd_${j}`]: g.sd }));
+  for (const k of ['n', 'mean', 'sd']) near(`${c.id}: ${k}`, out(k), c.out[k]);
+});
+
+// ---- typing
+await step('readNumber', () => {
+  for (const [s, want] of [['4.2', 4.2], [' 4,2 ', 4.2], ['0,125', 0.125], ['1,234.5', 1234.5], ['1,234,567', 1234567], ['−3', -3], ['–3.5', -3.5], ['٤٫٥', 4.5], ['۱۲', 12], ['12 500', 12500], ['1e-3', 0.001], ['.5', 0.5], ['', null], ['   ', null], ['abc', NaN], ['4.2.1', NaN], ['4 2', NaN], ['5%', NaN], ['0x10', NaN], ['Infinity', NaN]])
+    check(`reads “${s}”`, readNumber(s), want, Object.is(readNumber(s), want));
+  check('1,234 could be two numbers', readNumber('1,234'), 'ambiguous'); check('1,234 people is not ambiguous', readNumber('1,234', true), 1234);
+});
+const IQR = { n: 30, q1: 2, med: 4, q3: 6 };
+await step('messages', () => {
+  pick('iqr'); clear();
+  check('an empty card shows no numbers', out('mean') ?? '', ''); check('and no errors', $$('[data-err]').filter(e => e.textContent).length, 0);
+  fill({ n: 30, q1: 5 }); type('med', '4', false); check('no complaint while still typing', err('med'), '');
+  type('med', '4'); check('a wrong order is explained at the box', /Median cannot be smaller than Q1/.test(err('med')), true);
+  check('the box is marked', $('[data-k="med"]').getAttribute('aria-invalid'), 'true'); check('and linked to its message', $('[data-k="med"]').getAttribute('aria-describedby')?.split(' ').includes($('[data-err="med"]').id), true);
+  type('med', '45', false); check('the message goes as soon as you fix it', err('med'), '');
+  clear(); fill({ ...IQR, n: 20.5 }); check('n must be whole', /whole number/.test(err('n')), true); check('and there is no result', out('mean') ?? '', '');
+  fill({ n: 'thirty' }); check('words are not numbers', /Type a number/.test(err('n')), true);
+  fill({ n: 30, q3: '1,234' }); check('a decimal or a thousand?', /1\.234.*1234/.test(err('q3')), true);
+});
+const BAD = [
+  ['se', { se: -1, n: 9 }, 'se', /negative/], ['ci', { lower: 5, upper: 3, n: 9 }, 'upper', /larger than/], ['change', { gives: 'sd', mean_base: 1, sd_base: 1, mean_final: 1, sd_final: -1, r: 0.5 }, 'sd_final', /negative/], ['change', { gives: 'sd', mean_base: 1, sd_base: 1, mean_final: 1, sd_final: 1, r: 1.5 }, 'r', /between -1 and 1/],
+  ['change', { gives: 'iqr', n: 20, q1_base: 1, med_base: 2, q3_base: 3, q1_final: 5, med_final: 4, q3_final: 6, r: 0.5 }, 'med_final', /cannot be smaller/], ['change', { gives: 'ci', n: 20, lower_base: 1, upper_base: 2, lower_final: 5, upper_final: 4, r: 0.5 }, 'upper_final', /larger than/], ['change', { gives: 'se', n: 1, mean_base: 1, se_base: 1, mean_final: 1, se_final: 1, r: 0.5 }, 'n', /whole number/],
+  ['corr', { sd_base: 1, sd_final: 1, sd_change: 3 }, 'sd_change', /No correlation/], ['corr', { sd_base: 0, sd_final: 1, sd_change: 1 }, 'sd_base', /above 0/], ['pct', { base: -5, pct: 10 }, 'base', /above 0/], ['pct', { base: 5, pct: 10, pct_lower: 11, pct_upper: 12 }, 'pct', /between the two limits/],
+  ['p_sd', { md: 1, p: 1.5, tails: 2, n1: 9, n2: 9 }, 'p', /between 0 and 1/], ['p_sd', { md: 1, p: 1, tails: 2, n1: 9, n2: 9 }, 'p', /no difference/], ['p_sd', { md: 0, p: 0.2, tails: 2, n1: 9, n2: 9 }, 'md', /difference of 0/], ['p_sd', { md: 1, p: 0.2, tails: 2, n1: 9, n2: 1 }, 'n2', /whole number/],
+  ['p_smd', { p: 0, tails: 2, direction: 1, n1: 9, n2: 9 }, 'p', /between 0 and 1/], ['ci_sd', { lower: 4, upper: 2, n1: 9, n2: 9 }, 'upper', /larger than/], ['smd', { n1: 9, mean1: 1, sd1: 0, n2: 9, mean2: 1, sd2: 0 }, 'sd1', /above 0/], ['g', { d: 1, n1: 9, n2: 1 }, 'n2', /whole number/],
+  ['list', { values: '3 four 5' }, 'values', /four/], ['list', { values: '3' }, 'values', /at least two/], ['events', { pct: 120, n: 9 }, 'pct', /between 0 and 100/], ['events', { pct: 20, n: 0 }, 'n', /whole number/],
+  ['ratio', { est: 0.9, lower: 0, upper: 2 }, 'lower', /above 0/], ['ratio', { est: 3, lower: 1, upper: 2 }, 'est', /between the two limits/], ['ratio', { est: 1.5, lower: 2, upper: 1 }, 'upper', /larger than/], ['combine', { n_0: 5, mean_0: 1, sd_0: 1, n_1: 5, mean_1: 1, sd_1: -1 }, 'sd_1', /negative/], ['combine', { n_0: 5, mean_0: 1, sd_0: 1, n_1: 1, mean_1: 1, sd_1: 1 }, 'n_1', /whole number/],
+];
+for (const [card, v, k, re] of BAD) await step(`${card} ${k}`, () => { pick(card); clear(); fill(v); check(`${card}: ${JSON.stringify(v)} is explained at ${k}`, err(k) || `nothing at ${k}; ${$$('[data-err]').filter(e => e.textContent).map(e => e.dataset.err + ': ' + e.textContent)}`, String(re), re.test(err(k))); check(`${card} ${k}: no number is shown`, $$('[data-out]').some(e => e.textContent), false); });
+
+await step('details', async () => {
+  pick('list'); clear(); fill({ values: '3, 5; 4\t8 6' }); check('a list takes commas, semicolons, tabs and spaces', [out('n'), out('mean')].join(), '5,5.2');
+  fill({ values: '3,5 4,5' }); check('or decimal commas, when spaces separate', [out('n'), out('mean')].join(), '2,4');
+  fill({ values: '100,200,300' }); check('commas alone separate values, never thousands', [out('n'), out('mean')].join(), '3,200');
+  fill({ values: '5.1,6.3' }); check('also with decimal points', [out('n'), out('mean')].join(), '2,5.7');
+  pick('p_smd'); clear(); fill({ p: 0.03, tails: 2, n1: 9, n2: 9 }); check('the direction has to be chosen', out('d') ?? '', '');
+  pick('change'); clear(); type('gives', 'sd'); check('r starts at 0.5', $('[data-k="r"]').value, '0.5');
+  fill({ mean_base: 62, sd_base: 9.5, mean_final: 48, sd_final: 11.2 }); check('the SD at r = 0.2, 0.5 and 0.8', $$('[data-r]').map(e => e.dataset.r).join(), '0.2,0.5,0.8'); near('the one at 0.8', $('[data-r="0.8"]')?.textContent, 6.7416615); check('says r is an assumption', /assum/i.test(notes()), true);
+  pick('ratio'); clear(); fill({ sm: 'HR', est: 0.72, lower: 0.55, upper: 0.94 }); $('[data-act="copy"]').click(); check('copies what is on screen, ready for a table', copied.at(-1), `${out('te')}\t${out('se')}`);
+  pick('iqr'); clear(); fill(IQR); $('[data-act="copy"]').click(); check('median cards copy n, mean and SD', copied.at(-1), `30\t${out('mean')}\t${out('sd')}`);
+  pick('five'); pick('iqr'); check('numbers stay when you look at another card', $('[data-k="q1"]').value, '2');
+  $('[data-act="example"]').click();
+  for (const id of CARDS) { pick(id); clear(); $('[data-act="example"]').click(); await tick(); check(`${id}: the example gives a result`, $$('[data-out]').length > 0 && $$('[data-out]').every(e => e.textContent), true); check(`${id}: every box has a label`, $$('.cv-card input, .cv-card select, .cv-card textarea').every(e => e.labels?.length || e.getAttribute('aria-label')), true); }
+  for (const id of CARDS) { pick(id); clear(); check(`${id}: an empty card has no warnings`, [notes(), $$('[data-err]').map(e => e.textContent).join('')].join(''), ''); }
+  pick('iqr'); fill({ n: 40, q1: 0, med: 0, q3: 0 }); check('warns about an SD of 0', /SD of 0/.test(notes()), true); for (const m of ['cai', 'qe']) { type('mean_by', m); fill({ n: 21, q1: 0.04, med: 0.1, q3: 0.56 }); await tick(); await tick(); check(`${m}: the skew warning does not suggest what you already do`, /look skewed/.test(notes()) && !/Try a method/.test(notes()), true); } type('mean_by', 'luo'); clear(); fill(IQR);
+  pick('ratio'); $('[data-act="example"]').click();
+  $('button[data-card="ratio"]').scrollIntoView(); pick('events'); check('a card picked low in the list is brought into view', $('.cv-card').getBoundingClientRect().top >= 0, true); pick('ratio');
+  start(); check('the page comes back as you left it', [$('.cv-card')?.dataset.id, $('[data-k="est"]')?.value].join(), 'ratio,0.72');
+  saved = { card: 'nonsense', v: { iqr: 5, five: { mean_by: 'zzz', n: {} } } }; start(); check('a damaged saved copy is ignored', $('.cv-card')?.dataset.id, 'iqr'); pick('five'); check('and so is a method that does not exist', $('[data-k="mean_by"]').value, 'luo');
+});
+await step('methods in R', async () => {
+  pick('iqr'); clear(); fill(IQR); rCalls.length = 0; type('mean_by', 'bc');
+  check('one R method sets both', $('[data-k="sd_by"]').value, 'bc'); check('says it is working', /R/.test($('.cv-out').textContent) && !out('mean'), true);
+  await tick(); await tick(); check('R’s answer is shown', [out('mean'), out('sd')].join(), '4.5,3.25'); check('with the code from the library', /bc\.mean\.sd\(q1\.val = 2, med\.val = 4, q3\.val = 6, n = 30\)/.test(rCalls[0]), true);
+  type('sd_by', 'wan'); check('leaving it restores both defaults', $('[data-k="mean_by"]').value, 'luo');
+  type('mean_by', 'bc'); await tick(); await tick(); check('the same numbers are not sent twice', rCalls.length, 1);
+  rReply = async () => ({ ok: true, value: { mean: 4.5, sd: 42.5 } }); type('q3', '7'); await tick(); await tick(); check('warns when R’s SD is far from Wan’s', /far from/.test(notes()), true);
+  let release; rReply = () => new Promise(r => { release = () => r({ ok: true, value: { mean: 1, sd: 1 } }); }); type('q3', '8'); await tick(); type('sd_by', 'wan'); const before = out('mean'); release(); await tick(); await tick(); check('a late answer does not overwrite', out('mean'), before);
+  rReply = async () => ({ ok: false, error: 'boom' }); type('mean_by', 'qe'); await tick(); await tick(); check('a failure is explained', /could not/.test($('.cv-card').textContent), true);
+  rReply = async () => { throw new Error('offline'); }; type('q3', '9'); await tick(); await tick(); check('so is R not starting', /could not/.test($('.cv-card').textContent), true);
+  type('mean_by', 'bc'); fill({ q1: 0 }); check('Box-Cox needs positive numbers', /above 0/.test($('.cv-card').textContent) && !out('mean'), true); type('mean_by', 'luo');
+});
+// Every text used so far has a Turkish and an Arabic translation. R's method names and symbols are the same everywhere.
+const SAME = new Set(['n', 'r', 'Q1', 'Q3', 'SMD', 'Cohen’s d', 'Hedges’ g']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 150); }
+
+window.pageResult = { pass, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+for (const f of fails) { const r = document.getElementById('t').insertRow(); for (const x of f) r.insertCell().textContent = x; }
+</script></body></html>

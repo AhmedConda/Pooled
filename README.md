@@ -6,7 +6,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole site: Home, Analyze, Learn, About, My analyses and Privacy (hash routes). |
+| `index.html` | The whole site: Home, Analyze, Convert, Learn, About, My analyses and Privacy (hash routes). |
 | `assets/account.js` | Accounts: sign-in, sign-up, password reset, saving to the account, My analyses. Off unless `assets/config.js` names a Supabase project. |
 | `assets/config.js` | The Supabase project address, its publishable key, and whether Google sign-in is shown. |
 | `supabase/schema.sql` | The database: tables, access rules (row-level security), per-plan limits, account deletion. Run once in Supabase (not uploaded). |
@@ -30,8 +30,10 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `og.png`, `icon.svg`, `apple-touch-icon.png` | Link-preview image (1200 × 630, a capture of the home page at `?still`), tab icon and home-screen icon. |
 | `serve.py` | A small local web server that asks the browser to recheck files, for testing. |
 | `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost). |
-| `assets/convert.js` | The Convert page's conversions as plain functions (in progress; no page uses it yet). Impossible input returns `{ error: code }`, never a number. |
+| `assets/convert.js` | The Convert page's conversions as plain functions. Impossible input returns `{ error: code }`, never a number. |
+| `assets/convert-page.js` | The Convert page: one card per conversion, its method menus, messages and results. The McGrath and Cai methods run in R (`estmeansd`), only when picked. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
+| `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
 | `tests/convert/*.json` | The right answers for the Convert page's conversions (in progress). Generated: do not edit by hand. |
 | `tools/convert/reference.R`, `tools/convert/check.R` | The R script that writes those answers (from `meta`, `estmeansd` and raw data with known summaries), and one that works them out a second way. Run both from the repository's folder after changing either. |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |

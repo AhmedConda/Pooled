@@ -587,9 +587,9 @@ en: How the numbers are produced
 tr: Sayılar nasıl üretiliyor
 ar: كيف تُنتَج الأرقام
 
-en: Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package, runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.
-tr: Pooled kendi başına hiçbir istatistik hesaplamaz. Verilerinizi ve ayarlarınızı meta paketini çağıran bir R betiği olarak yazar, bu betiği WebAssembly’ye derlenmiş R’da (webR) çalıştırır ve meta’nın döndürdüğünü gösterir. R betiği sekmesindeki betik, çalıştırılan betiğin kendisidir.
-ar: لا يجري Pooled أي إحصاء بنفسه. فهو يكتب بياناتك وإعداداتك على شكل نص R يستدعي حزمة meta، ويشغّل هذا النص في R مترجم إلى WebAssembly ‏(webR)، ويعرض ما تعيده meta. والنص الموجود في تبويب نص R هو النص الذي شُغّل.
+en: For an analysis, Pooled does no statistics of its own. It writes your data and settings as an R script that calls the meta package (netmeta for network meta-analysis, metafor through meta for meta-regression, RTSA for trial sequential analysis), runs that script in R compiled to WebAssembly (webR), and shows what meta returns. The script on the R script tab is the one that ran.
+tr: Bir analiz için Pooled kendi başına hiçbir istatistik hesaplamaz. Verilerinizi ve ayarlarınızı meta paketini (ağ meta-analizi için netmeta’yı, meta-regresyon için meta üzerinden metafor’u, ardışık deneme analizi için RTSA’yı) çağıran bir R betiği olarak yazar, bu betiği WebAssembly’ye derlenmiş R’da (webR) çalıştırır ve meta’nın döndürdüğünü gösterir. R betiği sekmesindeki betik, çalıştırılan betiğin kendisidir.
+ar: عند إجراء تحليل، لا يجري Pooled أي إحصاء بنفسه. فهو يكتب بياناتك وإعداداتك على شكل نص R يستدعي حزمة meta (وnetmeta للتحليل التلوي الشبكي، وmetafor عبر meta للانحدار التلوي، وRTSA لتحليل التجارب المتتابعة)، ويشغّل هذا النص في R مترجم إلى WebAssembly ‏(webR)، ويعرض ما تعيده meta. والنص الموجود في تبويب نص R هو النص الذي شُغّل.
 
 en: R and meta versions appear here once R has started.
 tr: R ve meta sürümleri, R başladıktan sonra burada görünür.

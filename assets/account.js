@@ -564,9 +564,11 @@ async function deleteAccount() {
   d.showModal();
   const ok = await new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
   if (!ok) return;
+  const again = { label: t('Try again'), fn: deleteAccount }; let wiped = false;
+  // The pictures of saved projects first: the database cannot remove them by itself, and nobody could once the account is gone.
+  try { wiped = await host.beforeDelete(); } catch { host.toast(t('Your account was not deleted, because the pictures in its projects could not all be removed. Check your connection, then try again.'), again); return; }
   try {
     const c = await client();
-    await host.beforeDelete?.();   // the pictures of saved projects, which the database cannot remove by itself
     const { error } = await c.rpc('delete_my_account');
     if (error) throw error;
     await c.auth.signOut({ scope: 'local' }).catch(() => {});
@@ -574,7 +576,7 @@ async function deleteAccount() {
     user = null; list = null; plan = 'free'; host.clearLinks?.();
     paint(); renderLibrary(); renderProfile();
     host.toast(t('Your account and everything saved in it are deleted.'));
-  } catch (err) { host.toast(explain(err)); }
+  } catch (err) { if (wiped) host.toast(t('The pictures in your projects were removed, but deleting your account did not finish. Try again.'), again); else host.toast(explain(err)); }
 }
 
 function librarySetup() {

@@ -88,6 +88,12 @@ export function cloud(sb, uid) {
     restore: ({ id, title, studies, outcomes, figures, files, doc }) => get(rows().insert({ id, title, studies, outcomes, figures, files, doc }).select('version,title').single()),
     // Pictures no project uses. A day old at least, so one that another computer is saving right now stays.
     async sweep(list) { const used = new Set(list.flatMap(r => r.files)), old = (await stored()).filter(f => !used.has(f.name) && Date.now() - Date.parse(f.created_at) > DAY).map(f => path(f.name)); if (old.length) await bucket().remove(old); },
-    async wipe() { let l; try { l = await stored(); } catch (e) { if (e.why === 'missing') return; throw e; } for (let i = 0; i < l.length; i += 100) { const { error } = await bucket().remove(l.slice(i, i + 100).map(f => path(f.name))); if (error) throw stop('other', error); } },
+    // The pictures of a project that was just deleted, except those another project has.
+    async drop(files) { const used = new Set((await get(rows().select('files'))).flatMap(r => r.files)), l = files.filter(f => !used.has(f)).map(path); if (l.length) await bucket().remove(l); },
+    // Every picture of this person. It stops with an error unless a second look finds none left. → whether there were any
+    async wipe() {
+      const l = await stored(); for (let i = 0; i < l.length; i += 100) { const { error } = await bucket().remove(l.slice(i, i + 100).map(f => path(f.name))); if (error) throw stop('other', error); }
+      if (l.length && (await stored()).length) throw stop('other', new Error('some pictures are still there')); return l.length > 0;
+    },
   };
 }

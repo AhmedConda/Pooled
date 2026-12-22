@@ -721,7 +721,8 @@ initAccount({
   scn: () => st.scn,
   paintCloud,
   accountChanged: () => { project?.then(x => x?.signedOut()); if (location.hash === '#library') saved(x => x.renderList()); },
-  beforeDelete: () => saved(x => x.wipe()),
+  // Fails when the code for it could not load, so that the account is not deleted without its pictures.
+  beforeDelete: async () => { let ran = false; const any = await saved(x => { ran = true; return x.wipe(); }); if (!ran) throw new Error('not loaded'); return any; },
 });
 $('f-open').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;

@@ -145,9 +145,9 @@ en: A picture is too large to save. Use a smaller screenshot of the figure.
 tr: Bir resim kaydedilemeyecek kadar büyük. Şeklin daha küçük bir ekran görüntüsünü kullanın.
 ar: إحدى الصور أكبر من أن تُحفظ. استخدم لقطة شاشة أصغر للشكل.
 
-en: There is no room left for pictures in your account. Delete a project you no longer need, then try again tomorrow.
-tr: Hesabınızda resimler için yer kalmadı. Artık gerekmeyen bir projeyi silin ve yarın yeniden deneyin.
-ar: لم يبقَ في حسابك متسع للصور. احذف مشروعًا لم تعد تحتاج إليه، ثم حاول مجددًا غدًا.
+en: There is no room left for pictures in your account. Delete a project you no longer need, then try again in a minute.
+tr: Hesabınızda resimler için yer kalmadı. Artık gerekmeyen bir projeyi silin ve bir dakika sonra yeniden deneyin.
+ar: لم يبقَ في حسابك متسع للصور. احذف مشروعًا لم تعد تحتاج إليه، ثم حاول مجددًا بعد دقيقة.
 
 en: You have reached the limit of 50 saved projects. Delete some in My analyses to save more.
 tr: 50 kayıtlı proje sınırına ulaştınız. Daha fazlasını kaydetmek için Analizlerim’den bazılarını silin.

@@ -5,7 +5,7 @@ const copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), u
 const jsonb = x => Array.isArray(x) ? x.map(jsonb) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [k, jsonb(x[k])])) : x;
 
 export function fakeServer() {
-  const rows = [], files = new Map(), log = [], s = { rows, files, log, offline: false, dropReply: false, cap: 50, room: 50 * 1024 * 1024, missing: false, deleted: [] };
+  const rows = [], files = new Map(), log = [], s = { rows, files, log, offline: false, dropReply: false, cap: 50, room: 50 * 1024 * 1024, missing: false, stuck: false, refuse: 0 };
   s.client = uid => {
     const down = () => s.offline && { data: null, error: { message: 'TypeError: Failed to fetch' } };
     const from = table => {
@@ -34,7 +34,8 @@ export function fakeServer() {
       return api;
     };
     const bucket = {
-      async list(folder) { if (down()) return down(); return { data: [...files].filter(([k]) => folder === uid && k.startsWith(`${uid}/`)).map(([k, f]) => ({ name: k.split('/')[1], created_at: f.at, metadata: { size: f.blob.size } })), error: null }; },
+      // Like the real one: sorted by name, a page at a time, 100 unless asked otherwise.
+      async list(folder, { limit = 100, offset = 0 } = {}) { if (down()) return down(); log.push(`list ${offset}`); return { data: [...files].filter(([k]) => folder === uid && k.startsWith(`${uid}/`)).map(([k, f]) => ({ name: k.split('/')[1], created_at: f.at, metadata: { size: f.blob.size } })).sort((a, b) => (a.name < b.name ? -1 : 1)).slice(offset, offset + limit), error: null }; },
       async upload(path, blob, { contentType } = {}) {
         if (down()) return down(); log.push(`upload ${path.split('/')[1]}`); if (files.has(path)) return { data: null, error: { statusCode: '409', message: 'The resource already exists' } };
         if (!/^image\/(png|jpeg|webp|gif|bmp|avif)$/.test(contentType || blob.type)) return { data: null, error: { statusCode: '415', message: 'mime type not supported' } }; if (blob.size > 5242880) return { data: null, error: { statusCode: '413', message: 'The object exceeded the maximum allowed size' } };
@@ -42,7 +43,8 @@ export function fakeServer() {
         files.set(path, { blob, at: new Date().toISOString() }); return { data: { path }, error: null };
       },
       async download(path) { if (down()) return down(); log.push(`download ${path.split('/')[1]}`); const f = path.startsWith(`${uid}/`) && files.get(path); return f ? { data: f.blob, error: null } : { data: null, error: { statusCode: '404', message: 'Object not found' } }; },
-      async remove(paths) { if (down()) return down(); for (const p of paths) if (p.startsWith(`${uid}/`)) files.delete(p); return { data: [], error: null }; },
+      // refuse: the call with this number fails. stuck: it answers, but nothing goes, as when a rule hides the files.
+      async remove(paths) { if (down()) return down(); log.push(`remove ${paths.length}`); if (s.refuse && !--s.refuse) return { data: null, error: { statusCode: '500', message: 'Internal Server Error' } }; const gone = s.stuck ? [] : paths.filter(p => p.startsWith(`${uid}/`) && files.delete(p)); return { data: gone.map(name => ({ name })), error: null }; },
     };
     return { from, storage: { from: () => bucket } };
   };

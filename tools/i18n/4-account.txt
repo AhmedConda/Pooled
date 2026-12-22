@@ -425,9 +425,9 @@ en: Deleting your data
 tr: Verilerinizi silmek
 ar: حذف بياناتك
 
-en: Delete any saved analysis or project from My analyses, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed the next time you open My analyses, a day or more after they were saved.
-tr: Kayıtlı herhangi bir analizi veya projeyi Analizlerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız ve içine kaydedilen her şey bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Analizlerim’i ilk açışınızda kaldırılır.
-ar: احذف أي تحليل أو مشروع محفوظ من تحليلاتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه دفعة واحدة ولا يمكن استعادته. أما صور المشروع المحذوف فتُزال عند فتحك تحليلاتي في المرة التالية، بعد يوم أو أكثر من حفظها.
+en: Delete any saved analysis or project from My analyses, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My analyses again, a day or more after they were saved.
+tr: Kayıtlı herhangi bir analizi veya projeyi Analizlerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız ve içine kaydedilen her şey bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Analizlerim’i yeniden açtığınızda kaldırılırlar.
+ar: احذف أي تحليل أو مشروع محفوظ من تحليلاتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه دفعة واحدة ولا يمكن استعادته. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك تحليلاتي مجددًا، بعد يوم أو أكثر من حفظها.
 
 en: Questions
 tr: Sorular
@@ -456,6 +456,14 @@ ar: التحليلات المحفوظة
 en: Deletes your account and every analysis and project saved in it. This cannot be undone.
 tr: Hesabınızı ve içine kaydedilmiş tüm analizleri ve projeleri siler. Bu işlem geri alınamaz.
 ar: يحذف حسابك وكل تحليل ومشروع محفوظ فيه. لا يمكن التراجع عن ذلك.
+
+en: Your account was not deleted, because the pictures in its projects could not all be removed. Check your connection, then try again.
+tr: Projelerinizdeki resimlerin tümü kaldırılamadığı için hesabınız silinmedi. Bağlantınızı kontrol edip yeniden deneyin.
+ar: لم يُحذف حسابك لتعذّر إزالة كل الصور الموجودة في مشاريعه. تحقق من اتصالك ثم حاول مجددًا.
+
+en: The pictures in your projects were removed, but deleting your account did not finish. Try again.
+tr: Projelerinizdeki resimler kaldırıldı ancak hesabınızın silinmesi tamamlanmadı. Yeniden deneyin.
+ar: أُزيلت الصور الموجودة في مشاريعك، لكن حذف حسابك لم يكتمل. حاول مجددًا.
 
 en: You are not signed in
 tr: Giriş yapmadınız

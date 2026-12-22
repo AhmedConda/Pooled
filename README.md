@@ -129,7 +129,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **A page of a paper** sent to the graph reader is a picture of the whole page, so only the part around the clicks is uploaded (`around` in `project.js`).
 - **Two computers:** the database gives every change of contents a new `version`, and a save names the version it started from. If that is not the newest, nothing is written and the page asks: keep both, open the saved one, or replace it. A figure changed here and never saved is kept beside the one that is opened.
 - **Limits, for every plan:** 50 projects, 4 MB for each table, 100 figures in a project, 5 MB a picture, 50 MB and 500 pictures for each person. They are in `supabase/projects.sql`; the page's own copies are in `LIMITS` and the messages in `project-page.js`.
-- **Pictures** are named by their SHA-256, so an unchanged one is sent once. Those no project uses are removed the next time the list is opened, once they are a day old.
+- **Pictures** are named by their SHA-256, so an unchanged one is sent once. Deleting a project removes the ones no other project uses, once Undo is no longer offered; any left over go the next time the list is opened, once they are a day old. Deleting an account removes them all first, through the Storage API, and stops if any is left: `delete_my_account()` cannot remove them.
 
 ## Exporting from the extraction table
 

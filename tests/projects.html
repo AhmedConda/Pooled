@@ -46,7 +46,7 @@ await step('what comes back is checked', () => {
 });
 
 // ---- two computers
-const server = fakeServer(), used = new Set(), t = (s, v = {}) => { used.add(s); return s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''); }, ANN = '11111111-1111-4111-8111-111111111111', BEN = '22222222-2222-4222-8222-222222222222';
+const server = fakeServer(), used = new Set(), t = (s, v = {}) => { used.add(s); return s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''); }, ANN = '11111111-1111-4111-8111-111111111111', BEN = '22222222-2222-4222-8222-222222222222', CEL = '33333333-3333-4333-8333-333333333333', DAN = '44444444-4444-4444-8444-444444444444';
 let names = 0;
 async function computer(name, uid) {
   const el = document.createElement('div'); el.innerHTML = `<h2>${name}</h2><div class="bar"></div><div class="host"></div><div class="graph"></div><div class="list"></div>`; document.getElementById('pcs').append(el);
@@ -54,7 +54,7 @@ async function computer(name, uid) {
   const $ = s => el.querySelector(s), toast = (m, a) => pc.toasts.push([m, a]); let projects;
   pc.table = initExtract({ host: $('.host'), t, toast, go: x => { pc.went = x; }, store: { read: () => pc.kept, write: s => { pc.kept = JSON.parse(JSON.stringify(s)); } }, save() {}, analyze: () => 0, project: { changed: () => projects?.changed(), leaving: k => projects?.leaving(k) } });
   pc.graph = initGraph({ host: $('.graph'), t, toast, go() {}, save() {}, copy() {}, store: pc.figures, table: { read: async () => pc.table.read(), take: async x => pc.table.take(x) } });
-  pc.projects = projects = initProjects({ bar: $('.bar'), list: $('.list'), t, toast, go: h => { pc.went = h; }, table: async () => pc.table, figures: pc.figures, graph: async () => pc.graph, links: { read: () => pc.links, write: l => { pc.links = JSON.parse(JSON.stringify(l)); } },
+  pc.projects = projects = initProjects({ bar: $('.bar'), list: $('.list'), t, toast, grace: 400, go: h => { pc.went = h; }, table: async () => pc.table, figures: pc.figures, graph: async () => pc.graph, links: { read: () => pc.links, write: l => { pc.links = JSON.parse(JSON.stringify(l)); } },
     account: { user: () => pc.uid && { id: pc.uid }, client: async () => pc.sb, needUser: (why, then) => { if (pc.uid) return true; pc.waiting = then; return false; }, askName: async (h, l, d) => { names++; pc.offered = d; return pc.title || null; }, explain: e => `Error: ${e.message}`, when: () => 'now' } });
   pc.$ = $; pc.bar = () => $('.bar').textContent; pc.act = async (a, scope = '.bar') => { (await until(() => $(`${scope} [data-pj="${a}"]:not([disabled])`))).click(); }; pc.last = () => pc.toasts.at(-1)?.[0] || '';
   pc.paste = s => { pc.table.show('table'); $('.host [data-act="paste"]').click(); const x = $('[data-paste]'); x.value = s; x.dispatchEvent(new Event('input', { bubbles: true })); $('[data-act="paste-ok"]').click(); };
@@ -134,8 +134,24 @@ await step('the list', async () => {
   B.title = 'Better <b>name</b>'; at('rename').click(); await until(() => server.rows[i].title === B.title); await B.settled(); check('rename, which is not a new version', [server.rows[i].version === v, B.bar().includes('Better <b>name</b>'), B.$('.list').textContent.includes('Better <b>name</b>')], [true, true, true]); check('the old name is offered', B.offered, 'New one');
   at('delete').click(); await until(() => server.rows.length === n - 1); await B.settled(); check('deleted: the table stays, unsaved', [B.table.read().rows.length, !!B.$('.bar [data-pj="save"]'), /All changes saved/.test(B.bar())], [2, true, false]); B.toasts.at(-1)[1].fn(); await until(() => server.rows.length === n); await B.settled(); check('undo puts it back, and it is still this table’s', /All changes saved/.test(B.bar()), true);
 });
+await step('the pictures of a deleted project', async () => {
+  const E = await computer('five', CEL), mine = () => server.rows.filter(r => r.user_id === CEL), has = f => server.files.has(`${CEL}/${f}`), pause = ms => new Promise(r => setTimeout(r, ms)), del = async i => { const n = mine().length; await E.projects.renderList(true); E.el.querySelectorAll('.list [data-pj="delete"]')[i].click(); await until(() => mine().length === n - 1); await E.settled(); };
+  E.paste(SHEET); await E.figures.put({ id: 'shared', name: 'Shared', changed: 1, image: await picture(300, 200, '#123'), f: xy('Shared') }); E.title = 'First'; await E.act('save'); await until(() => mine().length === 1); await E.settled(); const [both] = mine()[0].files;
+  await E.figures.put({ id: 'extra', name: 'Extra', changed: 2, image: await picture(320, 210, '#456'), f: xy('Extra') }); await E.refresh(); E.title = 'Second'; await E.act('new'); await until(() => mine().length === 2); await E.settled(); const two = mine().findIndex(r => r.title === 'Second'), only = mine()[two].files.find(f => f !== both); check('two projects share a picture', [mine().every(r => r.files.includes(both)), !!only], [true, true]);
+  await del(two); check('while Undo is offered, its pictures stay', [has(both), has(only)], [true, true]); E.toasts.at(-1)[1].fn(); await until(() => mine().length === 2); await pause(700); await E.settled(); check('after Undo they stay for good', [has(both), has(only)], [true, true]);
+  await del(mine().findIndex(r => r.title === 'Second')); await until(() => !has(only)); await E.settled(); check('without Undo the ones no other project uses go, the shared one stays', [has(only), has(both)], [false, true]);
+  await del(0); server.offline = true; E.toasts.at(-1)[1].fn(); await until(() => /fetch/i.test(E.last())); server.offline = false; check('an Undo that fails is offered again', typeof E.toasts.at(-1)[1]?.fn, 'function'); E.toasts.at(-1)[1]?.fn(); await until(() => mine().length === 1); await pause(700); check('and then works, pictures and all', has(both), true);
+});
+await step('every picture of an account', async () => {
+  const c = P.cloud(server.client(DAN), DAN), mine = () => [...server.files.keys()].filter(k => k.startsWith(DAN)).length, others = server.files.size, fill = n => { for (let i = 0; i < n; i++) server.files.set(`${DAN}/${String(i).padStart(64, '0')}.png`, { blob: new Blob(['x']), at: new Date().toISOString() }); }, why = () => c.wipe().then(() => 'done', e => `stopped: ${e.why}`);
+  check('none to remove', [await why(), await c.wipe()], ['done', false]);
+  for (const n of [1, 100, 101, 250, 500]) { fill(n); check(`${n} pictures: all go`, [await c.wipe(), mine()], [true, 0]); } check('nobody else’s', server.files.size, others);
+  fill(250); server.refuse = 2; check('one part refused: it stops', [await why(), mine() > 0], ['stopped: other', true]); check('and can be finished later', [await why(), mine()], ['done', 0]);
+  fill(3); server.stuck = true; check('an answer is not believed if they are still there', await why(), 'stopped: other'); server.stuck = false; server.offline = true; check('offline: it stops', await why(), 'stopped: other'); server.offline = false;
+  const odd = P.cloud({ from: () => 0, storage: { from: () => ({ list: async () => ({ data: null, error: { message: 'Not Found' } }) }) } }, DAN); check('“not found” is not “none”', await odd.wipe().then(() => 'done', () => 'stopped'), 'stopped'); await c.wipe();
+});
 await step('pictures nobody uses', async () => {
-  const old = `${ANN}/${'e'.repeat(64)}.png`, now = `${ANN}/${'f'.repeat(64)}.png`; server.files.set(old, { blob: new Blob(['x']), at: '2020-01-01T00:00:00Z' }); server.files.set(now, { blob: new Blob(['x']), at: new Date().toISOString() }); const need = new Set(server.rows.flatMap(r => r.files));
+  const old = `${ANN}/${'e'.repeat(64)}.png`, now = `${ANN}/${'f'.repeat(64)}.png`; server.files.set(old, { blob: new Blob(['x']), at: '2020-01-01T00:00:00Z' }); server.files.set(now, { blob: new Blob(['x']), at: new Date().toISOString() }); const need = new Set(server.rows.filter(r => r.user_id === ANN).flatMap(r => r.files));
   const C = await computer('three', ANN); await C.projects.renderList(); await C.settled(); await until(() => !server.files.has(old)); check('old ones go, new ones and used ones stay', [server.files.has(now), [...need].every(f => server.files.has(`${ANN}/${f}`))], [true, true]);
 });
 await step('other people', async () => {

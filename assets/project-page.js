@@ -5,21 +5,22 @@ import * as P from './project.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const WHY = {
   size: 'This project is too large to save. The limit is 4 MB, without its pictures.', figures: 'A project can hold up to 100 figures. Remove some under “From a graph”, then save again.',
-  picture: 'A picture is too large to save. Use a smaller screenshot of the figure.', room: 'There is no room left for pictures in your account. Delete a project you no longer need, then try again tomorrow.',
+  picture: 'A picture is too large to save. Use a smaller screenshot of the figure.', room: 'There is no room left for pictures in your account. Delete a project you no longer need, then try again in a minute.',
   quota: 'You have reached the limit of 50 saved projects. Delete some in My analyses to save more.', missing: 'Saved projects are not available yet.',
   damaged: 'This project is damaged and cannot be opened.', newer: 'This project was saved by a newer Pooled. Reload the page, then open it again.', gone: 'This project is no longer in your account.', store: 'This browser had no room for the figures, so the project was not opened.',
 };
+const GRACE = 10000;   // how long the pictures of a deleted project wait: longer than Undo is offered (toast in app.js)
 const EVERY = 60000;   // how often, at most, to ask whether another computer saved a newer version
 
 // bar, list: elements to fill. table(): the extraction table (extract-page.js), loaded when needed. figures: the store (graph-store.js).
 // graph(): the graph reader if it is loaded, else null. links: { read, write } remembers which saved project each table is.
 // account: { user(), client(), needUser(why, then), askName(heading, button, name), explain(error), when(date) }
-export function initProjects({ bar, list, t, toast, go, table, figures, graph, links, account }) {
+export function initProjects({ bar, list, t, toast, go, table, figures, graph, links, account, grace = GRACE }) {
   const T = (s, v) => esc(t(s, v)); let all = {}; try { all = links.read() || {}; } catch { /* nothing saved */ }
   const keep = () => { try { links.write(all); } catch { /* it asks again next time */ } }, me = () => account.user()?.id || null;
   const linkOf = p => { const l = p?.key && all[p.key]; return l && l.user === me() ? l : null; };
   let busy = '', dirty = false, newer = null, looked = 0, shown = null, swept = '', timer = 0, queue = Promise.resolve(), drawn = '';
-  const say = e => toast(WHY[e?.why] ? t(WHY[e.why]) : account.explain(e?.cause || e));
+  const words = e => WHY[e?.why] ? t(WHY[e.why]) : account.explain(e?.cause || e), say = e => toast(words(e));
   // One thing at a time, so that a save and an opening never mix.
   const run = fn => { const job = queue.then(fn); queue = job.catch(() => {}); return job; };
   const cloud = async () => { const c = await account.client(), u = me(); if (!u) throw new Error('signed out'); return P.cloud(c, u); };
@@ -135,7 +136,13 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
   async function remove(id) {
     try {
       const api = await cloud(), row = await api.row(id), was = all[id]; if (row) await api.remove(id); delete all[id]; keep(); await renderList(true); refresh(); if (!row) return;
-      toast(t('Deleted “{title}”', { title: row.title }), { label: t('Undo'), fn: async () => { try { const r = await api.restore(row); if (was) { all[id] = { ...was, version: was.version === row.version ? r.version : was.version }; keep(); } await renderList(true); refresh(); toast(t('Restored “{title}”', { title: row.title })); } catch (e) { say(e); } } });
+      // If the page is closed before this runs, or it fails, sweep() removes them another day.
+      const later = setTimeout(() => run(() => api.drop(row.files)).catch(() => {}), grace);
+      const undo = async () => {
+        clearTimeout(later);
+        try { const r = await api.restore(row); if (was) { all[id] = { ...was, version: was.version === row.version ? r.version : was.version }; keep(); } await renderList(true); refresh(); toast(t('Restored “{title}”', { title: row.title })); } catch (e) { toast(words(e), { label: t('Undo'), fn: undo }); }
+      };
+      toast(t('Deleted “{title}”', { title: row.title }), { label: t('Undo'), fn: undo });
     } catch (e) { say(e); }
   }
 
@@ -153,7 +160,7 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
     leaving: key => run(async () => { for (const r of await everything()) if (!r.project) await figures.put({ id: r.id, project: key }); }).catch(() => {}),
     // Everything asked for so far is done.
     async idle() { do { await queue; await new Promise(r => setTimeout(r, 5)); } while (timer || busy); await queue; },
-    // Before an account is deleted: its pictures, which the database cannot remove by itself.
-    async wipe() { await (await cloud()).wipe(); }, signedOut() { shown = null; swept = ''; newer = null; refresh(); if (!me()) list.innerHTML = ''; },
+    // Before an account is deleted: its pictures, which the database cannot remove by itself. It waits for a save that is under way.
+    wipe: () => run(async () => (await cloud()).wipe()), signedOut() { shown = null; swept = ''; newer = null; refresh(); if (!me()) list.innerHTML = ''; },
   };
 }

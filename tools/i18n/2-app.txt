@@ -98,7 +98,7 @@ tr: Her kare bir çalışmadır, boyutu ağırlığını gösterir
 ar: كل مربع دراسة، وحجمه بحسب وزنها
 
 en: The pooled risk ratio, {v}
-tr: Havuzlanmış risk oranı, {v}
+tr: Havuzlanmış RR, {v}
 ar: نسبة الخطر المجمّعة، {v}
 
 en: Where a new study would likely fall

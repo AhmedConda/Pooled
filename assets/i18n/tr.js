@@ -774,7 +774,7 @@ export default {
  "Each square is a study, sized by weight": "Her kare bir çalışmadır, boyutu ağırlığını gösterir",
  "Pooled risk ratio, {v}": "Havuzlanmış risk oranı, {v}",
  "Each square is a study, sized by its weight": "Her kare bir çalışmadır, boyutu ağırlığını gösterir",
- "The pooled risk ratio, {v}": "Havuzlanmış risk oranı, {v}",
+ "The pooled risk ratio, {v}": "Havuzlanmış RR, {v}",
  "Where a new study would likely fall": "Yeni bir çalışmanın büyük olasılıkla düşeceği yer",
  "Drawing…": "Çiziliyor…",
  "Remove": "Kaldır",

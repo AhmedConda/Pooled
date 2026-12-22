@@ -47,7 +47,7 @@ pooled_results <- function(m) {
     het = list(
       Q = .pooled_num(m$Q), df_Q = .pooled_num(m$df.Q), p_Q = .pooled_num(m$pval.Q),
       tau2 = .pooled_num(m$tau2), tau2_lower = .pooled_num(m$lower.tau2), tau2_upper = .pooled_num(m$upper.tau2),
-      tau = .pooled_num(m$tau),
+      tau = .pooled_num(m$tau), tau_lower = .pooled_num(m$lower.tau), tau_upper = .pooled_num(m$upper.tau),
       I2 = .pooled_num(m$I2), I2_lower = .pooled_num(m$lower.I2), I2_upper = .pooled_num(m$upper.I2),
       H = .pooled_num(m$H)
     )

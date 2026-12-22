@@ -168,6 +168,6 @@ export function previewFit(scn, rows, m) {
     pooled_common: { est: bt(muC), lower: bt(muC - Z * seC), upper: bt(muC + Z * seC), stat: zC, p: p2norm(zC) },
     pooled_random: { est: bt(muR), lower: bt(muR - crit * seR), upper: bt(muR + crit * seR), stat: zR, p: hk ? p2t(zR, df) : p2norm(zR), df },
     predict: { lower: piLo, upper: piHi },
-    het: { Q, df_Q: dfQ, p_Q: pchisqUpper(Q, dfQ), tau2, tau2_lower: null, tau2_upper: null, tau: Math.sqrt(tau2), I2, I2_lower: null, I2_upper: null, H: Math.sqrt(Math.max(1, Q / dfQ)) },
+    het: { Q, df_Q: dfQ, p_Q: pchisqUpper(Q, dfQ), tau2, tau2_lower: null, tau2_upper: null, tau: Math.sqrt(tau2), tau_lower: null, tau_upper: null, I2, I2_lower: null, I2_upper: null, H: Math.sqrt(Math.max(1, Q / dfQ)) },
   };
 }

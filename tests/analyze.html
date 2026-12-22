@@ -147,6 +147,8 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
   await step('published results', async () => {
     const b = await fit('binary', BCG, { sm: 'RR', method: 'Inverse' });
     check('BCG vaccine, risk ratio (REML)', shown(b.pooled_random), ['0.489', '0.344', '0.696']); near('BCG vaccine, τ²', b.het.tau2, 0.3132, 1e-3);
+    // Viechtbauer 2010, J Stat Softw 36(3), page 15: τ² 0.3132 (0.1197 to 1.1115), τ 0.5597 (0.3460 to 1.0543)
+    check('BCG vaccine, τ² and τ with their own intervals', [b.het.tau2_lower, b.het.tau2_upper, b.het.tau, b.het.tau_lower, b.het.tau_upper].map(x => x?.toFixed(4)), ['0.1197', '1.1115', '0.5597', '0.3460', '1.0543']);
     const a = await fit('binary', ASPIRIN, { sm: 'OR', common: true, method_tau: 'DL' });
     check('aspirin, odds ratio, common effect', shown(a.pooled_common), ['0.897', '0.841', '0.957']);
     check('aspirin, odds ratio, random effects (DL)', shown(a.pooled_random), ['0.876', '0.774', '0.992']);
@@ -202,6 +204,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
   await step('nothing to pool', async () => {
     await choose('binary', 'RR'); await show(BCG);
     check('first a normal result', /0\.49/.test($('p-summary').textContent), true);
+    check('the interval beside τ is the one for τ', $('p-summary').textContent.match(/τ = [^,]*/)?.[0], 'τ = 0.5597; 95% CI 0.3460 to 1.0543');
     await tab('funnel'); await until(() => $('egger').textContent); check('risk ratio: Egger', /^Egger’s test:/.test($('egger').textContent.trim()), true);
     await tab('summary'); await show(NONE); const text = $('p-summary').textContent;
     check('no study with events: nothing is described', /lower|higher|NA|NaN/.test(text), false); check('it says why', /None of the 3 studies can be pooled/.test(text), true);

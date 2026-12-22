@@ -174,18 +174,14 @@ en: A gap here may mean that small studies are missing. It can also have other c
 tr: Buradaki boşluk küçük çalışmaların eksik olduğu anlamına gelebilir. Başka nedenleri de olabilir.
 ar: قد تعني الفجوة هنا أن دراسات صغيرة مفقودة. وقد تكون لها أسباب أخرى.
 
-en: Invented data, drawn to show the two shapes.
-tr: İki şekli göstermek için uydurulmuş veriler.
-ar: بيانات مُختلَقة، رُسمت لإظهار الشكلين.
-
 # Links, buttons and sources
 en: Learn: {note}
 tr: Öğren: {note}
 ar: تعلّم: {note}
 
-en: Try it with example data
-tr: Örnek verilerle dene
-ar: جرّبه ببيانات المثال
+en: Try it with published data
+tr: Yayımlanmış verilerle deneyin
+ar: جرّبه ببيانات منشورة
 
 en: Try it in the calculator
 tr: Hesaplayıcıda dene
@@ -202,11 +198,6 @@ ar: المصادر
 en: Cochrane Handbook, {x}
 tr: Cochrane El Kitabı, {x}
 ar: دليل كوكرين، {x}
-
-# The pictures in the other notes (assets/learn-pictures.js)
-en: Invented data, drawn to show the idea.
-tr: Fikri göstermek için uydurulmuş veriler.
-ar: بيانات مُختلَقة، رُسمت لتوضيح الفكرة.
 
 en: Drawn to show the idea.
 tr: Fikri göstermek için çizilmiştir.
@@ -231,14 +222,6 @@ ar: الدراسات متوافقة
 en: The studies disagree
 tr: Çalışmalar uyuşmuyor
 ar: الدراسات غير متوافقة
-
-en: The intervals overlap. Chance alone could explain these differences, so I² is low.
-tr: Aralıklar örtüşüyor. Bu farkları tek başına şans açıklayabilir, bu yüzden I² düşüktür.
-ar: الفترات متداخلة. ويمكن للصدفة وحدها أن تفسّر هذه الفروق، لذا فإن I² منخفض.
-
-en: The intervals are just as wide, but the squares lie far apart. Chance cannot explain that, so I² is high.
-tr: Aralıklar aynı genişlikte, ancak kareler birbirinden uzak. Bunu şans açıklayamaz, bu yüzden I² yüksektir.
-ar: الفترات بالعرض نفسه، لكن المربعات متباعدة. ولا تستطيع الصدفة تفسير ذلك، لذا فإن I² مرتفع.
 
 en: τ measures how far the studies’ true effects typically lie from their average.
 tr: τ, çalışmaların gerçek etkilerinin ortalamalarından tipik olarak ne kadar uzakta olduğunu ölçer.
@@ -272,18 +255,6 @@ en: k is the number of studies. Drawn with the same standard error throughout; i
 tr: k çalışma sayısıdır. Hepsi aynı standart hatayla çizilmiştir; gerçek verilerde Hartung-Knapp standart hatayı da kendi yöntemiyle hesaplar.
 ar: k هو عدد الدراسات. رُسمت كلها بالخطأ المعياري نفسه؛ أما في البيانات الحقيقية فيحسب Hartung-Knapp الخطأ المعياري أيضًا بطريقته الخاصة.
 
-en: 20 of 100 people have the event.
-tr: 100 kişiden 20’sinde olay görülür.
-ar: يقع الحدث لدى 20 من كل 100 شخص.
-
-en: 10 of 100 people have it.
-tr: 100 kişiden 10’unda görülür.
-ar: يقع لدى 10 من كل 100 شخص.
-
-en: Risk ratio: 10 ÷ 20 = 0.50. Odds ratio: (10 ÷ 90) ÷ (20 ÷ 80) = 0.44. Risk difference: 10 fewer per 100. The same result, told in three ways.
-tr: Risk oranı: 10 ÷ 20 = 0,50. Odds oranı: (10 ÷ 90) ÷ (20 ÷ 80) = 0,44. Risk farkı: 100 kişide 10 daha az. Aynı sonuç, üç farklı anlatım.
-ar: نسبة الخطر: ⁦10 ÷ 20 = 0.50⁩. نسبة الأرجحية: ⁦(10 ÷ 90) ÷ (20 ÷ 80) = 0.44⁩. فرق الخطر: أقل بمقدار 10 لكل 100. النتيجة نفسها بثلاث طرق.
-
 en: No events
 tr: Olay yok
 ar: بلا أحداث
@@ -304,53 +275,17 @@ en: meta adds 0.5 to all four cells. Now there is a ratio to pool, with a wide i
 tr: meta dört hücrenin hepsine 0,5 ekler. Artık havuzlanabilecek, aralığı geniş bir oran vardır.
 ar: يضيف meta القيمة 0.5 إلى الخلايا الأربع كلها. فتصبح هناك نسبة يمكن تجميعها، بفترة واسعة.
 
-en: Each row is the pooled result with one study left out. In the first row it is study A.
-tr: Her satır, bir çalışma dışarıda bırakıldığında elde edilen havuzlanmış sonuçtur. İlk satırda bu A çalışmasıdır.
-ar: كل صف هو النتيجة المجمّعة بعد حذف دراسة واحدة. وفي الصف الأول هي الدراسة A.
-
-en: Without study D the interval crosses the no-effect line, so the conclusion depends on that study.
-tr: D çalışması olmadan aralık etkisizlik çizgisini keser, yani sonuç o çalışmaya bağlıdır.
-ar: من دون الدراسة D تقطع الفترة خط انعدام التأثير، أي أن الاستنتاج يعتمد على تلك الدراسة.
-
-en: The diamond is the result with all five studies.
-tr: Elmas, beş çalışmanın hepsiyle elde edilen sonuçtur.
-ar: المعيّن هو النتيجة بالدراسات الخمس كلها.
-
-en: The pooled effect in the first group of studies.
-tr: Birinci çalışma grubundaki havuzlanmış etki.
-ar: التأثير المجمّع في المجموعة الأولى من الدراسات.
-
-en: The pooled effect in the second group.
-tr: İkinci gruptaki havuzlanmış etki.
-ar: التأثير المجمّع في المجموعة الثانية.
-
-en: The test for subgroup differences asks whether chance alone could explain this gap.
-tr: Alt gruplar arası fark testi, bu farkı tek başına şansın açıklayıp açıklayamayacağını sorar.
-ar: يسأل اختبار الفروق بين المجموعات الفرعية هل يمكن للصدفة وحدها أن تفسّر هذه الفجوة.
-
 en: Each bubble is a study. A bigger bubble carries more weight.
 tr: Her balon bir çalışmadır. Büyük balonun ağırlığı daha fazladır.
 ar: كل فقاعة هي دراسة. وكلما كبرت الفقاعة زاد وزنها.
-
-en: The line shows how the effect changes as the study-level number, along the bottom, goes up.
-tr: Çizgi, alt eksendeki çalışma düzeyindeki sayı arttıkça etkinin nasıl değiştiğini gösterir.
-ar: يبيّن الخط كيف يتغيّر التأثير كلما ارتفع الرقم الذي يصف الدراسات على المحور السفلي.
 
 en: The further the bubbles lie from the line, the less that number explains.
 tr: Balonlar çizgiden ne kadar uzaksa, bu sayı o kadar az şey açıklar.
 ar: وكلما ابتعدت الفقاعات عن الخط قلّ ما يفسّره ذلك الرقم.
 
-en: These small studies have no partners on the other side.
-tr: Bu küçük çalışmaların karşı tarafta eşi yok.
-ar: ليس لهذه الدراسات الصغيرة ما يقابلها في الجهة الأخرى.
-
 en: Trim-and-fill adds the partners, drawn as open circles.
 tr: Kırp-ve-doldur bu eşleri ekler; içi boş daireler olarak çizilir.
 ar: يضيف التشذيب والملء ما يقابلها، وتُرسم دوائر مفرغة.
-
-en: The pooled estimate moves from the dashed line to the solid one.
-tr: Havuzlanmış tahmin kesikli çizgiden düz çizgiye kayar.
-ar: ينتقل التقدير المجمّع من الخط المتقطع إلى الخط المتصل.
 
 en: The first row is the first study alone.
 tr: İlk satır yalnızca ilk çalışmadır.
@@ -375,26 +310,6 @@ ar: الخط المتقطع هو الحد المعتاد، ⁦p = 0.05⁩. ه�
 en: The monitoring boundary is strict at first and relaxes as information builds up. This curve has not reached it.
 tr: İzleme sınırı başta katıdır, bilgi biriktikçe gevşer. Bu eğri ona ulaşmamıştır.
 ar: حد المراقبة صارم في البداية، ثم يخفّ كلما تراكمت المعلومات. ولم يبلغه هذا المنحنى.
-
-en: The required information size: how many participants a conclusive answer needs.
-tr: Gerekli bilgi büyüklüğü: kesin bir yanıt için gereken katılımcı sayısı.
-ar: حجم المعلومات المطلوب: عدد المشاركين اللازم لإجابة حاسمة.
-
-en: Invented data. The boundary is a sketch of its usual shape, not a calculation.
-tr: Uydurulmuş veriler. Sınır bir hesaplama değil, alışılmış şeklinin bir çizimidir.
-ar: بيانات مُختلَقة. والحد رسم تقريبي لشكله المعتاد، وليس حسابًا.
-
-en: Many trials compared A with B, so this line is thick.
-tr: A ile B’yi birçok çalışma karşılaştırmıştır, bu yüzden bu çizgi kalındır.
-ar: قارنت تجارب كثيرة بين A وB، لذا فهذا الخط سميك.
-
-en: Fewer trials compared A with C.
-tr: A ile C’yi daha az çalışma karşılaştırmıştır.
-ar: وقارنت تجارب أقل بين A وC.
-
-en: No trial compared B with C. The network estimates that difference indirectly, through A.
-tr: B ile C’yi hiçbir çalışma karşılaştırmamıştır. Ağ bu farkı dolaylı olarak, A üzerinden tahmin eder.
-ar: لم تقارن أي تجربة بين B وC. فتقدّر الشبكة ذلك الفرق بطريقة غير مباشرة، عبر A.
 
 en: SD and standard error
 tr: SS ve standart hata
@@ -440,10 +355,6 @@ en: Each step down means that one or more people had the event.
 tr: Aşağı doğru her basamak, bir veya daha fazla kişide olay görüldüğü anlamına gelir.
 ar: كل درجة إلى الأسفل تعني أن الحدث وقع لدى شخص واحد أو أكثر.
 
-en: The lower curve falls faster. The hazard ratio compares the speed of the two falls.
-tr: Alttaki eğri daha hızlı düşer. Hazard oranı iki düşüşün hızını karşılaştırır.
-ar: ينخفض المنحنى السفلي أسرع. وتقارن نسبة المخاطر سرعة الانخفاضين.
-
 en: The numbers at risk: how many people were still being followed. Pooled uses them to rebuild the patients.
 tr: Risk altındaki kişi sayıları: o anda hâlâ izlenen kişiler. Pooled bunları hasta listesini yeniden oluşturmak için kullanır.
 ar: أعداد المعرّضين للخطر: عدد الأشخاص الذين ما زالوا تحت المتابعة. ويستخدمها Pooled لإعادة بناء قائمة المرضى.
@@ -456,14 +367,142 @@ en: Counted once
 tr: Bir kez sayılmış
 ar: حُسبت مرة واحدة
 
-en: A and B are treatments and C is the control group. Two separate comparisons use the same 50 control patients twice.
-tr: A ve B tedavi, C kontrol grubudur. İki ayrı karşılaştırma aynı 50 kontrol hastasını iki kez kullanır.
-ar: A وB علاجان وC هي المجموعة الضابطة. تستخدم المقارنتان المنفصلتان مرضى المجموعة الضابطة الخمسين أنفسهم مرتين.
-
 en: With A and B combined into one group, every patient counts once.
 tr: A ve B tek grupta birleştirildiğinde her hasta bir kez sayılır.
 ar: وعند دمج A وB في مجموعة واحدة، يُحسب كل مريض مرة واحدة.
 
-en: n is the number of patients. Invented data.
-tr: n hasta sayısıdır. Uydurulmuş veriler.
-ar: n هو عدد المرضى. بيانات مُختلَقة.
+en: A drawing of the idea. True effects cannot be seen in real data.
+tr: Fikri gösteren bir çizim. Gerçek verilerde gerçek etkiler görülemez.
+ar: رسم يوضّح الفكرة. لا يمكن رؤية التأثيرات الحقيقية في البيانات الواقعية.
+
+en: Deaths in critically ill COVID-19 patients, steroids vs no steroids, seven trials, random-effects risk ratio (WHO REACT, JAMA 2020).
+tr: Kritik durumdaki COVID-19 hastalarında ölüm, steroid verilen ve verilmeyenler, yedi çalışma, rastgele etkiler risk oranı (WHO REACT, JAMA 2020).
+ar: الوفيات لدى مرضى كوفيد-19 ذوي الحالات الحرجة، الستيرويدات مقابل عدم إعطائها، سبع تجارب، نسبة الخطر بنموذج التأثيرات العشوائية (WHO REACT، JAMA 2020).
+
+en: The intervals overlap. Chance alone could explain most of these differences, so I² is low.
+tr: Aralıklar örtüşüyor. Bu farkların çoğunu tek başına şans açıklayabilir; bu yüzden I² düşüktür.
+ar: تتداخل الفترات. يمكن للصدفة وحدها أن تفسّر معظم هذه الفروق، لذا تكون I² منخفضة.
+
+en: The squares lie far apart and many intervals do not even touch. Chance cannot explain that, so I² is high.
+tr: Kareler birbirinden uzak ve birçok aralık birbirine değmiyor bile. Şans bunu açıklayamaz; bu yüzden I² yüksektir.
+ar: المربعات متباعدة، وكثير من الفترات لا يتلامس أصلًا. لا يمكن للصدفة أن تفسّر ذلك، لذا تكون I² مرتفعة.
+
+en: Left: steroids for COVID-19, seven trials (WHO REACT, JAMA 2020). Right: days in hospital after a stroke, nine studies (Normand, Statistics in Medicine 1999).
+tr: Solda: COVID-19’da steroidler, yedi çalışma (WHO REACT, JAMA 2020). Sağda: inme sonrası hastanede geçen günler, dokuz çalışma (Normand, Statistics in Medicine 1999).
+ar: إلى اليسار: الستيرويدات لكوفيد-19، سبع تجارب (WHO REACT، JAMA 2020). إلى اليمين: أيام الإقامة في المستشفى بعد السكتة الدماغية، تسع دراسات (Normand، Statistics in Medicine 1999).
+
+en: GLP-1 drugs for diabetes and major cardiovascular events, hazard ratios from eight trials (Giugliano et al., Cardiovascular Diabetology 2021).
+tr: Diyabette GLP-1 ilaçları ve majör kardiyovasküler olaylar, sekiz çalışmadan hazard oranları (Giugliano ve ark., Cardiovascular Diabetology 2021).
+ar: أدوية GLP-1 للسكري والأحداث القلبية الوعائية الكبرى، نسب المخاطر من ثماني تجارب (Giugliano وآخرون، Cardiovascular Diabetology 2021).
+
+en: Without steroids, 283 of 683 patients died: 41 of every 100.
+tr: Steroid verilmeyen 683 hastanın 283’ü öldü: her 100 kişiden 41’i.
+ar: دون ستيرويدات، توفي 283 من 683 مريضًا: 41 من كل 100.
+
+en: With steroids, 95 of 324 died: 29 of every 100.
+tr: Steroid verilen 324 hastanın 95’i öldü: her 100 kişiden 29’u.
+ar: مع الستيرويدات، توفي 95 من 324: 29 من كل 100.
+
+en: Risk ratio: 29 ÷ 41 = 0.71. Odds ratio: (29 ÷ 71) ÷ (41 ÷ 59) = 0.59. Risk difference: 12 fewer per 100. The same result, told in three ways. Data: COVID-19 patients on a ventilator in the RECOVERY trial (WHO REACT, JAMA 2020).
+tr: Risk oranı: 29 ÷ 41 = 0.71. Odds oranı: (29 ÷ 71) ÷ (41 ÷ 59) = 0.59. Risk farkı: 100 kişide 12 daha az. Aynı sonuç, üç ayrı anlatım. Veriler: RECOVERY çalışmasında solunum cihazına bağlı COVID-19 hastaları (WHO REACT, JAMA 2020).
+ar: نسبة الخطر: 29 ÷ 41 = 0.71. نسبة الأرجحية: (29 ÷ 71) ÷ (41 ÷ 59) = 0.59. فرق الخطر: أقل بمقدار 12 لكل 100. النتيجة نفسها بثلاث صيغ. البيانات: مرضى كوفيد-19 على جهاز التنفس في تجربة RECOVERY (WHO REACT، JAMA 2020).
+
+en: Deaths in the trial by Santoro (2000), one of 22 trials of magnesium after a heart attack (Li et al., Cochrane review, 2007).
+tr: Santoro (2000) çalışmasındaki ölümler; kalp krizi sonrası magnezyumu inceleyen 22 çalışmadan biri (Li ve ark., Cochrane derlemesi, 2007).
+ar: الوفيات في تجربة Santoro (2000)، وهي واحدة من 22 تجربة للمغنيسيوم بعد النوبة القلبية (Li وآخرون، مراجعة Cochrane، 2007).
+
+en: Left: coaching for the SAT exam, 38 results (Kalaian and Raudenbush, Psychological Methods 1996). Right: magnesium after a heart attack, 22 trials (Li et al., Cochrane review, 2007).
+tr: Solda: SAT sınavına hazırlık dersleri, 38 sonuç (Kalaian ve Raudenbush, Psychological Methods 1996). Sağda: kalp krizi sonrası magnezyum, 22 çalışma (Li ve ark., Cochrane derlemesi, 2007).
+ar: إلى اليسار: التدريب على اختبار SAT، 38 نتيجة (Kalaian وRaudenbush، Psychological Methods 1996). إلى اليمين: المغنيسيوم بعد النوبة القلبية، 22 تجربة (Li وآخرون، مراجعة Cochrane، 2007).
+
+en: Each row is the pooled result with one study left out. In the first row it is DEXA-COVID 19.
+tr: Her satır, bir çalışma çıkarıldığındaki birleşik sonuçtur. İlk satırda çıkarılan çalışma DEXA-COVID 19’dur.
+ar: كل صف هو النتيجة المجمّعة بعد استبعاد دراسة واحدة. في الصف الأول هي DEXA-COVID 19.
+
+en: Without RECOVERY, the largest trial, the interval crosses the no-effect line, so the conclusion depends on that trial.
+tr: En büyük çalışma olan RECOVERY çıkarılınca aralık etkisizlik çizgisini kesiyor; demek ki sonuç bu çalışmaya bağlı.
+ar: من دون RECOVERY، وهي أكبر تجربة، تقطع الفترة خط انعدام التأثير، أي إن الاستنتاج يعتمد على تلك التجربة.
+
+en: The diamond is the result with all seven studies.
+tr: Elmas, yedi çalışmanın tümüyle elde edilen sonuçtur.
+ar: المعيّن هو النتيجة بالدراسات السبع كلها.
+
+en: The pooled effect in the four trials that gave low doses.
+tr: Düşük doz veren dört çalışmadaki birleşik etki.
+ar: التأثير المجمّع في التجارب الأربع التي أعطت جرعات منخفضة.
+
+en: The pooled effect in the three trials that gave high doses.
+tr: Yüksek doz veren üç çalışmadaki birleşik etki.
+ar: التأثير المجمّع في التجارب الثلاث التي أعطت جرعات مرتفعة.
+
+en: The test for subgroup differences asks whether chance alone could explain this gap. Here it could (p = 0.21).
+tr: Alt grup farkları testi, bu farkı tek başına şansın açıklayıp açıklayamayacağını sorar. Burada açıklayabilir (p = 0.21).
+ar: يسأل اختبار الفروق بين المجموعات الفرعية هل يمكن للصدفة وحدها أن تفسّر هذه الفجوة. وهنا يمكنها ذلك (p = 0.21).
+
+en: Steroids for critically ill COVID-19 patients, odds ratios of death (WHO REACT, JAMA 2020).
+tr: Kritik durumdaki COVID-19 hastalarında steroidler, ölüm için odds oranları (WHO REACT, JAMA 2020).
+ar: الستيرويدات لمرضى كوفيد-19 ذوي الحالات الحرجة، نسب أرجحية الوفاة (WHO REACT، JAMA 2020).
+
+en: The line shows how the effect changes as the study-level number, along the bottom, goes up. Here it is the distance from the equator: the vaccine protected better further away.
+tr: Çizgi, alttaki çalışma düzeyindeki sayı arttıkça etkinin nasıl değiştiğini gösterir. Burada bu sayı ekvatora uzaklıktır: aşı, uzaklaştıkça daha iyi korumuş.
+ar: يبيّن الخط كيف يتغيّر التأثير كلما زاد الرقم الخاص بالدراسة، المبيّن في الأسفل. وهو هنا البعد عن خط الاستواء: كانت حماية اللقاح أفضل كلما زاد البعد.
+
+en: BCG vaccine against tuberculosis, 13 trials, log risk ratios (Colditz et al., JAMA 1994).
+tr: Vereme karşı BCG aşısı, 13 çalışma, log risk oranları (Colditz ve ark., JAMA 1994).
+ar: لقاح BCG ضد السل، 13 تجربة، لوغاريتم نسب الخطر (Colditz وآخرون، JAMA 1994).
+
+en: Many of the small studies on this side have no partners on the other side.
+tr: Bu taraftaki küçük çalışmaların çoğunun öbür tarafta eşi yok.
+ar: كثير من الدراسات الصغيرة في هذا الجانب ليس له نظير في الجانب الآخر.
+
+en: The pooled estimate moves from the dashed line to the solid one: the odds ratio goes from 0.58 to 0.91.
+tr: Birleşik tahmin kesikli çizgiden düz çizgiye kayar: odds oranı 0.58’den 0.91’e çıkar.
+ar: ينتقل التقدير المجمّع من الخط المتقطع إلى الخط المتصل: ترتفع نسبة الأرجحية من 0.58 إلى 0.91.
+
+en: Magnesium after a heart attack, 22 trials, odds ratios of death (Li et al., Cochrane review, 2007).
+tr: Kalp krizi sonrası magnezyum, 22 çalışma, ölüm için odds oranları (Li ve ark., Cochrane derlemesi, 2007).
+ar: المغنيسيوم بعد النوبة القلبية، 22 تجربة، نسب أرجحية الوفاة (Li وآخرون، مراجعة Cochrane، 2007).
+
+en: Aspirin after a heart attack, odds ratios of death from seven trials (Fleiss, Statistical Methods in Medical Research 1993).
+tr: Kalp krizi sonrası aspirin, yedi çalışmadan ölüm için odds oranları (Fleiss, Statistical Methods in Medical Research 1993).
+ar: الأسبرين بعد النوبة القلبية، نسب أرجحية الوفاة من سبع تجارب (Fleiss، Statistical Methods in Medical Research 1993).
+
+en: The required information size: how many participants a conclusive answer needs. Here it is about 33,000.
+tr: Gerekli bilgi büyüklüğü: kesin bir yanıt için kaç katılımcı gerektiği. Burada yaklaşık 33.000.
+ar: حجم المعلومات المطلوب: عدد المشاركين اللازم للوصول إلى إجابة حاسمة. وهو هنا نحو 33,000.
+
+en: Aspirin after a heart attack, the six trials published by 1980 (Fleiss, Statistical Methods in Medical Research 1993). Set to detect a 10% lower risk of death.
+tr: Kalp krizi sonrası aspirin, 1980’e kadar yayımlanan altı çalışma (Fleiss, Statistical Methods in Medical Research 1993). Ölüm riskinde %10 azalmayı saptayacak şekilde ayarlandı.
+ar: الأسبرين بعد النوبة القلبية، التجارب الست المنشورة حتى عام 1980 (Fleiss، Statistical Methods in Medical Research 1993). ضُبط التحليل لاكتشاف انخفاض خطر الوفاة بنسبة 10%.
+
+en: Two trials compared pramipexole with placebo, so this line is thick.
+tr: İki çalışma pramipeksolü plaseboyla karşılaştırdı; bu yüzden bu çizgi kalın.
+ar: قارنت تجربتان براميبيكسول بالدواء الوهمي، لذا فهذا الخط سميك.
+
+en: One trial compared ropinirole with placebo, so this line is thin.
+tr: Ropinirolü plaseboyla tek çalışma karşılaştırdı; bu yüzden bu çizgi ince.
+ar: قارنت تجربة واحدة روبينيرول بالدواء الوهمي، لذا فهذا الخط رفيع.
+
+en: No trial compared cabergoline with placebo. The network estimates that difference indirectly, through bromocriptine.
+tr: Hiçbir çalışma kabergolini plaseboyla karşılaştırmadı. Ağ bu farkı bromokriptin üzerinden, dolaylı olarak tahmin eder.
+ar: لم تقارن أي تجربة كابيرغولين بالدواء الوهمي. تقدّر الشبكة هذا الفرق بصورة غير مباشرة عبر بروموكريبتين.
+
+en: Drugs for Parkinson’s disease, seven trials (Franchini et al., Research Synthesis Methods 2012).
+tr: Parkinson hastalığı ilaçları, yedi çalışma (Franchini ve ark., Research Synthesis Methods 2012).
+ar: أدوية مرض باركنسون، سبع تجارب (Franchini وآخرون، Research Synthesis Methods 2012).
+
+en: The lower curve falls faster. The hazard ratio compares the speed of the two falls. Here it is 0.69.
+tr: Alttaki eğri daha hızlı düşüyor. Hazard oranı iki düşüşün hızını karşılaştırır. Burada 0.69’dur.
+ar: ينخفض المنحنى السفلي أسرع. تقارن نسبة المخاطر بين سرعتي الانخفاض. وهي هنا 0.69.
+
+en: Survival in months after surgery for colon cancer, with chemotherapy (upper curve) and without (Moertel et al., N Engl J Med 1990), drawn every 3 months.
+tr: Kolon kanseri ameliyatından sonra ay olarak sağkalım; kemoterapi alanlar (üstteki eğri) ve almayanlar (Moertel ve ark., N Engl J Med 1990). Eğriler 3 ayda bir çizildi.
+ar: البقاء على قيد الحياة بالأشهر بعد جراحة سرطان القولون، مع العلاج الكيميائي (المنحنى العلوي) ومن دونه (Moertel وآخرون، N Engl J Med 1990)، مرسومًا كل 3 أشهر.
+
+en: A is pramipexole, B is bromocriptine and C is placebo. Two separate comparisons use the same 76 placebo patients twice.
+tr: A pramipeksol, B bromokriptin, C plasebodur. İki ayrı karşılaştırma aynı 76 plasebo hastasını iki kez kullanır.
+ar: A هو براميبيكسول وB هو بروموكريبتين وC هو الدواء الوهمي. تستخدم المقارنتان المنفصلتان مرضى الدواء الوهمي الستة والسبعين أنفسهم مرتين.
+
+en: n is the number of patients. A trial in Parkinson’s disease (Guttman 1997, from Franchini et al., Research Synthesis Methods 2012).
+tr: n, hasta sayısıdır. Parkinson hastalığında bir çalışma (Guttman 1997; kaynak: Franchini ve ark., Research Synthesis Methods 2012).
+ar: n هو عدد المرضى. تجربة في مرض باركنسون (Guttman 1997، نقلًا عن Franchini وآخرين، Research Synthesis Methods 2012).

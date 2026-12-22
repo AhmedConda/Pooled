@@ -52,7 +52,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/analyze.html` | Uses the Analyze page as a person would: pasting, nothing to pool, when Hartung-Knapp is used, which funnel plot test runs, exported scripts, and two published meta-analyses (BCG vaccine, aspirin). `?quick` runs the part without R. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
-| `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up. |
+| `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up; the Example it loads is a published one. |
 | `tests/paper.html` | Checks the reader on about 240 made-up examples and some 2,900 generated ways of writing a result. |
 | `tests/checks.html` | Checks each of the nine checks with made-up tables: ones it must flag, and near misses it must not. |
 | `tests/export.html` | Checks the exported files on made-up tables. Add `?r` to run the exported script in R and compare it with `meta` called by hand. |
@@ -72,6 +72,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Using the Analyze page
 
+- **Examples:** every example is a published study or meta-analysis, never anyone's own upload, and its source is named beside it (`source` in `SCENARIOS`, the foot of each picture in `assets/learn-pictures.js`). `tests/analyze.html` checks that Pooled gets the result printed in the paper. Four Learn pictures (models, τ², medians, baseline) are drawings of an idea and say so; the example PDF on Convert is a made-up paper and says so.
 - **Starting out:** every table starts empty, with no extra columns. *Example* above the table (highlighted while the table is empty), or *Try an example* on the home page, fills it with that data type's example; Undo puts back what was there, labels and columns included. *Clear table* goes back to the clean start. The data types on the home page only switch the type. A browser that already has data saved keeps it; an empty table opens clean.
 - **Interpretation:** the Summary reads the result in plain words (consistency between studies, what a new study might show, a warning with few studies, what to check next) and gives a results paragraph to copy into a paper.
 
@@ -168,7 +169,7 @@ Then open http://localhost:8765/. On localhost, Pooled uses the local `webr/` an
 
 Accounts are optional for visitors: the whole tool works signed out. When `assets/config.js` names a Supabase project, a Sign in button appears in the header, **Save to account** appears on the Analyze page, and **My analyses** lists what each person saved (open, rename, delete with Undo, delete account).
 
-A saved analysis is the same document as a `.pooled.json` file, one row per analysis in the `analyses` table, plus a title, data type, number of studies and the result line (for example `RR 0.64 [0.53; 0.78]`). Opening one goes through the same checks as opening a file, so raw R code (`extra`, `loo_extra`) is never applied from the account either.
+A saved analysis is the same document as a `.pooled.json` file, one row per analysis in the `analyses` table, plus a title, data type, number of studies and the result line (for example `RR 0.81 [0.68; 0.95]`). Opening one goes through the same checks as opening a file, so raw R code (`extra`, `loo_extra`) is never applied from the account either.
 
 Who can see what is enforced by the database (`supabase/schema.sql`), not by the page: each signed-in person can only read, change and delete their own rows; signed-out visitors can do nothing. The `plan` column (`free` or `pro`) can only be changed from the Supabase dashboard or a server function with the secret key; the free plan keeps up to 200 analyses, pro 5,000 (change the numbers in `analyses_quota`).
 

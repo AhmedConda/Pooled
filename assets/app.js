@@ -108,6 +108,16 @@ function exampleRows(scn) {
 // A new table starts blank; the example is one click away (Example, or Try an example on the home page).
 const BLANK_ROWS = 5;
 function blankRows(scn, m) { return Array.from({ length: BLANK_ROWS }, () => Object.fromEntries(colsOf(scn, m || {}).map(c => [c.key, '']))); }
+// Is the table still exactly the example? Extra columns and labels may differ.
+function isExample(k = st.scn) {
+  const cols = SCENARIOS[k].cols, text = L => JSON.stringify(L.map(r => cols.map(c => String(r[c.key] ?? ''))));
+  return text(st.data[k].filter(r => !isBlank([r], cols))) === text(exampleRows(k));
+}
+// Under the example table: what it is and the paper it comes from. Gone once the table is yours.
+function drawSource() {
+  const el = $('example-src'), X = SCENARIOS[st.scn].example; el.hidden = !isExample();
+  if (!el.hidden) el.innerHTML = `${esc(t('Example: {title}.', { title: t(X.title) }))} ${esc(t('Published data from'))} <a href="${esc(X.source[1])}" target="_blank" rel="noopener"><bdi>${esc(X.source[0])}</bdi></a>`;
+}
 // Put the example into a type's table: its rows, labels, network settings, and any extra columns switched on.
 function applyExample(k) {
   const X = SCENARIOS[k].example, m = st.model[k];
@@ -316,15 +326,18 @@ if ('IntersectionObserver' in window) {
 document.querySelectorAll('[data-intent]').forEach(a => ['pointerenter', 'focus'].forEach(ev => a.addEventListener(ev, () => startEngine().catch(() => {}), { once: true })));
 
 // ---------------------------------------------------------------- home
+// The binary example (WHO REACT Working Group, JAMA 2020), as meta pools it: estimate, 95% CI and random-effects weight.
 const HERO = {
   studies: [
-    ['Elbadawi 2020', 0.6744, 0.5674, 0.8016, 24.48],
-    ['Fox 2013', 0.4353, 0.0233, 8.1173, 0.42],
-    ['Voudris 2019', 0.8482, 0.6877, 1.0462, 22.35],
-    ['Malik 2020', 0.5325, 0.4643, 0.6108, 26.45],
-    ['Abdelfattah 2020', 0.5830, 0.5067, 0.6706, 26.29],
+    ['DEXA-COVID 19', 1.7143, 0.3057, 9.6129, 0.92],
+    ['CoDEX', 0.9079, 0.7323, 1.1256, 33.36],
+    ['RECOVERY', 0.7076, 0.5845, 0.8567, 37.76],
+    ['CAPE COVID', 0.5353, 0.2763, 1.0372, 5.83],
+    ['COVID STEROID', 2.8000, 0.6735, 11.6414, 1.34],
+    ['REMAP-CAP', 0.7856, 0.5012, 1.2311, 11.59],
+    ['Steroids-SARI', 0.9583, 0.5733, 1.6019, 9.20],
   ],
-  pooled: [0.6406, 0.5294, 0.7751], pi: [0.3669, 1.1187],
+  pooled: [0.8086, 0.6847, 0.9549], pi: [0.5891, 1.1099],
 };
 function drawHero() {
   const svg = $('hero-plot');
@@ -332,22 +345,23 @@ function drawHero() {
   const W = c ? 360 : 760, H = c ? 408 : 460;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const x0 = c ? 110 : 236, x1 = c ? 290 : 500, numX = c ? 356 : 672;
-  const lo = Math.log10(0.2), hi = Math.log10(2);
-  const X = v => x0 + (Math.log10(Math.min(Math.max(v, 0.2), 2)) - lo) / (hi - lo) * (x1 - x0);
-  const ry = i => 118 + i * 38;
+  const lo = Math.log10(0.25), hi = Math.log10(4), big = HERO.studies[2][1];   // the callout points at RECOVERY, the largest study
+  const X = v => x0 + (Math.log10(Math.min(Math.max(v, 0.25), 4)) - lo) / (hi - lo) * (x1 - x0);
+  const ry = i => 116 + i * 26;
+  const words = x => (isRTL() ? `\u2067${x}\u2069` : x);   // Arabic is isolated, as the plot itself is left to right
   const f2 = v => v.toFixed(2);
   const ciTxt = (e, l, u) => c ? f2(e) : `${f2(e)} [${f2(l)}; ${f2(u)}]`;
   let s = '';
-  s += `<text class="head" x="8" y="84">${t('Study')}</text>${c ? '' : `<text class="head" x="${X(0.5325) + 12}" y="84">${t('Risk ratio (95% CI)')}</text>`}<text class="head" x="${numX}" y="84" text-anchor="end">${c ? 'RR' : 'RR [95% CI]'}</text>`;
+  s += `<text class="head" x="8" y="84">${t('Study')}</text>${c ? '' : `<text class="head" x="${X(big) + 12}" y="84">${t('Risk ratio (95% CI)')}</text>`}<text class="head" x="${numX}" y="84" text-anchor="end">${c ? 'RR' : 'RR [95% CI]'}</text>`;
   if (!c) s += `<text class="head" x="752" y="84" text-anchor="end">${t('Weight')}</text>`;
   s += `<line x1="0" x2="${W}" y1="94" y2="94" stroke="#ddd"/>`;
   s += `<line class="null" x1="${X(1)}" x2="${X(1)}" y1="98" y2="352"/>`;
   HERO.studies.forEach(([n, e, l, u, w], i) => {
     const y = ry(i), sz = Math.max(3, Math.sqrt(w) * 3.3);
-    s += `<text class="lab" x="8" y="${y + 4}">${esc(c ? n.replace(/ 20\d\d$/, '') : n)}</text>`;
+    s += `<text class="lab" x="8" y="${y + 4}">${esc(n)}</text>`;
     s += `<line class="ci" style="--i:${i}" x1="${X(l)}" x2="${X(u)}" y1="${y}" y2="${y}"/>`;
-    if (l < 0.2) s += `<path class="sq" style="--i:${i}" d="M${x0 - 1} ${y}l7 -4v8z"/>`;
-    if (u > 2) s += `<path class="sq" style="--i:${i}" d="M${x1 + 1} ${y}l-7 -4v8z"/>`;
+    if (l < 0.25) s += `<path class="sq" style="--i:${i}" d="M${x0 - 1} ${y}l7 -4v8z"/>`;
+    if (u > 4) s += `<path class="sq" style="--i:${i}" d="M${x1 + 1} ${y}l-7 -4v8z"/>`;
     s += `<rect class="sq" style="--i:${i}" x="${X(e) - sz / 2}" y="${y - sz / 2}" width="${sz}" height="${sz}"/>`;
     s += `<text class="num" x="${numX}" y="${y + 4}" text-anchor="end">${ciTxt(e, l, u)}</text>`;
     if (!c) s += `<text class="num" x="752" y="${y + 4}" text-anchor="end">${w.toFixed(1)}%</text>`;
@@ -361,16 +375,16 @@ function drawHero() {
   s += `<text class="lab" x="8" y="${py + 30}" fill="#666">${c ? t('Prediction') : t('Prediction interval')}</text><line class="pi" x1="${X(HERO.pi[0])}" x2="${X(HERO.pi[1])}" y1="${py + 26}" y2="${py + 26}"/>`;
   if (!c) s += `<text class="num" x="${numX}" y="${py + 30}" text-anchor="end">[${f2(HERO.pi[0])}; ${f2(HERO.pi[1])}]</text>`;
   s += `<line class="axis" x1="${x0}" x2="${x1}" y1="358" y2="358"/>`;
-  [0.25, 0.5, 1, 2].forEach(t => { s += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="358" y2="363"/><text class="tick" x="${X(t)}" y="377" text-anchor="middle">${t}</text>`; });
-  s += `<text class="tick" x="${X(1) - 8}" y="396" text-anchor="end">${t('Favours {x}', { x: 'TAVR' })}</text><text class="tick" x="${X(1) + 8}" y="396">${t('Favours {x}', { x: 'SAVR' })}</text>`;
-  // Notes on the plot. Their lines run straight down so that they cross no text; Arabic is isolated, as the plot itself is left to right.
-  const words = x => (isRTL() ? `\u2067${x}\u2069` : x);
+  [0.25, 0.5, 1, 2, 4].forEach(t => { s += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="358" y2="363"/><text class="tick" x="${X(t)}" y="377" text-anchor="middle">${t}</text>`; });
+  const side = x => words(t('Favours {x}', { x: t(x) }));
+  s += `<text class="tick" x="${X(1) - (c ? 8 : 18)}" y="396" text-anchor="end">${side('steroids')}</text><text class="tick" x="${X(1) + 8}" y="396">${side('no steroids')}</text>`;
+  // Notes on the plot. Their lines run straight down so that they cross no text; the last one passes between the two “Favours”.
   const call = (i, tx, ty, lead, dot, text, anchor = 'start') => `<g class="callout" style="--i:${i}">${lead ? `<path class="lead" d="${lead}"/>` : ''}${dot ? `<circle class="dot" cx="${dot[0]}" cy="${dot[1]}" r="2.6"/>` : ''}<text class="call" x="${tx}" y="${ty}" text-anchor="${anchor}">${words(text)}</text></g>`;
-  const mx = X(0.5325), my = ry(3) - 9, ix = X(HERO.pi[0]) + 1, iy = py + 26;
+  const mx = X(big), my = ry(2) - 10, ix = X(1) - 10, iy = py + 26;
   if (c) s += call(0, mx, 40, `M${mx} 48V${my}`, [mx, my], t('Each square is a study, sized by weight'), 'middle');
   else {
     s += call(0, mx, 40, `M${mx} 48V${my}`, [mx, my], t('Each square is a study, sized by its weight'), 'middle');
-    s += call(1, X(pl) - 12, py + 5, '', null, t('The pooled risk ratio, {v}', { v: '0.64' }), 'end');
+    s += call(1, X(pl) - 12, py + 5, '', null, t('The pooled risk ratio, {v}', { v: f2(pe) }), 'end');
     s += call(2, ix, 436, `M${ix} ${iy}V418`, [ix, iy], t('Where a new study would likely fall'), 'middle');
   }
   svg.innerHTML = s;
@@ -466,6 +480,7 @@ function renderGrid() {
   $('paste-cols').textContent = cols.map(colLabel).join(isRTL() ? '، ' : ', ');
   // Extra columns exist for the two-group and one-group data types only.
   $('col-tools').hidden = isNet();
+  drawSource();
   $('b-col-sub').setAttribute('aria-pressed', String(Boolean(m.use_sub)));
   $('b-col-cov').setAttribute('aria-pressed', String(Boolean(m.use_cov)));
   $('b-col-sub').querySelector('span').textContent = t(m.use_sub ? 'Remove subgroup column' : 'Subgroup column');
@@ -1075,7 +1090,7 @@ function refreshRef() {
   const html = T.map(x => `<option value="${esc(x)}"${x === ref ? ' selected' : ''}>${esc(x)}</option>`).join('');
   if (sel.innerHTML !== html) sel.innerHTML = html;
 }
-function changed() { persist(); validate(); refreshRef(); markDirty(); renderCode(); if (st.auto) schedule(500); }
+function changed() { persist(); drawSource(); validate(); refreshRef(); markDirty(); renderCode(); if (st.auto) schedule(500); }
 let schedT;
 function schedule(ms, force = false) {
   clearTimeout(schedT);
@@ -1426,8 +1441,8 @@ function tryNote(id) {
   const [k, tab, pick] = TRY[id];
   if (k === 'convert') { tryCard = tab; location.hash = `convert/calc/${tab}`; return; }
   if (st.scn !== k) setScenario(k);
-  const cols = SCENARIOS[k].cols, R = rows().filter(r => !isBlank([r], cols)), X = exampleRows(k), text = L => JSON.stringify(L.map(r => cols.map(c => String(r[c.key] ?? ''))));
-  if (R.length && text(R) !== text(X)) toast(t('Your own table is open, so the example was not loaded'));
+  const cols = SCENARIOS[k].cols, R = rows().filter(r => !isBlank([r], cols));
+  if (R.length && !isExample(k)) toast(t('Your own table is open, so the example was not loaded'));
   else {
     if (!R.length) loadExample();
     if (pick === 'sub' && !cur().use_sub) toggleExtra('sub');
@@ -1435,7 +1450,7 @@ function tryNote(id) {
   }
   if (tab === 'more') { more.choose(pick); dirty.more = true; }
   selectTab(tab); location.hash = 'analyze';
-  if (pick !== 'data') setTimeout(() => $('results').scrollIntoView(), 60);   // after route() has shown the page; the zero cell note is by the table
+  setTimeout(() => $('results').scrollIntoView(), 60);   // after route() has shown the page
 }
 onLang.push(() => learn.relabel());
 

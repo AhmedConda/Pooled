@@ -151,6 +151,17 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     check('aspirin, odds ratio, common effect', shown(a.pooled_common), ['0.897', '0.841', '0.957']);
     check('aspirin, odds ratio, random effects (DL)', shown(a.pooled_random), ['0.876', '0.774', '0.992']);
   });
+  // the Example of each data type, against the result printed in the paper it is taken from
+  await step('the examples match their papers', async () => {
+    const ex = (scn, over) => fit(scn, S.SCENARIOS[scn].example.rows, over), two = P => [P.est, P.lower, P.upper].map(x => x.toFixed(2));
+    const react = await ex('binary', { sm: 'OR', method: 'Inverse', common: true, method_tau: 'PM', hk: true });
+    check('steroids for COVID-19, fixed effect', two(react.pooled_common), ['0.66', '0.53', '0.82']); check('and random effects', two(react.pooled_random), ['0.70', '0.48', '1.01']);
+    const stay = (await ex('continuous', { hk: false })).pooled_random; near('stay after stroke, days', stay.est, -15.12, .02); near('lower', stay.lower, -32.67, .05); near('upper', stay.upper, 2.43, .02);
+    const none = (await ex('proportion', { hk: false })).pooled_random; near('no symptoms', none.est, .31, .005); near('lower', none.lower, .26, .005); near('upper', none.upper, .37, .005);
+    near('oral temperature, against the review’s average', (await ex('mean')).pooled_random.est, 36.42, .02);
+    check('GLP-1 drugs', two((await ex('generic', { method_tau: 'PM', hk: true })).pooled_random), ['0.86', '0.79', '0.94']);
+    check('each names its source', Object.values(S.SCENARIOS).filter(x => !/^https:\/\/doi\.org\//.test(x.example.source?.[1])).length, 0);
+  });
   await step('Hartung-Knapp', async () => {
     const both = async (rows, over = {}) => [await fit('binary', rows, { ...over, hk: true }), await fit('binary', rows, { ...over, hk: false })];
     let [h, c] = await both(ALIKE);

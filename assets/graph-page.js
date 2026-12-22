@@ -81,7 +81,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     try { await use(r.image, figure, key); } catch { problem = 'This figure is damaged and cannot be opened.'; f = null; return start(); }
   }
   async function example(b) {
-    const curves = b?.dataset.eg === 'km', figure = curves ? { ...G.empty(), name: 'Figure 3', kind: 'km', xon: true, ...structuredClone(CURVES) } : { ...G.empty(), name: 'Figure 2', kind: 'xy', err: 'se', y: EXAMPLE.map(m => ({ ...m })), now: { g: 0, time: '0 h' } }; if (!curves) figure.groups.forEach(g => { g.n = '40'; });
+    const curves = b?.dataset.eg === 'km', figure = curves ? { ...G.empty(), name: 'Moertel 1990', kind: 'km', xon: true, ...structuredClone(CURVES) } : { ...G.empty(), name: 'Proudfoot 2003', kind: 'xy', err: 'se', y: EXAMPLE.map(m => ({ ...m })), groups: [{ name: 'Beat the Blues', n: '27' }, { name: 'Usual care', n: '25' }], now: { g: 0, time: '0 months' } };
     try { const r = await fetch(new URL(curves ? 'km-example.png' : 'graph-example.png', import.meta.url)); if (!r.ok) throw new Error('missing'); await use(await r.blob(), figure, fresh()); } catch { problem = 'The example could not load. Check your connection and try again.'; drawStart(); }
   }
 
@@ -339,8 +339,8 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     flush, async close() { await flush(); if (!f) return; f = null; id = null; if (here()) await start(); },
   };
 }
-// Where 0 and 10 lie on the axis of the example (tools/graph/figures.R).
-const EXAMPLE = [{ x: 83.6, y: 405.3, v: '0' }, { x: 83.6, y: 33.9, v: '10' }];
-// The same for the survival example: its axes, and the numbers at risk printed under it.
-const CURVES = { y: [{ x: 140.6, y: 381.7, v: '0' }, { x: 140.6, y: 32.9, v: '100' }], x: [{ x: 162.8, y: 395.6, v: '0' }, { x: 718.8, y: 395.6, v: '36' }],
-  groups: [{ name: 'Intervention', n: '120' }, { name: 'Control', n: '118' }], km: { ...G.km(), dir: 'down', t: '0 6 12 18 24 30 36', r: ['120 104 86 64 32 15 10', '118 88 63 37 18 9 5'] } };
+// Where 0 and 30 lie on the axis of the example (tools/graph/figures.R): depression scores in the Beat the Blues trial.
+const EXAMPLE = [{ x: 83.6, y: 399, v: '0' }, { x: 83.6, y: 33.6, v: '30' }];
+// The same for the survival example, a trial in colon cancer: its axes, and the numbers at risk printed under it.
+const CURVES = { y: [{ x: 178.6, y: 377.1, v: '0' }, { x: 178.6, y: 32.8, v: '100' }], x: [{ x: 199.4, y: 390.9, v: '0' }, { x: 720.2, y: 390.9, v: '96' }],
+  groups: [{ name: '5-FU + levamisole', n: '304' }, { name: 'Observation', n: '315' }], km: { ...G.km(), dir: 'down', t: '0 12 24 36 48 60 72 84 96', r: ['304 279 244 226 205 187 128 52 12', '315 291 239 205 177 160 101 41 7'] } };

@@ -37,14 +37,6 @@ en: Peto (odds ratio only)
 tr: Peto (yalnızca odds oranı)
 ar: Peto (لنسبة الأرجحية فقط)
 
-en: Acute kidney injury after TAVR vs SAVR
-tr: TAVR ve SAVR sonrası akut böbrek hasarı
-ar: إصابة الكلى الحادة بعد TAVR مقابل SAVR
-
-en: Acute kidney injury
-tr: Akut böbrek hasarı
-ar: إصابة الكلى الحادة
-
 en: Two groups, means
 tr: İki grup, ortalamalar
 ar: مجموعتان، متوسطات
@@ -80,14 +72,6 @@ ar: الانحراف المعياري (ضابطة)
 en: Standardised mean difference (Hedges’ g)
 tr: Standartlaştırılmış ortalama fark (Hedges g)
 ar: الفرق المعياري بين المتوسطات (Hedges’ g)
-
-en: QRS duration with LBBAP vs BVP
-tr: LBBAP ve BVP ile QRS süresi
-ar: مدة QRS مع LBBAP مقابل BVP
-
-en: QRS duration (ms)
-tr: QRS süresi (ms)
-ar: مدة QRS (ميلي ثانية)
 
 en: One group, proportions
 tr: Tek grup, oranlar
@@ -129,14 +113,6 @@ en: Random intercept logistic model (GLMM)
 tr: Rastgele kesişimli lojistik model (GLMM)
 ar: نموذج لوجستي بتقاطع عشوائي (GLMM)
 
-en: Event rate across ten cohorts
-tr: On kohortta olay oranı
-ar: معدل الأحداث عبر عشر أترابيات
-
-en: Event rate
-tr: Olay oranı
-ar: معدل الأحداث
-
 en: One group, means
 tr: Tek grup, ortalamalar
 ar: مجموعة واحدة، متوسطات
@@ -152,14 +128,6 @@ ar: المتوسط الخام
 en: Log mean (skewed, positive data)
 tr: Log ortalama (çarpık, pozitif veriler)
 ar: المتوسط اللوغاريتمي (بيانات موجبة ملتوية)
-
-en: Mean change in a pain score
-tr: Bir ağrı skorundaki ortalama değişim
-ar: متوسط التغيّر في درجة الألم
-
-en: Mean change in pain score
-tr: Ağrı skorundaki ortalama değişim
-ar: متوسط التغيّر في درجة الألم
 
 en: Ratios from papers
 tr: Makalelerden oranlar
@@ -180,10 +148,6 @@ ar: الحد الأدنى لفترة الثقة 95%
 en: Upper 95% CI
 tr: %95 GA üst sınır
 ar: الحد الأعلى لفترة الثقة 95%
-
-en: Mortality, hazard ratios from five cohorts
-tr: Mortalite, beş kohorttan hazard oranları
-ar: الوفيات، نسب المخاطر من خمس أترابيات
 
 en: Mortality
 tr: Mortalite
@@ -216,3 +180,67 @@ ar: Hedges
 en: Empirical Bayes
 tr: Ampirik Bayes
 ar: بايز التجريبي
+
+en: Deaths in critically ill COVID-19 patients: steroids vs no steroids
+tr: Kritik durumdaki COVID-19 hastalarında ölüm: steroid verilen ve verilmeyenler
+ar: الوفيات لدى مرضى كوفيد-19 ذوي الحالات الحرجة: الستيرويدات مقابل عدم إعطائها
+
+en: 28-day mortality
+tr: 28 günlük mortalite
+ar: الوفيات خلال 28 يومًا
+
+en: Steroids
+tr: Steroid
+ar: الستيرويدات
+
+en: steroids
+tr: steroid
+ar: الستيرويدات
+
+en: no steroids
+tr: steroidsiz
+ar: عدمها
+
+en: No steroids
+tr: Steroid yok
+ar: دون ستيرويدات
+
+en: Length of hospital stay after stroke: specialist vs routine care
+tr: İnme sonrası hastanede kalış süresi: uzmanlaşmış ve olağan bakım
+ar: مدة الإقامة في المستشفى بعد السكتة الدماغية: الرعاية المتخصصة مقابل المعتادة
+
+en: Length of stay (days)
+tr: Kalış süresi (gün)
+ar: مدة الإقامة (أيام)
+
+en: People with COVID-19 who never had symptoms
+tr: COVID-19 geçirip hiç belirti göstermeyenler
+ar: المصابون بكوفيد-19 الذين لم تظهر عليهم أعراض قط
+
+en: No symptoms at any time
+tr: Hiçbir zaman belirti olmaması
+ar: لا أعراض في أي وقت
+
+en: Oral temperature in people aged 60 and over
+tr: 60 yaş ve üzeri kişilerde ağızdan ölçülen vücut sıcaklığı
+ar: حرارة الفم لدى من بلغوا 60 عامًا فأكثر
+
+en: Oral temperature (°C)
+tr: Ağızdan ölçülen sıcaklık (°C)
+ar: حرارة الفم (°م)
+
+en: Heart attack, stroke or cardiovascular death with GLP-1 receptor agonists
+tr: GLP-1 reseptör agonistleriyle kalp krizi, inme veya kardiyovasküler ölüm
+ar: النوبة القلبية أو السكتة الدماغية أو الوفاة القلبية الوعائية مع ناهضات مستقبلات GLP-1
+
+en: Major cardiovascular events
+tr: Majör kardiyovasküler olaylar
+ar: الأحداث القلبية الوعائية الكبرى
+
+en: Example: {title}.
+tr: Örnek: {title}.
+ar: مثال: {title}.
+
+en: Published data from
+tr: Yayımlanmış verilerin kaynağı:
+ar: بيانات منشورة من

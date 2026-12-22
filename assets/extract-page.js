@@ -16,11 +16,12 @@ const SOURCE = [
 ];
 // Why a row stays out of the analysis.
 const OUT = { missing: 'numbers are missing', unread: 'a number cannot be read', sd0: 'an SD is 0', small: 'an arm has only 1 person', events: 'more events than people' };
-// Made up, so nobody mistakes it for real data.
+// Three trials from a Cochrane review of teaching adults to manage their asthma: Gibson et al. 2002, CD001117
+// (dat.gibson2002 in R's metadat package). One outcome as means, the other as the number of people.
 const EXAMPLE = [
-  'Study\t\tPain score for intervention\t\t\tPain score for control\t\t\n\t\tMean\tSD\tTotal\tMean\tSD\tTotal\nExample A 2019\tAt 24 h\t3.1\t1.2\t40\t4.2\t1.4\t41\nExample B 2021\tAt 24 h\t2.8\t1.5\t62\t3.9\t1.6\t60\nExample C 2023\tAt 24 h\t3.4\t1.1\t35\t3.8\t1.3\t36',
-  'Study\t\tNausea for intervention\t\tNausea for control\t\n\t\tEvent\tTotal\tEvent\tTotal\nExample A 2019\tFirst 24 h\t6\t40\t13\t41\nExample B 2021\tFirst 24 h\t9\t62\t17\t60',
-  'Study\tCountry\tDesign\nExample A 2019\tSpain\tRCT\nExample B 2021\tEgypt\tRCT\nExample C 2023\tJapan\tRCT',
+  'Study\t\tDays off work for intervention\t\t\tDays off work for control\t\t\n\t\tMean\tSD\tTotal\tMean\tSD\tTotal\nHeard 1999\tLast visit\t2.09\t5.93\t97\t2.66\t4.95\t94\nLahdensuo 1996\tLast visit\t2.8\t9\t56\t4.8\t7.2\t59\nNeri 1996\tLast visit\t2.1\t8\t32\t5.1\t14\t33',
+  'Study\t\tAny day off work for intervention\t\tAny day off work for control\t\n\t\tEvent\tTotal\tEvent\tTotal\nHeard 1999\tLast visit\t34\t97\t36\t94\nLahdensuo 1996\tLast visit\t13\t56\t25\t59',
+  'Study\tCountry\tDesign\nHeard 1999\tAustralia\tRCT\nLahdensuo 1996\tFinland\tRCT\nNeri 1996\tItaly\tRCT',
 ];
 
 // host: the element to fill. t: translate. toast: a short message. go('table' | 'studies'): open that tab.
@@ -367,7 +368,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     undo() { back(); focus('[data-act="undo"]:not([disabled])') || focus('[data-act="paste"]'); },
     example() {
       change(() => { for (const s of EXAMPLE) p = X.merge(p, X.readSheet(s)).p; at.outcome = p.outcomes[0].id; const c = p.rows[0].cells; for (const a of p.arms) c[a.id].src = { page: '5', place: 'Table 2' }; });
-      toast(t('Example loaded. The studies in it are made up.'));
+      toast(t('Example loaded: three trials from a Cochrane review of asthma education (Gibson 2002).'));
     },
     'all-fields'() { allFields = !allFields; draw(); focus('[data-act="all-fields"]'); },
     'add-field'() {

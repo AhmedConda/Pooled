@@ -75,7 +75,7 @@ if (Q.has('r')) {
   const show = (label, svg) => { if (!Q.has('show')) return; const f = document.createElement('figure'); f.innerHTML = `<figcaption>${label}</figcaption>${svg}`; document.getElementById('show').append(f); };
   const near = (a, b) => (a == null && b == null) || Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
   const arr = x => (Array.isArray(x) ? x : [x]);
-  const CASES = [['binary', { sm: 'RR', labels: { left: 'Favours TAVR', right: 'Favours SAVR' } }], ['binary', { sm: 'OR', common: true, prediction: true }], ['binary', { sm: 'RD', random: false, common: true }], ['continuous', { sm: 'MD', prediction: true, hk: true }], ['continuous', { sm: 'SMD' }], ['proportion', { sm: 'PFT', method: 'Inverse' }], ['proportion', { sm: 'PLOGIT', method: 'GLMM' }], ['mean', { sm: 'MRAW' }], ['mean', { sm: 'MLN' }], ['generic', { sm: 'HR' }]];
+  const CASES = [['binary', { sm: 'RR', labels: { left: 'Favours steroids', right: 'Favours no steroids' } }], ['binary', { sm: 'OR', common: true, prediction: true }], ['binary', { sm: 'RD', random: false, common: true }], ['continuous', { sm: 'MD', prediction: true, hk: true }], ['continuous', { sm: 'SMD' }], ['proportion', { sm: 'PFT', method: 'Inverse' }], ['proportion', { sm: 'PLOGIT', method: 'GLMM' }], ['mean', { sm: 'MRAW' }], ['mean', { sm: 'MLN' }], ['generic', { sm: 'HR' }]];
   const sub = r => r.map((x, i) => ({ ...x, subgroup: i % 2 ? 'Second' : 'First' }));
   const run = async (label, scn, over, rows = rowsOf(scn)) => {
     const st = model(scn, { ...over, labels: { xlab: 'Outcome', ...over.labels } });

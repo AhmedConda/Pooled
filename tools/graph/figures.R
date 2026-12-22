@@ -1,7 +1,8 @@
 # Draws the test figures for the graph reader (assets/graph.js), and writes down what they show.
 # R works out where each true value lies in the picture, so the answers do not come from Pooled.
 #   Rscript tools/graph/figures.R        (from the repo root)
-# Writes tests/graph/*.png, tests/graph/figures.json and assets/graph-example.png. The data are made up.
+# Writes tests/graph/*.png, tests/graph/figures.json and the two examples on the page
+# (assets/graph-example.png and assets/km-example.png). The test figures show made-up data; the two examples show published trials.
 out <- list(); W <- 900; H <- 600
 px <- function(x, y) list(x = grconvertX(x, "user", "ndc") * W, y = (1 - grconvertY(y, "user", "ndc")) * H)
 json <- function(x) {
@@ -27,7 +28,21 @@ line <- function() {
   list(y = marks(c(0, 10)), x = marks(c(0, 24), FALSE), points = pts)
 }
 fig("line", "tests/graph/line.png", line)
-fig("example", "assets/graph-example.png", line, 760, 500, 95)
+# The page's own example: a published trial. Means and SEs of the 52 patients who answered at every visit, worked out from the
+# trial's data as given in the R package HSAUR (BtheB): Proudfoot et al. 2003, Psychological Medicine 33:217-227.
+beat <- function() {
+  par(mar = c(5.6, 4.4, 1, 1))
+  tm <- c(0, 2, 4, 6, 8); off <- c(-.08, .08)
+  m <- list("Beat the Blues" = c(22.00, 10.85, 10.33, 9.48, 8.85), "Usual care" = c(24.12, 20.08, 17.84, 15.92, 13.60)); se <- list(c(2.10, 1.26, 1.33, 1.55, 1.17), c(1.61, 2.30, 2.43, 2.56, 2.29))
+  plot(NA, xlim = c(-.3, 8.3), ylim = c(0, 30), xlab = "Months", ylab = "Depression score (BDI-II)", xaxt = "n", bty = "l"); axis(1, tm)
+  pts <- list()
+  for (g in 1:2) { x <- tm + off[g]; lines(x, m[[g]], lty = g); whisk(x, m[[g]] - se[[g]], m[[g]] + se[[g]]); points(x, m[[g]], pch = c(19, 21)[g], bg = "white", cex = 1.2)
+    for (i in seq_along(tm)) pts[[length(pts) + 1]] <- list(g = names(m)[g], x = x[i], m = m[[g]][i], err = se[[g]][i], at = list(m = px(x[i], m[[g]][i]), hi = px(x[i], m[[g]][i] + se[[g]][i]), lo = px(x[i], m[[g]][i] - se[[g]][i]))) }
+  legend("topright", paste0(names(m), " (n = ", c(27, 25), ")"), pch = c(19, 21), lty = 1:2, bty = "n")
+  mtext("Mean and SE. Drawn from the data of Proudfoot et al., Psychological Medicine 2003", 1, 4.4, adj = 0, cex = .75, col = "grey35")
+  list(y = marks(c(0, 30)), x = marks(c(0, 8), FALSE), points = pts)
+}
+fig("example", "assets/graph-example.png", beat, 760, 520, 95)
 
 # 2. Bars with one-sided SD whiskers
 fig("bar", "tests/graph/bar.png", function() {
@@ -64,8 +79,8 @@ km <- function(n1, n0, hr, seed, months = 36, visits = 0, early = 0) {
   if (visits) { t <- ceiling(t / visits) * visits; cens <- floor(cens / visits) * visits + .5 }      # events found only at visits: fewer, larger drops
   data.frame(arm, time = pmin(t, cens, months), event = as.integer(t <= pmin(cens, months)))
 }
-curves <- function(d, scale = 100, up = FALSE, col = c("#c0392b", "#1f5fa8"), lty = c(1, 1), lwd = 2, ticks = TRUE, every = 6, months = 36, title = "Overall survival (%)", names = c("Intervention", "Control"), legend = "bottomleft", bty = "l", table = FALSE, ci = "") function() {
-  if (table) par(mar = c(7.6, 7.4, 1, 1))
+curves <- function(d, scale = 100, up = FALSE, col = c("#c0392b", "#1f5fa8"), lty = c(1, 1), lwd = 2, ticks = TRUE, every = 6, months = 36, title = "Overall survival (%)", names = c("Intervention", "Control"), legend = "bottomleft", bty = "l", table = FALSE, ci = "", credit = "") function() {
+  if (table) par(mar = c(if (credit == "") 7.6 else 8.9, 9.4, 1, 1))
   sh <- function(s) scale * if (up) 1 - s else s
   plot(NA, xlim = c(0, months), ylim = c(0, scale), xlab = "Months", ylab = title, xaxt = "n", bty = bty); axis(1, seq(0, months, every)); arms <- list(NULL, NULL)
   if (ci != "") { abline(h = pretty(c(0, scale)), col = "#e3eef0"); for (g in 1:2) { x <- d[d$arm == 2 - g, ]; f <- survfit(Surv(time, event) ~ 1, x); at <- c(0, f$time); lo <- sh(c(1, f$lower)); hi <- sh(c(1, f$upper)); lo[is.na(lo)] <- sh(0); hi[is.na(hi)] <- sh(1)   # confidence limits, paler than the curve
@@ -75,7 +90,8 @@ curves <- function(d, scale = 100, up = FALSE, col = c("#c0392b", "#1f5fa8"), lt
     if (ticks) { w <- f$n.censor > 0 & f$time < end; points(f$time[w], sh(f$surv[w]), pch = 3, col = col[g], cex = .7) }
     grid <- seq(0, months, every); wide <- which.max(diff(c(at, end)))
     arms[[g]] <- list(g = names[g], n = nrow(x), t = at, s = s, end = end, risk = vapply(grid, function(v) sum(x$time >= v), 0), on = px((c(at, end)[wide] + c(at, end)[wide + 1]) / 2, sh(s[wide]))) }
-  if (table) { mtext("Number at risk", 1, 3.6, at = 0, adj = .5, cex = .85, font = 2); for (g in 1:2) { mtext(arms[[g]]$risk, 1, 4.1 + g, at = seq(0, months, every), cex = .85); mtext(names[g], 1, 4.1 + g, at = -2.6, adj = 1, cex = .85) } }
+  if (table) { mtext("Number at risk", 1, 3.6, at = 0, adj = .5, cex = .85, font = 2); for (g in 1:2) { mtext(arms[[g]]$risk, 1, 4.1 + g, at = seq(0, months, every), cex = .85); mtext(names[g], 1, 4.1 + g, at = -2.6 * months / 36, adj = 1, cex = .85) }
+    if (credit != "") mtext(credit, 1, 7.6, at = months, adj = 1, cex = .75, col = "grey35") }
   legend(legend, names, col = col, lty = lty, lwd = lwd, bty = "n"); cx <- summary(coxph(Surv(time, event) ~ arm, d))$coefficients
   list(y = marks(c(0, scale)), x = marks(c(0, months), FALSE), every = every, min = min(d$time[d$event == 0]), max = max(d$time), cox = list(lnhr = cx[1], se = cx[3]), arms = arms)
 }
@@ -85,6 +101,9 @@ fig("km_up", "tests/graph/km-up.jpg", curves(km(300, 150, .75, 8), up = TRUE, ti
 fig("km_ci", "tests/graph/km-ci.png", curves(km(150, 150, .45, 14, visits = 2), scale = 1, col = c("#90353b", "#1a476f"), lwd = 2.5, ticks = FALSE, ci = "lines", title = "Proportion without relapse"))   # pale dashed confidence limits beside each curve, and grid lines
 fig("km_band", "tests/graph/km-band.png", curves(km(150, 150, .55, 17), col = c("#00a1d5", "#e64b35"), ci = "band"))   # shaded confidence bands that overlap
 fig("km_steep", "tests/graph/km-steep.png", curves(km(700, 700, .8, 9, early = .4), scale = 1, ticks = FALSE, title = "Survival"), 1800, 1200, 220)   # a near-vertical start, in a large picture
-fig("km_example", "assets/km-example.png", curves(km(120, 118, .6, 3), table = TRUE), 760, 540, 95)     # the page's own example
+# The page's own example: a published trial. Deaths in the colon cancer trial of Moertel et al. (N Engl J Med 1990;322:352-358),
+# from the survival package (colon), fluorouracil plus levamisole against observation, followed here for up to 8 years.
+moertel <- local({ d <- subset(colon, etype == 2 & rx != "Lev"); t <- d$time / 30.4375; data.frame(arm = as.integer(d$rx == "Lev+5FU"), time = pmin(t, 96), event = as.integer(d$status == 1 & t <= 96)) })
+fig("km_example", "assets/km-example.png", curves(moertel, table = TRUE, months = 96, every = 12, names = c("5-FU + levamisole", "Observation"), credit = "Drawn from the data of Moertel et al., N Engl J Med 1990"), 760, 560, 95)
 fig("km_small", "tests/graph/km-small.png", curves(km(90, 90, .8, 21), title = "Survival (%)", lwd = 1.4, col = c("#7b3fa0", "#111111"), bty = "o"), 460, 320, 62)   # a small picture with a frame, one line black like the axes
 writeLines(json(out), "tests/graph/figures.json", useBytes = TRUE)

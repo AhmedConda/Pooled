@@ -192,9 +192,9 @@ en: Study deleted, with its results. Undo brings it back.
 tr: Çalışma, sonuçlarıyla birlikte silindi. Geri al ile geri getirebilirsiniz.
 ar: حُذفت الدراسة مع نتائجها. يمكنك استعادتها بالتراجع.
 
-en: Example loaded. The studies in it are made up.
-tr: Örnek yüklendi. İçindeki çalışmalar uydurmadır.
-ar: حُمّل المثال. الدراسات فيه غير حقيقية.
+en: Example loaded: three trials from a Cochrane review of asthma education (Gibson 2002).
+tr: Örnek yüklendi: astım eğitimiyle ilgili bir Cochrane derlemesinden üç çalışma (Gibson 2002).
+ar: حُمّل المثال: ثلاث تجارب من مراجعة Cochrane عن تثقيف مرضى الربو (Gibson 2002).
 
 en: Page
 tr: Sayfa

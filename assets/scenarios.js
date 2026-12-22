@@ -1,4 +1,4 @@
-// Pooled: the five kinds of data, their example sets, and the R script each one becomes.
+// Pooled: the kinds of data, their example sets (published studies, each with its source), and the R script each one becomes.
 // The page runs exactly the script built here, so what you export is what ran.
 import GGFOREST, { ON_PAGE } from './ggforest.js';
 
@@ -20,14 +20,17 @@ export const SCENARIOS = {
     methodDefault: 'MH',
     arms: true,
     example: {
-      title: 'Acute kidney injury after TAVR vs SAVR',
-      labels: { e: 'TAVR', c: 'SAVR', xlab: 'Acute kidney injury' },
+      title: 'Deaths in critically ill COVID-19 patients: steroids vs no steroids',
+      labels: { e: 'Steroids', c: 'No steroids', xlab: '28-day mortality' },
+      source: ['WHO REACT Working Group, JAMA 2020;324:1330-1341', 'https://doi.org/10.1001/jama.2020.17023'],
       rows: [
-        ['Elbadawi 2020', 145, 530, 215, 530],
-        ['Fox 2013', 0, 8, 2, 18],
-        ['Voudris 2019', 70, 219, 358, 950],
-        ['Malik 2020', 213, 800, 345, 690],
-        ['Abdelfattah 2020', 187, 762, 538, 1278],
+        ['DEXA-COVID 19', 2, 7, 2, 12],
+        ['CoDEX', 69, 128, 76, 128],
+        ['RECOVERY', 95, 324, 283, 683],
+        ['CAPE COVID', 11, 75, 20, 73],
+        ['COVID STEROID', 6, 15, 2, 14],
+        ['REMAP-CAP', 26, 105, 29, 92],
+        ['Steroids-SARI', 13, 24, 13, 23],
       ],
     },
   },
@@ -48,14 +51,19 @@ export const SCENARIOS = {
     smDefault: 'MD',
     arms: true,
     example: {
-      title: 'QRS duration with LBBAP vs BVP',
-      labels: { e: 'LBBAP', c: 'BVP', xlab: 'QRS duration (ms)' },
+      title: 'Length of hospital stay after stroke: specialist vs routine care',
+      labels: { e: 'Specialist care', c: 'Routine care', xlab: 'Length of stay (days)' },
+      source: ['Normand, Statistics in Medicine 1999;18:321-359', 'https://doi.org/10.1002/(SICI)1097-0258(19990215)18:3%3C321::AID-SIM28%3E3.0.CO;2-P'],
       rows: [
-        ['Jin Guo et al 2020', 21, 111.7, 12.3, 21, 130.1, 14],
-        ['Kai Gu et al 2020', 10, 122.8, 17.24, 30, 141.6, 15.38],
-        ['Sheng Wu et al 2020', 32, 110.8, 11.1, 54, 135.8, 20.2],
-        ['Xiaofei Li et al 2020', 37, 121.8, 10.8, 54, 158.2, 21.5],
-        ['Yao Wang et al 2022', 20, 131.5, 12.5, 20, 136.6, 12.9],
+        ['Edinburgh', 155, 55, 47, 156, 75, 64],
+        ['Orpington-Mild', 31, 27, 7, 32, 29, 4],
+        ['Orpington-Moderate', 75, 64, 17, 71, 119, 29],
+        ['Orpington-Severe', 18, 66, 20, 18, 137, 48],
+        ['Montreal-Home', 8, 14, 8, 13, 18, 11],
+        ['Montreal-Transfer', 57, 19, 7, 52, 18, 4],
+        ['Newcastle', 34, 52, 45, 33, 41, 34],
+        ['Umea', 110, 21, 16, 183, 31, 27],
+        ['Uppsala', 60, 30, 27, 52, 23, 20],
       ],
     },
   },
@@ -73,13 +81,13 @@ export const SCENARIOS = {
     methods: [['GLMM', 'Random intercept logistic model (GLMM)'], ['Inverse', 'Inverse variance']],
     methodDefault: 'GLMM',
     example: {
-      title: 'Event rate across ten cohorts',
-      labels: { xlab: 'Event rate' },
+      title: 'People with COVID-19 who never had symptoms',
+      labels: { xlab: 'No symptoms at any time' },
+      source: ['Buitrago-Garcia et al., PLoS Medicine 2020;17:e1003346', 'https://doi.org/10.1371/journal.pmed.1003346'],
+      // The studies that screened a defined population.
       rows: [
-        ['Elbadawi 2020', 145, 530], ['Fox 2013', 0, 8], ['Voudris 2019', 70, 219],
-        ['Malik 2020', 213, 800], ['Abdelfattah 2020', 187, 762], ['Mohamed 2023', 588, 830],
-        ['Abdelfattah 2022', 147, 589], ['Attia 2011', 392, 943], ['Shahien 2022', 35, 319],
-        ['Attia 2022', 211, 801],
+        ['Hoehl 2020', 1, 2], ['Chang 2020', 2, 4], ['Arima 2020', 4, 12], ['Rivett 2020', 5, 30],
+        ['Treibel 2020', 12, 44], ['Lavezzo 2020', 29, 73], ['Lombardi 2020', 41, 138],
       ],
     },
   },
@@ -96,12 +104,15 @@ export const SCENARIOS = {
     sm: [['MRAW', 'Raw mean'], ['MLN', 'Log mean (skewed, positive data)']],
     smDefault: 'MRAW',
     example: {
-      title: 'Mean change in a pain score',
-      labels: { xlab: 'Mean change in pain score' },
+      title: 'Oral temperature in people aged 60 and over',
+      labels: { xlab: 'Oral temperature (°C)' },
+      source: ['Geneva et al., Open Forum Infectious Diseases 2019;6:ofz032', 'https://doi.org/10.1093/ofid/ofz032'],
+      // Table 2 of the review gives each mean with a range of 2 SD on either side, so the SD here is a quarter of that range.
       rows: [
-        ['Alam et al 2019', 55, -0.5, 18.8], ['Xu et al 2018', 60, 3, 23.54],
-        ['Ozbay et al 2022', 35, 6, 33.94], ['Mornos et al 2013a', 74, 2, 19.2],
-        ['Mornos et al 2013b', 59, 2, 20], ['Sawaya et al 2011', 45, 2, 15.26],
+        ['Castle 1993', 85, 36.33, 0.33], ['Collins 1977', 47, 36.28, 0.49], ['Collins 1981', 17, 36.6, 0.3],
+        ['Fox 1973a', 1020, 36.24, 0.62], ['Fox 1973b', 72, 36.1, 0.6], ['Gommolin 2005', 150, 36.4, 0.44],
+        ['Gommolin 2007', 167, 36.3, 0.49], ['Keilson 1985', 95, 36.41, 0.42], ['Lu 2009', 519, 36.79, 0.2],
+        ['Marion 1991', 93, 36.89, 0.25], ['Nakamura 1997', 57, 36.49, 0.47], ['Salvosa 1971', 40, 36.02, 0.61],
       ],
     },
   },
@@ -118,12 +129,13 @@ export const SCENARIOS = {
     sm: [['HR', 'Hazard ratio'], ['OR', 'Odds ratio'], ['RR', 'Risk ratio'], ['MD', 'Mean difference'], ['RD', 'Risk difference']],
     smDefault: 'HR',
     example: {
-      title: 'Mortality, hazard ratios from five cohorts',
-      labels: { xlab: 'Mortality' },
+      title: 'Heart attack, stroke or cardiovascular death with GLP-1 receptor agonists',
+      labels: { xlab: 'Major cardiovascular events' },
+      source: ['Giugliano et al., Cardiovascular Diabetology 2021;20:189', 'https://doi.org/10.1186/s12933-021-01366-8'],
       rows: [
-        ['Essien et al 2018', 0.9, 0.85, 0.95], ['Bhave et al 2012', 0.84, 0.83, 0.86],
-        ['Golwala et al 2011', 0.8, 0.54, 1.17], ['Tedla et al 2017', 0.69, 0.58, 0.83],
-        ['Durrani et al 2013', 0.92, 0.85, 0.99],
+        ['ELIXA 2015', 1.02, 0.89, 1.17], ['LEADER 2016', 0.87, 0.78, 0.97], ['SUSTAIN-6 2016', 0.74, 0.58, 0.95],
+        ['EXSCEL 2017', 0.91, 0.83, 1], ['Harmony Outcomes 2018', 0.78, 0.68, 0.9], ['REWIND 2019', 0.88, 0.79, 0.99],
+        ['PIONEER 6 2019', 0.79, 0.57, 1.11], ['AMPLITUDE-O 2021', 0.73, 0.58, 0.92],
       ],
     },
   },
@@ -144,7 +156,8 @@ export const SCENARIOS = {
       title: 'Smoking cessation: four interventions',
       labels: { xlab: 'Smoking cessation' },
       ref: 'No contact', small: 'undesirable',
-      // Hasselblad (1998), as distributed with the netmeta package (smokingcessation).
+      source: ['Hasselblad, Medical Decision Making 1998;18:37-43', 'https://doi.org/10.1177/0272989X9801800110'],
+      // As distributed with the netmeta package (smokingcessation).
       rows: [
         ["Study 1",  "No contact",  9, 140], ["Study 1",  "Individual counselling",  23, 140], ["Study 1",  "Group counselling",  10, 138],
         ["Study 2",  "Self-help",  11, 78], ["Study 2",  "Individual counselling",  12, 85], ["Study 2",  "Group counselling",  29, 170],
@@ -184,7 +197,8 @@ export const SCENARIOS = {
       title: 'Parkinson’s disease: off-time reduction with dopamine agonists',
       labels: { xlab: 'Change in off-time (hours)' },
       ref: 'Placebo', small: 'desirable',
-      // Franchini et al. (2012), as distributed with the netmeta package (Franchini2012).
+      source: ['Franchini et al., Research Synthesis Methods 2012;3:142-160', 'https://doi.org/10.1002/jrsm.1049'],
+      // As distributed with the netmeta package (Franchini2012).
       rows: [
         ["Lieberman 1998",  "Placebo",  54, -1.22, 3.7], ["Lieberman 1998",  "Ropinirole",  95, -1.53, 4.28], ["Lieberman 1997",  "Placebo",  172, -0.7, 3.7],
         ["Lieberman 1997",  "Pramipexole",  173, -2.4, 3.4], ["Guttman 1997",  "Placebo",  76, -0.3, 4.4], ["Guttman 1997",  "Pramipexole",  71, -2.6, 4.3],
@@ -203,14 +217,14 @@ export const EXTRA_COLS = {
   subgroup: { key: 'subgroup', label: 'Subgroup', type: 'text', extra: true },
   cov: { key: 'cov', label: 'Covariate', type: 'num', extra: true },
 };
-// Example values for the extra columns, taken from the example studies themselves (the year in each
-// study's name, or its size), so the example stays honest.
+// Example values for the extra columns, from the same papers as the example studies, or read off the studies
+// themselves (where they were done, their year, their size). Ventilation is the share of both arms together.
 export const EXTRA_EXAMPLE = {
-  binary: { subgroup: ['2020', 'Before 2020', 'Before 2020', '2020', '2020'], cov: [2020, 2013, 2019, 2020, 2020], sub: 'Publication period', covName: 'Publication year' },
-  continuous: { subgroup: ['Under 50 patients', 'Under 50 patients', '50 or more', '50 or more', 'Under 50 patients'], cov: [2020, 2020, 2020, 2020, 2022], sub: 'Study size', covName: 'Publication year' },
-  proportion: { subgroup: ['2020 onward', 'Before 2020', 'Before 2020', '2020 onward', '2020 onward', '2020 onward', '2020 onward', 'Before 2020', '2020 onward', '2020 onward'], cov: [2020, 2013, 2019, 2020, 2020, 2023, 2022, 2011, 2022, 2022], sub: 'Publication period', covName: 'Publication year' },
-  mean: { subgroup: ['2015 onward', '2015 onward', '2015 onward', 'Before 2015', 'Before 2015', 'Before 2015'], cov: [2019, 2018, 2022, 2013, 2013, 2011], sub: 'Publication period', covName: 'Publication year' },
-  generic: { subgroup: ['2015 onward', 'Before 2015', 'Before 2015', '2015 onward', 'Before 2015'], cov: [2018, 2012, 2011, 2017, 2013], sub: 'Publication period', covName: 'Publication year' },
+  binary: { subgroup: ['High dose', 'High dose', 'Low dose', 'Low dose', 'Low dose', 'Low dose', 'High dose'], cov: [100, 100, 100, 81.2, 51.7, 59.4, 57.4], sub: 'Steroid dose', covName: 'On a ventilator at the start (%)' },
+  continuous: { subgroup: ['UK', 'UK', 'UK', 'UK', 'Canada', 'Canada', 'UK', 'Sweden', 'Sweden'], cov: [311, 63, 146, 36, 21, 109, 67, 293, 112], sub: 'Country', covName: 'Patients in the study' },
+  proportion: { subgroup: ['Europe', 'Asia', 'Asia', 'Europe', 'Europe', 'Europe', 'Europe'], cov: [2, 4, 12, 30, 44, 73, 138], sub: 'Region', covName: 'People infected' },
+  mean: { subgroup: ['1990 onward', 'Before 1990', 'Before 1990', 'Before 1990', 'Before 1990', '1990 onward', '1990 onward', 'Before 1990', '1990 onward', '1990 onward', '1990 onward', 'Before 1990'], cov: [1993, 1977, 1981, 1973, 1973, 2005, 2007, 1985, 2009, 1991, 1997, 1971], sub: 'Publication period', covName: 'Publication year' },
+  generic: { subgroup: ['Exendin-4', 'Human GLP-1', 'Human GLP-1', 'Exendin-4', 'Human GLP-1', 'Human GLP-1', 'Human GLP-1', 'Exendin-4'], cov: [2015, 2016, 2016, 2017, 2018, 2019, 2019, 2021], sub: 'Drug structure', covName: 'Publication year' },
 };
 // The columns of a data type's table, with the extra ones its model has switched on.
 export function colsOf(scn, m) {

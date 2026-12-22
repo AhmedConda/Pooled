@@ -6,8 +6,8 @@ import { drawPictures } from './learn-pictures.js';
 // "Try it": the example each note opens. [data type, results tab, analysis under More] or ['convert', calculator].
 export const TRY = {
   reading: ['binary', 'forest'], models: ['binary', 'summary'], het: ['binary', 'summary'], pi: ['binary', 'forest'], tau: ['binary', 'summary'],
-  measures: ['continuous', 'summary'], zero: ['binary', 'summary', 'data'], funnel: ['proportion', 'funnel'], loo: ['binary', 'loo'],
-  subgroups: ['binary', 'more', 'sub'], metareg: ['proportion', 'more', 'reg'], trimfill: ['proportion', 'more', 'tf'], cumulative: ['binary', 'more', 'cum'], tsa: ['binary', 'more', 'tsa'],
+  measures: ['continuous', 'summary'], funnel: ['mean', 'funnel'], loo: ['binary', 'loo'],
+  subgroups: ['binary', 'more', 'sub'], metareg: ['mean', 'more', 'reg'], trimfill: ['mean', 'more', 'tf'], cumulative: ['binary', 'more', 'cum'], tsa: ['binary', 'more', 'tsa'],
   nma: ['netbin', 'netgraph'],
   medians: ['convert', 'iqr'], baseline: ['convert', 'change'], hazard: ['convert', 'hr'], several: ['convert', 'combine'],
 };
@@ -45,11 +45,11 @@ export function initLearn({ $, t, esc, hero }) {
     const art = $(id); if (!art) return;
     const el = part(art, 'figure', 'lf', art.querySelector(':scope > p:not(.eyebrow)'));
     el.setAttribute('aria-label', title ? t(title) : name(id));
-    el.innerHTML = `<div class="lf-d" dir="ltr">${two ? two.map(([x, d]) => `<div><p dir="auto">${esc(t(x))}</p>${d}</div>`).join('') : svg}</div><div class="lf-t"><ol>${lines.map(x => `<li>${esc(t(x))}</li>`).join('')}</ol><p>${esc(t(foot || 'Invented data, drawn to show the idea.'))}</p></div>`;
+    el.innerHTML = `<div class="lf-d" dir="ltr">${two ? two.map(([x, d]) => `<div><p dir="auto">${esc(t(x))}</p>${d}</div>`).join('') : svg}</div><div class="lf-t"><ol>${lines.map(x => `<li>${esc(t(x))}</li>`).join('')}</ol><p>${esc(t(foot))}</p></div>`;
   }
   function extras(art) {
     const id = art.id, src = SOURCES[id] || [];
-    if (TRY[id]) part(art, 'p', 'try').innerHTML = `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with example data'))}</button>`;
+    if (TRY[id]) part(art, 'p', 'try').innerHTML = `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with published data'))}</button>`;
     if (src.length) part(art, 'p', 'src').innerHTML = `<b>${esc(t('Sources'))}</b> ${src.map(([a, b]) => b.startsWith('http') ? `<a href="${b}" target="_blank" rel="noopener"><bdi>${esc(a)}</bdi></a>` : `<a href="${HB}${a}" target="_blank" rel="noopener">${esc(t('Cochrane Handbook, {x}', { x: b }))}</a>`).join(' ')}`;
   }
 

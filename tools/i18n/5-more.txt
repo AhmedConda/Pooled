@@ -827,9 +827,9 @@ en: Advanced analyses
 tr: İleri analizler
 ar: تحليلات متقدمة
 
-en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, press Example to fill the table with example data.
-tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için Örnek düğmesine basın; tablo örnek verilerle dolar.
-ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف CSV. ولترى كيف يعمل Pooled أولًا، اضغط «مثال» لملء الجدول ببيانات المثال.
+en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, press Example to fill the table with a published meta-analysis.
+tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için Örnek düğmesine basın; tablo yayımlanmış bir meta-analizle dolar.
+ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف CSV. ولترى كيف يعمل Pooled أولًا، اضغط «مثال» لملء الجدول بتحليل تلوي منشور.
 
 en: Waiting for your studies.
 tr: Çalışmalarınız bekleniyor.

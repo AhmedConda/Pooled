@@ -67,17 +67,17 @@ en: Free, no account needed. Your data stays in this browser. With a free accoun
 tr: Ücretsiz, hesap gerekmez. Verileriniz bu tarayıcıda kalır. Ücretsiz bir hesapla analizinizi kaydedip başka bir bilgisayarda açabilirsiniz.
 ar: مجاني، ولا يلزمك حساب. تبقى بياناتك في هذا المتصفح. وبحساب مجاني يمكنك حفظ تحليلك وفتحه على حاسوب آخر.
 
-en: Acute kidney injury after TAVR vs SAVR, five studies, random-effects risk ratio. Example data.
-tr: TAVR ve SAVR sonrası akut böbrek hasarı, beş çalışma, rastgele etkiler risk oranı. Örnek veri.
-ar: إصابة الكلى الحادة بعد TAVR مقابل SAVR، خمس دراسات، نسبة الخطر بنموذج التأثيرات العشوائية. بيانات مثال.
+en: Deaths within 28 days in critically ill COVID-19 patients, steroids vs no steroids. Seven trials, random-effects risk ratio.
+tr: Kritik durumdaki COVID-19 hastalarında 28 gün içinde ölüm, steroid verilen ve verilmeyenler. Yedi çalışma, rastgele etkiler risk oranı.
+ar: الوفيات خلال 28 يومًا لدى مرضى كوفيد-19 ذوي الحالات الحرجة، الستيرويدات مقابل عدم إعطائها. سبع تجارب، نسبة الخطر بنموذج التأثيرات العشوائية.
 
 en: Five kinds of data, the five scenarios most reviews need
 tr: Beş veri türü: çoğu derlemenin ihtiyaç duyduğu beş senaryo
 ar: خمسة أنواع من البيانات، هي السيناريوهات الخمسة التي تحتاجها معظم المراجعات
 
-en: Pick what your studies report and start with an empty table. Or take the tour: it walks you through the analysis on example data, and puts your own data back when it ends.
-tr: Çalışmalarınızın bildirdiği veri türünü seçin ve boş bir tabloyla başlayın. Ya da tura katılın: tur sizi örnek veriler üzerinde analizde adım adım gezdirir ve bitince kendi verilerinizi geri koyar.
-ar: اختر نوع البيانات الذي تذكره دراساتك وابدأ بجدول فارغ. أو خذ الجولة: ترافقك خطوة بخطوة في التحليل على بيانات مثال، ثم تعيد بياناتك عند انتهائها.
+en: Pick what your studies report and start with an empty table. Or take the tour: it walks you through the analysis on published data, and puts your own data back when it ends.
+tr: Çalışmalarınızın bildirdiği veri türünü seçin ve boş bir tabloyla başlayın. Ya da tura katılın: tur sizi yayımlanmış veriler üzerinde analizde adım adım gezdirir ve bitince kendi verilerinizi geri koyar.
+ar: اختر نوع البيانات الذي تذكره دراساتك وابدأ بجدول فارغ. أو خذ الجولة: ترافقك خطوة بخطوة في التحليل على بيانات منشورة، ثم تعيد بياناتك عند انتهائها.
 
 en: Every result comes with its R script
 tr: Her sonuç kendi R betiğiyle gelir

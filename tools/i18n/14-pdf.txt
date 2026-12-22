@@ -1,0 +1,149 @@
+# A paper beside the extraction table (assets/pdf-page.js)
+
+en: Open a paper (PDF)
+tr: Makale aç (PDF)
+ar: افتح بحثًا (PDF)
+
+en: Paper
+tr: Makale
+ar: البحث
+
+en: Open a paper
+tr: Makale açma
+ar: فتح بحث
+
+en: Close the paper
+tr: Makaleyi kapat
+ar: أغلق البحث
+
+en: Click a number in the paper and it goes into the table, with its page. Or select a whole result, such as 4 (IQR 2–6), and Pooled reads it.
+tr: Makaledeki bir sayıya tıklayın; sayfasıyla birlikte tabloya girer. Ya da 4 (IQR 2–6) gibi bir sonucun tamamını seçin, Pooled onu okusun.
+ar: انقر رقمًا في البحث فيدخل الجدول مع صفحته. أو حدّد نتيجة كاملة، مثل 4 (IQR 2–6)، فيقرؤها Pooled.
+
+en: Choose a PDF
+tr: PDF seç
+ar: اختر ملف PDF
+
+en: The PDF stays in this browser. It is not uploaded.
+tr: PDF bu tarayıcıda kalır. Hiçbir yere yüklenmez.
+ar: يبقى ملف PDF في هذا المتصفح، ولا يُرفع إلى أي مكان.
+
+en: Opening the paper…
+tr: Makale açılıyor…
+ar: جارٍ فتح البحث…
+
+en: This file could not be opened as a PDF.
+tr: Bu dosya PDF olarak açılamadı.
+ar: تعذّر فتح هذا الملف بصيغة PDF.
+
+en: This PDF is locked with a password. Save a copy without one, then open the copy.
+tr: Bu PDF parolayla kilitli. Parolasız bir kopyasını kaydedip o kopyayı açın.
+ar: هذا الملف مقفل بكلمة مرور. احفظ نسخة بلا كلمة مرور ثم افتحها.
+
+en: The PDF reader could not load. Check your connection and try again.
+tr: PDF okuyucu yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.
+ar: تعذّر تحميل قارئ PDF. تحقّق من اتصالك وحاول مرة أخرى.
+
+en: This paper is not in this browser any more. Open “{name}” again to see where the number is.
+tr: Bu makale artık bu tarayıcıda değil. Sayının yerini görmek için “{name}” dosyasını yeniden açın.
+ar: لم يعد هذا البحث في هذا المتصفح. افتح «{name}» مرة أخرى لترى موضع الرقم.
+
+en: This paper is not in this browser any more.
+tr: Bu makale artık bu tarayıcıda değil.
+ar: لم يعد هذا البحث في هذا المتصفح.
+
+en: This page could not be read.
+tr: Bu sayfa okunamadı.
+ar: تعذّرت قراءة هذه الصفحة.
+
+en: Other papers
+tr: Diğer makaleler
+ar: أبحاث أخرى
+
+en: Your papers
+tr: Makaleleriniz
+ar: أبحاثك
+
+en: Previous page
+tr: Önceki sayfa
+ar: الصفحة السابقة
+
+en: Next page
+tr: Sonraki sayfa
+ar: الصفحة التالية
+
+en: Turn the page
+tr: Sayfayı döndür
+ar: أدر الصفحة
+
+en: Read a graph on this page
+tr: Bu sayfadaki bir grafiği oku
+ar: اقرأ رسمًا بيانيًا في هذه الصفحة
+
+en: The page. Arrow keys move from number to number, and Enter puts one in the table.
+tr: Sayfa. Ok tuşları sayıdan sayıya geçer, Enter sayıyı tabloya koyar.
+ar: الصفحة. تنقلك مفاتيح الأسهم من رقم إلى رقم، ويضع Enter الرقم في الجدول.
+
+en: Click a number for
+tr: Şunun için bir sayıya tıklayın:
+ar: انقر رقمًا لـ
+
+en: Previous cell
+tr: Önceki hücre
+ar: الخلية السابقة
+
+en: Next cell
+tr: Sonraki hücre
+ar: الخلية التالية
+
+en: {x} went into {arm}, {label}.
+tr: {x}, {arm} grubunun {label} hücresine girdi.
+ar: دخل {x} في {arm}، {label}.
+
+en: Choose a cell in the table first.
+tr: Önce tabloda bir hücre seçin.
+ar: اختر خلية في الجدول أولًا.
+
+en: Taken out again.
+tr: Geri alındı.
+ar: تم التراجع.
+
+en: This is a percentage, not a number of people. Select the whole result, such as 12/40 (30%), and Pooled reads it.
+tr: Bu bir yüzde, kişi sayısı değil. 12/40 (%30) gibi sonucun tamamını seçin, Pooled onu okusun.
+ar: هذه نسبة مئوية لا عدد أشخاص. حدّد النتيجة كاملة، مثل 12/40 (30%)، فيقرؤها Pooled.
+
+en: Read this for {study}, {arm}
+tr: Bunu {study}, {arm} için oku
+ar: اقرأ هذا لـ {study}، {arm}
+
+en: Show in the paper
+tr: Makalede göster
+ar: أظهره في البحث
+
+en: The other numbers of {a} came from another paper, “{name}”. Check that the right one is open.
+tr: {a} için diğer sayılar başka bir makaleden, “{name}” dosyasından geldi. Doğru makalenin açık olduğunu kontrol edin.
+ar: جاءت أرقام {a} الأخرى من بحث آخر، «{name}». تأكد من أن البحث الصحيح هو المفتوح.
+
+en: This paper was used for another study, {b}. Check that it is the right one for {a}.
+tr: Bu makale başka bir çalışma ({b}) için kullanıldı. {a} için doğru makale olduğunu kontrol edin.
+ar: استُخدم هذا البحث لدراسة أخرى، {b}. تأكد من أنه البحث الصحيح لـ {a}.
+
+en: The PDF lost or blurred something beside this number, such as −, ± or a decimal point. Check it on the page.
+tr: PDF’de bu sayının yanındaki −, ± veya ondalık nokta gibi bir işaret kaybolmuş ya da belirsiz. Sayfada kontrol edin.
+ar: فقد ملف PDF علامة بجانب هذا الرقم أو جعلها غير واضحة، مثل − أو ± أو الفاصلة العشرية. تحقّق منها في الصفحة.
+
+en: This page is a picture, so there are no numbers to click. Type them into the table, or use “Read a graph on this page” for a figure.
+tr: Bu sayfa bir resim, bu yüzden tıklanacak sayı yok. Sayıları tabloya yazın veya bir şekil için “Bu sayfadaki bir grafiği oku” düğmesini kullanın.
+ar: هذه الصفحة صورة، فلا أرقام يمكن نقرها. اكتب الأرقام في الجدول، أو استخدم «اقرأ رسمًا بيانيًا في هذه الصفحة» للأشكال.
+
+en: Remove this paper from this browser? Your table keeps its numbers.
+tr: Bu makale tarayıcıdan kaldırılsın mı? Tablonuzdaki sayılar kalır.
+ar: هل تريد إزالة هذا البحث من المتصفح؟ يحتفظ جدولك بأرقامه.
+
+en: Example paper (made up)
+tr: Örnek makale (uydurma)
+ar: بحث مثال (مختلَق)
+
+en: This browser had no room to keep the paper, so open it again next time. Your numbers are safe.
+tr: Bu tarayıcıda makaleyi saklayacak yer yoktu; bir dahaki sefere yeniden açın. Sayılarınız güvende.
+ar: لم تكن في المتصفح مساحة لحفظ البحث، فافتحه مرة أخرى في المرة القادمة. أرقامك محفوظة.

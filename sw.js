@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const u = new URL(req.url);
-  if (u.host === 'cdn.jsdelivr.net' && (u.pathname.startsWith('/npm/webr@0.6.1/') || u.pathname.startsWith('/fontsource/fonts/noto-sans-arabic@5.3.1/'))) {
+  if (u.host === 'cdn.jsdelivr.net' && (u.pathname.startsWith('/npm/webr@0.6.1/') || u.pathname.startsWith('/npm/pdfjs-dist@6.5.438/') || u.pathname.startsWith('/fontsource/fonts/noto-sans-arabic@5.3.1/'))) {
     e.respondWith(cacheFirst(req, R_CACHE));
   } else if (u.host === 'repo.r-wasm.org') {
     // Package files carry their version in the name; the index can change.

@@ -201,6 +201,29 @@ export function take(old, { study, outcome, rows }) {
   return out;
 }
 
+// ---- numbers clicked in a PDF (pdf-page.js)
+// p.marks remembers where each came from: 'row/arm/key' → { doc, page, label, turn, x, y, w, h, place, line, v }, and under
+// 'row/arm' the source Pooled wrote by itself, so words you typed are never replaced. A mark counts only while the cell still holds its v.
+const spot = (row, arm, key) => `${row}/${arm}/${key}`, cellOf = (p, row, arm) => p.rows.find(r => r.id === row)?.cells[arm];
+export function markOf(p, row, arm, key) {
+  const m = p.marks?.[spot(row, arm, key)], c = cellOf(p, row, arm), now = key === 'quote' ? c?.src?.quote : c?.[key];
+  return m && now && m.v === now && typeof m.doc === 'string' && ['page', 'turn', 'x', 'y', 'w', 'h'].every(k => Number.isFinite(m[k])) ? m : null;
+}
+// The numbers taken from one paper, or from all of them.
+export const marksIn = (p, doc) => Object.keys(p.marks || {}).flatMap(id => { const [row, arm, key] = id.split('/'), m = key && markOf(p, row, arm, key); return m && (doc === undefined || m.doc === doc) ? [{ row, arm, key, ...m }] : []; });
+export function capture(p, { row, arm, key }, v, mark) {
+  const r = p.rows.find(x => x.id === row), c = r.cells[arm] ??= {}, marks = p.marks ??= {}; c[key] = v; typedOver(c, key); marks[spot(row, arm, key)] = { ...mark, v };
+  const list = ['mean', 'sd', 'event', 'n'].map(k => markOf(p, row, arm, k)).filter(Boolean), byPage = [...list].sort((a, b) => a.page - b.page), one = l => [...new Set(l.filter(Boolean))];
+  const auto = marks[`${row}/${arm}`] || {}, now = { page: one(byPage.map(m => m.label)).join(', '), place: one(byPage.map(m => m.place)).join(', '), quote: one(list.map(m => m.line)).join(' … ') }, src = c.src ??= {};
+  for (const k in now) if (!src[k] || src[k] === auto[k]) { if (now[k]) src[k] = now[k]; else delete src[k]; } marks[`${row}/${arm}`] = now;
+}
+// Words chosen in the paper. They take the place of the old quote; how to read them is asked in the source form.
+export function captureWords(p, { row, arm }, text, mark) {
+  const r = p.rows.find(x => x.id === row), src = (r.cells[arm] ??= {}).src ??= {}, marks = p.marks ??= {}, auto = marks[`${row}/${arm}`] || {};
+  src.quote = text; src.page = mark.label; delete src.read; if (mark.place) src.place = mark.place; else if (src.place === auto.place) delete src.place;
+  marks[spot(row, arm, 'quote')] = { ...mark, v: text }; marks[`${row}/${arm}`] = { page: src.page, place: src.place || '', quote: text };
+}
+
 export function renameStudy(p, from, to) {
   const name = tidy(to), hit = findStudy(p, name), st = p.studies.find(s => s.name === from);
   if (!name || !st || (hit && hit !== st)) return false;

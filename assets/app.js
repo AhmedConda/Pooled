@@ -223,15 +223,27 @@ function route() {
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 addEventListener('hashchange', route);
+// The paper beside the extraction table (pdf-page.js) loads when it is first opened.
+let reader = null;
+const paper = {
+  isOpen: () => !!reader?.isOpen(), refresh: () => reader?.refresh(),
+  async open(mark) {
+    try {
+      const [m, s, table] = await Promise.all([import('./pdf-page.js'), import('./graph-store.js'), extraction()]);
+      reader ??= m.initPaper({ host: $('paper'), split: $('ex-split'), t, toast, store: s.figureStore('pooled-papers'), table, graph: async ({ file, page }) => { location.hash = 'convert/graph'; await new Promise(r => setTimeout(r)); (await grapher)?.add(file, page); } });
+      reader.open(mark);
+    } catch { toast(t('This page could not load. Check your connection and reload.')); }
+  },
+};
 // The Convert page has four tabs. Each part loads the first time it is opened.
 let converter = null, extractor = null, grapher = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
-  host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction,
+  host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 function showConvert(tab, key) {
   document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph';
+  $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
   if (tab === 'graph') {   // graph-page.js
     const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
     grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
@@ -245,7 +257,7 @@ function showConvert(tab, key) {
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 }
-onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); });
+onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); reader?.redraw(); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }

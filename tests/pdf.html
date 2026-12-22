@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PDF reader checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>PDF reader checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="split"><div id="host"></div><div id="paper"></div></div>
+<script type="module">
+// Checks clicking numbers out of a PDF: finding the numbers on a page (assets/pdf-text.js), keeping them with their
+// source (assets/extract.js), then the page itself (assets/pdf-page.js) used as a person would.
+// The papers are drawn by tools/pdf/papers.R, which also says where each number is (tests/pdf/answers.json).
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const D = await load('pdf-text.js'), X = await load('extract.js'), V = await load('pdf-page.js'), { initExtract } = await load('extract-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+const answers = await (await fetch('pdf/answers.json')).json(), FILE = { example: '../assets/paper-example.pdf', odd: 'pdf/odd.pdf', locked: 'pdf/locked.pdf' };
+const bytes = async f => new Uint8Array(await (await fetch(f)).arrayBuffer());
+
+// ---- finding the numbers
+const pages = {};
+await step('open the papers', async () => {
+  const L = await V.library();
+  for (const [k, f] of Object.entries(FILE)) { if (k === 'locked') continue; const doc = await L.getDocument({ data: await bytes(f) }).promise; pages[k] = []; for (let i = 1; i <= doc.numPages; i++) { const p = await doc.getPage(i), c = await p.getTextContent(); pages[k].push({ up: D.read(c, p.getViewport({ scale: 1 })), turned: D.read(c, p.getViewport({ scale: 1, rotation: 90 })), W: p.view[2], H: p.view[3] }); } }
+});
+await step('numbers', () => {
+  for (const a of answers) {
+    const P = pages[a.file][a.page - 1], page = a.turned ? P.turned : P.up, [x, y] = a.turned ? [P.H - a.y, a.x] : [a.x, a.y], n = D.at(page, x, y), id = `${a.file} p. ${a.page}: ${a.v}`;
+    check(`${id} is under the pointer`, n?.v, a.v); if (!n) continue;
+    check(`${id}: the box is on it`, Math.hypot(n.x + n.w / 2 - x, n.y + n.h / 2 - y) < 2.5, true); check(`${id}: percentage`, !!n.pct, !!a.pct || a.v === '14.3');
+    if (a.place) check(`${id}: its table`, D.place(page, n), a.place); if (a.prose) check(`${id}: no table`, D.place(page, n), '');
+    if (a.row) check(`${id}: its row`, D.quote(page, n).startsWith(a.row), true);
+  }
+});
+await step('what is not a number', () => {
+  const p = pages.odd[0].up, all = p.numbers.map(n => n.v); check('names with digits are left alone', all.filter(v => ['-6', '6', '-19', '19', '2'].includes(v)), ['2', '6']);
+  check('the footnote mark is on its own', all.includes('12.51'), false); check('nothing between the lines', D.at(p, 300, 115), null); check('nothing on an empty page', [pages.odd[2].up.numbers.length, pages.odd[2].up.chars], [0, 0]);
+  check('sideways words are not read upright', [pages.odd[1].up.numbers.length, pages.odd[1].up.sideways > 20, pages.odd[1].up.turn], [0, true, 90]); check('upright pages stay', p.turn, 0); check('but are when turned', pages.odd[1].turned.numbers.map(n => n.v), ['3', '9', '61.5']);
+});
+// Pieces as PDF.js gives them: [text, x, baseline from the top, width, size]
+const made = (...l) => D.read({ items: l.map(([str, x, y, width, s = 10]) => ({ str, width, transform: [s, 0, 0, s, x, 800 - y] })) }, { transform: [1, 0, 0, -1, 0, 800], width: 600, height: 800 });
+await step('signs and pieces', () => {
+  const v = (...l) => made(...l).numbers.map(n => n.v);
+  check('a number in pieces', v(['3', 50, 100, 5.6], ['.', 55.6, 100, 2.8], ['14', 58.4, 100, 11.1]), ['3.14']); check('columns stay apart', v(['3.1', 50, 100, 13.9], ['1.2', 68, 100, 13.9]), ['3.1', '1.2']);
+  check('a raised piece stays apart', v(['3.1', 50, 100, 13.9], ['2', 63.9, 96, 3.5, 6.5]), ['3.1', '2']); check('minus with a gap', v(['− 8.4', 50, 100, 22]), ['-8.4']); check('a subtraction is not a sign', v(['9 − 8.4', 50, 100, 30]), ['9', '8.4']);
+  check('ranges', v(['12.3–15.8', 50, 100, 45]), ['12.3', '15.8']); check('ranges with a hyphen', v(['12-15', 50, 100, 25]), ['12', '15']); check('to a negative number', v(['-3.2 to -1.1', 50, 100, 50]), ['-3.2', '-1.1']); check('a sloppy range', v(['2 –6', 50, 100, 20]), ['2', '6']);
+  check('no zero', v(['p = .04', 50, 100, 30]), ['.04']); check('section numbers', v(['2.3.1 Outcomes', 50, 100, 60]), []); check('thin spaces', v(['12\u2009345', 50, 100, 30]), ['12345']); check('end of a sentence', v(['It was 4.', 50, 100, 40]), ['4']); check('letters after', v(['40mg', 50, 100, 25]), ['40']);
+  const lost = made(['\u00014.5', 50, 100, 20]).numbers[0]; check('a sign the PDF lost', [lost.v, lost.odd], ['4.5', true]); check('no false alarm', made(['4.5', 50, 100, 14]).numbers[0].odd, false);
+});
+await step('the words around it', () => {
+  const p = pages.example[0].up, four = p.numbers.find(n => n.v === '4'); check('the whole sentence', D.quote(p, four), 'The median pain score at 6 h was 4 (IQR 2–6) with the new drug and 5 (IQR 3–7) with placebo.');
+  const t2 = pages.example[1].up, n = t2.numbers.find(n => n.v === '-8.4'); check('a row of a table', D.quote(t2, n), 'Change in blood pressure, mmHg | −8.4 | 6.25 | 42 | −2.1 | 5.90 | 41');
+  check('tables on the page', D.tables(t2).map(x => x.name), ['Table 1', 'Table 2']); check('none in the text', D.tables(p), []);
+  check('“Table 2 shows” is not a heading', D.tables(made(['Table 2 shows the results', 50, 100, 120])), []); check('other headings', ['TABLE 3', 'Table S1. Doses', 'Tablo 2. Sonuçlar', 'Table IV: Results', 'eTable 2. More', 'Table 5 Pain scores'].map(s => D.tables(made([s, 50, 100, 90]))[0]?.name), ['Table 3', 'Table S1', 'Tablo 2', 'Table IV', 'eTable 2', 'Table 5']);
+  const two = made(['Table 1. A', 50, 100, 50], ['Table 2. B', 320, 100, 50], ['5.5', 60, 140, 14], ['6.5', 340, 140, 14], ['7.5', 340, 60, 14]); check('tables side by side', two.numbers.filter(n => /\.5/.test(n.v)).map(n => D.place(two, n)), ['Table 1', 'Table 2', '']);
+  const run = p.runs.findIndex(r => r.str.includes('median pain')), s = p.runs[run].str; check('words you select', D.words(p, [run, s.indexOf('4 (IQR')], [run + 1, 8]), '4 (IQR 2–6) with the new drug');
+  const row = t2.runs.findIndex(r => r.str === '3.1'); check('cells keep a space between them', D.words(t2, [row, 0], [row + 1, 3]), '3.1 1.2'); check('backwards', D.words(t2, [row + 1, 3], [row, 0]), '3.1 1.2');
+});
+
+// ---- keeping them, with their source
+const table = () => { const p = X.empty(); p.outcomes.push({ id: 'o1', name: 'Pain', kind: 'mean' }); p.studies.push({ name: 'Alder 2020', info: {} }); p.rows.push({ id: 'r1', study: 'Alder 2020', outcome: 'o1', time: '', cells: {} }); return p; };
+const mark = (o = {}) => ({ doc: 'abc', page: 2, label: '2', turn: 0, x: 300, y: 215, w: 14, h: 10, place: 'Table 2', line: 'Pain | 3.1 | 1.2', ...o });
+await step('source', () => {
+  const p = table(), at = key => ({ row: 'r1', arm: 'a', key }), c = () => p.rows[0].cells.a;
+  X.capture(p, at('mean'), '3.1', mark()); X.capture(p, at('sd'), '1.2', mark({ x: 342 })); check('numbers and source', [c().mean, c().sd, c().src], ['3.1', '1.2', { page: '2', place: 'Table 2', quote: 'Pain | 3.1 | 1.2' }]);
+  X.capture(p, at('n'), '42', mark({ page: 1, label: '1', place: 'Table 1', line: 'New drug (n = 42)' })); check('from two places', c().src, { page: '1, 2', place: 'Table 1, Table 2', quote: 'Pain | 3.1 | 1.2 … New drug (n = 42)' });
+  check('finds the place again', X.markOf(p, 'r1', 'a', 'mean')?.x, 300); check('and all of them', X.marksIn(p, 'abc').map(m => [m.key, m.page]), [['mean', 2], ['sd', 2], ['n', 1]]); check('only this paper', X.marksIn(p, 'zzz'), []);
+  c().mean = '9'; check('a number typed over loses its place', X.markOf(p, 'r1', 'a', 'mean'), null); check('still a table', !!X.valid(structuredClone(p)), true);
+  p.marks['r1/a/sd'].x = '"><img>'; check('damaged places are ignored', X.markOf(p, 'r1', 'a', 'sd'), null); delete p.marks; check('no places at all', X.marksIn(p, 'abc'), []);
+});
+await step('your own words stay', () => {
+  const p = table(), at = key => ({ row: 'r1', arm: 'a', key }); p.rows[0].cells.a = { src: { quote: 'my note', page: '7', by: 'CI', how: 'x' } }; X.capture(p, at('mean'), '3.1', mark()); const s = p.rows[0].cells.a.src;
+  check('kept', [s.quote, s.page, s.place], ['my note', '7', 'Table 2']); check('the old method is forgotten', s.by, undefined);
+  X.captureWords(p, { row: 'r1', arm: 'a' }, '4 (IQR 2–6)', mark({ place: '' })); check('words you choose replace it', [s.quote, s.page, s.place, X.markOf(p, 'r1', 'a', 'quote')?.page], ['4 (IQR 2–6)', '2', undefined, 2]);
+});
+
+await step('a decimal point drawn on its own', () => {   // as in the equations of Tierney 2007
+  const it = (str, x, y, width) => ({ str, width, transform: [10, 0, 0, 10, x, y] }), go = (...items) => D.read({ items }, { transform: [1, 0, 0, -1, 0, 800], width: 600, height: 800 }).numbers.map(n => n.v);
+  check('joined', go(it('117 07', 448.3, 229.9, 29.3), it('0 71', 438.9, 304.3, 18.7), it('.', 464.3, 229.9, 2.6), it('.', 444.9, 304.3, 2.6)), ['117.07', '0.71']); check('beside a bracket', go(it('ln( .', 383, 487.7, 19.5), it('1 02', 394.5, 487.7, 18.7)), ['1.02']);
+  const odd = (...items) => D.read({ items }, { transform: [1, 0, 0, -1, 0, 800], width: 600, height: 800 }).numbers.map(n => n.odd);
+  check('a point that is gone gives a warning', [odd(it('28 0', 357.5, 229.9, 18.5)), odd(it('0.8 5', 100, 229.9, 20))], [[true, true], [true, true]]);
+  check('columns and decimals give none', [odd(it('42', 100, 229.9, 11), it('41', 118, 229.9, 11)), odd(it('3.1 1.2', 100, 229.9, 30)), odd(it('12, 40', 100, 229.9, 26))], [[false, false], [false, false], [false, false]]);
+  check('a gap without a point stays a gap', go(it('12 40', 100, 229.9, 24), it('.', 300, 229.9, 2.6)), ['12', '40']);
+});
+// ---- the page
+const host = document.getElementById('host'), side = document.getElementById('paper'), W = ms => new Promise(r => setTimeout(r, ms)), used = new Set();
+const until = async (fn, ms = 8000) => { const t0 = Date.now(); let x; while (!(x = fn()) && Date.now() - t0 < ms) await W(30); return x; };
+const t = (s, v) => { used.add(s); return s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)); };
+let saved = null, toasts = [], shelf = new Map(), page = null, reader = null, full = false, graphs = [];
+const store = { list: async () => [...shelf.values()].map(({ id, name, changed }) => ({ id, name, changed })), get: async id => shelf.get(id), put: async r => { if (full) throw new Error('full'); shelf.set(r.id, r); }, remove: async id => { shelf.delete(id); } };
+const $ = s => host.querySelector(s), $p = s => side.querySelector(s), act = a => $(`[data-act="${a}"]`).click(), pact = a => $p(`[data-pd="${a}"]`).click();
+const go = el => { el.focus(); if (!document.hasFocus()) el.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); };   // a tab in the background gets no focus events
+const type = (el, v) => { go(el); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+const cell = (i, f) => host.querySelectorAll('tr[data-row]')[i].querySelector(`[data-f="${f}"]`), row = (i = 0) => ['a.mean', 'a.sd', 'a.n', 'b.mean', 'b.sd', 'b.n'].map(f => cell(i, f)?.value);
+const aim = () => $p('.pd-aim').textContent.replace(/\s+/g, ' ').trim(), say = () => $p('.pd-say').textContent.replace(/\s+/g, ' ').trim();
+page = initExtract({ host, t, toast: s => toasts.push(s), go: () => {}, save: () => {}, analyze: () => 0, store: { read: () => saved, write: s => { saved = JSON.parse(JSON.stringify(s)); } }, paper: { isOpen: () => !!reader?.isOpen(), refresh: () => reader?.refresh(), open: m => reader.open(m) } });
+reader = V.initPaper ? V.initPaper({ host: side, split: document.getElementById('split'), t, toast: s => toasts.push(s), store, table: page, graph: f => { graphs.push(f); } }) : null;
+const give = async (name, f) => { const file = new File([await bytes(f)], name, { type: 'application/pdf' }), dt = new DataTransfer(); dt.items.add(file); const i = $p('[data-file]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); };
+const ready = n => until(() => $p('.pd-page')?.dataset.at === String(n) && $p('.pd-page').dataset.ready === 'yes');
+const tap = (x, y, o = {}) => { const el = $p('.pd-page'), b = el.getBoundingClientRect(), k = b.width / Number(el.dataset.w); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: b.left + x * k, clientY: b.top + y * k, ...o })); };
+const num = (v, file = 'example', p = 2, i = 0) => answers.filter(a => a.file === file && a.page === p && a.v === v && (p !== 2 || file !== 'example' || a.place === 'Table 2'))[i], hit = (...a) => { const n = num(...a); tap(n.x, n.y); };
+await step('opening a paper', async () => {
+  act('add-outcome'); type($('[data-new]'), 'Pain'); act('add-ok'); type(cell(0, 'study'), 'Alder 2020');
+  act('pdf'); await until(() => $p('[data-file]')); check('asks for a file', [/PDF/.test(side.textContent), !!$p('[data-pd="example"]')], [true, true]); check('says it stays here', /stays in this browser/.test(side.textContent), true);
+  const dt = new DataTransfer(); dt.items.add(new File(['hello'], 'notes.pdf', { type: 'application/pdf' })); const i = $p('[data-file]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await until(() => $p('[role=alert]')?.textContent); check('not a PDF', /could not be opened as a PDF/.test($p('[role=alert]').textContent), true); check('and is not kept', shelf.size, 0); await give('locked.pdf', FILE.locked); await until(() => /password/.test($p('[role=alert]')?.textContent)); check('a locked PDF says so', /locked with a password/.test($p('[role=alert]').textContent), true);
+  await give('Alder 2020 <b>.pdf', FILE.example); await ready(1); check('opens on page 1', !!$p('.pd-page'), true); check('its name is shown as text', [side.textContent.includes('Alder 2020 <b>'), !!$p('.pd-name b')], [true, false]); check('kept for next time', shelf.size, 1);
+  check('aims at the first empty cell', aim().includes('Alder 2020') && aim().includes('Intervention') && aim().includes('Mean'), true); check('and shows it in the table', $('.pd-at')?.dataset.f, 'a.mean');
+  await until(() => $p('[data-pd="table"]')); check('goes to the tables', [...side.querySelectorAll('[data-pd="table"]')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), ['Table 1 p. 2', 'Table 2 p. 2']);
+});
+await step('clicking numbers', async () => {
+  const painted = await Promise.race([new Promise(r => requestAnimationFrame(() => r(true))), W(1500)]);   // a tab in the background is never drawn
+  if (painted) check('clear once it is drawn', await until(() => $p('.pd-page') && !$p('.pd-page.drawing')), true);
+  side.querySelectorAll('[data-pd="table"]')[1].click(); await ready(2); hit('3.1'); check('fills the cell', row(), ['3.1', '', '', '', '', '']); check('and moves on', $('.pd-at')?.dataset.f, 'a.sd'); check('says so', /3\.1/.test(say()) && /Mean/.test(say()), true);
+  hit('1.2'); hit('42'); hit('4.2'); hit('1.4'); hit('41'); check('the whole row', row(), ['3.1', '1.2', '42', '4.2', '1.4', '41']); check('then asks for another cell', [/Choose a cell/.test(aim()), $('.pd-at')], [true, null]);
+  hit('3.1'); check('nothing goes in without a cell', row(), ['3.1', '1.2', '42', '4.2', '1.4', '41']); const src = saved.p.rows[0].cells.a.src; check('with the source', [src.page, src.place, src.quote], ['2', 'Table 2', 'Pain score at 24 h | 3.1 | 1.2 | 42 | 4.2 | 1.4 | 41']);
+  check('marked on the page', side.querySelectorAll('.pd-mark').length, 6);
+  pact('undo'); check('undo', [row()[5], $('.pd-at')?.dataset.f, side.querySelectorAll('.pd-mark').length], ['', 'b.n', 5]); hit('41'); check('again', row()[5], '41');
+  go(cell(0, 'a.sd')); check('choose a cell in the table', aim().includes('SD'), true); hit('6.25'); check('replaces it', row()[1], '6.25'); check('goes on to what is empty, which is nothing', /Choose a cell/.test(aim()), true); act('undo'); check('undo from the table', row()[1], '1.2');
+});
+await step('what cannot go in', async () => {
+  go(cell(0, 'a.n')); hit('3.1'); check('a decimal is not a number of people', [row()[2], /whole number/.test(say())], ['42', true]); tap(20, 20); check('a click on nothing does nothing', row()[2], '42');
+  tap(num('42').x, num('42').y, { detail: 2 }); check('the second half of a double click does nothing', [row(), aim().includes('n')], [['3.1', '1.2', '42', '4.2', '1.4', '41'], true]);
+  act('add-outcome'); type($('[data-new]'), 'Nausea'); $('[data-newkind]').value = 'event'; act('add-ok'); type(cell(0, 'study'), 'Alder 2020'); check('another outcome, another aim', /Choose a cell/.test(aim()) || aim().includes('Events'), true); go(cell(0, 'a.event'));
+  $p('[data-pd="prev"]').click(); await ready(1); hit('14.3', 'example', 1); check('a percentage is not a number of people', [cell(0, 'a.event').value, /percentage/.test(say())], ['', true]);
+});
+await step('words you select', async () => {
+  const spans = [...side.querySelectorAll('.pd-words span')], find = s => spans.find(x => x.textContent.includes(s)), pick = (s, a, b) => { const el = find(s).firstChild, i = el.data.indexOf(a), r = document.createRange(); r.setStart(el, i); r.setEnd(el, i + a.length); getSelection().removeAllRanges(); getSelection().addRange(r); document.dispatchEvent(new Event('selectionchange')); };
+  go(cell(0, 'a.event')); pick('Nausea occurred', '6/42 (14.3%)'); await until(() => $p('[data-pd="words"]')); check('offers to read them', $p('.pd-pick q').textContent === '6/42 (14.3%)', true); const n = saved.p.rows.find(r => r.outcome === saved.p.outcomes[1].id); tap(num('14.3', 'example', 1).x, 144); check('a click that ends a selection fills nothing', n.cells.a?.event, undefined);
+  pact('words'); check('in the source form', $('[data-s="quote"]').value, '6/42 (14.3%)'); check('read there', !!$('[data-act="paper-use"]'), true); act('paper-use'); check('filled', [cell(0, 'a.event').value, cell(0, 'a.n').value], ['6', '42']); check('aims at the other arm', $('.pd-at')?.dataset.f, 'b.event');
+  const s = saved.p.rows.at(-1).cells.a.src; check('page and words', [s.page, s.quote], ['1', '6/42 (14.3%)']); check('the words are marked', side.querySelectorAll('.pd-mark').length, 1);
+});
+await step('back to where a number was', async () => {
+  $('[data-outcome]').value = saved.p.outcomes[0].id; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true })); host.querySelector('[data-act="source"][data-arm="b"]').click(); act('src-pdf'); await ready(2); check('opens its page, marked', !!$p('.pd-mark.on'), true); act('src-done');
+  pact('close'); check('closes', [side.hidden, $('.pd-at')], [true, null]); host.querySelector('[data-act="source"][data-arm="a"]').click(); act('src-pdf'); await until(() => !side.hidden); await ready(2); check('and opens again', !!$p('.pd-mark.on'), true);
+  type(cell(0, 'a.mean'), '9'); check('a number typed over is not marked', [...side.querySelectorAll('.pd-mark')].length, 5); act('undo');
+});
+await step('a paper with trouble', async () => {
+  pact('shelf'); await until(() => $p('[data-file]')); await give('odd.pdf', FILE.odd); await ready(1); check('two papers', shelf.size, 2);
+  go(cell(0, 'a.mean')); check('warns when the study came from another paper', /another paper/i.test(aim()), true); hit('3.1', 'odd', 1); check('raised decimal point', row()[0], '3.1'); go(cell(0, 'a.mean')); hit('-4.5', 'odd', 1); check('minus', row()[0], '-4.5'); go(cell(0, 'a.mean')); hit('1,204', 'odd', 1); check('thousand or decimal', [row()[0], /1\.204/.test(say()) && /1204/.test(say())], ['-4.5', true]);
+  go(cell(0, 'a.n')); hit('1,204', 'odd', 1); check('people are whole, so it is a thousand', row()[2], '1204'); act('undo');
+  pact('next'); await ready(2); check('a sideways page is turned', $p('.pd-page').dataset.w, '842'); const a = num('61.5', 'odd', 2); go(cell(0, 'a.mean')); tap(842 - a.y, a.x); check('and its numbers work', row()[0], '61.5'); check('with its table', saved.p.marks[`${saved.p.rows[0].id}/a/mean`].place, 'Table 3');
+  pact('turn'); await until(() => $p('.pd-page')?.dataset.w === '595'); check('turn it yourself', !!$p('.pd-page'), true); pact('next'); await ready(3); check('a scanned page says so', /picture/.test($p('.pd-none').textContent), true); check('the last page', $p('[data-pd="next"]').disabled, true);
+});
+await step('by keyboard', async () => {
+  $p('[data-go]').value = '1'; $p('[data-go]').dispatchEvent(new Event('change', { bubbles: true })); await ready(1); const st = $p('.pd-stage'), key = k => st.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); go(cell(0, 'a.mean')); st.focus(); key('ArrowRight'); check('the first number', [!!$p('.pd-cur'), /3\.1/.test($p('.pd-now').textContent)], [true, true]); key('ArrowRight'); key('Enter'); check('Enter takes it', row()[0], '1.2'); key('ArrowDown'); key('ArrowLeft'); check('the line below', /12\.5/.test($p('.pd-now').textContent), true); key('PageDown'); await ready(2); check('next page', $p('.pd-page').dataset.at, '2');
+});
+await step('the shelf', async () => {
+  pact('graph'); await until(() => graphs.length); check('a page can go to the graph reader', [graphs[0]?.file?.type, graphs[0]?.page], ['image/png', '2']);
+  pact('shelf'); await until(() => $p('.pd-list')); check('lists both', side.querySelectorAll('.pd-list li').length, 2); $p('[data-pd="remove"]').click(); check('asks first', shelf.size, 2); pact('remove-yes'); await until(() => shelf.size === 1); check('removes', shelf.size, 1);
+  full = true; pact('example'); await ready(1); check('works without room to save', !!$p('.pd-keep').textContent, true); full = false;
+  check('every control has a name', [...side.querySelectorAll('button,input,select')].filter(e => !e.textContent.trim() && !e.labels?.length && !e.getAttribute('aria-label')).length, 0); getSelection().removeAllRanges();
+});
+const code = await (await fetch('../assets/pdf-page.js')).text(); for (const m of code.matchAll(/'([A-Z][^'\\]* [^'\\]*)'/g)) if (/[a-z]{3}/.test(m[1])) used.add(m[1]);   // the messages no test met
+const SAME = new Set(['SD', 'n']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></body></html>

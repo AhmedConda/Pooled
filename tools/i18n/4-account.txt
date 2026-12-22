@@ -389,9 +389,9 @@ en: Without an account
 tr: Hesap olmadan
 ar: من دون حساب
 
-en: The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it.
-tr: Analiz, tarayıcınızın içinde R ile çalışır. Tablonuz, ayarlarınız ve grafikleriniz hiçbir sunucuya gönderilmez. Sayfa yenilendiğinde çalışmanız kaybolmasın diye bu cihazda bir taslak tutulur; tarayıcınızın site verilerini temizlemek onu siler.
-ar: يجري التحليل في R داخل متصفحك. لا يُرسَل جدولك وإعداداتك ومخططاتك إلى أي خادم. تُحفظ مسودة على هذا الجهاز كي لا يضيع عملك عند إعادة تحميل الصفحة، ويحذفها مسح بيانات الموقع من متصفحك.
+en: The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it. Papers and figures you open on the Convert page also stay on this device, until you remove them there.
+tr: Analiz, tarayıcınızın içinde R ile çalışır. Tablonuz, ayarlarınız ve grafikleriniz hiçbir sunucuya gönderilmez. Sayfa yenilendiğinde çalışmanız kaybolmasın diye bu cihazda bir taslak tutulur; tarayıcınızın site verilerini temizlemek onu siler. Dönüştür sayfasında açtığınız makaleler ve şekiller de, siz oradan kaldırana kadar bu cihazda kalır.
+ar: يجري التحليل في R داخل متصفحك. لا يُرسَل جدولك وإعداداتك ومخططاتك إلى أي خادم. تُحفظ مسودة على هذا الجهاز كي لا يضيع عملك عند إعادة تحميل الصفحة، ويحذفها مسح بيانات الموقع من متصفحك. كما تبقى الأبحاث والأشكال التي تفتحها في صفحة التحويل على هذا الجهاز إلى أن تزيلها منها.
 
 en: With an account
 tr: Hesapla
@@ -421,9 +421,9 @@ en: Other services the page uses
 tr: Sayfanın kullandığı diğer hizmetler
 ar: خدمات أخرى تستخدمها الصفحة
 
-en: Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code from jsDelivr and the R-universe/webR repositories. They do not see your data.
-tr: Çoğu web sitesi gibi sayfa da bazı dosyaları başka hizmetlerden yükler ve bu hizmetler bu sırada IP adresinizi görür: yazı tipleri Google Fonts’tan; R, paketleri ve program kodu jsDelivr ile R-universe/webR depolarından gelir. Bu hizmetler verilerinizi görmez.
-ar: كمعظم المواقع، تحمّل الصفحة ملفات من خدمات أخرى ترى عنوان IP الخاص بك عند ذلك: الخطوط من Google Fonts، وR وحزمه والشيفرة البرمجية من jsDelivr ومستودعات R-universe/webR. لا ترى هذه الخدمات بياناتك.
+en: Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code (including PDF.js, when you open a paper) from jsDelivr and the R-universe/webR repositories. They do not see your data.
+tr: Çoğu web sitesi gibi sayfa da bazı dosyaları başka hizmetlerden yükler ve bu hizmetler bu sırada IP adresinizi görür: yazı tipleri Google Fonts’tan; R, paketleri ve program kodu (makale açtığınızda PDF.js dahil) jsDelivr ile R-universe/webR depolarından gelir. Bu hizmetler verilerinizi görmez.
+ar: كمعظم المواقع، تحمّل الصفحة ملفات من خدمات أخرى ترى عنوان IP الخاص بك عند ذلك: الخطوط من Google Fonts، وR وحزمه والشيفرة البرمجية (ومنها PDF.js عند فتح بحث) من jsDelivr ومستودعات R-universe/webR. لا ترى هذه الخدمات بياناتك.
 
 en: Deleting your data
 tr: Verilerinizi silmek

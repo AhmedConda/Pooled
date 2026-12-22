@@ -337,6 +337,8 @@ export function initGraph({ host, t, toast, go, save, store, table, copy }) {
     // key: a figure to open, from a source in the extraction table.
     async show(key) { if (key && key !== id) return reopen(key); if (key && f) return; if (!f) return start(); try { kept = await table.read(); } catch { /* keep the last one */ } results(); marks(); },
     redraw: () => draw(),
+    // A page of a paper, from pdf-page.js.
+    async add(file, from) { await read(file); if (f && from) { f.to.page = from; later(); } },
   };
 }
 // Where 0 and 10 lie on the axis of the example (tools/graph/figures.R).

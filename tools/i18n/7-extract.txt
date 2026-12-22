@@ -1,0 +1,277 @@
+# The extraction table (Convert page).
+
+en: Calculator
+tr: Hesaplayıcı
+ar: الحاسبة
+
+en: Extraction table
+tr: Veri çıkarma tablosu
+ar: جدول الاستخراج
+
+en: Study details
+tr: Çalışma bilgileri
+ar: تفاصيل الدراسات
+
+en: Nothing extracted yet
+tr: Henüz çıkarılmış veri yok
+ar: لم تُستخرج أي بيانات بعد
+
+en: Keep every number for your review here, with where it came from. Paste the sheet you already have, or start with an outcome.
+tr: Derlemenizdeki her sayıyı, nereden geldiğiyle birlikte burada tutun. Elinizdeki tabloyu yapıştırın veya bir sonlanımla başlayın.
+ar: احتفظ هنا بكل رقم في مراجعتك مع مصدره. الصق الجدول الذي لديك، أو ابدأ بإضافة نتيجة.
+
+en: Paste from a sheet
+tr: Tablodan yapıştır
+ar: لصق من جدول
+
+en: Add an outcome
+tr: Sonlanım ekle
+ar: أضف نتيجة
+
+en: In Excel or Google Sheets, select one whole tab with its headings, copy it, and paste it below. Do one tab at a time.
+tr: Excel veya Google E-Tablolar’da bir sayfanın tamamını başlıklarıyla birlikte seçin, kopyalayın ve aşağıya yapıştırın. Her seferinde tek bir sayfa yapıştırın.
+ar: في Excel أو Google Sheets، حدّد ورقة كاملة مع عناوينها، وانسخها، ثم الصقها أدناه. الصق ورقة واحدة في كل مرة.
+
+en: Copied cells
+tr: Kopyalanan hücreler
+ar: الخلايا المنسوخة
+
+en: Add to the table
+tr: Tabloya ekle
+ar: أضف إلى الجدول
+
+en: Read this as
+tr: Şu şekilde oku
+ar: اقرأ هذا على أنه
+
+en: Results for each arm
+tr: Her kolun sonuçları
+ar: نتائج كل ذراع
+
+en: No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total.
+tr: Burada tablo bulunamadı. Sonuçlar için iki başlık satırı gerekir: üstte sonlanım ve kol, altında Mean, SD ve Total ya da Event ve Total.
+ar: لم يُعثر على جدول هنا. تحتاج النتائج إلى صفّي عناوين: النتيجة والذراع في الأعلى، ثم Mean وSD وTotal، أو Event وTotal.
+
+en: Outcomes
+tr: Sonlanımlar
+ar: النتائج
+
+en: Outcome
+tr: Sonlanım
+ar: النتيجة
+
+en: Outcome name
+tr: Sonlanımın adı
+ar: اسم النتيجة
+
+en: Arms
+tr: Kollar
+ar: الأذرع
+
+en: Numbers
+tr: Sayılar
+ar: الأرقام
+
+en: Details
+tr: Bilgiler
+ar: التفاصيل
+
+en: Studies not in your table yet
+tr: Tablonuzda henüz olmayan çalışmalar
+ar: دراسات ليست في جدولك بعد
+
+en: Values that will be replaced
+tr: Değiştirilecek değerler
+ar: القيم التي ستُستبدل
+
+en: If one of the new studies is already in your table under another spelling, cancel and make the names match first.
+tr: Yeni çalışmalardan biri tablonuzda başka bir yazımla zaten varsa iptal edin ve önce adları aynı yapın.
+ar: إذا كانت إحدى الدراسات الجديدة موجودة في جدولك بتهجئة أخرى، فألغِ العملية ووحّد الأسماء أولًا.
+
+en: Left out, because Pooled could not tell what they are:
+tr: Pooled ne olduklarını anlayamadığı için dışarıda bırakılanlar:
+ar: تُركت لأن Pooled لم يتمكن من معرفة ماهيتها:
+
+en: Intervention
+tr: Müdahale
+ar: التدخل
+
+en: Control
+tr: Kontrol
+ar: الضابطة
+
+en: Time point
+tr: Zaman noktası
+ar: النقطة الزمنية
+
+en: Source
+tr: Kaynak
+ar: المصدر
+
+en: none yet
+tr: henüz yok
+ar: لا يوجد بعد
+
+en: Add source
+tr: Kaynak ekle
+ar: أضف المصدر
+
+en: p. {n}
+tr: s. {n}
+ar: ص {n}
+
+en: {k} of {n} results have a source.
+tr: Kaynağı olan sonuç: {k} / {n}.
+ar: النتائج التي لها مصدر: {k} من {n}.
+
+en: {k} of {n}
+tr: {k} / {n}
+ar: {k} من {n}
+
+en: Remove this row
+tr: Bu satırı kaldır
+ar: أزل هذا الصف
+
+en: Add a row
+tr: Satır ekle
+ar: أضف صفًا
+
+en: Outcome and arm names
+tr: Sonlanım ve kol adları
+ar: أسماء النتيجة والأذرع
+
+en: Arm {n}
+tr: Kol {n}
+ar: الذراع {n}
+
+en: Add an arm
+tr: Kol ekle
+ar: أضف ذراعًا
+
+en: Delete this outcome
+tr: Bu sonlanımı sil
+ar: احذف هذه النتيجة
+
+en: Clear everything
+tr: Her şeyi temizle
+ar: امسح كل شيء
+
+en: Results added. Undo takes them out again.
+tr: Sonuçlar eklendi. Geri al ile çıkarabilirsiniz.
+ar: أُضيفت النتائج. يمكنك إزالتها بالتراجع.
+
+en: Study details added. Undo takes them out again.
+tr: Çalışma bilgileri eklendi. Geri al ile çıkarabilirsiniz.
+ar: أُضيفت تفاصيل الدراسات. يمكنك إزالتها بالتراجع.
+
+en: Study name
+tr: Çalışmanın adı
+ar: اسم الدراسة
+
+en: Add a field, such as Funding
+tr: Alan ekleyin; örneğin Finansman
+ar: أضف حقلًا، مثل التمويل
+
+en: Add
+tr: Ekle
+ar: أضف
+
+en: Delete this study
+tr: Bu çalışmayı sil
+ar: احذف هذه الدراسة
+
+en: Row removed. Undo brings it back.
+tr: Satır kaldırıldı. Geri al ile geri getirebilirsiniz.
+ar: أُزيل الصف. يمكنك استعادته بالتراجع.
+
+en: Arm removed from every outcome. Undo brings it back.
+tr: Kol tüm sonlanımlardan kaldırıldı. Geri al ile geri getirebilirsiniz.
+ar: أُزيل الذراع من كل النتائج. يمكنك استعادته بالتراجع.
+
+en: Outcome deleted. Undo brings it back.
+tr: Sonlanım silindi. Geri al ile geri getirebilirsiniz.
+ar: حُذفت النتيجة. يمكنك استعادتها بالتراجع.
+
+en: Study deleted, with its results. Undo brings it back.
+tr: Çalışma, sonuçlarıyla birlikte silindi. Geri al ile geri getirebilirsiniz.
+ar: حُذفت الدراسة مع نتائجها. يمكنك استعادتها بالتراجع.
+
+en: Example loaded. The studies in it are made up.
+tr: Örnek yüklendi. İçindeki çalışmalar uydurmadır.
+ar: حُمّل المثال. الدراسات فيه غير حقيقية.
+
+en: Page
+tr: Sayfa
+ar: الصفحة
+
+en: Table or figure
+tr: Tablo veya şekil
+ar: الجدول أو الشكل
+
+en: What the paper says
+tr: Makalede yazan
+ar: ما يذكره البحث
+
+en: Copy the words or numbers exactly.
+tr: Sözcükleri veya sayıları aynen kopyalayın.
+ar: انسخ الكلمات أو الأرقام كما هي.
+
+en: How you got these numbers
+tr: Bu sayıları nasıl elde ettiniz?
+ar: كيف حصلت على هذه الأرقام؟
+
+en: Such as “from median and IQR, Luo and Wan” or “r = 0.5 assumed”.
+tr: Örneğin “medyan ve IQR’den, Luo ve Wan” veya “r = 0.5 varsayıldı”.
+ar: مثل “من الوسيط والمدى الربيعي، Luo وWan” أو “بافتراض ⁦r = 0.5⁩”.
+
+en: Done
+tr: Bitti
+ar: تم
+
+en: What the papers give
+tr: Makalelerin verdiği
+ar: ما تذكره الأبحاث
+
+en: Number of events
+tr: Olay sayısı
+ar: عدد الأحداث
+
+en: An outcome needs a name.
+tr: Sonlanımın bir adı olmalı.
+ar: تحتاج النتيجة إلى اسم.
+
+en: This outcome is already in your table.
+tr: Bu sonlanım tablonuzda zaten var.
+ar: هذه النتيجة موجودة في جدولك.
+
+en: Another study already has this name.
+tr: Başka bir çalışma zaten bu adı taşıyor.
+ar: توجد دراسة أخرى بهذا الاسم.
+
+en: A study needs a name.
+tr: Çalışmanın bir adı olmalı.
+ar: تحتاج الدراسة إلى اسم.
+
+en: Show empty fields ({n})
+tr: Boş alanları göster ({n})
+ar: أظهر الحقول الفارغة ({n})
+
+en: Hide empty fields
+tr: Boş alanları gizle
+ar: أخفِ الحقول الفارغة
+
+en: This browser could not save your last change. Its storage may be full or switched off, so keep a copy elsewhere.
+tr: Bu tarayıcı son değişikliğinizi kaydedemedi. Depolama alanı dolu veya kapalı olabilir; başka bir yerde kopyasını saklayın.
+ar: تعذّر على هذا المتصفح حفظ آخر تغيير. قد تكون مساحة التخزين ممتلئة أو معطّلة، فاحتفظ بنسخة في مكان آخر.
+
+en: Your studies are saved under Study details. Add an outcome to start on the numbers.
+tr: Çalışmalarınız Çalışma bilgileri altında kayıtlı. Sayılara başlamak için bir sonlanım ekleyin.
+ar: دراساتك محفوظة ضمن تفاصيل الدراسات. أضف نتيجة لتبدأ بإدخال الأرقام.
+
+en: No studies yet. They appear here as you add them to the table.
+tr: Henüz çalışma yok. Tabloya ekledikçe burada görünürler.
+ar: لا توجد دراسات بعد. ستظهر هنا عند إضافتها إلى الجدول.
+
+en: Type a whole number, 0 or more.
+tr: 0 veya daha büyük bir tam sayı yazın.
+ar: اكتب عددًا صحيحًا، 0 أو أكثر.

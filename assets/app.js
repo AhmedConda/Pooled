@@ -8,6 +8,7 @@ import { VIDEOS } from './videos.js';
 import { initViewer } from './viewer.js';
 import { initLearn } from './learn.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
+import { parseTable } from './table.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn } from './account.js';
 
 {
@@ -214,27 +215,36 @@ const rows = () => st.data[st.scn];
 const VIEWS = ['home', 'analyze', 'convert', 'learn', 'about', 'library', 'profile', 'privacy'];
 const viewTitle = v => v === 'home' ? 'Pooled' : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 function route() {
-  const h = location.hash.slice(1);
+  const [h, part] = location.hash.slice(1).split('/');
   const view = VIEWS.includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = viewTitle(view);
   if (view === 'library') renderLibrary();
   if (view === 'profile') renderProfile();
-  if (view === 'convert') showConvert();
+  if (view === 'convert') showConvert(['table', 'studies'].includes(part) ? part : 'calc');
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 addEventListener('hashchange', route);
-// The Convert page loads the first time it is opened (convert-page.js).
-let converter = null;
-function showConvert() {
+// The Convert page has three tabs. Each part loads the first time it is opened.
+let converter = null, extractor = null;
+function showConvert(tab) {
+  document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('convert').hidden = tab !== 'calc'; $('extract').hidden = tab === 'calc';
+  if (tab !== 'calc') {   // extract-page.js
+    extractor ??= import('./extract-page.js').then(m => m.initExtract({
+      host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; },
+      store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
+    })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+    extractor.then(x => x?.show(tab)); return;
+  }
   converter ??= import('./convert-page.js').then(m => m.initConvert({
     host: $('convert'), t, copy: copyText, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 }
-onLang.push(() => converter?.then(c => c?.redraw()));
+onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }
@@ -516,21 +526,6 @@ $('b-example').addEventListener('click', loadExample);
 document.addEventListener('click', e => { if (e.target.closest('[data-load-example]')) loadExample(); });
 
 // ---- paste / CSV parsing with header detection
-function parseTable(text) {
-  const sep = text.includes('\t') ? '\t' : (text.split('\n')[0].split(';').length > text.split('\n')[0].split(',').length ? ';' : ',');
-  const out = []; let row = [], cell = '', q = false;
-  const s = text.replace(/\r\n?/g, '\n');
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (q) { if (ch === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
-    if (ch === '"' && cell === '') { q = true; continue; }
-    if (ch === sep) { row.push(cell); cell = ''; continue; }
-    if (ch === '\n') { row.push(cell); out.push(row); row = []; cell = ''; continue; }
-    cell += ch;
-  }
-  if (cell !== '' || row.length) { row.push(cell); out.push(row); }
-  return out.map(r => r.map(c => c.trim())).filter(r => r.some(c => c !== ''));
-}
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const ALIASES = {
   studlab: ['studlab', 'study', 'studyname', 'studyid', 'author', 'id', 'name', 'trial'],
@@ -1918,7 +1913,7 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
     $('egger').innerHTML = ''; $('loo-read').textContent = ''; $('loo-table').innerHTML = '';
     markDirty(); renderVisiblePlot();
     applyLayout();
-    const v = location.hash.slice(1);
+    const v = location.hash.slice(1).split('/')[0];
     document.title = viewTitle(VIEWS.includes(v) ? v : 'home');
     onLang.forEach(fn => fn());
     toast(t('Language: {name}', { name: LANGS[l] }));

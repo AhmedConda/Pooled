@@ -907,3 +907,92 @@ iframe.vmedia{background:#000}
 @media(max-width:860px){.mast nav a[data-nav=about],.lang-code,.lang-chev,.acct-in-t{display:none}}
 @media(max-width:400px){.mast-in{gap:3px}.mast nav a{padding:12px 4px;font-size:13.5px}.lang-btn{padding:0 6px}}
 @media(max-width:365px){.brand>span{display:none}}
+
+/* ---- the extraction table */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cv-tabs{display:flex;gap:4px 26px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:0 0 26px}
+.cv-tabs a{padding:12px 0;margin-bottom:-1px;border-bottom:2px solid transparent;font:500 16px/1.3 var(--sans);color:var(--mute);text-decoration:none;transition:color .15s}
+.cv-tabs a:hover{color:var(--ink)}
+.cv-tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+.ex{padding:clamp(16px,2.2vw,28px)}
+.ex .tools{display:flex;flex-wrap:wrap;gap:8px}
+.ex-empty{max-width:60ch;padding:clamp(8px,2vw,28px) 0}
+.ex-empty h2{margin:0 0 8px}
+.ex-empty .hint,.ex-panel .hint{font-size:15.5px;margin-bottom:18px;max-width:68ch}
+.ex-panel{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--rule)}
+.ex-panel:last-of-type:nth-last-child(2){border:0;margin:0;padding:0}
+.ex-panel h2{font-size:23px;margin:0 0 8px}
+.ex-panel textarea{width:100%;font:13px/1.5 var(--mono);white-space:pre;overflow:auto;resize:vertical}
+.ex .f input,.ex .f select,.ex .f textarea{width:100%}
+.ex-found{margin:14px 0}
+.ex-found:empty{margin:0 0 14px}
+.ex-found .f{max-width:320px;margin-bottom:14px}
+.ex-dl{margin:0 0 12px;font-size:15px}
+.ex-dl>div{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:4px 16px;padding:8px 0;border-bottom:1px solid var(--rule-2)}
+.ex-dl dt{color:var(--mute)}
+.ex-dl dd{margin:0;overflow-wrap:anywhere}
+.ex-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:16px}
+.ex-pick{flex:1 1 280px;max-width:520px}
+.ex-of{font-weight:400;margin-inline-start:6px}
+.ex-wrap{max-height:min(620px,72vh)}
+.ex-grid thead th{vertical-align:bottom}
+.ex-grid thead tr:first-child th{height:34px;border-bottom:0}
+.ex-grid thead tr:nth-child(2) th{top:34px;border-bottom:1px solid var(--rule)}
+.ex-grid thead th[rowspan]{border-bottom:1px solid var(--rule)}
+.ex-grid .ex-ah{color:var(--ink);font-size:13.5px;border-inline-start:1px solid var(--rule)}
+.ex-grid .ex-arm{display:none}
+.ex-grid input{width:100%}
+.ex-grid .ex-st{position:sticky;inset-inline-start:0;z-index:1;background:var(--paper)}
+.ex-grid thead tr:first-child th:first-child{inset-inline-start:0;z-index:3}
+.ex-grid .ex-n input{min-width:88px}
+.ex-grid .ex-c input{min-width:54px}
+:root[dir=rtl] .ex-grid .ex-n input{text-align:right}
+.ex-grid td.t input{min-width:168px;text-overflow:ellipsis}
+.ex-grid .ex-s{min-width:104px}
+.ex-sb{display:block;width:100%;min-height:40px;padding:6px 8px;border:0;background:transparent;color:var(--mute);font:13px/1.3 var(--sans);text-align:start;cursor:pointer}
+.ex-sb span{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-sb.has{color:var(--ink)}
+.ex-sb:hover,.ex-sb[aria-expanded=true]{color:var(--acc);background:var(--acc-soft)}
+.ex-sb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ex-grid .ex-srow td{border-bottom:1px solid var(--rule);background:var(--sheet)}
+.ex-src{position:sticky;inset-inline-start:0;max-width:min(860px,calc(100vw - 80px));padding:18px 16px}
+.ex-src h3{margin:0 0 12px;font:500 18px/1.35 var(--serif)}
+.ex-src .cv-row{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.ex .ex-src input,.ex .ex-src textarea{border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);font:15px/1.4 var(--sans);padding:9px 10px;min-height:42px}
+.ex-bad{margin:10px 0 0;min-height:1.4em}
+.ex-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-top:10px}
+.ex-count{font-size:14px;color:var(--mute)}
+.ex-set{border-top:1px solid var(--rule);margin-top:20px;padding-top:6px}
+.ex-set .cv-row{margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.ex-with{display:flex;gap:6px;align-items:center}
+.ex-with input{min-width:0}
+.ex-with .btn{flex:none;min-height:44px}
+.ex-study>.f{max-width:520px;margin-bottom:18px}
+.ex-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;margin-bottom:14px}
+.ex-fields .f{align-content:start;overflow-wrap:anywhere}
+.ex-fields .wide{grid-column:1/-1}
+.ex-fields textarea{font:15px/1.5 var(--sans);min-height:44px;max-height:320px;resize:vertical}
+@supports (field-sizing:content){.ex-fields textarea{field-sizing:content;resize:none;max-height:none}}
+.ex-study .ex-foot{border-top:1px solid var(--rule);margin-top:18px;padding-top:18px}
+/* On a phone each row becomes a small form, so nothing scrolls sideways. */
+@media (max-width:760px){
+  .ex-wrap{max-height:none;border:0;overflow:visible}
+  .ex-grid,.ex-grid tbody{display:block}
+  .ex-grid thead{display:none}
+  .ex-grid tr[data-row]{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 0;border-top:1px solid var(--rule)}
+  .ex-grid tr[data-row] td,.ex-grid .ex-arm{display:block;border:0;background:none;position:static;width:auto;min-width:0;white-space:normal}
+  .ex-grid tr[data-row] td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
+  .ex-grid td.t{grid-column:1/-1}
+  .ex-grid .ex-st{padding-inline-end:44px}
+  .ex-grid .ex-arm{grid-column:1/-1;color:var(--ink);padding:8px 0 0;font-size:14px;text-align:start}
+  .ex-grid tr[data-row] td.ex-s{grid-column:1/-1}
+  .ex-grid td input,.ex-grid td.t input{min-width:0;min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:var(--r)}
+  .ex-sb{border:1px dashed var(--rule);border-radius:var(--r);min-height:44px}
+  .ex-sb.has{border-style:solid}
+  .ex-sb span{max-width:none}
+  .ex-grid tr[data-row] td.x{position:absolute;top:36px;inset-inline-end:0}
+  .ex-grid td.x button{width:44px;height:44px}
+  .ex-grid .ex-srow,.ex-grid .ex-srow td{display:block}
+  .ex-src{max-width:none}
+  .ex-dl>div{grid-template-columns:1fr}
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Extraction table checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Extraction table checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Checks the extraction table: reading pasted sheets (assets/extract.js), then the page itself
+// (assets/extract-page.js), used as a person would. The sheets below are made up, with the habits
+// of real ones: merged headings, blank study names under a merged name, cut-off words, stray notes.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const { parseTable } = await load('table.js'), X = await load('extract.js'), { initExtract } = await load('extract-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+const tsv = rows => rows.map(r => r.map(c => /[\n"\t]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join('\t')).join('\r\n');
+
+// ---- the made-up sheets
+const MEANS = tsv([
+  ['Study ID', '', 'Pain score for Interventio', '', '', 'Pain score for Control', '', '', 'Change in \n Gastric Volume for intervention', '', '', 'Change in \n Gastric Volume for contro', '', '', ''],
+  ['', '', 'Mean', 'SD', 'Total', 'Mean', 'SD', 'Total', 'Mean', 'SD', 'Total', 'Mean', 'SD', 'Total', ''],
+  ['Alder 2020', 'At 1 h', '0.28', '1.066', '29', '0', '0', '29', '', '', '', '', '', '', ''],
+  ['', 'At 24 h', '0.62', '1.115', '29', '0.79', '1.497', '28', '', '', '', '', '', '', ''],
+  ['Birch 2021', '', '', '', '', '', '', '', '', '', '', '', '', '', 'only a "mean" was given'],
+  ['Cedar 2019', '', '3.31', '0.45', '34', '7.48', '0.69', '34', '-35', '26.87', '56', '-1', '49.5177', '55', 'four\nmeasurements'],
+]);
+const EVENTS = tsv([
+  ['Study ID', '', 'Nausea for intervention', '', 'Nausea for control', '', 'Vomiting for intervention', '', 'Vomiting for control', ''],
+  ['', '', 'Event', 'Total', 'Event', 'Total', 'Event', 'Total', 'Event', 'Total'],
+  ['alder 2020', 'Overall', '4', '25', '19', '25', '1', '25', '6', '25'],
+  ['Dogwood 2022', '', '7', '56', '20', '55', '', '', '', ''],
+]);
+const STUDIES = tsv([['Study ID', 'Country', 'Sample Size\n (Total)', 'Notes'], ['Alder 2020', 'India', '58', 'Two "arms"\nof 29'], ['Birch 2021', 'Türkiye', '40', '']]);
+const BASELINE = tsv([
+  ['Study ID', 'Age for intervention', '', 'Parity for control', '', 'Notes'], ['', 'Mean', 'SD', '0', '≥1', ''],
+  ['Alder 2020', '31', '5', '12', '17', ''], ['Birch 2021', '30.8', '6.3', '', '', 'parity not given'],
+]);
+
+// ---- reading
+await step('parse', () => {
+  check('quotes and line breaks inside a cell', parseTable('a\t"b ""x""\ny"\r\nc\td'), [['a', 'b "x"\ny'], ['c', 'd']]);
+  check('commas when there are no tabs', parseTable('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
+});
+await step('means', () => {
+  const r = X.readSheet(MEANS);
+  check('kind', r.kind, 'outcomes');
+  check('outcomes', r.outcomes, [{ name: 'Pain score', kind: 'mean' }, { name: 'Change in Gastric Volume', kind: 'mean' }]);
+  check('rows', r.rows.map(x => [x.study, x.time, x.outcome]), [['Alder 2020', 'At 1 h', 0], ['Alder 2020', 'At 24 h', 0], ['Cedar 2019', '', 0], ['Cedar 2019', '', 1]]);
+  check('both arms', r.rows[1].cells, [{ mean: '0.62', sd: '1.115', n: '29' }, { mean: '0.79', sd: '1.497', n: '28' }]);
+  check('zeros are kept', r.rows[0].cells[1], { mean: '0', sd: '0', n: '29' });
+  check('negative numbers', r.rows[3].cells[0].mean, '-35');
+  check('studies without numbers are kept', r.studies.map(s => s.name), ['Alder 2020', 'Birch 2021', 'Cedar 2019']);
+  check('notes go to the study', r.studies.map(s => s.info), [{}, { Notes: 'only a "mean" was given' }, { Notes: 'four\nmeasurements' }]);
+  check('nothing left out', r.skipped, []);
+});
+await step('events', () => {
+  const r = X.readSheet(EVENTS);
+  check('event outcomes', r.outcomes, [{ name: 'Nausea', kind: 'event' }, { name: 'Vomiting', kind: 'event' }]);
+  check('event cells', r.rows.map(x => x.cells), [[{ event: '4', n: '25' }, { event: '19', n: '25' }], [{ event: '1', n: '25' }, { event: '6', n: '25' }], [{ event: '7', n: '56' }, { event: '20', n: '55' }]]);
+});
+await step('studies', () => {
+  const r = X.readSheet(STUDIES), b = X.readSheet(BASELINE);
+  check('study details', [r.kind, r.fields], ['studies', ['Country', 'Sample Size (Total)', 'Notes']]);
+  check('study values', r.studies[0], { name: 'Alder 2020', info: { Country: 'India', 'Sample Size (Total)': '58', Notes: 'Two "arms"\nof 29' } });
+  check('two heading rows without totals are study details', [b.kind, b.fields], ['studies', ['Age for intervention · Mean', 'Age for intervention · SD', 'Parity for control · 0', 'Parity for control · ≥1', 'Notes']]);
+  check('their values', b.studies[1].info, { 'Age for intervention · Mean': '30.8', 'Age for intervention · SD': '6.3', Notes: 'parity not given' });
+  check('the reader can be overruled', X.readSheet(MEANS, 'studies').kind, 'studies');
+  check('two columns with one name are both kept', X.readSheet('Study\tDose\tDose\nA\t1\t2').studies[0].info, { Dose: '1', 'Dose (2)': '2' });
+  check('a study described with the word mean is not a heading', X.readSheet('Study\tPain\tNausea\nA\tmean\tmean\nB\tmedian\tmean').studies.map(s => s.name), ['A', 'B']);
+  check('a column without a name is kept', X.readSheet('Study\tDose\t\nA\t1\t2').studies[0].info, { Dose: '1', 'Column C': '2' });
+});
+await step('other layouts', () => {
+  const one = X.readSheet(tsv([['Study', 'Year', 'Experimental', '', '', 'Placebo', '', '', 'Weight'], ['', '', 'Mean', 'SD', 'N', 'Mean', 'SD', 'N', ''], ['Ash', '2001', '1', '2', '10', '3', '4', '11', '50%'], ['Total (95% CI)', '', '', '', '10', '', '', '11', '100%']]));
+  check('a table for one outcome has no name yet', one.outcomes, [{ name: '', kind: 'mean' }]);
+  check('a year joins the study name, and totals are not studies', one.studies.map(s => s.name), ['Ash 2001']);
+  check('arm names are picked up', one.arms, [null, 'Placebo']);
+  const three = X.readSheet(tsv([['Study', 'Nausea', '', '', '', '', ''], ['', 'Drug A', '', 'Drug B', '', 'Saline', ''], ['', 'Events', 'N', 'Events', 'N', 'Events', 'N'], ['Ash', '1', '10', '2', '11', '3', '12']]));
+  check('three heading rows, three arms', [three.outcomes, three.arms, three.rows[0].cells.length], [[{ name: 'Nausea', kind: 'event' }], ['Drug A', 'Drug B', 'Saline'], 3]);
+  const pre = X.readSheet(tsv([['Study', 'Nausea metoclopramide', '', 'Nausea saline', ''], ['', 'Event', 'Total', 'Event', 'Total'], ['Ash', '1', '10', '2', '11']]));
+  check('arms told apart by the words that differ', [pre.outcomes[0].name, pre.arms], ['Nausea', ['metoclopramide', 'saline']]);
+  const se = X.readSheet(tsv([['Study', 'Pain for intervention', '', '', 'Pain for control', '', ''], ['', 'Mean', 'SE', 'N', 'Mean', 'SE', 'N'], ['Ash', '1', '0.2', '10', '2', '0.3', '11']]));
+  check('an SE is never read as an SD', [se.rows[0].cells[0], se.skipped], [{ mean: '1', n: '10' }, ['Pain for intervention · SE', 'Pain for control · SE']]);
+  check('nothing readable', [X.readSheet('').kind, X.readSheet('hello').kind], [null, null]);
+  check('outcomes asked for but not there', X.readSheet(STUDIES, 'outcomes').kind, null);
+});
+
+// ---- adding to a table
+let P;
+await step('merge', () => {
+  let m = X.merge(X.empty(), X.readSheet(MEANS)); P = m.p;
+  check('counts', [m.numbers, m.replaced, m.newOutcomes, m.newStudies.length], [24, 0, 2, 3]);
+  m = X.merge(P, X.readSheet(EVENTS));
+  check('a study is matched whatever its capitals', m.newStudies, ['Dogwood 2022']);
+  check('the first spelling stays', m.p.studies.map(s => s.name), ['Alder 2020', 'Birch 2021', 'Cedar 2019', 'Dogwood 2022']);
+  check('the table given is not changed', P.outcomes.length, 2);
+  P = X.merge(m.p, X.readSheet(STUDIES)).p; P = X.merge(P, X.readSheet(BASELINE)).p;
+  check('details add up', Object.keys(P.studies[0].info).length, 7);
+  check('two notes are both kept', P.studies[1].info.Notes, 'only a "mean" was given\nparity not given');
+  const again = X.merge(X.merge(P, X.readSheet(MEANS)).p, X.readSheet(BASELINE));
+  check('pasting twice changes nothing', JSON.stringify(again.p) === JSON.stringify(P), true);
+  const ch = X.merge(P, X.readSheet(MEANS.replace('0.62', '0.65')));
+  check('a changed number replaces the old one', [ch.replaced, ch.p.rows.length], [1, P.rows.length]);
+  const blank = X.merge(P, X.readSheet(MEANS.replace('1.115', '')));
+  check('a blank does not wipe a number', blank.p.rows[1].cells.a.sd, '1.115');
+  const twin = X.merge(X.empty(), X.readSheet(EVENTS.replace('Dogwood 2022', 'alder 2020').replace('Overall', '')));
+  check('two rows with the same study and time are both kept', twin.p.rows.filter(r => r.outcome === twin.p.outcomes[0].id).length, 2);
+  check('a new time point sits with its study', (() => { const q = X.merge(P, X.readSheet(MEANS.replace('At 24 h', 'At 48 h'))).p; return q.rows.filter(r => r.outcome === q.outcomes[0].id).map(r => r.time); })(), ['At 1 h', 'At 24 h', 'At 48 h', '']);
+  const named = X.merge(X.empty(), X.readSheet(tsv([['Study', 'Drug', '', 'Placebo', ''], ['', 'Event', 'Total', 'Event', 'Total'], ['Ash', '1', '10', '2', '11']])), { name: 'Itching' });
+  check('the name you give, and the arm names', [named.p.outcomes[0].name, named.p.arms.map(a => a.name)], ['Itching', ['Drug', 'Placebo']]);
+});
+await step('values', () => {
+  const bad = (k, v) => X.wrong(k, v);
+  check('good values', [bad('mean', '-3.2'), bad('sd', '0'), bad('n', '29'), bad('event', '0'), bad('mean', '')], [null, null, null, null, null]);
+  check('bad values', [bad('mean', 'abc'), bad('sd', '-1'), bad('n', '0'), bad('n', '2.5'), bad('event', '1.5'), bad('mean', '1,234')].map(Boolean), [true, true, true, true, true, true]);
+  check('rename a study everywhere', (() => { const q = structuredClone(P); const ok = X.renameStudy(q, 'Alder 2020', 'Alder 2020a'); return [ok, q.studies[0].name, q.rows.filter(r => r.study === 'Alder 2020a').length]; })(), [true, 'Alder 2020a', P.rows.filter(r => r.study === 'Alder 2020').length]);
+  check('two studies cannot share a name', X.renameStudy(structuredClone(P), 'Alder 2020', 'birch 2021'), false);
+});
+
+// ---- the page
+const used = new Set(), toasts = [], went = []; let saved = null, full = false;
+const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; };
+const host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)];
+let page;
+const start = (view = 'table') => { host.replaceChildren(); page = initExtract({ host: host.appendChild(document.createElement('div')), t, toast: x => toasts.push(x), go: v => { went.push(v); page.show(v); }, store: { read: () => structuredClone(saved), write: x => { if (full) throw new Error('full'); saved = structuredClone(x); } } }); page.show(view); };
+const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+const act = a => $(`[data-act="${a}"]`).click();
+const cell = (row, f) => $$('tr[data-row]')[row].querySelector(`[data-f="${f}"]`);
+const paste = s => { act('paste'); type($('[data-paste]'), s); };
+await step('empty page', () => {
+  start();
+  check('an empty table says so and offers a way in', $$('.ex-empty [data-act]').map(b => b.dataset.act), ['paste', 'add-outcome', 'example']);
+  check('no table yet', $('table'), null);
+});
+await step('paste a sheet', () => {
+  paste(MEANS);
+  check('says what it found', ['Pain score', 'Change in Gastric Volume'].every(x => $('.ex-found').textContent.includes(x)), true);
+  act('paste-ok');
+  check('shows the first outcome', [$('[data-outcome]').selectedOptions[0].textContent, $$('tr[data-row]').length], ['Pain score', 3]);
+  check('numbers in their boxes', ['study', 'time', 'a.mean', 'a.sd', 'a.n', 'b.mean', 'b.sd', 'b.n'].map(f => cell(1, f).value), ['Alder 2020', 'At 24 h', '0.62', '1.115', '29', '0.79', '1.497', '28']);
+  check('arms are named', $$('thead th[data-arm]').map(x => x.textContent), ['Intervention', 'Control']);
+  $('[data-outcome]').value = $('[data-outcome]').options[1].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
+  check('another outcome', [$$('tr[data-row]').length, cell(0, 'a.mean').value], [1, '-35']);
+  paste(EVENTS); check('names studies it has not seen', $('.ex-found').textContent.includes('Dogwood 2022') && !$('.ex-found').textContent.includes('alder'), true); act('paste-ok');
+  check('goes to what was pasted', [$('[data-outcome]').selectedOptions[0].textContent, cell(0, 'a.event').value], ['Nausea', '4']);
+  paste(STUDIES); act('paste-ok'); check('study details open their own tab', went.at(-1), 'studies'); page.show('table');
+  paste('hello'); check('an unreadable paste is explained', [!!$('.ex-found .cv-note.warn'), $('[data-act="paste-ok"]').disabled], [true, true]); act('paste-no');
+  check('cancel closes it', $('[data-paste]'), null);
+});
+await step('unnamed outcome', () => {
+  paste(tsv([['Study', 'Intervention', '', 'Control', ''], ['', 'Event', 'Total', 'Event', 'Total'], ['Ash', '1', '10', '2', '11']]));
+  check('asks for the name first', $('[data-act="paste-ok"]').disabled, true);
+  type($('[data-name]'), 'Itching'); check('then goes on', $('[data-act="paste-ok"]').disabled, false); act('paste-ok');
+  check('named', $('[data-outcome]').selectedOptions[0].textContent, 'Itching');
+});
+await step('edit', () => {
+  const box = cell(0, 'a.n'); type(box, '2.5');
+  check('a bad number is marked, kept and explained', [box.getAttribute('aria-invalid'), box.value, !!$('.ex-bad').textContent], ['true', '2.5', true]);
+  type(cell(0, 'a.n'), '12'); check('and cleared', [cell(0, 'a.n').getAttribute('aria-invalid'), $('.ex-bad').textContent], [null, '']);
+  act('undo'); act('undo'); check('undo goes back one edit at a time', cell(0, 'a.n').value, '10');
+  act('add-row'); check('a new row is ready to type in', [$$('tr[data-row]').length, document.activeElement === cell(1, 'study')], [2, true]);
+  type(cell(1, 'study'), 'birch 2021'); check('a known study keeps its spelling', cell(1, 'study').value, 'Birch 2021');
+  const ev = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: new DataTransfer() }); ev.clipboardData.setData('text/plain', '5\t20\t6\t21\n7\t30\t8\t31'); cell(1, 'a.event').dispatchEvent(ev);
+  check('cells pasted into the grid fill from there', [cell(1, 'b.n').value, cell(2, 'a.event').value, $$('tr[data-row]').length], ['21', '7', 3]);
+  $$('[data-act="del-row"]')[2].click(); check('a row can go', $$('tr[data-row]').length, 2);
+});
+await step('sources', () => {
+  const b = $$('[data-act="source"]')[0]; b.click();
+  check('one source form, opened by its button', [$$('.ex-src').length, $$('[data-act="source"]')[0].getAttribute('aria-expanded')], [1, 'true']);
+  check('it says whose numbers these are', /Ash/.test($('.ex-src').textContent) && /Intervention/.test($('.ex-src').textContent), true);
+  type($('[data-s="page"]'), '4'); type($('[data-s="place"]'), 'Table 2'); type($('[data-s="quote"]'), '1 of 10 <b>'); type($('[data-s="how"]'), 'Percentage to events');
+  $$('[data-act="source"]')[1].click(); check('only one at a time', [$$('.ex-src').length, $('[data-s="page"]').value], [1, '']);
+  check('the button shows the source', $$('[data-act="source"]')[0].textContent.includes('Table 2'), true);
+  check('counts what is sourced', $('.ex-count').textContent, '1 of 4 results have a source.');
+  start(); check('kept for the next visit', [$('[data-outcome]').selectedOptions[0].textContent, ($$('[data-act="source"]')[0].click(), $('[data-s="quote"]').value)], ['Itching', '1 of 10 <b>']);
+});
+await step('outcomes and arms', () => {
+  act('add-outcome'); act('add-ok'); check('an outcome needs a name', !!$('.ex-add .cv-err').textContent, true);
+  type($('[data-new]'), 'itching'); $('[data-newkind]').value = 'event'; act('add-ok'); check('and a new one', !!$('.ex-add .cv-err').textContent, true);
+  type($('[data-new]'), 'Blood loss'); $('[data-newkind]').value = 'mean'; act('add-ok');
+  check('added and open, with a row to fill', [$('[data-outcome]').selectedOptions[0].textContent, $$('tr[data-row]').length, !!cell(0, 'a.sd')], ['Blood loss', 1, true]);
+  type($('[data-armname="b"]'), 'Placebo'); check('arms can be renamed', $$('thead th[data-arm]')[1].textContent, 'Placebo');
+  act('add-arm'); check('a third arm', $$('thead th[data-arm]').length, 3);
+  $$('[data-act="del-arm"]').at(-1).click(); check('and gone again', $$('thead th[data-arm]').length, 2);
+  type($('[data-outname]'), 'Blood lost'); check('outcomes can be renamed', $('[data-outcome]').selectedOptions[0].textContent, 'Blood lost');
+  const n = $$('[data-outcome] option').length; act('del-outcome'); check('and deleted', $$('[data-outcome] option').length, n - 1); act('undo'); check('deleting can be undone', $$('[data-outcome] option').length, n);
+});
+await step('study details', () => {
+  page.show('studies');
+  check('every study is listed', $$('[data-study] option').map(o => o.value), ['Alder 2020', 'Birch 2021', 'Cedar 2019', 'Dogwood 2022', 'Ash']);
+  check('its details', [$('[data-field="Country"]').value, $('[data-field="Notes"]').value], ['India', 'Two "arms"\nof 29']);
+  type($('[data-field="Country"]'), 'Nepal'); type($('[data-studyname]'), 'birch 2021'); check('a name already used is refused and explained', !!$('.ex-study .cv-err').textContent, true);
+  type($('[data-studyname]'), 'Alder 2020a'); check('renamed in the list', $('[data-study]').value, 'Alder 2020a');
+  type($('[data-newfield]'), 'Funding'); act('add-field'); check('a field of your own', !!$('[data-field="Funding"]'), true);
+  $('[data-study]').value = 'Cedar 2019'; $('[data-study]').dispatchEvent(new Event('change', { bubbles: true }));
+  check('empty fields are folded away', [!!$('[data-field="Notes"]'), !!$('[data-field="Country"]')], [true, false]); act('all-fields'); check('and can be shown', !!$('[data-field="Country"]'), true);
+  page.show('table'); $('[data-outcome]').value = $('[data-outcome]').options[0].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true })); check('renamed in the table too', cell(0, 'study').value, 'Alder 2020a');
+});
+await step('saving', () => {
+  full = true; type(cell(0, 'a.mean'), '9'); check('says when the browser will not save', !!$('.ex-save').textContent, true); full = false; type(cell(0, 'a.mean'), '8'); check('and when it does again', $('.ex-save').textContent, '');
+  act('clear-all'); check('clear everything', !!$('.ex-empty'), true); act('undo'); check('undo brings it back', !!$('tr[data-row]'), true);
+  saved = { p: { rows: 'x' } }; start(); check('damaged storage starts empty', !!$('.ex-empty'), true);
+  act('example'); check('the example fills the table', $$('tr[data-row]').length > 1 && $$('.ex-src').length === 0, true); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
+  check('every box has a name', (() => { act('example'); const bare = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; page.show('studies'); const a = bare(); page.show('table'); act('add-outcome'); const b = bare(); act('panel-no'); paste(MEANS); const c = bare(); act('paste-no'); $$('[data-act="source"]')[0].click(); return [a, b, c, bare()]; })(), [0, 0, 0, 0]);
+});
+const SAME = new Set(['SD', 'n']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></body></html>

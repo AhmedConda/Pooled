@@ -32,8 +32,12 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost). |
 | `assets/convert.js` | The Convert page's conversions as plain functions. Impossible input returns `{ error: code }`, never a number. |
 | `assets/convert-page.js` | The Convert page: one card per conversion, its method menus, messages and results. The McGrath and Cai methods run in R (`estmeansd`), only when picked. |
+| `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
+| `assets/extract-page.js` | The *Extraction table* and *Study details* tabs of the Convert page. Saved in the browser as `pooled.extract`. |
+| `assets/table.js` | Splits copied cells or a CSV file into rows; used by Analyze and by the extraction table. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
+| `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up. |
 | `tests/convert/*.json` | The right answers for the Convert page's conversions (in progress). Generated: do not edit by hand. |
 | `tools/convert/reference.R`, `tools/convert/check.R` | The R script that writes those answers (from `meta`, `estmeansd` and raw data with known summaries), and one that works them out a second way. Run both from the repository's folder after changing either. |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |

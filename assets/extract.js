@@ -1,0 +1,190 @@
+// The extraction table's data: study × outcome × time point × arm, and the reader that turns a
+// pasted spreadsheet into it. No page code here; assets/extract-page.js shows it.
+//
+// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind }], rows, studies, fields }.
+//   kind: 'mean' (mean, sd, n) or 'event' (event, n)
+//   row: { id, study, outcome, time, cells: { armId: { mean, sd, n, src: { page, place, quote, how } } } }
+//   study: { name, info: { field: text } }
+// Numbers are kept as typed, so nothing is lost and a mistake can be shown where it is.
+import { parseTable } from './table.js';
+import { readNumber } from './convert-page.js';
+
+export const KEYS = { mean: ['mean', 'sd', 'n'], event: ['event', 'n'] };
+export const empty = () => ({ v: 1, seq: 2, arms: [{ id: 'a', name: 'Intervention' }, { id: 'b', name: 'Control' }], outcomes: [], rows: [], studies: [], fields: [] });
+export const nextId = (p, letter) => letter + (++p.seq);
+
+const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+// Names match whatever their capitals, accents and spaces.
+export const same = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || tidy(s);
+export const findStudy = (p, name) => p.studies.find(s => same(s.name) === same(name));
+export const filled = c => !!c && ['mean', 'sd', 'n', 'event'].some(k => c[k]);
+export const sourced = c => !!c?.src && ['page', 'place', 'quote'].some(k => c.src[k]);
+
+// What is wrong with a number, in words, or null.
+export function wrong(key, raw) {
+  const x = readNumber(raw, key === 'n' || key === 'event');
+  if (x === null) return null;
+  if (x === 'ambiguous') return ['Is this a decimal or a thousand? Type {a} or {b}.', { a: raw.trim().replace(',', '.'), b: raw.trim().replace(',', '') }];
+  if (!Number.isFinite(x)) return ['Type a number, such as 4.2.'];
+  if (key === 'sd' && x < 0) return ['This cannot be negative.'];
+  if (key === 'n' && !(Number.isInteger(x) && x >= 1)) return ['Type a whole number, 1 or more.'];
+  if (key === 'event' && !(Number.isInteger(x) && x >= 0)) return ['Type a whole number, 0 or more.'];
+  return null;
+}
+
+// ---- reading a pasted sheet
+const STATS = {
+  mean: ['mean', 'average', 'ortalama', 'المتوسط'], sd: ['sd', 'std dev', 'standard deviation', 'ss', 'standart sapma', 'الانحراف المعياري'],
+  n: ['n', 'total', 'total n', 'sample size', 'toplam', 'العدد', 'المجموع'], event: ['event', 'events', 'no of events', 'number of events', 'olay', 'olay sayisi', 'الاحداث', 'عدد الاحداث'],
+};
+const statOf = s => { const x = same(s); return Object.keys(STATS).find(k => STATS[k].some(w => same(w) === x)) || null; };
+// Words that say which arm a column is for. Headings get cut off in narrow cells ("for contro"), so a start will do.
+const ARM_WORDS = [['intervention', 'treatment', 'experimental', 'müdahale', 'التدخل'], ['control', 'comparator', 'comparison', 'kontrol', 'الضابطة']];
+const PLACEBO = ['placebo', 'plasebo', 'sham'];
+const LINKS = /(?:\s|^)(?:for|in|of|with|the|için|[-–—:|/(,])$/i;
+const unlink = s => { let x = tidy(s), y; while ((y = x.replace(LINKS, '').trim()) !== x) x = y; return x; };
+const armOf = word => { const w = same(word); if (PLACEBO.includes(w)) return 1; const i = ARM_WORDS.findIndex(l => l.some(a => w === same(a) || w === `${same(a)}s` || (w.length >= 5 && same(a).startsWith(w)))); return i < 0 ? null : i; };
+function splitArm(label) {
+  const words = tidy(label).replace(/[)\]]+$/, '').replace(/\s+(group|arm)$/i, '').split(' '), last = words.pop(), arm = armOf(last.replace(/^[([]/, ''));
+  return arm === null ? null : { outcome: unlink(words.join(' ')), arm, armName: PLACEBO.includes(same(last)) ? last.replace(/^[([]/, '') : null };
+}
+const letter = i => (i >= 26 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26);
+const isStudy = s => /\b(study|studies|author|authors|trial|studlab|calisma|yazar)\b|الدراسة/.test(same(s));
+
+// → { kind: 'outcomes' | 'studies' | null, outcomes, rows, arms, studies, fields, skipped }
+// as: 'outcomes' or 'studies' when the person says which it is.
+export function readSheet(text, as) {
+  const none = { kind: null, outcomes: [], rows: [], arms: [], studies: [], fields: [], skipped: [] };
+  const table = parseTable(String(text ?? '')); if (table.length < 2) return none;
+  const width = Math.max(...table.map(r => r.length)), at = (r, c) => table[r]?.[c] ?? '';
+  const cols = Array.from({ length: width }, (_, c) => c);
+  // The Mean, SD, Total row. Below the first row it has no study name in front, or it would be a study described with those words.
+  const sub = [0, 1, 2, 3].find(r => table[r] && (!r || !at(r, 0) || isStudy(at(r, 0))) && table[r].filter(statOf).length >= 2) ?? -1;
+  const kind = as || (sub >= 0 && groupsOf().some(g => g.keys.n !== undefined) ? 'outcomes' : 'studies');
+  return kind === 'studies' ? readStudies() : readOutcomes();
+
+  // One group is one outcome in one arm: the columns under one merged heading.
+  function groupsOf() {
+    const out = []; let g = null, label = '', above = '';
+    for (const c of cols.slice(1)) {
+      if (at(sub - 1, c)) label = tidy(at(sub - 1, c));
+      if (at(sub - 2, c)) above = tidy(at(sub - 2, c));
+      const s = statOf(at(sub, c));
+      if (!g || g.label !== label || g.above !== above || (s && g.keys[s] !== undefined)) { g = null; if (!s && !(label && at(sub, c))) continue; g = { label, above, keys: {}, extra: [], cols: [] }; out.push(g); }
+      if (!at(sub, c)) continue;
+      g.cols.push(c); if (s) g.keys[s] = c; else g.extra.push(c);
+    }
+    return out.filter(x => x.keys.mean !== undefined || x.keys.event !== undefined).map(x => ({ ...x, kind: x.keys.event !== undefined ? 'event' : 'mean' }));
+  }
+  function readOutcomes() {
+    const groups = sub < 0 ? [] : groupsOf(); if (!groups.length) return none;
+    // Which outcome and arm each group is.
+    const three = groups.some(g => g.above);
+    for (const g of groups) Object.assign(g, three ? { outcome: g.above, arm: armOf(g.label), armName: armOf(g.label) === null || PLACEBO.includes(same(g.label)) ? g.label : null } : splitArm(g.label) || { arm: null });
+    if (three) for (const o of new Set(groups.map(g => g.outcome))) { const l = groups.filter(g => g.outcome === o); if (l.some(g => g.arm === null) || new Set(l.map(g => g.arm)).size < l.length) l.forEach((g, i) => { g.arm = i; }); }
+    const open = g => g.arm === null;
+    for (const g of groups.filter(open)) {   // "Nausea metoclopramide" next to "Nausea placebo"
+      const mate = groups.find(x => !open(x) && x.outcome && x.kind === g.kind && same(g.label).startsWith(`${same(x.outcome)} `));
+      if (mate) Object.assign(g, { outcome: mate.outcome, arm: 0, armName: unlink(g.label.slice(mate.outcome.length)) });
+    }
+    for (let i = 0; i < groups.length; i++) {   // or arms told apart only by the words that differ
+      if (!open(groups[i])) continue;
+      const words = g => g.label.split(' '), common = (a, b) => { let n = 0; while (n < a.length && n < b.length && same(a[n]) === same(b[n])) n++; return n; };
+      const n = groups[i + 1] && open(groups[i + 1]) && groups[i + 1].kind === groups[i].kind ? common(words(groups[i]), words(groups[i + 1])) : 0; if (!n) continue;
+      const head = same(words(groups[i]).slice(0, n).join(' ')), run = [];
+      for (let j = i; j < groups.length && open(groups[j]) && groups[j].kind === groups[i].kind && same(groups[j].label).startsWith(`${head} `); j++) run.push(groups[j]);
+      if (run.length > 1) run.forEach((g, k) => Object.assign(g, { outcome: unlink(words(g).slice(0, n).join(' ')), arm: k, armName: words(g).slice(n).join(' ') }));
+    }
+    if (groups.every(g => !g.outcome) && groups.some(open)) groups.forEach((g, i) => Object.assign(g, { outcome: '', arm: i, armName: g.armName || g.label || null }));
+
+    const outcomes = [], arms = [], skipped = new Set(), used = new Set(), find = (name, k) => outcomes.findIndex(o => o.kind === k && same(o.name) === same(name));
+    const name = c => [tidy(at(sub - 1, c)) || groups.find(g => g.cols.includes(c))?.label, tidy(at(sub, c))].filter(Boolean).join(' · ') || `Column ${letter(c)}`;
+    const holds = c => table.slice(sub + 1).some(r => r[c]);
+    for (const g of groups) {
+      if (g.arm !== null && find(g.outcome, g.kind) < 0) outcomes.push({ name: g.outcome, kind: g.kind });
+      g.o = g.arm === null ? -1 : find(g.outcome, g.kind);
+      if (g.o < 0 || used.has(`${g.o}/${g.arm}`)) { g.o = -1; g.cols.filter(holds).forEach(c => skipped.add(name(c))); continue; }
+      used.add(`${g.o}/${g.arm}`); arms[g.arm] ??= g.armName;
+      const read = KEYS[g.kind].map(k => g.keys[k]); g.cols.filter(c => !read.includes(c) && holds(c)).forEach(c => skipped.add(name(c)));
+    }
+    const mine = groups.flatMap(g => g.cols), first = Math.min(...mine), heads = c => Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ');
+    const before = cols.slice(0, first), who = before.find(c => isStudy(heads(c))) ?? 0, year = before.find(c => c !== who && ['year', 'yil', 'السنة'].includes(same(heads(c))));
+    const when = before.filter(c => c !== who && c !== year), other = cols.filter(c => c > first && !mine.includes(c));
+    const rows = [], studies = [], fields = []; let cur = '';
+    for (const r of table.slice(sub + 1)) {
+      const v = c => (c === undefined ? '' : r[c] ?? '');
+      if (/^(sub)?total\b|^toplam\b|^heterogeneity\b|^test for\b/.test(same(v(who)))) { cur = ''; continue; }
+      if (v(who)) cur = tidy(`${v(who)} ${v(year)}`);
+      if (!cur) { if (r.some(Boolean)) skipped.add(r.filter(Boolean).slice(0, 3).join(' · ')); continue; }
+      let st = studies.find(s => same(s.name) === same(cur)); if (!st) studies.push(st = { name: cur, info: {} });
+      const time = tidy(when.map(v).filter(Boolean).join(' · '));
+      outcomes.forEach((o, i) => {
+        const cells = []; for (const g of groups) if (g.o === i) { const c = {}; for (const k of KEYS[o.kind]) if (v(g.keys[k])) c[k] = v(g.keys[k]); cells[g.arm] = c; }
+        if (cells.some(filled)) rows.push({ study: st.name, time, outcome: i, cells: Array.from(cells, c => c || {}) });
+      });
+      for (const c of other) if (v(c)) { const f = tidy(heads(c)) || 'Notes', text = time ? `${time}: ${v(c)}` : v(c); if (!fields.includes(f)) fields.push(f); st.info[f] = st.info[f] ? `${st.info[f]}\n${text}` : text; }
+    }
+    return { kind: 'outcomes', outcomes, rows, arms: Array.from(arms, a => a || null), studies, fields, skipped: [...skipped] };
+  }
+  function readStudies() {
+    const two = sub > 0, body = table.slice(two ? sub + 1 : 1), names = []; let top = '';
+    for (const c of cols) {
+      const h = tidy(at(two ? sub - 1 : 0, c)), s = two ? tidy(at(sub, c)) : ''; if (h) top = h;
+      const n = s ? [top, s].filter(Boolean).join(' · ') : h || `Column ${letter(c)}`; let k = n, i = 2; while (names.includes(k)) k = `${n} (${i++})`; names.push(k);
+    }
+    const who = Math.max(0, cols.find(c => isStudy(names[c])) ?? 0), fields = names.filter((_, c) => c !== who && body.some(r => r[c])), studies = []; let st = null;
+    for (const r of body) {
+      if (r[who]) { st = studies.find(s => same(s.name) === same(r[who])); if (!st) studies.push(st = { name: tidy(r[who]), info: {} }); }
+      if (st) cols.forEach(c => { if (c !== who && r[c]) st.info[names[c]] = st.info[names[c]] ? `${st.info[names[c]]}\n${r[c]}` : r[c]; });
+    }
+    return studies.length ? { kind: 'studies', outcomes: [], rows: [], arms: [], studies, fields, skipped: [] } : none;
+  }
+}
+
+// ---- adding what was read to a table. Pasted numbers fill in and replace; blanks never wipe.
+// → { p, numbers, replaced, newOutcomes, newStudies, first }. name: for an outcome the sheet does not name.
+export function merge(old, read, { name = '' } = {}) {
+  const p = structuredClone(old), out = { p, numbers: 0, replaced: 0, newOutcomes: 0, newStudies: [], first: null };
+  const fresh = !p.rows.length;
+  read.arms.forEach((n, i) => { if (!p.arms[i]) p.arms[i] = { id: nextId(p, 'a'), name: n || `Arm ${i + 1}` }; else if (n && fresh) p.arms[i].name = n; });
+  for (const s of read.studies) {
+    let st = findStudy(p, s.name); if (!st) { p.studies.push(st = { name: s.name, info: {} }); out.newStudies.push(s.name); }
+    for (const [f, text] of Object.entries(s.info)) {
+      const was = st.info[f];
+      if (!was) st.info[f] = text;
+      else if (read.kind === 'outcomes' || /^notes?\b/i.test(f)) { if (!was.includes(text)) st.info[f] = `${was}\n${text}`; }
+      else if (was !== text) { st.info[f] = text; out.replaced++; }
+    }
+  }
+  for (const f of read.fields) if (!p.fields.includes(f)) p.fields.push(f);
+  const ids = read.outcomes.map(o => {
+    const label = o.name || tidy(name); let hit = p.outcomes.find(x => x.kind === o.kind && same(x.name) === same(label));
+    if (!hit) { p.outcomes.push(hit = { id: nextId(p, 'o'), name: label, kind: o.kind }); out.newOutcomes++; } return hit.id;
+  });
+  out.first = ids[0] ?? null;
+  const seen = {};
+  for (const r of read.rows) {
+    const study = findStudy(p, r.study).name, outcome = ids[r.outcome], key = JSON.stringify([study, outcome, same(r.time)]), nth = seen[key] = (seen[key] ?? -1) + 1;
+    let row = p.rows.filter(x => x.study === study && x.outcome === outcome && same(x.time) === same(r.time))[nth];
+    if (!row) {
+      row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };
+      const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
+    }
+    r.cells.forEach((c, i) => { const to = row.cells[p.arms[i].id] ??= {}; for (const k in c) { out.numbers++; if (to[k] && to[k] !== c[k]) out.replaced++; to[k] = c[k]; } });
+  }
+  return out;
+}
+
+export function renameStudy(p, from, to) {
+  const name = tidy(to), hit = findStudy(p, name), st = p.studies.find(s => s.name === from);
+  if (!name || !st || (hit && hit !== st)) return false;
+  st.name = name; p.rows.forEach(r => { if (r.study === from) r.study = name; }); return true;
+}
+// What was saved, or null if it is not a table this version understands.
+export function valid(p) {
+  const text = x => typeof x === 'string', list = (l, ok) => Array.isArray(l) && l.every(x => x && ok(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind])
+    && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text)
+    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && ['mean', 'sd', 'n', 'event'].every(k => c[k] === undefined || text(c[k])) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
+  return ok ? p : null;
+}

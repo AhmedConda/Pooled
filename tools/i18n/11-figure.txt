@@ -1,0 +1,103 @@
+en: ggplot2 navy and red
+tr: ggplot2 lacivert ve kırmızı
+ar: ggplot2 كحلي وأحمر
+
+en: Axis label
+tr: Eksen etiketi
+ar: تسمية المحور
+
+en: {w} × {h} in, drawn with ggplot2
+tr: {w} × {h} inç, ggplot2 ile çizildi
+ar: {w} × {h} بوصة، مرسوم باستخدام ggplot2
+
+en: Several outcomes in one figure
+tr: Tek şekilde birden çok sonlanım
+ar: عدة نتائج في شكل واحد
+
+en: Collect the plots of your outcomes here and get one figure, drawn with ggplot2. Each panel is a copy: change an analysis and add it again to update it.
+tr: Sonlanımlarınızın grafiklerini burada toplayın ve ggplot2 ile çizilmiş tek bir şekil alın. Her panel bir kopyadır: Bir analizi değiştirirseniz güncellemek için yeniden ekleyin.
+ar: اجمع رسوم نتائجك هنا لتحصل على شكل واحد مرسوم باستخدام ggplot2. كل لوحة نسخة مستقلة: إذا غيّرت تحليلًا فأضفه مرة أخرى لتحديثه.
+
+en: Add this plot
+tr: Bu grafiği ekle
+ar: إضافة هذا الرسم
+
+en: Now run your next outcome above and add its plot too.
+tr: Şimdi yukarıda bir sonraki sonlanımı analiz edin ve onun grafiğini de ekleyin.
+ar: حلّل الآن النتيجة التالية في الأعلى وأضف رسمها أيضًا.
+
+en: Draw the figure
+tr: Şekli çiz
+ar: رسم الشكل
+
+en: Title of panel {n}
+tr: Panel {n} başlığı
+ar: عنوان اللوحة {n}
+
+en: {measure}, studies: {k}
+tr: {measure}, çalışma sayısı: {k}
+ar: {measure}، عدد الدراسات: {k}
+
+en: Move {name} up
+tr: Yukarı taşı: {name}
+ar: نقل إلى الأعلى: {name}
+
+en: Move {name} down
+tr: Aşağı taşı: {name}
+ar: نقل إلى الأسفل: {name}
+
+en: Remove {name} from the figure
+tr: Şekilden çıkar: {name}
+ar: إزالة من الشكل: {name}
+
+en: Arrange
+tr: Yerleşim
+ar: الترتيب
+
+en: One under another
+tr: Alt alta
+ar: واحد تحت الآخر
+
+en: In two columns
+tr: İki sütunda
+ar: في عمودين
+
+en: Letters (A, B, C)
+tr: Harfler (A, B, C)
+ar: أحرف (A, B, C)
+
+en: Same x-axis for all
+tr: Hepsi için aynı x ekseni
+ar: محور أفقي واحد للجميع
+
+en: These results are on different scales, so each keeps its own x-axis.
+tr: Bu sonuçlar farklı ölçeklerde olduğu için her biri kendi x eksenini korur.
+ar: هذه النتائج على مقاييس مختلفة، لذلك يحتفظ كل منها بمحوره الأفقي.
+
+en: Run the analysis first, then add its plot.
+tr: Önce analizi çalıştırın, sonra grafiğini ekleyin.
+ar: شغّل التحليل أولًا ثم أضف رسمه.
+
+en: Outcome {n}
+tr: Sonlanım {n}
+ar: النتيجة {n}
+
+en: A figure holds up to {n} plots.
+tr: Bir şekle en fazla {n} grafik sığar.
+ar: الحد الأقصى للرسوم في الشكل الواحد: {n}.
+
+en: Added to the figure: {name}
+tr: Şekle eklendi: {name}
+ar: أُضيف إلى الشكل: {name}
+
+en: Updated in the figure: {name}
+tr: Şekilde güncellendi: {name}
+ar: حُدّث في الشكل: {name}
+
+en: Removed from the figure: {name}
+tr: Şekilden çıkarıldı: {name}
+ar: أُزيل من الشكل: {name}
+
+en: R could not draw the figure: {error}
+tr: R şekli çizemedi: {error}
+ar: تعذّر على R رسم الشكل: {error}

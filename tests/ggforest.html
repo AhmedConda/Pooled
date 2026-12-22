@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>ggplot2 forest plot: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}figure{border:1px solid #ddd;display:inline-block;margin:8px}</style>
+<h1>ggplot2 forest plot: tests</h1><p id="sum">Running…</p><table id="bad"></table><div id="show"></div>
+<script type="module">
+// Tests the ggplot2 plot style: its settings, the R it writes, and (with ?r, about a minute) every number it draws
+// against what the meta package reports, in webR. ?r&show also puts the plots on this page.
+// window.pageResult holds the outcome.
+let pass = 0; const fails = [], Q = new URLSearchParams(location.search);
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const has = (label, text, part) => check(label, String(text).includes(part) ? part : text, part);
+const hasNot = (label, text, part) => check(label, String(text).includes(part), false);
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}`).catch(e => ({ failed: e.message }));
+const S = await load('scenarios.js'), F = await load('figure.js');
+const { SCENARIOS, PLOT_DEFAULTS, THEMES } = S;
+const rowsOf = scn => { const X = SCENARIOS[scn], c = S.colsOf(scn, {}); return X.example.rows.map(r => Object.fromEntries(c.map((k, i) => [k.key, r[i]]))); };
+const look = (plot = {}) => { const given = { ...THEMES.ggplot?.plot, ...plot }; return S.withAuto({ ...PLOT_DEFAULTS, ...given }, given); };
+const model = (scn, over = {}) => ({ ...S.defaultsFor(scn), scn, common: false, random: true, plot: look(), ...over, labels: { ...S.defaultsFor(scn).labels, ...over.labels } });
+
+await step('files', async () => {
+  const r = await (await fetch('../tools/ggforest/ggforest.R', { cache: 'reload' })).text(), js = (await load('ggforest.js')).default;
+  check('the site has the current version of the R file (run tools/ggforest/build.py)', js?.trim() === r.trim(), true);
+  check('plain ASCII, so it runs from any file encoding', /[^\x00-\x7f]/.test(js), false);
+});
+await step('the call', () => {
+  const st = model('binary', { sm: 'RR', labels: { xlab: 'Acute kidney injury' } }), code = S.forestCode(st, 'm', 'binary');
+  check('a ggplot2 panel, not forest()', code.startsWith('forest_panel(m'), true); has('named after the outcome', code, 'title = "Acute kidney injury"');
+  hasNot('the theme’s own colours are the function’s defaults', code, 'col_study'); hasNot('and so is its text size', code, 'base_size');
+  const c = p => S.forestCode(model('binary', { sm: 'RR', plot: look(p) }), 'm', 'binary');
+  has('squares', c({ col_square: '#112233' }), 'col_study = "#112233"'); has('interval lines', c({ col_study: '#112233' }), 'col_line = "#112233"'); has('diamond', c({ col_diamond: '#112233' }), 'col_pooled = "#112233"');
+  has('text size', c({ fontsize: 14 }), 'base_size = 14'); has('font', c({ font: 'serif' }), 'font = "serif"'); has('decimals', c({ digits: 1 }), 'digits = 1'); has('p decimals', c({ digits_pval: 2 }), 'digits_p = 2');
+  has('axis limits', c({ xlim_lo: '0.2', xlim_hi: '5' }), 'xlim = c(0.2, 5)'); has('ticks', c({ at: '0.5, 1, 2' }), 'breaks = c(0.5, 1, 2)'); has('no-effect line', c({ ref: '0.8' }), 'ref = 0.8');
+  hasNot('a ratio axis cannot start at zero', c({ xlim_lo: '0', xlim_hi: '5' }), 'xlim'); check('nor have a tick there', c({ at: '0, 1, 2' }).includes('breaks = c(1, 2)'), true); hasNot('nor run backwards', c({ xlim_lo: '5', xlim_hi: '0.2' }), 'xlim');
+  has('by effect', c({ sort: 'effect' }), 'order = m$TE'); has('by weight', c({ sort: 'weight' }), 'order = -m$w.random'); has('by name', c({ sort: 'name' }), 'order = m$studlab'); has('equal squares', c({ show_weights: false }), 'by_weight = FALSE');
+  has('no heterogeneity', c({ show_het: false }), 'het = FALSE'); has('no test', c({ test_overall: false }), 'test = FALSE'); hasNot('forest() arguments do not fit here', c({ extra: 'leftcols = "studlab"' }), 'leftcols');
+  const tr = S.forestCode(model('binary', { sm: 'RR', plot: look({ plot_lang: 'tr' }) }), 'm', 'binary'); has('Turkish words', tr, 'Rastgele etkiler modeli'); has('Turkish axis', tr, 'xlab = "Risk oranı (%95 GA)"');
+  has('your own axis label', S.forestCode(model('binary', { labels: { smlab: 'Relative risk' } }), 'm', 'binary'), 'xlab = "Relative risk"');
+  check('other styles stay with forest()', S.forestCode({ ...st, plot: { ...PLOT_DEFAULTS } }, 'm', 'binary').startsWith('forest(m'), true);
+});
+await step('changing the layout', () => {
+  const a = S.relayout({ ...PLOT_DEFAULTS }, 'ggplot'); check('brings its colours when yours are untouched', [a.layout, a.col_square, a.col_diamond], ['ggplot', '#1b3a5c', '#a62626']);
+  const b = S.relayout(a, 'meta'); check('and takes them away again', [b.layout, b.col_square, b.col_diamond], ['meta', PLOT_DEFAULTS.col_square, PLOT_DEFAULTS.col_diamond]);
+  check('colours you picked stay', S.relayout({ ...PLOT_DEFAULTS, col_square: '#112233' }, 'ggplot').col_square, '#112233'); check('through both', S.relayout({ ...a, col_diamond: '#445566' }, 'JAMA').col_diamond, '#445566');
+  check('"Reset" goes back to the start of this layout', [S.startOf('ggplot').col_square, S.startOf('ggplot').fontsize, S.startOf('JAMA').col_square], ['#1b3a5c', 11, PLOT_DEFAULTS.col_square]);
+  check('every theme colour is a colour the page accepts', Object.values(THEMES.ggplot.plot).filter(v => /^#/.test(v)).every(v => /^#[0-9a-f]{6}$/.test(v)), true);
+});
+await step('the script', () => {
+  const s = S.fullScript('binary', rowsOf('binary'), model('binary'), null); has('holds the function', s, 'forest_panel <- function('); check('before it is used', s.indexOf('forest_panel <- function(') < s.indexOf('forest_panel(m'), true);
+  has('asks for ggplot2', s, 'install.packages(c("meta", "ggplot2"))'); hasNot('no patchwork for one plot', s, 'forest_figure'); has('says how to save it', s, 'ggsave('); hasNot('other styles do not carry it', S.fullScript('binary', rowsOf('binary'), { ...model('binary'), plot: { ...PLOT_DEFAULTS } }, null), 'forest_panel');
+});
+
+// ---- several outcomes in one figure
+const panel = (scn, title, over = {}) => ({ title, scn, rows: rowsOf(scn), model: { ...S.defaultsFor(scn), common: false, random: true, ...over }, axis: {} });
+await step('figure', () => {
+  const f = F.empty(); check('starts empty, one under another', [f.panels.length, f.columns, f.same_axis, f.letters], [0, 1, true, true]);
+  check('added', F.add(f, panel('binary', 'MACE', { sm: 'RR' })), 'added'); check('added', F.add(f, panel('generic', 'NACE', { sm: 'HR' })), 'added'); check('the same outcome again is updated, not doubled', [F.add(f, panel('binary', 'MACE', { sm: 'OR' })), f.panels.length, f.panels[0].model.sm], ['updated', 2, 'OR']);
+  check('another kind of data under the same name is another panel', [F.add(f, panel('continuous', 'MACE')), f.panels.length], ['added', 3]); check('ratios and differences cannot share an axis', F.canShare(f.panels), false); check('two ratios can', F.canShare(f.panels.slice(0, 2)), true);
+  check('one panel has nothing to share', F.canShare(f.panels.slice(0, 1)), false); check('proportions and ratios cannot', F.canShare([panel('proportion', 'a'), panel('binary', 'b')]), false);
+  F.move(f, 2, -1); check('moved up', f.panels.map(p => p.scn), ['binary', 'continuous', 'generic']); F.move(f, 0, -1); check('the first stays first', f.panels[0].scn, 'binary');
+  const g = F.empty(); for (let i = 0; i < 20; i++) F.add(g, panel('binary', `O${i}`)); check('at most eight', [g.panels.length, F.add(g, panel('binary', 'one more'))], [8, 'full']); check('but an update still fits', F.add(g, panel('binary', 'O3')), 'updated');
+  const from = panel('binary', 'x'), h = F.empty(); F.add(h, from); from.rows[0].studlab = 'changed'; check('a panel is a copy: later edits to the table do not touch it', h.panels[0].rows[0].studlab === 'changed', false);
+  const two = F.empty(); F.add(two, panel('binary', 'MACE', { sm: 'RR' })); F.add(two, panel('generic', 'He said "NACE"', { sm: 'HR' }));
+  const code = F.figureCode(two, look()); has('lettered', code, 'title = "A. MACE"'); has('quotes in a name are safe', code, 'title = "B. He said \\"NACE\\""'); has('shared axis', code, 'same_axis = TRUE'); two.letters = false; has('without letters', F.figureCode(two, look()), 'title = "MACE"'); two.columns = 2; has('in columns', F.figureCode(two, look()), 'columns = 2');
+  two.panels[0].axis = { xlim_lo: '0.2', xlim_hi: '5' }; two.same_axis = false; has('a panel keeps its own axis', F.figureCode(two, look()), 'xlim = c(0.2, 5)'); F.add(two, panel('continuous', 'Days')); two.same_axis = true; hasNot('no shared axis when it makes no sense', F.figureCode(two, look()), 'same_axis = TRUE');
+  const s = F.figureScript(two, look()); for (const x of ['install.packages(c("meta", "ggplot2", "patchwork"))', 'forest_panel <- function(', 'forest_figure <- function(', 'library(meta)', 'ggsave(']) has('script', s, x);
+  has('another theme on the page: the figure still has a ggplot2 look', F.figureCode(two, { ...PLOT_DEFAULTS, plot_lang: 'tr' }), 'Rastgele'); hasNot('with its own colours', F.figureCode(two, { ...PLOT_DEFAULTS }), 'col_study');
+  const back = F.valid(JSON.parse(JSON.stringify(two)), (p) => p); check('survives saving', [back.panels.length, back.columns, back.letters], [3, 2, false]);
+  check('rubbish in storage is dropped', [F.valid(null).panels, F.valid({ panels: 'x', columns: 9 }).columns, F.valid({ panels: [{ scn: 'nope' }, null, { scn: 'netbin', rows: [] }] }).panels], [[], 1, []]);
+});
+
+// ---- in R: what is drawn is what meta reports
+if (Q.has('r')) {
+  const N = await load('engine.js'); await N.startEngine();
+  const show = (label, svg) => { if (!Q.has('show')) return; const f = document.createElement('figure'); f.innerHTML = `<figcaption>${label}</figcaption>${svg}`; document.getElementById('show').append(f); };
+  const near = (a, b) => (a == null && b == null) || Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+  const arr = x => (Array.isArray(x) ? x : [x]);
+  const CASES = [['binary', { sm: 'RR', labels: { left: 'Favours TAVR', right: 'Favours SAVR' } }], ['binary', { sm: 'OR', common: true, prediction: true }], ['binary', { sm: 'RD', random: false, common: true }], ['continuous', { sm: 'MD', prediction: true, hk: true }], ['continuous', { sm: 'SMD' }], ['proportion', { sm: 'PFT', method: 'Inverse' }], ['proportion', { sm: 'PLOGIT', method: 'GLMM' }], ['mean', { sm: 'MRAW' }], ['mean', { sm: 'MLN' }], ['generic', { sm: 'HR' }]];
+  const sub = r => r.map((x, i) => ({ ...x, subgroup: i % 2 ? 'Second' : 'First' }));
+  const run = async (label, scn, over, rows = rowsOf(scn)) => {
+    const st = model(scn, { ...over, labels: { xlab: 'Outcome', ...over.labels } });
+    const fit = await N.fitModel(S.dataFrameCode(scn, rows, st), S.modelCode(scn, st)); if (!fit.ok) { check(`${label}: fits`, fit.error, ''); return null; }
+    const call = S.forestCode(st, 'm', scn), r = await N.panelSVG(call); check(`${label}: drawn`, r.ok ? '' : r.error, ''); if (!r.ok) return null; show(label, r.value);
+    const d = (await N.results(`{ d <- attr(${call}, "forest")$rows; list(label = d$label, est = d$est, lower = d$lower, upper = d$upper, weight = d$weight, type = d$type, text = d$text) }`)).value; for (const k in d) d[k] = arr(d[k]);
+    const spill = (await N.results(`pooled_text_spill(${JSON.stringify(r.call)}, ${r.size.w}, ${r.size.h})`)).value; check(`${label}: no text past the edges`, spill, { x: 0, y: 0 });
+    return { fit: fit.value, d, st, svg: r.value, row: t => d.type.map((x, i) => (x === t ? i : -1)).filter(i => i >= 0) };
+  };
+  for (const [scn, over] of CASES) await step(`${scn} ${over.sm}`, async () => {
+    const label = `${scn} ${over.sm}`, R = await run(label, scn, over); if (!R) return; const { fit, d, row } = R, s = row('study'), p = row('pooled');
+    const G = fit.studies, truth = { lab: G.studlab, est: G.est, lo: G.lower, up: G.upper, w: (await N.results('as.numeric(if (m$random) m$w.random else m$w.common)')).value };   // as meta prints them
+    const total = arr(truth.w).reduce((a, b) => a + (b || 0), 0);
+    check(`${label}: studies`, s.map(i => d.label[i]), truth.lab); for (const [k, v] of [['est', truth.est], ['lower', truth.lo], ['upper', truth.up]]) check(`${label}: study ${k}`, s.map(i => d[k][i]), v, s.every((i, j) => near(d[k][i], v[j])));
+    if (total) check(`${label}: weights`, s.map(i => d.weight[i]), truth.w, s.every((i, j) => Math.abs(d.weight[i] - 100 * truth.w[j] / total) < 1e-9));
+    const want = [...(R.st.common ? [fit.pooled_common] : []), ...(R.st.random ? [fit.pooled_random] : [])];
+    check(`${label}: pooled`, p.map(i => [d.est[i], d.lower[i], d.upper[i]]), want.map(w => [w.est, w.lower, w.upper]), p.length === want.length && p.every((i, j) => near(d.est[i], want[j].est) && near(d.lower[i], want[j].lower) && near(d.upper[i], want[j].upper)));
+    if (R.st.prediction && R.st.random) { const [i] = row('predict'); check(`${label}: prediction interval`, [d.lower[i], d.upper[i]], [fit.predict.lower, fit.predict.upper], near(d.lower[i], fit.predict.lower) && near(d.upper[i], fit.predict.upper)); } else check(`${label}: no prediction interval`, row('predict').length, 0);
+  });
+  await step('subgroups', async () => {
+    for (const [scn, over] of [['binary', { sm: 'RR' }], ['proportion', { sm: 'PFT', method: 'Inverse' }]]) {
+      const label = `subgroups ${over.sm}`, R = await run(label, scn, { ...over, use_sub: true }, sub(rowsOf(scn))); if (!R) continue; const g = R.row('group');
+      check(`${label}: headings`, R.row('head').map(i => R.d.label[i]), ['First', 'Second']); const T = (await N.results('{ n <- m$n.harmonic.mean.w; list(est = .pooled_bt(m, m$TE.random.w, n), lower = .pooled_bt(m, m$lower.random.w, n), upper = .pooled_bt(m, m$upper.random.w, n)) }')).value;
+      for (const k of ['est', 'lower', 'upper']) check(`${label}: ${k}`, g.map(i => R.d[k][i]), T[k], g.length === 2 && g.every((i, j) => near(R.d[k][i], T[k][j]))); if (scn === 'binary') has('the test between them', R.svg, 'Test for subgroup differences');
+    }
+  });
+  await step('awkward data', async () => {
+    const wide = rowsOf('generic').slice(0, 3); wide.push({ ...wide[0], studlab: 'A very long study name, Consortium for Trials 2024 (extension)', est: 0.9, lower: 0.001, upper: 800 }); const W = await run('one very uncertain study', 'generic', { sm: 'HR' }, wide);
+    const lim = (await N.results(`attr(${S.forestCode(W.st, 'm', 'generic')}, "forest")$xlim`)).value; check('it does not set the scale', lim[1] < 100 && lim[0] > 0.01, true); has('but its numbers are given in full', W.d.text.join(), '800.00');
+    const zero = rowsOf('binary').map((r, i) => (i ? r : { ...r, 'event.e': 0, 'event.c': 0 })), Z = await run('no events in either arm', 'binary', { sm: 'RR' }, zero); check('named, with a dash for its result', Z.d.text[0], '–');
+    const one = await run('one study', 'binary', { sm: 'RR' }, rowsOf('binary').slice(0, 1)); check('one study: nothing to pool, as in meta', [one?.row('study').length, one?.row('pooled').length], [1, 0]);
+    await run('Turkish', 'binary', { sm: 'RR', prediction: true, plot: look({ plot_lang: 'tr' }) }); const ar = await run('Arabic', 'continuous', { sm: 'MD', prediction: true, plot: look({ plot_lang: 'ar' }) }); check('Arabic words', /نموذج/.test(ar.svg), true);
+    const small = await run('large text', 'binary', { sm: 'RR', plot: look({ fontsize: 18 }) }); check('large text', Boolean(small), true); await run('p < 0.001', 'binary', { sm: 'RR' }, rowsOf('binary').map(r => ({ ...r, 'event.e': 5, 'n.e': 400, 'event.c': 90, 'n.c': 400 }))).then(r => check('never P = 0.000', [/P &lt; 0\.001/.test(r.svg), /= 0\.000;|P = 0\.000/.test(r.svg)], [true, false]));
+    const st = model('binary', { sm: 'RR' }); await N.fitModel(S.dataFrameCode('binary', rowsOf('binary'), st), S.modelCode('binary', st)); const drawn = await N.panelSVG(S.forestCode(st, 'm', 'binary')), pdf = await N.plotPDF(drawn.call, drawn.size.w, drawn.size.h);
+    check('PDF', [pdf.ok, String.fromCharCode(...(pdf.bytes || []).slice(0, 4))], [true, '%PDF']); check('letters like τ and – are in it: no warnings', (pdf.notes || []).length === 0 || pdf.notes, true);
+    const bad = await N.panelSVG('forest_panel(nothing_here)'); check('a mistake is reported, not thrown', [bad.ok, /nothing_here/.test(bad.error)], [false, true]);
+  });
+  await step('right-to-left words do not turn numbers or sides around', async () => {
+    const R = await run('Arabic sides', 'binary', { sm: 'RR', labels: { left: 'يفضل الأول', right: 'يفضل الثاني' }, plot: look({ plot_lang: 'ar' }) }), f = document.createElement('div'); f.innerHTML = R.svg; document.body.append(f);
+    const x = (part, find) => { const n = [...f.querySelectorAll('text')].find(e => e.textContent.includes(part)), i = n.textContent.indexOf(find); return n.getExtentOfChar(i).x; }, P = R.fit.pooled_random, lo = P.lower.toFixed(2), up = P.upper.toFixed(2);
+    check('the lower limit is on the left', x('REML', lo) < x('REML', up), true); check('the left label is on the left', x('يفضل', 'الأول') < x('يفضل', 'الثاني'), true); f.remove();
+  });
+  await step('figure in R', async () => {
+    await N.ensurePackages(['patchwork']); const f = F.empty(); F.add(f, panel('binary', 'Major events', { sm: 'RR' })); F.add(f, panel('generic', 'Net events', { sm: 'HR' })); const draw = async label => { const r = await N.panelSVG(F.figureCode(f, look())); check(`${label}: drawn`, r.ok ? '' : r.error, ''); if (r.ok) { show(label, r.value); const sp = (await N.results(`pooled_text_spill(${JSON.stringify(r.call)}, ${r.size.w}, ${r.size.h})`)).value; check(`${label}: nothing past the edges`, sp, { x: 0, y: 0 }); } return r; };
+    const a = await draw('stacked, one axis'); has('both titles', a.value, 'A. Major events'); has('both titles', a.value, 'B. Net events');
+    const lims = (await N.results(`{ p <- ${F.figureCode(f, look())}; attr(p, "forest")$xlim }`)).value; check('one axis for both', lims.length === 4 && lims[0] === lims[2] && lims[1] === lims[3], true);
+    const rowGap = svg => { const y = [...svg.matchAll(/<text x='([\d.]+)' y='([\d.]+)'[^>]*text-anchor: end[^>]*>/g)].map(m => +m[2]), g = y.slice(1).map((v, i) => v - y[i]).filter(v => v > 5 && v < 40); return Math.max(...g) - Math.min(...g); }; check('rows are equally far apart in every panel', rowGap(a.value) < 0.6 ? '' : rowGap(a.value), '');
+    F.add(f, panel('continuous', 'Days in hospital', { sm: 'MD' })); F.add(f, panel('proportion', 'Event rate')); f.columns = 2; const b = await draw('two by two'); check('wider', b.size.w > a.size.w * 1.5, true); f.panels.splice(3); await draw('three panels in two columns');
+    const s = F.figureScript(f, look()).replace(/^install\.packages.*$/m, '') , r = await N.results(`{ e <- new.env(); f <- tempfile(); grDevices::pdf(f); eval(parse(text = ${JSON.stringify(s)}), envir = e); grDevices::dev.off(); class(e$figure)[1] }`); check('its script runs as it is', r.ok ? '' : r.error, '');
+  });
+  await step('script in R', async () => {
+    const st = model('binary', { sm: 'RR' }), s = S.fullScript('binary', rowsOf('binary'), st, null), r = await N.results(`{ f <- tempfile(); grDevices::pdf(f); on.exit(grDevices::dev.off()); e <- new.env(); utils::capture.output(eval(parse(text = ${JSON.stringify(s)}), envir = e)); is.function(e$forest_panel) }`); check('the exported script runs from start to end', r.ok ? r.value : r.error, true);
+  });
+}
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;
+for (const f of fails) { const tr = document.getElementById('bad').insertRow(); for (const x of f) tr.insertCell().textContent = x.slice(0, 900); }
+window.pageResult = { pass, fail: fails.length, fails: fails.slice(0, 30).map(f => f.map(x => x.slice(0, 400))) };
+document.title = fails.length ? 'FAILED' : 'passed';
+</script>

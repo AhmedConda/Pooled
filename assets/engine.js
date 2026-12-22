@@ -125,6 +125,19 @@ export async function forestSVG(call) {
   return svg;
 }
 
+// A plot from forest_panel() or forest_figure(), which know their own size. `call` in the result draws it again.
+let panels = null;
+export async function panelSVG(code) {
+  panels ||= import('./ggforest.js').then(g => runJSON(`eval(parse(text = ${rq(g.default)}), envir = globalenv())\nTRUE`));
+  const got = await panels.catch(e => { panels = null; throw e; }); if (!got.ok) { panels = null; return got; }
+  // Built once: its size is read, then it is drawn. Nothing else can run in between.
+  const r = await runJSON(`{ p <- ${code}; assign(".pooled_panel", p, envir = globalenv()); s <- attr(p, "forest")\nlist(w = s$width, h = s$height, svg = pooled_svg("print(.pooled_panel)", s$width, s$height)) }`);
+  if (!r.ok) return r;
+  const { w, h, svg } = r.value;
+  Object.assign(r, { value: svg, size: { w, h }, call: `print(${code})` });
+  return r;
+}
+
 export function plotSVG(call, w, h) {
   return runJSON(`pooled_svg(${rq(call)}, ${w}, ${h})`).then(r => { if (r.ok) r.size = { w, h }; return r; });
 }

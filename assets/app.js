@@ -1,7 +1,9 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
-import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, plotPDF, ensurePackages } from './engine.js';
+import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
+import { initFigure } from './figure-page.js';
+import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
 import { VIDEOS } from './videos.js';
@@ -128,7 +130,7 @@ function cleanStart(k, m) {
 const COLS = () => colsOf(st.scn, cur());
 const isNet = (scn = st.scn) => Boolean(SCENARIOS[scn]?.network);
 function freshState() {
-  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440, pv: 2 };
+  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440, pv: 2, figure: emptyFigure() };
   for (const k of SKEYS) {
     st.model[k] = defaultsFor(k);
     st.data[k] = blankRows(k, st.model[k]);
@@ -184,6 +186,10 @@ function loadSaved() {
         withAuto(P, keepVals);
       }
       if (SKEYS.includes(raw.scn)) base.scn = raw.scn;
+      base.figure = validFigure(raw.figure, p => {
+        const A = readAnalysis({ pooled_analysis: 1, type: p.scn, studies: p.rows, model: p.model });
+        return { title: p.title.slice(0, 200), scn: p.scn, rows: A.studies, model: A.model, axis: Object.fromEntries(Object.entries(cleanPlot(p.axis)).filter(([k]) => FIG_AXIS.includes(k))) };
+      });
       base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false; base.looCustomOpen = raw.looCustomOpen !== false;
       if (raw.layout === 'side' || raw.layout === 'stack') base.layout = raw.layout;
       if (Number.isFinite(raw.inW)) base.inW = raw.inW;
@@ -1451,6 +1457,7 @@ initViewer({ t });
 function plotPlaceholder(host, t) { host.innerHTML = `<p class="ph">${esc(t)}</p>`; }
 
 async function renderVisiblePlot() {
+  $('fig').hidden = isNet();
   if (!lastFit || lastFit.preview) return;
   if (Boolean(lastFit.net) !== isNet()) return;
   const t = st.tab;
@@ -1468,11 +1475,12 @@ async function drawForest(quiet = false) {
   const host = $('forest-host');
   if (!quiet) host.closest('.plate').classList.add('stale');
   const call = isNet() ? netForestCode(cfg()) : forestCode(cfg());
-  const r = await forestSVG(call);
+  const gg = !isNet() && st.plot.layout === 'ggplot';   // drawn by ggplot2, which gives its own size
+  const r = await (gg ? panelSVG(call) : forestSVG(call));
   host.closest('.plate').classList.remove('stale');
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the forest plot: {error}', { error: r.error })); plots.forest = null; return; }
-  plots.forest = { svg: mountSVG(host, r.value, r.size, t('Forest plot')), size: r.size, call };
-  $('forest-meta').textContent = t('{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
+  plots.forest = { svg: mountSVG(host, r.value, r.size, t('Forest plot')), size: r.size, call: r.call || call };
+  $('forest-meta').textContent = t(gg ? '{w} × {h} in, drawn with ggplot2' : '{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
 }
 // ---- network plots and tables
 async function drawNetgraph() {
@@ -1603,28 +1611,35 @@ function renderLooCustom() {
   $('loo-custom').innerHTML = LOO_GROUPS.map((g, i) => groupHTML(g, i, body[g.id])).join('');
 }
 function renderCustom() {
-  const p = st.plot;
+  const p = st.plot, gg = p.layout === 'ggplot';   // ggplot2 has no use for a few of the forest() settings
   const body = {
     theme: `<div class="themes">${Object.entries(THEMES).map(([k, th]) => `<button type="button" data-theme-k="${k}"><i style="background:${th.plot?.col_diamond || '#808080'}"></i>${esc(t(th.name))}</button>`).join('')}</div>
       <div class="two"><button class="btn sm" type="button" id="b-theme-save">${t('Save theme')}</button><label class="btn sm file">${t('Load theme')}<input type="file" id="f-theme" accept=".json,application/json"></label></div>
       ${hint('A saved theme keeps every plot in your paper looking the same.')}`,
-    layout: sel('layout', 'Layout', [['meta', 'meta default'], ['RevMan5', 'RevMan 5'], ['JAMA', 'JAMA']]) +
+    layout: sel('layout', 'Layout', [['meta', 'meta default'], ['RevMan5', 'RevMan 5'], ['JAMA', 'JAMA'], ['ggplot', 'ggplot2']]) +
       sel('sort', 'Study order', [['entered', 'As entered'], ['effect', 'By effect size'], ['weight', 'By weight'], ['se', 'By standard error'], ['name', 'By study name']]) +
       chk('show_weights', 'Size squares by weight'),
-    text: `<label class="f"><span>${t('Summary label (column heading)')}</span><input type="text" id="p-smlab" value="${esc(cur().labels.smlab || '')}" placeholder="${esc(smName(cur().sm))}" autocomplete="off"></label>` +
+    text: `<label class="f"><span>${t(gg ? 'Axis label' : 'Summary label (column heading)')}</span><input type="text" id="p-smlab" value="${esc(cur().labels.smlab || '')}" placeholder="${esc(smName(cur().sm))}" autocomplete="off"></label>` +
       sel('font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
-      rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt'),
-    colours: COLOR_KEYS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join(''),
-    shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm'),
+      rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + (gg ? '' : rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt')),
+    colours: COLOR_KEYS.filter(([k]) => !(gg && /_lines$/.test(k))).map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join(''),
+    shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + (gg ? '' : rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm')),
     axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0'),
     numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
   };
-  $('custom').innerHTML = GROUPS.map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');
+  $('custom').innerHTML = GROUPS.filter(g => !(gg && g.id === 'advanced')).map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');
   $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${esc(p.funnel_col)}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
   renderLooCustom();
 }
-const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); }, 350);
+const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); figure.restyle(); }, 350);
+// Several outcomes in one figure: a copy of the analysis on screen becomes a panel.
+const figure = initFigure({
+  $, t, esc, toast, persist, smName, mountSVG, ensurePackages, panelSVG, saveFile, figure: () => st.figure, plot: () => st.plot,
+  current: () => (isNet() || !clean.ok || !lastFit || lastFit.preview ? null : { title: (cur().labels.xlab || '').trim(), scn: st.scn, rows: clean.rows, model: cur(), axis: Object.fromEntries(FIG_AXIS.map(k => [k, st.plot[k]])) }),
+  downloadPlot: (...a) => downloadPlot(...a),
+});
+onLang.push(() => figure.relabel());
 const unitOf = k => (/(plotwidth|colgap)/.test(k) ? ' cm' : /fontsize|fs_/.test(k) ? ' pt' : '');
 function onPlotInput(e) {
   const t = e.target;
@@ -1632,6 +1647,12 @@ function onPlotInput(e) {
   const k = t.dataset.k; if (!k) return;
   let v = t.type === 'checkbox' ? t.checked : t.value;
   if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits'].includes(k)) v = +v;
+  if (k === 'layout') {
+    if (v === st.plot.layout) return;
+    const own = st.plot.plotwidth !== AUTO.plotwidth(st.plot);
+    st.plot = relayout(st.plot, v); if (!own) st.plot.plotwidth = AUTO.plotwidth(st.plot);
+    reopen(() => renderCustom()); $('p-layout').focus(); replot(); return;
+  }
   // A setting that follows this one (e.g. square size follows row spacing) moves with it while untouched.
   const dep = AUTO_DRIVER[k], follows = dep && Math.abs(+st.plot[dep] - AUTO[dep](st.plot)) < 0.006;
   st.plot[k] = v;
@@ -1651,8 +1672,10 @@ function onPlotInput(e) {
     if (r) {
       const g = r.dataset.reset;
       const keys = g === 'funnel' ? Object.keys(PLOT_DEFAULTS).filter(k => k.startsWith('funnel_')) : [...GROUPS, ...LOO_GROUPS].find(x => x.id === g).keys;
-      keys.forEach(k => { st.plot[k] = PLOT_DEFAULTS[k]; });
-      keys.forEach(k => { if (AUTO[k]) st.plot[k] = AUTO[k](st.plot); });
+      if (g === 'layout') st.plot = relayout(st.plot, PLOT_DEFAULTS.layout);
+      const start = startOf(st.plot.layout);
+      keys.forEach(k => { st.plot[k] = start[k]; });
+      [...keys, ...(g === 'layout' ? ['plotwidth'] : [])].forEach(k => { if (AUTO[k]) st.plot[k] = AUTO[k](st.plot); });
       if (r.dataset.reset === 'text') cur().labels.smlab = '';
       reopen(() => renderCustom()); replot(); return;
     }
@@ -1733,7 +1756,7 @@ function renderExport() {
   $('export').innerHTML = `
     <div class="ex-sec"><h3>${t('Plots')}</h3>
       ${dpiSel}
-      ${row('Forest plot', 'Sized the way meta sizes it; PDF is drawn by R itself.', plotBtns('forest'))}
+      ${row('Forest plot', 'At the size R gives it; PDF is drawn by R itself.', plotBtns('forest'))}
       ${row('Funnel plot', '7 × 5.6 inches.', plotBtns('funnel'))}
       ${row('Leave-one-out plot', 'Forest plot of the leave-one-out results.', plotBtns('loo'))}
     </div>

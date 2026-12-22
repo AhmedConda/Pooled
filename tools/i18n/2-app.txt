@@ -1129,9 +1129,9 @@ en: 600 dpi (line art)
 tr: 600 dpi (çizim)
 ar: 600 نقطة/بوصة (الرسوم الخطية)
 
-en: Sized the way meta sizes it; PDF is drawn by R itself.
-tr: meta’nın belirlediği boyutta; PDF doğrudan R tarafından çizilir.
-ar: بالحجم الذي يحدّده meta؛ ويرسم R نفسه ملف PDF.
+en: At the size R gives it; PDF is drawn by R itself.
+tr: R'nin verdiği boyutta; PDF'yi R'nin kendisi çizer.
+ar: بالحجم الذي يحدده R؛ ويرسم R ملف PDF بنفسه.
 
 en: 7 × 5.6 inches.
 tr: 7 × 5,6 inç.

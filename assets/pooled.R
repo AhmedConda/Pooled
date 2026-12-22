@@ -170,7 +170,8 @@ pooled_svg <- function(call_text, w, h) {
 pooled_pdf <- function(call_text, w, h, path) {
   # R's standard PDF device only knows Western European letters; Turkish and Arabic
   # labels need the Cairo device, which embeds the fonts.
-  if (any(utf8ToInt(enc2utf8(call_text)) > 255)) grDevices::cairo_pdf(path, width = w, height = h)
+  # The ggplot2 figures add letters of their own (tau, dashes, arrows).
+  if (grepl("forest_(panel|figure)\\(", call_text) || any(utf8ToInt(enc2utf8(call_text)) > 255)) grDevices::cairo_pdf(path, width = w, height = h)
   else grDevices::pdf(path, width = w, height = h)
   tryCatch(eval(parse(text = call_text), envir = globalenv()), finally = grDevices::dev.off())
   path

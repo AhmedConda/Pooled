@@ -1,5 +1,6 @@
 // Pooled: the five kinds of data, their example sets, and the R script each one becomes.
 // The page runs exactly the script built here, so what you export is what ran.
+import GGFOREST from './ggforest.js';
 
 export const SCENARIOS = {
   binary: {
@@ -249,6 +250,8 @@ export const THEMES = {
   },
   revman: { name: 'RevMan 5', plot: { layout: 'RevMan5', col_square: '#2a7a2a', col_square_lines: '#2a7a2a', col_diamond: '#000000', col_diamond_lines: '#000000' } },
   jama: { name: 'JAMA', plot: { layout: 'JAMA', font: 'sans', fontsize: 10 } },
+  // Drawn with ggplot2 instead of meta's forest(); these are the defaults of forest_panel() in ggforest.js.
+  ggplot: { name: 'ggplot2 navy and red', plot: { layout: 'ggplot', fontsize: 11, digits_pval: 3, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
 };
 
 export const PLOT_DEFAULTS = {
@@ -276,13 +279,23 @@ export const PLOT_DEFAULTS = {
 // is written to R only when it differs from what meta would use anyway.
 export const AUTO = {
   squaresize: p => +(0.8 / (+p.spacing || 1)).toFixed(2),
-  plotwidth: p => (p.layout === 'JAMA' ? 8 : 6),
+  plotwidth: p => ({ JAMA: 8, ggplot: 10.5 }[p.layout] || 6),
   fs_heading: p => +p.fontsize,
   loo_squaresize: p => +(0.8 / (+p.loo_spacing || 1)).toFixed(2),
 };
 // Which setting each automatic one follows.
 export const AUTO_DRIVER = { spacing: 'squaresize', layout: 'plotwidth', fontsize: 'fs_heading', loo_spacing: 'loo_squaresize' };
 const isAuto = (p, k) => Math.abs(+p[k] - AUTO[k](p)) < 0.006;
+// Another layout. ggplot2 and meta's forest() start from different colours, so colours still at the start
+// of one move to the start of the other; colours you picked stay.
+const GG = THEMES.ggplot.plot;
+// Where a layout starts: what "Reset" goes back to.
+export const startOf = layout => (layout === 'ggplot' ? { ...PLOT_DEFAULTS, ...GG } : PLOT_DEFAULTS);
+export function relayout(p, layout) {
+  const out = { ...p, layout }, was = p.layout === 'ggplot', now = layout === 'ggplot';
+  if (was !== now) for (const k of Object.keys(GG)) if (k.startsWith('col_') && p[k] === (was ? GG : PLOT_DEFAULTS)[k]) out[k] = (now ? GG : PLOT_DEFAULTS)[k];
+  return out;
+}
 // Fill every automatic setting not named in `given` from the settings it follows.
 export function withAuto(p, given = {}) { for (const k of Object.keys(AUTO)) if (!(k in given)) p[k] = AUTO[k](p); return p; }
 
@@ -301,7 +314,7 @@ const PT = {
   tr: {
     study: 'Çalışma', source: 'Kaynak', events: 'Olay', total: 'Toplam', mean: 'Ortalama', sd: 'SS',
     ci: '%95 GA', cipi: '%95 GA/TA', weight: 'Ağırlık', wC: 'Ağırlık\n(ortak)', wR: 'Ağırlık\n(rastgele)',
-    exp: 'Deney', ctrl: 'Kontrol', common: 'Ortak etki modeli', random: 'Rastgele etkiler modeli', predict: 'Tahmin aralığı',
+    exp: 'Deney', ctrl: 'Kontrol', common: 'Ortak etki modeli', random: 'Rastgele etkiler modeli', subgroups: 'Alt gruplar arasındaki fark testi', predict: 'Tahmin aralığı',
     het: 'Heterojenite: ', overall: 'Genel etki testi: ', overallC: 'Genel etki testi (ortak etki): ', overallR: 'Genel etki testi (rastgele etkiler): ',
     tot: 'Toplam', totC: 'Toplam (ortak etki)', totR: 'Toplam (rastgele etkiler)',
     totCI: 'Toplam (%95 GA)', totCCI: 'Toplam (ortak etki, %95 GA)', totRCI: 'Toplam (rastgele etkiler, %95 GA)',
@@ -309,13 +322,13 @@ const PT = {
     fixed: 'Sabit', rnd: 'Rastgele', fixrnd: 'Sabit + Rastgele',
     sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı' },
     funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama' },
-    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi için Egger testi', 'Egger testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi'],
+    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi için Egger testi', 'Egger testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik'],
     names: { binary: 'İki grup, olaylar', continuous: 'İki grup, ortalamalar', proportion: 'Tek grup, oranlar', mean: 'Tek grup, ortalamalar', generic: 'Makalelerden oranlar' },
   },
   ar: {
     study: 'الدراسة', source: 'المصدر', events: 'الأحداث', total: 'المجموع', mean: 'المتوسط', sd: 'الانحراف المعياري',
     ci: 'فترة الثقة 95%', cipi: 'فترة الثقة/التنبؤ 95%', weight: 'الوزن', wC: 'الوزن\n(المشترك)', wR: 'الوزن\n(العشوائي)',
-    exp: 'التجريبية', ctrl: 'الضابطة', common: 'نموذج التأثير المشترك', random: 'نموذج التأثيرات العشوائية', predict: 'فترة التنبؤ',
+    exp: 'التجريبية', ctrl: 'الضابطة', common: 'نموذج التأثير المشترك', random: 'نموذج التأثيرات العشوائية', subgroups: 'اختبار الفرق بين المجموعات الفرعية', predict: 'فترة التنبؤ',
     het: 'عدم التجانس: ', overall: 'اختبار التأثير الكلي: ', overallC: 'اختبار التأثير الكلي (المشترك): ', overallR: 'اختبار التأثير الكلي (العشوائي): ',
     tot: 'المجموع', totC: 'المجموع (التأثير المشترك)', totR: 'المجموع (التأثيرات العشوائية)',
     totCI: 'المجموع (فترة الثقة 95%)', totCCI: 'المجموع (المشترك، فترة الثقة 95%)', totRCI: 'المجموع (العشوائي، فترة الثقة 95%)',
@@ -323,7 +336,7 @@ const PT = {
     fixed: 'ثابت', rnd: 'عشوائي', fixrnd: 'ثابت + عشوائي',
     sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر' },
     funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي' },
-    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار إيغر لعدم تماثل مخطط القمع', 'يحتاج اختبار إيغر إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة'],
+    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار إيغر لعدم تماثل مخطط القمع', 'يحتاج اختبار إيغر إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم'],
     names: { binary: 'مجموعتان، أحداث', continuous: 'مجموعتان، متوسطات', proportion: 'مجموعة واحدة، نسب', mean: 'مجموعة واحدة، متوسطات', generic: 'نسب من الأبحاث' },
   },
 };
@@ -429,7 +442,41 @@ export function modelCode(scn, st) {
 
 const csv = s => String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
 
+// The same forest plot drawn with ggplot2, by forest_panel() in ggforest.js.
+const RATIO_AXIS = new Set(['OR', 'RR', 'HR', 'MLN', 'ROM']);
+export function panelCode(st, title = st.labels?.xlab) {
+  const p = st.plot, a = ['m'], L = plotText(p), sm = st.sm, num = v => v !== '' && v != null && !Number.isNaN(+v), log = RATIO_AXIS.has(sm);
+  const set = (k, code) => { if (p[k] !== GG[k]) a.push(code); };
+  if (title?.trim()) a.push(`title = ${rStr(title.trim())}`);
+  const one = PROP.has(sm) ? L?.prop : ['MRAW', 'MLN'].includes(sm) ? L?.mean : '';
+  if (one) a.push(`measure = ${rStr(one)}`);
+  if (st.labels?.smlab) a.push(`xlab = ${rStr(st.labels.smlab)}`);
+  else if (L && !one) a.push(`xlab = ${rStr(`${L.sm[sm] || sm} (${L.ci})`)}`);
+  const order = { effect: 'm$TE', weight: st.random ? '-m$w.random' : '-m$w.common', se: 'm$seTE', name: 'm$studlab' }[p.sort];
+  if (order) a.push(`order = ${order}`);
+  if (num(p.xlim_lo) && num(p.xlim_hi) && +p.xlim_lo < +p.xlim_hi && (!log || +p.xlim_lo > 0)) a.push(`xlim = c(${+p.xlim_lo}, ${+p.xlim_hi})`);
+  const at = csv(p.at).filter(v => !log || v > 0); if (at.length > 1) a.push(`breaks = c(${at.join(', ')})`);
+  if (num(p.ref) && (!log || +p.ref > 0)) a.push(`ref = ${+p.ref}`);
+  if (p.font !== 'sans') a.push(`font = ${rStr(p.font)}`);
+  set('fontsize', `base_size = ${p.fontsize}`);
+  if (!isAuto(p, 'squaresize')) a.push(`square = ${+(p.squaresize * p.spacing / 0.8).toFixed(3)}`);
+  if (p.spacing !== 1) a.push(`spacing = ${p.spacing}`);
+  if (!isAuto(p, 'plotwidth')) a.push(`width = ${p.plotwidth}`);
+  if (p.lwd !== 1) a.push(`line = ${p.lwd}`);
+  set('col_square', `col_study = ${rStr(p.col_square)}`);
+  if (p.col_study !== p.col_square) a.push(`col_line = ${rStr(p.col_study)}`);
+  set('col_diamond', `col_pooled = ${rStr(p.col_diamond)}`);
+  if (p.col_predict !== p.col_diamond) a.push(`col_predict = ${rStr(p.col_predict)}`);
+  if (p.digits !== 2) a.push(`digits = ${p.digits}`);
+  set('digits_pval', `digits_p = ${p.digits_pval}`);
+  if (!p.show_weights) a.push('by_weight = FALSE');
+  if (!p.show_het) a.push('het = FALSE');
+  if (!p.test_overall) a.push('test = FALSE');
+  if (L) a.push(`words = list(${['random', 'common', 'predict', 'ci', 'subgroups'].map(k => `${k} = ${rStr(L[k])}`).join(', ')})`);
+  return `forest_panel(${a.join(',\n             ')})`;
+}
 export function forestCode(st, obj = 'm', scn = st.scn) {
+  if (st.plot.layout === 'ggplot' && obj === 'm') return panelCode(st);
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj];
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
@@ -537,13 +584,17 @@ export function looForestCode(st) {
   return pre + (a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`);
 }
 
-const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Egger\'s test for funnel plot asymmetry', 'Egger\'s test needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis'];
+// Draw a ggplot2 figure and say how to save it at its own size (cairo_pdf keeps letters such as τ).
+export const panelScript = (code, name) => [`figure <- ${code}`, 'print(figure)', 'size <- attr(figure, "forest")',
+  `# ggplot2::ggsave("${name}.png", figure, width = size$width, height = size$height, dpi = 300, bg = "white")`,
+  `# ggplot2::ggsave("${name}.pdf", figure, width = size$width, height = size$height, device = cairo_pdf)`];
+const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Egger\'s test for funnel plot asymmetry', 'Egger\'s test needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot'];
 export function fullScript(scn, rows, st, versions) {
   if (SCENARIOS[scn].network) return netScript(scn, rows, st, versions);
   const S = SCENARIOS[scn], L = plotText(st.plot);
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const k = rows.length;
+  const k = rows.length, gg = st.plot?.layout === 'ggplot';
   // The comments follow the plot language too.
   const c = (i, v = {}) => '# ' + (L ? L.script : SCRIPT_EN)[i].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
   return [
@@ -551,7 +602,7 @@ export function fullScript(scn, rows, st, versions) {
     c(1, { name: L ? L.names[scn] : S.name, fn: S.fn, ver: versions ? ` (meta ${versions.meta}, ${versions.R})` : '' }),
     c(2),
     '',
-    `# install.packages("meta")   ${c(3)}`,
+    `# install.packages(${gg ? 'c("meta", "ggplot2")' : '"meta"'})   ${c(3)}`,
     'library(meta)',
     '',
     dataFrameCode(scn, rows, st),
@@ -559,8 +610,7 @@ export function fullScript(scn, rows, st, versions) {
     modelCode(scn, st),
     'summary(m)',
     '',
-    c(4),
-    forestCode(st, 'm', scn),
+    ...(gg ? [c(9), GGFOREST.split('\n\n# Several panels')[0], '', ...panelScript(forestCode(st, 'm', scn), 'forest')] : [c(4), forestCode(st, 'm', scn)]),
     '',
     c(5),
     funnelCode(st),

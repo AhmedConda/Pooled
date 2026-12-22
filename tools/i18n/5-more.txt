@@ -609,6 +609,10 @@ en: TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own mo
 tr: TSA ile düzeltilmiş %95 GA: {est} [{lo}; {hi}]. RTSA bunu kendi modeliyle tahmin eder, bu yüzden ana sonuçtan biraz farklı olabilir.
 ar: فترة الثقة 95% المعدّلة بتحليل التجارب المتتابعة: {est} [{lo}; {hi}]. يقدّرها RTSA بنموذجه الخاص، لذا قد تختلف قليلًا عن النتيجة الرئيسية.
 
+en: 95% CI: {est} [{lo}; {hi}], not adjusted for repeated testing, because there is already more information than required. RTSA estimates this with its own model, so it can differ slightly from the main result.
+tr: %95 GA: {est} [{lo}; {hi}]. Gerekenden fazla bilgi zaten toplandığı için bu aralık tekrarlı testlere göre düzeltilmemiştir. RTSA bunu kendi modeliyle tahmin eder, bu yüzden ana sonuçtan biraz farklı olabilir.
+ar: فترة الثقة 95%: {est} [{lo}; {hi}]، وهي غير معدّلة لتكرار الاختبار لأن المعلومات المتوفرة تفوق المطلوب. يقدّرها RTSA بنموذجه الخاص، لذا قد تختلف قليلًا عن النتيجة الرئيسية.
+
 en: Required information size
 tr: Gerekli bilgi büyüklüğü
 ar: حجم المعلومات المطلوب

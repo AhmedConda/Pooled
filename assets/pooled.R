@@ -225,20 +225,20 @@ pooled_tsa <- function(x, random = TRUE) {
   z <- if (random) df$z_random else df$z_fixed
   both <- !is.na(z) & !is.na(df$upper)
   crossed <- any(both & (z >= df$upper | z <= df$lower))
-  last_z <- utils::tail(z[!is.na(z)], 1)
   lo <- if (random) df$TSAadjCIrandom_lower else df$TSAadjCIfixed_lower
   up <- if (random) df$TSAadjCIrandom_upper else df$TSAadjCIfixed_upper
-  okci <- which(!is.na(lo) & !is.na(up))
   est <- if (random) df$outcome_random else df$outcome_fixed
+  last <- function(x) .pooled_num(utils::tail(x[!is.na(x)], 1))
+  # With more information than needed, RTSA stops adjusting before the last studies, so its adjusted interval belongs to
+  # fewer of them than the estimate. Its own plot and print() then give the ordinary interval, and so does this.
+  over <- isTRUE(r$seq_inf$overrun)
+  if (over) { lo <- if (random) df$naiveCIrandom_lower else df$naiveCIfixed_lower; up <- if (random) df$naiveCIrandom_upper else df$naiveCIfixed_upper }
   list(
     ais = .pooled_num(r$AIS),
     ris = .pooled_num(if (!is.null(r$SMA_HARIS)) r$SMA_HARIS else r$SMA_RIS),
     ris_unadj = .pooled_num(r$SMA_RIS),
-    crossed = crossed, last_z = .pooled_num(last_z),
-    est = .pooled_num(utils::tail(est[!is.na(est)], 1)),
-    tsa_lower = if (length(okci)) lo[max(okci)] else NA, tsa_upper = if (length(okci)) up[max(okci)] else NA,
-    naive_lower = .pooled_num(utils::tail(na.omit(if (random) df$naiveCIrandom_lower else df$naiveCIfixed_lower), 1)),
-    naive_upper = .pooled_num(utils::tail(na.omit(if (random) df$naiveCIrandom_upper else df$naiveCIfixed_upper), 1)),
+    crossed = crossed, last_z = last(z),
+    est = last(est), lower = last(lo), upper = last(up), unadjusted = over,
     D2 = .pooled_num(x$ris$settings$D2), warnings = unname(unlist(x$warnings))
   )
 }

@@ -1409,6 +1409,7 @@ export default {
  "The required information size is reached without crossing the boundary: an effect as large as the one you set is unlikely.": "بُلغ حجم المعلومات المطلوب دون تجاوز الحد: من غير المرجح وجود تأثير بالحجم الذي حددته.",
  "The Z-curve has not crossed the boundary and only <b>{pct}%</b> of the required information is in, so the evidence is <b>not yet conclusive</b>; more trials are needed.": "لم يتجاوز منحنى Z الحد، ولم يتوفر إلا <b>{pct}%</b> من المعلومات المطلوبة، لذا فالدليل <b>غير حاسم بعد</b>؛ يلزم مزيد من التجارب.",
  "TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own model, so it can differ slightly from the main result.": "فترة الثقة 95% المعدّلة بتحليل التجارب المتتابعة: {est} [{lo}; {hi}]. يقدّرها RTSA بنموذجه الخاص، لذا قد تختلف قليلًا عن النتيجة الرئيسية.",
+ "95% CI: {est} [{lo}; {hi}], not adjusted for repeated testing, because there is already more information than required. RTSA estimates this with its own model, so it can differ slightly from the main result.": "فترة الثقة 95%: {est} [{lo}; {hi}]، وهي غير معدّلة لتكرار الاختبار لأن المعلومات المتوفرة تفوق المطلوب. يقدّرها RTSA بنموذجه الخاص، لذا قد تختلف قليلًا عن النتيجة الرئيسية.",
  "Required information size": "حجم المعلومات المطلوب",
  "Participants needed, adjusted for heterogeneity and repeated testing.": "عدد المشاركين المطلوب، معدّلًا لعدم التجانس والاختبار المتكرر.",
  "Accrued information": "المعلومات المتراكمة",

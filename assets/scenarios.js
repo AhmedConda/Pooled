@@ -699,9 +699,9 @@ export function fullScript(scn, rows, st, versions) {
 // --- More analyses (two-group and one-group data) ---------------------------------
 // Comments in the script, in the plot language.
 const MORE_TXT = {
-  en: ['Subgroup analysis: the model above pools each subgroup and tests the difference', 'Meta-regression on the covariate', 'Bubble plot of the meta-regression', 'Trim-and-fill: adjusts for funnel plot asymmetry by imputing missing studies', 'Cumulative meta-analysis, adding studies in table order', 'Trial sequential analysis (needs the RTSA package)'],
-  tr: ['Alt grup analizi: yukarıdaki model her alt grubu birleştirir ve farkı test eder', 'Ortak değişken üzerinde meta-regresyon', 'Meta-regresyonun kabarcık grafiği', 'Kırp-ve-doldur: eksik çalışmaları ekleyerek huni grafiği asimetrisini düzeltir', 'Kümülatif meta-analiz, çalışmalar tablo sırasıyla eklenir', 'Ardışık deneme analizi (RTSA paketi gerekir)'],
-  ar: ['تحليل المجموعات الفرعية: يجمع النموذج أعلاه كل مجموعة فرعية ويختبر الفرق بينها', 'الانحدار التلوي على المتغيّر المصاحب', 'مخطط الفقاعات للانحدار التلوي', 'التشذيب والملء: يصحّح عدم تماثل مخطط القمع بإضافة الدراسات المفقودة', 'التحليل التلوي التراكمي، بإضافة الدراسات بترتيب الجدول', 'تحليل التجارب المتتابعة (يتطلب حزمة RTSA)'],
+  en: ['Subgroup analysis: the model above pools each subgroup and tests the difference', 'Meta-regression on the covariate', 'Bubble plot of the meta-regression', 'Trim-and-fill: adjusts for funnel plot asymmetry by imputing missing studies', 'Cumulative meta-analysis, adding studies in table order', 'Trial sequential analysis (needs the RTSA package)', 'Plot heading: the final estimate with its own interval, not that of the estimate from when the boundary was crossed'],
+  tr: ['Alt grup analizi: yukarıdaki model her alt grubu birleştirir ve farkı test eder', 'Ortak değişken üzerinde meta-regresyon', 'Meta-regresyonun kabarcık grafiği', 'Kırp-ve-doldur: eksik çalışmaları ekleyerek huni grafiği asimetrisini düzeltir', 'Kümülatif meta-analiz, çalışmalar tablo sırasıyla eklenir', 'Ardışık deneme analizi (RTSA paketi gerekir)', 'Grafik başlığı: son tahmin kendi aralığıyla verilir, sınırın geçildiği andaki tahminin aralığıyla değil'],
+  ar: ['تحليل المجموعات الفرعية: يجمع النموذج أعلاه كل مجموعة فرعية ويختبر الفرق بينها', 'الانحدار التلوي على المتغيّر المصاحب', 'مخطط الفقاعات للانحدار التلوي', 'التشذيب والملء: يصحّح عدم تماثل مخطط القمع بإضافة الدراسات المفقودة', 'التحليل التلوي التراكمي، بإضافة الدراسات بترتيب الجدول', 'تحليل التجارب المتتابعة (يتطلب حزمة RTSA)', 'عنوان المخطط: التقدير النهائي مع فترته الخاصة، لا فترة التقدير وقت تجاوز الحد'],
 };
 export function metaregCode(st) { return `mr <- metareg(m, ~ cov)`; }
 export function bubbleCode(st) {
@@ -758,7 +758,7 @@ function moreScript(scn, st, k) {
   // Trial sequential analysis needs an extra package, so it is in the script only once you have run it.
   if (tsaAvailable(scn, st.sm) && st.tsa?.ran) {
     if (tsaMC(scn, st) == null) out.push(c(5), '# Set mc to the smallest mean difference worth detecting, then remove the # signs:', ...['install.packages("RTSA")', 'library(RTSA)', ...tsaCode(scn, { ...st, tsa: { ...(st.tsa || {}), mc: 0 } }).replace('mc = 0,', 'mc = ...,').split('\n'), 'tsa', 'plot(tsa)'].map(x => '# ' + x), '');
-    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', pageOf(st.plot) ? tsaPlotCode(st) : 'plot(tsa)', '');
+    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', c(6), pageOf(st.plot) ? tsaPlotCode(st) : `${TSA_HEADING}\nplot(tsa)`, '');
   }
   return out;
 }
@@ -791,7 +791,10 @@ export function netForestCode(st) {
   return onPage(st.plot, `forest(${a.join(', ')})`);
 }
 export function netsplitForestCode(st) { return onPage(st?.plot, `forest(${['netsplit(nm)', 'show = "both"', ...themeCols(st?.plot)].join(', ')})`); }
-export function tsaPlotCode(st) { return onPage(st?.plot, 'print(plot(tsa))', st?.plot?.col_diamond); }
+// Once a boundary is crossed, plot() heads the graph with the final estimate beside the interval of another one, the
+// median unbiased estimate from that moment (print() gives the pair). Without it, the heading keeps the final interval.
+const TSA_HEADING = 'tsa$results$seq_inf[c("median_unbiased", "median_unbiased_z")] <- NULL';
+export function tsaPlotCode(st) { return `${TSA_HEADING}\n` + onPage(st?.plot, 'print(plot(tsa))', st?.plot?.col_diamond); }
 const NET_TXT = {
   en: ['Network meta-analysis script written by Pooled on {date}', '{name}: netmeta(){ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Arm-level data to one row per comparison, then the network model', 'Network graph: line width is the number of studies', 'Forest plot against the reference, best P-score first', 'League table of every pair of treatments', 'Ranking by P-score', 'Consistency: direct against indirect evidence, and the design-by-treatment decomposition'],
   tr: ['Pooled tarafından {date} tarihinde yazılan ağ meta-analizi betiği', '{name}: netmeta(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Kol düzeyindeki veriler karşılaştırma başına bir satıra, ardından ağ modeli', 'Ağ grafiği: çizgi kalınlığı çalışma sayısıdır', 'Referansa karşı orman grafiği, en yüksek P-skoru önce', 'Her tedavi çiftinin lig tablosu', 'P-skoruna göre sıralama', 'Tutarlılık: doğrudan ve dolaylı kanıt, tasarım-tedavi ayrıştırması'],

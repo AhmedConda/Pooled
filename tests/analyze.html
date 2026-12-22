@@ -5,7 +5,8 @@
 <table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
 <script type="module">
 // Uses the Analyze page as a person would (paste, change the model, read the screen) and asks R directly where a number
-// matters. Part 1 needs no R; ?quick stops after it. With R it takes about two minutes.
+// matters. Part 1 needs no R; ?quick stops after it. With R it takes about two minutes. ?net adds trial sequential
+// analysis, whose package (RTSA) comes from the network (?cdn on localhost).
 // Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
 import * as S from '../assets/scenarios.js';
 import { previewFit } from '../assets/preview.js';
@@ -253,6 +254,23 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     await tab('summary'); await choose('continuous', 'SMD'); await show(MEANS); check('SMD: Pustejovsky', /^Pustejovsky’s test:/.test(await said(/Pustejovsky/)), true);
     await tab('summary'); await choose('generic', 'OR'); await show(Array.from({ length: 11 }, (_, i) => [`G${i}`, (0.6 + i / 20).toFixed(2), (0.4 + i / 30).toFixed(2), (1 + i / 10).toFixed(2)]));
     check('ready-made odds ratios: explained, not run', /does not run a funnel plot test/.test(await said(/funnel plot test/)), true);
+  });
+  // Trial sequential analysis: one estimate and one interval, the same under the title and in the plot's own heading.
+  await step('trial sequential interval', async () => {
+    const made = (overrun, lo, hi) => R(`{ d <- data.frame(z_random = c(-3, -4), upper = c(5, 2), lower = c(-5, -2), outcome_random = c(0.7, 0.6), TSAadjCIrandom_lower = c(NA, ${lo}), TSAadjCIrandom_upper = c(NA, ${hi}), naiveCIrandom_lower = c(0.5, 0.45), naiveCIrandom_upper = c(0.9, 0.8)); P <- pooled_tsa(list(results = list(results_df = d, AIS = 10, SMA_RIS = 9, seq_inf = list(overrun = ${overrun}))), TRUE); list(unadjusted = P$unadjusted, ci = c(P$lower, P$upper)) }`);
+    check('information still needed: the adjusted interval', await made('FALSE', 0.4, 0.85), { unadjusted: false, ci: [0.4, 0.85] });
+    check('more information than needed: the ordinary interval, as RTSA gives', await made('TRUE', 0.62, 0.9), { unadjusted: true, ci: [0.45, 0.8] });
+  });
+  if (new URLSearchParams(location.search).has('net')) for (const [name, rows, random, mc, unadjusted] of [['BCG', BCG, true, 0.7, false], ['BCG', BCG, true, 0.8, false], ['BCG, common effect', BCG, false, 0.7, true], ['aspirin', ASPIRIN, true, 0.8, true]]) await step(`trial sequential, ${name}, ${mc}`, async () => {
+    const at = `${name}, ${mc}:`;
+    await tab('summary'); await choose('binary', 'RR'); for (const [id, on] of random ? [['c-random', true], ['c-common', false]] : [['c-common', true], ['c-random', false]]) tick(id, on); await show(rows);
+    await tab('more'); D.querySelector('[data-pick="tsa"]').click(); await until(() => $('tsa-mc')); $('tsa-mc').value = String(mc); $('tsa-mc').dispatchEvent(new W.Event('change', { bubbles: true }));
+    D.querySelector('[data-act="tsa"]').click(); await until(() => D.querySelector('#more-tsa-body .err-box, #more-tsa-host svg'), 180000);
+    const text = $('more-tsa-body').textContent, said = text.match(/95% CI: (\S+) \[(\S+); (\S+)\]/)?.slice(1).map(Number) ?? [];
+    check(`${at} the estimate is inside its interval`, said.length === 3 && said[1] <= said[0] && said[0] <= said[2], true);
+    check(`${at} the interval is named for what it is`, [/TSA-adjusted 95% CI/.test(text), /not adjusted/.test(text)], [!unadjusted, unadjusted]);
+    const heading = [...D.querySelectorAll('#more-tsa-host svg text')].map(x => x.textContent).find(x => /Pooled effect/.test(x)) || '';
+    check(`${at} the plot's heading gives the same three numbers`, heading.match(/\d+\.\d+/g)?.slice(0, 3).map(Number), said);
   });
 });
 await wait(600); frame.remove();

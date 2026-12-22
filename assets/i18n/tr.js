@@ -1405,6 +1405,7 @@ export default {
  "The required information size is reached without crossing the boundary: an effect as large as the one you set is unlikely.": "Gerekli bilgi büyüklüğüne sınır geçilmeden ulaşıldı: belirlediğiniz kadar büyük bir etki olası değil.",
  "The Z-curve has not crossed the boundary and only <b>{pct}%</b> of the required information is in, so the evidence is <b>not yet conclusive</b>; more trials are needed.": "Z-eğrisi sınırı geçmedi ve gerekli bilginin yalnızca <b>%{pct}</b> kadarı mevcut, bu yüzden kanıt <b>henüz kesin değil</b>; daha fazla denemeye ihtiyaç var.",
  "TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own model, so it can differ slightly from the main result.": "TSA ile düzeltilmiş %95 GA: {est} [{lo}; {hi}]. RTSA bunu kendi modeliyle tahmin eder, bu yüzden ana sonuçtan biraz farklı olabilir.",
+ "95% CI: {est} [{lo}; {hi}], not adjusted for repeated testing, because there is already more information than required. RTSA estimates this with its own model, so it can differ slightly from the main result.": "%95 GA: {est} [{lo}; {hi}]. Gerekenden fazla bilgi zaten toplandığı için bu aralık tekrarlı testlere göre düzeltilmemiştir. RTSA bunu kendi modeliyle tahmin eder, bu yüzden ana sonuçtan biraz farklı olabilir.",
  "Required information size": "Gerekli bilgi büyüklüğü",
  "Participants needed, adjusted for heterogeneity and repeated testing.": "Heterojenlik ve tekrarlı test için düzeltilmiş gerekli katılımcı sayısı.",
  "Accrued information": "Biriken bilgi",

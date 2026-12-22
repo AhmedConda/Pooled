@@ -140,7 +140,9 @@ export function initMore(h) {
     const verdict = T.crossed ? t('The cumulative Z-curve <b>crossed the monitoring boundary</b>: the evidence supports an effect, even allowing for repeated testing. That does not settle risk of bias or differences between the studies.')
       : T.ais >= T.ris ? t('The required information size is reached without crossing the boundary: an effect as large as the one you set is unlikely.')
       : t('The Z-curve has not crossed the boundary and only <b>{pct}%</b> of the required information is in, so the evidence is <b>not yet conclusive</b>; more trials are needed.', { pct });
-    const ci = T.tsa_lower != null ? t('TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own model, so it can differ slightly from the main result.', { est: fmt(T.est, 2), lo: fmt(T.tsa_lower, 2), hi: fmt(T.tsa_upper, 2) }) : '';
+    const ci = T.lower == null ? '' : t(T.unadjusted
+      ? '95% CI: {est} [{lo}; {hi}], not adjusted for repeated testing, because there is already more information than required. RTSA estimates this with its own model, so it can differ slightly from the main result.'
+      : 'TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own model, so it can differ slightly from the main result.', { est: fmt(T.est, 2), lo: fmt(T.lower, 2), hi: fmt(T.upper, 2) });
     box.innerHTML = `<div class="stats tsa-stats">
         <div class="stat"><div class="t">${esc(t('Required information size'))}</div><div class="n">${ltr(Math.round(T.ris).toLocaleString())}</div><p>${esc(t('Participants needed, adjusted for heterogeneity and repeated testing.'))}</p></div>
         <div class="stat"><div class="t">${esc(t('Accrued information'))}</div><div class="n">${ltr(Math.round(T.ais).toLocaleString())}</div><p>${esc(t('{pct}% of the required size.', { pct: pct ?? '—' }))}</p></div>
@@ -149,7 +151,7 @@ export function initMore(h) {
       ${T.warnings?.length ? `<div class="notes"><p><b>${esc(t('Notes from RTSA'))}</b></p>${T.warnings.map(w => `<p dir="ltr">${esc(w)}</p>`).join('')}</div>` : ''}`;
     $('more-tsa-plot').hidden = false;
     await draw('tsa', tsaPlotCode(h.cfg()), 9, 5.5, t('Trial sequential analysis plot'));
-    $('more').querySelector('[data-act="tsa"]').textContent = t('Run again');
+    const again = $('more').querySelector('[data-act="tsa"]'); if (again) again.textContent = t('Run again');   // gone if another analysis was picked meanwhile
   }
 
   async function render() {

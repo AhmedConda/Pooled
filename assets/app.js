@@ -263,6 +263,11 @@ function showConvert(tab, key) {
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 }
+// The site in two tabs: each takes over what the other saved, or its next save would undo it. Coming back to a tab checks again,
+// because a sleeping tab can miss the message.
+const otherTab = () => extractor?.then(x => x?.sync());
+addEventListener('storage', e => { if (e.key === 'pooled.extract') otherTab(); if (e.key === 'pooled.projects') project?.then(x => x?.relink()); });
+for (const e of ['focus', 'pageshow']) addEventListener(e, otherTab); document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); });
 onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); reader?.redraw(); project?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');

@@ -817,3 +817,11 @@ ar: الخطوط المتقطعة على الشكل هي منحنيات المر
 en: Download the patients (CSV)
 tr: Hastaları indir (CSV)
 ar: تنزيل المرضى (CSV)
+
+en: Far from the first one
+tr: İlkinden çok uzak
+ar: بعيدة عن الأولى
+
+en: A method marked below gives an HR more than 1.5 times away from the first one. That happens when few people have the event or a curve drops steeply. Do not use it here.
+tr: Aşağıda işaretlenen bir yöntem, ilkinden 1,5 kattan fazla uzak bir HR veriyor. Bu, olay yaşayan kişi az olduğunda veya eğri dik düştüğünde görülür. Burada kullanmayın.
+ar: إحدى الطرق المعلَّمة أدناه تعطي HR يبعد عن الأولى أكثر من 1.5 مرة. يحدث ذلك عندما يقل عدد من وقع لهم الحدث أو ينخفض المنحنى بشدة. لا تستخدمها هنا.

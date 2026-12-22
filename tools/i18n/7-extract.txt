@@ -267,3 +267,7 @@ ar: لا توجد دراسات بعد. ستظهر هنا عند إضافتها �
 en: Type a whole number, 0 or more.
 tr: 0 veya daha büyük bir tam sayı yazın.
 ar: اكتب عددًا صحيحًا، 0 أو أكثر.
+
+en: This sheet names {n} different arms. In each study, placebo, waiting list or usual care goes under Control and the other arm under Intervention. Check them: each arm’s own name is under Study details.
+tr: Bu tabloda {n} farklı kol adı var. Her çalışmada plasebo, bekleme listesi veya olağan bakım Kontrol altına, diğer kol Müdahale altına konur. Kontrol edin: her kolun kendi adı “Çalışma bilgileri” altındadır.
+ar: في هذا الجدول {n} من أسماء المجموعات المختلفة. في كل دراسة، يوضع الدواء الوهمي أو قائمة الانتظار أو الرعاية المعتادة تحت الضابطة، والمجموعة الأخرى تحت التدخل. تحقق منها: الاسم الأصلي لكل مجموعة موجود في تفاصيل الدراسات.

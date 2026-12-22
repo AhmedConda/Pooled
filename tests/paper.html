@@ -14,6 +14,14 @@ const say = r => r.state === 'ok' ? [r.type, ...Object.entries(r.v).filter(([, x
 const read = (text, want, o) => { let got; try { got = say(P.readPaper(text, o)); } catch (e) { got = `crashed: ${e.message}`; } check(`${text}${o ? ` ${JSON.stringify(o)}` : ''}`, got, want); };
 
 // ---- medians
+read('IRR 0.80 (95% CI 0.70 to 0.92)', 'ratio sm=IRR est=0.80 lower=0.70 upper=0.92 level=95');
+read('adjusted incidence rate ratio (aIRR) 0.8, 95% CI 0.7-0.9', 'ratio sm=IRR est=0.8 lower=0.7 upper=0.9 level=95');
+read('geometric mean ratio 1.2 (95% CI 1.0-1.4)', 'ratio sm=GMR est=1.2 lower=1.0 upper=1.4 level=95');
+read('geometric mean 5.2 (95% CI 4.1 to 6.3), n = 25', 'no geometric');
+read('GMT 128 (95% CI 100-150)', 'no geometric');
+read('risk difference −0.05 (95% CI −0.09 to −0.01)', 'no rd');
+read('absolute risk reduction 5% (95% CI 1 to 9)', 'no rd');
+read('treatment difference 12.5%, 95% CI 3.1 to 21.9', 'no rd');
 read('median 4, IQR 2 to 6, n 30', 'iqr med=4 q1=2 q3=6 n=30');
 read('Median (IQR) 4 (2–6)', 'iqr med=4 q1=2 q3=6');
 read('4 (IQR 2-6)', 'iqr med=4 q1=2 q3=6');

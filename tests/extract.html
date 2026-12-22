@@ -146,6 +146,24 @@ await step('paste a sheet', () => {
   paste('hello'); check('an unreadable paste is explained', [!!$('.ex-found .cv-note.warn'), $('[data-act="paste-ok"]').disabled], [true, true]); act('paste-no');
   check('cancel closes it', $('[data-paste]'), null);
 });
+await step('one row for each arm', () => {
+  const kept = structuredClone(saved), L = (...r) => tsv([['Study', 'Arm', 'Mean', 'SD', 'N'], ...r]), row = (p, i) => p.arms.map(a => Object.values(p.rows[i].cells[a.id] || {}).join(' ')), read = s => X.merge(X.empty(), X.readSheet(s), { name: 'Pain' }).p;
+  const a = read(L(['Ash 2020', 'Drug', '3', '1', '40'], ['Ash 2020', 'Placebo', '4', '1.1', '41'], ['Birch 2021', 'Placebo', '5', '1.2', '31'], ['Birch 2021', 'Drug', '3.5', '1.3', '30']));
+  check('two arms side by side, whatever their order', [a.rows.length, a.arms.map(x => x.name), row(a, 0), row(a, 1)], [2, ['Drug', 'Placebo'], ['3 1 40', '4 1.1 41'], ['3.5 1.3 30', '5 1.2 31']]); check('not times', a.rows.map(r => r.time), ['', '']);
+  const b = read(tsv([['Study', 'Group', 'Time', 'Events', 'Total'], ['Ash', 'Usual care', '24 h', '9', '41'], ['', 'Drug', '', '4', '40'], ['', 'Usual care', '48 h', '8', '41'], ['', 'Drug', '', '3', '40']])); check('merged cells, and a time column', [b.rows.map(r => r.time), row(b, 0), row(b, 1)], [['24 h', '48 h'], ['4 40', '9 41'], ['3 40', '8 41']]);
+  check('rows that are times stay times', read(tsv([['Study', 'Time', 'Mean', 'SD', 'N'], ['Ash', '24 h', '3', '1', '40'], ['Ash', '48 h', '4', '1', '40']])).rows.map(r => r.time), ['24 h', '48 h']);
+  const more = X.merge(a, X.readSheet(L(['Cedar 2022', 'Placebo', '7', '2', '21'], ['Cedar 2022', 'Drug', '6', '2', '20'])), { name: 'Pain' }).p; check('arms you already have are matched by name', [more.arms.length, row(more, 2)], [2, ['6 2 20', '7 2 21']]);
+  const many = L(...['A', 'B', 'C', 'D', 'E', 'F', 'G'].flatMap((x, i) => [[`Study ${x}`, i % 2 ? 'Waitlist' : 'Placebo', '9', '1', '20'], [`Study ${x}`, `Therapy ${x}`, '5', '1', '21']])), r = X.readSheet(many), m = X.merge(X.empty(), r, { name: 'Pain' }).p;
+  check('many names: sorted within each study', [r.folded, m.arms.length, m.rows.every((_, i) => row(m, i).join() === '5 1 21,9 1 20')], [9, 2, true]); check('and the real names are kept', m.studies[1].info.Arms.includes('Therapy B') && m.studies[1].info.Arms.includes('Waitlist'), true);
+  start(); act('clear-all'); paste(many); check('and it says so', $('.ex-found .cv-note.warn')?.textContent.includes('9'), true); act('paste-no'); saved = kept; start();
+});
+await step('two tabs', () => {
+  const kept = structuredClone(saved);
+  type(cell(0, 'a.n'), '15'); const other = structuredClone(saved); Object.values(other.p.rows.find(r => Object.values(r.cells).some(c => c.n === '15')).cells).find(c => c.n === '15').n = '77'; saved = other;   // the other tab saves
+  page.sync(); check('takes over what the other tab saved', cell(0, 'a.n').value, '77'); check('Undo cannot bring the old table back', $('[data-act="undo"]').disabled, true);
+  type(cell(0, 'b.n'), '16'); check('and its own next save keeps it', JSON.stringify(saved.p).includes('"77"'), true); check('its own save is not taken for another’s', (page.sync(), $('[data-act="undo"]').disabled), false);
+  saved = { p: { rows: 'x' } }; page.sync(); check('damaged storage is not taken over', cell(0, 'a.n').value, '77'); saved = kept; start();
+});
 await step('unnamed outcome', () => {
   paste(tsv([['Study', 'Intervention', '', 'Control', ''], ['', 'Event', 'Total', 'Event', 'Total'], ['Ash', '1', '10', '2', '11']]));
   check('asks for the name first', $('[data-act="paste-ok"]').disabled, true);

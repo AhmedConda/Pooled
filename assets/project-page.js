@@ -153,6 +153,8 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
   list.addEventListener('click', e => { const b = e.target.closest('[data-pj]'), id = b?.closest('.lib-row')?.dataset.id; if (b) ({ open, rename, delete: remove, retry: () => renderList(true) })[b.dataset.pj]?.(id); });
 
   return {
+    // Another tab saved, opened or renamed a project.
+    relink: () => run(() => { try { all = links.read() || {}; } catch { /* keep what is known */ } }).then(refresh),
     changed, refresh, renderList, redraw() { drawn = ''; refresh(); if (shown) renderList(); },
     // The table is on screen: look for a newer version now and then.
     show: async force => { await refresh(); await run(() => news(force)); await refresh(); },

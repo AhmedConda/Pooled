@@ -31,6 +31,7 @@ const EXAMPLE = [
 export function initExtract({ host, t, toast, go, store, save: download, analyze, paper, project }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let st = null; try { st = store.read(); } catch { /* nothing saved */ }
+  let kept = JSON.stringify(st?.p);   // the table in the browser's storage, as this tab last saw it
   let p = X.valid(st?.p) || X.empty();
   let at = { outcome: st?.at?.outcome ?? null, study: st?.at?.study ?? null, control: st?.at?.control ?? null, sub: st?.at?.sub ?? '' };
   let tab = 'table', panel = null, open = null, sets = false, allFields = false, typing = false, saveFailed = false;   // panel: { paste, as, name } or { add }
@@ -47,8 +48,14 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
   const rows = () => { const o = outcome(); return o ? p.rows.filter(r => r.outcome === o.id) : []; };
   const snap = () => { past.push(JSON.stringify({ p, at })); if (past.length > 50) past.shift(); const b = $('[data-act="undo"]'); if (b) b.disabled = false; };
   function save() {
-    try { store.write({ p, at }); saveFailed = false; } catch { saveFailed = true; }
+    try { store.write({ p, at }); saveFailed = false; kept = JSON.stringify(p); } catch { saveFailed = true; }
     project?.changed(); const el = $('.ex-save'); if (el) el.textContent = saveFailed ? t('This browser could not save your last change. Its storage may be full or switched off, so keep a copy elsewhere.') : '';
+  }
+  // Another tab changed the table: show that one here, so that the next save does not put the old one back. The steps for Undo
+  // go, because they hold the table as it was before the other tab's change.
+  function sync() {
+    if (saveFailed) return; let s = null; try { s = store.read(); } catch { return; } const now = JSON.stringify(s?.p), q = now && now !== kept && X.valid(s.p); if (!q) return;
+    kept = now; p = q; past.length = 0; typing = false; xp.ask = 0; ck.key = null; if (open && !p.rows.some(r => r.id === open.split('/')[0] && p.arms.some(a => a.id === open.split('/')[1]))) open = chg = null; draw(); project?.changed();
   }
   const change = fn => { snap(); fn(); save(); draw(); };
   const newRow = (name = '') => { const r = { id: X.nextId(p, 'r'), study: name, outcome: outcome().id, time: '', cells: {} }; p.rows.push(r); return r; };
@@ -149,9 +156,10 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
     const m = X.merge(p, read, { name: panel.name || '' }), names = l => l.map(x => `<bdi>${esc(x)}</bdi>`).join(' · ');
     const line = (label, html) => `<div><dt>${T(label)}</dt><dd>${html}</dd></div>`, unnamed = read.outcomes.some(o => !o.name);
     box.innerHTML = `${pick}${unnamed ? `<div class="f"><label for="ex-name">${T('Outcome name')}</label><input id="ex-name" type="text" data-name autocomplete="off" value="${esc(panel.name || '')}"></div>` : ''}<dl class="ex-dl">${
-      read.kind === 'outcomes' ? line('Outcomes', `${read.outcomes.length}${read.outcomes.length && !unnamed ? `: ${names(read.outcomes.map(o => o.name))}` : ''}`) + line('Arms', names(m.p.arms.slice(0, read.arms.length).map(a => armName(a)))) + line('Numbers', m.numbers) : line('Details', `${read.fields.length}: ${names(read.fields)}`)
+      read.kind === 'outcomes' ? line('Outcomes', `${read.outcomes.length}${read.outcomes.length && !unnamed ? `: ${names(read.outcomes.map(o => o.name))}` : ''}`) + line('Arms', names(read.byName ? m.p.arms.filter(a => m.p.rows.some(r => read.studies.some(s => X.same(s.name) === X.same(r.study)) && X.filled(r.cells[a.id]))).map(a => armName(a)) : m.p.arms.slice(0, read.arms.length).map(a => armName(a)))) + line('Numbers', m.numbers) : line('Details', `${read.fields.length}: ${names(read.fields)}`)
     }${line('Studies', read.studies.length)}${p.studies.length && m.newStudies.length ? line('Studies not in your table yet', names(m.newStudies)) : ''}${m.replaced ? line('Values that will be replaced', m.replaced) : ''}</dl>${
       p.studies.length && m.newStudies.length ? `<p class="cv-note">${T('If one of the new studies is already in your table under another spelling, cancel and make the names match first.')}</p>` : ''}${
+      read.folded ? `<p class="cv-note warn">${T('This sheet names {n} different arms. In each study, placebo, waiting list or usual care goes under Control and the other arm under Intervention. Check them: each arm’s own name is under Study details.', { n: read.folded })}</p>` : ''}${
       read.skipped.length ? `<p class="cv-note warn">${T('Left out, because Pooled could not tell what they are:')} ${names(read.skipped)}</p>` : ''}`;
   }
 
@@ -415,5 +423,6 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
     // A whole result, read in the source form, where Pooled asks what it cannot tell.
     words(text, mark) { const c = here(); if (!c) return; snap(); X.captureWords(p, { row: c.r, arm: c.a }, text, mark); open = `${c.r}/${c.a}`; ask = { id: open, answers: {}, n: '', on: true }; save(); draw(); (focus('.pb [data-ask], .pb [data-pn], .pb .primary') || focus('[data-s="quote"]')).scrollIntoView({ block: 'center' }); },
     // For the graph reader: the table as it is, and results to add to it (extract.js, take).
-    read: () => p, setKey, load(q) { change(() => { p = q; at = { outcome: null, study: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
+    // sync: another tab may have changed the table.
+    sync, read: () => p, setKey, load(q) { change(() => { p = q; at = { outcome: null, study: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
 }

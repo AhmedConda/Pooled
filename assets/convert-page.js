@@ -214,7 +214,7 @@ const CARDS = [
   },
   {
     id: 'ratio', group: 'Ratios and correlations', title: 'HR, OR or RR with its CI', to: 'log effect and SE', lead: 'For pooling ratios as a generic effect.', eg: { sm: 'HR', est: '0.72', lower: '0.55', upper: '0.94' },
-    boxes: () => [{ f: [['sm', 'Ratio', 'select', { options: [['HR', 'HR'], ['OR', 'OR'], ['RR', 'RR']] }], ['est', 'Estimate', 'pos'], ['lower', 'Lower limit', 'pos'], ['upper', 'Upper limit', 'pos'], LEVEL] }], limits: () => [['lower', 'upper', 'est']],
+    boxes: () => [{ f: [['sm', 'Ratio', 'select', { options: [['HR', 'HR'], ['OR', 'OR'], ['RR', 'RR'], ['IRR', 'IRR'], ['GMR', 'GMR']] }], ['est', 'Estimate', 'pos'], ['lower', 'Lower limit', 'pos'], ['upper', 'Upper limit', 'pos'], LEVEL] }], limits: () => [['lower', 'upper', 'est']],
     run: v => C.logRatio({ ...v, level: level(v) }), out: raw => [['te', `ln(${raw.sm})`, 1], ['se', 'SE']],
     why: () => ['SE = (ln of the upper limit − ln of the lower limit) / (2 × 1.96) for a 95% CI.'], notes: () => [['info', 'Pooled’s “Ratios from papers” data type takes the ratio and its CI directly, so you only need this for other software.']],
   },

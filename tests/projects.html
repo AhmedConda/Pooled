@@ -76,6 +76,10 @@ await step('the first save', async () => {
   check('the pictures are there', first.files.every(f => server.files.has(`${ANN}/${f}`)), true); check('no paper is', /application\/pdf|%PDF/.test(JSON.stringify(first.doc)) || [...server.files.values()].some(f => !f.blob.type.startsWith('image/')), false);
   check('but where each number was is', Object.values(first.doc.p.marks)[0].page, 4); check('clean text', first.doc.p.studies[0].info.Notes, 'sign lost: 5');
 });
+await step('another tab of the same browser', async () => {
+  const k = A.table.read().key, was = JSON.parse(JSON.stringify(A.links)); A.links[k].title = 'Renamed there'; await A.projects.relink(); await A.settled(); check('takes over its link to the project', [/Renamed there/.test(A.bar()), /All changes saved/.test(A.bar())], [true, true]);
+  A.links = was; await A.projects.relink(); await A.settled(); check('and back', /Pain review/.test(A.bar()), true);
+});
 await step('another computer', async () => {
   await B.projects.renderList(); check('listed', /Pain review/.test(B.$('.list').textContent), true); await B.open(0); await until(() => B.table.read().rows.length === 2); await B.settled();
   check('the same table', await P.mark(P.clean(strip(B.table.read()))), await P.mark(P.clean(strip(A.table.read())))); check('goes to it', B.went, 'convert/table'); check('nothing left to save', /All changes saved/.test(B.bar()), true);

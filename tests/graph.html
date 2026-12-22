@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Graph reader checks</title><link rel="stylesheet" href="../assets/site.css">
 <style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
 <body><p><b>Graph reader checks</b></p><p id="sum">Running…</p>
-<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host" class="cv-band"></div>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host" class="cv-band" style="width:1200px"></div>
 <script type="module">
 // Checks the graph reader: the sums (assets/graph.js), then the page (assets/graph-page.js), used as a
 // person would. R drew the test figures from known numbers and noted where each one lies in the picture
@@ -111,6 +111,19 @@ for (const name of ['km', 'km_black', 'km_up', 'km_small', 'km_ci', 'km_band', '
   // The same without numbers at risk.
   const p = { ...f, km: { ...f.km, t: '', r: ['', ''], min: String(FIG[name].min), max: String(FIG[name].max) } }, q = G.survival(p); check(`${name}: method without them`, [q.methods.map(m => m.id), q.main.low], [['10'], true]); const hq = G.survival({ ...hand, km: { ...p.km, curves: hand.km.curves } }); near(`${name}: its HR, traced or clicked`, q.main.lnhr, hq.main.lnhr, Math.max(.03, .25 * cox.se));   // drops at the very times read can fall either side of a pixel
   near(`${name}: its HR against Cox`, q.main.lnhr, cox.lnhr, Math.max(.05, .6 * cox.se)); near(`${name}: its SE against Cox`, q.main.se / cox.se, 1, .15);
+});
+await step('a small picture of rising curves', () => {
+  // Drawn here: two curves from 0%, one hidden under the other until month 6, and the axis 3 pixels below 0.
+  const c = new OffscreenCanvas(360, 240), x = c.getContext('2d'), X0 = 50, Y0 = 190, px = t => X0 + 6.5 * t, py = s => Y0 - 150 * s, line = (l, col) => { x.fillStyle = col; let [t, s] = l[0]; for (const [u, v] of l.slice(1)) { x.fillRect(px(t), py(s), px(u) - px(t) + 1, 1); x.fillRect(px(u), py(v), 1, py(s) - py(v) + 1); [t, s] = [u, v]; } };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 360, 240); x.fillStyle = '#5c6470'; x.fillRect(44, 30, 1, 164); x.fillRect(44, 193, 300, 1); line([[0, 0], [6, .02], [18, .08], [40, .08]], '#5a6a80'); line([[0, 0], [6, .15], [12, .4], [40, .4]], '#90a860');
+  const f = { ...kmFig('km'), y: [{ x: 44, y: Y0, v: '0' }, { x: 44, y: 40, v: '1' }], x: [{ x: X0, y: 195, v: '0' }, { x: px(40), y: 195, v: '40' }], km: { ...G.km(), dir: 'up' } }, r = G.trace(c.getContext('2d').getImageData(0, 0, 360, 240), at(px(30), py(.08)), f);
+  check('read', r.error, undefined); check('the axis is not taken for a line at 0', Math.max(...r.pts.map(p => p.y)), 'at most 192', Math.max(...r.pts.map(p => p.y)) <= 192); f.km.curves[0] = r.pts; check('so nothing lies past 0', G.curve(f, 0).flags.map(x => x.code), []);
+});
+await step('other methods that are far off', () => {
+  // 20 of 70 against 6 of 283 have the event, early and in steep drops: the methods from numbers at risk overshoot.
+  const f = { ...kmFig('km'), y: [{ x: 50, y: 400, v: '0' }, { x: 50, y: 100, v: '1' }], x: [{ x: 50, y: 400, v: '0' }, { x: 450, y: 400, v: '40' }], groups: [{ name: 'a', n: '70' }, { name: 'b', n: '283' }], km: { ...G.km(), dir: 'down', t: '0 6 12 18 24', r: ['70 60 30 12 5', '283 270 200 120 60'] } }, P = l => l.map(([t, s]) => at(50 + 10 * t, 400 - 300 * s));
+  f.km.curves = [P([[0, 1], [3, .93], [6, .82], [9, .69], [12, .57], [18, .47], [24, .47]]), P([[0, 1], [6, .99], [9, .98], [12, .97], [24, .97]])]; const r = G.survival(f);
+  check('marked, and said', [r.main.id, r.main.far, r.methods.some(m => m.far), r.notes.some(x => x.code === 'far')], ['km', false, true, true]); const g = G.survival(atRisk(byHand(kmFig('km'), 'km'), 'km')); check('not when they agree', [g.methods.some(m => m.far), g.notes.length], [false, 0]);
 });
 await step('curves: what can go wrong', async () => {
   const img = await pixels('km'), f = kmFig('km'); check('a click beside the line', G.trace(img, at(700, 90), f).error, 'background');
@@ -267,11 +280,13 @@ await step('survival curves', async () => {
   act('copy-hr'); const c = copied.at(-1).split('\t').map(Number); near('copy', c[0], e.hr, .02); check('copies three numbers', c.length, 3); act('use-way', 1); check('not drawn for another method', $$('.gr-lines .re').length, 0); check('another method', [$('[data-way][aria-current]').dataset.way, $('.gr-main small').textContent.includes('events')], ['12', true]);
   set('[data-k="min"]', String(F.min)); set('[data-k="max"]', '36'); check('all four side by side', $$('[data-way]').map(r => r.dataset.way), ['km', '11', '12', '10']); set('[data-k="t"]', ''); set('[data-k="r0"]', ''); set('[data-k="r1"]', ''); set('[data-gn="0"]', '160'); set('[data-gn="1"]', '155'); check('low confidence without numbers at risk', $('.gr-notes').textContent.includes('Low confidence'), true); near('and still close', first(), Math.exp(F.cox.lnhr), .08);
   for (const [k, v, say] of [['min', 'x', 'such as 12'], ['min', '50', 'cannot be shorter']]) { set(`[data-k="${k}"]`, v); check(`follow-up ${v}`, $$('[data-kerr]').some(e => e.textContent.includes(say)), true); } set('[data-k="min"]', String(F.min));
+  { set('[data-k="hr"]', '0.71'); set('[data-k="hr"]', ''); const b = $('[data-act="swap"]'), k = $('[data-k="max"]'); k.focus(); k.value = '36.0'; k.dispatchEvent(new Event('input', { bubbles: true })); k.dispatchEvent(new Event('change', { bubbles: true })); check('leaving a box does not replace the button being pressed', b.isConnected, true); }
   act('swap'); near('swapped', first(), 1 / Math.exp(F.cox.lnhr), .15); act('swap'); act('csv'); check('CSV', files.at(-1)[1].includes('group,time,survival'), true);
   await until('saved', () => [...kept.m.values()][0]?.f.km?.min); await start(true); await until('listed', () => $('[data-act="open"]')); const was = [...kept.m.values()][0].f; act('open'); await until('opens again', () => $('.gr-stage')); check('with its lines', $$('.gr-lines path').length, 2); check('and its answer', !!main(), true); check('kept as it was', G.valid(was) === was, true);
   check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0);
 });
 await step('the start of a curve', async () => {
+  used.add('A method marked below gives an HR more than 1.5 times away from the first one. That happens when few people have the event or a curve drops steeply. Do not use it here.').add('Far from the first one');
   const f = byHand(kmFig('km'), 'km'), x0 = f.x[0].x, Y = s => f.y[0].y + s * (f.y[1].y - f.y[0].y); f.km.curves[0] = [at(x0, Y(.94)), at(x0 + 40, Y(.8)), at(x0 + 400, Y(.8))]; let c = G.curve(f, 0); check('everyone is there at time 0', [G.readAt(c, 0), Number(G.readAt(c, .1).toFixed(6)), c.flags.length], [1, .94, 0]);
   f.km.curves[0] = [at(x0 + 60, Y(.7)), at(x0 + 400, Y(.6))]; c = G.curve(f, 0); check('a missing start is said', [c.flags.map(x => x.code), c.flags[0].text[1].a], [['start'], 70]); c.flags.forEach(x => used.add(x.text[0]));
 });

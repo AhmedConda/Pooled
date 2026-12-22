@@ -229,3 +229,11 @@ ar: من الوسيط والمدى: المتوسط بطريقة Luo 2018 وال�
 en: From the median, IQR and range: mean by Luo 2018, SD by Shi 2020.
 tr: Medyan, IQR ve aralıktan: ortalama Luo 2018, SS Shi 2020 ile.
 ar: من الوسيط والمدى الربيعي والمدى: المتوسط بطريقة Luo 2018 والانحراف المعياري بطريقة Shi 2020.
+
+en: This is a geometric mean, so its CI and SD belong on a log scale. Pooled cannot turn it into an ordinary mean and SD.
+tr: Bu bir geometrik ortalama; GA’sı ve SS’si logaritmik ölçeğe aittir. Pooled bunu sıradan bir ortalama ve SS’ye dönüştüremez.
+ar: هذا متوسط هندسي، ففاصل الثقة والانحراف المعياري الخاصان به على مقياس لوغاريتمي. لا يستطيع Pooled تحويله إلى متوسط وانحراف معياري عاديين.
+
+en: This is a difference in risks or percentages between two groups, so it has no SD. Type the events and people of each group instead, or pool it with its CI in the “Ratios from papers” data type.
+tr: Bu, iki grup arasındaki risk veya yüzde farkıdır; bu yüzden SS’si yoktur. Bunun yerine her grubun olay ve kişi sayısını yazın ya da farkı GA’sıyla birlikte “Makalelerden oranlar” veri türünde birleştirin.
+ar: هذا فرق في الخطر أو النسبة المئوية بين مجموعتين، فليس له انحراف معياري. اكتب بدلًا منه عدد الأحداث والأشخاص في كل مجموعة، أو ادمجه مع فاصل الثقة في نوع البيانات «نسب من الأبحاث».

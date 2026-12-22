@@ -48,6 +48,12 @@ const STATS = {
 const statOf = s => { const x = same(s); return Object.keys(STATS).find(k => STATS[k].some(w => same(w) === x)) || null; };
 // Words that say which arm a column is for. Headings get cut off in narrow cells ("for contro"), so a start will do.
 const ARM_WORDS = [['intervention', 'treatment', 'experimental', 'müdahale', 'التدخل'], ['control', 'comparator', 'comparison', 'kontrol', 'الضابطة']];
+// A column that names the arm of its row, and the arms people compare with. "Drug + usual care" is not one of those, "usual care" is.
+const ARM_HEADS = ['arm', 'arms', 'study arm', 'trial arm', 'group', 'groups', 'study group', 'treatment group', 'treatment', 'treatments', 'treatment arm', 'intervention', 'condition', 'allocation', 'allocated to', 'kol', 'grup', 'tedavi', 'tedavi grubu', 'المجموعة', 'الذراع', 'العلاج'].map(s => s.normalize('NFKD').replace(/\p{M}/gu, ''));
+const VERSUS = /(?:^| )(?:wait ?list(?:ed)?|waiting list|wlc?|e?tau|treatment as usual|(?:enhanced |standard |routine )?usual (?:care|treatment)|(?:standard|routine) (?:care|treatment)|no (?:treatment|intervention)|untreated|vehicle|saline|bekleme listesi|olagan bakım|olagan bakim)(?: |$)/;
+const DUMMY = /(?:^| )(?:controls?|comparator|placebo|plasebo|sham|kontrol|الضابطة)(?: |$)/;
+const isVersus = name => DUMMY.test(` ${same(name)} `) || String(name).split(/[+&]|\b(?:plus|and|with)\b/i).every(x => VERSUS.test(` ${same(x)} `));
+const TIME_HEAD = /(?:^| )(?:time|times|timepoint|week|weeks|day|days|month|months|hour|hours|visit|follow|followup|zaman|hafta|gun|ay|الوقت|الزمن|المتابعة)(?: |$)/;
 const PLACEBO = ['placebo', 'plasebo', 'sham'];
 const LINKS = /(?:\s|^)(?:for|in|of|with|the|için|[-–—:|/(,])$/i;
 const unlink = s => { let x = tidy(s), y; while ((y = x.replace(LINKS, '').trim()) !== x) x = y; return x; };
@@ -59,7 +65,8 @@ function splitArm(label) {
 const letter = i => (i >= 26 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26);
 const isStudy = s => /\b(study|studies|author|authors|trial|studlab|calisma|yazar)\b|الدراسة/.test(same(s));
 
-// → { kind: 'outcomes' | 'studies' | null, outcomes, rows, arms, studies, fields, skipped }
+// → { kind: 'outcomes' | 'studies' | null, outcomes, rows, arms, studies, fields, skipped, byName, folded }
+// byName: the arms were named row by row, so they are matched by name. folded: how many arm names were sorted into fewer arms.
 // as: 'outcomes' or 'studies' when the person says which it is.
 export function readSheet(text, as) {
   const none = { kind: null, outcomes: [], rows: [], arms: [], studies: [], fields: [], skipped: [] };
@@ -86,6 +93,7 @@ export function readSheet(text, as) {
   }
   function readOutcomes() {
     const groups = sub < 0 ? [] : groupsOf(); if (!groups.length) return none;
+    const long = armColumn(groups); if (long) return readLong(groups, long);
     // Which outcome and arm each group is.
     const three = groups.some(g => g.above);
     for (const g of groups) Object.assign(g, three ? { outcome: g.above, arm: armOf(g.label), armName: armOf(g.label) === null || PLACEBO.includes(same(g.label)) ? g.label : null } : splitArm(g.label) || { arm: null });
@@ -134,6 +142,48 @@ export function readSheet(text, as) {
     }
     return { kind: 'outcomes', outcomes, rows, arms: Array.from(arms, a => a || null), studies, fields, skipped: [...skipped] };
   }
+  // One row for each arm: a column names the arm, and some study has two of them.
+  function armColumn(groups) {
+    if (groups.some(g => g.above || splitArm(g.label))) return null; const heads = c => same(Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ')), mine = groups.flatMap(g => g.cols), rest = cols.filter(c => !mine.includes(c));
+    const who = rest.find(c => isStudy(heads(c)) && !ARM_HEADS.includes(heads(c))) ?? 0, arm = rest.find(c => c !== who && ARM_HEADS.includes(heads(c))); if (arm === undefined) return null;
+    const seen = {}; let cur = ''; for (const r of table.slice(sub + 1)) { if (r[who]) cur = same(r[who]); if (r[arm]) (seen[cur] ??= new Set()).add(same(r[arm])); }
+    return Object.values(seen).some(s => s.size > 1) ? { who, arm, rest, heads } : null;
+  }
+  function readLong(groups, { who, arm, rest, heads }) {
+    const label = c => tidy(Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ')), year = rest.find(c => c !== who && ['year', 'yil', 'السنة'].includes(heads(c)));
+    const when = rest.filter(c => c !== who && c !== arm && c !== year && TIME_HEAD.test(` ${heads(c)} `)), other = rest.filter(c => ![who, arm, year, ...when].includes(c));
+    const outcomes = [], studies = [], fields = [], names = [], lines = [], skipped = new Set(); let cur = '', time = '';
+    for (const g of groups) {
+      const name = unlink(g.label); g.o = outcomes.findIndex(o => o.kind === g.kind && same(o.name) === same(name)); if (g.o >= 0) { g.o = -1; skipped.add(`${g.label} · ${KEYS[g.kind].join(', ')}`); continue; }
+      g.o = outcomes.push({ name, kind: g.kind }) - 1; for (const c of g.cols) if (!KEYS[g.kind].some(k => g.keys[k] === c) && table.slice(sub + 1).some(r => r[c])) skipped.add(label(c));
+    }
+    for (const r of table.slice(sub + 1)) {
+      const v = c => (c === undefined ? '' : r[c] ?? ''); if (/^(sub)?total\b|^toplam\b|^heterogeneity\b|^test for\b/.test(same(v(who)))) { cur = ''; continue; }
+      const now = tidy(when.map(v).filter(Boolean).join(' · ')); if (v(who)) { cur = tidy(`${v(who)} ${v(year)}`); time = now; } else if (now) time = now;
+      const name = tidy(v(arm)); if (!cur || !name) { if (r.some(Boolean)) skipped.add(r.filter(Boolean).slice(0, 3).join(' · ')); continue; }
+      let st = studies.find(s => same(s.name) === same(cur)); if (!st) studies.push(st = { name: cur, info: {}, arms: [] });
+      const known = names.find(n => same(n) === same(name)) ?? (names.push(name), name); if (!st.arms.includes(known)) st.arms.push(known); lines.push({ st, time, name: known, r });
+    }
+    // Few names: an arm for each, the ones to compare with after the first. Many: each study's own two, sorted by what they are.
+    const treated = names.filter(n => !isVersus(n)), versus = names.filter(isVersus), few = names.length <= 6, order = [...treated.slice(0, 1), ...versus, ...treated.slice(1)];
+    const placeOf = (st, name) => { if (few) return order.indexOf(name); const t = st.arms.filter(n => !isVersus(n)), c = st.arms.filter(isVersus), l = [t[0], c[0], ...t.slice(1), ...c.slice(1)]; return l.indexOf(name); };
+    const most = few ? order.length : Math.max(...lines.map(l => placeOf(l.st, l.name))) + 1, arms = few ? order : Array.from({ length: most }, (_, i) => ['Intervention', 'Control'][i] || `Arm ${i + 1}`), rows = [];
+    for (const { st, time, name, r } of lines) {
+      const i = placeOf(st, name);
+      outcomes.forEach((o, k) => {
+        const c = {}, g = groups.find(g => g.o === k); for (const key of KEYS[o.kind]) if (r[g.keys[key]]) c[key] = r[g.keys[key]]; if (!filled(c)) return;
+        let row = rows.find(x => x.study === st.name && x.outcome === k && same(x.time) === same(time) && !filled(x.cells[i])); if (!row) rows.push(row = { study: st.name, time, outcome: k, cells: arms.map(() => ({})) }); row.cells[i] = c;
+      });
+    }
+    // Other columns are study details: said once when every row of the study says the same.
+    const note = (st, f, text) => { if (!fields.includes(f)) fields.push(f); st.info[f] = text; };
+    for (const st of studies) {
+      if (!few) note(st, 'Arms', st.arms.map(n => `${arms[placeOf(st, n)]}: ${n}`).join('\n'));
+      for (const c of other) { const l = lines.filter(x => x.st === st && x.r[c]); if (l.length) note(st, label(c) || 'Notes', new Set(l.map(x => x.r[c])).size === 1 ? l[0].r[c] : l.map(x => `${x.name}${x.time ? `, ${x.time}` : ''}: ${x.r[c]}`).join('\n')); }
+      delete st.arms;
+    }
+    return { kind: 'outcomes', outcomes, rows, arms, studies, fields, skipped: [...skipped], byName: true, ...(few ? {} : { folded: names.length }) };
+  }
   function readStudies() {
     const two = sub > 0, body = table.slice(two ? sub + 1 : 1), names = []; let top = '';
     for (const c of cols) {
@@ -154,7 +204,10 @@ export function readSheet(text, as) {
 export function merge(old, read, { name = '' } = {}) {
   const p = structuredClone(old), out = { p, numbers: 0, replaced: 0, newOutcomes: 0, newStudies: [], first: null };
   const fresh = !p.rows.length;
-  read.arms.forEach((n, i) => { if (!p.arms[i]) p.arms[i] = { id: nextId(p, 'a'), name: n || `Arm ${i + 1}` }; else if (n && fresh) p.arms[i].name = n; });
+  // Arms named row by row go to the arm of that name, or to a new one. Otherwise the first arm of the sheet is the first of the table.
+  const known = n => p.arms.findIndex(a => same(a.name) === same(n)), byName = read.byName && !fresh && (read.arms.length !== 2 || p.arms.length !== 2 || read.arms.some(n => known(n) >= 0));
+  const to = read.arms.map((n, i) => { if (!byName) return i; const k = known(n); return k < 0 ? p.arms.push({ id: nextId(p, 'a'), name: n }) - 1 : k; });
+  if (!byName) read.arms.forEach((n, i) => { if (!p.arms[i]) p.arms[i] = { id: nextId(p, 'a'), name: n || `Arm ${i + 1}` }; else if (n && fresh) p.arms[i].name = n; });
   for (const s of read.studies) {
     let st = findStudy(p, s.name); if (!st) { p.studies.push(st = { name: s.name, info: {} }); out.newStudies.push(s.name); }
     for (const [f, text] of Object.entries(s.info)) {
@@ -178,7 +231,7 @@ export function merge(old, read, { name = '' } = {}) {
       row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };
       const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
     }
-    r.cells.forEach((c, i) => { const to = row.cells[p.arms[i].id] ??= {}; for (const k in c) { out.numbers++; if (to[k] && to[k] !== c[k]) { out.replaced++; typedOver(to, k); } to[k] = c[k]; } });
+    r.cells.forEach((c, i) => { const cell = row.cells[p.arms[to[i] ?? i].id] ??= {}; for (const k in c) { out.numbers++; if (cell[k] && cell[k] !== c[k]) { out.replaced++; typedOver(cell, k); } cell[k] = c[k]; } });
   }
   return out;
 }

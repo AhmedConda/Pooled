@@ -22,7 +22,7 @@ export const CHECKS = {
   times: { title: 'Several time points', why: 'One analysis should use each study once. Keep the time point your protocol names, or write how you will use the others.' },
 };
 
-const num = raw => { const x = readNumber(raw ?? ''); return typeof x === 'number' && Number.isFinite(x) ? x : null; };
+const num = (raw, whole) => { const x = readNumber(raw ?? '', whole); return typeof x === 'number' && Number.isFinite(x) ? x : null; };
 const show = (x, d = 4) => String(Number(x.toPrecision(d)));
 const median = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const half = raw => 0.5 * 10 ** -((String(raw).split(/[.,]/)[1] || '').length);   // what rounding may have hidden
@@ -41,7 +41,7 @@ const SIZE = new Set(['n', 'size', 'number', 'total', 'randomised', 'randomized'
 function randomised(p, study) {
   const out = {};
   for (const [field, value] of Object.entries(p.studies.find(s => s.name === study)?.info || {})) {
-    const n = num(String(value).split('\n')[0]); if (!Number.isInteger(n) || n < 1) continue;
+    const n = num(String(value).split('\n')[0], true); if (!Number.isInteger(n) || n < 1) continue;
     const words = same(field).split(' '), rest = words.filter(w => !FILLER.has(w)).join(' '); if (!words.some(w => SIZE.has(w))) continue;
     const i = armOf(rest), arm = p.arms.find(a => same(a.name) === rest) || (p.arms.length === 2 && i !== null ? p.arms[i] : null);
     if (!rest) out.total ??= n; else if (arm) out[arm.id] ??= n;
@@ -58,7 +58,7 @@ export function runChecks(p, { arm = a => a.name, t = s => s } = {}) {
   };
   // Every row with numbers in it, its cells read once.
   const kinds = Object.fromEntries(p.outcomes.map(o => [o.id, o])), rows = p.rows.filter(r => r.study && kinds[r.outcome]).map(r => {
-    const c = {}; for (const a of arms) if (filled(r.cells[a.id])) c[a.id] = Object.fromEntries(['mean', 'sd', 'n', 'event'].map(k => [k, num(r.cells[a.id][k])]));
+    const c = {}; for (const a of arms) if (filled(r.cells[a.id])) c[a.id] = Object.fromEntries(['mean', 'sd', 'n', 'event'].map(k => [k, num(r.cells[a.id][k], k === 'n' || k === 'event')]));
     return { r, id: r.id, study: r.study, time: same(r.time), o: kinds[r.outcome], c, on: Object.keys(c) };
   }).filter(x => x.on.length);
   const of = o => rows.filter(x => x.o === o), sameTime = (x, y) => x.time === y.time || !x.time || !y.time;

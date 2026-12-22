@@ -25,6 +25,8 @@ const NO = {
   order: 'These numbers are in an impossible order. Check them against the paper.',
   level: 'Pooled can convert 90%, 95% and 99% CIs, not {x}%.',
   smd: 'This is an SMD, so there is nothing to convert. Pool it with its SE as a generic effect.',
+  geometric: 'This is a geometric mean, so its CI and SD belong on a log scale. Pooled cannot turn it into an ordinary mean and SD.',
+  rd: 'This is a difference in risks or percentages between two groups, so it has no SD. Type the events and people of each group instead, or pool it with its CI in the “Ratios from papers” data type.',
   median_diff: 'This is a difference between medians. No method here turns it into means and SDs.',
   median_ci: 'This is the CI of a median. No method here turns it into a mean and SD, so look for the IQR or range.',
   mean_iv: 'This is a mean with an IQR or range. The methods here need the median, so check which one the paper gives.',

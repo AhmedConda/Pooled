@@ -141,8 +141,8 @@ const PERCENT = f => Math.max(...f.y.map(m => Math.abs(val(m.v)))) > 1.5 ? 100 :
 export function trace(img, at, f) {
   const [a, b] = f.y, [c, d] = f.x, x0 = Math.min(c.x, d.x), x1 = Math.max(c.x, d.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), s = scales(f), top = PERCENT(f);
   // The curve starts at time 0, and lies between 0 and 100% even when the marks do not reach that far.
-  const zero = s.x.error ? null : x0 - (s.x.value({ x: x0, y: y1 }) - 0) / s.x.per({ x: x0, y: y1 }), rows = s.y.error ? [y0, y1] : [0, top].map(v => y1 - (v - s.y.value({ x: x0, y: y1 })) / s.y.per({ x: x0, y: y1 })), pad = 0.012 * (y1 - y0) + 2;
-  const r = traceLine(img, at, { left: (zero ?? x0) - 1, right: x1 + 0.35 * (x1 - x0), top: Math.min(...rows) - pad, bottom: Math.max(...rows) + pad, rising: f.km.dir === 'up' }); if (r.error) return r;
+  const zero = s.x.error ? null : x0 - (s.x.value({ x: x0, y: y1 }) - 0) / s.x.per({ x: x0, y: y1 }), rows = s.y.error ? [y0, y1] : [0, top].map(v => y1 - (v - s.y.value({ x: x0, y: y1 })) / s.y.per({ x: x0, y: y1 })), pad = 0.012 * (y1 - y0) + 2;   // less below 0, or in a small picture the axis itself is taken for a line at 0
+  const r = traceLine(img, at, { left: (zero ?? x0) - 1, right: x1 + 0.35 * (x1 - x0), top: Math.min(...rows) - pad, bottom: Math.max(...rows) + Math.max(2, 0.012 * (y1 - y0)), rising: f.km.dir === 'up' }); if (r.error) return r;
   const gaps = r.hidden.map(l => l.map(x => ({ x, y: y1 }))); return { pts: r.pts, gaps, hidden: gaps.map(l => l.map(s.x.value)).filter(([, to]) => to > 0) };
 }
 // The times between which a traced line was hidden, leaving out what has been mended with a point since.
@@ -228,6 +228,9 @@ export function survival(f) {
     } else out.lack = 'n';
   }
   if (bad.length) out.bad = bad;
+  // Methods 10 to 12 add up a few long stretches, and can be absurd when few people have the event. Marked when they are far from the best one.
+  for (const m of out.methods) m.far = Math.abs(m.lnhr - out.methods[0].lnhr) > Math.log(1.5);
+  if (out.methods.some(m => m.far)) out.notes.push({ code: 'far', text: ['A method marked below gives an HR more than 1.5 times away from the first one. That happens when few people have the event or a curve drops steeply. Do not use it here.'] });
   out.main = out.methods.find(m => m.id === k.use) || out.methods[0] || null;
   if (out.main?.id === 'km') out.notes = out.notes.filter(x => x.code !== 'steep');   // that limit is for methods 11 and 12
   const said = readNumber(k.hr); if (said !== null && !(Number.isFinite(said) && said > 0)) out.bad = [...(out.bad || []), { code: 'number', field: 'hr', text: ['Type a number above 0, such as 0.72.'] }];

@@ -114,6 +114,7 @@ await step('group sizes that disagree', () => {
 });
 await step('more events than people', () => {
   check('flagged', says(table({ 'Nausea #': ['Ash 2020 | | 722 101 | 3 100'] }), 'events'), ['Ash 2020: Intervention: 722 events in 101 people.']);
+  check('thousands with a comma', says(table({ 'Nausea #': ['Ash 2020 | | 2,345 1,234 | 3 100'] }), 'events').length, 1); check('and a comma that is right', run(table({ 'Nausea #': ['Ash 2020 | | 234 1,234 | 3 1,200'] }), 'events').length, 0);
   check('everyone is possible', run(table({ 'Nausea #': ['Ash 2020 | | 101 101 | 3 100'] }), 'events').length, 0);
 });
 await step('does not fit the scale', () => {

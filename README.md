@@ -115,7 +115,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **What it reads:** points or lines, bars and box plots, with an upright or level axis, plain or log. *The picture is tilted* corrects a crooked scan.
 - **SD:** from bars that show an SD, SE or 95% CI, or from a median with its IQR (Luo 2018 and Wan 2014) or a box plot. If the paper does not say what the bars show, there is no SD.
 - **How exact:** in the tests, clicks on whole pixels give means within 1% of the true values. Error bars are short, so an SD read from them is less exact.
-- **Survival curves:** mark both axes, then click each line once. `trace.js` follows it by its colour, past censoring ticks, dashes, other lines, and paler confidence limits or bands; or click each drop by hand. With the numbers at risk the patients are rebuilt (below), and Tierney's methods 11 and 12 (Williamson 2002) are shown beside them; with only the length of follow-up, from method 10 (Parmar 1998), marked *low confidence*. All that fit are shown side by side.
+- **Survival curves:** mark both axes, then click each line once. `trace.js` follows it by its colour, past censoring ticks, dashes, other lines, and paler confidence limits or bands; or click each drop by hand. With the numbers at risk the patients are rebuilt (below), and Tierney's methods 11 and 12 (Williamson 2002) are shown beside them; with only the length of follow-up, from method 10 (Parmar 1998), marked *low confidence*. All that fit are shown side by side. One that is more than 1.5 times away from the first is marked, with a warning.
 - **Rebuilt patients:** `patients.js` turns each curve and its numbers at risk back into a list of patients (Guyot 2012) and fits a Cox model, with ties by Efron's method like `coxph`. Their own curves are drawn dashed over the figure, and the list can be downloaded. Total events and the paper's own HR are optional: the first sharpens the end of the curve, the second is only compared.
 - **How that is checked:** `tests/patients.html` has seven real or made-up trials whose patients are known. The rebuilt ln(HR) has to be within 0.1 SE of the patients' own Cox model, and close to what the R package `IPDfromKM` rebuilds from the same readings.
 - **Hidden stretches:** where a line lies behind another it is read from the one on top, if the two meet at both ends. A point clicked there takes over.
@@ -131,6 +131,11 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Two computers:** the database gives every change of contents a new `version`, and a save names the version it started from. If that is not the newest, nothing is written and the page asks: keep both, open the saved one, or replace it. A figure changed here and never saved is kept beside the one that is opened.
 - **Limits, for every plan:** 50 projects, 4 MB for each table, 100 figures in a project, 5 MB a picture, 50 MB and 500 pictures for each person. They are in `supabase/projects.sql`; the page's own copies are in `LIMITS` and the messages in `project-page.js`.
 - **Pictures** are named by their SHA-256, so an unchanged one is sent once. Deleting a project removes the ones no other project uses, once Undo is no longer offered; any left over go the next time the list is opened, once they are a day old. Deleting an account removes them all first, through the Storage API, and stops if any is left: `delete_my_account()` cannot remove them.
+
+## Pasting into the extraction table
+
+- **One row for each arm** (a column headed *Arm*, *Group* or *Treatment*): the arms are put side by side, whatever their order in the sheet. With more than six different names, the arms are sorted within each study into Intervention, Control and Arm 3, and the real names are kept under *Study details*.
+- **The site open in two tabs:** each tab takes over what the other saved. Undo in that tab starts again from there.
 
 ## Exporting from the extraction table
 

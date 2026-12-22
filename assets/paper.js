@@ -33,10 +33,11 @@ function clean(raw) {
 }
 
 // ---- 2. the words, each turned into a one-letter mark
-// M median, A mean, Q quartiles, R range, C confidence interval, S SD, E SE, D a difference, 1 Q1, 3 Q3, < minimum, > maximum
+// V a difference in risks, M median, A mean, Q quartiles, R range, C confidence interval, S SD, E SE, D a difference, 1 Q1, 3 Q3, < minimum, > maximum
 const WORDS = [
   [/\b(?:the )?median (?:pre\S* to post\S* )?differences?\b/gi, 'X'],
   [/\b(?:SMD|standardi[sz]ed mean differences?|(?:cohen|hedges)\S* [dg])(?![a-z])/gi, 'Z'],
+  [/\b(?:absolute )?risk (?:differences?|reductions?)(?:\s*[[(]\s*A?R[DR]\s*[\])])?|\bdifferences? (?:in|between|of) (?:the )?(?:risks?|proportions|percentages|rates)\b/gi, 'V'], [/\b(?:RD|ARR)\b/g, 'V'],
   [/\b(?:mean )?differences?(?: (?:in|between|of) (?:the )?means)?(?:\s*[[(]\s*W?MD\s*[\])])?|\bW?MD\b/g, 'D'],
   [/\b(?:Mean )?[Dd]ifferences?\b/g, 'D'],
   [/\b(?:1st|first|lower|25(?:th)?)\s*(?:%|percentiles?|quartile)?\s*(?:,|–|to|and|\/)?\s*(?:the )?(?:3rd|third|upper|75(?:th)?)\s*(?:%|percentiles?|quartiles?)|\bP25\s*(?:,|–|to)\s*P75\b|\bQ1\s*(?:,|–|to)\s*Q3\b|\b(?:inter\s?)quartile(?:s| ranges?)?(?:\s*[[(]\s*IQR\s*[\])])?|\bIQRs?\b|\bquartiles\b|çeyrekler ?arası (?:aralık|açıklık)|المدى الربيعي/gi, 'Q'],
@@ -48,12 +49,12 @@ const WORDS = [
   [/standard deviations?|\bs\.?d\.?(?!\p{L})|\bSS\b|standart sapma|الانحراف المعياري/giu, 'S'],
   [/\bmeans?\b|\baverage\b|\bortalama\b|المتوسط/gi, 'A'],
 ];
-const RATIO = { OR: /odds ratios?/i, HR: /hazards? ratios?/i, RR: /(?:risk|rate) ratios?|relative risks?/i };
+const RATIO = { IRR: /incidence (?:density )?rate ratios?/i, GMR: /geometric mean (?:\S+ )?ratios?|ratios? of (?:the )?geometric means/i, OR: /odds ratios?/i, HR: /hazards? ratios?/i, RR: /(?:risk|rate) ratios?|relative risks?/i };
 const UNIT = '(?:h|hrs?|hours?|min(?:ute)?s?|days?|weeks?|months?|years?|yrs?)\\b';
 const PEOPLE = '(?:patients|participants|subjects|people|persons|women|men|parturients|children|adults|cases)\\b';
 
 function words(s) {
-  const f = { sm: null, level: null, p: null, op: null, n: null, share: false };
+  const f = { sm: null, level: null, p: null, op: null, n: null, share: false, geo: false };
   const cut = (re, fn) => { s = s.replace(re, (...m) => { const r = fn?.(...m); return r === undefined ? ' ' : r; }); };
   const setP = (m, op, x) => { f.p ??= show(Number(x.replace(',', '.'))); f.op ??= op; };
   cut(/\bP5(\.\d+)/g, (m, x) => setP(m, '=', x));                       // "P=.001" and "P<.001" from fonts that lose their signs
@@ -70,7 +71,8 @@ function words(s) {
   cut(new RegExp(`(?:(?<!\\d\\s*)(?:of|among)|\\bin|,)\\s*(\\d+) ${PEOPLE}`, 'gi'), (m, x) => { addN(m, x); f.total = true; });
   if (new Set(ns).size === 1) f.n = ns[0];
   for (const k in RATIO) cut(new RegExp(`(?:adjusted )?(?:${RATIO[k].source})(?:\\s*[[(]\\s*a?${k}\\s*[\\])])?`, 'gi'), () => { f.sm ??= k; });
-  cut(/(?<!\p{L})[ac]?(OR|HR|RR)(?!\p{L})/gu, (m, k) => { f.sm ??= k; }); cut(/^\s*(or|hr|rr)(?=[\s:=]+\d)/i, (m, k) => { f.sm ??= k.toUpperCase(); });
+  cut(/(?<!\p{L})[ac]?(IRR|GMR|OR|HR|RR)(?!\p{L})/gu, (m, k) => { f.sm ??= k; });
+  cut(/\bgeometric(?=[\s-]+(?:\S+\s+)?(?:means?|SD|standard)\b)|\bGSD\b|\bGM[TC]s?\b|\bgeometrik\b|الهندسي/gi, () => { f.geo = true; }); cut(/^\s*(or|hr|rr|irr|gmr)(?=[\s:=]+\d)/i, (m, k) => { f.sm ??= k.toUpperCase(); });
   cut(new RegExp(`[(]\\s*\\d+(?:\\s*(?:–|to)\\s*\\d+)?\\s*${UNIT}\\s*[)]`, 'gi'));                            // when it was measured
   cut(new RegExp(`\\b(?:at|after|within|first|last|during|over|until|by)\\s+(?:the\\s+)?(?:(?:first|last)\\s+)?\\d+(?:\\.\\d+)?(?:\\s*(?:–|to)\\s*\\d+)?\\s*${UNIT}`, 'gi'));
   cut(/\b(?:table|figure|fig\.?|group|arm|day|week|month|visit|phase|grade|type|site|page|ref\.?)\s*\d+\b/gi);
@@ -184,7 +186,9 @@ export function readPaper(text, { answers = {}, want } = {}) {
   if (r.par !== undefined && (r.sp || r.iv.length || r.pct !== undefined || r.frac)) return no('extra');
   if ((r.frac || r.pct !== undefined) && !r.sp && r.iv.some(v => v.k !== 'C' && (r.frac || r.c !== undefined || num(r.pct) < num(v.lo) || num(r.pct) > num(v.hi)))) return no('extra');
   if (has('Z')) return no('smd');
+  if (has('V') || (has('D') && r.pct !== undefined && r.c === undefined)) return no('rd');
   if (has('X')) return no('median_diff');
+  if (f.geo && !f.sm) return no('geometric');
   if (f.sm) {
     const v = r.iv[0]; if (!v || r.c === undefined) return no('ratio_ci');
     if (!['90', '95', '99'].includes(level)) return no('level', { x: level });

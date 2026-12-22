@@ -182,6 +182,25 @@ export function merge(old, read, { name = '' } = {}) {
   return out;
 }
 
+// ---- adding results read from a graph: { study, outcome, rows: [{ arm, time, cell, src }] } (graph.js, rows)
+// → { p, numbers, replaced, outcome }. In a table with no results yet, the graph's arm names take the place of the ones Pooled gives.
+export function take(old, { study, outcome, rows }) {
+  const p = structuredClone(old), out = { p, numbers: 0, replaced: 0 }, names = [...new Set(rows.map(r => r.arm))], arm = n => p.arms.find(a => same(a.name) === same(n));
+  if (!p.rows.length) for (const n of names.filter(n => !arm(n))) {
+    const free = p.arms.filter((a, i) => a.name === ['Intervention', 'Control'][i] && !names.some(x => same(x) === same(a.name))), a = armOf(n) === 1 ? free.find(x => armOf(x.name) === 1) : free[0]; if (a) a.name = n;
+  }
+  for (const n of names) if (!arm(n)) p.arms.push({ id: nextId(p, 'a'), name: tidy(n) });
+  let st = findStudy(p, study); if (!st) p.studies.push(st = { name: tidy(study), info: {} });
+  let o = p.outcomes.find(x => x.kind === 'mean' && same(x.name) === same(outcome)); if (!o) p.outcomes.push(o = { id: nextId(p, 'o'), name: tidy(outcome), kind: 'mean' }); out.outcome = o.id;
+  for (const r of rows) {
+    let row = p.rows.find(x => x.study === st.name && x.outcome === o.id && same(x.time) === same(r.time));
+    if (!row) { row = { id: nextId(p, 'r'), study: st.name, outcome: o.id, time: r.time, cells: {} }; const last = p.rows.findLastIndex(x => x.study === st.name && x.outcome === o.id); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row); }
+    const c = row.cells[arm(r.arm).id] ??= {}; for (const k in r.cell) { out.numbers++; if (c[k] && c[k] !== r.cell[k]) out.replaced++; }
+    row.cells[arm(r.arm).id] = { ...c, ...r.cell, src: { ...r.src } };
+  }
+  return out;
+}
+
 export function renameStudy(p, from, to) {
   const name = tidy(to), hit = findStudy(p, name), st = p.studies.find(s => s.name === from);
   if (!name || !st || (hit && hit !== st)) return false;

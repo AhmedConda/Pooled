@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Graph reader checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Graph reader checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host" class="cv-band"></div>
+<script type="module">
+// Checks the graph reader: the sums (assets/graph.js), then the page (assets/graph-page.js), used as a
+// person would. R drew the test figures from known numbers and noted where each one lies in the picture
+// (tools/graph/figures.R), so the right answers do not come from Pooled.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const near = (label, got, want, tol) => check(label, got, `${want} ± ${tol}`, typeof got === 'number' && Math.abs(got - want) <= tol);
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const G = await load('graph.js'), X = await load('extract.js'), C = await load('convert.js');
+const FIG = await fetch(`graph/figures.json?t=${Date.now()}`).then(r => r.json());
+const at = (x, y) => ({ x, y }), round = p => at(Math.round(p.x), Math.round(p.y));
+
+// ---- the axis
+const up = (a, b, o) => G.axis([{ x: 50, y: 400, v: a }, { x: 50, y: 100, v: b }], o);
+await step('axis', () => {
+  const y = up(0, 10); near('a point halfway', y.value(at(700, 250)), 5, 1e-9); near('one pixel', y.per(at(0, 250)), 10 / 300, 1e-9);
+  near('beyond the marks', y.value(at(0, 70)), 11, 1e-9);
+  near('marks given in the other order', up(10, 0).value(at(0, 100)), 0, 1e-9);
+  near('log axis, halfway', up(1, 100, { log: true }).value(at(0, 250)), 10, 1e-9);
+  near('log axis, one pixel', up(1, 100, { log: true }).per(at(0, 250)), 10 * Math.log(100) / 300, 1e-3);
+  check('blank value', up(null, 10).error, 'missing'); check('no marks', G.axis([]).error, 'missing'); check('same value twice', up(5, 5).error, 'same');
+  check('log of 0', up(0, 10, { log: true }).error, 'log'); check('log of a negative', up(-1, 10, { log: true }).error, 'log');
+  check('marks on top of each other', G.axis([{ x: 5, y: 5, v: 0 }, { x: 6, y: 9, v: 1 }]).error, 'close');
+  // A hand is never perfectly level: a mark clicked 3 pixels to the side must not tilt the whole axis.
+  const hand = G.axis([{ x: 50, y: 400, v: 0 }, { x: 53, y: 100, v: 10 }]); near('a sideways slip does no harm', hand.value(at(850, 250)), 5, 1e-9);
+  check('marks that are not on one axis', G.axis([{ x: 50, y: 400, v: 0 }, { x: 250, y: 200, v: 10 }]).error, 'level');
+  near('a flat axis', G.axis([{ x: 100, y: 500, v: 0 }, { x: 400, y: 501, v: 30 }]).value(at(200, 90)), 10, 1e-9);
+});
+await step('tilted scan', () => {
+  const turn = (p, a = 3 * Math.PI / 180) => at(p.x * Math.cos(a) - p.y * Math.sin(a), p.x * Math.sin(a) + p.y * Math.cos(a)), f = FIG.line;
+  const m = l => l.map(k => ({ ...turn(k), v: k.v })), y = G.axis(m(f.y), { tilt: true }), both = G.scales({ tilt: true, xon: true, y: m(f.y), x: m(f.x) });
+  for (const p of f.points) { near(`tilted ${p.g} ${p.x}`, y.value(turn(p.at.m)), p.m, 1e-6); near(`tilted, both axes ${p.g} ${p.x}`, both.y.value(turn(p.at.m)), p.m, 1e-6); near(`tilted, time ${p.g} ${p.x}`, both.x.value(turn(p.at.m)), p.x, 1e-6); }
+});
+
+// ---- readings
+const typed = l => l.map(m => ({ ...m, v: String(m.v) }));   // values are kept as they were typed
+const plot = (name, o = {}) => ({ ...G.empty(), kind: 'xy', err: 'se', ends: 2, y: typed(FIG[name].y), x: typed(FIG[name].x || []), groups: [...new Set(FIG[name].points.map(p => p.g))].map(n => ({ name: n, n: '40' })), ...o });
+const items = (f, l, how = p => p) => { f.items = l.map(p => ({ g: f.groups.findIndex(g => g.name === p.g), time: p.time || '', p: Object.fromEntries(Object.entries(p.at).map(([k, v]) => [k, how(v)])) })); return f; };
+await step('line figure', () => {
+  const pts = FIG.line.points, f = items(plot('line', { xon: true }), pts), r = f.items.map(i => G.measure(f, i));
+  pts.forEach((p, i) => { near(`mean ${i}`, r[i].mean, p.m, 1e-6); near(`time ${i}`, r[i].x, p.x, 1e-6); near(`SD from SE ${i}`, r[i].sd, p.err * Math.sqrt(40), 1e-5); check(`no warning ${i}`, r[i].flags, []); });
+  const g = items(plot('line'), pts, round).items.map(i => G.measure(f, i));   // clicks on whole pixels
+  pts.forEach((p, i) => { near(`mean from whole pixels ${i}`, g[i].mean, p.m, p.m / 100); near(`SE from whole pixels ${i}`, g[i].half, p.err, .1); });
+});
+await step('bars', () => {
+  const f = items(plot('bar', { kind: 'bar', err: 'sd', ends: 1 }), FIG.bar.points, round); FIG.bar.points.forEach((p, i) => { const r = G.measure(f, f.items[i]); near(`bar ${i}`, r.mean, p.m, p.m / 100); near(`bar SD ${i}`, r.sd, p.err, .6); });
+  const flat = items(plot('flat', { kind: 'bar', err: 'sd', ends: 1 }), FIG.flat.points); FIG.flat.points.forEach((p, i) => { const r = G.measure(flat, flat.items[i]); near(`flat bar ${i}`, r.mean, p.m, 1e-6); near(`flat bar SD ${i}`, r.sd, p.err, 1e-6); });
+});
+await step('log', () => {
+  const f = items(plot('log', { err: 'ci', log: true }), FIG.log.points); FIG.log.points.forEach((p, i) => { const r = G.measure(f, f.items[i]); near(`titre ${i}`, r.mean, p.m, 1e-6); near(`titre limits ${i}`, r.hi - r.lo, p.hi - p.lo, 1e-6); near(`SD from CI ${i}`, r.sd, C.sdFromCI({ lower: p.lo, upper: p.hi, n: 40 }).sd, 1e-6); });
+  near('SD from CI against R', G.measure(f, f.items[0]).sd, 9.067728, 1e-5);
+  const off = { ...f, log: false }; check('a log axis read as a plain one shows', off.items.map(i => G.measure(off, i).flags.some(x => x.code === 'uneven')).includes(true), true);
+});
+await step('boxes', () => {
+  const f = items(plot('box', { kind: 'box', whisk: 'range' }), FIG.box.points); f.groups[1].n = '42';
+  FIG.box.points.forEach((p, i) => { const r = G.measure(f, f.items[i]), [min, q1, med, q3, max] = p.five, c = C.fromMedian({ min, q1, med, q3, max, n: [40, 42][i] }); ['min', 'q1', 'med', 'q3', 'max'].forEach((k, j) => near(`box ${k} ${i}`, r[k], p.five[j], 1e-6)); near(`box mean ${i}`, r.mean, c.mean.luo, 1e-6); near(`box SD ${i}`, r.sd, c.sd.shi, 1e-6); check(`box method ${i}`, r.by, 'Luo / Shi'); });
+  const q = { ...f, whisk: 'other' }, r = G.measure(q, q.items[0]), c = C.fromMedian({ q1: 1.5, med: 4.8, q3: 8.1, n: 40 }); near('whiskers that are not the range are left out', r.sd, c.sd.wan, 1e-6); check('and not read', r.max, undefined); check('method', r.by, 'Luo / Wan');
+});
+await step('kinds of error bar', () => {
+  const p = FIG.line.points[1], one = (o, n = '40') => { const f = items(plot('line', o), [p]); f.groups[0].n = n; return G.measure(f, f.items[0]); };
+  near('SD bars', one({ err: 'sd' }).sd, .28, 1e-6); near('SD bars need no n', one({ err: 'sd' }, '').sd, .28, 1e-6);
+  check('SE bars need n', [one({}, '').sd, one({}, '').need], [null, 'n']); check('n of 1', one({}, '1').need, 'n'); check('n that is not a number', one({}, 'x').need, 'n'); check('n of 40.5', one({}, '40.5').need, 'n');
+  check('not stated: no SD', [one({ err: 'unsure' }).sd, one({ err: 'unsure' }).need], [null, 'err']); check('no bars: no SD', [one({ err: 'none' }).sd, one({ err: 'none' }).need], [null, null]);
+  const q = one({ err: 'iqr' }), c = C.fromMedian({ q1: 3.82, med: 4.1, q3: 4.38, n: 40 }); near('median and IQR', q.sd, c.sd.wan, 1e-5); near('mean from median', q.mean, c.mean.luo, 1e-5); check('median method', q.by, 'Luo / Wan'); check('median needs n for both', [one({ err: 'iqr' }, '').mean, one({ err: 'iqr' }, '').need], [null, 'n']);
+});
+await step('warnings', () => {
+  const f = plot('line'), Y = v => 489.6148 - v * 44.96296, it = (m, hi, lo) => { f.items = [{ g: 0, time: '', p: { m: at(300, Y(m)), ...(hi === undefined ? {} : { hi: at(300, Y(hi)) }), ...(lo === undefined ? {} : { lo: at(300, Y(lo)) }) } }]; return G.measure(f, f.items[0]); }, codes = r => r.flags.map(x => x.code);
+  check('even bars', codes(it(5, 6, 4)), []); check('uneven bars', codes(it(5, 7, 4.5)), ['uneven']); check('one pixel off is not uneven', codes(it(5, 6 + 1 / 45, 4)), []);
+  check('the ends the other way round', [it(5, 4, 6).sd > 0, codes(it(5, 4, 6))], [true, []]);
+  check('the mean outside its bar', [it(5, 7, 6).error, it(5, 7, 6).sd], ['order', null]);
+  check('past the marks', codes(it(11.2, 11.5, 10.9)), ['outside']); check('just past a mark', codes(it(10.1, 10.2, 10)), []);
+  f.ends = 1; check('one end, up', it(5, 6).half.toFixed(3), '1.000'); check('one end, down', it(5, 4).half.toFixed(3), '1.000');
+  const b = items(plot('box', { kind: 'box', whisk: 'range' }), FIG.box.points.slice(0, 1)); [b.items[0].p.q1, b.items[0].p.q3] = [b.items[0].p.q3, b.items[0].p.q1]; near('box clicked upside down', G.measure(b, b.items[0]).q1, 1.5, 1e-6);
+  b.items[0].p.med = b.items[0].p.max; b.items[0].p.max = at(306, 300); check('a median outside its box', G.measure(b, b.items[0]).error, 'order');
+  f.items = [{ g: 0, time: '1 h', p: {} }, { g: 0, time: ' 1 H', p: {} }, { g: 1, time: '1 h', p: {} }]; check('same group and time twice', G.twice(f), []); f.items.forEach(i => { i.p = { m: at(1, 1) }; }); f.ends = 2; f.err = 'none'; check('same group and time twice, once read', G.twice(f), [0, 1]);
+});
+await step('rounding', () => {
+  const f = items(plot('line'), FIG.line.points, round), r = G.measure(f, f.items[1]); check('no more decimals than the picture has', /^\d\.\d\d$/.test(r.show.mean) && /^\d\.\d\d\d?$/.test(r.show.sd), true);
+  const big = up(0, 6000), g = { ...f, y: [{ x: 50, y: 400, v: 0 }, { x: 50, y: 100, v: 6000 }], items: [{ g: 0, time: '', p: { m: at(0, 250), hi: at(0, 240), lo: at(0, 260) } }] }; check('large values', G.measure(g, g.items[0]).show.mean, '3000'); check('unused', !!big, true);
+});
+
+// ---- what to click next
+await step('next click', () => {
+  const f = { ...G.empty(), kind: 'xy', err: 'se', ends: 2, xon: true }, say = () => { const n = G.next(f); return n.axis ? `${n.axis}${n.i}` : `${n.item}.${n.key}`; }, put = () => G.place(f, at(10 + 50 * Math.random(), 10));
+  const seen = []; for (let i = 0; i < 8; i++) { seen.push(say()); put(); } check('order of clicks', seen, ['y0', 'y1', 'x0', 'x1', '0.m', '0.hi', '0.lo', '1.m']);
+  f.items[1].skip = true; check('a point without a bar', say(), '2.m'); f.kind = 'box'; f.whisk = 'range'; f.items = []; check('a box, low to high', [0, 1, 2, 3, 4].map(() => { const s = say(); put(); return s; }), ['0.min', '0.q1', '0.med', '0.q3', '0.max']);
+  const t = { ...G.empty(), kind: 'bar', err: 'none', y: FIG.bar.y, groups: [{ name: 'A', n: '' }, { name: 'B', n: '' }] }; t.now = { g: 0, time: 'Day 1' }; G.place(t, at(1, 1)); check('the next time starts blank', t.now, { g: 0, time: '' }); t.now.time = 'Day 2'; G.place(t, at(1, 1)); G.turn(t, 1); check('the other group starts at the first time', t.now, { g: 1, time: 'Day 1' }); G.place(t, at(1, 1)); check('and goes on to the next', t.now, { g: 1, time: 'Day 2' }); check('items', t.items.map(i => [i.g, i.time]), [[0, 'Day 1'], [0, 'Day 2'], [1, 'Day 1']]);
+});
+
+// ---- into the extraction table
+await step('sending', () => {
+  const f = items(plot('bar', { kind: 'bar', err: 'sd', ends: 1 }), FIG.bar.points), rows = G.rows(f, x => x), s = { study: 'Alder 2020', outcome: 'Pain', rows };
+  check('what is sent', [rows.length, rows[0].arm, rows[0].time, rows[0].cell], [6, 'Drug', 'Baseline', { mean: '42.5', sd: '8.4', n: '40' }]);
+  const a = X.take(X.empty(), s); check('a new table takes the arm names', a.p.arms.map(x => x.name), ['Drug', 'Placebo']); check('rows', a.p.rows.map(r => r.time), ['Baseline', 'Week 4', 'Week 12']); check('numbers', [a.numbers, a.replaced, !!X.valid(a.p)], [18, 0, true]);
+  const p = structuredClone(a.p); p.rows[0].cells[p.arms[0].id].mean = '40'; const b = X.take(p, s); check('replaces and says so', [b.replaced, b.p.rows.length, b.p.rows[0].cells[b.p.arms[0].id].mean], [1, 3, '42.5']); check('the old table is not touched', p.rows[0].cells[p.arms[0].id].mean, '40');
+  const o = X.take({ ...X.empty() }, { ...s, rows: [{ arm: 'Placebo', time: '', cell: { mean: '1', sd: '1', n: '9' }, src: { place: 'Figure 1' } }] }); check('placebo is the control', [o.p.arms.map(x => x.name), Object.keys(o.p.rows[0].cells)], [['Intervention', 'Placebo'], ['b']]); check('its source', o.p.rows[0].cells.b.src, { place: 'Figure 1' });
+  const n = X.take(a.p, { ...s, rows: [{ arm: 'High dose', time: 'Week 4', cell: { mean: '1' }, src: {} }] }); check('an arm the table does not have', n.p.arms.map(x => x.name), ['Drug', 'Placebo', 'High dose']);
+  const how = (o2, n2 = '40') => { const g = items(plot('line', o2), FIG.line.points.slice(0, 1)); g.groups[0].n = n2; return G.rows(g, (x, v) => x.replace(/\{(\w+)\}/g, (_, k) => v[k]))[0]; };
+  check('says how', how({}).src.how, 'Read from the graph. The error bars show the SE, turned into the SD with n = 40.'); check('no SD without n', how({}, '').cell, { mean: '6.8' }); check('median by', how({ err: 'iqr' }).src.by, 'Luo / Wan');
+});
+await step('saved figures', () => {
+  const f = items(plot('line'), FIG.line.points); check('a figure can be saved and read', G.valid(JSON.parse(JSON.stringify(f)))?.items.length, 8);
+  for (const [l, bad] of [['nothing', null], ['text', 'x'], ['no points', { ...f, items: 3 }], ['a point without a place', { ...f, items: [{ g: 0, time: '', p: { m: { x: 'a', y: 1 } } }] }], ['a group that is not there', { ...f, items: [{ g: 7, time: '', p: {} }] }], ['an odd kind', { ...f, kind: '<b>' }], ['odd marks', { ...f, y: [1] }]]) check(`damaged: ${l}`, G.valid(bad), null);
+  const csv = G.toCSV(f, x => x).split('\n'); check('CSV', [csv.length, csv[0].split(',').length, csv[1].split(',').length], [10, 12, 12]); f.groups[0].name = '=1+1, "x"'; check('CSV keeps formulas harmless', G.toCSV(f, x => x).includes(`"'=1+1, ""x"""`), true);
+});
+
+// ---- the page
+const { initGraph } = await load('graph-page.js'), { figureStore } = await load('graph-store.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+const used = new Set(), host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)], sleep = ms => new Promise(r => setTimeout(r, ms));
+const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m) : s; };
+const until = async (label, fn) => { for (let i = 0; i < 100; i++) { if (fn()) return true; await sleep(20); } check(label, 'never happened', 'happens'); return false; };
+let kept, table, toasts, files, went, full = false, page;
+const memory = () => { const m = new Map(); return { list: async () => [...m.values()].map(({ id, name, changed }) => ({ id, name, changed })), get: async id => structuredClone(m.get(id)), put: async r => { if (full) throw new Error('full'); m.set(r.id, structuredClone(r)); }, remove: async id => { m.delete(id); }, m }; };
+const start = (keep = false) => {
+  if (!keep) { kept = memory(); table = X.empty(); } toasts = []; files = []; went = []; host.innerHTML = '';
+  page = initGraph({ host, t, toast: s => toasts.push(s), go: x => went.push(x), save: (name, data) => files.push([name, data]), store: kept, table: { read: async () => table, take: async x => { const r = X.take(table, x); table = r.p; return r; } } }); return page.show();
+};
+const act = (a, i = 0) => { const b = $$(`[data-act="${a}"]`)[i]; if (!b) throw new Error(`no button ${a}`); b.click(); };
+const set = (sel, v) => { const e = $(sel); if (!e) throw new Error(`no box ${sel}`); if (e.type === 'checkbox') { if (e.checked !== v) e.click(); return; } e.focus(); e.value = v; if (e.tagName !== 'SELECT') e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+const png = async name => new File([await fetch(name.includes('/') ? name : `graph/${name}.png`).then(r => r.blob())], 'Figure 2.png', { type: 'image/png' });
+const open = async file => { const d = new DataTransfer(); d.items.add(file); const i = $('[data-file]'); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); return until('the figure opens', () => $('.gr-stage')); };
+// A click where a point lies, on a whole screen pixel, as a mouse gives it.
+const spot = p => { const r = $('.gr-pic').getBoundingClientRect(), c = $('.gr-pic'); return { bubbles: true, cancelable: true, clientX: Math.round(r.left + p.x / c.width * r.width), clientY: Math.round(r.top + p.y / c.height * r.height) }; };
+const click = p => $('.gr-stage').dispatchEvent(new MouseEvent('click', spot(p)));
+const key = (k, o = {}) => $('.gr-stage').dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }));
+const say = () => $('.gr-ask').textContent.trim(), cells = i => $$('tr[data-item]')[i], num = (i, k) => Number(cells(i).querySelector(`[data-v="${k}"]`).textContent);
+const setup = async (name, o, marks = FIG[name]) => { await start(); await open(await png(name)); for (const [k, v] of Object.entries(o)) set(`[data-o="${k}"]`, v); act('to-axis'); marks.y.forEach(click); marks.y.forEach((m, i) => set(`[data-mark="y${i}"]`, String(m.v))); };
+
+await step('first visit', async () => {
+  await start(); check('explains itself', [!!$('h2'), !!$('[data-file]'), !!$('[data-act="example"]'), !!$('.gr-stage')], [true, true, true, false]);
+  await open(await png('line')); check('starts with the plot', $('[data-step][aria-current]').dataset.step, 'plot'); check('one step at a time', [!!$('[data-mark]'), !!$('[data-now]'), !!$('table')], [false, false, false]);
+  act('to-axis'); check('asks what is missing', [$('[data-step][aria-current]').dataset.step, $$('[aria-invalid]').map(e => e.dataset.o)], ['plot', ['kind']]);
+  set('[data-o="kind"]', 'xy'); check('the message goes', $$('[aria-invalid]').length, 0); act('to-axis'); check('what the bars show has no default', $$('[aria-invalid]').map(e => e.dataset.o), ['err']);
+  const first = say(); set('[data-o="err"]', 'sd'); check('the help moves on once this is answered', say() !== first, true);
+  click({ x: 100, y: 100 }); check('a click does nothing yet', $$('.gr-dot').length, 0);
+});
+await step('a line plot, both axes', async () => {
+  await start(); await open(await png('line')); set('[data-o="kind"]', 'xy'); set('[data-o="err"]', 'se'); set('[data-tick="xon"]', true); act('to-axis');
+  const asks = [say()]; for (const m of [...FIG.line.y, ...FIG.line.x]) { click(m); asks.push(say()); } check('says what to click each time', new Set(asks).size, 5); check('four marks', $$('.gr-dot').length, 4);
+  act('to-points'); check('waits for the values', [$('[data-step][aria-current]').dataset.step, $$('[aria-invalid]').length], ['axis', 4]);
+  for (const [a, l] of [['y', FIG.line.y], ['x', FIG.line.x]]) l.forEach((m, i) => set(`[data-mark="${a}${i}"]`, String(m.v))); act('to-points'); check('on to the points', $('[data-step][aria-current]').dataset.step, 'points');
+  const T = ['0 h', '6 h', '12 h', '24 h'], pts = FIG.line.points; check('names the group', say().includes('Intervention'), true);
+  for (const [i, p] of pts.entries()) { if (i === 4) { set('[data-now="g"]', '1'); check('offers the first time again', $('[data-now="time"]').value, '0 h'); } if (i < 4) set('[data-now="time"]', T[i]); else check(`offers the time ${i}`, $('[data-now="time"]').value, T[i - 4]); for (const k of ['m', 'hi', 'lo']) click(p.at[k]); }
+  check('eight readings', $$('tr[data-item]').length, 8); check('SD waits for n', [cells(0).querySelector('[data-v="sd"]').textContent, $$('.gr-need').length > 0], ['', true]);
+  set('tr[data-item="0"] [data-i="n"]', '40'); check('n is for the whole group', cells(3).querySelector('[data-i="n"]').value, '40'); set('tr[data-item="4"] [data-i="n"]', '41');
+  pts.forEach((p, i) => { near(`figure read within 1%: mean ${i}`, num(i, 'mean'), p.m, p.m / 100); near(`time ${i}`, num(i, 'x'), p.x, .24); near(`SD ${i}`, num(i, 'sd'), p.err * Math.sqrt(i < 4 ? 40 : 41), .1 * Math.sqrt(41)); });
+  set('[data-s="study"]', 'Alder 2020'); act('send'); check('needs an outcome', [Object.keys(table.outcomes).length, $$('[aria-invalid]').map(e => e.dataset.s)], [0, ['outcome']]); set('[data-s="outcome"]', 'Pain score'); set('[data-s="place"]', 'Figure 2'); act('send'); await until('sent', () => table.rows.length === 4);
+  const c = table.rows[1].cells.a; check('in the table', [table.rows.map(r => r.time), table.arms.map(a => a.name), c.n, c.src.place, !!c.src.fig, /SE/.test(c.src.how)], [T, ['Intervention', 'Control'], '40', 'Figure 2', true, true]); check('says so', toasts.length, 1); check('a saved table can hold it', !!X.valid(table), true);
+  act('send'); await sleep(60); check('sending again changes nothing', table.rows.length, 4); act('table'); check('goes to the table', went, ['table']);
+});
+await step('correcting', async () => {
+  await setup('line', { kind: 'xy', err: 'sd' }); act('to-points'); const p = FIG.line.points[2]; set('[data-now="time"]', '12 h'); click(at(p.at.m.x, p.at.m.y + 9)); const y0 = $('.gr-dot.on').style.top; for (let i = 0; i < 8; i++) key('ArrowUp'); check('arrow keys move the last point', $('.gr-dot.on').style.top !== y0, true);
+  click(p.at.hi); click(p.at.lo); near('moved by half pixels', num(0, 'mean'), p.m - 5 / 44.96, .02); key('ArrowDown', { shiftKey: true }); check('the bar changes', num(0, 'sd') > p.err, true); act('undo'); near('undo', num(0, 'sd'), p.err, .02);
+  act('nudge-up'); check('buttons move it too', !!$('.gr-dot.on'), true); act('undo'); act('undo'); check('undo takes the last click back', $$('.gr-dot').length, 4);
+  click(p.at.lo); act('del'); check('a reading can go', [$$('tr[data-item]').length, $$('.gr-dot').length], [0, 2]); act('undo'); check('and come back', $$('tr[data-item]').length, 1);
+  key('Enter'); check('a point can be placed with the keyboard', $$('.gr-dot').length, 6); act('no-bar'); check('a point without a bar', [$$('tr[data-item]').length, say().includes('Intervention')], [2, true]);
+  act('step', 1); set('[data-mark="y1"]', '20'); near('changing the axis changes the readings', num(0, 'mean'), 2 * (p.m - 5 / 44.96), .05);
+});
+await step('axis messages', async () => {
+  await setup('bar', { kind: 'bar', err: 'sd' }); set('[data-mark="y1"]', '0'); act('to-points'); check('two marks with one value', [$('[data-step][aria-current]').dataset.step, !!$('.gr-bad').textContent], ['axis', true]);
+  set('[data-mark="y1"]', '1,000'); check('one or a thousand?', /1.000/.test($('[data-err="y1"]').textContent), true); set('[data-mark="y1"]', '60'); set('[data-tick="log"]', true); check('no 0 on a log axis', !!$('.gr-bad').textContent, true); set('[data-tick="log"]', false); check('fine again', $('.gr-bad').textContent, '');
+  act('again', 1); check('a mark can be clicked again', $$('.gr-dot').length, 1); click(FIG.bar.y[1]); check('and keeps its value', $('[data-mark="y1"]').value, '60'); act('to-points'); check('goes on', $('[data-step][aria-current]').dataset.step, 'points');
+});
+await step('bars, boxes, a log axis and a flat axis', async () => {
+  await setup('bar', { kind: 'bar', err: 'sd' }); act('to-points'); for (const p of FIG.bar.points.slice(0, 2)) { click(p.at.m); click(p.at.hi); } check('one end is enough for a bar', $$('tr[data-item]').length, 2); FIG.bar.points.slice(0, 2).forEach((p, i) => { near(`bar ${i}`, num(i, 'mean'), p.m, p.m / 100); near(`its SD ${i}`, num(i, 'sd'), p.err, .6); });
+  check('same group and time twice', $$('.gr-twice').length > 0, true); set('[data-s="study"]', 'A'); set('[data-s="outcome"]', 'B'); act('send'); await sleep(60); check('is not sent', table.rows.length, 0); set('tr[data-item="1"] [data-i="g"]', '1'); check('until it is put right', $$('.gr-twice').length, 0);
+  await setup('box', { kind: 'box', whisk: 'range' }); act('to-points'); for (const k of ['min', 'q1', 'med', 'q3', 'max']) click(FIG.box.points[0].at[k]); set('tr[data-item="0"] [data-i="n"]', '40'); const c = C.fromMedian({ min: -4.2, q1: 1.5, med: 4.8, q3: 8.1, max: 14.6, n: 40 }); near('box mean', num(0, 'mean'), c.mean.luo, .1); near('box SD', num(0, 'sd'), c.sd.shi, .1);
+  await setup('log', { kind: 'xy', err: 'ci' }); set('[data-tick="log"]', true); act('to-points'); for (const p of FIG.log.points) { for (const k of ['m', 'hi', 'lo']) click(p.at[k]); } FIG.log.points.forEach((p, i) => near(`log ${i}`, num(i, 'mean'), p.m, p.m / 100));
+  await setup('flat', { kind: 'bar', err: 'sd' }); act('to-points'); FIG.flat.points.forEach(p => { click(p.at.m); click(p.at.hi); }); FIG.flat.points.forEach((p, i) => near(`flat ${i}`, num(i, 'mean'), p.m, p.m / 100));
+});
+await step('keeping figures', async () => {
+  await setup('line', { kind: 'xy', err: 'sd' }); act('to-points'); for (const k of ['m', 'hi', 'lo']) click(FIG.line.points[0].at[k]); set('[data-name]', 'Alder 2020, Figure 2'); const mean = num(0, 'mean'); await until('saved', () => [...kept.m.values()][0]?.name === 'Alder 2020, Figure 2' && [...kept.m.values()][0].f.items.length === 1);
+  await start(true); await until('listed', () => $('[data-act="open"]')); check('is listed by name', $('.gr-list').textContent.includes('Alder 2020, Figure 2'), true); act('open'); await until('opens', () => $('.gr-stage')); check('with its points', [num(0, 'mean'), $$('.gr-dot').length], [mean, 5]);
+  act('file'); await until('file', () => files.length); const [name, data] = files[0]; check('a file for another reviewer', [/\.json$/.test(name), typeof data], [true, 'string']);
+  await start(); await open(new File([data], 'x.json', { type: 'application/json' })); check('opens on another computer', [num(0, 'mean'), $('[data-name]').value], [mean, 'Alder 2020, Figure 2']); act('csv'); check('CSV', files[0][1].split('\n').length, 3);
+  act('back'); await until('back to the list', () => $('[data-act="open"]')); act('remove'); check('asks before removing', [kept.m.size, !!$('[data-act="remove-yes"]')], [1, true]); act('remove-yes'); await until('removed', () => !$('[data-act="open"]')); check('gone', kept.m.size, 0);
+  const id = 'f9'; kept.m.set(id, { id, name: 'z', changed: 1, image: await png('bar'), f: { ...G.empty(), items: 4 } }); await page.show(id); await sleep(100); check('a damaged figure does not open', [!!$('.gr-stage'), !!$('.gr-no').textContent], [false, true]);
+});
+await step('files that are not pictures', async () => {
+  for (const [l, f] of [['text', new File(['hello'], 'a.txt', { type: 'text/plain' })], ['a broken picture', new File(['hello'], 'a.png', { type: 'image/png' })], ['other JSON', new File(['{"a":1}'], 'a.json', { type: 'application/json' })], ['a page inside a figure file', new File([JSON.stringify({ pooledFigure: 1, name: 'x', image: 'data:text/html,<b>', f: G.empty() })], 'a.json', { type: 'application/json' })]]) { await start(); const d = new DataTransfer(); d.items.add(f); $('[data-file]').files = d.files; $('[data-file]').dispatchEvent(new Event('change', { bubbles: true })); await until(`${l} is refused`, () => $('.gr-no')?.textContent); check(`${l}: no figure`, !!$('.gr-stage'), false); }
+  await start(); const d = new DataTransfer(); d.items.add(await png('bar')); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true })); await until('a pasted picture opens', () => $('.gr-stage'));
+  full = true; set('[data-o="kind"]', 'bar'); await until('says when the browser will not save', () => $('.gr-save').textContent); full = false; set('[data-o="err"]', 'sd'); await until('and when it does again', () => !$('.gr-save').textContent);
+});
+await step('the example', async () => { await start(); act('example'); await until('opens', () => $('.gr-stage')); check('ready to pick points', $('[data-step][aria-current]').dataset.step, 'points'); await sleep(50); check('nothing is saved for just looking', kept.m.size, 0); check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0); });
+await step('the real store', async () => { const s = figureStore('pooled-figures-test'); await s.put({ id: 'a', name: 'n', changed: 2, image: new Blob(['x']), f: { v: 1 } }); check('list', await s.list(), [{ id: 'a', name: 'n', changed: 2 }]); check('get', (await s.get('a')).f, { v: 1 }); await s.remove('a'); check('remove', await s.list(), []); indexedDB.deleteDatabase('pooled-figures-test'); });
+const SAME = new Set(['SD', 'n', 'SE', 'IQR', 'Q1', 'Q3']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 60); }
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></body></html>

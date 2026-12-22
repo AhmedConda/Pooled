@@ -1,0 +1,477 @@
+# The graph reader (assets/graph.js, assets/graph-page.js)
+
+en: From a graph
+tr: Grafikten
+ar: من رسم بياني
+
+en: Read numbers off a graph
+tr: Grafikten sayı okuma
+ar: قراءة الأرقام من رسم بياني
+
+en: For results a paper shows only in a figure. Open a picture of the graph, mark two numbers on its axis, then click the points.
+tr: Makalenin yalnızca şekil olarak verdiği sonuçlar için. Grafiğin resmini açın, ekseninde iki sayıyı işaretleyin, sonra noktalara tıklayın.
+ar: للنتائج التي يعرضها البحث في شكل فقط. افتح صورة الرسم، وحدّد رقمين على محوره، ثم انقر على النقاط.
+
+en: Choose a picture
+tr: Resim seç
+ar: اختر صورة
+
+en: Or take a screenshot of the figure and paste it here with Ctrl+V. The picture stays in this browser.
+tr: Ya da şeklin ekran görüntüsünü alıp Ctrl+V ile buraya yapıştırın. Resim bu tarayıcıda kalır.
+ar: أو التقط صورة للشاشة تُظهر الشكل والصقها هنا بـ Ctrl+V. تبقى الصورة في هذا المتصفح.
+
+en: Pasted figure
+tr: Yapıştırılan şekil
+ar: شكل ملصق
+
+en: Your figures
+tr: Şekilleriniz
+ar: أشكالك
+
+en: No name
+tr: Adsız
+ar: بلا اسم
+
+en: Open
+tr: Aç
+ar: فتح
+
+en: Remove this figure and its points?
+tr: Bu şekil ve noktaları kaldırılsın mı?
+ar: هل تريد إزالة هذا الشكل ونقاطه؟
+
+en: This figure could not be removed. Try again.
+tr: Bu şekil kaldırılamadı. Yeniden deneyin.
+ar: تعذّرت إزالة هذا الشكل. حاول مرة أخرى.
+
+en: This figure is damaged and cannot be opened.
+tr: Bu şekil bozulmuş, açılamıyor.
+ar: هذا الشكل تالف ولا يمكن فتحه.
+
+en: This figure is not in this browser.
+tr: Bu şekil bu tarayıcıda yok.
+ar: هذا الشكل غير موجود في هذا المتصفح.
+
+en: This is not a figure saved by Pooled.
+tr: Bu, Pooled’un kaydettiği bir şekil değil.
+ar: هذا ليس شكلًا حفظه Pooled.
+
+en: This file could not be opened as a picture. Use a PNG or JPEG, or take a screenshot of the figure and paste it.
+tr: Bu dosya resim olarak açılamadı. PNG veya JPEG kullanın ya da şeklin ekran görüntüsünü alıp yapıştırın.
+ar: تعذّر فتح هذا الملف كصورة. استخدم PNG أو JPEG، أو التقط صورة للشاشة تُظهر الشكل والصقها.
+
+en: The example could not load. Check your connection and try again.
+tr: Örnek yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.
+ar: تعذّر تحميل المثال. تحقق من اتصالك وحاول مرة أخرى.
+
+en: This browser could not save the figure. Use “Save to a file” to keep it.
+tr: Bu tarayıcı şekli kaydedemedi. Saklamak için “Dosyaya kaydet”i kullanın.
+ar: لم يتمكن هذا المتصفح من حفظ الشكل. استخدم “الحفظ في ملف” للاحتفاظ به.
+
+en: Name of this figure
+tr: Bu şeklin adı
+ar: اسم هذا الشكل
+
+en: All figures
+tr: Tüm şekiller
+ar: كل الأشكال
+
+en: Save to a file
+tr: Dosyaya kaydet
+ar: الحفظ في ملف
+
+en: The plot
+tr: Grafik
+ar: الرسم
+
+en: The axis
+tr: Eksen
+ar: المحور
+
+en: The points
+tr: Noktalar
+ar: النقاط
+
+en: The figure. Press Enter to place a point, then move it with the arrow keys.
+tr: Şekil. Nokta koymak için Enter’a basın, sonra ok tuşlarıyla taşıyın.
+ar: الشكل. اضغط Enter لوضع نقطة، ثم حرّكها بمفاتيح الأسهم.
+
+en: What kind of plot is it?
+tr: Ne tür bir grafik?
+ar: ما نوع الرسم؟
+
+en: Choose one
+tr: Birini seçin
+ar: اختر واحدًا
+
+en: Choose one.
+tr: Birini seçin.
+ar: اختر واحدًا.
+
+en: Points or lines
+tr: Noktalar veya çizgiler
+ar: نقاط أو خطوط
+
+en: Bars
+tr: Çubuklar
+ar: أعمدة
+
+en: Box plot
+tr: Kutu grafiği
+ar: مخطط صندوقي
+
+en: What do the error bars show?
+tr: Hata çubukları neyi gösteriyor?
+ar: ماذا تُظهر أشرطة الخطأ؟
+
+en: SE (also called SEM)
+tr: SH (SE veya SEM de denir)
+ar: الخطأ المعياري (SE أو SEM)
+
+en: IQR, around a median
+tr: Medyan çevresinde IQR
+ar: المدى الربيعي، حول وسيط
+
+en: The paper does not say
+tr: Makale belirtmiyor
+ar: لا يذكر البحث ذلك
+
+en: There are no error bars
+tr: Hata çubuğu yok
+ar: لا توجد أشرطة خطأ
+
+en: Look under the figure or in the methods. An SE taken for an SD makes a study look far more certain than it is.
+tr: Şeklin altına veya yöntem bölümüne bakın. SS sanılan bir SH, çalışmayı olduğundan çok daha kesin gösterir.
+ar: انظر أسفل الشكل أو في قسم الطرق. إذا عُدّ الخطأ المعياري انحرافًا معياريًا بدت الدراسة أدق بكثير مما هي عليه.
+
+en: How much of each bar can you see?
+tr: Her hata çubuğunun ne kadarı görünüyor?
+ar: كم يظهر من كل شريط خطأ؟
+
+en: Both ends
+tr: İki ucu da
+ar: الطرفان
+
+en: One end
+tr: Tek ucu
+ar: طرف واحد
+
+en: What do the whiskers show?
+tr: Bıyıklar neyi gösteriyor?
+ar: ماذا يُظهر الشاربان؟
+
+en: The lowest and highest value
+tr: En düşük ve en yüksek değeri
+ar: أدنى قيمة وأعلى قيمة
+
+en: Something else, or the paper does not say
+tr: Başka bir şeyi veya makale belirtmiyor
+ar: شيئًا آخر، أو لا يذكر البحث ذلك
+
+en: If there are separate dots beyond the whiskers, choose “Something else”. Pooled then uses only the box.
+tr: Bıyıkların ötesinde ayrı noktalar varsa “Başka bir şeyi” seçin. Pooled o zaman yalnızca kutuyu kullanır.
+ar: إذا وُجدت نقاط منفصلة خارج الشاربين فاختر “شيئًا آخر”، وعندها يستخدم Pooled الصندوق فقط.
+
+en: Read the other axis too, such as time
+tr: Zaman gibi diğer ekseni de oku
+ar: اقرأ المحور الآخر أيضًا، مثل الزمن
+
+en: The picture is tilted, like a crooked scan
+tr: Resim eğik, örneğin yamuk taranmış
+ar: الصورة مائلة، كمسح ضوئي غير مستقيم
+
+en: Next: the axis
+tr: Sonraki: eksen
+ar: التالي: المحور
+
+en: Next: the points
+tr: Sonraki: noktalar
+ar: التالي: النقاط
+
+en: Axis with the values
+tr: Değerlerin olduğu eksen
+ar: محور القيم
+
+en: Other axis
+tr: Diğer eksen
+ar: المحور الآخر
+
+en: Value of the first mark
+tr: İlk işaretin değeri
+ar: قيمة العلامة الأولى
+
+en: Value of the second mark
+tr: İkinci işaretin değeri
+ar: قيمة العلامة الثانية
+
+en: Click again
+tr: Yeniden tıkla
+ar: انقر من جديد
+
+en: This is a log scale, such as 1, 10, 100
+tr: Bu bir log ölçeği, örneğin 1, 10, 100
+ar: هذا مقياس لوغاريتمي، مثل 1 و10 و100
+
+en: Type its value.
+tr: Değerini yazın.
+ar: اكتب قيمتها.
+
+en: This is not a number.
+tr: Bu bir sayı değil.
+ar: هذا ليس رقمًا.
+
+en: The two marks have the same value.
+tr: İki işaretin değeri aynı.
+ar: للعلامتين القيمة نفسها.
+
+en: A log scale has no 0 or negative values.
+tr: Log ölçeğinde 0 veya negatif değer olmaz.
+ar: لا يوجد في المقياس اللوغاريتمي صفر ولا قيم سالبة.
+
+en: The two marks are too close together. Click one further away.
+tr: İki işaret birbirine çok yakın. Daha uzakta bir yere tıklayın.
+ar: العلامتان متقاربتان جدًا. انقر على واحدة أبعد.
+
+en: The two marks are not on the same axis. Click one of them again.
+tr: İki işaret aynı eksende değil. Birine yeniden tıklayın.
+ar: العلامتان ليستا على المحور نفسه. انقر على إحداهما من جديد.
+
+en: First, say what kind of plot this is.
+tr: Önce bunun ne tür bir grafik olduğunu seçin.
+ar: حدّد أولًا نوع هذا الرسم.
+
+en: Click a mark on the axis with the values, such as its lowest number.
+tr: Değerlerin olduğu eksende bir işarete tıklayın, örneğin en küçük sayıya.
+ar: انقر على علامة في محور القيم، مثل أصغر رقم فيه.
+
+en: Now click another mark on the same axis, as far from the first as you can.
+tr: Şimdi aynı eksende ilkinden olabildiğince uzak başka bir işarete tıklayın.
+ar: انقر الآن على علامة أخرى في المحور نفسه، أبعد ما يمكن عن الأولى.
+
+en: Now the other axis: click a mark on it, such as 0.
+tr: Şimdi diğer eksen: üzerinde bir işarete tıklayın, örneğin 0.
+ar: والآن المحور الآخر: انقر على علامة فيه، مثل 0.
+
+en: Click another mark on that axis, far from the first.
+tr: O eksende ilkinden uzak başka bir işarete tıklayın.
+ar: انقر على علامة أخرى في ذلك المحور، بعيدة عن الأولى.
+
+en: Type the value of each mark.
+tr: Her işaretin değerini yazın.
+ar: اكتب قيمة كل علامة.
+
+en: The axis is set. Go on to the points.
+tr: Eksen hazır. Noktalara geçin.
+ar: المحور جاهز. انتقل إلى النقاط.
+
+en: {group}: click the point, at its centre.
+tr: {group}: noktanın tam ortasına tıklayın.
+ar: {group}: انقر على مركز النقطة.
+
+en: {group}: click the end of the bar, without its error bar.
+tr: {group}: hata çubuğunu saymadan çubuğun ucuna tıklayın.
+ar: {group}: انقر على طرف العمود، من دون شريط الخطأ.
+
+en: {group}: click the upper end of the error bar.
+tr: {group}: hata çubuğunun üst ucuna tıklayın.
+ar: {group}: انقر على الطرف الأعلى لشريط الخطأ.
+
+en: {group}: click the end of the error bar.
+tr: {group}: hata çubuğunun ucuna tıklayın.
+ar: {group}: انقر على طرف شريط الخطأ.
+
+en: {group}: click the lower end of the error bar.
+tr: {group}: hata çubuğunun alt ucuna tıklayın.
+ar: {group}: انقر على الطرف الأدنى لشريط الخطأ.
+
+en: {group}: click the end of the lower whisker.
+tr: {group}: alt bıyığın ucuna tıklayın.
+ar: {group}: انقر على طرف الشارب الأدنى.
+
+en: {group}: click the lower edge of the box.
+tr: {group}: kutunun alt kenarına tıklayın.
+ar: {group}: انقر على الحافة الدنيا للصندوق.
+
+en: {group}: click the line inside the box.
+tr: {group}: kutunun içindeki çizgiye tıklayın.
+ar: {group}: انقر على الخط داخل الصندوق.
+
+en: {group}: click the upper edge of the box.
+tr: {group}: kutunun üst kenarına tıklayın.
+ar: {group}: انقر على الحافة العليا للصندوق.
+
+en: {group}: click the end of the upper whisker.
+tr: {group}: üst bıyığın ucuna tıklayın.
+ar: {group}: انقر على طرف الشارب الأعلى.
+
+en: Make the figure smaller
+tr: Şekli küçült
+ar: تصغير الشكل
+
+en: Make the figure larger
+tr: Şekli büyüt
+ar: تكبير الشكل
+
+en: Move the point left
+tr: Noktayı sola taşı
+ar: حرّك النقطة يسارًا
+
+en: Move the point up
+tr: Noktayı yukarı taşı
+ar: حرّك النقطة إلى أعلى
+
+en: Move the point down
+tr: Noktayı aşağı taşı
+ar: حرّك النقطة إلى أسفل
+
+en: Move the point right
+tr: Noktayı sağa taşı
+ar: حرّك النقطة يمينًا
+
+en: This one has no error bar
+tr: Bunun hata çubuğu yok
+ar: لا يوجد شريط خطأ لهذه
+
+en: Group you are reading
+tr: Okuduğunuz grup
+ar: المجموعة التي تقرؤها
+
+en: Another group…
+tr: Başka grup…
+ar: مجموعة أخرى…
+
+en: Name of the group
+tr: Grubun adı
+ar: اسم المجموعة
+
+en: Such as 24 h. Leave it empty if there is only one.
+tr: Örneğin 24 sa. Yalnızca bir tane varsa boş bırakın.
+ar: مثل 24 ساعة. اتركه فارغًا إذا كانت هناك نقطة زمنية واحدة.
+
+en: A point in the wrong place? Drag it, or move it with the arrow keys.
+tr: Nokta yanlış yerde mi? Sürükleyin veya ok tuşlarıyla taşıyın.
+ar: هل وُضعت نقطة في غير مكانها؟ اسحبها أو حرّكها بمفاتيح الأسهم.
+
+en: What the graph shows
+tr: Grafiğin gösterdiği
+ar: ما يُظهره الرسم
+
+en: Group
+tr: Grup
+ar: المجموعة
+
+en: Read from the graph
+tr: Grafikten okunan
+ar: المقروء من الرسم
+
+en: Show its points
+tr: Noktalarını göster
+ar: أظهر نقاطها
+
+en: Remove this reading
+tr: Bu okumayı kaldır
+ar: أزل هذه القراءة
+
+en: Type n
+tr: n yazın
+ar: اكتب n
+
+en: Not known
+tr: Bilinmiyor
+ar: غير معروف
+
+en: Out of order: click again
+tr: Sıra hatalı: yeniden tıklayın
+ar: الترتيب خاطئ: انقر من جديد
+
+en: This is past the marks on the axis, where a reading is less exact. Marks further apart fix that.
+tr: Bu, eksendeki işaretlerin dışında; orada okuma daha az kesindir. Birbirinden daha uzak işaretler bunu düzeltir.
+ar: هذه خارج علامتي المحور، حيث تقل دقة القراءة. اختيار علامتين أبعد يحل ذلك.
+
+en: The two halves of the error bar differ. Check the clicks, and whether the axis is a log scale.
+tr: Hata çubuğunun iki yarısı farklı. Tıklamaları ve eksenin log ölçeği olup olmadığını kontrol edin.
+ar: نصفا شريط الخطأ مختلفان. تحقق من النقرات، ومما إذا كان المحور لوغاريتميًا.
+
+en: The data look skewed, so the mean and SD are only rough.
+tr: Veriler çarpık görünüyor; ortalama ve SS yalnızca kabaca doğrudur.
+ar: تبدو البيانات ملتوية، لذا فالمتوسط والانحراف المعياري تقريبيان فقط.
+
+en: Some readings have the same group and time point. Change one of them before you add these to the table.
+tr: Bazı okumaların grubu ve zaman noktası aynı. Tabloya eklemeden önce birini değiştirin.
+ar: لبعض القراءات المجموعة والنقطة الزمنية نفسهما. غيّر إحداها قبل إضافتها إلى الجدول.
+
+en: Without knowing what the error bars show, there is no SD. Look in the methods, or ask the authors.
+tr: Hata çubuklarının neyi gösterdiği bilinmeden SS bulunamaz. Yöntem bölümüne bakın veya yazarlara sorun.
+ar: لا يمكن معرفة الانحراف المعياري من دون معرفة ما تُظهره أشرطة الخطأ. انظر في قسم الطرق أو اسأل المؤلفين.
+
+en: One pixel of this picture is worth {x}, so expect readings to be off by about that much. A sharper picture gives closer numbers.
+tr: Bu resimde bir piksel {x} değerindedir; okumalar yaklaşık bu kadar sapabilir. Daha net bir resim daha yakın sayılar verir.
+ar: يساوي البكسل الواحد في هذه الصورة {x}، فتوقّع أن تنحرف القراءات بهذا القدر تقريبًا. الصورة الأوضح تعطي أرقامًا أقرب.
+
+en: Add to the extraction table
+tr: Veri çıkarma tablosuna ekle
+ar: أضف إلى جدول الاستخراج
+
+en: Open the extraction table
+tr: Veri çıkarma tablosunu aç
+ar: افتح جدول الاستخراج
+
+en: Added to the extraction table.
+tr: Veri çıkarma tablosuna eklendi.
+ar: أُضيفت إلى جدول الاستخراج.
+
+en: Download CSV
+tr: CSV indir
+ar: تنزيل CSV
+
+en: This replaces numbers already in the table: {n}.
+tr: Bu, tabloda zaten bulunan sayıların yerine geçer: {n}.
+ar: سيحل هذا محل أرقام موجودة في الجدول: {n}.
+
+en: Type the study’s name.
+tr: Çalışmanın adını yazın.
+ar: اكتب اسم الدراسة.
+
+en: Type the outcome’s name.
+tr: Sonlanımın adını yazın.
+ar: اكتب اسم النتيجة.
+
+en: There is no finished reading to add yet.
+tr: Henüz eklenecek tamamlanmış bir okuma yok.
+ar: لا توجد قراءة مكتملة لإضافتها بعد.
+
+en: Read from the graph. The error bars show the SD.
+tr: Grafikten okundu. Hata çubukları SS’yi gösteriyor.
+ar: قُرئت من الرسم. تُظهر أشرطة الخطأ الانحراف المعياري.
+
+en: Read from the graph. The error bars show the SE, turned into the SD with n = {n}.
+tr: Grafikten okundu. Hata çubukları SH’yi gösteriyor; n = {n} ile SS’ye çevrildi.
+ar: قُرئت من الرسم. تُظهر أشرطة الخطأ الخطأ المعياري، وحُوّل إلى الانحراف المعياري باستخدام ⁦n = {n}⁩.
+
+en: Read from the graph. The error bars show the 95% CI, turned into the SD with n = {n}.
+tr: Grafikten okundu. Hata çubukları %95 GA’yı gösteriyor; n = {n} ile SS’ye çevrildi.
+ar: قُرئت من الرسم. تُظهر أشرطة الخطأ فترة الثقة 95%، وحُوّلت إلى الانحراف المعياري باستخدام ⁦n = {n}⁩.
+
+en: Median and IQR read from the graph, turned into the mean and SD.
+tr: Medyan ve IQR grafikten okundu, ortalama ve SS’ye çevrildi.
+ar: قُرئ الوسيط والمدى الربيعي من الرسم وحُوّلا إلى المتوسط والانحراف المعياري.
+
+en: Read from a box plot, turned into the mean and SD.
+tr: Kutu grafiğinden okundu, ortalama ve SS’ye çevrildi.
+ar: قُرئت من مخطط صندوقي وحُوّلت إلى المتوسط والانحراف المعياري.
+
+en: Read from the graph.
+tr: Grafikten okundu.
+ar: قُرئت من الرسم.
+
+en: Open the figure
+tr: Şekli aç
+ar: افتح الشكل
+
+en: not stated
+tr: belirtilmemiş
+ar: غير مذكور
+
+en: Check the answers, then go on to the axis.
+tr: Yanıtları kontrol edin, sonra eksene geçin.
+ar: تحقق من الإجابات، ثم انتقل إلى المحور.

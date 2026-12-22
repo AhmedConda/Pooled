@@ -471,14 +471,14 @@ translateHome();
       <article id="pi">
         <h2>Prediction intervals</h2>
         <p>The confidence interval around the diamond describes uncertainty about the <i>average</i> effect. The prediction interval describes where the true effect in a <i>new</i> study, similar to these, would probably fall. When studies differ, it is much wider than the confidence interval, and it can cross the no-effect line even when the pooled result is significant.</p>
-        <p class="do">What to do: show the prediction interval with random-effects results whenever you have at least three studies. It is often the most honest single summary of what a clinician can expect.</p>
+        <p class="do">What to do: show the prediction interval with random-effects results, but rely on it only when you have about five or more studies and the funnel plot is not clearly lopsided. Pooled draws it from three studies, but with so few it can be far too wide or too narrow.</p>
       </article>
 
       <article id="tau">
         <h2>τ² estimators and the Hartung-Knapp adjustment</h2>
         <p>Random-effects models need an estimate of τ². DerSimonian-Laird is the classic method and is still common, but it tends to underestimate τ² when there are few studies. Restricted maximum likelihood (REML), meta’s default and Pooled’s, performs better in most simulation studies. Paule-Mandel is another well-regarded choice.</p>
-        <p>The Hartung-Knapp adjustment computes the confidence interval of the pooled effect with a t distribution and a variance estimate that reflects how much the studies disagree. With few studies it usually gives wider, more honest intervals than the classic method.</p>
-        <p class="do">What to do: keep REML unless your protocol says otherwise, and consider Hartung-Knapp when you have few studies. Name both choices in your methods; the R script does this for you.</p>
+        <p>The Hartung-Knapp adjustment computes the confidence interval of the pooled effect with a t distribution and a variance estimate that reflects how much the studies disagree. It usually gives wider, more honest intervals than the classic method. But it can be too narrow when τ² is zero, and extremely wide with only two studies.</p>
+        <p class="do">What to do: keep REML unless your protocol says otherwise. Use Hartung-Knapp when you have more than two studies and τ² is above zero. With two or three studies, report the classic interval as well and compare them. Name the τ² estimator and the interval method in your methods; the R script shows both.</p>
       </article>
 
       <article id="measures">
@@ -492,13 +492,14 @@ translateHome();
       <article id="zero">
         <h2>Zero cells</h2>
         <p>A study with no events in one arm has an undefined odds or risk ratio. By default meta adds 0.5 to every cell of such a study (a continuity correction) so it can still contribute. Studies with no events in either arm carry no information about a ratio and are left out of the pooled odds or risk ratio; they still count toward a risk difference.</p>
-        <p class="do">What to do: if several studies have zero cells, mention the correction in your methods, and consider a sensitivity analysis with the Peto method (odds ratio, rare events) or a risk difference.</p>
+        <p class="do">What to do: if several studies have zero cells, mention the correction in your methods. When events are rare (below about 1%), repeat the analysis with the Peto odds ratio, as long as the groups are similar in size and the effect is not very large. Avoid the risk difference for rare events: its intervals are too wide and it can miss real effects.</p>
       </article>
 
       <article id="funnel">
         <h2>Funnel plots and Egger’s test</h2>
         <p>A funnel plot shows each study’s estimate against its precision. Without bias, the points form a symmetrical funnel: small studies scatter widely, large ones cluster near the pooled effect. A missing corner, usually small studies with null results, can suggest publication bias, but asymmetry also has other causes, including genuine differences between small and large studies.</p>
-        <p>Egger’s test checks for asymmetry statistically. It has very low power with few studies, so the Cochrane Handbook advises against funnel-plot tests with fewer than ten studies. Pooled shows the funnel plot for any number of studies but runs Egger’s test only from ten.</p>
+        <p>Egger’s test checks for asymmetry statistically. It has very low power with few studies, so the Cochrane Handbook advises against funnel-plot tests with fewer than ten studies. Pooled shows the funnel plot for any number of studies but runs Egger’s test only from ten. The Handbook also advises against the original Egger test for odds ratios and standardised mean differences. These are linked to their own standard errors, so the plot can look asymmetric even when no studies are missing.</p>
+        <p class="do">What to do: with an odds ratio or a standardised mean difference, do not rely on the Egger result Pooled shows. For odds ratios, run the Harbord or Peters test in R instead.</p>
       </article>
 
       <article id="loo">
@@ -526,7 +527,8 @@ translateHome();
       <article id="tsa">
         <h2>Trial sequential analysis</h2>
         <p>Each time a new trial is added and the meta-analysis is updated, there is another chance of a false positive. Trial sequential analysis works out the number of participants a conclusive meta-analysis needs (the required information size, adjusted for heterogeneity) and draws monitoring boundaries that allow for the repeated looks.</p>
-        <p>If the cumulative Z-curve crosses a boundary, the evidence is conclusive for the effect you set. If it has not, and the information size is not yet reached, more trials are needed. The answer depends heavily on the smallest effect worth detecting, so choose it from clinical reasoning before looking at the data. Pooled uses the RTSA package by Anne Lyngholm Soerensen and Markus Harboe Olsen, which implements the trial sequential analysis method of Wetterslev, Thorlund, Brok and Gluud.</p>
+        <p>If the cumulative Z-curve crosses a boundary, the evidence supports an effect even after allowing for repeated looks. That does not settle risk of bias or differences between the studies. If it has not crossed, and the information size is not yet reached, there is not enough evidence yet. The answer depends heavily on the smallest effect worth detecting, so choose it from clinical reasoning before looking at the data. Pooled uses the RTSA package by Anne Lyngholm Soerensen and Markus Harboe Olsen, which implements the trial sequential analysis method of Wetterslev, Thorlund, Brok and Gluud.</p>
+        <p class="do">What to do: plan it in your protocol and report it as a secondary analysis. The Cochrane Handbook discourages it in most reviews and says not to base your main conclusions on it.</p>
       </article>
       <article id="nma">
         <h2>Network meta-analysis</h2>

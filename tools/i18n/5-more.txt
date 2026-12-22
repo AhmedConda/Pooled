@@ -655,9 +655,9 @@ en: R runs on your computer. Nothing you paste is uploaded or stored on a server
 tr: R bilgisayarınızda çalışır. Bir analizi hesabınıza kaydetmeyi seçmediğiniz sürece yapıştırdığınız hiçbir şey bir sunucuya yüklenmez veya orada saklanmaz.
 ar: يعمل R على جهازك. لا يُرفع أي شيء تلصقه إلى خادم ولا يُخزَّن فيه، إلا إذا اخترت حفظ تحليل في حسابك.
 
-en: Play the tour
-tr: Turu oynat
-ar: تشغيل الجولة
+en: Take the tour
+tr: Tura katıl
+ar: ابدأ الجولة
 
 en: Tour: {name}
 tr: Tur: {name}
@@ -817,39 +817,11 @@ en: For a network meta-analysis, also cite the netmeta package (Rücker G, Krahn
 tr: Ağ meta-analizi için netmeta paketini de (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; R paketi), ardışık deneme analizi için RTSA paketini (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; R paketi) kaynak gösterin. R betiği sekmesi çalışan sürümleri belirtir.
 ar: للتحليل التلوي الشبكي، استشهد أيضًا بحزمة netmeta (Rücker G, Krahn U, König J, Efthimiou O, Davies A, Papakonstantinou T, Schwarzer G. netmeta: Network Meta-Analysis using Frequentist Methods; حزمة R)، ولتحليل التجارب المتتابعة بحزمة RTSA (Lyngholm Soerensen A, Harboe Olsen M. RTSA: Trial Sequential Analysis for Error Control and Inference in Sequential Meta-Analyses; حزمة R). يذكر تبويب «نص R» الإصدارات التي جرى تشغيلها.
 
-# ---- empty tables and the how-to videos
-
-en: See how it works
-tr: Nasıl çalıştığını görün
-ar: شاهد كيف يعمل
-
-en: A short video for each kind of data, and an interactive tour that opens the real Analyze page on an example and walks you through it: entering data, choosing the model, reading the results and exporting. Your own data is put back when a tour ends.
-tr: Her veri türü için kısa bir video ve gerçek Analiz sayfasını bir örnekle açıp sizi adım adım gezdiren etkileşimli bir tur: veri girme, model seçme, sonuçları okuma ve dışa aktarma. Tur bittiğinde kendi verileriniz geri konur.
-ar: فيديو قصير لكل نوع من البيانات، وجولة تفاعلية تفتح صفحة التحليل الحقيقية على مثال وتصحبك خلالها: إدخال البيانات، واختيار النموذج، وقراءة النتائج، والتصدير. وتُعاد بياناتك عند انتهاء الجولة.
+# ---- empty tables
 
 en: Advanced analyses
 tr: İleri analizler
 ar: تحليلات متقدمة
-
-en: Video coming soon
-tr: Video yakında
-ar: الفيديو قريبًا
-
-en: Video coming soon: {name}
-tr: Video yakında: {name}
-ar: الفيديو قريبًا: {name}
-
-en: Play the video: {name}
-tr: Videoyu oynat: {name}
-ar: تشغيل الفيديو: {name}
-
-en: Plays from YouTube
-tr: YouTube’dan oynatılır
-ar: يُشغَّل من YouTube
-
-en: Read about it
-tr: Hakkında okuyun
-ar: اقرأ عنه
 
 en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, press Example to fill the table with example data.
 tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için Örnek düğmesine basın; tablo örnek verilerle dolar.

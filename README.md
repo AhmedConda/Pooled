@@ -15,15 +15,14 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/figure.js`, `assets/figure-page.js` | Several outcomes in one figure: what is in it and the R that draws it, and its section on the page. |
 | `assets/scenarios.js` | The seven data types (five pairwise, two network), example data, plot themes and the R code builders. |
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
-| `assets/tour.js` | The guided tours on the home page, one per data type. |
+| `assets/tour.js` | The guided tours, one per data type, started from the data types on the home page. |
 | `assets/viewer.js` | The full-size plot viewer (zoom and pan). |
 | `assets/learn.js` | The Learn page contents: numbered notes, *Next* links, and the side index (a *Contents* pill on narrow screens) that follows your reading. |
-| `assets/videos.js` | The how-to videos on the home page. Empty entries show *Video coming soon*; see *Adding the videos*. |
 | `assets/engine.js` | Starts webR, installs meta, runs R; installs netmeta and RTSA the first time they are needed. |
 | `assets/pooled.R` | R helpers that return results as JSON and draw plots to SVG and PDF. |
 | `assets/preview.js` | Instant approximate results in JavaScript while R loads; R's exact numbers replace them. |
 | `assets/i18n.js` | Languages: picks English, Turkish or Arabic, translates the page and switches Arabic to right to left. |
-| `assets/i18n/tr.js`, `assets/i18n/ar.js` | The Turkish and Arabic dictionaries. Generated: edit `tools/i18n/*.txt` instead. |
+| `assets/i18n/tr.js`, `assets/i18n/ar.js`, `assets/i18n/home-*.js` | The Turkish and Arabic dictionaries. The small `home-` ones hold the home page only, so it shows before the rest has loaded. Generated: edit `tools/i18n/*.txt` instead. |
 | `tools/i18n/*.txt`, `tools/build_i18n.py` | Every string in English, Turkish and Arabic, three lines each, and the script that builds the dictionaries from them (not uploaded). |
 | `assets/raster.js` | SVG to PNG and TIFF at 150, 300 or 600 dpi. |
 | `assets/site.css` | All styles, light and dark. |
@@ -68,7 +67,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Using the Analyze page
 
-- **Starting out:** every table starts empty, with no extra columns. *Example* above the table (highlighted while the table is empty), or *Try an example* on the home page, fills it with that data type's example; Undo puts back what was there, labels and columns included. *Clear table* goes back to the clean start. The data-type cards on the home page only switch the type. A browser that already has data saved keeps it; an empty table opens clean.
+- **Starting out:** every table starts empty, with no extra columns. *Example* above the table (highlighted while the table is empty), or *Try an example* on the home page, fills it with that data type's example; Undo puts back what was there, labels and columns included. *Clear table* goes back to the clean start. The data types on the home page only switch the type. A browser that already has data saved keeps it; an empty table opens clean.
 - **Interpretation:** the Summary reads the result in plain words (consistency between studies, what a new study might show, a warning with few studies, what to check next) and gives a results paragraph to copy into a paper.
 
 - **Layout:** *Stacked* (data above, results below; the default) or *Side by side*. In side by side, drag the divider between the two, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits); double-click resets it. Pooled remembers the choice.
@@ -81,7 +80,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Subgroups and meta-regression:** *Subgroup column* and *Covariate column* under the data table add an optional column. With a subgroup column, every result shows each subgroup and the test for subgroup differences (`subgroup =` in the meta call). With a covariate column, *More analyses* runs `metareg()` and draws a bubble plot. On the example data, the extra columns fill in values taken from the studies themselves (the year in each study's name, or study size).
 - **More analyses:** five cards at the top of the tab (subgroups, meta-regression, trim-and-fill, cumulative, trial sequential analysis); only the one picked is shown and run in R, and the browser remembers the pick. Trim-and-fill and the cumulative meta-analysis run as soon as they are picked. Trial sequential analysis runs on request (two-group data with RR, OR, RD or MD); it needs the smallest effect worth detecting, which has a conventional default for ratios (0.8) and risk differences (-0.05) and must be entered for mean differences. It appears in the R script once it has run.
 - **Network meta-analysis:** the *Network, events* and *Network, means* data types take one row per arm. Pooled runs `pairwise()` then `netmeta()`, and shows the P-score ranking, heterogeneity and inconsistency, the network graph, a forest plot against the reference, the league table (network estimates below the diagonal, direct estimates above) and node-splitting.
-- **Tours:** each card under *See how it works* on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends.
+- **Tours:** *Take the tour* beside each data type on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends.
 
 ## The ggplot2 style and several outcomes in one figure
 
@@ -126,19 +125,6 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Three or more arms:** each arm is compared with the control, as its own analysis. The control group is then in more than one of them, so do not pool these together.
 - **Method, r, flags and source** go with every row, including your reasons for keeping a flagged number.
 - **Assumed correlations:** *Work out the change from baseline and final values*, in a result's source form, records r. When r was assumed, the files also give the SD at r = 0.2, 0.5 and 0.8, and the script repeats the analysis with each.
-
-## Adding the videos
-
-The *See how it works* band on the home page has a frame for a video on each data type and each advanced analysis. They show *Video coming soon* until you add one in `assets/videos.js`:
-
-```js
-binary: { src: 'videos/binary.mp4', poster: 'videos/binary.jpg', captions: { en: 'videos/binary-en.vtt' }, length: '1:30' },
-```
-
-- **`src`:** a file in a `videos/` folder of the site (MP4 or WebM), or a YouTube address. YouTube videos load nothing from YouTube until the visitor presses play (they use youtube-nocookie.com). For one video per language, write `{ en: '…', tr: '…', ar: '…' }`; English is used when a language has none.
-- **`poster`:** an optional still (1280 × 720) shown before playing. **`captions`:** optional WebVTT subtitle files per language. **`length`:** shown on the card.
-- **Files:** GitHub refuses files over 100 MB and the whole site should stay well under 1 GB, so keep each video under about 25 MB (1080p H.264 MP4, around 2 Mbit/s, is plenty for a screen recording), or upload long ones to YouTube.
-- **Recording:** one to two minutes each. Start from an empty table, press *Example*, then walk through the Model card, Summary, the plots and Export, as the matching tour does. Windows' Snipping Tool (Win + Shift + R) or OBS Studio records the screen; record at 1920 × 1080 with the browser zoomed to 125% so text reads on phones.
 
 ## Editing translations
 

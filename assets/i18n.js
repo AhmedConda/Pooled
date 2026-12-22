@@ -23,8 +23,10 @@ export const getLang = () => lang;
 export const isRTL = () => lang === 'ar';
 const LOAD = { tr: () => import('./i18n/tr.js'), ar: () => import('./i18n/ar.js') };
 
+let full = false; // the whole dictionary has been asked for
 export async function loadLang(l) {
   if (!(l in LANGS)) l = 'en';
+  full = true;
   dict = l === 'en' ? {} : (await LOAD[l]()).default;
   lang = l;
   const h = document.documentElement;
@@ -88,6 +90,19 @@ export function translateStatic(root = document.body) {
       changed.push([n, 'text', null, was, n.data]);
     },
   });
+}
+// The first screen in Turkish or Arabic, before app.js and the whole dictionary arrive (called from index.html).
+const HOME = { tr: () => import('./i18n/home-tr.js'), ar: () => import('./i18n/home-ar.js') };
+export async function translateHome() {
+  const l = chosenLang();
+  if (!(l in HOME) || location.hash.length > 1) return; // other pages need the app anyway
+  const d = await HOME[l]().then(m => m.default, () => null);
+  if (!d || full && lang === l) return;
+  const was = [dict, lang];
+  [dict, lang] = [d, l];
+  document.querySelectorAll('.skip, .mast, [data-view=home], .foot').forEach(el => translateStatic(el));
+  [dict, lang] = was;
+  document.documentElement.classList.remove('i18n-wait');
 }
 // Put the English back (before switching to another language). Text the app has
 // redrawn since is left alone: it is no longer what was translated here.

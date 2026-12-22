@@ -6,7 +6,6 @@ import { initFigure } from './figure-page.js';
 import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
-import { VIDEOS } from './videos.js';
 import { initViewer } from './viewer.js';
 import { initLearn } from './learn.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
@@ -209,7 +208,7 @@ const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
 const VIEWS = ['home', 'analyze', 'convert', 'learn', 'about', 'library', 'profile', 'privacy'];
-const viewTitle = v => v === 'home' ? 'Pooled' : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 function route() {
   const [h, part, key] = location.hash.slice(1).split('/');
   const view = VIEWS.includes(h) ? h : 'home';
@@ -294,16 +293,16 @@ const HERO = {
 function drawHero() {
   const svg = $('hero-plot');
   const c = matchMedia('(max-width: 600px)').matches;   // compact layout for phones
-  const W = c ? 470 : 760, H = c ? 470 : 470;
+  const W = c ? 360 : 760, H = c ? 408 : 460;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const x0 = c ? 150 : 236, x1 = c ? 340 : 500, numX = c ? 466 : 672;
+  const x0 = c ? 110 : 236, x1 = c ? 290 : 500, numX = c ? 356 : 672;
   const lo = Math.log10(0.2), hi = Math.log10(2);
   const X = v => x0 + (Math.log10(Math.min(Math.max(v, 0.2), 2)) - lo) / (hi - lo) * (x1 - x0);
   const ry = i => 118 + i * 38;
   const f2 = v => v.toFixed(2);
   const ciTxt = (e, l, u) => c ? f2(e) : `${f2(e)} [${f2(l)}; ${f2(u)}]`;
   let s = '';
-  s += `<text class="head" x="8" y="84">${t('Study')}</text><text class="head" x="${(x0 + x1) / 2}" y="84" text-anchor="middle">${t('Risk ratio (95% CI)')}</text><text class="head" x="${numX}" y="84" text-anchor="end">${c ? 'RR' : 'RR [95% CI]'}</text>`;
+  s += `<text class="head" x="8" y="84">${t('Study')}</text>${c ? '' : `<text class="head" x="${X(0.5325) + 12}" y="84">${t('Risk ratio (95% CI)')}</text>`}<text class="head" x="${numX}" y="84" text-anchor="end">${c ? 'RR' : 'RR [95% CI]'}</text>`;
   if (!c) s += `<text class="head" x="752" y="84" text-anchor="end">${t('Weight')}</text>`;
   s += `<line x1="0" x2="${W}" y1="94" y2="94" stroke="#ddd"/>`;
   s += `<line class="null" x1="${X(1)}" x2="${X(1)}" y1="98" y2="352"/>`;
@@ -328,14 +327,15 @@ function drawHero() {
   s += `<line class="axis" x1="${x0}" x2="${x1}" y1="358" y2="358"/>`;
   [0.25, 0.5, 1, 2].forEach(t => { s += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="358" y2="363"/><text class="tick" x="${X(t)}" y="377" text-anchor="middle">${t}</text>`; });
   s += `<text class="tick" x="${X(1) - 8}" y="396" text-anchor="end">${t('Favours {x}', { x: 'TAVR' })}</text><text class="tick" x="${X(1) + 8}" y="396">${t('Favours {x}', { x: 'SAVR' })}</text>`;
-  const call = (i, tx, ty, px, py2, text, anchor = 'start') => `<g class="callout" style="--i:${i}"><path class="lead" d="M${tx} ${ty + (ty < py2 ? 6 : -16)}L${px} ${py2}"/><circle class="dot" cx="${px}" cy="${py2}" r="2.6"/><text class="call" x="${tx}" y="${ty}" text-anchor="${anchor}">${text}</text></g>`;
-  if (c) {
-    s += call(0, 150, 40, X(0.5325), ry(3) - 9, t('Each square is a study, sized by weight'));
-    s += call(1, 220, 440, X(pe), py + 9, t('Pooled risk ratio, {v}', { v: '0.64' }), 'end');
-  } else {
-    s += call(0, 300, 40, X(0.5325), ry(3) - 9, t('Each square is a study, sized by its weight'));
-    s += call(1, 230, 446, X(pe), py + 9, t('The pooled risk ratio, {v}', { v: '0.64' }), 'end');
-    s += call(2, 520, 446, X(1.05), py + 26, t('Where a new study would likely fall'));
+  // Notes on the plot. Their lines run straight down so that they cross no text; Arabic is isolated, as the plot itself is left to right.
+  const words = x => (isRTL() ? `\u2067${x}\u2069` : x);
+  const call = (i, tx, ty, lead, dot, text, anchor = 'start') => `<g class="callout" style="--i:${i}">${lead ? `<path class="lead" d="${lead}"/>` : ''}${dot ? `<circle class="dot" cx="${dot[0]}" cy="${dot[1]}" r="2.6"/>` : ''}<text class="call" x="${tx}" y="${ty}" text-anchor="${anchor}">${words(text)}</text></g>`;
+  const mx = X(0.5325), my = ry(3) - 9, ix = X(HERO.pi[0]) + 1, iy = py + 26;
+  if (c) s += call(0, mx, 40, `M${mx} 48V${my}`, [mx, my], t('Each square is a study, sized by weight'), 'middle');
+  else {
+    s += call(0, mx, 40, `M${mx} 48V${my}`, [mx, my], t('Each square is a study, sized by its weight'), 'middle');
+    s += call(1, X(pl) - 12, py + 5, '', null, t('The pooled risk ratio, {v}', { v: '0.64' }), 'end');
+    s += call(2, ix, 436, `M${ix} ${iy}V418`, [ix, iy], t('Where a new study would likely fall'), 'middle');
   }
   svg.innerHTML = s;
 }
@@ -348,56 +348,21 @@ matchMedia('(max-width: 600px)').addEventListener('change', () => drawHero());co
     netbin: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M14 8L50 8L32 30Z" fill="none" stroke-width="1.6"/><circle cx="14" cy="8" r="4.5" stroke="none"/><circle cx="50" cy="8" r="4.5" stroke="none"/><circle cx="32" cy="30" r="4.5" stroke="none"/></svg>',
     netcont: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M10 18L28 6L54 12L44 31L28 6M10 18L44 31" fill="none" stroke-width="1.6"/><circle cx="10" cy="18" r="4" stroke="none"/><circle cx="28" cy="6" r="4" stroke="none"/><circle cx="54" cy="12" r="4" stroke="none"/><circle cx="44" cy="31" r="4" stroke="none"/></svg>',
 };
-// ---- how-to videos (assets/videos.js); an empty entry shows a "Video coming soon" frame
-const MORE_VIDEOS = [
+// The advanced analyses: name, drawing (also used by the More analyses tab) and Learn article.
+const ADVANCED = [
   ['subgroups', 'Subgroup analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 7h20M14 12h20M8 17h16M34 24h20M30 29h20" stroke-width="1.6"/><path d="M22 22l4-2.6 4 2.6-4 2.6zM42 13l4-2.6 4 2.6-4 2.6z" stroke="none"/></svg>', 'subgroups'],
   ['metareg', 'Meta-regression', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 30L58 8" fill="none" stroke-width="1.6"/><circle cx="12" cy="24" r="4" stroke="none" opacity=".55"/><circle cx="24" cy="25" r="2.5" stroke="none" opacity=".55"/><circle cx="33" cy="15" r="5" stroke="none" opacity=".55"/><circle cx="46" cy="16" r="3" stroke="none" opacity=".55"/><circle cx="53" cy="8" r="3.5" stroke="none" opacity=".55"/></svg>', 'metareg'],
   ['trimfill', 'Trim-and-fill', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M32 3L10 33M32 3l22 30M32 3v30" fill="none" stroke-width="1.2"/><circle cx="34" cy="10" r="2.4" stroke="none"/><circle cx="38" cy="20" r="2.4" stroke="none"/><circle cx="44" cy="28" r="2.4" stroke="none"/><circle cx="26" cy="20" r="2.4" fill="none" stroke-width="1.2"/><circle cx="20" cy="28" r="2.4" fill="none" stroke-width="1.2"/></svg>', 'trimfill'],
   ['cumulative', 'Cumulative meta-analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 5h44M14 12h34M18 19h24M22 26h16M25 33h10" stroke-width="1.6"/><path d="M32 2v34" stroke-width="1" stroke-dasharray="2 2"/></svg>', 'cumulative'],
   ['tsa', 'Trial sequential analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 4C20 14 40 18 58 19" fill="none" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M6 32L16 26 26 24 36 14 46 10 56 6" fill="none" stroke-width="1.8"/></svg>', 'tsa'],
 ];
-const YT = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/;
-// A setting in videos.js may be one value, or one per language with English as the fallback.
-const byLang = v => (v && typeof v === 'object' ? v[getLang()] || v.en || '' : v || '');
-// Only files on this site or https addresses are used.
-const safeURL = u => (typeof u === 'string' && (/^https:\/\//.test(u) || /^[\w./-]+$/.test(u)) && !u.includes('..') ? u : '');
-function videoFrame(key, name, glyph) {
-  const V = VIDEOS[key] || {}, src = safeURL(byLang(V.src)), poster = safeURL(byLang(V.poster));
-  const yt = src.match(YT);
-  if (yt) return `<button type="button" class="vmedia vyt" data-yt="${yt[1]}" data-title="${esc(name)}" aria-label="${esc(t('Play the video: {name}', { name }))}">` +
-    (poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : glyph) +
-    `<span class="vplay" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"/></svg></span><span class="vnote">${esc(t('Plays from YouTube'))}</span></button>`;
-  if (src) {
-    const tracks = Object.entries(V.captions || {}).map(([l, f]) => safeURL(f) && LANGS[l] ? `<track kind="captions" srclang="${l}" label="${esc(LANGS[l])}" src="${esc(safeURL(f))}"${l === getLang() ? ' default' : ''}>` : '').join('');
-    return `<div class="vmedia"><video controls preload="none" playsinline${poster ? ` poster="${esc(poster)}"` : ''} aria-label="${esc(name)}"><source src="${esc(src)}" type="video/${/\.webm$/i.test(src) ? 'webm' : 'mp4'}">${tracks}</video></div>`;
-  }
-  return `<div class="vmedia vph" role="img" aria-label="${esc(t('Video coming soon: {name}', { name }))}">${glyph}<span class="vsoon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="currentColor"/></svg>${esc(t('Video coming soon'))}</span></div>`;
-}
-const vlen = key => VIDEOS[key]?.length && byLang(VIDEOS[key].src) ? `<span class="vlen">${esc(String(VIDEOS[key].length))}</span>` : '';
-document.addEventListener('click', e => {
-  const b = e.target.closest('.vyt'); if (!b) return;
-  // Nothing is fetched from YouTube until the visitor presses play.
-  const f = document.createElement('iframe');
-  f.className = 'vmedia'; f.title = b.dataset.title || ''; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-  f.referrerPolicy = 'strict-origin-when-cross-origin';
-  f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&hl=${getLang()}&cc_lang_pref=${getLang()}`;
-  b.replaceWith(f);
-});
 function renderKinds() {
-  const glyph = GLYPH;
   const play = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>';
-  $('tour-list').innerHTML = SKEYS.map(k => {
-    const name = t(SCENARIOS[k].name);
-    return `<li class="vcard">${videoFrame(k, name, glyph[k])}<div class="vbody"><span class="kn">${esc(name)}</span>${vlen(k)}<button type="button" class="tp" data-tour="${k}">${play}${esc(t('Play the tour'))}</button></div></li>`;
-  }).join('');
-  $('video-more').innerHTML = MORE_VIDEOS.map(([k, title, g, art]) => {
-    const name = t(title);
-    return `<li class="vcard">${videoFrame(k, name, g)}<div class="vbody"><span class="kn">${esc(name)}</span>${vlen(k)}<a class="tp" href="#learn" data-learn="${art}">${esc(t('Read about it'))}${ICON.arrow}</a></div></li>`;
-  }).join('');
   $('kind-list').innerHTML = SKEYS.map(k => {
-    const S = SCENARIOS[k];
-    return `<li><a href="#analyze" data-example="${k}" data-intent="kind">${glyph[k]}<span class="kn">${esc(t(S.name))}</span><span class="kd">${esc(t(S.short))}</span><span class="kf">${S.fn}()</span>${ICON.arrow}</a></li>`;
+    const S = SCENARIOS[k], name = t(S.name);
+    return `<li>${GLYPH[k]}<a class="kn" href="#analyze" data-example="${k}" data-intent="kind">${esc(name)}</a><span class="kd">${esc(t(S.short))}</span><button type="button" class="kt" data-tour="${k}">${play}<span class="kt-l">${esc(t('Take the tour'))}</span><span class="kt-s">${esc(t('Tour'))}</span><span class="kt-n">: ${esc(name)}</span></button>${ICON.arrow}</li>`;
   }).join('');
+  $('kind-more').innerHTML = ADVANCED.map(([, title, , art]) => `<a href="#learn" data-learn="${art}">${esc(t(title))}</a>`).join(' ');
 }
 function highlightR(code) {
   return code.split('\n').map(line => {
@@ -1376,7 +1341,7 @@ function renderNetSummary() {
 const more = initMore({
   $, t, esc, fmt, fmtP, pText, ltr, smName, toast, persist, renderCode, cfg, mountSVG, ensurePackages, forestSVG, plotSVG, runR,
   fit: () => lastFit, cur, scn: () => st.scn,
-  glyphs: Object.fromEntries(MORE_VIDEOS.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
+  glyphs: Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), downloadPlot: (...a) => downloadPlot(...a),
 });
 

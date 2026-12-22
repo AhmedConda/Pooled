@@ -53,6 +53,7 @@ export function traceLine(img, at, { left, right, top, bottom, rising = false })
 
   // ---- walk one way from the seed. side: the way the level may move, 1 down the picture or -1 up it
   const level = new Float64Array(W).fill(NaN), hidden = [], wide = x1 - x0;
+  const beside = (x, y) => { for (let k = 0; k <= w; k++) for (let j = -2 * w; j <= 2 * w; j++) if (inked(x - k, y + j)) return true; return false; };
   function walk(dx, side) {
     let y = seed.y, x = seed.x, tall = [];                // tall: columns since the level was last clear
     const beyond = r => side > 0 ? r.to : r.from, before = r => side > 0 ? r.from : r.to, past = (a, b) => (a - b) * side;   // past > 0: a lies further on than b
@@ -75,7 +76,7 @@ export function traceLine(img, at, { left, right, top, bottom, rising = false })
       if (tall.length) { const l = tall.at(-1).r; settle(past(before(l), y) >= -half - 1.2 ? beyond(l) - side * half : y); level[x - dx] = y; }
       const covered = under || [0, 1, 2].some(k => inked(x + k * dx, y)), most = Math.max(8, wide * (covered ? 0.12 : 0.03)); let go = null, lower = null, cost = Infinity;
       for (let k = 0; k <= most && !go; k++) { const xx = x + k * dx; if (xx < x0 || xx > x1) break; for (const r of column(xx)) { if (touches(r, y, y) && (thin(r) || k > 1)) { go = { x: xx, r }; break; } const by = past(r.mid, y); if (by > 0 && by < 3 * w + 0.09 * high && by + k / 2 < cost) { lower = { x: xx, r }; cost = by + k / 2; } } }
-      go ??= lower; if (!go) break;
+      go ??= lower; if (!go) { if (dx < 0 && x - x0 > Math.max(4, 2 * w) && beside(x, y)) hidden.push([x0, x]); break; }   // it begins under another line
       const same = touches(go.r, y, y), mid = Math.round((x + go.x) / 2); for (let xx = x; xx !== go.x; xx += dx) level[xx] = y;
       if (covered && Math.abs(go.x - x) > 0.02 * wide) hidden.push(dx > 0 ? [x, go.x] : [go.x, x]);
       if (!same && thin(go.r)) { for (let xx = mid; xx !== go.x; xx += dx) level[xx] = go.r.mid; y = go.r.mid; level[go.x] = y; } else if (thin(go.r)) level[go.x] = y; else if (same) tall.push(go); else { y = past(before(go.r), y) > 0 ? before(go.r) + side * half : y; tall.push(go); }

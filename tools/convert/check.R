@@ -153,6 +153,15 @@ for (x in U) { i <- lapply(x[["in"]], unlist); o <- x$out; k <- seq_len(length(i
   if (x$kind == "atrisk") { E <- (d1 + d0) * n1 / (n1 + n0); E[n1 + n0 == 0] <- 0; near(paste(x$id, "O-E"), o$m11$oe, sum(d1 - E)); near(paste(x$id, "same O-E"), o$m12$oe, o$m11$oe)
     near(paste(x$id, "V by 12"), 1 / o$m12$se^2, sum(ifelse(d1 * d0 > 0, 1 / (1 / d1 + 1 / d0), 0))) } }
 
+# ---- patients rebuilt from curves: Cox again by the slope of Efron's likelihood, written out event time by event time
+Q <- cases("patients"); has(Q, c("cox", "rebuild"), "patients")
+for (x in Q) { i <- lapply(x[["in"]], unlist); o <- x$out
+  if (x$kind == "cox") {
+    t <- c(i$t1, i$t0); e <- c(i$e1, i$e0); g <- rep(1:0, c(length(i$t1), length(i$t0)))
+    slope <- function(b) sum(vapply(unique(t[e == 1]), function(u) { r <- t >= u; d <- t == u & e == 1; m <- sum(d); w <- exp(b * g); f <- (seq_len(m) - 1) / m; sum(g[d]) - sum((sum((w * g)[r]) - f * sum((w * g)[d])) / (sum(w[r]) - f * sum(w[d]))) }, 0))
+    b <- uniroot(slope, c(-5, 5), tol = 1e-12)$root; near(paste(x$id, "ln(HR)"), o$lnhr, b, 1e-7); near(paste(x$id, "SE"), o$se, 1 / sqrt((slope(b - 1e-4) - slope(b + 1e-4)) / 2e-4), 1e-5)
+  } else for (k in 1:0) { s <- i[[paste0("s", k)]]; r <- i[[paste0("r", k)]]; ok(paste(x$id, "curve and numbers at risk only fall, group", k), !is.unsorted(rev(s)) && !is.unsorted(rev(r)) && s[1] == 1 && all(diff(i[[paste0("t", k)]]) > 0)) } }
+
 # ---- Wan's printed tables at every sample size, and the t and normal quantiles
 L <- cases("lookup"); has(L, c("wan_iqr", "wan_range", "t", "z"), "lookup")
 for (x in L) { i <- x[["in"]]; o <- x$out; v <- unlist(o)

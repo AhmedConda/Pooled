@@ -3,7 +3,7 @@
 #   Rscript tools/convert/reference.R        (run from the repository's folder)
 #   Rscript tools/convert/check.R            (works them out a second way)
 #
-# Needs meta, estmeansd and jsonlite. Where an answer comes from, best first:
+# Needs meta, estmeansd, survival, IPDfromKM and jsonlite. Where an answer comes from, best first:
 #   1. an R package that does the conversion itself (meta, estmeansd);
 #   2. raw data built to have exactly the given summaries, then summarised or tested by base R
 #      (t.test, sd, cor), so the right answer is known without using a conversion formula;
@@ -249,6 +249,35 @@ atrisk("11 and 12: bladder cancer trial", bt[yr], b1[yr], b0[yr], c(491, 372, 28
 follow("10: small trial, one interval with no events in a group, the curve ends at 0", c(0, 4, 8, 12, 20), c(100, 90, 90, 60, 25), c(100, 70, 55, 30, 0), 20, 22, 4, 21)
 atrisk("11 and 12: small trial, one group runs out", c(0, 4, 8, 12, 20), c(100, 90, 90, 60, 25), c(100, 70, 55, 0, 0), c(20, 17, 14, 7, 1), c(22, 15, 10, 0, 0))
 save_cases("curve", "Tierney 2007 methods 10 to 12: a hazard ratio from readings of a Kaplan-Meier curve", S)
+
+# ---------------------------------------------------------------- patients rebuilt from curves
+# cox: a hazard ratio, its SE and the medians from a list of patients, by survival::coxph and survfit.
+# rebuild: the curves and numbers at risk of real or made-up patients, as someone would read them off a figure.
+# "real" is the Cox model on the patients themselves, so the right answer is known. "package" is what
+# IPDfromKM rebuilds from the same readings: another program's answer, not an exact target.
+suppressWarnings(suppressPackageStartupMessages({ library(survival); library(IPDfromKM) }))
+S <- list(); real <- function(d) { d <- d[complete.cases(d), ]; rownames(d) <- NULL; d }
+cox <- function(d) { m <- coxph(Surv(time, event) ~ arm, d); list(lnhr = unname(coef(m)), se = sqrt(m$var[1, 1])) }
+med <- function(d, g) { v <- unname(summary(survfit(Surv(time, event) ~ 1, d[d$arm == g, ]))$table["median"]); if (is.na(v)) NULL else v }
+ds <- list(
+  veteran = real(with(veteran, data.frame(time, event = status, arm = as.integer(trt == 2)))),
+  colon = real(with(subset(colon, etype == 2 & rx != "Lev"), data.frame(time = time / 30.4375, event = status, arm = as.integer(rx == "Lev+5FU")))),
+  lung = real(with(lung, data.frame(time = time / 30.4375, event = status - 1, arm = as.integer(sex == 2)))),
+  ovarian = real(with(ovarian, data.frame(time = fustat * 0 + futime / 30.4375, event = fustat, arm = as.integer(rx == 2)))))
+made <- function(n1, n0, hr, seed, rate = .045, months = 36) { set.seed(seed); arm <- rep(1:0, c(n1, n0)); t <- rexp(n1 + n0, rate * ifelse(arm == 1, hr, 1)); cens <- runif(n1 + n0, 9, months + 6); data.frame(time = pmin(t, cens, months), event = as.integer(t <= pmin(cens, months)), arm) }
+ds$big <- made(600, 600, .8, 31); ds$rare <- made(400, 400, .7, 32, rate = .004); ds$visits <- transform(made(150, 150, .5, 33), time = ceiling(time / 3) * 3)
+for (k in names(ds)) { d <- ds[[k]]; x <- function(g, v) I(d[d$arm == g, v]); add(paste("cox:", k), "cox", list(t1 = x(1, "time"), e1 = x(1, "event"), t0 = x(0, "time"), e0 = x(0, "event")), c(cox(d), list(median1 = med(d, 1), median0 = med(d, 0))), "survival::coxph and survfit") }
+read_off <- function(id, d, at, total = FALSE, digits = 3) {
+  arm <- function(g) { x <- d[d$arm == g, ]; f <- survfit(Surv(time, event) ~ 1, x); hit <- f$n.event > 0; list(t = c(0, round(f$time[hit], 4)), s = c(1, round(f$surv[hit], digits)), end = round(max(x$time), 4), r = vapply(at, function(v) sum(x$time >= v), 0), e = sum(x$event)) }
+  a <- arm(1); b <- arm(0); pack <- function(x, g) { p <- suppressWarnings(preprocess(data.frame(c(x$t, x$end), c(x$s, x$s[length(x$s)])), at, x$r, maxy = 1)); getIPD(p, g, if (total) x$e)$IPD }
+  z <- rbind(pack(a, 1), pack(b, 0)); names(z) <- c("time", "event", "arm")
+  inp <- list(at = I(at), t1 = I(a$t), s1 = I(a$s), end1 = a$end, r1 = I(a$r), t0 = I(b$t), s0 = I(b$s), end0 = b$end, r0 = I(b$r)); if (total) inp <- c(inp, list(e1 = a$e, e0 = b$e))
+  add(id, "rebuild", inp, list(real = c(cox(d), list(events1 = a$e, events0 = b$e)), package = c(cox(z), list(events1 = sum(z$event[z$arm == 1]), events0 = sum(z$event[z$arm == 0])))), "the patients themselves, and IPDfromKM")
+}
+for (k in names(ds)) for (total in c(FALSE, TRUE)) read_off(paste0("rebuild: ", k, if (total) ", total events known"), ds[[k]], switch(k, veteran = seq(0, 900, 100), colon = seq(0, 96, 12), lung = seq(0, 30, 6), ovarian = seq(0, 36, 6), seq(0, 36, 6)), total)
+read_off("rebuild: big, survival read to the nearest 1%", ds$big, seq(0, 36, 6), digits = 2)
+read_off("rebuild: colon, at risk only at the start", ds$colon, 0, TRUE)
+save_cases("patients", "Patients rebuilt from survival curves, and a Cox model on a list of patients", S)
 
 # ---------------------------------------------------------------- lookups
 # Wan's printed tables at every sample size they cover (and just past them), and the quantiles

@@ -7,8 +7,9 @@
 // A mark: { x, y, v }, a place in the picture's own pixels and the value typed for it; no x and y until it is clicked. y is the axis with the values.
 import { readNumber } from './convert-page.js';
 // A survival curve (kind 'km') has km instead of items: { dir: 'down' | 'up', pick: 'auto' | 'hand', curves: places on each
-//   group's line, t, r: the times and numbers at risk as typed, min, max: follow-up, pair: [intervention, control] }
+//   group's line, t, r: the times and numbers at risk as typed, hid: where a traced line lay behind another, e: total events, hr: the paper's own HR, min, max: follow-up, pair: [intervention, control] }
 import { fromMedian, sdFromSE, sdFromCI, curveFollow, curveAtRisk } from './convert.js';
+import { rebuild, cox, steps } from './patients.js';
 import { same } from './extract.js';
 import { traceLine } from './trace.js';
 
@@ -134,7 +135,7 @@ export function toCSV(f, t) {
 }
 
 // ---- survival curves
-export const km = () => ({ dir: '', pick: 'auto', curves: [], t: '', r: [], min: '', max: '', pair: [0, 1] });
+export const km = () => ({ dir: '', pick: 'auto', curves: [], t: '', r: [], e: [], hr: '', hid: [], min: '', max: '', pair: [0, 1] });
 const PERCENT = f => Math.max(...f.y.map(m => Math.abs(val(m.v)))) > 1.5 ? 100 : 1;
 // Follow a line by its colour from the place clicked. img: the picture's pixels, as from getImageData.
 export function trace(img, at, f) {
@@ -142,12 +143,28 @@ export function trace(img, at, f) {
   // The curve starts at time 0, and lies between 0 and 100% even when the marks do not reach that far.
   const zero = s.x.error ? null : x0 - (s.x.value({ x: x0, y: y1 }) - 0) / s.x.per({ x: x0, y: y1 }), rows = s.y.error ? [y0, y1] : [0, top].map(v => y1 - (v - s.y.value({ x: x0, y: y1 })) / s.y.per({ x: x0, y: y1 })), pad = 0.012 * (y1 - y0) + 2;
   const r = traceLine(img, at, { left: (zero ?? x0) - 1, right: x1 + 0.35 * (x1 - x0), top: Math.min(...rows) - pad, bottom: Math.max(...rows) + pad, rising: f.km.dir === 'up' }); if (r.error) return r;
-  return { pts: r.pts, hidden: r.hidden.map(l => l.map(x => s.x.value({ x, y: y1 }))).filter(([from]) => from >= 0) };
+  const gaps = r.hidden.map(l => l.map(x => ({ x, y: y1 }))); return { pts: r.pts, gaps, hidden: gaps.map(l => l.map(s.x.value)).filter(([, to]) => to > 0) };
+}
+// The times between which a traced line was hidden, leaving out what has been mended with a point since.
+export function gaps(f, g) {
+  const v = scales(f).x?.value; if (!v) return []; const own = (f.km.curves[g] || []).map(v);
+  return (f.km.hid?.[g] || []).map(l => l.map(v)).filter(([a, b]) => b > 0 && !own.some(t => t > a + 1e-9 && t < b - 1e-9)).map(([a, b]) => [Math.max(0, a), b]);
+}
+// A line is hidden where it runs along the line on top of it, so there it is read from that one, if the two meet at both ends.
+function follow(f, g, own, read) {
+  const at = (l, t) => l.reduce((s, p) => (p.t <= t ? p.s : s), 1), add = [];
+  for (const [a, b] of gaps(f, g)) {
+    const high = own.filter(p => p.t <= a + 1e-9).at(-1)?.s ?? 1, low = own.find(p => p.t >= b - 1e-9)?.s ?? high; let best = null;
+    f.km.curves.forEach((c, j) => { if (j === g || !c?.length || gaps(f, j).some(([p, q]) => p < b && q > a)) return; const l = read(c), miss = Math.max(a > 0 ? Math.abs(at(l, a) - high) : 0, Math.abs(at(l, b) - low));   // every curve begins at 100%
+      if (miss < 0.06 && !(best?.miss <= miss)) best = { miss, l }; });
+    if (best) add.push(...best.l.filter(p => p.t > a && p.t < b).map(p => ({ t: p.t, s: Math.min(high, Math.max(low, p.s)) })));
+  }
+  return add;
 }
 // A group's curve as steps: from time t[i] on, the share s[i] is event-free. → { t, s, end, flags } or { error }
 export function curve(f, g) {
   const sc = scales(f), pts = f.km?.curves[g] || []; if (sc.y.error || !sc.x || sc.x.error) return { error: 'axis' }; if (!pts.length) return { error: 'open' };
-  const top = PERCENT(f), all = pts.map(p => { const v = sc.y.value(p) / top; return { t: Math.max(0, sc.x.value(p)), s: f.km.dir === 'up' ? 1 - v : v }; }).sort((a, b) => a.t - b.t || b.s - a.s), flags = [], tol = Math.max(0.012, 3 * sc.y.per(pts[0]) / top);
+  const top = PERCENT(f), order = (a, b) => a.t - b.t || b.s - a.s, read = l => l.map(p => { const v = sc.y.value(p) / top; return { t: Math.max(0, sc.x.value(p)), s: f.km.dir === 'up' ? 1 - v : v }; }).sort(order), mine = read(pts), all = [...mine, ...follow(f, g, mine, read)].sort(order), flags = [], tol = Math.max(0.012, 3 * sc.y.per(pts[0]) / top);
   if (all.some(p => p.s > 1 + tol || p.s < -tol)) flags.push({ code: 'outside', text: ['This curve goes past 0 or 100%. Check the axis marks and the points.'] });
   const low = Math.min(1, Math.max(0, all[0].s)); if (low < 0.9) flags.push({ code: 'start', text: ['This curve starts at {a}%, not at 100%. Check its first part.', { a: Math.round(100 * low) }] });
   // Everyone is event-free at time 0, also when the curve falls within its first pixel.
@@ -167,9 +184,10 @@ export function readTimes(a, b, last = Infinity) {
   const e = Number(end.toPrecision(6)) > end ? end : Number(end.toPrecision(6)); if (out.length > 1 && !(fall(a, out.at(-1), e) > 1e-9 && fall(b, out.at(-1), e) > 1e-9)) out.pop(); out.push(e); return out;
 }
 // The hazard ratio from two curves. → { need: 'curves' | 'follow', bad: [{ code, field, text }], methods, main, notes, rows }
-// methods: 11 and 12 with the numbers at risk, 10 with the follow-up, the best first. rows: the stretches behind main.
+// methods: with the numbers at risk, km (patients rebuilt from the curves), 11 and 12; with the follow-up, 10. The best first.
+// rows: the stretches behind methods 10 to 12. patients: the two rebuilt groups.
 export function survival(f) {
-  const k = f.km, pair = k.pair, c = pair.map(g => curve(f, g)), out = { methods: [], notes: [], bad: null, rows: [] }, bad = [];
+  const k = f.km, pair = k.pair, c = pair.map(g => curve(f, g)), out = { methods: [], notes: [], bad: null, rows: [], patients: null }, bad = [];
   if (c.some(x => x.error)) return { ...out, need: 'curves' };
   const wrong = (code, field, ...text) => bad.push({ code, field, text }), N = pair.map(g => readNumber(f.groups[g]?.n, true)), end = Math.min(c[0].end, c[1].end), span = Math.max(c[0].end, c[1].end);
   const risk = String(k.t || '').trim() || pair.some(g => String(k.r[g] || '').trim());
@@ -187,6 +205,14 @@ export function survival(f) {
           if (a.conflict.length) out.notes.push({ code: 'conflict', text: ['Between {a} and {b}, more people stay at risk than the curve allows. Check the numbers at risk, the axis and the curve there.', { a: use[a.conflict[0]], b: use[a.conflict[0] + 1] }] });
           const steep = use.findIndex((v, i) => i && s.some(l => l[i - 1] > 0 && 1 - l[i] / l[i - 1] > 0.4)); if (steep > 0) out.notes.push({ code: 'steep', text: ['A group loses more than 40% between {a} and {b}, so this is less exact. That is as fine as the numbers at risk allow.', { a: use[steep - 1], b: use[steep] }] });
         }
+        // The patients themselves, each group to the end of its own curve.
+        const total = pair.map((g, i) => { const e = readNumber(k.e?.[g], true); if (e === null || (Number.isInteger(e) && e >= 0 && e <= r[i][0])) return e; wrong('events', `e${g}`, 'Type a whole number, no more than the {n} people at the start.', { n: r[i][0] }); return null; });
+        const re = c.map((x, i) => { const l = t.filter(v => v <= x.end + 0.02 * span); return rebuild({ t: x.t, s: x.s, end: x.end, at: l.map(v => Math.min(v, x.end)), r: r[i].slice(0, l.length), events: total[i] }); });
+        const m = re.some(x => x.error) ? re[0] : cox({ t1: re[0].time, e1: re[0].event, t0: re[1].time, e0: re[1].event });
+        if (m.hr) {
+          out.methods.unshift({ id: 'km', low: false, ...m }); out.patients = re;
+          re.forEach((x, i) => { if (total[i] !== null && Math.abs(x.events - total[i]) > Math.max(1, 0.05 * total[i])) out.notes.push({ code: 'total', text: ['{group}: the curve and the numbers at risk give {a} events, not {b}. Check them, and that the total is for this outcome.', { group: pair[i], a: x.events, b: total[i] }] }); });
+        }
         if (t[0] === 0) pair.forEach((g, i) => { if (Number.isInteger(N[i]) && N[i] !== r[i][0]) out.notes.push({ code: 'n', text: ['{group}: n is {a}, but {b} people are at risk at the start.', { group: g, a: N[i], b: r[i][0] }] }); else if (N[i] === null) N[i] = r[i][0]; });
         else out.notes.push({ code: 'start', text: ['The numbers at risk start at {a}, not at 0, so the events before that are left out.', { a: t[0] }] });
       }
@@ -202,11 +228,33 @@ export function survival(f) {
     } else out.lack = 'n';
   }
   if (bad.length) out.bad = bad;
-  out.main = out.methods.find(m => m.id === k.use) || out.methods[0] || null; if (!out.main && !out.bad) out.need = out.lack || (risk || typed.every(Boolean) ? 'events' : 'follow');
+  out.main = out.methods.find(m => m.id === k.use) || out.methods[0] || null;
+  if (out.main?.id === 'km') out.notes = out.notes.filter(x => x.code !== 'steep');   // that limit is for methods 11 and 12
+  const said = readNumber(k.hr); if (said !== null && !(Number.isFinite(said) && said > 0)) out.bad = [...(out.bad || []), { code: 'number', field: 'hr', text: ['Type a number above 0, such as 0.72.'] }];
+  else if (said !== null && out.main) {
+    const off = h => Math.abs(h / said - 1), v = { a: said, b: Number(out.main.hr.toFixed(2)) }; if (off(out.main.hr) > 0.1) out.notes.push(off(1 / out.main.hr) <= 0.1
+      ? { code: 'turned', text: ['The HR in the paper, {a}, compares the groups the other way round. Swap the groups to match it.', v] }
+      : { code: 'paper', text: ['The HR in the paper, {a}, is more than 10% away from {b}. Check the axis marks, the lines and the numbers at risk. An adjusted HR can also differ.', v] });
+  }
+  if (!out.main && !out.bad) out.need = out.lack || (risk || typed.every(Boolean) ? 'events' : 'follow');
   return out;
 }
+// The curve of a rebuilt group as places in the picture, or null when the axes are not plain.
+export function rebuiltPath(f, x) {
+  const sc = scales(f); if (sc.y.error || !sc.x || sc.x.error || f.log || f.xlog) return null;
+  // Each axis is a sum of so much per pixel across and so much per pixel down, so two of them give the place back.
+  const plain = v => { const o = v({ x: 0, y: 0 }); return [v({ x: 1, y: 0 }) - o, v({ x: 0, y: 1 }) - o, o]; }, [a, b, o] = plain(sc.x.value), [c, d, q] = plain(sc.y.value), det = a * d - b * c, top = PERCENT(f); if (!det) return null;
+  const at = (t, s) => { const u = t - o, v = top * (f.km.dir === 'up' ? 1 - s : s) - q; return { x: (d * u - b * v) / det, y: (a * v - c * u) / det }; };
+  const l = steps(x.time, x.event), s = x.start.s; return [at(x.start.t, s), ...l.map(p => at(p.t, s * p.s)), at(Math.max(...x.time), s * (l.at(-1)?.s ?? 1))];
+}
+const cell = v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : /^[=+@\t-]/.test(v) ? `'${v}` : v);
+// One line for each rebuilt patient: event is 1, or 0 for someone who left without it.
+export function patientsCSV(f, t) {
+  const r = survival(f), d = Math.max(3, Math.ceil(-Math.log10((curve(f, f.km.pair[0]).end || 1) / 5000)));
+  return ['group,time,event', ...(r.patients || []).flatMap((x, i) => x.time.map((v, j) => [v, x.event[j]]).sort((a, b) => a[0] - b[0] || b[1] - a[1]).map(([v, e]) => `${cell(t(f.groups[f.km.pair[i]].name))},${Number(v.toFixed(d))},${e}`))].join('\n') + '\n';
+}
 function curvesCSV(f, t) {
-  const q = v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : /^[=+@\t-]/.test(v) ? `'${v}` : v, out = ['group,time,survival'], d = c => Math.max(3, Math.ceil(-Math.log10((c.end || 1) / 5000)));
+  const q = cell, out = ['group,time,survival'], d = c => Math.max(3, Math.ceil(-Math.log10((c.end || 1) / 5000)));
   f.groups.forEach((g, i) => { const c = curve(f, i); if (!c.error) c.t.forEach((x, j) => out.push([q(t(g.name)), Number(x.toFixed(d(c))), Number(c.s[j].toFixed(5))].join(','))); });
   return out.join('\n') + '\n';
 }
@@ -224,6 +272,7 @@ export function valid(f) {
 }
 function curveOK(f) {
   const k = f.km, text = x => typeof x === 'string' && x.length < 4000, at = g => Number.isInteger(g) && !!f.groups[g];
-  return !!k && typeof k === 'object' && ['', 'down', 'up'].includes(k.dir) && ['auto', 'hand'].includes(k.pick) && [k.t, k.min, k.max, k.use ?? ''].every(text) && Array.isArray(k.r) && k.r.every(x => x == null || text(x)) && Array.isArray(k.pair) && k.pair.length === 2 && k.pair.every(at)
+  return !!k && typeof k === 'object' && ['', 'down', 'up'].includes(k.dir) && ['auto', 'hand'].includes(k.pick) && [k.t, k.min, k.max, k.use ?? '', k.hr ?? ''].every(text) && [k.r, k.e ?? []].every(l => Array.isArray(l) && l.length <= f.groups.length && l.every(x => x == null || text(x))) && Array.isArray(k.hid ?? []) && (k.hid ?? []).every(l => l == null || (Array.isArray(l) && l.length < 500 && l.every(m => Array.isArray(m) && m.length === 2 && m.every(p => Number.isFinite(p?.x) && Number.isFinite(p?.y)))))
+    && Array.isArray(k.pair) && k.pair.length === 2 && k.pair.every(at)
     && Array.isArray(k.curves) && k.curves.length <= f.groups.length && k.curves.every(c => c == null || (Array.isArray(c) && c.length < 5000 && c.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))));
 }

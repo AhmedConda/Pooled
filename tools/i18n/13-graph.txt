@@ -745,3 +745,75 @@ ar: البقاء في النهاية، %
 en: At risk
 tr: Risk altında
 ar: المعرّضون للخطر
+
+en: Patients rebuilt from the curves
+tr: Eğrilerden yeniden oluşturulan hastalar
+ar: مرضى أُعيد بناؤهم من المنحنيات
+
+en: The method of Guyot 2012: the curves and the numbers at risk are turned back into a list of patients, each with a time and with or without the event. A Cox model on that list gives the HR.
+tr: Guyot 2012 yöntemi: eğriler ve risk altındaki sayılar yeniden bir hasta listesine çevrilir; her hastanın bir süresi vardır ve olayı yaşamış ya da yaşamamıştır. HR bu listeye uygulanan Cox modelinden gelir.
+ar: طريقة Guyot 2012: تُحوَّل المنحنيات والأعداد المعرّضة للخطر إلى قائمة مرضى، لكل منهم زمن، ومعه الحدث أو بدونه. ثم يعطي نموذج Cox على هذه القائمة قيمة HR.
+
+en: It is not the paper’s own data: who left the study, and when, is an estimate.
+tr: Bu, makalenin kendi verisi değildir: çalışmadan kimin ne zaman ayrıldığı bir tahmindir.
+ar: هذه ليست بيانات البحث نفسها: من غادر الدراسة ومتى غادر هو تقدير.
+
+en: Does the paper give more? Total events, or its own HR
+tr: Makale daha fazlasını veriyor mu? Toplam olay sayısı veya kendi HR’si
+ar: هل يذكر البحث المزيد؟ مجموع الأحداث أو قيمة HR الخاصة به
+
+en: total events
+tr: toplam olay
+ar: مجموع الأحداث
+
+en: HR in the paper
+tr: Makaledeki HR
+ar: ‏HR في البحث
+
+en: All optional. Total events make the rebuilt patients more exact after the last number at risk. The HR in the paper is only compared with the result.
+tr: Hepsi isteğe bağlıdır. Toplam olay sayısı, son risk altındaki sayıdan sonrası için yeniden oluşturulan hastaları daha kesin yapar. Makaledeki HR yalnızca sonuçla karşılaştırılır.
+ar: كلها اختيارية. مجموع الأحداث يجعل المرضى المعاد بناؤهم أدق بعد آخر عدد معرّض للخطر. أما HR في البحث فتُقارَن بالنتيجة فقط.
+
+en: Type a whole number, no more than the {n} people at the start.
+tr: Tam sayı yazın; başlangıçtaki {n} kişiden fazla olamaz.
+ar: اكتب عددًا صحيحًا لا يزيد على عدد الأشخاص في البداية، وهو {n}.
+
+en: Type a number above 0, such as 0.72.
+tr: 0’dan büyük bir sayı yazın, örneğin 0.72.
+ar: اكتب رقمًا أكبر من 0، مثل 0.72.
+
+en: {group}: the curve and the numbers at risk give {a} events, not {b}. Check them, and that the total is for this outcome.
+tr: {group}: eğri ve risk altındaki sayılar {b} değil, {a} olay veriyor. Bunları ve toplamın bu sonlanım için olduğunu kontrol edin.
+ar: {group}: المنحنى والأعداد المعرّضة للخطر تعطي {a} من الأحداث، لا {b}. راجعها، وتأكد أن المجموع يخص هذه النتيجة.
+
+en: The HR in the paper, {a}, compares the groups the other way round. Swap the groups to match it.
+tr: Makaledeki HR ({a}) grupları ters yönde karşılaştırıyor. Eşleşmesi için grupların yerini değiştirin.
+ar: قيمة HR في البحث ({a}) تقارن المجموعتين بالاتجاه المعاكس. بدّل المجموعتين لتتطابقا.
+
+en: The HR in the paper, {a}, is more than 10% away from {b}. Check the axis marks, the lines and the numbers at risk. An adjusted HR can also differ.
+tr: Makaledeki HR ({a}), {b} değerinden %10’dan fazla uzak. Eksen işaretlerini, çizgileri ve risk altındaki sayıları kontrol edin. Düzeltilmiş bir HR de farklı olabilir.
+ar: قيمة HR في البحث ({a}) تبعد أكثر من 10% عن {b}. راجع علامات المحاور والخطوط والأعداد المعرّضة للخطر. وقد تختلف أيضًا قيمة HR المعدَّلة.
+
+en: Patients
+tr: Hastalar
+ar: المرضى
+
+en: Left without the event
+tr: Olay olmadan ayrılan
+ar: غادروا دون وقوع الحدث
+
+en: Median time to the event
+tr: Olaya kadar geçen ortanca süre
+ar: الوسيط الزمني حتى الحدث
+
+en: Not reached
+tr: Ulaşılmadı
+ar: لم يُبلَغ
+
+en: The dashed lines on the figure are the curves of the rebuilt patients. They should lie on the lines that were read.
+tr: Şekildeki kesikli çizgiler, yeniden oluşturulan hastaların eğrileridir. Okunan çizgilerin üzerinde olmalıdırlar.
+ar: الخطوط المتقطعة على الشكل هي منحنيات المرضى المعاد بناؤهم. ويجب أن تقع على الخطوط المقروءة.
+
+en: Download the patients (CSV)
+tr: Hastaları indir (CSV)
+ar: تنزيل المرضى (CSV)

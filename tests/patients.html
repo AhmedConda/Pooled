@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rebuilt patients: checks</title>
+<style>body{font:15px/1.5 system-ui;margin:2rem;max-width:80rem}td{border-top:1px solid #ddd;padding:.3rem .8rem .3rem 0;vertical-align:top;word-break:break-word}</style></head>
+<body><h1>Rebuilt patients: checks</h1>
+<p>assets/patients.js against R (tools/convert/reference.R): a Cox model on known patients, and trials rebuilt from their curves, whose real patients are known.</p>
+<p id="sum">Running…</p><table id="t"></table>
+<script type="module">
+const CASES = (await (await fetch('convert/patients.json', { cache: 'no-store' })).json()).cases;
+const P = await import(`../assets/patients.js?t=${Date.now()}`).catch(e => ({ broken: e.message }));
+let pass = 0; const fails = [], seen = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, JSON.stringify(got) ?? 'nothing', JSON.stringify(want)]); };
+const near = (label, got, want, tol) => check(label, got, `${want} ± ${tol}`, typeof got === 'number' && Math.abs(got - want) <= tol);
+const step = (label, fn) => { try { fn(); } catch (e) { fails.push([label, `crashed: ${e.message}`, '']); } };
+if (P.broken) fails.push(['the file loads', P.broken, '']);
+
+// ---- the Cox model
+for (const { id, out, ...c } of CASES.filter(c => c.kind === 'cox')) step(id, () => {
+  const i = c.in, r = P.cox(i); near(`${id}: ln(HR)`, r.lnhr, out.lnhr, 1e-7); near(`${id}: SE`, r.se, out.se, 1e-7); near(`${id}: HR`, r.hr, Math.exp(out.lnhr), 1e-7);
+  near(`${id}: lower`, Math.log(r.lower), out.lnhr - 1.959963984540054 * out.se, 1e-7); near(`${id}: upper`, Math.log(r.upper), out.lnhr + 1.959963984540054 * out.se, 1e-7);
+  for (const k of [1, 0]) { const m = P.median(i[`t${k}`], i[`e${k}`]), want = out[`median${k}`] ?? null; if (want === null) check(`${id}: no median ${k}`, m, null); else near(`${id}: median ${k}`, m, want, 1e-9); }
+  const back = P.cox({ t1: i.t0, e1: i.e0, t0: i.t1, e0: i.e1 }); near(`${id}: the other way round`, back.lnhr, -r.lnhr, 1e-9);
+  const mixed = P.cox({ ...i, t1: [...i.t1].reverse(), e1: [...i.e1].reverse() }); near(`${id}: the order of patients does not matter`, mixed.lnhr, r.lnhr, 1e-12);
+});
+step('small Cox', () => {
+  check('the curve of a list of patients', P.steps([4, 1, 2, 2, 3], [1, 1, 1, 0, 0]).map(x => [x.t, +x.s.toFixed(4)]), [[1, .8], [2, .6], [4, 0]]);
+  check('median at exactly half is the middle of the gap', P.median([1, 2, 3, 4], [1, 1, 1, 1]), 2.5); check('median when the curve stops at half', P.median([1, 2, 3, 4], [1, 1, 0, 0]), 2);
+  for (const [why, i] of [['no events in one group', { t1: [1, 2, 3], e1: [0, 0, 0], t0: [1, 2, 3], e0: [1, 1, 0] }], ['no events at all', { t1: [1, 2], e1: [0, 0], t0: [1, 2], e0: [0, 0] }], ['one group gone before the other has an event', { t1: [1, 2], e1: [1, 1], t0: [5, 6], e0: [1, 1] }]]) check(`Cox refuses: ${why}`, P.cox(i).error, 'events');
+  check('Cox refuses an empty group', P.cox({ t1: [], e1: [], t0: [1], e0: [1] }).error, 'missing');
+});
+
+// ---- patients rebuilt from a curve
+const arm = (i, g) => ({ at: i.at, t: i[`t${g}`], s: i[`s${g}`], end: i[`end${g}`], r: i[`r${g}`], events: i[`e${g}`] });
+for (const { id, out, ...c } of CASES.filter(c => c.kind === 'rebuild')) step(id, () => {
+  const i = c.in, a = [1, 0].map(g => P.rebuild(arm(i, g)));
+  a.forEach((x, k) => { const g = 1 - k, w = arm(i, g), n = w.r[0], label = `${id}, group ${g}`; check(`${label}: rebuilt`, x.error, undefined); if (x.error) return;
+    check(`${label}: everyone is there once`, [x.time.length, x.event.length, x.event.every(e => e === 0 || e === 1)], [n, n, true]); check(`${label}: nobody outside the curve`, x.time.every(t => t > 0 && t <= w.end), true); check(`${label}: events counted`, x.events, x.event.filter(Boolean).length);
+    check(`${label}: at risk is their own count`, x.risk, i.at.filter(t => t <= w.end).map(t => x.time.filter(v => v >= t).length));
+    x.risk.forEach((v, j) => near(`${label}: at risk at ${i.at[j]}`, v, w.r[j], /nearest 1%/.test(id) ? .005 * n : 1)); near(`${label}: follows the curve`, x.fit, 0, .75 / Math.max(5, x.risk.at(-1)) + .005);
+    const real = out.real[`events${g}`]; near(`${label}: events against the real number`, x.events, real, w.events != null ? Math.max(1, .02 * real) : Math.max(2, .05 * real)); });
+  // With one number at risk, when people left is a guess, so the margin is wider there.
+  const m = P.cox({ t1: a[0].time, e1: a[0].event, t0: a[1].time, e0: a[1].event }), d = Math.abs(m.lnhr - out.real.lnhr) / out.real.se, pk = Math.abs(out.package.lnhr - out.real.lnhr) / out.real.se;
+  seen.push([id, m.lnhr, m.se, d, pk]);
+  near(`${id}: ln(HR) against the patients' own Cox model`, m.lnhr, out.real.lnhr, (i.at.length > 1 ? .1 : .25) * out.real.se); near(`${id}: SE against it`, m.se / out.real.se, 1, .03);
+  // With 26 patients the package is further from the real answer than this is, so it is no guide there.
+  if (i.r1[0] > 50) near(`${id}: ln(HR) against IPDfromKM`, m.lnhr, out.package.lnhr, .25 * out.real.se);
+});
+
+// ---- what can go wrong
+const OK = { at: [0, 6, 12], t: [0, 2, 4, 8, 11], s: [1, .9, .8, .6, .5], end: 14, r: [20, 15, 8] };
+step('small rebuild', () => {
+  check('the plain case', P.rebuild(OK).error, undefined); check('events before the first time at risk are left out', [P.rebuild({ ...OK, at: [6, 12], r: [15, 8] }).time.length, P.rebuild({ ...OK, at: [6, 12], r: [15, 8] }).time.every(t => t >= 6)], [15, true]);
+  for (const [o, code] of [[{ t: null }, 'missing'], [{ s: [1, .9] }, 'missing'], [{ r: [20, 15] }, 'missing'], [{ at: [] , r: [] }, 'missing'], [{ end: null }, 'missing'], [{ t: [0, 4, 4, 8, 11] }, 'times'], [{ at: [0, 6, 6] }, 'times'], [{ end: 10 }, 'times'], [{ s: [1, .9, .8, .85, .5] }, 'up'], [{ s: [1, .9, .8, .6, -.1] }, 'percent'], [{ s: [90, 80, 70, 60, 50] }, 'percent'], [{ r: [20, 15.5, 8] }, 'n'], [{ r: [0, 0, 0] }, 'n'], [{ r: [20, 15, 16] }, 'atrisk'], [{ events: 21 }, 'events'], [{ events: 2.5 }, 'events'], [{ events: -1 }, 'events']]) check(`refuses ${JSON.stringify(o)}`, P.rebuild({ ...OK, ...o }).error, code);
+  const all = P.rebuild({ at: [0, 6], t: [0, 3, 9], s: [1, .5, 0], end: 9, r: [10, 5] }); check('a curve that ends at 0', [all.events, all.risk], [10, [10, 5]]);
+  const flat = P.rebuild({ at: [0, 6], t: [0], s: [1], end: 12, r: [10, 4] }); check('a flat curve is all censoring', [flat.events, flat.risk], [0, [10, 4]]);
+  const late = P.rebuild({ ...OK, at: [0, 6, 12, 18], r: [20, 15, 8, 0] }); check('times past the end of the curve are ignored', late.risk.length, 3);
+  const fin = P.rebuild({ ...OK, at: [0, 6, 14], r: [20, 15, 3], t: [0, 2, 4, 8, 14], end: 14 }); check('a number at risk where the curve ends is used', [fin.risk, fin.time.filter(x => x >= 14).length], [[20, 15, 3], 3]);
+  const odd = P.rebuild({ ...OK, r: [20, 19, 8] }); check('more at risk than the curve allows is reported', odd.conflict, [0]); check('and the real case has none', P.rebuild(OK).conflict, []);
+  check('the inputs are left alone', JSON.stringify(OK), JSON.stringify({ at: [0, 6, 12], t: [0, 2, 4, 8, 11], s: [1, .9, .8, .6, .5], end: 14, r: [20, 15, 8] }));
+  const t0 = performance.now(), n = 20000, t = Array.from({ length: 400 }, (_, i) => i / 10); P.rebuild({ at: [0, 10, 20, 30], t, s: t.map(x => Math.exp(-.03 * x)), end: 40, r: [n, .6 * n, .4 * n, .2 * n] }); check('20,000 patients in under a second', performance.now() - t0, 'under 1000 ms', performance.now() - t0 < 1000);
+});
+window.seen = seen; window.pageResult = { pass, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+for (const f of fails) { const tr = document.getElementById('t').insertRow(); for (const x of f) tr.insertCell().textContent = String(x).slice(0, 400); }
+</script></body></html>

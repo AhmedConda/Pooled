@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -9,7 +9,7 @@ import { initTour } from './tour.js';
 import { initViewer } from './viewer.js';
 import { initLearn } from './learn.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
-import { parseTable } from './table.js';
+import { parseTable, isHeader } from './table.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn, accountKit } from './account.js';
 
 {
@@ -406,7 +406,7 @@ function setScenario(k, example = false) {
   if (isNet(k)) renderNetWaiting();
   undoStack.length = 0; updateUndo();
   renderScnTabs(); renderGrid(); renderModel(); renderCustom(); persist(); paintCloud();
-  lastFit = null; plots = {}; markDirty();
+  lastFit = noPool = null; plots = {}; markDirty();
   ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), t('Drawing…')));
   $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
   ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table', 'more'].forEach(id => { $(id).innerHTML = ''; });
@@ -548,14 +548,11 @@ function headerMap(hdr, cols) {
   });
   return map.filter(i => i >= 0).length >= Math.min(2, cols.length) ? map : null;
 }
-function looksLikeHeader(r, cols) {
-  return cols.some((c, j) => c.type !== 'text' && r[j] !== undefined && r[j] !== '' && !isNum(r[j]));
-}
 function fillFrom(table, r0 = 0, c0 = 0) {
   const S = { cols: COLS() };
   if (!table.length) return;
   let map = null;
-  if (looksLikeHeader(table[0], S.cols) || headerMap(table[0], S.cols)) {
+  if (isHeader(table[0], S.cols.slice(c0)) || headerMap(table[0], S.cols)) {
     map = headerMap(table[0], S.cols);
     table = table.slice(1);
     if (map) { r0 = 0; c0 = 0; }
@@ -1027,7 +1024,7 @@ applyLayout();
 $('b-run').addEventListener('click', () => schedule(0, true));
 
 // ---------------------------------------------------------------- running
-let lastFit = null, runId = 0, dirty = {}, plots = {};
+let lastFit = null, noPool = null, runId = 0, dirty = {}, plots = {};
 const markDirty = () => { dirty = { forest: true, funnel: true, loo: true, more: true, netgraph: true, split: true }; };
 markDirty();
 // The reference treatment list follows the treatments typed into a network table.
@@ -1054,13 +1051,18 @@ function stale(on) { document.querySelectorAll('#results .panel').forEach(p => p
 
 // An empty table: no results, just the invitation to add studies or load the example.
 function clearResults() {
-  runId++; lastFit = null; plots = {}; stale(false);
+  runId++; stale(false);
   setStatus(() => t('Waiting for your studies.'));
   renderEmpty();
-  ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), t('Add your studies to draw this plot.')));
+  clearPlots(t('Add your studies to draw this plot.'), t('Add your studies to see these analyses.'));
+}
+// Takes away the last result's plots and tables.
+function clearPlots(plotText, moreText) {
+  lastFit = noPool = null; plots = {};
+  ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), plotText));
   $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
   ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table'].forEach(id => { $(id).innerHTML = ''; });
-  $('more').innerHTML = `<p class="ph">${esc(t('Add your studies to see these analyses.'))}</p>`;
+  $('more').innerHTML = `<p class="ph">${esc(moreText)}</p>`;
 }
 async function run() {
   if (location.hash !== '#analyze') return;
@@ -1088,8 +1090,9 @@ async function run() {
     await startEngine();
     const fit = await fitModel(dataFrameCode(scn, v.rows, m), modelCode(scn, m));
     if (id !== runId) return;
-    stale(false);
+    stale(false); noPool = null;
     if (!fit.ok) { lastFit = null; renderError(fit.error, fit.notes); setStatus(() => t('R stopped with an error.')); return; }
+    if (!(fit.value.k >= 2)) { renderNoPool(fit.value, v.rows.length); renderCode(); selectTab('summary'); return; }
     lastFit = { ...fit.value, notes: fit.notes, scn, m, rows: v.rows };
     if (exactWaiters.length) setTimeout(() => exactWaiters.splice(0).forEach(fn => fn(scn)), 0);
     renderSummary(); renderCode(); renderExport();
@@ -1140,6 +1143,14 @@ function renderNetWaiting() {
 const modelName = f => t(f.random && !f.common ? 'Random-effects model' : f.common && !f.random ? 'Common-effect model' : 'Random- and common-effect models');
 function renderEmpty() {
   $('p-summary').innerHTML = `<div class="empty"><h2>${t('Results appear here')}</h2><p>${t('Enter at least two studies in the Data table. The pooled estimate, heterogeneity and plots update as you type.')}</p></div>`;
+}
+// R ran, but fewer than two studies carry information about this effect measure, so there is no pooled result to describe.
+function renderNoPool(f, n) {
+  const none = t('There is no pooled result to draw.');
+  clearPlots(none, none); noPool = { f, n };
+  setStatus(() => t('Nothing to pool.'));
+  const events = st.scn === 'binary' && ['OR', 'RR'].includes(f.sm);
+  $('p-summary').innerHTML = `<div class="err-box" role="alert"><b>${t('There is nothing to pool')}</b>${esc(t(f.k === 1 ? 'Only 1 of the {n} studies can be pooled, and a meta-analysis needs at least 2.' : 'None of the {n} studies can be pooled.', { n }))} ${esc(events ? t('A study with no events in either group says nothing about a ratio. The risk difference can use such studies, but its intervals are too wide when events are rare.') : t('Check the numbers in the table.'))}</div>`;
 }
 function renderError(msg, notes = []) {
   $('p-summary').innerHTML = `<div class="err-box" role="alert"><b>${t('R could not fit this model')}</b>${esc(msg)}</div>` +
@@ -1218,6 +1229,7 @@ function renderSummary() {
         <div class="lbl">${esc(t(f.random ? '{measure}, random effects' : '{measure}, common effect', { measure: smName(f.sm) }))}</div>
         <div class="big">${ltr(show(P.est))}${abbr ? `<small>${abbr}</small>` : ''}</div>
         <div class="ci">${t('95% CI {lo} to {hi}', { lo: show(P.lower), hi: show(P.upper) })}</div>
+        ${f.random && f.m.hk && f.method_random_ci !== 'HK' ? `<p class="plot-meta">${t(f.k < 3 ? 'Hartung-Knapp was not used: it needs at least 3 studies. This is the classic interval.' : 'Hartung-Knapp was not used: the studies agree so closely that its interval would be too narrow. This is the classic interval.')}</p>` : ''}
         ${P.p != null && Number.isFinite(P.p) ? `<p class="p">${ltr(pText(P.p) + (f.random && f.method_random_ci === 'HK' ? ` · t = ${fmt(P.stat)}, df = ${P.df}` : ` · z = ${fmt(P.stat)}`))}</p>` : ''}
         ${other}
       </div>
@@ -1256,7 +1268,7 @@ function interpretHTML(f, show, piOk, piCross) {
     : piCross ? '<b>In a new study</b>, the true effect would likely lie between {lo} and {hi}. That range includes no effect, so in some settings the effect may be absent or reversed.'
     : '<b>In a new study</b>, the true effect would likely lie between {lo} and {hi}, on the same side of no effect as the pooled result.', { lo: ltr(show(f.predict.lower)), hi: ltr(show(f.predict.upper)) }));
   if (f.random && f.k < 5) pts.push(t('<b>Few studies.</b> With {k} studies the variation between them is hard to estimate, so read the random-effects result with caution.', { k: f.k })
-    + (f.method_random_ci !== 'HK' ? ' ' + t('The Hartung-Knapp option in Model gives a more cautious confidence interval.') : ''));
+    + (!f.m.hk && f.k > 2 && f.het.tau2 > 0 ? ' ' + t('The Hartung-Knapp option in Model usually gives a more cautious confidence interval.') : ''));
   pts.push(t('<b>Check the result.</b> The Leave-one-out tab shows whether one study drives it, and the Funnel plot tab looks for small-study effects.'));
   resultsParagraph = resultsText(f, show);
   return `<h3 class="h3">${t('Interpretation')}</h3>
@@ -1470,6 +1482,7 @@ async function drawForest(quiet = false) {
   const gg = !isNet() && st.plot.layout === 'ggplot';   // drawn by ggplot2, which gives its own size
   const r = await (gg ? panelSVG(call) : forestSVG(call));
   host.closest('.plate').classList.remove('stale');
+  if (!lastFit) return;   // the result went away while R was drawing
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the forest plot: {error}', { error: r.error })); plots.forest = null; return; }
   plots.forest = { svg: mountSVG(host, r.value, r.size, t('Forest plot')), size: r.size, call: r.call || call };
   $('forest-meta').textContent = t(gg ? '{w} × {h} in, drawn with ggplot2' : '{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
@@ -1513,22 +1526,27 @@ async function drawSplit() {
   if (!r.ok) { plotPlaceholder($('split-host'), t('R could not draw the plot: {error}', { error: r.error })); plots.split = null; return; }
   plots.split = { svg: mountSVG($('split-host'), r.value, r.size, t('Direct and indirect estimates')), size: r.size, call };
 }
+const BIAS_TEST = { Egger: 'Egger’s test', Harbord: 'Harbord’s test', Pustejovsky: 'Pustejovsky’s test' };
 async function drawFunnel() {
   dirty.funnel = false;
   const host = $('funnel-host');
-  const call = funnelCode(cfg());
-  const [r, eg] = [await plotSVG(call, 7, 5.6), await runR('pooled_egger(m)')];
+  const call = funnelCode(cfg()), sm = lastFit.sm, test = biasMethod(st.scn, sm);
+  const [r, eg] = [await plotSVG(call, 7, 5.6), test ? await runR(`pooled_bias(m, "${test}")`) : null];
+  if (!lastFit) return;
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the funnel plot: {error}', { error: r.error })); plots.funnel = null; }
   else plots.funnel = { svg: mountSVG(host, r.value, r.size, t('Funnel plot')), size: r.size, call };
-  const E = eg.ok ? eg.value : null;
-  $('egger').innerHTML = !E ? '' : E.ran
-    ? `<p class="readout">${t('<b>Egger’s test:</b> bias {bias} (SE {se}), {stats}.', { bias: fmt(E.bias), se: fmt(E.se_bias), stats: `t = ${fmt(E.stat)}, df = ${E.df}, ${pText(E.p)}` })} ${t(E.p < 0.1 ? 'The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.' : 'No clear evidence of funnel plot asymmetry.')}</p>`
-    : `<p class="readout">${t('Egger’s test is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.', { k: E.k })}</p>`;
+  if (!test) { $('egger').innerHTML = `<p class="readout">${t('Pooled does not run a funnel plot test on odds ratios taken from papers. Egger’s test can show asymmetry that is not real for odds ratios, and the tests made for them need the number of events in each group.')}</p>`; return; }
+  const E = eg.ok ? eg.value : { error: eg.error }, name = t(BIAS_TEST[test]);
+  const why = { Harbord: 'For odds ratios Pooled uses this test, because Egger’s test can show asymmetry that is not real.', Pustejovsky: 'For standardised mean differences Pooled uses this test, because Egger’s test can show asymmetry that is not real.' }[test];
+  $('egger').innerHTML = `<p class="readout">${E.error ? esc(t('R could not run the funnel plot test: {error}', { error: E.error })) : E.ran
+    ? `${t('<b>{test}:</b> bias {bias} (SE {se}), {stats}.', { test: name, bias: fmt(E.bias), se: fmt(E.se_bias), stats: `t = ${fmt(E.stat)}, df = ${E.df}, ${pText(E.p)}` })} ${t(E.p < 0.1 ? 'The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.' : 'No clear evidence of funnel plot asymmetry.')}${why ? ' ' + t(why) : ''}`
+    : t('{test} is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.', { test: name, k: E.k })}</p>`;
 }
 async function drawLoo() {
   dirty.loo = false;
   const m = cur();
   const r = await runR(`${looCode(cfg())}\nm.inf <<- m.inf\npooled_loo(m.inf, m)`);
+  if (!lastFit) return;
   if (!r.ok) { $('loo-read').textContent = t('R could not run the leave-one-out analysis: {error}', { error: r.error }); return; }
   const L = r.value, f = lastFit, d = st.plot.digits ?? 2;
   const isProp = SM_NAME[f.sm] === 'Proportion';
@@ -1551,6 +1569,7 @@ async function drawLoo() {
     L.studlab.map((s, i) => `<tr${i === k ? ' class="pooled"' : ''}>${td(0, i === k ? esc(t('None (all studies)')) : ltr(esc(strip(s))))}${td(1, show(L.est[i]))}${td(2, ltr(`[${show(L.lower[i])}; ${show(L.upper[i])}]`))}${td(3, ltr(fmtP(L.p[i])))}${td(4, L.I2[i] == null ? '' : ltr(fmt(L.I2[i] * 100, 1) + '%'))}${td(5, L.tau2[i] == null ? '' : fmt(L.tau2[i], 4))}</tr>`).join('') + '</tbody>';
   const call = looForestCode(cfg());
   const p = await forestSVG(call);
+  if (!lastFit) return;
   if (!p.ok) { plotPlaceholder($('loo-host'), t('R could not draw the plot: {error}', { error: p.error })); plots.loo = null; return; }
   plots.loo = { svg: mountSVG($('loo-host'), p.value, p.size, t('Leave-one-out forest plot')), size: p.size, call: `${looCode(cfg())}\n${call}` };
   $('loo-meta').textContent = t('{w} × {h} in, sized by meta', { w: p.size.w.toFixed(1), h: p.size.h.toFixed(1) });
@@ -1925,7 +1944,7 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
     show();
     // Redraw everything built in code.
     drawHero(); renderKinds(); renderScnTabs(); renderGrid(); renderModel(); renderCustom(); renderCode(); renderExport();
-    if (lastFit) renderSummary(); else renderEmpty();
+    if (lastFit) renderSummary(); else if (noPool) renderNoPool(noPool.f, noPool.n); else renderEmpty();
     $('egger').innerHTML = ''; $('loo-read').textContent = ''; $('loo-table').innerHTML = '';
     markDirty(); renderVisiblePlot();
     applyLayout();

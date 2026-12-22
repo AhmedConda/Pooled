@@ -11,7 +11,7 @@ import { KEYS, same, armOf, filled } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { CHECKS, runChecks, rIn } from './checks.js';
 import { change } from './convert.js';
-import { modelCode, defaultsFor } from './scenarios.js';
+import { modelCode, defaultsFor, KEEP_META8 } from './scenarios.js';
 
 export const RS = [0.2, 0.5, 0.8];
 export const CSV_NAME = 'pooled-extraction.csv';
@@ -111,7 +111,7 @@ export function toR(p, opts) {
   const o = opt(opts), { t, arm } = o, list = analyses(p, o), str = s => JSON.stringify(plain(s)), note = (s, v) => `# ${plain(t(s, v))}`;
   const safe = s => (/^[=+@]/.test(s) ? `'${s}` : s);   // as in the CSV
   const out = [note('Meta-analysis script written by Pooled from your extraction table'), note('Keep it in one folder with {file}, and set that as the working directory.', { file: CSV_NAME }), note('The column “analysis” is TRUE for the rows used: each study once in an outcome.'), '',
-    '# install.packages("meta")', 'library(meta)', '', `dat <- read.csv("${CSV_NAME}", encoding = "UTF-8", colClasses = c(outcome = "character", comparison = "character", studlab = "character"))`];
+    '# install.packages("meta")', 'library(meta)', KEEP_META8, '', `dat <- read.csv("${CSV_NAME}", encoding = "UTF-8", colClasses = c(outcome = "character", comparison = "character", studlab = "character"))`];
   list.forEach((a, i) => {
     const n = i + 1, k = a.rows.filter(r => r.use).length, many = list.filter(x => x.outcome === a.outcome).length > 1;
     out.push('', `# ---- ${n}. ${a.label}${a.comparison ? `: ${a.comparison}` : ''}`);

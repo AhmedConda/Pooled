@@ -721,9 +721,9 @@ en: R could not draw the funnel plot: {error}
 tr: R huni grafiğini çizemedi: {error}
 ar: تعذّر على R رسم مخطط القمع: {error}
 
-en: <b>Egger’s test:</b> bias {bias} (SE {se}), {stats}.
-tr: <b>Egger testi:</b> yanlılık {bias} (SH {se}), {stats}.
-ar: <b>اختبار إيغر:</b> التحيّز {bias} (الخطأ المعياري {se})، {stats}.
+en: <b>{test}:</b> bias {bias} (SE {se}), {stats}.
+tr: <b>{test}:</b> yanlılık {bias} (SH {se}), {stats}.
+ar: <b>{test}:</b> التحيّز {bias} (الخطأ المعياري {se})، {stats}.
 
 en: The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.
 tr: Huni grafiği asimetrik görünüyor; tartışmanızda küçük çalışma etkilerini ve yayın yanlılığını ele alın.
@@ -733,9 +733,9 @@ en: No clear evidence of funnel plot asymmetry.
 tr: Huni grafiğinde asimetriye dair açık bir kanıt yok.
 ar: لا دليل واضحًا على عدم تماثل مخطط القمع.
 
-en: Egger’s test is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.
-tr: Egger testi {k} çalışmayla çalıştırılmaz. Cochrane El Kitabı en az 10 çalışma önerir, çünkü daha azıyla test şansı gerçek asimetriden ayıramaz.
-ar: لا يُشغَّل اختبار إيغر مع {k} دراسات. ينصح دليل كوكرين بعشر دراسات على الأقل، لأن الاختبار مع عدد أقل لا يستطيع التمييز بين الصدفة وعدم التماثل الحقيقي.
+en: {test} is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.
+tr: {test} {k} çalışmayla çalıştırılmaz. Cochrane El Kitabı en az 10 çalışma önerir, çünkü daha azıyla test şansı gerçek asimetriden ayıramaz.
+ar: لا يُشغَّل {test} مع {k} دراسات. ينصح دليل كوكرين بعشر دراسات على الأقل، لأن الاختبار مع عدد أقل لا يستطيع التمييز بين الصدفة وعدم التماثل الحقيقي.
 
 en: R could not run the leave-one-out analysis: {error}
 tr: R birini dışarıda bırakma analizini çalıştıramadı: {error}
@@ -1268,3 +1268,67 @@ ar: إلى
 en: auto
 tr: otomatik
 ar: تلقائي
+
+en: Egger’s test
+tr: Egger testi
+ar: اختبار إيغر
+
+en: Harbord’s test
+tr: Harbord testi
+ar: اختبار Harbord
+
+en: Pustejovsky’s test
+tr: Pustejovsky testi
+ar: اختبار Pustejovsky
+
+en: For odds ratios Pooled uses this test, because Egger’s test can show asymmetry that is not real.
+tr: Pooled odds oranları için bu testi kullanır, çünkü Egger testi gerçekte olmayan bir asimetri gösterebilir.
+ar: يستخدم Pooled هذا الاختبار مع نسب الأرجحية، لأن اختبار إيغر قد يُظهر عدم تماثل غير حقيقي.
+
+en: For standardised mean differences Pooled uses this test, because Egger’s test can show asymmetry that is not real.
+tr: Pooled standartlaştırılmış ortalama farkları için bu testi kullanır, çünkü Egger testi gerçekte olmayan bir asimetri gösterebilir.
+ar: يستخدم Pooled هذا الاختبار مع الفروق المعيارية بين المتوسطات، لأن اختبار إيغر قد يُظهر عدم تماثل غير حقيقي.
+
+en: Pooled does not run a funnel plot test on odds ratios taken from papers. Egger’s test can show asymmetry that is not real for odds ratios, and the tests made for them need the number of events in each group.
+tr: Pooled, makalelerden alınan odds oranlarında huni grafiği testi çalıştırmaz. Egger testi odds oranlarında gerçekte olmayan bir asimetri gösterebilir; onlar için geliştirilen testler ise her gruptaki olay sayısını gerektirir.
+ar: لا يشغّل Pooled اختبار مخطط القمع على نسب الأرجحية المأخوذة من الأبحاث. فقد يُظهر اختبار إيغر معها عدم تماثل غير حقيقي، والاختبارات المصمَّمة لها تحتاج إلى عدد الأحداث في كل مجموعة.
+
+en: R could not run the funnel plot test: {error}
+tr: R huni grafiği testini çalıştıramadı: {error}
+ar: تعذّر على R تشغيل اختبار مخطط القمع: {error}
+
+en: Hartung-Knapp was not used: it needs at least 3 studies. This is the classic interval.
+tr: Hartung-Knapp kullanılmadı: en az 3 çalışma gerektirir. Bu, klasik aralıktır.
+ar: لم يُستخدم Hartung-Knapp: فهو يحتاج إلى 3 دراسات على الأقل. هذه هي الفترة الكلاسيكية.
+
+en: Hartung-Knapp was not used: the studies agree so closely that its interval would be too narrow. This is the classic interval.
+tr: Hartung-Knapp kullanılmadı: çalışmalar birbiriyle o kadar uyumlu ki aralığı fazla dar olurdu. Bu, klasik aralıktır.
+ar: لم يُستخدم Hartung-Knapp: فالدراسات متقاربة إلى حد يجعل فترته أضيق مما ينبغي. هذه هي الفترة الكلاسيكية.
+
+en: Nothing to pool.
+tr: Birleştirilecek bir şey yok.
+ar: لا يوجد ما يُجمَّع.
+
+en: There is nothing to pool
+tr: Birleştirilecek bir sonuç yok
+ar: لا توجد نتائج يمكن تجميعها
+
+en: There is no pooled result to draw.
+tr: Çizilecek birleştirilmiş bir sonuç yok.
+ar: لا توجد نتيجة مجمَّعة لرسمها.
+
+en: Only 1 of the {n} studies can be pooled, and a meta-analysis needs at least 2.
+tr: {n} çalışmadan yalnızca 1’i birleştirilebilir; meta-analiz için en az 2 çalışma gerekir.
+ar: يمكن تجميع دراسة واحدة فقط من أصل {n}، ويحتاج التحليل التلوي إلى دراستين على الأقل.
+
+en: None of the {n} studies can be pooled.
+tr: {n} çalışmanın hiçbiri birleştirilemez.
+ar: لا يمكن تجميع أي من الدراسات الـ{n}.
+
+en: A study with no events in either group says nothing about a ratio. The risk difference can use such studies, but its intervals are too wide when events are rare.
+tr: Her iki grupta da olay olmayan bir çalışma, oran hakkında bilgi vermez. Risk farkı bu tür çalışmaları kullanabilir, ancak olaylar nadir olduğunda aralıkları fazla geniştir.
+ar: الدراسة التي لا أحداث في أيٍّ من مجموعتيها لا تقول شيئًا عن النسبة. يمكن لفرق الخطر أن يستخدم مثل هذه الدراسات، لكن فتراته تكون أوسع مما ينبغي عندما تكون الأحداث نادرة.
+
+en: Check the numbers in the table.
+tr: Tablodaki sayıları kontrol edin.
+ar: تحقّق من الأرقام في الجدول.

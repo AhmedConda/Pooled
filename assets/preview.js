@@ -127,7 +127,7 @@ export function previewFit(scn, rows, m) {
   const muC = sum(y.map((yi, i) => wC[i] * yi)) / sum(wC), seC = 1 / Math.sqrt(sum(wC));
   const muR = sum(y.map((yi, i) => wR[i] * yi)) / sum(wR);
   let seR = 1 / Math.sqrt(sum(wR)), crit = Z, df = null;
-  const hk = m.hk && m.random;
+  const hk = m.hk && m.random && k > 2 && tau2 > 1e-10;   // as in modelCode()
   if (hk) {
     const q = sum(y.map((yi, i) => wR[i] * (yi - muR) ** 2)) / (k - 1);
     seR = Math.sqrt(q / sum(wR)); df = k - 1; crit = qt975(df);

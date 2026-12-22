@@ -1,7 +1,7 @@
 // Pooled: several outcomes in one figure. Each panel is a copy of an analysis (its table, model and axis);
 // the look is shared. The figure is drawn in R by forest_figure() (ggforest.js), with the patchwork package.
 import GGFOREST from './ggforest.js';
-import { SCENARIOS, THEMES, PLOT_DEFAULTS, withAuto, dataFrameCode, modelCode, panelCode, panelScript } from './scenarios.js';
+import { SCENARIOS, THEMES, PLOT_DEFAULTS, withAuto, dataFrameCode, modelCode, panelCode, panelScript, KEEP_META8 } from './scenarios.js';
 
 export const MAX = 8;
 export const AXIS = ['xlim_lo', 'xlim_hi', 'at', 'ref', 'sort'];
@@ -34,7 +34,7 @@ export function figureCode(f, plot) {
   return `forest_figure(list(\n${panels.join(',\n')}\n), columns = ${Math.min(f.columns, f.panels.length)}${share ? ', same_axis = TRUE' : ''})`;
 }
 export function figureScript(f, plot) {
-  return ['# Forest plots of several outcomes in one figure, written by Pooled', '# install.packages(c("meta", "ggplot2", "patchwork"))   once', 'library(meta)', '', GGFOREST, '', ...panelScript(figureCode(f, plot), 'figure'), ''].join('\n');
+  return ['# Forest plots of several outcomes in one figure, written by Pooled', '# install.packages(c("meta", "ggplot2", "patchwork"))   once', 'library(meta)', KEEP_META8, '', GGFOREST, '', ...panelScript(figureCode(f, plot), 'figure'), ''].join('\n');
 }
 
 // A saved figure, checked. `read` turns a stored panel into a clean one, or throws.

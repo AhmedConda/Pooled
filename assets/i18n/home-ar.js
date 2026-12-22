@@ -23,7 +23,7 @@ export default {
  "Common-effect and random-effects models, REML by default, Hartung-Knapp on request": "نموذجا التأثير المشترك والتأثيرات العشوائية، وREML افتراضيًا، وHartung-Knapp عند الطلب",
  "Q, I² with its confidence interval, τ² and the prediction interval, each in plain English": "Q، وI² مع فترة ثقته، وτ²، وفترة التنبؤ، كلٌّ منها بلغة واضحة",
  "Forest plots in the meta, RevMan 5 and JAMA layouts, styled your way": "مخططات غابة بتنسيقات meta وRevMan 5 وJAMA، بالشكل الذي تريده",
- "Funnel plot, Egger’s test from ten studies, leave-one-out analysis": "مخطط القمع، واختبار إيغر ابتداءً من عشر دراسات، وتحليل حذف دراسة واحدة في كل مرة",
+ "Funnel plot, a test for its asymmetry from ten studies, leave-one-out analysis": "مخطط القمع، واختبار عدم تماثله ابتداءً من عشر دراسات، وتحليل حذف دراسة واحدة في كل مرة",
  "PNG, SVG, PDF and TIFF at journal resolution": "PNG وSVG وPDF وTIFF بدقة المجلات العلمية",
  "Computed by meta": "محسوب بحزمة meta",
  "Private by design": "خصوصية من الأساس",

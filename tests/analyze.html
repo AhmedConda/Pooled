@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Analyze page checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}iframe{width:1200px;height:900px;border:1px solid #ddd}</style></head>
+<body><h1>Analyze page checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Uses the Analyze page as a person would (paste, change the model, read the screen) and asks R directly where a number
+// matters. Part 1 needs no R; ?quick stops after it. With R it takes about two minutes.
+// Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
+import * as S from '../assets/scenarios.js';
+import { previewFit } from '../assets/preview.js';
+import { isHeader } from '../assets/table.js';
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const near = (label, got, want, tol = 1e-6) => check(label, got, want, typeof got === 'number' && Math.abs(got - want) <= tol);
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 120000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(100)) { const v = fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
+const kept = { ...localStorage };
+
+// ---- the data
+// 13 trials of the BCG vaccine (Colditz 1994; metadat::dat.bcg): cases and people, vaccinated then not.
+const BCG = [['Aronson 1948', 4, 123, 11, 139], ['Ferguson & Simes 1949', 6, 306, 29, 303], ['Rosenthal 1960', 3, 231, 11, 220], ['Hart & Sutherland 1977', 62, 13598, 248, 12867], ['Frimodt-Moller 1973', 33, 5069, 47, 5808], ['Stein & Aronson 1953', 180, 1541, 372, 1451], ['Vandiviere 1973', 8, 2545, 10, 629], ['TPT Madras 1980', 505, 88391, 499, 88391], ['Coetzee & Berjak 1968', 29, 7499, 45, 7277], ['Rosenthal 1961', 17, 1716, 65, 1665], ['Comstock 1974', 186, 50634, 141, 27338], ['Comstock & Webster 1969', 5, 2498, 3, 2341], ['Comstock 1976', 27, 16913, 29, 17854]];
+// Seven trials of aspirin after a heart attack (Fleiss 1993; meta::Fleiss1993bin): deaths and people, aspirin then placebo.
+const ASPIRIN = [['MRC-1', 49, 615, 67, 624], ['CDP', 44, 758, 64, 771], ['MRC-2', 102, 832, 126, 850], ['GASP', 32, 317, 38, 309], ['PARIS', 85, 810, 52, 406], ['AMIS', 246, 2267, 219, 2257], ['ISIS-2', 1570, 8587, 1720, 8600]];
+const ALIKE = [['A 2020', 10, 100, 20, 100], ['B 2020', 20, 200, 41, 200], ['C 2020', 15, 150, 30, 150]];   // τ² is zero
+const NONE = [['A 2020', 0, 50, 0, 50], ['B 2020', 0, 40, 0, 41], ['C 2020', 0, 60, 0, 62]];
+const MEANS = Array.from({ length: 10 }, (_, i) => [`T${i + 1} 2020`, 20 + 7 * i, 10 + (i * 3) % 7, 4, 21 + 7 * i, 12 + (i * 5) % 4, 4.5]);
+const table = (scn, rows) => rows.map(r => Object.fromEntries(S.colsOf(scn, {}).map((c, i) => [c.key, r[i]])));
+const setup = (scn, over = {}) => ({ ...S.defaultsFor(scn), scn, plot: { ...S.PLOT_DEFAULTS }, ...over });
+
+// ---- 1. without R
+const cols = S.colsOf('continuous', {});
+const header = (row, c = cols) => isHeader(row, c);
+await step('column names', () => {
+  check('names are a header', header(['Study', 'n1', 'mean1', 'sd1', 'n2', 'mean2', 'sd2']), true);
+  check('unknown names are a header', header(['Ref', 'Size', 'Value', 'Spread', 'Size', 'Value', 'Spread']), true);
+  check('names with a number in them are a header', header(['Study', 'Group 1 N', 'Mean 1', 'SD 1', 'Group 2 N', 'Mean 2', 'SD 2']), true);
+  check('numbers are not', header(['A 2020', '30', '12.5', '3', '30', '11', '3']), false);
+  check('decimal commas are not', header(['A 2020', '30', '12,5', '3,1', '30', '11,2', '3,3']), false);
+  check('one bad number is not', header(['A 2020', '30', '12.5', 'NR', '30', '11', '3']), false);
+  check('thousands, percent and signs are not', [['A', '1,234', '5', '2', '3', '4', '5'], ['A', '12%', '', '', '', '', ''], ['A', '−3.1', '', '', '', '', ''], ['A', '<0.1', '', '', '', '', '']].map(r => header(r)), [false, false, false, false]);
+  check('a study with nothing reported is not', header(['A 2020', 'NR', 'NR', 'NR', 'NR', 'NR', 'NR']), false);
+  check('a study with no numbers yet is not', header(['A 2020', '', '', '', '', '', '']), false);
+});
+await step('model code', () => {
+  const code = (scn, over) => S.modelCode(scn, setup(scn, over));
+  check('Mantel-Haenszel pooling is written out', /MH\.exact = FALSE/.test(code('binary')), true);
+  check('but not for other methods', [code('binary', { method: 'Inverse' }), code('binary', { method: 'Peto', sm: 'OR' }), code('continuous')].some(x => /MH\.exact/.test(x)), false);
+  check('no Hartung-Knapp line unless it is ticked', /update\(/.test(code('binary')), false);
+  const script = (scn, rows, over) => S.fullScript(scn, table(scn, rows), setup(scn, over), null);
+  for (const [scn, over, rows, want] of [['binary', { sm: 'RR' }, BCG, 'Egger'], ['binary', { sm: 'OR' }, BCG, 'Harbord'], ['binary', { sm: 'RD' }, BCG, 'Egger'], ['continuous', { sm: 'MD' }, MEANS, 'Egger'], ['continuous', { sm: 'SMD' }, MEANS, 'Pustejovsky']])
+    check(`funnel plot test in the script: ${scn} ${over.sm}`, script(scn, rows, over).match(/^metabias\(.*$/m)?.[0], `metabias(m, method.bias = "${want}")`);
+  const lines = Array.from({ length: 12 }, (_, i) => [`G${i}`, 0.8, 0.5, 1.2]);
+  check('no test in the script for ready-made odds ratios', /metabias\(/.test(script('generic', lines, { sm: 'OR' })), false);
+  check('Egger for hazard ratios', /^metabias\(m, method\.bias = "Egger"\)/m.test(script('generic', lines, { sm: 'HR' })), true);
+  check('scripts keep the defaults of meta 8', /packageVersion\("meta"\) >= "9\.0"\) settings\.meta\("meta8"\)/.test(script('binary', BCG)), true);
+});
+await step('preview', () => {
+  const pf = (rows, over) => previewFit('binary', table('binary', rows), setup('binary', { hk: true, ...over }));
+  check('preview uses Hartung-Knapp when τ² is above zero', pf(BCG).method_random_ci, 'HK');
+  check('not when τ² is zero', pf(ALIKE).method_random_ci, 'classic');
+  check('nor with two studies', pf(BCG.slice(0, 2)).method_random_ci, 'classic');
+});
+
+// ---- the page itself
+const frame = document.createElement('iframe'); let W, D;
+const $ = id => D.getElementById(id);
+async function open(lang = 'en') {
+  frame.src = `../index.html?lang=${lang}&t=${Date.now()}#analyze`; document.getElementById('host').append(frame);
+  await new Promise(r => { frame.onload = r; }); W = frame.contentWindow; D = frame.contentDocument;
+  await until(() => D.querySelector('#scn-tabs [data-scn]'));
+}
+const choose = async (scn, sm) => {
+  D.querySelector(`#scn-tabs [data-scn="${scn}"]`).click(); $('b-clear').click();
+  if (sm) { const s = $('s-sm'); s.value = sm; s.dispatchEvent(new W.Event('change', { bubbles: true })); }
+};
+const paste = text => { $('b-paste').click(); $('paste-area').value = text; $('dlg-paste').close('ok'); return wait(50); };
+const grid = () => [...D.querySelectorAll('#grid input')].reduce((a, x) => { (a[x.dataset.r] ??= []).push(x.value); return a; }, []);
+const tsv = rows => rows.map(r => r.join('\t')).join('\n');
+const tick = (id, on) => { if ($(id).checked !== on) $(id).click(); };
+await step('pasting', async () => {
+  await open(); await choose('continuous');
+  await paste('A 2020\t30\t12,5\t3,1\t30\t11,2\t3,3\nB 2020\t40\t13,5\t3,2\t41\t11,9\t3,1\nC 2020\t50\t12,9\t3,3\t52\t11,1\t3,0');
+  check('decimal commas: every study is kept', grid().map(r => r[0]), ['A 2020', 'B 2020', 'C 2020']);
+  check('and its commas are read as decimals', D.querySelectorAll('#grid input.bad').length, 0);
+  await paste('A 2020\t30\t12.5\tNR\t30\t11.2\t3.3\nB 2020\t40\t13.5\t3.2\t41\t11.9\t3.1');
+  check('a first study with a missing number is kept, and that cell is marked', [grid().map(r => r[0]), D.querySelectorAll('#grid input.bad').length], [['A 2020', 'B 2020'], 1]);
+  await paste('Study;n1;m1;s1;n2;m2;s2\nA 2020;30;12.5;3.1;30;11.2;3.3\nB 2020;40;13.5;3.2;41;11.9;3.1');
+  check('a row of names is still left out', grid().map(r => r[0]), ['A 2020', 'B 2020']);
+  const cell = D.querySelector('#grid input[data-r="0"][data-c="mean.e"]'), dt = new W.DataTransfer(); dt.setData('text/plain', '12,5\t3\n13,5\t4');
+  cell.dispatchEvent(new W.ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(50);
+  check('pasting into later columns keeps the first row', grid().map(r => r[2]), ['12,5', '13,5']);
+});
+await step('translations', async () => {
+  const src = await (await fetch('../assets/app.js', { cache: 'no-store' })).text();
+  for (const l of ['tr', 'ar']) {
+    const dict = (await import(`../assets/i18n/${l}.js`)).default;
+    check(`${l}: every text of the funnel plot test, Hartung-Knapp and nothing-to-pool notes`, [...src.matchAll(/'((?:[^'\\]|\\.)*(?:funnel plot test|’s test|Hartung-Knapp|can be pooled)(?:[^'\\]|\\.)*)'/g)].map(m => m[1]).filter(s => !dict[s]), []);
+  }
+});
+
+// ---- 2. with R: the page and these checks share one R
+if (!new URLSearchParams(location.search).has('quick')) await step('with R', async () => {
+  const N = await W.eval(`import(${JSON.stringify(new URL('../assets/engine.js', location.href).href)})`);
+  await N.startEngine();
+  const fit = async (scn, rows, over) => { const st = setup(scn, over), r = await N.fitModel(S.dataFrameCode(scn, table(scn, rows), st), S.modelCode(scn, st)); if (!r.ok) throw new Error(r.error); return r.value; };
+  const R = async code => { const r = await N.results(code); if (!r.ok) throw new Error(r.error); return r.value; };
+  // three figures as published or printed in the packages' own help
+  const shown = P => [P.est, P.lower, P.upper].map(x => x.toFixed(3));
+  await step('published results', async () => {
+    const b = await fit('binary', BCG, { sm: 'RR', method: 'Inverse' });
+    check('BCG vaccine, risk ratio (REML)', shown(b.pooled_random), ['0.489', '0.344', '0.696']); near('BCG vaccine, τ²', b.het.tau2, 0.3132, 1e-3);
+    const a = await fit('binary', ASPIRIN, { sm: 'OR', common: true, method_tau: 'DL' });
+    check('aspirin, odds ratio, common effect', shown(a.pooled_common), ['0.897', '0.841', '0.957']);
+    check('aspirin, odds ratio, random effects (DL)', shown(a.pooled_random), ['0.876', '0.774', '0.992']);
+  });
+  await step('Hartung-Knapp', async () => {
+    const both = async (rows, over = {}) => [await fit('binary', rows, { ...over, hk: true }), await fit('binary', rows, { ...over, hk: false })];
+    let [h, c] = await both(ALIKE);
+    check('τ² zero: the classic interval', h.pooled_random, c.pooled_random); check('and it says so', h.method_random_ci, 'classic');
+    [h, c] = await both(BCG.slice(0, 2)); check('two studies: the classic interval', [h.pooled_random, h.method_random_ci], [c.pooled_random, 'classic']);
+    [h] = await both(BCG); const x = table('binary', BCG), v = k => `c(${x.map(r => r[k])})`;
+    const r = await R(`{ r <- metabin(${v('event.e')}, ${v('n.e')}, ${v('event.c')}, ${v('n.c')}, sm = "RR", method.random.ci = "HK"); c(exp(r$lower.random), exp(r$upper.random), r$pval.random) }`);
+    near('13 trials: Hartung-Knapp, lower', h.pooled_random.lower, r[0]); near('upper', h.pooled_random.upper, r[1]); near('p', h.pooled_random.p, r[2]); check('and it says so', h.method_random_ci, 'HK');
+    // subgroups and leave-one-out: no interval may be narrower than the classic one
+    const rows = [...BCG.slice(0, 5), ...ALIKE], st = { use_sub: true }, sub = rows.map((_, i) => (i < 5 ? 'bcg' : 'alike'));
+    const g = async hk => { const m = setup('binary', { ...st, hk }), d = table('binary', rows).map((q, i) => ({ ...q, subgroup: sub[i] })); const f = await N.fitModel(S.dataFrameCode('binary', d, m), S.modelCode('binary', m)); const l = await R(`{ i <- metainf(m, pooled = "random"); i$upper - i$lower }`); return [f.value.subgroup.levels.map((_, i) => Math.log(f.value.subgroup.upper[i] / f.value.subgroup.lower[i])), l]; };
+    const [hs, hl] = await g(true), [cs, cl] = await g(false);
+    check('no subgroup interval is narrower than the classic one', hs.map((q, i) => q >= cs[i] - 1e-9), [true, true]);
+    check('nor any leave-one-out interval', hl.every((q, i) => q >= cl[i] - 1e-9), true);
+    for (const [scn, over] of [['continuous', {}], ['proportion', {}], ['proportion', { method: 'Inverse' }], ['mean', {}], ['generic', {}]]) {
+      const ex = S.SCENARIOS[scn].example.rows;
+      for (const k of [2, ex.length]) check(`${scn} ${over.method || ''} with ${k} studies runs`, Number.isFinite((await fit(scn, ex.slice(0, k), { ...over, hk: true })).pooled_random.upper), true);
+    }
+  });
+  await step('new defaults in meta 9', async () => {
+    const rows = [['A', 0, 20, 4, 20], ['B', 2, 30, 5, 30], ['C', 3, 40, 0, 40]], now = await fit('binary', rows, { sm: 'RR', common: true });
+    await R('{ settings.meta(MH.exact = TRUE); 1 }');
+    const then = await fit('binary', rows, { sm: 'RR', common: true }); await R('{ settings.meta(MH.exact = FALSE); 1 }');
+    check('with the new default switched on, the pooled result stays the same', then.pooled_common, now.pooled_common);
+  });
+  await step('exported scripts run on their own', async () => {
+    for (const [name, scn, rows, over] of [['OR, 13 trials', 'binary', BCG, { sm: 'OR', hk: true }], ['τ² zero, Hartung-Knapp ticked', 'binary', ALIKE, { hk: true }], ['SMD', 'continuous', MEANS, { sm: 'SMD' }]]) {
+      const f = await fit(scn, rows, over), code = S.fullScript(scn, table(scn, rows), setup(scn, over), null);
+      const r = await R(`{ e <- new.env(); f <- tempfile(); grDevices::pdf(f); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = e)); grDevices::dev.off(); c(e$m$lower.random, e$m$upper.random) }`);
+      const bt = scn === 'binary' ? Math.exp : q => q;
+      near(`${name}: lower`, bt(r[0]), f.pooled_random.lower, 1e-9); near(`${name}: upper`, bt(r[1]), f.pooled_random.upper, 1e-9);
+    }
+  });
+  // on the screen
+  const settled = () => until(() => !$('res-status').classList.contains('busy') && !D.querySelector('#results .panel.stale'));
+  const show = async rows => { await paste(tsv(rows)); await wait(700); await settled(); };
+  const tab = async k => { $(`t-${k}`).click(); await wait(300); };
+  await step('nothing to pool', async () => {
+    await choose('binary', 'RR'); await show(BCG);
+    check('first a normal result', /0\.49/.test($('p-summary').textContent), true);
+    await tab('funnel'); await until(() => $('egger').textContent); check('risk ratio: Egger', /^Egger’s test:/.test($('egger').textContent.trim()), true);
+    await tab('summary'); await show(NONE); const text = $('p-summary').textContent;
+    check('no study with events: nothing is described', /lower|higher|NA|NaN/.test(text), false); check('it says why', /None of the 3 studies can be pooled/.test(text), true);
+    check('the status line agrees', /Nothing to pool/.test($('res-status').textContent), true);
+    check('the old plots are gone', D.querySelectorAll('#funnel-host svg, #forest-host svg').length, 0); check('and the old test', $('egger').textContent, '');
+    await show(ALIKE); await paste(tsv(NONE)); await wait(5000); check('a plot still being drawn does not come back afterwards', D.querySelectorAll('#forest-host svg').length, 0);
+    await show([...NONE, ALIKE[0]]); check('one study with events: says only one', /Only 1 of the 4 studies can be pooled/.test($('p-summary').textContent), true);
+    await show(ALIKE); check('results come back', /The risk of/.test($('p-summary').textContent), true);
+    tick('c-hk', true); await wait(700); await settled();
+    check('Hartung-Knapp ticked but not used: it says so', /Hartung-Knapp was not used/.test($('p-summary').textContent), true);
+    check('and the results paragraph does not claim it', /Hartung-Knapp/.test(D.querySelector('.rtext').textContent), false);
+    await show(BCG); check('used: no such note', /was not used/.test($('p-summary').textContent), false); tick('c-hk', false);
+  });
+  await step('funnel plot test on the screen', async () => {
+    const said = async want => { await tab('funnel'); await until(() => $('egger').textContent && want.test($('egger').textContent), 30000).catch(() => {}); return $('egger').textContent.trim(); };
+    await choose('binary', 'OR'); await show(BCG);
+    const o = await said(/Harbord/); check('odds ratio: Harbord', /^Harbord’s test:/.test(o), true);
+    const b = await R('{ b <- metabias(m, method.bias = "Harbord"); b$estimate[[1]] }'); check('with R’s number', o.includes(`bias ${b.toFixed(2).replace('-', '−')}`) || o.includes(`bias ${b.toFixed(2)}`), true);
+    await tab('summary'); await show(BCG.slice(0, 5)); check('five trials: named, not run', /Harbord’s test is not run with 5 studies/.test(await said(/not run/)), true);
+    await tab('summary'); await choose('continuous', 'SMD'); await show(MEANS); check('SMD: Pustejovsky', /^Pustejovsky’s test:/.test(await said(/Pustejovsky/)), true);
+    await tab('summary'); await choose('generic', 'OR'); await show(Array.from({ length: 11 }, (_, i) => [`G${i}`, (0.6 + i / 20).toFixed(2), (0.4 + i / 30).toFixed(2), (1 + i / 10).toFixed(2)]));
+    check('ready-made odds ratios: explained, not run', /does not run a funnel plot test/.test(await said(/funnel plot test/)), true);
+  });
+});
+await wait(600); frame.remove();
+await wait(100); localStorage.clear(); for (const k in kept) localStorage.setItem(k, kept[k]);
+window.pageResult = { pass, fail: fails.length, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;
+document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
+</script></body></html>

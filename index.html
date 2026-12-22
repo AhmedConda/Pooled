@@ -158,7 +158,7 @@ translateHome();
           <li>Common-effect and random-effects models, REML by default, Hartung-Knapp on request</li>
           <li>Q, I² with its confidence interval, τ² and the prediction interval, each in plain English</li>
           <li>Forest plots in the meta, RevMan 5 and JAMA layouts, styled your way</li>
-          <li>Funnel plot, Egger’s test from ten studies, leave-one-out analysis</li>
+          <li>Funnel plot, a test for its asymmetry from ten studies, leave-one-out analysis</li>
           <li>Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis</li>
           <li>Network meta-analysis with netmeta: network graph, P-score ranking, league table and consistency checks</li>
           <li>PNG, SVG, PDF and TIFF at journal resolution</li>
@@ -478,7 +478,7 @@ translateHome();
         <h2>τ² estimators and the Hartung-Knapp adjustment</h2>
         <p>Random-effects models need an estimate of τ². DerSimonian-Laird is the classic method and is still common, but it tends to underestimate τ² when there are few studies. Restricted maximum likelihood (REML), meta’s default and Pooled’s, performs better in most simulation studies. Paule-Mandel is another well-regarded choice.</p>
         <p>The Hartung-Knapp adjustment computes the confidence interval of the pooled effect with a t distribution and a variance estimate that reflects how much the studies disagree. It usually gives wider, more honest intervals than the classic method. But it can be too narrow when τ² is zero, and extremely wide with only two studies.</p>
-        <p class="do">What to do: keep REML unless your protocol says otherwise. Use Hartung-Knapp when you have more than two studies and τ² is above zero. With two or three studies, report the classic interval as well and compare them. Name the τ² estimator and the interval method in your methods; the R script shows both.</p>
+        <p class="do">What to do: keep REML unless your protocol says otherwise. Use Hartung-Knapp when you have more than two studies and τ² is above zero; otherwise Pooled shows the classic interval and says so. With three studies, report the classic interval as well and compare them. Name the τ² estimator and the interval method in your methods; the R script shows both.</p>
       </article>
 
       <article id="measures">
@@ -498,8 +498,8 @@ translateHome();
       <article id="funnel">
         <h2>Funnel plots and Egger’s test</h2>
         <p>A funnel plot shows each study’s estimate against its precision. Without bias, the points form a symmetrical funnel: small studies scatter widely, large ones cluster near the pooled effect. A missing corner, usually small studies with null results, can suggest publication bias, but asymmetry also has other causes, including genuine differences between small and large studies.</p>
-        <p>Egger’s test checks for asymmetry statistically. It has very low power with few studies, so the Cochrane Handbook advises against funnel-plot tests with fewer than ten studies. Pooled shows the funnel plot for any number of studies but runs Egger’s test only from ten. The Handbook also advises against the original Egger test for odds ratios and standardised mean differences. These are linked to their own standard errors, so the plot can look asymmetric even when no studies are missing.</p>
-        <p class="do">What to do: with an odds ratio or a standardised mean difference, do not rely on the Egger result Pooled shows. For odds ratios, run the Harbord or Peters test in R instead.</p>
+        <p>Egger’s test checks for asymmetry statistically. It has very low power with few studies, so the Cochrane Handbook advises against funnel-plot tests with fewer than ten studies. Pooled shows the funnel plot for any number of studies but runs a test only from ten. The Handbook also advises against the original Egger test for odds ratios and standardised mean differences. These are linked to their own standard errors, so the plot can look asymmetric even when no studies are missing.</p>
+        <p class="do">What to do: name the test you report. Pooled picks it from the effect measure: Harbord’s test for odds ratios, Pustejovsky’s for standardised mean differences and Egger’s for the rest. It runs no test on odds ratios taken from papers, because Harbord’s needs the number of events in each group.</p>
       </article>
 
       <article id="loo">

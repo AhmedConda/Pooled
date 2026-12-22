@@ -324,7 +324,7 @@ const PT = {
     fixed: 'Sabit', rnd: 'Rastgele', fixrnd: 'Sabit + Rastgele',
     sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı' },
     funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama' },
-    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi için Egger testi', 'Egger testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik'],
+    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi testi ({test})', 'Huni grafiği asimetrisi testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik', 'Huni grafiği asimetrisi testi yok: odds oranları için geliştirilen testler her gruptaki olay sayısını gerektirir.'],
     names: { binary: 'İki grup, olaylar', continuous: 'İki grup, ortalamalar', proportion: 'Tek grup, oranlar', mean: 'Tek grup, ortalamalar', generic: 'Makalelerden oranlar' },
   },
   ar: {
@@ -338,7 +338,7 @@ const PT = {
     fixed: 'ثابت', rnd: 'عشوائي', fixrnd: 'ثابت + عشوائي',
     sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر' },
     funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي' },
-    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار إيغر لعدم تماثل مخطط القمع', 'يحتاج اختبار إيغر إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم'],
+    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار عدم تماثل مخطط القمع ({test})', 'يحتاج اختبار عدم تماثل مخطط القمع إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم', 'لا يوجد اختبار لعدم تماثل مخطط القمع: الاختبارات المصمَّمة لنسب الأرجحية تحتاج إلى عدد الأحداث في كل مجموعة.'],
     names: { binary: 'مجموعتان، أحداث', continuous: 'مجموعتان، متوسطات', proportion: 'مجموعة واحدة، نسب', mean: 'مجموعة واحدة، متوسطات', generic: 'نسب من الأبحاث' },
   },
 };
@@ -413,6 +413,16 @@ export function dataFrameCode(scn, rows, m) {
   return `dat <- data.frame(\n${lines.join(',\n')},\n  check.names = FALSE\n)`;
 }
 
+// meta 9.0 changed defaults for Mantel-Haenszel pooling and forest plots. This keeps those of meta 8, which Pooled is
+// tested with, so results do not change with the version. The engine and every exported script run it.
+export const KEEP_META8 = 'if (packageVersion("meta") >= "9.0") settings.meta("meta8")';
+// The test for funnel plot asymmetry. Egger's test is misleading for odds ratios and SMDs, whose size is tied to their own
+// standard error (Cochrane Handbook 13.3.4.4). Harbord's needs event counts, so ready-made odds ratios get no test.
+export function biasMethod(scn, sm) {
+  if (sm === 'OR') return scn === 'binary' ? 'Harbord' : null;
+  return sm === 'SMD' ? 'Pustejovsky' : 'Egger';
+}
+
 export function modelCode(scn, st) {
   const S = SCENARIOS[scn];
   const a = [];
@@ -424,13 +434,14 @@ export function modelCode(scn, st) {
   if (scn === 'generic') a.push(rel ? 'TE = log(est), lower = log(lower), upper = log(upper)' : 'TE = est, lower = lower, upper = upper');
   a.push('studlab = studlab', 'data = dat', `sm = ${rStr(st.sm)}`);
   if (S.methods && st.method && st.method !== S.methodDefault) a.push(`method = ${rStr(st.method)}`);
-  if (scn === 'binary' && st.method === 'MH' && st.sm !== 'RD') { /* meta default */ }
+  if (scn === 'binary' && (st.method || 'MH') === 'MH') a.push('MH.exact = FALSE');   // the default changed in meta 9.0
   a.push(`common = ${st.common ? 'TRUE' : 'FALSE'}`, `random = ${st.random ? 'TRUE' : 'FALSE'}`);
   if (st.random) {
     a.push(`prediction = ${st.prediction ? 'TRUE' : 'FALSE'}`);
     const glmm = scn === 'proportion' && st.method === 'GLMM';
     if (!glmm) a.push(`method.tau = ${rStr(st.method_tau)}`);
     a.push(`method.random.ci = ${rStr(st.hk ? 'HK' : 'classic')}`);
+    if (st.hk && !glmm) a.push('adhoc.hakn.ci = "ci"');   // never narrower than the classic interval, in subgroups too
   }
   if (scn === 'continuous' && st.sm === 'SMD') a.push('method.smd = "Hedges"');
   const L = st.labels || {};
@@ -441,7 +452,9 @@ export function modelCode(scn, st) {
   if (L.left) a.push(`label.left = ${rStr(L.left)}`);
   if (L.right) a.push(`label.right = ${rStr(L.right)}`);
   if (st.use_sub) { a.push('subgroup = subgroup'); if (L.sub) a.push(`subgroup.name = ${rStr(L.sub)}`); }
-  return `m <- ${S.fn}(${a.join(',\n' + ' '.repeat(S.fn.length + 6))})`;
+  // Hartung-Knapp only with more than two studies and τ² above zero (Cochrane); otherwise the classic interval.
+  const hk = st.random && st.hk ? '\nif (m$k < 3 || m$tau2 < 1e-10) m <- update(m, method.random.ci = "classic")' : '';
+  return `m <- ${S.fn}(${a.join(',\n' + ' '.repeat(S.fn.length + 6))})${hk}`;
 }
 
 const csv = s => String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
@@ -608,13 +621,13 @@ export function looForestCode(st) {
 export const panelScript = (code, name) => [`figure <- ${code}`, 'print(figure)', 'size <- attr(figure, "forest")',
   `# ggplot2::ggsave("${name}.png", figure, width = size$width, height = size$height, dpi = 300, bg = "white")`,
   `# ggplot2::ggsave("${name}.pdf", figure, width = size$width, height = size$height, device = cairo_pdf)`];
-const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Egger\'s test for funnel plot asymmetry', 'Egger\'s test needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot'];
+const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Test for funnel plot asymmetry ({test})', 'The test for funnel plot asymmetry needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot', 'No test for funnel plot asymmetry: the ones made for odds ratios need the number of events in each group.'];
 export function fullScript(scn, rows, st, versions) {
   if (SCENARIOS[scn].network) return netScript(scn, rows, st, versions);
   const S = SCENARIOS[scn], L = plotText(st.plot);
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const k = rows.length, gg = st.plot?.layout === 'ggplot';
+  const k = rows.length, gg = st.plot?.layout === 'ggplot', bias = biasMethod(scn, st.sm);
   // The comments follow the plot language too.
   const c = (i, v = {}) => '# ' + (L ? L.script : SCRIPT_EN)[i].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
   return [
@@ -624,6 +637,7 @@ export function fullScript(scn, rows, st, versions) {
     '',
     `# install.packages(${gg ? 'c("meta", "ggplot2")' : '"meta"'})   ${c(3)}`,
     'library(meta)',
+    KEEP_META8,
     '',
     dataFrameCode(scn, rows, st),
     '',
@@ -635,8 +649,8 @@ export function fullScript(scn, rows, st, versions) {
     c(5),
     funnelCode(st),
     '',
-    k >= 10 ? `${c(6)}\nmetabias(m, method.bias = "Egger")` :
-      `${c(7, { k })}\n# metabias(m, method.bias = "Egger")`,
+    !bias ? c(10) : k >= 10 ? `${c(6, { test: bias })}\nmetabias(m, method.bias = "${bias}")` :
+      `${c(7, { k })}\n# metabias(m, method.bias = "${bias}")`,
     '',
     c(8),
     looCode(st),
@@ -751,7 +765,7 @@ function netScript(scn, rows, st, versions) {
     c(1, { name, ver: versions ? ` (${versions.netmeta ? `netmeta ${versions.netmeta}, ` : ''}meta ${versions.meta}, ${versions.R})` : '' }),
     c(2), '',
     `# install.packages("netmeta")   ${c(3)}`,
-    'library(netmeta)', '',
+    'library(netmeta)', KEEP_META8, '',
     dataFrameCode(scn, rows, st), '',
     c(4),
     netCode(scn, st, rows),

@@ -939,9 +939,9 @@ en: <b>Few studies.</b> With {k} studies the variation between them is hard to e
 tr: <b>Az çalışma.</b> Yalnızca {k} çalışma olduğunda aralarındaki değişkenliği tahmin etmek zordur; rastgele etkiler sonucunu dikkatle yorumlayın.
 ar: <b>دراسات قليلة.</b> مع {k} دراسات فقط يصعب تقدير التباين بينها، فاقرأ نتيجة نموذج الآثار العشوائية بحذر.
 
-en: The Hartung-Knapp option in Model gives a more cautious confidence interval.
-tr: Model bölümündeki Hartung-Knapp seçeneği daha temkinli bir güven aralığı verir.
-ar: يعطي خيار Hartung-Knapp في قسم النموذج فترة ثقة أكثر تحفظًا.
+en: The Hartung-Knapp option in Model usually gives a more cautious confidence interval.
+tr: Model bölümündeki Hartung-Knapp seçeneği genellikle daha temkinli bir güven aralığı verir.
+ar: يعطي خيار Hartung-Knapp في قسم النموذج عادةً فترة ثقة أكثر تحفظًا.
 
 en: <b>Check the result.</b> The Leave-one-out tab shows whether one study drives it, and the Funnel plot tab looks for small-study effects.
 tr: <b>Sonucu sınayın.</b> Birini dışarıda bırakma sekmesi sonucu tek bir çalışmanın belirleyip belirlemediğini gösterir; Huni grafiği sekmesi küçük çalışma etkilerini arar.

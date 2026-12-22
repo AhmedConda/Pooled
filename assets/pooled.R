@@ -20,7 +20,8 @@ pooled_results <- function(m) {
   out <- list(
     k = m$k, k_all = m$k.all, sm = m$sm,
     method = m$method, method_tau = m$method.tau,
-    method_random_ci = if (!is.null(m$method.random.ci)) m$method.random.ci[1] else NA,
+    # With adhoc.hakn.ci = "ci", meta keeps the name HK but gives the classic interval, without df, where HK is narrower.
+    method_random_ci = if (is.null(m$method.random.ci)) NA else if (identical(m$method.random.ci[1], "HK") && is.na(.pooled_num(m$df.random))) "classic" else m$method.random.ci[1],
     common = isTRUE(m$common[1]), random = isTRUE(m$random[1]),
     prediction = isTRUE(m$prediction[1]),
     log_scale = meta:::is_relative_effect(m$sm),
@@ -91,10 +92,10 @@ pooled_loo <- function(mi, m) {
   )
 }
 
-pooled_egger <- function(m) {
+# The test for funnel plot asymmetry that suits the effect measure: see biasMethod() in scenarios.js.
+pooled_bias <- function(m, method) {
   if (m$k < 10) return(list(ran = FALSE, k = m$k))
-  b <- tryCatch(metabias(m, method.bias = "Egger"), error = function(e) NULL)
-  if (is.null(b)) return(list(ran = FALSE, k = m$k, error = TRUE))
+  b <- metabias(m, method.bias = method)
   list(ran = TRUE, k = m$k, stat = .pooled_num(b$statistic), p = .pooled_num(b$pval),
        bias = .pooled_num(b$estimate[1]), se_bias = .pooled_num(b$estimate[2]),
        df = .pooled_num(b$df))

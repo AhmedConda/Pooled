@@ -3,6 +3,8 @@
 
 // webR 0.6.1 (R 4.6). The runtime comes from jsDelivr's copy of the npm package,
 // packages from the webR project's own repository.
+import { KEEP_META8 } from './scenarios.js';
+
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('cdn');
 const CDN = 'https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/';
 const REPO = 'https://repo.r-wasm.org/';
@@ -65,6 +67,7 @@ export function startEngine() {
     emit({ step: 3, label: 'Loading meta', detail: 'Loading the package into R' });
     const helpers = await (await fetch(new URL('./pooled.R', import.meta.url))).text();
     await webR.evalRVoid('suppressPackageStartupMessages(library(meta))');
+    await webR.evalRVoid(KEEP_META8);
     await webR.evalRVoid(helpers);
     const v = await webR.evalRString('paste(as.character(packageVersion("meta")), R.version.string, sep = "|")');
     const [meta, R] = v.split('|');

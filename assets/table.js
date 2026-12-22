@@ -15,3 +15,12 @@ export function parseTable(text) {
   if (cell !== '' || row.length) { row.push(cell); out.push(row); }
   return out.map(r => r.map(c => c.trim())).filter(r => r.some(c => c !== ''));
 }
+// Is a pasted table's first row its column names? Only if no number column holds a number there, however it is written
+// (12,5 or 1,234 or 40% or <0.1): the row is then a study, and the table marks what it cannot read.
+// A row that says the same in every number column, such as NR, is a study too: column names differ.
+const LIKE_NUMBER = /^[-−–+<>≤≥~≈\s]*[.,]?\d[\d.,\s]*%?$/;
+export function isHeader(row, cols) {
+  const cells = cols.map((c, j) => (c.type === 'text' ? '' : String(row[j] ?? '').trim())).filter(Boolean);
+  if (!cells.length || cells.some(v => LIKE_NUMBER.test(v))) return false;
+  return cells.length === 1 || new Set(cells.map(v => v.toLowerCase())).size > 1;
+}

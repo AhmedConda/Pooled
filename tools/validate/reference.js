@@ -331,10 +331,11 @@ export function pool(y, v, opt) {
   const wr = v.map(x => 1 / (x + t2)), swr = sum(wr);
   const muR = sum(wr.map((wi, i) => wi * y[i])) / swr, seRc = 1 / Math.sqrt(swr);
   let seR = seRc, crit = Z975, pR = p2norm(muR / seRc), df = null;
-  if (opt.hk) {
-    // Hartung and Knapp (2001) / Sidik and Jonkman (2002), t with k - 1 df, no ad hoc correction.
-    seR = Math.sqrt(sum(wr.map((wi, i) => wi * (y[i] - muR) ** 2)) / ((k - 1) * swr));
-    df = k - 1; crit = qt(0.975, df); pR = p2t(muR / seR, df);
+  if (opt.hk && k > 2 && t2 > 1e-10) {
+    // Hartung and Knapp (2001) / Sidik and Jonkman (2002), t with k - 1 df. Pooled keeps the classic interval with two
+    // studies, when tau^2 is zero, and where this one would be narrower.
+    const seHK = Math.sqrt(sum(wr.map((wi, i) => wi * (y[i] - muR) ** 2)) / ((k - 1) * swr));
+    if (qt(0.975, k - 1) * seHK >= Z975 * seRc) { seR = seHK; df = k - 1; crit = qt(0.975, df); pR = p2t(muR / seR, df); }
   }
   // Prediction interval, method "V": t with k - 1 df on sqrt(se_classic^2 + tau^2).
   const tp = k >= 2 ? qt(0.975, k - 1) : NaN, sp = Math.sqrt(seRc * seRc + t2);

@@ -1,7 +1,7 @@
 // Pooled: the "More analyses" tab for two-group and one-group data. Each analysis runs in R
 // on the model the page has just fitted (m, dat), and every number comes from meta,
 // metafor (meta-regression) or RTSA (trial sequential analysis).
-import { metaregCode, bubbleCode, trimfillCode, trimfillFunnelCode, cumCode, cumForestCode, tsaCode, tsaMC, tsaAvailable, TSA_DEFAULTS } from './scenarios.js';
+import { metaregCode, bubbleCode, trimfillCode, trimfillFunnelCode, cumCode, cumForestCode, tsaCode, tsaPlotCode, tsaMC, tsaAvailable, TSA_DEFAULTS } from './scenarios.js';
 
 export function initMore(h) {
   const { $, t, esc, fmt, fmtP, pText, ltr, smName } = h;
@@ -93,10 +93,13 @@ export function initMore(h) {
   }
 
   async function trimfill() {
-    const m = h.cur(), box = $('more-tf-body'); if (!box) return;
+    const m = h.cur(), f = h.fit(), box = $('more-tf-body'); if (!box) return;
+    const cannot = text => { box.innerHTML = `<p class="readout">${text}</p>`; $('more-tf').querySelectorAll('.result-plate, .dl').forEach(x => { x.hidden = true; }); plots.tf = null; };
+    if (f.k < 3) return cannot(t('Trim-and-fill needs at least 3 studies that can be pooled, and there are {k}.', { k: f.k }));
     const r = await h.runR(`${trimfillCode()}\ntf <<- tf\npooled_trimfill(tf, m)`);
     if (!r.ok) { box.innerHTML = `<p class="err-box">${esc(t('R could not run trim-and-fill: {error}', { error: r.error }))}</p>`; $('more-tf-host').innerHTML = ''; return; }
     const T = r.value, A = T.adjusted, O = T.original, d = 2;
+    if (T.k0 == null || A.est == null) return cannot(t('Trim-and-fill gave no answer for these studies, so it says nothing about asymmetry.'));
     const ci = P => `${fmt(P.est, d)} [${fmt(P.lower, d)}; ${fmt(P.upper, d)}]`;
     box.innerHTML = `<p class="readout">${T.k0 > 0
       ? t('Trim-and-fill added <b>{k0}</b> hypothetical studies on the {side} of the funnel plot (open circles). The adjusted estimate is {adj}, against {orig} from the studies you entered.', { k0: T.k0, side: t(T.side === 'left' ? 'left' : 'right'), adj: ltr(ci(A)), orig: ltr(ci(O)) })
@@ -111,7 +114,7 @@ export function initMore(h) {
     const C = r.value, nv = f.null_effect;
     const sig = C.est.map((_, i) => C.lower[i] > nv || C.upper[i] < nv);
     const first = sig.findIndex((x, i) => x && sig.slice(i).every(Boolean));
-    box.innerHTML = `<p class="readout">${t('Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.')} ${first >= 0
+    box.innerHTML = `<p class="readout">${t('Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.')} ${['proportion', 'mean'].includes(h.scn()) ? '' : first >= 0
       ? t('The pooled result has excluded no effect since <b>{study}</b> was added ({n} of {k} studies).', { study: esc(C.studlab[first]), n: first + 1, k: C.studlab.length })
       : t('The pooled result does not yet clearly exclude no effect.')}</p>`;
     await draw('cum', cumForestCode(h.cfg()), 0, 0, t('Cumulative forest plot'), true);
@@ -145,7 +148,7 @@ export function initMore(h) {
       <p class="readout">${verdict} ${ci}</p>
       ${T.warnings?.length ? `<div class="notes"><p><b>${esc(t('Notes from RTSA'))}</b></p>${T.warnings.map(w => `<p dir="ltr">${esc(w)}</p>`).join('')}</div>` : ''}`;
     $('more-tsa-plot').hidden = false;
-    await draw('tsa', 'print(plot(tsa))', 9, 5.5, t('Trial sequential analysis plot'));
+    await draw('tsa', tsaPlotCode(h.cfg()), 9, 5.5, t('Trial sequential analysis plot'));
     $('more').querySelector('[data-act="tsa"]').textContent = t('Run again');
   }
 

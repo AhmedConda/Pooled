@@ -101,3 +101,23 @@ ar: أُزيل من الشكل: {name}
 en: R could not draw the figure: {error}
 tr: R şekli çizemedi: {error}
 ar: تعذّر على R رسم الشكل: {error}
+
+en: Pooled light
+tr: Pooled açık
+ar: Pooled فاتح
+
+en: Pooled dark
+tr: Pooled koyu
+ar: Pooled داكن
+
+en: Background
+tr: Arka plan
+ar: الخلفية
+
+en: Axis and small print
+tr: Eksen ve küçük yazılar
+ar: المحور والنص الصغير
+
+en: Plain style: thin lines, names not bold
+tr: Sade stil: ince çizgiler, kalın olmayan adlar
+ar: نمط بسيط: خطوط رفيعة وأسماء غير عريضة

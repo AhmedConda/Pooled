@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Pooled light and dark: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}figure{border:1px solid #ddd;margin:8px 0}figure svg{display:block;max-width:100%;height:auto}</style>
+<h1>Pooled light and dark: tests</h1><p id="sum">Running…</p><table id="bad"></table><div id="show"></div>
+<script type="module">
+// Draws every kind of plot in the two themes that set a page colour, and checks that everything on it can be read: a plot
+// from meta, netmeta or base R that ignores the theme would leave black on dark. About a minute; ?show keeps the plots,
+// ?net adds the plots whose packages come from the network: netmeta, RTSA and patchwork (?cdn on localhost); ?only=dark one theme. window.pageResult holds the outcome.
+import * as S from '../assets/scenarios.js';
+import * as N from '../assets/engine.js';
+import * as F from '../assets/figure.js';
+const Q = new URLSearchParams(location.search), { SCENARIOS, PLOT_DEFAULTS, THEMES } = S;
+let pass = 0; const fails = [], sum = document.getElementById('sum');
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const rgb = c => { const m = /^#(..)(..)(..)$/.exec(c); return m ? m.slice(1).map(x => parseInt(x, 16)) : (c.match(/[\d.]+/g) || []).map(Number); };
+const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const seen = c => c && c !== 'none' && !/^rgba\(.*, 0\)$/.test(c);
+function look(label, r, paper) {
+  sum.textContent = `Running… ${label}`;
+  check(`${label}: drawn`, r.ok ? '' : r.error, ''); if (!r.ok) return;
+  const host = document.createElement(Q.has('show') ? 'figure' : 'div'); host.innerHTML = `${Q.has('show') ? `<figcaption>${label}</figcaption>` : ''}${r.value}`; document.getElementById('show').append(host);
+  const svg = host.querySelector('svg'), all = [...svg.querySelectorAll('text,rect,line,polyline,polygon,circle,path')].filter(e => !e.closest('defs,clipPath'));
+  check(`${label}: page colour`, rgb(getComputedStyle(all[0]).fill), rgb(paper));
+  // The study counts of a network graph are letters in the page's colour with a dark edge, drawn as copies on top of each other.
+  const edged = /network graph/.test(label);
+  const faint = all.filter(e => e.tagName === 'text' && e.textContent.trim() && !(edged && /^\d+$/.test(e.textContent.trim()) && rgb(getComputedStyle(e).fill).join() === rgb(paper).join()) && contrast(getComputedStyle(e).fill, paper) < 4.5).map(e => e.textContent.trim());
+  check(`${label}: every word can be read`, [...new Set(faint)], []);
+  // meta draws an interval in the page's colour where it crosses its own square, and ggplot2 themes draw white grid lines.
+  const lines = all.filter(e => /line$/.test(e.tagName) && seen(getComputedStyle(e).stroke) && contrast(getComputedStyle(e).stroke, paper) < 3 && !(/forest|trial sequential|ggplot2 plot/.test(label) && rgb(getComputedStyle(e).stroke).join() === rgb(paper).join()));
+  check(`${label}: every line can be seen`, lines.map(e => getComputedStyle(e).stroke), []);
+  check(`${label}: nothing in plain black or white`, all.slice(1).filter(e => { const c = getComputedStyle(e); return (e.tagName === 'text' ? [c.fill] : [c.fill, c.stroke]).some(x => seen(x) && ['0,0,0', '255,255,255'].includes(rgb(x).slice(0, 3).join())); }).length, 0);
+  check(`${label}: no bright red left`, all.filter(e => /rgb\(255, 0, 0\)/.test(getComputedStyle(e).stroke + getComputedStyle(e).fill)).length, 0);
+  if (!Q.has('show')) host.remove();
+}
+const tables = scn => { const c = S.colsOf(scn, {}); return SCENARIOS[scn].example.rows.map(r => Object.fromEntries(c.map((k, i) => [k.key, r[i]]))); };
+const themed = (k, over = {}) => { const given = { ...THEMES[k].plot, ...over }, p = S.withAuto({ ...PLOT_DEFAULTS, ...given }, given); for (const [l, f] of Object.entries(S.LOO_FROM_FOREST)) p[l] = p[f]; return p; };
+await step('themes', async () => {
+  check('both are offered', [THEMES.light?.name, THEMES.dark?.name], ['Pooled light', 'Pooled dark']);
+  check('no other theme writes a page colour', Object.keys(THEMES).filter(k => !['light', 'dark'].includes(k)).some(k => /on_page|paper|par\(/.test(S.forestCode({ ...S.defaultsFor('binary'), scn: 'binary', plot: themed(k) }) + S.funnelCode({ ...S.defaultsFor('binary'), scn: 'binary', plot: themed(k) }))), false);
+  await N.startEngine();
+  for (const k of ['light', 'dark'].filter(k => !Q.has('only') || Q.get('only') === k)) for (const scn of ['binary', 'continuous', 'proportion', 'mean', 'generic']) {
+    const paper = THEMES[k].plot.col_paper, base = { ...S.defaultsFor(scn), scn, common: scn === 'binary', plot: themed(k) }, rows = tables(scn);
+    base.labels = { ...base.labels, ...SCENARIOS[scn].example.labels, cov: 'Size', sub: 'Group' }; base.use_sub = base.use_cov = true;
+    rows.forEach((r, i) => { r.subgroup = i % 2 ? 'odd' : 'even'; r.cov = i + 1; });
+    const f = await N.fitModel(S.dataFrameCode(scn, rows, base), S.modelCode(scn, base)); check(`${scn}: model`, f.ok ? '' : f.error, ''); if (!f.ok) continue;
+    look(`${k} ${scn} forest`, await N.panelSVG(S.forestCode(base, 'm', scn)), paper);
+    for (const layout of scn === 'binary' ? ['meta', 'RevMan5', 'JAMA'] : ['meta']) { const st = { ...base, plot: themed(k, { layout }) }; look(`${k} ${scn} forest, ${layout} layout`, await N.forestSVG(S.forestCode(st, 'm', scn)), paper); }
+    for (const over of scn === 'binary' ? [{}, { funnel_contour: true, funnel_studlab: true }] : [{}]) look(`${k} ${scn} funnel ${Object.keys(over)}`, await N.plotSVG(S.funnelCode({ ...base, plot: { ...base.plot, ...over } }), 7, 5.6), paper);
+    await N.results(S.looCode(base) + '\nm.inf <<- m.inf\n1'); look(`${k} ${scn} leave-one-out`, await N.forestSVG(S.looForestCode(base)), paper);
+    if (scn !== 'binary') continue;
+    // Built like the plot of the RTSA package, which only loads with ?net: ggplot2 with colours of its own.
+    await N.results(`{ tsa <<- structure(list(), class = "pooled_like"); registerS3method("plot", "pooled_like", function(x, ...) { d <- data.frame(x = 1:5, y = c(1, 3, 2, 5, 4)); ggplot2::ggplot(d, ggplot2::aes(x, y)) + ggplot2::geom_line(colour = "red") + ggplot2::geom_line(ggplot2::aes(y = -y), colour = "darkgreen") + ggplot2::geom_vline(xintercept = 5, colour = "red") + ggplot2::geom_hline(yintercept = 0, colour = "gray") + ggplot2::geom_point(colour = "black") + ggplot2::annotate("text", x = 2, y = 5, label = "AIS") + ggplot2::theme_bw() + ggplot2::labs(title = "Title", caption = "Methods") }); 1 }`);
+    look(`${k} ggplot2 plot of another package`, await N.plotSVG(S.tsaPlotCode(base), 9, 5.5), paper);
+    await N.results(`${S.metaregCode(base)}\nmr <<- mr\n1`); look(`${k} bubble`, await N.plotSVG(S.bubbleCode(base), 7, 5.6), paper);
+    await N.results(`${S.trimfillCode()}\ntf <<- tf\n1`); look(`${k} trim-and-fill`, await N.plotSVG(S.trimfillFunnelCode(base), 7, 5.6), paper);
+    await N.results(`${S.cumCode(base)}\nm.cum <<- m.cum\n1`); look(`${k} cumulative`, await N.forestSVG(S.cumForestCode(base)), paper);
+    for (const lang of ['en', 'ar']) for (const layout of ['ggplot', 'meta']) {
+      const code = S.fullScript(scn, rows, { ...base, plot: themed(k, { layout, plot_lang: lang }) }, null);
+      const r = await N.results(`{ d <- tempfile(); dir.create(d); grDevices::cairo_pdf(file.path(d, "%02d.pdf"), onefile = FALSE); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = new.env(parent = globalenv()))); grDevices::dev.off(); length(list.files(d)) }`);
+      check(`${k} ${lang} ${layout}: the exported script runs, one page for each plot`, r.ok ? r.value : r.error, 6);
+    }
+    const pdf = await N.plotPDF(S.forestCode({ ...base, plot: themed(k, { layout: 'meta' }) }, 'm', scn), 9, 6); check(`${k}: PDF`, pdf.ok && String.fromCharCode(...pdf.bytes.slice(0, 5)), '%PDF-');
+  }
+  if (Q.has('net')) {
+    for (const pkg of ['RTSA', 'patchwork', 'netmeta']) await step(pkg, () => N.ensurePackages([pkg]));
+    for (const k of ['light', 'dark']) {
+      const rows = tables('binary'), st = { ...S.defaultsFor('binary'), scn: 'binary', plot: themed(k) }, paper = THEMES[k].plot.col_paper;
+      await N.fitModel(S.dataFrameCode('binary', rows, st), S.modelCode('binary', st));
+      const r = await N.results(`${S.tsaCode('binary', st)}\ntsa <<- tsa\n1`); check(`${k} trial sequential analysis: runs`, r.ok ? '' : r.error, ''); if (r.ok) look(`${k} trial sequential`, await N.plotSVG(S.tsaPlotCode(st), 9, 5.5), paper);
+      const f = F.empty(); for (const title of ['One', 'Two']) F.add(f, { scn: 'binary', title, rows, model: { ...S.defaultsFor('binary') }, axis: {} });
+      look(`${k} two outcomes in one figure`, await N.panelSVG(F.figureCode(f, st.plot)), paper);
+    }
+    for (const k of ['light', 'dark']) {
+      const scn = 'netbin', ex = SCENARIOS[scn].example, st = { ...S.defaultsFor(scn), scn, ref: ex.ref, small: ex.small, plot: themed(k) }, rows = tables(scn), paper = THEMES[k].plot.col_paper;
+      const r = await N.results(`${S.dataFrameCode(scn, rows, st)}\n${S.netCode(scn, st, rows)}\nnm <<- nm\ndat <<- dat\n1`); check('network model', r.ok ? '' : r.error, '');
+      look(`${k} network graph`, await N.plotSVG(S.netgraphCode(st, rows), 7, 6.2), paper); look(`${k} network forest`, await N.forestSVG(S.netForestCode(st)), paper); look(`${k} direct and indirect`, await N.forestSVG(S.netsplitForestCode(st)), paper);
+    }
+  }
+});
+window.pageResult = { pass, fails };
+sum.textContent = `${pass} passed, ${fails.length} failed`;
+document.getElementById('bad').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
+</script></html>

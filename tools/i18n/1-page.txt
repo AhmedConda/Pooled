@@ -139,21 +139,21 @@ en: Choose your data type, enter one study per row, and the results update as yo
 tr: Veri türünüzü seçin, her satıra bir çalışma girin; sonuçlar siz yazdıkça güncellenir.
 ar: اختر نوع بياناتك، وأدخل دراسة واحدة في كل صف، وستتحدّث النتائج أثناء الكتابة.
 
-en: Save this analysis to a file (Ctrl+S)
-tr: Bu analizi bir dosyaya kaydet (Ctrl+S)
-ar: احفظ هذا التحليل في ملف (Ctrl+S)
+en: Download this analysis as a file (Ctrl+S)
+tr: Bu analizi dosya olarak indir (Ctrl+S)
+ar: نزّل هذا التحليل كملف (Ctrl+S)
 
-en: Save analysis
-tr: Analizi kaydet
-ar: احفظ التحليل
+en: Download analysis
+tr: Analizi indir
+ar: نزّل التحليل
 
-en: Open a saved analysis (Ctrl+O), or drop the file on this page
-tr: Kayıtlı bir analizi aç (Ctrl+O) veya dosyayı bu sayfaya bırak
-ar: افتح تحليلًا محفوظًا (Ctrl+O)، أو أفلت الملف على هذه الصفحة
+en: Import an analysis file (Ctrl+O), or drop it on this page
+tr: Bir analiz dosyasını içe aktar (Ctrl+O) veya dosyayı bu sayfaya bırak
+ar: استورد ملف تحليل (Ctrl+O)، أو أفلته على هذه الصفحة
 
-en: Open analysis
-tr: Analiz aç
-ar: افتح تحليلًا
+en: Import analysis
+tr: Analizi içe aktar
+ar: استورد تحليلًا
 
 en: Data type
 tr: Veri türü

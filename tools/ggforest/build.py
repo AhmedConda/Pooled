@@ -1,7 +1,8 @@
-"""Writes assets/ggforest.js from tools/ggforest/ggforest.R. Run from the repository's folder after editing the R file."""
+"""Writes assets/ggforest.js from the R files in tools/ggforest. Run from the repository's folder after editing them."""
 import json
-code = open('tools/ggforest/ggforest.R', encoding='utf-8').read().rstrip('\n')
-out = ["// Generated from tools/ggforest/ggforest.R by tools/ggforest/build.py: do not edit by hand.", "export default ["]
-out += ["  " + json.dumps(line, ensure_ascii=False) + "," for line in code.split('\n')]
-open('assets/ggforest.js', 'w', encoding='utf-8', newline='\n').write('\n'.join(out + ["].join('\\n');", ""]))
-print(len(code), 'characters')
+out = ["// Generated from tools/ggforest/*.R by tools/ggforest/build.py: do not edit by hand."]
+for name, start in (('ggforest', 'export default ['), ('onpage', 'export const ON_PAGE = [')):
+    code = open(f'tools/ggforest/{name}.R', encoding='utf-8').read().rstrip('\n')
+    out += [start] + ["  " + json.dumps(line, ensure_ascii=False) + "," for line in code.split('\n')] + ["].join('\\n');", ""]
+    print(name, len(code), 'characters')
+open('assets/ggforest.js', 'w', encoding='utf-8', newline='\n').write('\n'.join(out))

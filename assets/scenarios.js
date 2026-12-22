@@ -1,6 +1,6 @@
 // Pooled: the five kinds of data, their example sets, and the R script each one becomes.
 // The page runs exactly the script built here, so what you export is what ran.
-import GGFOREST from './ggforest.js';
+import GGFOREST, { ON_PAGE } from './ggforest.js';
 
 export const SCENARIOS = {
   binary: {
@@ -252,9 +252,13 @@ export const THEMES = {
   jama: { name: 'JAMA', plot: { layout: 'JAMA', font: 'sans', fontsize: 10, squaresize: 0.6 } },
   // Drawn with ggplot2 instead of meta's forest(); these are the defaults of forest_panel() in ggforest.js.
   ggplot: { name: 'ggplot2 navy and red', plot: { layout: 'ggplot', fontsize: 11, digits_pval: 3, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
+  // The look of the pictures on the Learn page, on its light and its dark page.
+  light: { name: 'Pooled light', plot: { layout: 'ggplot', plain: true, fontsize: 11, digits_pval: 3, col_paper: '#f3efe7', col_ink: '#16181d', col_mute: '#5b5e66', col_square: '#16181d', col_square_lines: '#16181d', col_study: '#16181d', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', funnel_col: '#16181d' } },
+  dark: { name: 'Pooled dark', plot: { layout: 'ggplot', plain: true, fontsize: 11, digits_pval: 3, col_paper: '#1a1c21', col_ink: '#ece7dd', col_mute: '#a39e94', col_square: '#ece7dd', col_square_lines: '#ece7dd', col_study: '#ece7dd', col_diamond: '#e2747a', col_diamond_lines: '#e2747a', col_predict: '#e2747a', funnel_col: '#ece7dd' } },
 };
 
 export const PLOT_DEFAULTS = {
+  col_paper: '#ffffff', col_ink: '#000000', col_mute: '#000000', plain: false,
   layout: 'meta', font: 'sans', fontsize: 12, fs_heading: 12,
   squaresize: 0.8, spacing: 1, plotwidth: 6, colgap: 0.2,
   col_square: '#bebebe', col_square_lines: '#bebebe', col_study: '#000000',
@@ -301,6 +305,17 @@ export function relayout(p, layout) {
 // Fill every automatic setting not named in `given` from the settings it follows.
 export function withAuto(p, given = {}) { for (const k of Object.keys(AUTO)) if (!(k in given)) p[k] = AUTO[k](p); return p; }
 
+// The colours of the page, the words and the axis, when they are not black on white. meta and netmeta cannot set them, so
+// their plots are drawn through on_page() (onpage.R); base R plots take them from par().
+export function pageOf(p) { return p && ['col_paper', 'col_ink', 'col_mute'].some(k => p[k] && p[k] !== PLOT_DEFAULTS[k]) ? { paper: p.col_paper, ink: p.col_ink, mute: p.col_mute } : null; }
+export function onPage(p, call, accent) { const c = pageOf(p); return c ? `on_page(${call},\n  paper = ${rStr(c.paper)}, ink = ${rStr(c.ink)}, mute = ${rStr(c.mute)}${accent ? `, accent = ${rStr(accent)}` : ''})` : call; }
+function basePage(p, call) { const c = pageOf(p); return c ? `par(bg = ${rStr(c.paper)}, fg = ${rStr(c.mute)}, col = ${rStr(c.ink)}, col.axis = ${rStr(c.mute)}, col.lab = ${rStr(c.ink)}, col.main = ${rStr(c.ink)})\n${call}` : call; }
+// One colour laid thinly over another, for shading.
+const over = (paper, col, a) => `#${[1, 3, 5].map(i => Math.round(parseInt(paper.slice(i, i + 2), 16) * (1 - a) + parseInt(col.slice(i, i + 2), 16) * a).toString(16).padStart(2, '0')).join('')}`;
+// The forest plots without settings of their own (cumulative, network) take the theme's colours.
+const themeCols = (p, loo) => (pageOf(p) ? [...(loo ? [['col', 'col_study'], ['col.bg', 'col_square'], ['col.border', 'col_square'], ['col.bg.predict', 'col_predict'], ['col.border.predict', 'col_predict'], ['col.predict', 'col_predict'], ['col.predict.lines', 'col_predict']]
+  : [['col.study', 'col_study'], ['col.square', 'col_square'], ['col.square.lines', 'col_square']]), ['col.diamond', 'col_diamond'], ['col.diamond.lines', 'col_diamond']].map(([arg, k]) => `${arg} = ${rStr(p[k])}`) : []);
+
 // Leave-one-out settings that mirror a forest plot setting (used by themes and "Match the forest plot").
 export const LOO_FROM_FOREST = {
   loo_col_bg: 'col_square', loo_col_border: 'col_square_lines', loo_col: 'col_study',
@@ -324,7 +339,7 @@ const PT = {
     fixed: 'Sabit', rnd: 'Rastgele', fixrnd: 'Sabit + Rastgele',
     sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı' },
     funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama' },
-    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi testi ({test})', 'Huni grafiği asimetrisi testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik', 'Huni grafiği asimetrisi testi yok: odds oranları için geliştirilen testler her gruptaki olay sayısını gerektirir.'],
+    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi testi ({test})', 'Huni grafiği asimetrisi testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik', 'Huni grafiği asimetrisi testi yok: odds oranları için geliştirilen testler her gruptaki olay sayısını gerektirir.', 'Orman grafiği (kaydetmek için önce pdf("forest.pdf", width = 11, height = 7) açın, ardından dev.off() çalıştırın)'],
     names: { binary: 'İki grup, olaylar', continuous: 'İki grup, ortalamalar', proportion: 'Tek grup, oranlar', mean: 'Tek grup, ortalamalar', generic: 'Makalelerden oranlar' },
   },
   ar: {
@@ -338,7 +353,7 @@ const PT = {
     fixed: 'ثابت', rnd: 'عشوائي', fixrnd: 'ثابت + عشوائي',
     sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر' },
     funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي' },
-    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار عدم تماثل مخطط القمع ({test})', 'يحتاج اختبار عدم تماثل مخطط القمع إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم', 'لا يوجد اختبار لعدم تماثل مخطط القمع: الاختبارات المصمَّمة لنسب الأرجحية تحتاج إلى عدد الأحداث في كل مجموعة.'],
+    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار عدم تماثل مخطط القمع ({test})', 'يحتاج اختبار عدم تماثل مخطط القمع إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم', 'لا يوجد اختبار لعدم تماثل مخطط القمع: الاختبارات المصمَّمة لنسب الأرجحية تحتاج إلى عدد الأحداث في كل مجموعة.', 'مخطط الغابة (لحفظه افتح أولًا pdf("forest.pdf", width = 11, height = 7) ثم شغّل dev.off() بعده)'],
     names: { binary: 'مجموعتان، أحداث', continuous: 'مجموعتان، متوسطات', proportion: 'مجموعة واحدة، نسب', mean: 'مجموعة واحدة، متوسطات', generic: 'نسب من الأبحاث' },
   },
 };
@@ -489,6 +504,8 @@ export function panelCode(st, title = st.labels?.xlab) {
   if (!p.show_weights) a.push('by_weight = FALSE');
   if (!p.show_het) a.push('het = FALSE');
   if (!p.test_overall) a.push('test = FALSE');
+  const pg = pageOf(p); if (pg) a.push(`paper = ${rStr(pg.paper)}`, `ink = ${rStr(pg.ink)}`, `mute = ${rStr(pg.mute)}`);
+  if (p.plain) a.push('plain = TRUE');
   if (L) a.push(`words = list(${['random', 'common', 'predict', 'ci', 'subgroups'].map(k => `${k} = ${rStr(L[k])}`).join(', ')})`);
   return `forest_panel(${a.join(',\n             ')})`;
 }
@@ -541,12 +558,13 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (p.test_overall) a.push('test.overall = TRUE');
   if (obj === 'm' && scn) a.push(...forestLangArgs(scn, st));
   if (p.extra && p.extra.trim()) a.push(p.extra.trim().replace(/^,|,$/g, ''));
-  return `forest(${a.join(',\n       ')})`;
+  return onPage(p, `forest(${a.join(',\n       ')})`);
 }
 
+const funnelLines = pg => [`col.common = ${rStr(pg.mute)}`, `col.random = ${rStr(pg.mute)}`, `col.ref = ${rStr(pg.mute)}`];
 export function funnelCode(st) {
-  const p = st.plot, a = ['m'];
-  if (p.funnel_contour) a.push('contour = c(0.9, 0.95, 0.99)', 'col.contour = c("#d9d3c7", "#e7e2d8", "#f3f0ea")');
+  const p = st.plot, a = ['m'], pg = pageOf(p);
+  if (p.funnel_contour) a.push('contour = c(0.9, 0.95, 0.99)', `col.contour = ${pg ? rVec([0.24, 0.15, 0.07].map(x => over(pg.paper, pg.mute, x))) : 'c("#d9d3c7", "#e7e2d8", "#f3f0ea")'}`);
   if (p.funnel_studlab) a.push('studlab = TRUE');
   a.push(`pch = ${p.funnel_pch}`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
@@ -557,7 +575,8 @@ export function funnelCode(st) {
     a.push(`ylab = ${rStr(L.se)}`);
   }
   if (p.font !== 'sans') a.push(`family = ${rStr(p.font)}`);
-  return `funnel(${a.join(', ')})`;
+  if (pg) a.push(...funnelLines(pg));
+  return basePage(p, `funnel(${a.join(', ')})`);
 }
 
 export function looCode(st) {
@@ -599,6 +618,7 @@ export function looForestCode(st) {
   set('loo_col', `col = ${rStr(p.loo_col)}`);
   set('loo_col_diamond', `col.diamond = ${rStr(p.loo_col_diamond)}`);
   set('loo_col_diamond_lines', `col.diamond.lines = ${rStr(p.loo_col_diamond_lines)}`);
+  if (pageOf(p)) a.push(`col.predict = ${rStr(p.loo_col_predict)}`, `col.predict.lines = ${rStr(p.loo_col_predict)}`);
   if (p.loo_col_predict !== d.loo_col_predict) a.push(`col.bg.predict = ${rStr(p.loo_col_predict)}`, `col.border.predict = ${rStr(p.loo_col_predict)}`);
   const L = plotText(p);
   let pre = '';
@@ -614,14 +634,14 @@ export function looForestCode(st) {
     if (st.random && st.prediction && p.loo_prediction !== false) a.push(`text.predict = ${rStr(L.predict)}`);
   }
   if (p.loo_extra && p.loo_extra.trim()) a.push(p.loo_extra.trim().replace(/^,|,$/g, ''));
-  return pre + (a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`);
+  return pre + onPage(p, a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`);
 }
 
 // Draw a ggplot2 figure and say how to save it at its own size (cairo_pdf keeps letters such as τ).
-export const panelScript = (code, name) => [`figure <- ${code}`, 'print(figure)', 'size <- attr(figure, "forest")',
-  `# ggplot2::ggsave("${name}.png", figure, width = size$width, height = size$height, dpi = 300, bg = "white")`,
-  `# ggplot2::ggsave("${name}.pdf", figure, width = size$width, height = size$height, device = cairo_pdf)`];
-const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Test for funnel plot asymmetry ({test})', 'The test for funnel plot asymmetry needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot', 'No test for funnel plot asymmetry: the ones made for odds ratios need the number of events in each group.'];
+export const panelScript = (code, name, paper = 'white') => [`figure <- ${code}`, 'print(figure)', 'size <- attr(figure, "forest")',
+  `# ggplot2::ggsave("${name}.png", figure, width = size$width, height = size$height, dpi = 300, bg = "${paper}")`,
+  `# ggplot2::ggsave("${name}.pdf", figure, width = size$width, height = size$height, device = cairo_pdf${paper === 'white' ? '' : `, bg = "${paper}"`})`];
+const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Test for funnel plot asymmetry ({test})', 'The test for funnel plot asymmetry needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot', 'No test for funnel plot asymmetry: the ones made for odds ratios need the number of events in each group.', 'Forest plot (to save it, open pdf("forest.pdf", width = 11, height = 7) first and run dev.off() after it)'];
 export function fullScript(scn, rows, st, versions) {
   if (SCENARIOS[scn].network) return netScript(scn, rows, st, versions);
   const S = SCENARIOS[scn], L = plotText(st.plot);
@@ -639,12 +659,13 @@ export function fullScript(scn, rows, st, versions) {
     'library(meta)',
     KEEP_META8,
     '',
+    ...(pageOf(st.plot) ? [ON_PAGE, ''] : []),
     dataFrameCode(scn, rows, st),
     '',
     modelCode(scn, st),
     'summary(m)',
     '',
-    ...(gg ? [c(9), GGFOREST.split('\n\n# Several panels')[0], '', ...panelScript(forestCode(st, 'm', scn), 'forest')] : [c(4), forestCode(st, 'm', scn)]),
+    ...(gg ? [c(9), GGFOREST.split('\n\n# Several panels')[0], '', ...panelScript(forestCode(st, 'm', scn), 'forest', pageOf(st.plot)?.paper)] : [c(pageOf(st.plot) ? 11 : 4), forestCode(st, 'm', scn)]),
     '',
     c(5),
     funnelCode(st),
@@ -670,25 +691,27 @@ const MORE_TXT = {
 };
 export function metaregCode(st) { return `mr <- metareg(m, ~ cov)`; }
 export function bubbleCode(st) {
-  const L = st.labels || {}, a = ['mr'];
+  const L = st.labels || {}, a = ['mr'], pg = pageOf(st.plot);
   if (L.cov) a.push(`xlab = ${rStr(L.cov)}`);
   // A little room either side, so the outermost bubbles are not cut off.
-  a.push('xlim = range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))', 'col = "#8c1c24"', 'bg = "#8c1c2455"', 'studlab = TRUE', 'cex.studlab = 0.7');
-  return `bubble(${a.join(', ')})`;
+  a.push('xlim = range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))', ...(pg ? [`col = ${rStr(st.plot.col_diamond)}`, `bg = ${rStr(over(pg.paper, st.plot.col_diamond, 0.33))}`, `col.line = ${rStr(pg.ink)}`, `col.ref = ${rStr(pg.mute)}`] : ['col = "#8c1c24"', 'bg = "#8c1c2455"']), 'studlab = TRUE', 'cex.studlab = 0.7');
+  return basePage(st.plot, `bubble(${a.join(', ')})`);
 }
 export function trimfillCode() { return 'tf <- trimfill(m)'; }
 export function trimfillFunnelCode(st) {
   const p = st.plot, a = ['tf'];
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
   a.push(`pch = ifelse(tf$trimfill, 1, 21)`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
-  return `funnel(${a.join(', ')})`;
+  if (pageOf(p)) a.push(...funnelLines(pageOf(p)));
+  return basePage(p, `funnel(${a.join(', ')})`);
 }
 export function cumCode(st) { return `m.cum <- metacum(m, pooled = "${st.random ? 'random' : 'common'}")`; }
 export function cumForestCode(st) {
   const a = ['m.cum'];
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
   if (st.plot.font !== 'sans') a.push(`fontfamily = ${rStr(st.plot.font)}`);
-  return `forest(${a.join(', ')})`;
+  a.push(...themeCols(st.plot, true));
+  return onPage(st.plot, `forest(${a.join(', ')})`);
 }
 // Trial sequential analysis settings, with defaults.
 export const TSA_DEFAULTS = { alpha: 0.05, power: 0.9, mc: '', adj: 'D2', ran: false };
@@ -716,11 +739,12 @@ function moreScript(scn, st, k) {
   const L = MORE_TXT[st.plot?.plot_lang] || MORE_TXT.en, c = i => '# ' + L[i], out = [];
   if (st.use_sub) out.push(c(0), 'summary(m)', '');
   if (st.use_cov) out.push(c(1), metaregCode(st), 'mr', c(2), bubbleCode(st), '');
-  out.push(c(3), trimfillCode(), 'tf', trimfillFunnelCode(st), '', c(4), cumCode(st), 'm.cum', cumForestCode(st), '');
+  if (k >= 3) out.push(c(3), trimfillCode(), 'tf', trimfillFunnelCode(st), '');
+  out.push(c(4), cumCode(st), 'm.cum', cumForestCode(st), '');
   // Trial sequential analysis needs an extra package, so it is in the script only once you have run it.
   if (tsaAvailable(scn, st.sm) && st.tsa?.ran) {
     if (tsaMC(scn, st) == null) out.push(c(5), '# Set mc to the smallest mean difference worth detecting, then remove the # signs:', ...['install.packages("RTSA")', 'library(RTSA)', ...tsaCode(scn, { ...st, tsa: { ...(st.tsa || {}), mc: 0 } }).replace('mc = 0,', 'mc = ...,').split('\n'), 'tsa', 'plot(tsa)'].map(x => '# ' + x), '');
-    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', 'plot(tsa)', '');
+    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', pageOf(st.plot) ? tsaPlotCode(st) : 'plot(tsa)', '');
   }
   return out;
 }
@@ -736,8 +760,12 @@ export function netCode(scn, st, rows) {
   a.push(`small.values = ${rStr(st.small || 'desirable')}`);
   return `p <- pairwise(treat = treat, ${arm}, studlab = studlab, data = dat, sm = ${rStr(st.sm)})\nnm <- netmeta(${a.join(', ')})`;
 }
-export function netgraphCode() {
-  return 'netgraph(nm, thickness = "number.of.studies", lwd.max = 6, number.of.studies = TRUE, points = TRUE, cex.points = 4, col.points = "#8c1c24", col = "#5b5e66", multiarm = FALSE, plastic = FALSE, cex = 1.1, offset = 0.04)';
+export function netgraphCode(st, rows = []) {
+  // Room beside the graph for long treatment names, and the study counts away from the middle, where lines cross.
+  const longest = Math.max(0, ...netTreatments(rows).map(x => x.length)), room = `scale = ${Math.min(1.6, 1.1 + 0.02 * Math.max(0, longest - 8)).toFixed(2)}, pos.number.of.studies = 0.42`;
+  const pg = pageOf(st?.plot);
+  if (pg) return basePage(st.plot, `netgraph(nm, thickness = "number.of.studies", lwd.max = 6, number.of.studies = TRUE, points = TRUE, cex.points = 4, col.points = ${rStr(st.plot.col_diamond)}, col = ${rStr(pg.mute)}, col.number.of.studies = ${rStr(pg.paper)}, bg.number.of.studies = ${rStr(pg.ink)}, multiarm = FALSE, plastic = FALSE, cex = 1.1, offset = 0.04, ${room})`);
+  return `netgraph(nm, thickness = "number.of.studies", lwd.max = 6, number.of.studies = TRUE, points = TRUE, cex.points = 4, col.points = "#8c1c24", col = "#5b5e66", multiarm = FALSE, plastic = FALSE, cex = 1.1, offset = 0.04, ${room})`;
 }
 export function netForestCode(st) {
   const a = ['nm', 'sortvar = -Pscore'];
@@ -745,9 +773,11 @@ export function netForestCode(st) {
   if (st.labels?.left) a.push(`label.left = ${rStr(st.labels.left)}`);
   if (st.labels?.right) a.push(`label.right = ${rStr(st.labels.right)}`);
   if (st.plot.font !== 'sans') a.push(`fontfamily = ${rStr(st.plot.font)}`);
-  return `forest(${a.join(', ')})`;
+  a.push(...themeCols(st.plot));
+  return onPage(st.plot, `forest(${a.join(', ')})`);
 }
-export function netsplitForestCode() { return 'forest(netsplit(nm), show = "both")'; }
+export function netsplitForestCode(st) { return onPage(st?.plot, `forest(${['netsplit(nm)', 'show = "both"', ...themeCols(st?.plot)].join(', ')})`); }
+export function tsaPlotCode(st) { return onPage(st?.plot, 'print(plot(tsa))', st?.plot?.col_diamond); }
 const NET_TXT = {
   en: ['Network meta-analysis script written by Pooled on {date}', '{name}: netmeta(){ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Arm-level data to one row per comparison, then the network model', 'Network graph: line width is the number of studies', 'Forest plot against the reference, best P-score first', 'League table of every pair of treatments', 'Ranking by P-score', 'Consistency: direct against indirect evidence, and the design-by-treatment decomposition'],
   tr: ['Pooled tarafından {date} tarihinde yazılan ağ meta-analizi betiği', '{name}: netmeta(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Kol düzeyindeki veriler karşılaştırma başına bir satıra, ardından ağ modeli', 'Ağ grafiği: çizgi kalınlığı çalışma sayısıdır', 'Referansa karşı orman grafiği, en yüksek P-skoru önce', 'Her tedavi çiftinin lig tablosu', 'P-skoruna göre sıralama', 'Tutarlılık: doğrudan ve dolaylı kanıt, tasarım-tedavi ayrıştırması'],
@@ -765,16 +795,16 @@ function netScript(scn, rows, st, versions) {
     c(1, { name, ver: versions ? ` (${versions.netmeta ? `netmeta ${versions.netmeta}, ` : ''}meta ${versions.meta}, ${versions.R})` : '' }),
     c(2), '',
     `# install.packages("netmeta")   ${c(3)}`,
-    'library(netmeta)', KEEP_META8, '',
+    'library(netmeta)', KEEP_META8, '', ...(pageOf(st.plot) ? [ON_PAGE, ''] : []),
     dataFrameCode(scn, rows, st), '',
     c(4),
     netCode(scn, st, rows),
     'summary(nm)', '',
-    c(5), netgraphCode(), '',
+    c(5), netgraphCode(st, rows), '',
     c(6), netForestCode(st), '',
     c(7), 'netleague(nm, digits = 2)', '',
     c(8), 'netrank(nm)', '',
-    c(9), 'netsplit(nm)', netsplitForestCode(), 'decomp.design(nm)', '',
+    c(9), 'netsplit(nm)', netsplitForestCode(st), 'decomp.design(nm)', '',
   ].join('\n');
 }
 

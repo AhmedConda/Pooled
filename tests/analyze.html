@@ -92,11 +92,47 @@ await step('pasting', async () => {
   cell.dispatchEvent(new W.ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(50);
   check('pasting into later columns keeps the first row', grid().map(r => r[2]), ['12,5', '13,5']);
 });
+const notes = () => [...D.querySelectorAll('#checks li')].map(x => x.textContent);
+const note = re => notes().some(x => re.test(x));
+await step('decimal commas', async () => {
+  await choose('continuous');
+  await paste('A 2020\t30\t0,125\t3,1\t30\t-0,250\t3,3\nB 2020\t40\t0,1375\t3,2\t41\t12,3456\t3,1');
+  check('0,125 and longer decimals are read', D.querySelectorAll('#grid input.bad').length, 0);
+  await paste('A 2020\t1,234\t12.5\t3\t30\t11\t3\nB 2020\t40\t13\t3\t41\t12\t3');
+  check('1,234 is not guessed at', D.querySelectorAll('#grid input.bad').length, 1); check('and the note says why', note(/could mean 1234 or 1\.234/), true);
+});
+await step('notes on zero cells', async () => {
+  const zero = [...ALIKE, ['Z 2020', 0, 50, 4, 60]], none = [...ALIKE, ['Z 2020', 0, 50, 0, 60]], all = [...ALIKE, ['Z 2020', 50, 50, 60, 60]];
+  const said = async (sm, rows, method = 'MH') => { await choose('binary', sm); const s = $('s-method'); s.value = method; s.dispatchEvent(new W.Event('change', { bubbles: true })); await paste(tsv(rows)); return notes().filter(x => /Z 2020/.test(x)).join(' '); };
+  // What R does with each was read from m$incr.e and m$TE.
+  check('one zero cell, risk ratio: 0.5 is added', /adds 0\.5 to each of its cells/.test(await said('RR', zero)), true);
+  check('one zero cell, Peto: nothing is said to be added', await said('OR', zero, 'Peto'), '');
+  check('one zero cell, risk difference: only for the standard error', /adds 0\.5 .*standard error/.test(await said('RD', zero)), true);
+  check('no events at all, risk ratio: left out', /no events in either group.*leaves it out/.test(await said('RR', none)), true);
+  check('no events at all, risk difference: kept', /leaves it out/.test(await said('RD', none)), false);
+  check('everyone had the event, odds ratio: left out', /every patient in both groups.*leaves it out/.test(await said('OR', all)), true);
+  check('the same with Peto', /every patient in both groups.*leaves it out/.test(await said('OR', all, 'Peto')), true);
+  check('everyone had the event, risk ratio: 0.5 is added', /adds 0\.5 to each/.test(await said('RR', all)), true);
+  await said('RR', all); const s = $('s-sm'); s.value = 'OR'; s.dispatchEvent(new W.Event('change', { bubbles: true })); await wait(700); check('the note follows a change of measure', note(/leaves it out/), true);
+  await said('RR', ALIKE);
+});
+await step('networks', async () => {
+  const net = async (rows, sm = 'OR') => { await choose('netbin', sm); await paste(tsv(rows)); };
+  await net([['S1', 'Placebo', 5, 50], ['S1', 'A', 8, 50], ['S2', 'placebo', 5, 50], ['S2', 'B', 9, 50], ['S3', 'A', 5, 50], ['S3', 'B', 9, 50]]);
+  check('two spellings of a treatment are pointed out', note(/“Placebo” and “placebo”.*different treatments/), true);
+  await net([['S1', '5 mg', 5, 50], ['S1', '1.5 mg', 8, 50], ['S2', '15 mg', 5, 50], ['S2', '5 mg', 9, 50]]); check('5 mg, 1.5 mg and 15 mg are not', note(/different treatments/), false);
+  await net([['S1', 'A', 5, 50], ['S1', 'B', 8, 50], ['S2', 'C', 5, 50], ['S2', 'D', 9, 50]]);
+  check('groups that do not connect are named', note(/not connected.*\(A, B\).*\(C, D\)/), true); check('as an error', D.querySelectorAll('#checks li.err').length, 1);
+  await net([['S1', 'A', 5, 50], ['S1', 'B', 8, 50], ['S2', 'B', 5, 50], ['S2', 'C', 9, 50]]); check('a chain is connected', note(/not connected/), false);
+  const dead = [['S1', 'A', 5, 50], ['S1', 'B', 8, 50], ['S2', 'B', 0, 50], ['S2', 'C', 0, 50], ['S3', 'C', 4, 50], ['S3', 'D', 6, 50]];
+  await net(dead); check('a study with no events does not link, for odds ratios', note(/not connected.*\(A, B\).*\(C, D\)/), true); check('and it says that study is left out', note(/S2 has no events/), true);
+  await net(dead, 'RD'); check('but it does for risk differences', note(/not connected/), false);
+});
 await step('translations', async () => {
   const src = await (await fetch('../assets/app.js', { cache: 'no-store' })).text();
   for (const l of ['tr', 'ar']) {
     const dict = (await import(`../assets/i18n/${l}.js`)).default;
-    check(`${l}: every text of the funnel plot test, Hartung-Knapp and nothing-to-pool notes`, [...src.matchAll(/'((?:[^'\\]|\\.)*(?:funnel plot test|’s test|Hartung-Knapp|can be pooled)(?:[^'\\]|\\.)*)'/g)].map(m => m[1]).filter(s => !dict[s]), []);
+    check(`${l}: every text of the notes and readings`, [...(src + await (await fetch('../assets/more.js', { cache: 'no-store' })).text()).matchAll(/'((?:[^'\\\n]|\\.)*(?:funnel plot test|’s test|Hartung-Knapp|can be pooled|could mean|adds 0\.5|leaves it out|different treatments|not connected|almost no difference|I² is|new study|Trim-and-fill)(?:[^'\\\n]|\\.)*)'/g)].map(m => m[1]).filter(s => !dict[s]), []);
   }
 });
 
@@ -167,6 +203,32 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     check('Hartung-Knapp ticked but not used: it says so', /Hartung-Knapp was not used/.test($('p-summary').textContent), true);
     check('and the results paragraph does not claim it', /Hartung-Knapp/.test(D.querySelector('.rtext').textContent), false);
     await show(BCG); check('used: no such note', /was not used/.test($('p-summary').textContent), false); tick('c-hk', false);
+  });
+  await step('one-group data on the screen', async () => {
+    const PROP = [['A 2020', 2, 20], ['B 2020', 30, 300], ['C 2020', 1, 45], ['D 2020', 30, 90]], MEAN = [['A 2020', 30, 5.1, 1], ['B 2020', 40, 6.2, 1.1], ['C 2020', 35, 5.6, 0.9]], bad = /no effect|significant|(either|same) side/;
+    for (const [scn, sm, rows] of [['proportion', 'PLOGIT', PROP], ['mean', 'MRAW', MEAN]]) {
+      await tab('summary'); await choose(scn, sm); await show(rows); check(`${scn}: the summary does not speak of an effect`, $('p-summary').textContent.match(bad)?.[0], undefined);
+      await tab('loo'); await until(() => /pooled estimates from/.test($('loo-read').textContent)); check(`${scn}: nor leave-one-out`, $('loo-read').textContent.match(bad)?.[0], undefined);
+      await tab('more'); D.querySelector('[data-pick="cum"]').click(); await until(() => /one at a time/.test($('more-cum-body')?.textContent)); check(`${scn}: nor the cumulative analysis`, $('more-cum-body').textContent.match(bad)?.[0], undefined);
+    }
+    await tab('summary');
+  });
+  await step('Freeman-Tukey', async () => {
+    const rows = [['A', 2, 20, 'x'], ['B', 30, 300, 'x'], ['C', 1, 45, 'x'], ['D', 30, 90, 'y'], ['E', 8, 16, 'y'], ['F', 90, 300, 'y']].map(r => ({ studlab: r[0], event: r[1], n: r[2], subgroup: r[3] })), st = setup('proportion', { sm: 'PFT', method: 'Inverse', use_sub: true });
+    const r = await N.fitModel(S.dataFrameCode('proportion', rows, st), S.modelCode('proportion', st)), G = r.value.subgroup;
+    // meta's own printed table is the reference: the numbers people see in R and on the forest plot
+    const row = async (code, re) => (await R(`paste(capture.output(print(${code})), collapse = "\n")`)).split('\n').find(l => re.test(l)).match(/\d\.\d{4}/g).slice(0, 3), four = o => [o.est, o.lower, o.upper].map(x => x.toFixed(4));
+    for (const i of [0, 1]) check(`subgroup ${G.levels[i]}`, four({ est: G.est[i], lower: G.lower[i], upper: G.upper[i] }), await row('m', new RegExp(`subgroup = ${G.levels[i]} `)));
+    check('trim-and-fill', four((await R('{ tf <- trimfill(m); pooled_trimfill(tf, m) }')).adjusted), await row('trimfill(m)', /^Random effects model/));
+    const C = await R('{ mc <- metacum(m); pooled_cum(mc, m) }'); for (const i of [0, 2, 3]) check(`cumulative, ${i + 1} studies`, four({ est: C.est[i], lower: C.lower[i], upper: C.upper[i] }), await row('metacum(m)', new RegExp(`k=${i + 1}\\)`)));
+  });
+  await step('readings', async () => {
+    await tab('summary'); await choose('binary', 'RR'); await show(BCG.slice(0, 2)); await tab('more'); D.querySelector('[data-pick="tf"]').click(); await until(() => !/Running/.test($('more-tf-body')?.textContent ?? 'Running'));
+    check('trim-and-fill with two studies: says what it needs', /needs at least 3 studies/.test($('more-tf-body').textContent), true); check('and does not claim to have looked', /no asymmetry/.test($('more-tf-body').textContent), false); check('and draws nothing', D.querySelectorAll('#more-tf svg').length, 0);
+    await tab('summary'); await show([['A', 20, 100, 20, 100], ['B', 30, 150, 30, 150], ['C', 25, 90, 25, 90]]); let x = $('p-summary').textContent;
+    check('a ratio of 1.00', [/0% (higher|lower)/.test(x), /almost no difference/.test(x)], [false, true]);
+    check('low I² with a wide interval is not called agreement', /agree well/.test(x), false); check('its upper limit is given', /as high as \d+%/.test(x), true);
+    await show(BCG.slice(0, 2)); check('two studies: no claim of agreement', /agree well/.test($('p-summary').textContent), false);
   });
   await step('funnel plot test on the screen', async () => {
     const said = async want => { await tab('funnel'); await until(() => $('egger').textContent && want.test($('egger').textContent), 30000).catch(() => {}); return $('egger').textContent.trim(); };

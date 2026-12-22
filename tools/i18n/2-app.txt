@@ -1173,9 +1173,9 @@ en: Whole analysis
 tr: Tüm analiz
 ar: التحليل كاملًا
 
-en: Data, model, labels and plot settings in one file. Open it again here, or send it to a co-author.
-tr: Veriler, model, etiketler ve grafik ayarları tek bir dosyada. Burada yeniden açın veya bir ortak yazara gönderin.
-ar: البيانات والنموذج والتسميات وإعدادات المخطط في ملف واحد. افتحه هنا مجددًا، أو أرسله إلى مؤلف مشارك.
+en: Data, model, labels and plot settings in one file. Import it again here, or send it to a co-author.
+tr: Veriler, model, etiketler ve grafik ayarları tek bir dosyada. Burada yeniden içe aktarın veya bir ortak yazara gönderin.
+ar: البيانات والنموذج والتسميات وإعدادات المخطط في ملف واحد. استورده هنا مجددًا، أو أرسله إلى مؤلف مشارك.
 
 en: Exports are ready once R has computed the exact result.
 tr: Dışa aktarımlar, R kesin sonucu hesapladıktan sonra hazır olur.

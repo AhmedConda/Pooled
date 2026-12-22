@@ -1,5 +1,6 @@
 // Full-size plot viewer. Every plot gets a "Full size" button (and the plot itself can be clicked):
 // it opens in a dialog fitted to the screen, with zoom (buttons, Ctrl + wheel, + and - keys) and drag to pan.
+import { pageColour } from './raster.js';
 export function initViewer({ t }) {
   const d = document.getElementById('plot-viewer');
   const stage = d.querySelector('.pv-stage'), canvas = d.querySelector('.pv-canvas');
@@ -39,7 +40,7 @@ export function initViewer({ t }) {
     svg = src.cloneNode(true);
     svg.removeAttribute('style');
     svg.removeAttribute('id');
-    canvas.replaceChildren(svg);
+    canvas.replaceChildren(svg); canvas.style.background = pageColour(src);
     title.textContent = label || src.getAttribute('aria-label') || t('Plot');
     if (!d.open) d.showModal();
     requestAnimationFrame(fit);

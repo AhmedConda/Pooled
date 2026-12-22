@@ -8,8 +8,8 @@ import { initMore } from './more.js';
 import { initTour } from './tour.js';
 import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
-import { svgToCanvas, canvasToTIFF } from './raster.js';
-import { parseTable, isHeader } from './table.js';
+import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
+import { parseTable, isHeader, plainNumber, unclearComma, sameNames, linkedGroups } from './table.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn, accountKit } from './account.js';
 
 {
@@ -797,13 +797,13 @@ function validate() {
     const name = String(r.studlab ?? '').trim() || t('Row {n}', { n: i + 1 });
     const v = {}; let okRow = true;
     for (const c of cols) {
-      const raw = String(r[c.key] ?? '').trim().replace(/,(?=\d{1,2}$)/, '.');
+      const raw = c.type === 'text' ? String(r[c.key] ?? '').trim() : plainNumber(r[c.key]);
       if (c.type === 'text') {
         v[c.key] = raw;
         if (!raw) { msgs.push(['err', c.key === 'studlab' ? t('Row {n} has no study name.', { n: i + 1 }) : t('{name}: “{col}” is empty.', { name, col: colLabel(c) })]); bad.add(`${i}|${c.key}`); okRow = false; }
         continue;
       }
-      if (!isNum(raw)) { msgs.push(['err', raw ? t('{name}: “{col}” is not a number (“{value}”).', { name, col: t(c.label), value: raw }) : t('{name}: “{col}” is empty.', { name, col: t(c.label) })]); bad.add(`${i}|${c.key}`); okRow = false; continue; }
+      if (!isNum(raw)) { msgs.push(['err', unclearComma(raw) ? t('{name}: “{col}” is “{value}”, which could mean {a} or {b}. Write it without the comma, or with a decimal point.', { name, col: t(c.label), value: raw, a: raw.replace(',', ''), b: raw.replace(',', '.') }) : raw ? t('{name}: “{col}” is not a number (“{value}”).', { name, col: t(c.label), value: raw }) : t('{name}: “{col}” is empty.', { name, col: t(c.label) })]); bad.add(`${i}|${c.key}`); okRow = false; continue; }
       v[c.key] = +raw;
       if (c.type === 'int' && (v[c.key] < 0 || !Number.isInteger(v[c.key]))) { msgs.push(['err', t('{name}: “{col}” must be a whole number of 0 or more.', { name, col: t(c.label) })]); bad.add(`${i}|${c.key}`); okRow = false; }
     }
@@ -818,8 +818,12 @@ function validate() {
       if (v['event.c'] > v['n.c']) flag('event.c', t('{events} events but only {n} patients in the control group.', { events: v['event.c'], n: v['n.c'] }));
       if (okRow) {
         const z1 = v['event.e'] === 0 || v['event.e'] === v['n.e'], z2 = v['event.c'] === 0 || v['event.c'] === v['n.c'];
-        if (v['event.e'] === 0 && v['event.c'] === 0) msgs.push(['info', t('{name} has no events in either group. meta leaves it out of odds and risk ratio pooling.', { name })]);
-        else if (z1 || z2) msgs.push(['info', t('{name} has a zero cell, so meta adds 0.5 to each of its cells (continuity correction).', { name })]);
+        // What meta does with a zero cell depends on the measure: odds ratios lose studies where everyone had the event as well,
+        // Peto adds nothing, and a risk difference needs 0.5 only for its standard error.
+        if (v['event.e'] === 0 && v['event.c'] === 0 && m.sm !== 'RD') msgs.push(['info', t('{name} has no events in either group. meta leaves it out of odds and risk ratio pooling.', { name })]);
+        else if (v['event.e'] === v['n.e'] && v['event.c'] === v['n.c'] && m.sm === 'OR') msgs.push(['info', t('{name}: every patient in both groups had the event. meta leaves it out of odds ratio pooling.', { name })]);
+        else if ((z1 || z2) && m.sm === 'RD') msgs.push(['info', t('{name} has a zero cell, so meta adds 0.5 to its cells for the standard error. The risk difference itself does not change.', { name })]);
+        else if ((z1 || z2) && !(m.sm === 'OR' && m.method === 'Peto')) msgs.push(['info', t('{name} has a zero cell, so meta adds 0.5 to each of its cells (continuity correction).', { name })]);
       }
     }
     if (st.scn === 'continuous') {
@@ -861,14 +865,22 @@ function validate() {
   if (net) {
     // A network needs every study to compare at least two different treatments, and three treatments in all.
     const by = new Map();
-    out.forEach(v => { const k = v.studlab; if (!by.has(k)) by.set(k, []); by.get(k).push(v.treat); });
-    for (const [study, tr] of by) {
+    out.forEach(v => { const k = v.studlab; if (!by.has(k)) by.set(k, []); by.get(k).push(v); });
+    const links = [], ratio = st.scn === 'netbin' && m.sm !== 'RD';
+    // As in two groups: where nobody (or, for odds ratios, everybody) had the event, a comparison says nothing and links nothing.
+    const silent = (a, b) => ratio && ((a.event === 0 && b.event === 0) || (m.sm === 'OR' && a.event === a.n && b.event === b.n));
+    for (const [study, arms] of by) {
+      const tr = arms.map(v => v.treat);
+      arms.forEach((a, i) => arms.slice(i + 1).forEach(b => { if (!silent(a, b)) links.push([a.treat, b.treat]); }));
+      if (arms.length > 1 && ratio && arms.every(a => a.event === 0)) msgs.push(['info', t('{name} has no events in any group, so it is left out of odds and risk ratio networks.', { name: study })]);
       if (tr.length < 2) msgs.push(['err', t('{name}: a study needs at least two arms (one row per treatment).', { name: study })]);
       else if (new Set(tr).size < tr.length) msgs.push(['err', t('{name}: the same treatment appears twice. Combine those arms or name them differently.', { name: study })]);
     }
-    const nT = new Set(out.map(v => v.treat)).size;
+    const names = out.map(v => v.treat), nT = new Set(names).size, groups = linkedGroups(names, links);
+    for (const same of sameNames(names)) msgs.push(['warn', t('{names} are counted as different treatments. If they are the same, write them the same way.', { names: new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(same.map(x => `“${x}”`)) })]);
     if (by.size < 2 && !msgs.some(x => x[0] === 'err')) msgs.unshift(['err', t('A network meta-analysis needs at least 2 studies; the table has {n}.', { n: by.size })]);
     else if (nT < 3 && !msgs.some(x => x[0] === 'err')) msgs.push(['err', t('A network needs at least 3 treatments; the table has {n}. With 2, use Two groups instead.', { n: nT })]);
+    else if (groups.length > 1 && !msgs.some(x => x[0] === 'err')) msgs.unshift(['err', t('These treatments are not connected to each other, so one network cannot compare them: {groups}. Add a study that links them, or analyse each group on its own.', { groups: groups.map(g => `(${g.join(', ')})`).join(', ') })]);
     const nErr = msgs.filter(x => x[0] === 'err').length;
     if (!nErr) msgs.unshift(['ok', t('{k} studies, {a} arms and {n} treatments ready.', { k: by.size, a: out.length, n: nT })]);
     return paintChecks(msgs, bad, out, nErr);
@@ -1186,6 +1198,8 @@ function renderError(msg, notes = []) {
     (notes?.length ? `<div class="notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '');
   selectTab('summary');
 }
+// One group: a proportion or a mean, with no "no effect" to compare it with.
+const single = f => ['proportion', 'mean'].includes(f.scn);
 function interpret(f) {
   const P = f.random ? f.pooled_random : f.pooled_common;
   const sm = f.sm, L = lastFit.m.labels || {};
@@ -1199,6 +1213,9 @@ function interpret(f) {
   const sig = f.log_scale ? (P.lower > 1 || P.upper < 1) : (P.lower > 0 || P.upper < 0);
   const down = P.est < 1, pct = (Math.abs(1 - P.est) * 100).toFixed(0);
   const p = pText(P.p);
+  // 1.00, or a difference of 0.00, is neither higher nor lower.
+  if (!single(f) && sm !== 'SMD' && (f.log_scale ? pct === '0' : +(sm === 'RD' ? (P.est * 100).toFixed(1) : P.est.toFixed(st.plot.digits ?? 2)) === 0))
+    return t('The pooled {measure} is {est}, which means almost no difference between the groups. The 95% CI runs from {lo} to {hi} ({p}).', { measure: esc(lower(smName(sm))), est: fmt(P.est), lo: fmt(P.lower), hi: fmt(P.upper), p });
   let main = '';
   if (['OR', 'RR', 'HR'].includes(sm) && f.scn === 'generic') {
     const k = { OR: ['A pooled odds ratio of {est} means <b>{pct}% lower odds</b> of {out} in the exposed or treated group.', 'A pooled odds ratio of {est} means <b>{pct}% higher odds</b> of {out} in the exposed or treated group.'],
@@ -1273,7 +1290,7 @@ function renderSummary() {
       <div class="stat"><div class="t">${t('Cochran’s Q')}</div><div class="n">${fmt(het.Q, 2)}<small>${t('df {n}', { n: het.df_Q })}</small></div>
         <p>${ltr(pText(het.p_Q))}. ${t(het.p_Q < 0.05 ? 'The studies differ more than chance would explain.' : het.p_Q < 0.1 ? 'Weak evidence that the studies differ: p is below the 0.10 cut-off often used for this low-power test, but not below 0.05.' : 'No clear evidence that the studies differ, though this test has little power with few studies.')}</p></div>
       <div class="stat"><div class="t">${t('Prediction interval')}</div><div class="n">${piOk ? `${ltr(show(f.predict.lower))}<small>${t('to')}</small> ${ltr(show(f.predict.upper))}` : '—'}</div>
-        <p>${t(piOk ? (piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
+        <p>${t(piOk ? (single(f) ? 'A new study’s true value would likely fall in this range.' : piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
     </div>
     ${noteLink('models', 'het', 'pi')}
     ${f.subgroup ? subgroupHTML(f, show) : ''}
@@ -1289,12 +1306,14 @@ function renderSummary() {
 let resultsParagraph = '';
 function interpretHTML(f, show, piOk, piCross) {
   const i2 = (f.het.I2 ?? 0) * 100, i2s = fmt(i2, 0);
-  const single = ['proportion', 'mean'].includes(f.scn);
-  const pts = [t(i2 < 30 ? '<b>Consistent results.</b> The studies agree well: I² is {i2}%, so little of the spread between them goes beyond chance.'
+  // A low I² shows agreement only if its interval stays low too; from few studies it often reaches far up.
+  const top = f.het.I2_upper, unsure = i2 < 30 && !f.preview && (top == null || top >= 0.5);
+  const pts = [t(unsure ? (top == null ? '<b>Too few studies to judge consistency.</b> I² is {i2}%, but from so few studies it says little about whether they agree.' : '<b>Little inconsistency seen, but it is uncertain.</b> I² is {i2}%, though its 95% CI goes as high as {hi}%, so real differences between the studies cannot be ruled out.')
+    : i2 < 30 ? '<b>Consistent results.</b> The studies agree well: I² is {i2}%, so little of the spread between them goes beyond chance.'
     : i2 < 50 ? '<b>Some inconsistency.</b> I² is {i2}%: part of the spread between the studies may come from real differences in patients, settings or methods.'
     : i2 < 75 ? '<b>Substantial inconsistency.</b> I² is {i2}%: the studies differ more than chance explains. Look for reasons, for example with a subgroup column or a covariate.'
-    : '<b>Considerable inconsistency.</b> I² is {i2}%: the studies disagree a lot, so one pooled number may hide important differences. Look for the reasons before relying on it.', { i2: i2s })];
-  if (piOk) pts.push(t(single ? '<b>In a new study</b>, the true value would likely lie between {lo} and {hi}.'
+    : '<b>Considerable inconsistency.</b> I² is {i2}%: the studies disagree a lot, so one pooled number may hide important differences. Look for the reasons before relying on it.', { i2: i2s, hi: fmt((top ?? 0) * 100, 0) })];
+  if (piOk) pts.push(t(single(f) ? '<b>In a new study</b>, the true value would likely lie between {lo} and {hi}.'
     : piCross ? '<b>In a new study</b>, the true effect would likely lie between {lo} and {hi}. That range includes no effect, so in some settings the effect may be absent or reversed.'
     : '<b>In a new study</b>, the true effect would likely lie between {lo} and {hi}, on the same side of no effect as the pooled result.', { lo: ltr(show(f.predict.lower)), hi: ltr(show(f.predict.upper)) }));
   if (f.random && f.k < 5) pts.push(t('<b>Few studies.</b> With {k} studies the variation between them is hard to estimate, so read the random-effects result with caution.', { k: f.k })
@@ -1500,6 +1519,8 @@ function mountSVG(host, txt, size, label) {
   // "Full size" (or a click on the plot) opens it larger, with zoom.
   host.replaceChildren(document.importNode(svg, true));
   const plate = host.closest('.plate');
+  // The sheet around the plot has the plot's own page colour.
+  if (plate) plate.style.background = pageColour(svg);
   if (plate && !plate.querySelector('.plate-zoom')) plate.insertAdjacentHTML('afterbegin', zoomBtn());
   return ser;
 }
@@ -1540,7 +1561,7 @@ async function drawForest(quiet = false) {
 async function drawNetgraph() {
   dirty.netgraph = false;
   const f = lastFit, host = $('netgraph-host');
-  const call = netgraphCode();
+  const call = netgraphCode(cfg(), rows());
   const r = await plotSVG(call, 7, 6.2);
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the network graph: {error}', { error: r.error })); plots.netgraph = null; return; }
   plots.netgraph = { svg: mountSVG(host, r.value, r.size, t('Network graph')), size: r.size, call };
@@ -1570,7 +1591,7 @@ async function drawSplit() {
   const nBad = flag.filter(Boolean).length;
   $('split-read').innerHTML = t('Node-splitting compares, for each pair of treatments, the estimate from studies that compared them directly with the estimate the rest of the network implies.') + ' ' +
     (nBad ? t(nBad === 1 ? '<b>1 comparison</b> shows a difference at p < 0.05 (highlighted), a sign of inconsistency worth discussing.' : '<b>{n} comparisons</b> show a difference at p < 0.05 (highlighted), a sign of inconsistency worth discussing.', { n: nBad }) : t('No comparison shows a clear difference between direct and indirect evidence.'));
-  const call = netsplitForestCode();
+  const call = netsplitForestCode(cfg());
   const r = await forestSVG(call);
   if (!r.ok) { plotPlaceholder($('split-host'), t('R could not draw the plot: {error}', { error: r.error })); plots.split = null; return; }
   plots.split = { svg: mountSVG($('split-host'), r.value, r.size, t('Direct and indirect estimates')), size: r.size, call };
@@ -1608,7 +1629,7 @@ async function drawLoo() {
   const strip = s => s.replace(/^Omitting /, '');
   const flips = L.studlab.slice(0, k).filter((s, i) => sigAll(L.lower[i], L.upper[i]) !== base).map(strip);
   $('loo-read').innerHTML = t('Leaving out one study at a time gives pooled estimates from <b>{lo}</b> to <b>{hi}</b>.', { lo: show(Math.min(...n)), hi: show(Math.max(...n)) }) + ' ' +
-    (flips.length ? t(flips.length === 1
+    (single(f) ? '' : flips.length ? t(flips.length === 1
       ? (base ? 'Leaving out <b>{studies}</b> makes the pooled result no longer statistically significant, so the conclusion depends on that study.' : 'Leaving out <b>{studies}</b> makes the pooled result statistically significant, so the conclusion depends on that study.')
       : (base ? 'Leaving out any one of these studies on its own makes the pooled result no longer statistically significant: <b>{studies}</b>. The conclusion depends on each of them.' : 'Leaving out any one of these studies on its own makes the pooled result statistically significant: <b>{studies}</b>. The conclusion depends on each of them.'),
     { studies: new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(flips.map(esc)) }) : t('No single study changes whether the result is statistically significant.'));
@@ -1625,13 +1646,13 @@ async function drawLoo() {
 }
 
 // ---------------------------------------------------------------- customise panel
-const COLOR_KEYS = [['col_square', 'Study squares'], ['col_square_lines', 'Square borders'], ['col_study', 'Confidence interval lines'], ['col_diamond', 'Summary diamond'], ['col_diamond_lines', 'Diamond border'], ['col_predict', 'Prediction interval']];
+const COLOR_KEYS = [['col_paper', 'Background'], ['col_ink', 'Text'], ['col_mute', 'Axis and small print'], ['col_square', 'Study squares'], ['col_square_lines', 'Square borders'], ['col_study', 'Confidence interval lines'], ['col_diamond', 'Summary diamond'], ['col_diamond_lines', 'Diamond border'], ['col_predict', 'Prediction interval']];
 const GROUPS = [
   { id: 'theme', title: 'Theme', keys: [] },
   { id: 'layout', title: 'Layout', keys: ['layout', 'sort', 'show_weights'] },
   { id: 'text', title: 'Text', keys: ['font', 'fontsize', 'fs_heading'] },
   { id: 'colours', title: 'Colours', keys: COLOR_KEYS.map(c => c[0]) },
-  { id: 'shapes', title: 'Shapes and spacing', keys: ['squaresize', 'lwd', 'spacing', 'plotwidth', 'colgap'] },
+  { id: 'shapes', title: 'Shapes and spacing', keys: ['squaresize', 'lwd', 'spacing', 'plotwidth', 'colgap', 'plain'] },
   { id: 'axis', title: 'Axis', keys: ['xlim_lo', 'xlim_hi', 'at', 'ref'] },
   { id: 'numbers', title: 'Numbers and statistics', keys: ['digits', 'digits_pval', 'show_het', 'test_overall'] },
   { id: 'advanced', title: 'Advanced', keys: ['extra'] },
@@ -1673,7 +1694,7 @@ function renderLooCustom() {
 function renderCustom() {
   const p = st.plot, gg = p.layout === 'ggplot';   // ggplot2 has no use for a few of the forest() settings
   const body = {
-    theme: `<div class="themes">${Object.entries(THEMES).map(([k, th]) => `<button type="button" data-theme-k="${k}"><i style="background:${th.plot?.col_diamond || '#808080'}"></i>${esc(t(th.name))}</button>`).join('')}</div>
+    theme: `<div class="themes">${Object.entries(THEMES).map(([k, th]) => `<button type="button" data-theme-k="${k}"><i style="background:${th.plot?.col_diamond || '#808080'}${th.plot?.col_paper ? `;box-shadow:0 0 0 3px ${th.plot.col_paper},0 0 0 4px var(--mute);margin-inline:5px 4px` : ''}"></i>${esc(t(th.name))}</button>`).join('')}</div>
       <div class="two"><button class="btn sm" type="button" id="b-theme-save">${t('Save theme')}</button><label class="btn sm file">${t('Load theme')}<input type="file" id="f-theme" accept=".json,application/json"></label></div>
       ${hint('A saved theme keeps every plot in your paper looking the same.')}`,
     layout: sel('layout', 'Layout', [['meta', 'meta default'], ['RevMan5', 'RevMan 5'], ['JAMA', 'JAMA'], ['ggplot', 'ggplot2']]) +
@@ -1683,7 +1704,7 @@ function renderCustom() {
       sel('font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
       rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + (gg ? '' : rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt')),
     colours: COLOR_KEYS.filter(([k]) => !(gg && /_lines$/.test(k))).map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join(''),
-    shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + (gg ? '' : rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm')),
+    shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + (gg ? chk('plain', 'Plain style: thin lines, names not bold') : rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm')),
     axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0'),
     numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
@@ -1742,7 +1763,10 @@ function onPlotInput(e) {
     const th = e.target.closest('[data-theme-k]');
     if (th) {
       const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|plot_lang$|xlim|at$|ref$|sort$|extra$)/.test(k)));
-      const given = { ...(THEMES[th.dataset.themeK].plot || {}), ...keep };
+      const look = THEMES[th.dataset.themeK].plot || {};
+      // Points take the colour of a theme that has one, and lose it again with the next theme: light points vanish on white.
+      if (look.funnel_col || Object.values(THEMES).some(x => x.plot?.funnel_col === keep.funnel_col)) keep.funnel_col = look.funnel_col || PLOT_DEFAULTS.funnel_col;
+      const given = { ...look, ...keep };
       st.plot = withAuto({ ...PLOT_DEFAULTS, ...given }, given);
       for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
       reopen(() => renderCustom()); replot(); toast(t('Theme: {name}', { name: t(THEMES[th.dataset.themeK].name) }));
@@ -1809,7 +1833,7 @@ function renderExport() {
       ${row('Results table', 'Each treatment against the reference, P-scores and heterogeneity as CSV.', b('csv', 'CSV'))}
       ${row('League table', 'Every pair of treatments as CSV.', b('league', 'CSV'))}
       ${row('R script', 'The exact script that produced these results.', b('r', 'R script'))}
-      ${row('Whole analysis', 'Data, model, labels and plot settings in one file. Open it again here, or send it to a co-author.', b('analysis', 'Save analysis'))}
+      ${row('Whole analysis', 'Data, model, labels and plot settings in one file. Import it again here, or send it to a co-author.', b('analysis', 'Download analysis'))}
     </div>`;
     return;
   }
@@ -1824,7 +1848,7 @@ function renderExport() {
       ${row('Results table', 'Study estimates, weights, pooled results and heterogeneity as CSV.', b('csv', 'CSV'))}
       ${row('R script', 'The exact script that produced these results.', b('r', 'R script'))}
       ${row('Plot theme', 'Your plot settings, to load again for the next figure.', b('theme', 'JSON'))}
-      ${row('Whole analysis', 'Data, model, labels and plot settings in one file. Open it again here, or send it to a co-author.', b('analysis', 'Save analysis'))}
+      ${row('Whole analysis', 'Data, model, labels and plot settings in one file. Import it again here, or send it to a co-author.', b('analysis', 'Download analysis'))}
     </div>`;
 }
 $('export').addEventListener('change', e => { if (e.target.dataset.k === 'export_dpi') { st.plot.export_dpi = +e.target.value; persist(); } });

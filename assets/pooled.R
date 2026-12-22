@@ -58,7 +58,7 @@ pooled_results <- function(m) {
 
 # Results per subgroup and the test for subgroup differences, from meta's own fields.
 .pooled_subgroup <- function(m) {
-  bt <- function(x) .pooled_bt(m, x)
+  bt <- function(x) .pooled_bt(m, x, m$n.harmonic.mean.w)   # each subgroup's own sample size, for Freeman-Tukey
   rnd <- isTRUE(m$random[1])
   list(
     name = if (!is.null(m$subgroup.name)) m$subgroup.name else "",
@@ -118,7 +118,9 @@ pooled_json <- function(expr) {
 # meta works out width and height itself when given a filename.
 pooled_forest_size <- function(call_text) {
   f <- tempfile(fileext = ".pdf")
-  txt <- sub("\\)\\s*$", paste0(", filename = \"", f, "\")"), call_text)
+  # A plot with a page colour is measured without it: on_page() draws the same plot in other colours.
+  plain <- sub("on_page\\((forest\\(.*\\)),\\s*paper = [^)]*\\)\\s*$", "\\1", call_text)
+  txt <- sub("\\)\\s*$", paste0(", filename = \"", f, "\")"), plain)
   eval(parse(text = txt), envir = globalenv())
   x <- suppressWarnings(readLines(f, warn = FALSE, encoding = "latin1"))
   mb <- regmatches(x, regexpr("/MediaBox \\[[^]]+\\]", x))[1]
@@ -157,9 +159,15 @@ pooled_ink <- function(call_text, w, h) {
   list(left = min(box[, 1]), right = 72 * w - max(box[, 2]), top = min(box[, 3]), bottom = 72 * h - max(box[, 4]))
 }
 
-pooled_svg <- function(call_text, w, h) {
+# The page colour written in a plot call: on_page(paper = ), forest_panel(paper = ) or par(bg = ).
+pooled_paper <- function(call_text) {
+  hit <- regmatches(call_text, regexpr("(paper|par\\(bg) = \"#[0-9a-fA-F]{6}", call_text))
+  if (length(hit)) sub(".*\"", "", hit) else "white"
+}
+
+pooled_svg <- function(call_text, w, h, paper = pooled_paper(call_text)) {
   f <- tempfile(fileext = ".svg")
-  svglite::svglite(f, width = w, height = h, bg = "white")
+  svglite::svglite(f, width = w, height = h, bg = paper)
   ok <- tryCatch({ eval(parse(text = call_text), envir = globalenv()); TRUE },
                  finally = grDevices::dev.off())
   paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
@@ -169,8 +177,8 @@ pooled_pdf <- function(call_text, w, h, path) {
   # R's standard PDF device only knows Western European letters; Turkish and Arabic
   # labels need the Cairo device, which embeds the fonts.
   # The ggplot2 figures add letters of their own (tau, dashes, arrows).
-  if (grepl("forest_(panel|figure)\\(", call_text) || any(utf8ToInt(enc2utf8(call_text)) > 255)) grDevices::cairo_pdf(path, width = w, height = h)
-  else grDevices::pdf(path, width = w, height = h)
+  if (grepl("forest_(panel|figure)\\(", call_text) || any(utf8ToInt(enc2utf8(call_text)) > 255)) grDevices::cairo_pdf(path, width = w, height = h, bg = pooled_paper(call_text))
+  else grDevices::pdf(path, width = w, height = h, bg = pooled_paper(call_text))
   tryCatch(eval(parse(text = call_text), envir = globalenv()), finally = grDevices::dev.off())
   path
 }
@@ -192,9 +200,8 @@ pooled_metareg <- function(mr, m) {
 
 # Trim-and-fill: how many studies were imputed and the adjusted estimate.
 pooled_trimfill <- function(tf, m) {
-  bt <- function(x) .pooled_bt(m, x)
   rnd <- isTRUE(m$random[1])
-  P <- function(o) list(
+  P <- function(o, bt = function(x) .pooled_bt(o, x)) list(   # with the filled studies' sizes for the filled result
     est = bt(if (rnd) o$TE.random else o$TE.common),
     lower = bt(if (rnd) o$lower.random else o$lower.common),
     upper = bt(if (rnd) o$upper.random else o$upper.common))
@@ -206,7 +213,8 @@ pooled_trimfill <- function(tf, m) {
 pooled_cum <- function(mc, m) {
   n <- length(m$studlab)
   te <- mc$TE[seq_len(n)]; lo <- mc$lower[seq_len(n)]; up <- mc$upper[seq_len(n)]
-  bt <- function(x) .pooled_bt(m, x)
+  nh <- mc$n.harmonic.mean
+  bt <- function(x) .pooled_bt(m, x, if (length(nh) >= n) nh[seq_len(n)] else NULL)
   list(studlab = m$studlab, est = bt(te), lower = bt(lo), upper = bt(up),
        p = as.numeric(mc$pval[seq_len(n)]), I2 = as.numeric(mc$I2[seq_len(n)]))
 }

@@ -4,6 +4,7 @@
 // webR 0.6.1 (R 4.6). The runtime comes from jsDelivr's copy of the npm package,
 // packages from the webR project's own repository.
 import { KEEP_META8 } from './scenarios.js';
+import { ON_PAGE } from './ggforest.js';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('cdn');
 const CDN = 'https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/';
@@ -68,6 +69,7 @@ export function startEngine() {
     const helpers = await (await fetch(new URL('./pooled.R', import.meta.url))).text();
     await webR.evalRVoid('suppressPackageStartupMessages(library(meta))');
     await webR.evalRVoid(KEEP_META8);
+    await webR.evalRVoid(ON_PAGE);
     await webR.evalRVoid(helpers);
     const v = await webR.evalRString('paste(as.character(packageVersion("meta")), R.version.string, sep = "|")');
     const [meta, R] = v.split('|');
@@ -144,7 +146,7 @@ export async function panelSVG(code) {
   panels ||= import('./ggforest.js').then(g => runJSON(`eval(parse(text = ${rq(g.default)}), envir = globalenv())\nTRUE`));
   const got = await panels.catch(e => { panels = null; throw e; }); if (!got.ok) { panels = null; return got; }
   // Built once: its size is read, then it is drawn. Nothing else can run in between.
-  const r = await runJSON(`{ p <- ${code}; assign(".pooled_panel", p, envir = globalenv()); s <- attr(p, "forest")\nlist(w = s$width, h = s$height, svg = pooled_svg("print(.pooled_panel)", s$width, s$height)) }`);
+  const r = await runJSON(`{ p <- ${code}; assign(".pooled_panel", p, envir = globalenv()); s <- attr(p, "forest")\nlist(w = s$width, h = s$height, svg = pooled_svg("print(.pooled_panel)", s$width, s$height, s$paper)) }`);
   if (!r.ok) return r;
   const { w, h, svg } = r.value;
   Object.assign(r, { value: svg, size: { w, h }, call: `print(${code})` });

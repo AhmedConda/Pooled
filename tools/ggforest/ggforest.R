@@ -2,13 +2,16 @@
 # the text beside it and summary(m) always agree.
 #   xlim, breaks, ref: the axis; left out, they are worked out from the results.
 #   order: a number (or name) for each study to sort by; left out, the order of the data.
+#   paper, ink, mute: the page, the words, and the axis and small print; left out, black on white.
+#   plain: thin intervals without end caps, and names that are not bold.
 #   width: the plotting area in cm. The size of the whole figure is in attr(p, "forest").
 forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NULL, breaks = NULL, ref = NULL,
                          order = NULL, show_xlab = TRUE, het = TRUE, test = TRUE, by_weight = TRUE,
                          digits = 2, digits_p = 3, base_size = 11, font = "", square = 1, line = 1, spacing = 1,
                          width = 10.5, col_study = "#1B3A5C", col_line = col_study, col_pooled = "#A62626",
-                         col_predict = col_pooled, words = list()) {
+                         col_predict = col_pooled, paper = "white", ink = NULL, mute = NULL, plain = FALSE, words = list()) {
   args <- as.list(environment())
+  tone <- function(given, usual) if (is.null(given)) usual else given
   say <- utils::modifyList(list(random = "Random effects model", common = "Common effect model", predict = "Prediction interval",
                                 ci = "95% CI", p = "P", subgroups = "Test for subgroup differences"), words)
   # Arabic and Hebrew words turn what follows them around. So in the subtitle the numbers come before the words,
@@ -122,9 +125,9 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
   strong <- d$type %in% c("pooled", "group", "head")
   left <- max(inches(d$label, pt, TRUE)) + 0.2
   right <- max(inches(d$text, pt, strong)) + 0.25
-  ink <- ifelse(d$type == "pooled", col_pooled, ifelse(d$type == "predict", col_predict, "grey15"))
-  side <- ifelse(d$type %in% c("pooled"), col_pooled, ifelse(d$type == "predict", col_predict, "grey35"))
-  thick <- 0.8 * line
+  names_col <- ifelse(d$type == "pooled", col_pooled, ifelse(d$type == "predict", col_predict, tone(ink, "grey15")))
+  side <- ifelse(d$type %in% c("pooled"), col_pooled, ifelse(d$type == "predict", col_predict, tone(ink, "grey35")))
+  thick <- (if (plain) 0.55 else 0.8) * line
   arrow <- function(ends) grid::arrow(length = grid::unit(0.07, "inches"), ends = ends, type = "closed")
   # A title or subtitle can be wider than the plot; both start where the plot does.
   width <- width / 2.54
@@ -133,14 +136,14 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
   high <- (nrow(d) + 0.2) * 0.27 * spacing * base_size / 11
   tall <- high + 0.28 + base_size / 11 * (0.5 + (if (show_xlab) 0.25 + 0.17 * grepl("\n", xlab) else 0) + (if (!is.null(title)) 0.22 else 0) + (if (!is.null(caption)) 0.2 else 0))
   p <- ggplot2::ggplot(d, ggplot2::aes(y = .data$y)) +
-    (if (!is.na(ref) && ref >= xlim[1] && ref <= xlim[2]) ggplot2::geom_vline(xintercept = ref, linetype = "dashed", colour = "grey45", linewidth = 0.6)) +
-    ggplot2::geom_errorbar(data = bar[!(bar$y %in% c(cut_lo$y, cut_hi$y)), ], ggplot2::aes(xmin = .data$from, xmax = .data$to), orientation = "y", width = 0.22, linewidth = thick, colour = col_line) +
+    (if (!is.na(ref) && ref >= xlim[1] && ref <= xlim[2]) ggplot2::geom_vline(xintercept = ref, linetype = "dashed", colour = tone(mute, "grey45"), linewidth = if (plain) 0.4 else 0.6)) +
+    ggplot2::geom_errorbar(data = bar[!(bar$y %in% c(cut_lo$y, cut_hi$y)), ], ggplot2::aes(xmin = .data$from, xmax = .data$to), orientation = "y", width = if (plain) 0 else 0.22, linewidth = thick, colour = col_line) +
     (if (nrow(cut_lo) + nrow(cut_hi)) lapply(split(rbind(cut_lo, cut_hi), seq_len(nrow(cut_lo) + nrow(cut_hi))), function(z) ggplot2::geom_segment(data = z, ggplot2::aes(x = .data$from, xend = .data$to, yend = .data$y),
       linewidth = thick, colour = col_line, arrow = arrow(if (z$lower < xlim[1] && z$upper > xlim[2]) "both" else if (z$lower < xlim[1]) "first" else "last")))) +
     (if (nrow(dot)) ggplot2::geom_point(data = dot, ggplot2::aes(x = .data$est), shape = 15, size = dot$size, colour = col_study)) +
-    (if (nrow(gap)) ggplot2::geom_segment(data = gap, ggplot2::aes(x = .data$from, xend = .data$to, yend = .data$y), linewidth = 1.6 * thick, colour = col_predict)) +
+    (if (nrow(gap)) ggplot2::geom_segment(data = gap, ggplot2::aes(x = .data$from, xend = .data$to, yend = .data$y), linewidth = (if (plain) 2.8 else 1.6) * thick, colour = col_predict)) +
     (if (NROW(diamond)) ggplot2::geom_polygon(data = diamond, ggplot2::aes(x = .data$x, y = .data$y, group = .data$id), fill = col_pooled, colour = col_pooled, linewidth = 0.3, alpha = ifelse(diamond$type == "group", 0.6, 1))) +
-    ggplot2::geom_text(x = -Inf, label = paste0(d$label, "  "), hjust = 1, size = pt / ggplot2::.pt, family = font, colour = ink, fontface = ifelse(d$type == "predict", "plain", "bold")) +
+    ggplot2::geom_text(x = -Inf, label = paste0(d$label, "  "), hjust = 1, size = pt / ggplot2::.pt, family = font, colour = names_col, fontface = ifelse(d$type == "predict" | (plain & d$type == "study"), "plain", "bold")) +
     ggplot2::geom_text(x = Inf, label = paste0("  ", d$text), hjust = 0, size = pt / ggplot2::.pt, family = font, colour = side, fontface = ifelse(strong, "bold", "plain")) +
     (if (ratio) ggplot2::scale_x_log10(breaks = breaks, labels = format(breaks, trim = TRUE, drop0trailing = TRUE, scientific = FALSE))
      else ggplot2::scale_x_continuous(breaks = breaks, labels = format(breaks, trim = TRUE, drop0trailing = TRUE))) +
@@ -150,16 +153,17 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
     ggplot2::theme_classic(base_size = base_size, base_family = font) +
     ggplot2::theme(
       axis.line.y = ggplot2::element_blank(),
-      axis.line.x = ggplot2::element_line(colour = "grey15", linewidth = 0.6),
-      axis.ticks.x = ggplot2::element_line(colour = "grey15", linewidth = 0.5),
-      axis.text.x = ggplot2::element_text(colour = "grey25", size = 0.75 * base_size),
-      axis.title.x = ggplot2::element_text(colour = "grey20", size = pt, margin = ggplot2::margin(t = 6), lineheight = 1.25),
-      plot.title = ggplot2::element_text(face = "bold", colour = "grey10", size = 0.955 * base_size, margin = ggplot2::margin(b = 2)),
-      plot.subtitle = ggplot2::element_text(colour = "grey45", size = 0.727 * base_size, margin = ggplot2::margin(b = 8)),
-      plot.caption = ggplot2::element_text(colour = "grey35", size = 0.727 * base_size, hjust = 0),
+      axis.line.x = ggplot2::element_line(colour = tone(mute, "grey15"), linewidth = if (plain) 0.4 else 0.6),
+      axis.ticks.x = ggplot2::element_line(colour = tone(mute, "grey15"), linewidth = if (plain) 0.4 else 0.5),
+      axis.text.x = ggplot2::element_text(colour = tone(mute, "grey25"), size = 0.75 * base_size),
+      axis.title.x = ggplot2::element_text(colour = tone(ink, "grey20"), size = pt, margin = ggplot2::margin(t = 6), lineheight = 1.25),
+      plot.title = ggplot2::element_text(face = "bold", colour = tone(ink, "grey10"), size = 0.955 * base_size, margin = ggplot2::margin(b = 2)),
+      plot.subtitle = ggplot2::element_text(colour = tone(mute, "grey45"), size = 0.727 * base_size, margin = ggplot2::margin(b = 8)),
+      plot.caption = ggplot2::element_text(colour = tone(mute, "grey35"), size = 0.727 * base_size, hjust = 0),
+      plot.background = ggplot2::element_rect(fill = paper, colour = NA), panel.background = ggplot2::element_rect(fill = paper, colour = NA),
       plot.margin = ggplot2::margin(10, 72 * right, 10, 72 * left))
   attr(p, "forest") <- list(width = left + width + right, height = tall, left = left, plot = width, right = right, high = high,
-    xlim = xlim, axis = paste(ratio, ref), rows = d,
+    xlim = xlim, axis = paste(ratio, ref), rows = d, paper = paper,
     again = function(...) do.call(forest_panel, utils::modifyList(args, list(...), keep.null = TRUE)))
   p
 }
@@ -176,8 +180,9 @@ forest_figure <- function(panels, columns = 1, same_axis = FALSE) {
   line <- (seq_len(n) - 1) %/% columns; column <- (seq_len(n) - 1) %% columns
   most <- function(x, by) as.numeric(tapply(x, by, max))
   high <- info("high"); rest <- info("height") - high
-  p <- patchwork::wrap_plots(panels, ncol = columns, heights = most(high, line), widths = most(info("plot"), column))
+  p <- patchwork::wrap_plots(panels, ncol = columns, heights = most(high, line), widths = most(info("plot"), column)) +
+    patchwork::plot_annotation(theme = ggplot2::theme(plot.background = ggplot2::element_rect(fill = attr(panels[[1]], "forest")$paper, colour = NA)))
   attr(p, "forest") <- list(width = sum(most(info("left"), column) + most(info("plot"), column) + most(info("right"), column)),
-                            height = sum(most(high, line) + most(rest, line)), xlim = unlist(lapply(panels, function(p) attr(p, "forest")$xlim)))
+                            height = sum(most(high, line) + most(rest, line)), xlim = unlist(lapply(panels, function(p) attr(p, "forest")$xlim)), paper = attr(panels[[1]], "forest")$paper)
   p
 }

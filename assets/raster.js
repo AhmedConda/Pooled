@@ -1,5 +1,8 @@
 // Rasterise an SVG string to a canvas, and write a canvas as an uncompressed RGB TIFF.
 
+// The colour R put behind the plot: svglite's first rectangle.
+export const pageColour = svg => svg.querySelector('rect')?.style.fill || '#fff';
+
 export async function svgToCanvas(svgText, wPx, hPx) {
   const w = Math.round(wPx), h = Math.round(hPx);
   const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
@@ -12,7 +15,7 @@ export async function svgToCanvas(svgText, wPx, hPx) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = pageColour(svg); g.fillRect(0, 0, w, h);
   g.drawImage(img, 0, 0, w, h);
   return c;
 }

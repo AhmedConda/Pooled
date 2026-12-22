@@ -1,0 +1,47 @@
+en: {name}: “{col}” is “{value}”, which could mean {a} or {b}. Write it without the comma, or with a decimal point.
+tr: {name}: “{col}” değeri “{value}”; bu {a} ya da {b} anlamına gelebilir. Virgülsüz veya ondalık nokta ile yazın.
+ar: {name}: قيمة “{col}” هي “{value}”، وقد تعني {a} أو {b}. اكتبها بلا فاصلة، أو بنقطة عشرية.
+
+en: {name}: every patient in both groups had the event. meta leaves it out of odds ratio pooling.
+tr: {name}: her iki gruptaki tüm hastalarda olay görülmüş. meta bu çalışmayı odds oranı birleştirmesine katmaz.
+ar: {name}: حدثت النتيجة لكل المرضى في المجموعتين. تستبعد meta هذه الدراسة عند تجميع نسب الأرجحية.
+
+en: {name} has a zero cell, so meta adds 0.5 to its cells for the standard error. The risk difference itself does not change.
+tr: {name} çalışmasında sıfır hücre var; meta standart hata için hücrelerine 0,5 ekler. Risk farkının kendisi değişmez.
+ar: في {name} خلية صفرية، فتضيف meta القيمة 0.5 إلى خلاياها لحساب الخطأ المعياري. لا يتغير فرق الخطر نفسه.
+
+en: {name} has no events in any group, so it is left out of odds and risk ratio networks.
+tr: {name} çalışmasının hiçbir grubunda olay yok; bu yüzden odds oranı ve risk oranı ağlarına katılmaz.
+ar: لا توجد أحداث في أي مجموعة من {name}، لذا تُستبعد من شبكات نسب الأرجحية ونسب الخطر.
+
+en: {names} are counted as different treatments. If they are the same, write them the same way.
+tr: {names} farklı tedaviler olarak sayılıyor. Aynı tedaviyse aynı şekilde yazın.
+ar: تُحسب {names} علاجات مختلفة. إن كانت علاجًا واحدًا فاكتبها بالطريقة نفسها.
+
+en: These treatments are not connected to each other, so one network cannot compare them: {groups}. Add a study that links them, or analyse each group on its own.
+tr: Bu tedaviler birbirine bağlı değil, bu yüzden tek bir ağ onları karşılaştıramaz: {groups}. Onları bağlayan bir çalışma ekleyin veya her grubu ayrı analiz edin.
+ar: هذه العلاجات غير مترابطة، لذا لا يمكن لشبكة واحدة أن تقارن بينها: {groups}. أضف دراسة تربط بينها، أو حلّل كل مجموعة على حدة.
+
+en: The pooled {measure} is {est}, which means almost no difference between the groups. The 95% CI runs from {lo} to {hi} ({p}).
+tr: Birleştirilmiş {measure} {est}; bu, gruplar arasında neredeyse hiç fark olmadığı anlamına gelir. %95 GA {lo} ile {hi} arasındadır ({p}).
+ar: القيمة المجمّعة ({measure}) هي {est}، أي لا فرق يُذكر بين المجموعتين. يمتد فاصل الثقة 95% من {lo} إلى {hi} ({p}).
+
+en: A new study’s true value would likely fall in this range.
+tr: Yeni bir çalışmanın gerçek değeri büyük olasılıkla bu aralıkta olur.
+ar: يُرجَّح أن تقع القيمة الحقيقية لدراسة جديدة ضمن هذا المدى.
+
+en: <b>Too few studies to judge consistency.</b> I² is {i2}%, but from so few studies it says little about whether they agree.
+tr: <b>Tutarlılığı değerlendirmek için çok az çalışma var.</b> I² %{i2}, ancak bu kadar az çalışmayla uyuşup uyuşmadıkları hakkında pek bir şey söylemez.
+ar: <b>الدراسات أقل من أن يُحكم على اتساقها.</b> قيمة I² هي {i2}%، لكنها مع هذا العدد القليل لا تدل كثيرًا على اتفاق الدراسات.
+
+en: <b>Little inconsistency seen, but it is uncertain.</b> I² is {i2}%, though its 95% CI goes as high as {hi}%, so real differences between the studies cannot be ruled out.
+tr: <b>Az tutarsızlık görüldü, ancak bu belirsiz.</b> I² %{i2}, fakat %95 GA’sı %{hi} değerine kadar çıkıyor; bu yüzden çalışmalar arasında gerçek farklar dışlanamaz.
+ar: <b>التباين الظاهر قليل، لكنه غير مؤكد.</b> قيمة I² هي {i2}%، غير أن فاصل ثقتها 95% يصل إلى {hi}%، لذا لا يمكن استبعاد فروق حقيقية بين الدراسات.
+
+en: Trim-and-fill needs at least 3 studies that can be pooled, and there are {k}.
+tr: Kırp-ve-doldur en az 3 birleştirilebilir çalışma gerektirir; burada {k} çalışma var.
+ar: يحتاج التشذيب والملء إلى 3 دراسات قابلة للتجميع على الأقل، والمتاح هنا {k}.
+
+en: Trim-and-fill gave no answer for these studies, so it says nothing about asymmetry.
+tr: Kırp-ve-doldur bu çalışmalar için sonuç vermedi; bu yüzden asimetri hakkında bir şey söylemez.
+ar: لم يعطِ التشذيب والملء نتيجة لهذه الدراسات، لذا لا يدل على شيء بشأن عدم التماثل.

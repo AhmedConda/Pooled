@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Extraction checks: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}</style>
+<h1>Extraction checks: tests</h1><p id="sum">Running…</p><table id="bad"></table>
+<script type="module">
+// Tests the nine checks in assets/checks.js on made-up tables, each check with cases that must be
+// flagged and near misses that must not. Open it in a browser; window.pageResult holds the outcome.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const X = await import(`../assets/extract.js?t=${Date.now()}`), C = await import(`../assets/checks.js?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+
+// A table from short lines: 'Study | time | 1.2 0.3 20 | 1.4 0.4 21' under 'Outcome' (mean) or 'Outcome #' (events).
+function table(spec, { info = {}, arms = ['Intervention', 'Control'], scale = {} } = {}) {
+  const p = X.empty(); p.arms = arms.map((name, i) => ({ id: 'abcdef'[i], name })); p.seq = 100;
+  for (const [head, lines] of Object.entries(spec)) {
+    const kind = head.endsWith('#') ? 'event' : 'mean', name = head.replace(/\s*#$/, ''), o = { id: X.nextId(p, 'o'), name, kind, ...(scale[name] ? { min: scale[name][0], max: scale[name][1] } : {}) }; p.outcomes.push(o);
+    for (const l of lines) {
+      const [study, time, ...cells] = l.split('|').map(x => x.trim()); if (!X.findStudy(p, study)) p.studies.push({ name: study, info: info[study] || {} });
+      const row = { id: X.nextId(p, 'r'), study, outcome: o.id, time, cells: {} };
+      cells.forEach((c, i) => { if (!c) return; const v = c.split(/\s+/), cell = row.cells[p.arms[i].id] = {}; X.KEYS[kind].forEach((k, j) => { if (v[j] && v[j] !== '-') cell[k] = v[j]; }); });
+      p.rows.push(row);
+    }
+  }
+  p.fields = [...new Set(p.studies.flatMap(s => Object.keys(s.info)))]; return p;
+}
+const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+const run = (p, code) => C.runChecks(p).filter(f => !code || f.code === code);
+const says = (p, code) => run(p, code).map(f => `${f.study}: ${fill(...f.text)}`);
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, `crashed: ${e.message}`, 'no crash'); } };
+const N = 'Ash 2020 | | 3.1 1.2 40 | 4.2 1.4 41', M = 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60';
+
+await step('nothing wrong', () => {
+  check('loads', C.failed, undefined);
+  check('a clean table raises nothing', says(table({ Pain: [N, M, 'Cedar 2022 | | 3.4 1.1 35 | 3.8 1.3 36'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41', 'Birch 2021 | | 9 62 | 17 60'] })), []);
+  check('nor does an empty one', run(X.empty()), []);
+  check('nor half-typed or unreadable numbers', run(table({ Pain: ['Ash 2020 | | 3.1 | 4.2 abc 41', '| | - - -', 'Birch 2021 | | - 1,234 5'], 'Nausea #': ['Ash 2020 | | 6 | - 41'] })), []);
+  check('there are nine checks', Object.keys(C.CHECKS).length, 9);
+});
+await step('SD far from the other studies', () => {
+  const low = table({ Pain: [N, M, 'Cedar 2022 | | 3.4 0.19 36 | 3.8 1.3 36'] });
+  check('a small SD, with what it would be as an SE', says(low, 'sd_far'), ['Cedar 2022: Intervention: the SD, 0.19, is 7.6 times smaller than in the other studies (median 1.45). If it is an SE, the SD is 1.14.']);
+  check('it points at the cell', run(low, 'sd_far')[0].cells.map(c => c.slice(1).join('.')), ['a.sd']);
+  check('a large one', says(table({ Pain: [N, M, 'Cedar 2022 | | 34 17.6 35 | 38 1.3 36'] }), 'sd_far'), ['Cedar 2022: Intervention: the SD, 17.6, is 12 times larger than in the other studies (median 1.45).']);
+  const at = sd => run(table({ Pain: ['Ash 2020 | | 3 1 40 | 4 1 41', 'Birch 2021 | | 2 1 62 | 3 1 60', `Cedar 2022 | | 3 ${sd} 35 | 3 1 36`] }), 'sd_far').length;
+  check('one fifth and five times are the limits', [at('0.2'), at('0.199'), at('5'), at('5.01')], [0, 1, 0, 1]);
+  check('it needs two other studies', run(table({ Pain: [N, 'Cedar 2022 | | 34 17.6 35 | 38 13 36'] }), 'sd_far').length, 0);
+  check('two rows of one study are not two studies', run(table({ Pain: ['Ash 2020 | 1 h | 3 1 40 | 4 1 41', 'Ash 2020 | 2 h | 3 1 40 | 4 1 41', 'Cedar 2022 | | 34 17.6 35 | 38 13 36'] }), 'sd_far').length, 0);
+  check('no guess at an SE without n', says(table({ Pain: [N, M, 'Cedar 2022 | | 3.4 0.19 | 3.8 1.3 36'] }), 'sd_far'), ['Cedar 2022: Intervention: the SD, 0.19, is 7.6 times smaller than in the other studies (median 1.45).']);
+  check('an SD of 0 has its own check', run(table({ Pain: [N, M, 'Cedar 2022 | | 3.4 0 35 | 3.8 1.3 36'] }), 'sd_far').length, 0);
+  check('and does not drag the middle down', run(table({ Pain: ['Ash 2020 | | 3 0 40 | 4 0 41', M, 'Cedar 2022 | | 3.4 1.1 35 | 3.8 1.3 36', 'Dogwood 2022 | | 3 0 40 | 4 0 41'] }), 'sd_far').length, 0);
+  check('one person has no SE', /If it is an SE/.test(says(table({ Pain: [N, M, 'Cedar 2022 | | 3.4 0.19 1 | 3.8 1.3 36'] }), 'sd_far')[0]), false);
+  check('another outcome does not count', run(table({ Pain: [N, M], Volume: ['Cedar 2022 | | 34 17.6 35 | 38 13 36'] }), 'sd_far').length, 0);
+});
+await step('SD or mean of 0', () => {
+  check('SD of 0', says(table({ Severity: ['Ash 2020 | At 1 h | 0.3 1.1 29 | 0 0 29'] }), 'zero'), ['Ash 2020: Control: the SD is 0.']);
+  check('0.00 is 0 too', run(table({ Severity: ['Ash 2020 | | 0.3 1.1 29 | 0.4 0.00 29'] }), 'zero').length, 1);
+  const p = table({ Severity: ['Ash 2020 | | 0.3 1.1 29 | 0 1.2 29'] }), c = p.rows[0].cells.b;
+  check('a mean of 0 by itself is fine', run(p, 'zero').length, 0);
+  c.src = { by: 'Luo / Wan' }; check('a mean of 0 from a median', says(p, 'zero'), ['Ash 2020: Control: the mean of 0 comes from a median.']);
+  c.src = { how: 'converted from median (IQR)' }; check('or when the note says so', run(p, 'zero').length, 1);
+  c.src = { quote: 'medyan 0 (0–2)' }; check('in Turkish', run(p, 'zero').length, 1); c.src = { quote: 'mean 0 (SD 1.2)' }; check('not from a mean', run(p, 'zero').length, 0);
+  c.mean = '1'; c.src = { by: 'Luo / Wan', skew: 'yes' }; check('skewed numbers', says(p, 'zero'), ['Ash 2020: Control: the median and its limits look skewed (Shi 2023 test).']);
+  delete c.src.by; check('until the numbers are typed over', run(p, 'zero').length, 0);
+});
+await step('same numbers in two outcomes', () => {
+  const two = (a, b) => table({ 'Nausea #': [a], 'Vomiting #': [b] }), one = two('Ash 2020 | | 7 56 | 20 55', 'Ash 2020 | | 7 56 | 20 55');
+  check('events', says(one, 'same'), ['Ash 2020: 7/56, 20/55 under both Nausea and Vomiting.']); check('it shows under both', run(one, 'same')[0].outcomes.length, 2);
+  check('one number different', run(two('Ash 2020 | | 7 56 | 20 55', 'Ash 2020 | | 7 56 | 19 55'), 'same').length, 0);
+  check('only one arm the same', run(two('Ash 2020 | | 7 56 | 20 55', 'Ash 2020 | | 7 56 | '), 'same').length, 0);
+  check('nobody had either: not a sign of anything', run(two('Ash 2020 | | 0 56 | 0 55', 'Ash 2020 | | 0 56 | 0 55'), 'same').length, 0);
+  check('other time points', run(two('Ash 2020 | 1 h | 7 56 | 20 55', 'Ash 2020 | 2 h | 7 56 | 20 55'), 'same').length, 0);
+  check('the time given once', run(two('Ash 2020 | 1 h | 7 56 | 20 55', 'Ash 2020 | | 7 56 | 20 55'), 'same').length, 1);
+  check('other studies', run(two('Ash 2020 | | 7 56 | 20 55', 'Birch 2021 | | 7 56 | 20 55'), 'same').length, 0);
+  check('means too', says(table({ Pain: [N], Nausea: [N] }), 'same'), ['Ash 2020: 3.1 (1.2), 4.2 (1.4) under both Pain and Nausea.']);
+  check('only one arm filled in', run(two('Ash 2020 | | 7 56 | ', 'Ash 2020 | | 7 56 | '), 'same').length, 0);
+  check('07 is 7', run(two('Ash 2020 | | 7 56 | 20 55', 'Ash 2020 | | 07 56 | 20 55'), 'same').length, 1);
+});
+await step('change score without r', () => {
+  const p = table({ 'Change in gastric volume': ['Ash 2020 | | -35 26.9 56 | -1 49.5 55'] }), set = s => { p.rows[0].cells.a.src = p.rows[0].cells.b.src = s; return says(p, 'change'); };
+  check('flagged once for both arms', set(undefined), ['Ash 2020: no r is stated for Intervention, Control.']);
+  for (const how of ['r = 0.5 assumed', 'r=0.5', 'correlation of 0.7', 'with r 0.5', 'corr = .8', 'r = 0,5']) check(`stated: ${how}`, set({ how }), []);
+  for (const how of ['from baseline and final', 'our 5 numbers', 'year 5']) check(`not stated: ${how}`, set({ how }).length, 1);
+  check('the paper gives the SD itself', set({ quote: '−35 ± 26.9 SD' }), []); check('or a CI', set({ quote: 'mean −35 (95% CI −42 to −28)' }), []); check('words that settle nothing', set({ quote: '−35 ± 26.9' }).length, 1); check('unless you said what they are', set({ quote: '−35 ± 26.9', read: 'yes' }), []);
+  check('or with the r in its words', set({ quote: 'SD of change, r = 0.6' }), []); check('a mean with no spread is not enough', set({ quote: 'mean −35' }).length, 1);
+  check('from a graph', set({ how: 'read from the graph at 0 and 2 h' }), ['Ash 2020: read from a graph, with no r stated, for Intervention, Control.']); check('a figure is a graph', /graph/.test(set({ place: 'Figure 2' })[0]), true);
+  p.rows[0].cells.a.src = { how: 'r = 0.5' }; p.rows[0].cells.b.src = {}; check('only the arm that lacks it', says(p, 'change'), ['Ash 2020: no r is stated for Control.']);
+  const named = n => run(table({ [n]: ['Ash 2020 | | -35 26.9 56 | -1 49.5 55'] }), 'change').length;
+  check('names that mean a change', ['Gastric volume (change)', 'Δ volume', 'Mide hacmindeki değişim', 'التغير في الحجم', 'Reduction in pain', 'Difference from baseline'].map(named), [1, 1, 1, 1, 1, 1]);
+  check('names that do not', ['Gastric volume', 'Exchange rate', 'Interchange score'].map(named), [0, 0, 0]);
+  check('events are not change scores', run(table({ 'Change of clothes #': ['Ash 2020 | | 3 56 | 4 55'] }), 'change').length, 0); check('no SD yet, nothing to ask', run(table({ 'Change in volume': ['Ash 2020 | | -35 - 56 | -1'] }), 'change').length, 0);
+});
+await step('group sizes that disagree', () => {
+  const two = (a, b, o) => table({ 'Nausea #': [a], 'Vomiting #': [b] }, o);
+  const p = two('Ash 2020 | Intraop | 13 28 | 17 27', 'Ash 2020 | intraop | 7 27 | 9 27');
+  check('the same arm at the same time', says(p, 'totals'), ['Ash 2020: Intervention: n is 28 (Nausea), 27 (Vomiting).']); check('points at both', run(p, 'totals')[0].cells.map(c => c.slice(1).join('.')), ['a.n', 'a.n']);
+  check('people leave over time', run(two('Ash 2020 | 1 h | 13 28 | 17 27', 'Ash 2020 | 24 h | 7 25 | 9 26'), 'totals').length, 0);
+  const many = table({ 'A #': ['Ash 2020 | | 1 28 | 2 27'], 'B #': ['Ash 2020 | | 3 28 | 4 27'], 'C #': ['Ash 2020 | | 5 28 | 6 27'], D: ['Ash 2020 | | 5 1 26 | 6 1 27'] });
+  check('the odd one out is the one marked', [says(many, 'totals'), run(many, 'totals')[0].outcomes.map(id => many.outcomes.find(o => o.id === id).name)], [['Ash 2020: Intervention: n is 28 (A, B, C), 26 (D).'], ['D']]);
+  const info = { 'Ash 2020': { 'Intervention N': '28', 'Control N': '27', 'Sample Size (Total)': '55' } };
+  check('more than were randomised', says(two('Ash 2020 | | 1 29 | 2 27', '', { info }), 'totals')[0], 'Ash 2020: Intervention: n is 29, but 28 were randomised.');
+  check('fewer is fine', run(two('Ash 2020 | | 1 26 | 2 25', '', { info }), 'totals').length, 0);
+  check('swapped arms', says(two('Ash 2020 | | 1 27 | 2 28', '', { info }), 'totals'), ['Ash 2020: the arms may be swapped. n is 27 and 28, but 28 and 27 were randomised.']);
+  check('said once for every outcome', (() => { const q = two('Ash 2020 | 1 h | 1 27 | 2 28', 'Ash 2020 | 1 h | 3 27 | 4 28', { info }), f = run(q, 'totals'); return [f.length, f[0].outcomes.length, f[0].cells.length]; })(), [1, 2, 4]);
+  check('one matching number is not a swap', says(two('Ash 2020 | | 1 27 | 2 26', '', { info }), 'totals'), []); check('a third number is its own flag', says(table({ 'Nausea #': ['Ash 2020 | | 1 27 | 2 28'], Duration: ['Ash 2020 | | 50 9 20 | 51 9 27'] }, { info }), 'totals').length, 2);
+  check('the swap explains the rest', says(table({ 'Nausea #': ['Ash 2020 | | 1 27 | 2 28'], Duration: ['Ash 2020 | | 50 9 28 | 51 9 27'] }, { info }), 'totals').length, 1);
+  check('more than the whole study', says(two('Ash 2020 | | 1 40 | 2 30', '', { info: { 'Ash 2020': { 'Sample size': '60' } } }), 'totals'), ['Ash 2020: the arms add up to 70, but the study has 60 people.']);
+  const field = (f, v = '20') => run(two('Ash 2020 | | 1 29 | 2 10', '', { info: { 'Ash 2020': { [f]: v } } }), 'totals').length;
+  check('headings it knows', ['Intervention N', 'N for intervention', 'Number randomised, intervention', 'Intervention group size', 'Total', 'N', 'Number of patients', 'Müdahale n'].map(f => field(f)), [1, 1, 1, 1, 1, 1, 1, 1]);
+  check('headings it leaves alone', ['Number of centres', 'Age for intervention', 'Control N', 'Follow-up (total days)', 'Race for intervention · White', 'Total dose'].map(f => field(f)), [0, 0, 0, 0, 0, 0]);
+  check('an arm name alone is not a size', field('Intervention'), 0); check('nor is 0 people', field('Intervention N', '0'), 0);
+  check('with three arms only their own names count', run(table({ 'Nausea #': ['Ash 2020 | | 1 29 | 2 10 | 3 10'] }, { arms: ['Low', 'High', 'None'], info: { 'Ash 2020': { 'Intervention N': '20' } } }), 'totals').length, 0);
+  check('and words in place of a number', field('Intervention N', 'not given'), 0);
+  check('arms you named', run(table({ 'Nausea #': ['Ash 2020 | | 1 29 | 2 10'] }, { arms: ['Ondansetron', 'Placebo'], info: { 'Ash 2020': { 'Ondansetron N': '20', 'Placebo n': '20' } } }), 'totals').length, 1);
+});
+await step('more events than people', () => {
+  check('flagged', says(table({ 'Nausea #': ['Ash 2020 | | 722 101 | 3 100'] }), 'events'), ['Ash 2020: Intervention: 722 events in 101 people.']);
+  check('everyone is possible', run(table({ 'Nausea #': ['Ash 2020 | | 101 101 | 3 100'] }), 'events').length, 0);
+});
+await step('does not fit the scale', () => {
+  const at = (cell, s = ['0', '10']) => says(table({ VAS: [`Ash 2020 | | ${cell} | 5 1 30`] }, { scale: { VAS: s } }), 'scale').map(x => x.replace('Ash 2020: Intervention: ', ''));
+  check('no scale, no check', run(table({ VAS: ['Ash 2020 | | 34 60 30 | 5 1 30'] }), 'scale').length, 0);
+  check('fine', [at('5 2 30'), at('2.4 2.2 30'), at('9 0.75 30')], [[], [], []]);
+  check('outside', at('34 6 30'), ['a mean of 34 is outside the scale, 0 to 10.']); check('below', at('-1 2 30').length, 1);
+  // by hand: sqrt(5 × 5 × 30/29) = 5.0855 at the middle; sqrt(1 × 9 × 30/29) = 3.0513 at 1
+  check('an SD that cannot be', at('5 5.2 30'), ['an SD of 5.2 is not possible with a mean of 5 on a scale of 0 to 10. The highest possible is 5.09.']); check('up to the limit it can', at('5 5 30'), []); check('nearer the end, less room', at('1.0 3.4 30').some(x => /not possible/.test(x)), true); check('a rounded mean gets the benefit of the doubt', at('0 0.6 30').some(x => /not possible/.test(x)), false);
+  check('the ends belong to the scale', [at('0 0 30'), at('10 0 30')], [[], []]); check('a scale of no length', at('34 60 30', ['10', '10']), []);
+  check('skewed', at('1.2 1.9 30'), ['the SD, 1.9, is larger than the distance from the mean to the end of the scale, so the data are skewed.']); check('at the top too', at('9.5 0.8 30').length, 1); check('equal is not yet', at('2 2 30'), []);
+  check('another scale', [at('30 20 30', ['0', '100']), at('30 60 30', ['0', '100']).length], [[], 1]); check('a scale that is not one', [at('34 60 30', ['0', '']), at('34 60 30', ['10', '0']), at('34 60 30', ['x', '10'])], [[], [], []]);
+});
+await step('shared control group', () => {
+  const arms = ['Low dose', 'High dose', 'Placebo'];
+  check('three arms in one row', says(table({ 'Nausea #': ['Ash 2020 | | 3 30 | 4 30 | 9 30'] }, { arms }), 'shared'), ['Ash 2020: 3 arms in one row.']);
+  check('two of three used', run(table({ 'Nausea #': ['Ash 2020 | | 3 30 | | 9 30'] }, { arms }), 'shared').length, 0);
+  const two = (a, b) => table({ 'Nausea #': [a, b] });
+  check('one trial entered as two', says(two('Ash 2020a | | 3 30 | 9 30', 'Ash 2020b | | 4 30 | 9 30'), 'shared'), ['Ash 2020a: Control has the same numbers in Ash 2020b.']);
+  check('other authors', run(two('Ash 2020 | | 3 30 | 9 30', 'Birch 2021 | | 4 30 | 9 30'), 'shared').length, 0); check('other numbers', run(two('Ash 2020a | | 3 30 | 9 30', 'Ash 2020b | | 4 30 | 8 30'), 'shared').length, 0);
+  check('other times', run(two('Ash 2020a | 1 h | 3 30 | 9 30', 'Ash 2020b | 2 h | 4 30 | 9 30'), 'shared').length, 0);
+});
+await step('several time points', () => {
+  const p = table({ 'Nausea #': ['Ash 2020 | At 1 h | 3 30 | 9 30', 'Ash 2020 | At 24 h | 4 30 | 9 30', 'Ash 2020 | | 5 30 | 9 30', 'Birch 2021 | | 4 30 | 9 30'] });
+  check('one flag for the study', says(p, 'times'), ['Ash 2020: 3 rows: At 1 h · At 24 h · no time given.']);
+  check('in two outcomes it is fine', run(table({ 'A #': ['Ash 2020 | 1 h | 3 30 | 9 30'], 'B #': ['Ash 2020 | 2 h | 3 31 | 9 30'] }), 'times').length, 0);
+  check('an empty row does not count', run(table({ 'Nausea #': ['Ash 2020 | At 1 h | 3 30 | 9 30', 'Ash 2020 | At 24 h | | '] }), 'times').length, 0);
+});
+await step('reasons to keep', () => {
+  const p = table({ 'Nausea #': ['Ash 2020 | | 722 101 | 3 100'] }), f = run(p, 'events')[0];
+  check('open until there is a reason', f.kept, null); C.keep(p, [f.key], '  counted   vomits, not people '); check('kept with it', run(p, 'events')[0].kept, 'counted vomits, not people');
+  p.rows[0].cells.b.event = '4'; check('another number does not matter', !!run(p, 'events')[0].kept, true);
+  X.renameStudy(p, 'Ash 2020', 'Ash 2020 (Leeds)'); check('nor does a new study name', !!run(p, 'events')[0].kept, true);
+  p.rows[0].cells.a.event = '723'; check('but a new value needs a new reason', run(p, 'events')[0].kept, null); p.rows[0].cells.a.event = '722';
+  check('blank is no reason', [C.keep(p, [f.key], '   '), C.keep(p, [], 'x')], [false, false]);
+  const g = run(p, 'events')[0]; C.unkeep(p, g.key); check('and it can be taken back', run(p, 'events')[0].kept, null);
+  C.keep(p, [g.key], 'x'); check('saved with the table', X.valid(JSON.parse(JSON.stringify(p)))?.kept, p.kept); check('older tables still open', !!X.valid(X.empty()), true); check('a damaged one does not', X.valid({ ...X.empty(), kept: { a: 1 } }), null);
+  check('pasting more keeps them', X.merge(p, X.readSheet('Study\tPain for intervention\t\t\tPain for control\t\t\n\tMean\tSD\tTotal\tMean\tSD\tTotal\nElm 2024\t1\t2\t30\t1\t2\t30')).p.kept, p.kept);
+  const all = table({ 'Nausea #': ['Ash 2020 | | 722 101 | 3 100', 'Birch 2021 | | 5 4 | 3 100'] }), keys = run(all, 'events').map(x => x.key); C.keep(all, keys, 'same reason'); check('one reason for several', run(all, 'events').map(x => x.kept), ['same reason', 'same reason']);
+  check('every flag has its own key', (() => { const q = table({ Pain: [N, M, 'Cedar 2022 | 1 h | 3.4 0.1 36 | 3.8 0 36', 'Cedar 2022 | 2 h | 3.4 0.1 36 | 3.8 0 36'] }), k = run(q).map(x => x.key); return [k.length, new Set(k).size]; })(), [5, 5]);
+});
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+for (const f of fails) { const tr = document.getElementById('bad').insertRow(); f.forEach(x => { tr.insertCell().textContent = x; }); }
+window.pageResult = { pass, fails };
+</script></html>

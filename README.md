@@ -29,18 +29,20 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `404.html` | Styled page for addresses that do not exist. |
 | `og.png`, `icon.svg`, `apple-touch-icon.png` | Link-preview image (1200 × 630, a capture of the home page at `?still`), tab icon and home-screen icon. |
 | `serve.py` | A small local web server that asks the browser to recheck files, for testing. |
-| `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost). |
+| `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost), or open `?part=1/3`, `2/3` and `3/3` together to finish sooner. |
 | `assets/convert.js` | The Convert page's conversions as plain functions. Impossible input returns `{ error: code }`, never a number. |
 | `assets/convert-page.js` | The Convert page: one card per conversion, its method menus, messages and results. The McGrath and Cai methods run in R (`estmeansd`), only when picked. |
 | `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
 | `assets/extract-page.js` | The *Extraction table* and *Study details* tabs of the Convert page. Saved in the browser as `pooled.extract`. |
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
+| `assets/checks.js` | The nine checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
 | `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the Convert page's calculator and in the extraction table's source form. |
 | `assets/table.js` | Splits copied cells or a CSV file into rows; used by Analyze and by the extraction table. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up. |
 | `tests/paper.html` | Checks the reader on about 240 made-up examples and some 2,900 generated ways of writing a result. |
+| `tests/checks.html` | Checks each of the nine checks with made-up tables: ones it must flag, and near misses it must not. |
 | `tests/convert/*.json` | The right answers for the Convert page's conversions; the survival ones have no page yet. Generated: do not edit by hand. |
 | `tools/convert/reference.R`, `tools/convert/check.R` | The R script that writes those answers (from `meta`, `estmeansd` and raw data with known summaries), and one that works them out a second way. Run both from the repository's folder after changing either. |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |

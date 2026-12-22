@@ -904,6 +904,39 @@ iframe.vmedia{background:#000}
 @media (max-width:560px){.cv-row{grid-template-columns:1fr 1fr}.cv-row:has(.cv-hint,.cv-select){grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cv-menu button,.cv-menu button::before{transition:none}}
 
+/* The checks under the extraction table */
+.ck-box:not(:empty){margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.ck-n{margin:0 0 6px;font:500 20px/1.3 var(--serif)}
+.ck-n:not(.some){color:var(--mute)}
+.ck,.ck-kept{border-bottom:1px solid var(--rule-2)}
+.ck summary,.ck-kept summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;font-size:16px;list-style:none}
+.ck summary::-webkit-details-marker,.ck-kept summary::-webkit-details-marker{display:none}
+.ck summary::before,.ck-kept summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .16s}
+[dir="rtl"] .ck summary::before,[dir="rtl"] .ck-kept summary::before{transform:rotate(135deg)}
+.ck[open] summary::before,.ck-kept[open] summary::before,[dir="rtl"] .ck[open] summary::before,[dir="rtl"] .ck-kept[open] summary::before{transform:rotate(45deg)}
+.ck summary:hover,.ck-kept summary:hover{color:var(--acc)}
+.ck summary b{min-width:24px;padding:0 7px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);font:600 13px/24px var(--sans);text-align:center}
+.ck-kept summary{color:var(--mute);font-size:15px}
+.ck>p{max-width:70ch;margin:0 0 10px;padding-inline-start:17px;font-size:15px;color:var(--mute)}
+.ck ul,.ck-kept ul{margin:0 0 12px;padding:0 0 0 17px;list-style:none}
+[dir="rtl"] .ck ul,[dir="rtl"] .ck-kept ul{padding:0 17px 0 0}
+.ck li,.ck-kept li{padding:12px 0;border-top:1px solid var(--rule-2);font-size:15.5px;line-height:1.5}
+.ck li>b,.ck-kept li>b{display:block;font-weight:600}
+.ck li>span,.ck-kept li>span{display:block;max-width:76ch;overflow-wrap:anywhere}
+.ck li>.tools,.ck-kept li>.tools{margin:4px 0 0;margin-inline-start:-12px}
+.ck-kept q{display:block;margin-top:2px;color:var(--mute);overflow-wrap:anywhere}
+.ck-form{max-width:560px;margin-top:10px}
+.ck-form .tools{margin-top:10px}
+.ck-form .ck-all{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink)}
+.ex .ck-form .ck-all input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.ck-hint,.ck-other{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.ck-hint{max-width:76ch}
+.ck-hint .btn,.ck-other>span{display:block}
+.ck-hint .btn,.ck-other{margin-inline-start:-12px}
+.ck-other>span{margin-inline-start:12px}
+.ck-other .btn{max-width:100%;white-space:normal;text-align:start}
+.ex-grid input.ck-on{box-shadow:inset 0 -2px 0 var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+
 /* What the paper says, and what Pooled made of it */
 .cv-paper{padding:clamp(16px,2.2vw,26px);margin-bottom:clamp(20px,2.6vw,34px)}
 .cv-paper label{font:500 clamp(20px,2vw,24px)/1.3 var(--serif);color:var(--ink)}

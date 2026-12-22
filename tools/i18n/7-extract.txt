@@ -136,10 +136,6 @@ en: Add a row
 tr: Satır ekle
 ar: أضف صفًا
 
-en: Outcome and arm names
-tr: Sonlanım ve kol adları
-ar: أسماء النتيجة والأذرع
-
 en: Arm {n}
 tr: Kol {n}
 ar: الذراع {n}

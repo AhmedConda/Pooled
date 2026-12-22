@@ -43,6 +43,9 @@ function netRefCall(scn, s) {
 
 // ?net runs only the network checks (netmeta needs ?cdn on localhost)
 if (new URLSearchParams(location.search).has('net')) cases.length = 0;
+// ?part=1/4 runs a quarter of the checks: open all four parts at once to finish sooner.
+const [part, parts] = (new URLSearchParams(location.search).get('part') || '1/1').split('/').map(Number);
+for (const l of [cases, netCases]) l.splice(0, l.length, ...l.filter((_, i) => i % parts === part - 1));
 await startEngine();
 let pass = 0, fail = 0;
 const FIELDS = 'c("TE.common","lower.common","upper.common","TE.random","lower.random","upper.random","lower.predict","upper.predict","tau2","I2","Q","pval.random","pval.common")';

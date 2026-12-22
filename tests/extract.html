@@ -11,7 +11,7 @@ let pass = 0; const fails = [];
 const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
 const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
 const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
-const { parseTable } = await load('table.js'), X = await load('extract.js'), { initExtract } = await load('extract-page.js');
+const { parseTable } = await load('table.js'), X = await load('extract.js'), { initExtract } = await load('extract-page.js'), K = await load('checks.js');
 const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
 const tsv = rows => rows.map(r => r.map(c => /[\n"\t]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join('\t')).join('\r\n');
 
@@ -196,6 +196,36 @@ await step('from the paper', () => {
   say('12/40'); $$('[data-act="source"]')[4].click(); $$('[data-act="source"]')[5].click(); check('an unused reading is still there when you come back', !!$('[data-act="paper-use"]'), true);
   saved = kept; start(); $('[data-outcome]').value = [...$('[data-outcome]').options].find(o => o.textContent === 'Itching').value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
 });
+await step('checks', () => {
+  const box = () => $('.ck-box')?.textContent || '', open = c => { const d = $(`.ck[data-code="${c}"]`); d.open = true; d.dispatchEvent(new Event('toggle')); }, pickOut = n => { const s = $('[data-outcome]'); s.value = [...s.options].find(o => o.textContent === n).value; s.dispatchEvent(new Event('change', { bubbles: true })); };
+  const kept = saved; start(); act('clear-all');
+  paste(tsv([['Study', 'Nausea for intervention', '', 'Nausea for control', '', 'Vomiting for intervention', '', 'Vomiting for control', ''], ['', 'Event', 'Total', 'Event', 'Total', 'Event', 'Total', 'Event', 'Total'], ['Ash 2020', '7', '56', '20', '55', '7', '56', '20', '55'], ['Birch 2021', '90', '50', '3', '51', '2', '50', '4', '51'], ['Cedar 2022', '60', '52', '3', '51', '1', '52', '4', '51']])); act('paste-ok');
+  check('says how many there are', $('.ck-n').textContent, '3 to check'); check('one line for each kind', $$('.ck').map(d => [d.dataset.code, d.querySelector('summary b').textContent]), [['events', '2'], ['same', '1']]);
+  check('all closed until you open one', $$('.ck[open]').length, 0); check('the numbers are marked in the table', [cell(1, 'a.event').classList.contains('ck-on'), cell(1, 'b.event').classList.contains('ck-on')], [true, false]);
+  open('events'); check('says whose and what', /Birch 2021/.test($('.ck[open]').textContent) && /90 events in 50 people/.test($('.ck[open]').textContent), true);
+  $('.ck[open] [data-act="ck-show"]').click(); check('goes to the number', document.activeElement === cell(1, 'a.event'), true);
+  type(cell(1, 'a.event'), '9'); check('fixing it clears the flag', [$('.ck-n').textContent, cell(1, 'a.event').classList.contains('ck-on')], ['2 to check', false]); check('and the list stays open', $('.ck[open]')?.dataset.code, 'events');
+  type(cell(1, 'a.event'), '90');
+  $('.ck[open] [data-act="ck-keep"]').click(); check('keeping asks for a reason', document.activeElement?.dataset.why !== undefined, true); check('with a name', !!$('[data-why]').labels?.length, true);
+  act('ck-save'); check('which cannot be blank', [!!$('.ck-form .cv-err').textContent, $('.ck-n').textContent], [true, '3 to check']);
+  type($('[data-why]'), 'counts <b>episodes</b>'); $('[data-all]').checked = true; act('ck-save');
+  check('one reason can do for all', [$('.ck-n').textContent, !!$('.ck[data-code="events"]')], ['1 to check', false]); check('kept ones are listed with why', $$('.ck-kept li').length === 2 && $('.ck-kept').textContent.includes('counts <b>episodes</b>'), true); check('and no longer marked', cell(1, 'a.event').classList.contains('ck-on'), false);
+  check('saved', Object.values(saved.p.kept), ['counts <b>episodes</b>', 'counts <b>episodes</b>']); act('undo'); check('undo', $('.ck-n').textContent, '3 to check'); open('events');
+  $('.ck[open] [data-act="ck-keep"]').click(); type($('[data-why]'), 'episodes'); $('[data-why]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); check('Enter saves, for that one only', $('.ck-n').textContent, '2 to check');
+  $('.ck-kept [data-act="ck-back"]').click(); check('and it can be taken back', $('.ck-n').textContent, '3 to check');
+  open('events'); $('.ck[open] [data-act="ck-keep"]').click(); $('[data-why]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); check('Escape closes the reason', [$('[data-why]'), document.activeElement?.dataset.act], [null, 'ck-keep']);
+  check('points to the other outcome', $$('[data-act="ck-go"]').map(b => b.textContent.trim()), ['Vomiting (1)']); act('ck-go'); check('and goes there', [$('[data-outcome]').selectedOptions[0].textContent, $('.ck-n').textContent], ['Vomiting', '1 to check']);
+  open('same'); $('.ck[open] [data-act="ck-keep"]').click(); type($('[data-why]'), 'confirmed'); act('ck-save'); check('a reason counts in both outcomes', [$('.ck-n').textContent, (pickOut('Nausea'), $('.ck-n').textContent)], ['Nothing to check', '2 to check']);
+  paste(MEANS); act('paste-ok'); check('a score can have a scale', !!$('.ck-box [data-act="ck-scale"]'), true); act('ck-scale'); check('that opens its boxes', document.activeElement?.dataset.scale, 'min');
+  type($('[data-scale="min"]'), '0'); type($('[data-scale="max"]'), '1'); check('and checks the numbers', !!$('.ck[data-code="scale"]'), true); check('no more hint', $('.ck-box [data-act="ck-scale"]'), null); type($('[data-scale="max"]'), 'x'); check('a scale has to be numbers', $('[data-scale="max"]').getAttribute('aria-invalid'), 'true'); type($('[data-scale="max"]'), '10');
+  check('saved with the outcome', [saved.p.outcomes.find(o => o.name === 'Pain score').min, saved.p.outcomes.find(o => o.name === 'Pain score').max], ['0', '10']);
+  const src = i => { const b = $$('[data-act="source"]')[i]; if (b.getAttribute('aria-expanded') !== 'true') b.click(); }; act('add-row'); type(cell(3, 'study'), 'Elm 2024'); src(6); type($('[data-s="quote"]'), 'median 1 (IQR 0–9), n = 60'); act('paper-use'); check('a skewed median is flagged', /look skewed/.test(box()), true); type(cell(3, 'a.sd'), '6'); check('until you type over it', /look skewed/.test(box()), false);
+  check('pasting new numbers drops the old method', (() => { const p = structuredClone(saved.p), r = p.rows.find(x => x.study === 'Alder 2020'), a = Object.keys(r.cells)[0]; r.cells[a].src = { by: 'Luo / Wan', skew: 'yes', read: 'yes', page: '4' }; r.cells[a].mean = '77'; const q = X.merge(p, X.readSheet(MEANS)).p.rows.find(x => x.id === r.id).cells[a].src; return q; })(), { page: '4' });
+  check('every box has a name', (() => { open($('.ck')?.dataset.code || 'scale'); $('.ck [data-act="ck-keep"]')?.click(); return $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; })(), 0);
+  for (const code of Object.keys(K.CHECKS)) { t(K.CHECKS[code].title); t(K.CHECKS[code].why); }
+  saved = kept; start();
+});
+for (const s of [...(await (await fetch('../assets/checks.js')).text()).matchAll(/'((?:\{(?:arm|list|n)\}|the arms|no r is|read from|no time)[^'\n]*)'/g)].map(m => m[1])) t(s);
 await step('outcomes and arms', () => {
   act('add-outcome'); act('add-ok'); check('an outcome needs a name', !!$('.ex-add .cv-err').textContent, true);
   type($('[data-new]'), 'itching'); $('[data-newkind]').value = 'event'; act('add-ok'); check('and a new one', !!$('.ex-add .cv-err').textContent, true);

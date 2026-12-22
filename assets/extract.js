@@ -1,11 +1,13 @@
 // The extraction table's data: study × outcome × time point × arm, and the reader that turns a
 // pasted spreadsheet into it. No page code here; assets/extract-page.js shows it.
 //
-// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind }], rows, studies, fields }.
+// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept }.
 //   kind: 'mean' (mean, sd, n) or 'event' (event, n)
 //   row: { id, study, outcome, time, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
 //     by: the conversion that filled in the numbers, such as 'Luo / Wan'
+//     read, skew: 'yes' when the numbers came from the paper's words, and when those looked skewed
 //   study: { name, info: { field: text } }
+//   min, max: the ends of the scale, if there is one. kept: { flag: reason }, see assets/checks.js
 // Numbers are kept as typed, so nothing is lost and a mistake can be shown where it is.
 import { parseTable } from './table.js';
 import { readNumber } from './convert-page.js';
@@ -19,6 +21,8 @@ const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 export const same = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || tidy(s);
 export const findStudy = (p, name) => p.studies.find(s => same(s.name) === same(name));
 export const filled = c => !!c && ['mean', 'sd', 'n', 'event'].some(k => c[k]);
+// Once a number is changed, how the old one was worked out no longer holds.
+export const typedOver = c => { if (c?.src) for (const k of ['by', 'read', 'skew']) delete c.src[k]; };
 export const sourced = c => !!c?.src && ['page', 'place', 'quote'].some(k => c.src[k]);
 
 // What is wrong with a number, in words, or null.
@@ -44,7 +48,7 @@ const ARM_WORDS = [['intervention', 'treatment', 'experimental', 'müdahale', '�
 const PLACEBO = ['placebo', 'plasebo', 'sham'];
 const LINKS = /(?:\s|^)(?:for|in|of|with|the|için|[-–—:|/(,])$/i;
 const unlink = s => { let x = tidy(s), y; while ((y = x.replace(LINKS, '').trim()) !== x) x = y; return x; };
-const armOf = word => { const w = same(word); if (PLACEBO.includes(w)) return 1; const i = ARM_WORDS.findIndex(l => l.some(a => w === same(a) || w === `${same(a)}s` || (w.length >= 5 && same(a).startsWith(w)))); return i < 0 ? null : i; };
+export const armOf = word => { const w = same(word); if (PLACEBO.includes(w)) return 1; const i = ARM_WORDS.findIndex(l => l.some(a => w === same(a) || w === `${same(a)}s` || (w.length >= 5 && same(a).startsWith(w)))); return i < 0 ? null : i; };
 function splitArm(label) {
   const words = tidy(label).replace(/[)\]]+$/, '').replace(/\s+(group|arm)$/i, '').split(' '), last = words.pop(), arm = armOf(last.replace(/^[([]/, ''));
   return arm === null ? null : { outcome: unlink(words.join(' ')), arm, armName: PLACEBO.includes(same(last)) ? last.replace(/^[([]/, '') : null };
@@ -171,7 +175,7 @@ export function merge(old, read, { name = '' } = {}) {
       row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };
       const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
     }
-    r.cells.forEach((c, i) => { const to = row.cells[p.arms[i].id] ??= {}; for (const k in c) { out.numbers++; if (to[k] && to[k] !== c[k]) out.replaced++; to[k] = c[k]; } });
+    r.cells.forEach((c, i) => { const to = row.cells[p.arms[i].id] ??= {}; for (const k in c) { out.numbers++; if (to[k] && to[k] !== c[k]) { out.replaced++; typedOver(to); } to[k] = c[k]; } });
   }
   return out;
 }
@@ -179,13 +183,15 @@ export function merge(old, read, { name = '' } = {}) {
 export function renameStudy(p, from, to) {
   const name = tidy(to), hit = findStudy(p, name), st = p.studies.find(s => s.name === from);
   if (!name || !st || (hit && hit !== st)) return false;
-  st.name = name; p.rows.forEach(r => { if (r.study === from) r.study = name; }); return true;
+  st.name = name; p.rows.forEach(r => { if (r.study === from) r.study = name; });
+  if (p.kept) p.kept = Object.fromEntries(Object.entries(p.kept).map(([k, why]) => { try { return [JSON.stringify(JSON.parse(k).map((x, i) => (i && x === from ? name : x))), why]; } catch { return [k, why]; } }));
+  return true;
 }
 // What was saved, or null if it is not a table this version understands.
 export function valid(p) {
   const text = x => typeof x === 'string', list = (l, ok) => Array.isArray(l) && l.every(x => x && ok(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind])
-    && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text)
+  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max].every(x => x === undefined || text(x)))
+    && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text) && (p.kept === undefined || (obj(p.kept) && Object.values(p.kept).every(text)))
     && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && ['mean', 'sd', 'n', 'event'].every(k => c[k] === undefined || text(c[k])) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
   return ok ? p : null;
 }

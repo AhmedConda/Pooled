@@ -1,0 +1,231 @@
+en: Checks
+tr: Kontroller
+ar: الفحوص
+
+en: Names and scale
+tr: Adlar ve ölçek
+ar: الأسماء والمقياس
+
+en: Lowest possible score
+tr: Olası en düşük puan
+ar: أقل درجة ممكنة
+
+en: Highest possible score
+tr: Olası en yüksek puan
+ar: أعلى درجة ممكنة
+
+en: Only for scores, such as 0 to 10.
+tr: Yalnızca puanlar için, örneğin 0–10.
+ar: للدرجات فقط، مثل من 0 إلى 10.
+
+en: {n} to check
+tr: Kontrol edilecek: {n}
+ar: للمراجعة: {n}
+
+en: Nothing to check
+tr: Kontrol edilecek bir şey yok
+ar: لا شيء يحتاج إلى مراجعة
+
+en: Show in the table
+tr: Tabloda göster
+ar: أظهرها في الجدول
+
+en: Keep, with a reason
+tr: Nedeniyle birlikte koru
+ar: أبقِها مع ذكر السبب
+
+en: Why are these numbers right?
+tr: Bu sayılar neden doğru?
+ar: لماذا هذه الأرقام صحيحة؟
+
+en: Use this reason for all {n} in this list
+tr: Bu nedeni listedekilerin tümü için kullan ({n})
+ar: استخدم هذا السبب لكل ما في هذه القائمة ({n})
+
+en: Keep them
+tr: Koru
+ar: أبقِها
+
+en: Write a short reason, such as “checked against Table 2”.
+tr: Kısa bir neden yazın, örneğin “Tablo 2 ile karşılaştırıldı”.
+ar: اكتب سببًا قصيرًا، مثل «روجعت مع الجدول 2».
+
+en: Kept, with your reason. Undo takes it back.
+tr: Nedeninizle birlikte korundu. Geri al ile vazgeçebilirsiniz.
+ar: أُبقيت مع السبب الذي كتبته. يلغي زر التراجع ذلك.
+
+en: Kept with a reason ({n})
+tr: Nedeniyle korunanlar ({n})
+ar: أُبقيت مع سبب ({n})
+
+en: Check again
+tr: Yeniden kontrol et
+ar: راجعها من جديد
+
+en: Other outcomes to check:
+tr: Kontrol edilecek diğer sonlanımlar:
+ar: نتائج أخرى تحتاج إلى مراجعة:
+
+en: Is this a score, such as 0 to 10? Set its lowest and highest value, and Pooled checks that the numbers fit.
+tr: Bu, 0–10 gibi bir puan mı? En düşük ve en yüksek değerini girin; Pooled sayıların uyup uymadığını kontrol eder.
+ar: هل هذه درجة، مثل من 0 إلى 10؟ حدد أقل قيمة وأعلى قيمة لها، فيتحقق Pooled من ملاءمة الأرقام.
+
+en: Set the scale
+tr: Ölçeği gir
+ar: حدد المقياس
+
+en: More events than people
+tr: Kişi sayısından fazla olay
+ar: أحداث أكثر من عدد الأشخاص
+
+en: This cannot be, so one of the numbers was misread or mistyped.
+tr: Bu olanaksız; sayılardan biri yanlış okunmuş veya yanlış yazılmış.
+ar: هذا غير ممكن، فأحد الرقمين قُرئ أو كُتب خطأً.
+
+en: {arm}: {k} events in {n} people.
+tr: {arm}: {n} kişide {k} olay.
+ar: {arm}: عدد الأحداث {k} وعدد الأشخاص {n}.
+
+en: SD or mean of 0
+tr: SS veya ortalama 0
+ar: انحراف معياري أو متوسط يساوي 0
+
+en: A meta-analysis cannot use an SD of 0, and a mean of 0 made from a median can flip the direction of the effect. The data are probably skewed.
+tr: Meta-analiz 0 olan bir SS’yi kullanamaz; medyandan elde edilen 0 ortalama ise etkinin yönünü tersine çevirebilir. Veriler büyük olasılıkla çarpık.
+ar: لا يمكن للتحليل التلوي استخدام انحراف معياري يساوي 0، والمتوسط 0 المحوّل من وسيط قد يعكس اتجاه التأثير. البيانات ملتوية على الأرجح.
+
+en: {arm}: the SD is 0.
+tr: {arm}: SS 0.
+ar: {arm}: الانحراف المعياري 0.
+
+en: {arm}: the mean of 0 comes from a median.
+tr: {arm}: 0 olan ortalama bir medyandan geliyor.
+ar: {arm}: المتوسط 0 محوّل من وسيط.
+
+en: {arm}: the median and its limits look skewed (Shi 2023 test).
+tr: {arm}: medyan ve sınırları çarpık görünüyor (Shi 2023 testi).
+ar: {arm}: يبدو الوسيط وحدّاه ملتوية (اختبار Shi 2023).
+
+en: SD far from the other studies
+tr: SS diğer çalışmalardan çok farklı
+ar: انحراف معياري بعيد عن بقية الدراسات
+
+en: The usual cause is an SE entered as an SD, or another scale or unit. Check what the paper calls it.
+tr: Genellikle nedeni, SS yerine SH girilmesi ya da farklı bir ölçek veya birimdir. Makalede ne dendiğine bakın.
+ar: السبب المعتاد هو إدخال الخطأ المعياري مكان الانحراف المعياري، أو اختلاف المقياس أو الوحدة. تحقق مما يسميه البحث.
+
+en: {arm}: the SD, {x}, is {k} times smaller than in the other studies (median {m}). If it is an SE, the SD is {y}.
+tr: {arm}: SS ({x}) diğer çalışmalardakinden {k} kat küçük (medyan {m}). Bu bir SH ise SS {y} olur.
+ar: {arm}: الانحراف المعياري {x} أصغر بمقدار {k} مرة منه في بقية الدراسات (الوسيط {m}). إن كان خطأً معياريًا، فالانحراف المعياري {y}.
+
+en: {arm}: the SD, {x}, is {k} times smaller than in the other studies (median {m}).
+tr: {arm}: SS ({x}) diğer çalışmalardakinden {k} kat küçük (medyan {m}).
+ar: {arm}: الانحراف المعياري {x} أصغر بمقدار {k} مرة منه في بقية الدراسات (الوسيط {m}).
+
+en: {arm}: the SD, {x}, is {k} times larger than in the other studies (median {m}).
+tr: {arm}: SS ({x}) diğer çalışmalardakinden {k} kat büyük (medyan {m}).
+ar: {arm}: الانحراف المعياري {x} أكبر بمقدار {k} مرة منه في بقية الدراسات (الوسيط {m}).
+
+en: Does not fit the scale
+tr: Ölçeğe uymuyor
+ar: لا يلائم المقياس
+
+en: These numbers do not go with the lowest and highest score you set. Check the scale the paper used, and whether the SD is really an SD.
+tr: Bu sayılar girdiğiniz en düşük ve en yüksek puana uymuyor. Makalenin kullandığı ölçeği ve SS’nin gerçekten SS olup olmadığını kontrol edin.
+ar: لا تتفق هذه الأرقام مع أقل درجة وأعلى درجة حددتهما. تحقق من المقياس المستخدم في البحث، ومن أن الانحراف المعياري كذلك فعلًا.
+
+en: {arm}: a mean of {m} is outside the scale, {a} to {b}.
+tr: {arm}: ortalama ({m}) ölçeğin dışında ({a}–{b}).
+ar: {arm}: المتوسط {m} خارج المقياس، من {a} إلى {b}.
+
+en: {arm}: an SD of {x} is not possible with a mean of {m} on a scale of {a} to {b}. The highest possible is {y}.
+tr: {arm}: {a}–{b} ölçeğinde ortalama {m} iken SS {x} olamaz. Olası en yüksek değer: {y}.
+ar: {arm}: لا يمكن أن يكون الانحراف المعياري {x} مع متوسط {m} على مقياس من {a} إلى {b}. أعلى قيمة ممكنة هي {y}.
+
+en: {arm}: the SD, {x}, is larger than the distance from the mean to the end of the scale, so the data are skewed.
+tr: {arm}: SS ({x}), ortalamanın ölçeğin ucuna uzaklığından büyük; veriler çarpık.
+ar: {arm}: الانحراف المعياري {x} أكبر من المسافة بين المتوسط وطرف المقياس، فالبيانات ملتوية.
+
+en: Group sizes that disagree
+tr: Birbirini tutmayan grup büyüklükleri
+ar: أحجام مجموعات غير متفقة
+
+en: One arm should have one n for everything measured at the same time, and never more than were randomised. Look for people lost to follow-up, or arms the wrong way round.
+tr: Aynı anda ölçülen her şey için bir kolun tek bir n değeri olmalı ve bu, randomize edilenleri aşmamalıdır. İzlemden çıkanlar olup olmadığına veya kolların yer değiştirip değiştirmediğine bakın.
+ar: ينبغي أن يكون للذراع الواحدة عدد n واحد لكل ما قيس في الوقت نفسه، وألا يتجاوز عدد من وُزّعوا عشوائيًا. ابحث عمّن فُقدوا أثناء المتابعة، أو عن ذراعين معكوستين.
+
+en: {arm}: n is {list}.
+tr: {arm}: n = {list}.
+ar: {arm}: قيمة n هي {list}.
+
+en: {arm}: n is {x}, but {y} were randomised.
+tr: {arm}: n = {x}, ama randomize edilen kişi sayısı {y}.
+ar: {arm}: قيمة n هي {x}، لكن عدد من وُزّعوا عشوائيًا {y}.
+
+en: the arms may be swapped. n is {x} and {y}, but {y} and {x} were randomised.
+tr: kollar yer değiştirmiş olabilir. n: {x} ve {y}; randomize edilenler: {y} ve {x}.
+ar: قد تكون الذراعان معكوستين. قيمة n هي {x} و{y}، لكن عدد من وُزّعوا عشوائيًا {y} و{x}.
+
+en: the arms add up to {x}, but the study has {y} people.
+tr: kolların toplamı {x}, ama çalışmadaki kişi sayısı {y}.
+ar: مجموع الأذرع {x}، لكن عدد الأشخاص في الدراسة {y}.
+
+en: Same numbers in two outcomes
+tr: İki sonlanımda aynı sayılar
+ar: الأرقام نفسها في نتيجتين
+
+en: The paper may report the two together, such as “nausea and vomiting”. Then it is one combined outcome, not two.
+tr: Makale ikisini birlikte veriyor olabilir, örneğin “bulantı ve kusma”. O zaman iki değil, tek bir birleşik sonlanımdır.
+ar: قد يذكر البحث الاثنتين معًا، مثل «الغثيان والقيء». عندئذٍ تكون نتيجة واحدة مركبة، لا نتيجتين.
+
+en: {list} under both {a} and {b}.
+tr: {list}: hem {a} hem de {b} altında.
+ar: {list} في كل من {a} و{b}.
+
+en: Change score without r
+tr: r değeri olmayan değişim puanı
+ar: درجة تغيّر بلا r
+
+en: The SD of a change depends on r, the correlation between before and after. Write the r you used under “How you got these numbers”, such as r = 0.5. If the paper gives this SD itself, paste its words.
+tr: Bir değişimin SS’si r’ye, yani önce ile sonra arasındaki korelasyona bağlıdır. Kullandığınız r’yi “Bu sayıları nasıl elde ettiniz?” altına yazın, örneğin r = 0.5. Makale bu SS’yi kendisi veriyorsa makaledeki ifadeyi yapıştırın.
+ar: يعتمد الانحراف المعياري للتغير على r، أي الارتباط بين القياس قبل وبعد. اكتب قيمة r التي استخدمتها تحت «كيف حصلت على هذه الأرقام؟»، مثل ⁦r = 0.5⁩. وإن كان البحث يذكر هذا الانحراف المعياري بنفسه، فالصق نصّه.
+
+en: no r is stated for {arms}.
+tr: r belirtilmemiş: {arms}.
+ar: لم تُذكر قيمة r: {arms}.
+
+en: read from a graph, with no r stated, for {arms}.
+tr: grafikten okunmuş, r belirtilmemiş: {arms}.
+ar: قُرئت من رسم بياني ولم تُذكر قيمة r: {arms}.
+
+en: Shared control group
+tr: Ortak kontrol grubu
+ar: مجموعة ضابطة مشتركة
+
+en: A control group compared with two treatments counts its people twice. Combine the treatment arms, or split the control group between them.
+tr: İki tedaviyle karşılaştırılan bir kontrol grubundaki kişiler iki kez sayılır. Tedavi kollarını birleştirin veya kontrol grubunu aralarında bölün.
+ar: المجموعة الضابطة التي تُقارن بعلاجين يُحسب أفرادها مرتين. ادمج ذراعي العلاج، أو قسّم المجموعة الضابطة بينهما.
+
+en: {n} arms in one row.
+tr: Bir satırda {n} kol.
+ar: عدد الأذرع في صف واحد: {n}.
+
+en: {arm} has the same numbers in {b}.
+tr: {arm}: {b} çalışmasında da aynı sayılar var.
+ar: {arm}: الأرقام نفسها في {b}.
+
+en: Several time points
+tr: Birden fazla zaman noktası
+ar: عدة نقاط زمنية
+
+en: One analysis should use each study once. Keep the time point your protocol names, or write how you will use the others.
+tr: Bir analiz her çalışmayı bir kez kullanmalıdır. Protokolünüzdeki zaman noktasını tutun veya diğerlerini nasıl kullanacağınızı yazın.
+ar: ينبغي أن يستخدم التحليل الواحد كل دراسة مرة واحدة. أبقِ النقطة الزمنية المحددة في بروتوكولك، أو اكتب كيف ستستخدم البقية.
+
+en: {n} rows: {list}.
+tr: {n} satır: {list}.
+ar: عدد الصفوف {n}: {list}.
+
+en: no time given
+tr: zaman belirtilmemiş
+ar: الوقت غير مذكور

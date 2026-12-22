@@ -461,9 +461,9 @@ en: Run the analysis to see the subgroups.
 tr: Alt grupları görmek için analizi çalıştırın.
 ar: شغّل التحليل لرؤية المجموعات الفرعية.
 
-en: Each subgroup’s pooled estimate is in Summary, and the forest plot shows the studies grouped by subgroup.
-tr: Her alt grubun birleştirilmiş tahmini Özet’te yer alır ve orman grafiği çalışmaları alt gruplara göre gruplanmış gösterir.
-ar: التقدير المجمّع لكل مجموعة فرعية في «الملخص»، ويعرض مخطط الغابة الدراسات مجمّعة حسب المجموعة الفرعية.
+en: Each subgroup’s pooled estimate is in Summary, and the forest plot shows the studies grouped by subgroup. You can customise it there.
+tr: Her alt grubun birleştirilmiş tahmini Özet’te yer alır ve orman grafiği çalışmaları alt gruplara göre gruplanmış gösterir. Onu orada özelleştirebilirsiniz.
+ar: التقدير المجمّع لكل مجموعة فرعية في «الملخص»، ويعرض مخطط الغابة الدراسات مجمّعة حسب المجموعة الفرعية. ويمكنك تخصيصه هناك.
 
 en: Open the forest plot
 tr: Orman grafiğini aç
@@ -1086,3 +1086,149 @@ ar: المحتويات
 en: Back to the contents
 tr: İçindekilere dön
 ar: العودة إلى المحتويات
+
+# ---- Customise, More analyses
+
+en: Plot settings
+tr: Grafik ayarları
+ar: إعدادات المخطط
+
+en: Most precise first
+tr: Önce en kesin olanlar
+ar: الأكثر دقة أولًا
+
+en: By {covariate}, lowest first
+tr: {covariate} sırasına göre, en düşükten başlayarak
+ar: حسب {covariate}، من الأدنى
+
+en: Added to the cumulative forest() call as written.
+tr: Kümülatif forest() çağrısına yazıldığı gibi eklenir.
+ar: يُضاف كما هو إلى استدعاء forest() التراكمي.
+
+en: The cumulative plot now matches the forest plot
+tr: Kümülatif grafik artık orman grafiğiyle eşleşiyor
+ar: أصبح المخطط التراكمي مطابقًا لمخطط الغابة
+
+en: Points
+tr: Noktalar
+ar: النقاط
+
+en: Background and text
+tr: Arka plan ve metin
+ar: الخلفية والنص
+
+en: Colour of the added studies
+tr: Eklenen çalışmaların rengi
+ar: لون الدراسات المضافة
+
+en: Size of the axis text
+tr: Eksen yazılarının boyutu
+ar: حجم نص المحاور
+
+en: Bubbles
+tr: Kabarcıklar
+ar: الفقاعات
+
+en: Bubble colour
+tr: Kabarcık rengi
+ar: لون الفقاعات
+
+en: Largest bubble
+tr: En büyük kabarcık
+ar: أكبر فقاعة
+
+en: Place of the labels
+tr: Etiketlerin yeri
+ar: موضع التسميات
+
+en: Size of the labels
+tr: Etiketlerin boyutu
+ar: حجم التسميات
+
+en: Lines
+tr: Çizgiler
+ar: الخطوط
+
+en: Regression line
+tr: Regresyon çizgisi
+ar: خط الانحدار
+
+en: Colour of the regression line
+tr: Regresyon çizgisinin rengi
+ar: لون خط الانحدار
+
+en: No-effect line
+tr: Etkisizlik çizgisi
+ar: خط انعدام التأثير
+
+en: Label of the vertical axis
+tr: Dikey eksenin etiketi
+ar: تسمية المحور الرأسي
+
+en: Horizontal axis from
+tr: Yatay eksen başlangıcı
+ar: المحور الأفقي من
+
+en: Horizontal axis to
+tr: Yatay eksen sonu
+ar: المحور الأفقي إلى
+
+en: Vertical axis from
+tr: Dikey eksen başlangıcı
+ar: المحور الرأسي من
+
+en: Vertical axis to
+tr: Dikey eksen sonu
+ar: المحور الرأسي إلى
+
+en: Z-curve
+tr: Z-eğrisi
+ar: منحنى Z
+
+en: Monitoring boundaries
+tr: İzleme sınırları
+ar: حدود المراقبة
+
+en: Conventional limits
+tr: Geleneksel sınırlar
+ar: الحدود التقليدية
+
+en: Lines and text
+tr: Çizgiler ve metin
+ar: الخطوط والنص
+
+en: Width of the Z-curve
+tr: Z-eğrisinin kalınlığı
+ar: سُمك منحنى Z
+
+en: Result above the plot
+tr: Grafiğin üstündeki sonuç
+ar: النتيجة أعلى المخطط
+
+en: Settings below the plot
+tr: Grafiğin altındaki ayarlar
+ar: الإعدادات أسفل المخطط
+
+en: Studies are added one at a time, the most precise first.
+tr: Çalışmalar, en kesin olandan başlayarak birer birer eklenir.
+ar: تُضاف الدراسات واحدة تلو الأخرى، بدءًا بالأكثر دقة.
+
+en: Studies are added one at a time in the order of {covariate}, lowest first.
+tr: Çalışmalar {covariate} sırasına göre, en düşükten başlayarak birer birer eklenir.
+ar: تُضاف الدراسات واحدة تلو الأخرى بترتيب {covariate}، من الأدنى.
+
+en: Left
+tr: Solda
+ar: يسار
+
+en: Above
+tr: Üstte
+ar: أعلى
+
+en: Right
+tr: Sağda
+ar: يمين
+
+en: Below
+tr: Altta
+ar: أسفل

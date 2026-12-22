@@ -1,7 +1,7 @@
 // Pooled: the "More analyses" tab for two-group and one-group data. Each analysis runs in R
 // on the model the page has just fitted (m, dat), and every number comes from meta,
 // metafor (meta-regression) or RTSA (trial sequential analysis).
-import { metaregCode, bubbleCode, trimfillCode, trimfillFunnelCode, cumCode, cumForestCode, tsaCode, tsaPlotCode, tsaMC, tsaAvailable, TSA_DEFAULTS } from './scenarios.js';
+import { metaregCode, bubbleCode, trimfillCode, trimfillFunnelCode, cumCode, cumForestCode, tsaCode, tsaPlotCode, tsaMC, tsaAvailable, cumSort, TSA_DEFAULTS } from './scenarios.js';
 
 export function initMore(h) {
   const { $, t, esc, fmt, fmtP, pText, ltr, smName } = h;
@@ -21,7 +21,16 @@ export function initMore(h) {
 
   const dl = key => `<div class="tools dl" data-plot="${key}">${['PNG', 'SVG', 'PDF'].map(f => `<button class="btn sm" type="button" data-fmt="${f.toLowerCase()}">${f}</button>`).join('')}</div>`;
   const sec = (id, title, body) => `<section class="more-sec" id="more-${id}" aria-labelledby="more-${id}-h"><h3 id="more-${id}-h">${esc(t(title))}</h3>${body}${h.note(NOTE[id])}</section>`;
-  const plate = key => `<figure class="plate result-plate"><div class="plot-host" id="more-${key}-host"><p class="ph">${esc(t('Drawing…'))}</p></div></figure>${dl(key)}`;
+  // The plot, with its settings beside it. The panel belongs to app.js, which owns the plot settings.
+  const plate = key => `<div class="plot-bench"><div class="plot-col"><div class="plot-bar"><span class="plot-meta"></span><button class="btn sm" type="button" id="b-more-custom" aria-controls="more-custom">${esc(t('Customise'))}</button></div>
+      <figure class="plate result-plate"><div class="plot-host" id="more-${key}-host"><p class="ph">${esc(t('Drawing…'))}</p></div></figure>${dl(key)}</div>
+      <aside class="custom" id="more-custom" aria-label="${esc(t('Plot settings'))}"></aside></div>`;
+  function panel() {
+    const box = $('more-custom'); if (!box) return;
+    box.innerHTML = h.custom(pick);
+    box.closest('.plot-bench').classList.toggle('closed', !h.customOpen());
+    $('b-more-custom').setAttribute('aria-expanded', String(h.customOpen()));
+  }
 
   function frame() {
     const f = h.fit(), m = h.cur(), scn = h.scn();
@@ -54,6 +63,7 @@ export function initMore(h) {
       <p class="readout">${t('Choose an analysis. It runs in R on the same studies and model.')}</p>
       <div class="more-pick" role="group" aria-label="${esc(t('More analyses'))}">${cards}</div>
       ${pick ? S[pick]() : `<p class="ph more-none">${esc(t('Pick one of the analyses above to see it here.'))}</p>`}`;
+    panel();
     void f;
   }
 
@@ -64,13 +74,25 @@ export function initMore(h) {
     plots[key] = { svg: h.mountSVG(host, r.value, r.size, label), size: r.size, call };
   }
 
+  const drawBubble = () => draw('bubble', bubbleCode(h.cfg()), 7, 5.6, t('Bubble plot'));
+  const drawFilled = () => draw('tf', trimfillFunnelCode(h.cfg()), 7, 5.6, t('Funnel plot with filled studies'));
+  const drawTsa = () => draw('tsa', tsaPlotCode(h.cfg()), 9, 5.5, t('Trial sequential analysis plot'));
+  // A setting of the plot has changed: draw it again and leave the rest of the tab, and the slider in your hand, alone.
+  async function restyle() {
+    if (!h.fit() || h.fit().net || h.fit().preview) return;
+    if (pick === 'cum') await cumulative();   // the order of the studies is one of its settings
+    else if (pick === 'reg' && plots.bubble) await drawBubble();
+    else if (pick === 'tf' && plots.tf) await drawFilled();
+    else if (pick === 'tsa' && plots.tsa) await drawTsa();
+  }
+
   // ---- each analysis
   function subgroup() {
     const f = h.fit(), box = $('more-sub-body'); if (!box) return;
     if (!f.subgroup) { box.innerHTML = `<p>${esc(t('Run the analysis to see the subgroups.'))}</p>`; return; }
     const G = f.subgroup;
     box.innerHTML = `<p class="readout">${t('<b>Test for subgroup differences:</b> Q = {q}, df = {df}, {p}.', { q: fmt(G.Q_b, 2), df: G.df_b, p: pText(G.p_b) })} ${t(G.p_b < 0.05 ? 'The pooled effect differs between subgroups more than chance would explain.' : 'No clear evidence that the effect differs between subgroups.')}</p>
-      <p>${t('Each subgroup’s pooled estimate is in Summary, and the forest plot shows the studies grouped by subgroup.')} <button class="linkish" type="button" data-act="forest">${esc(t('Open the forest plot'))}</button></p>`;
+      <p>${t('Each subgroup’s pooled estimate is in Summary, and the forest plot shows the studies grouped by subgroup. You can customise it there.')} <button class="linkish" type="button" data-act="forest">${esc(t('Open the forest plot'))}</button></p>`;
   }
 
   async function metareg() {
@@ -88,13 +110,13 @@ export function initMore(h) {
     box.innerHTML = `<p class="readout">${eff} ${R.R2 != null ? t('The covariate explains about {r2}% of the between-study variance (R²); τ² left over is {tau2}.', { r2: fmt(R.R2, 0), tau2: fmt(R.tau2, 4) }) : ''} ${R.k < 10 ? t('With {k} studies, meta-regression has little power; the Cochrane Handbook suggests at least 10 per covariate.', { k: R.k }) : ''}</p>
       <div class="scroll"><table class="data stack"><thead><tr>${H.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <p class="plot-meta">${esc(t(rel ? 'Coefficients are on the log scale.' : 'Coefficients are in the units of the effect measure.'))} ${esc(t('Test of the covariate: {test} = {v}, {p}.', { test: R.test === 't' ? 'F' : 'QM', v: fmt(R.QM, 2), p: pText(R.QMp) }))}</p>`;
-    await draw('bubble', bubbleCode(m), 7, 5.6, t('Bubble plot'));
+    await drawBubble();
     void f;
   }
 
   async function trimfill() {
     const m = h.cur(), f = h.fit(), box = $('more-tf-body'); if (!box) return;
-    const cannot = text => { box.innerHTML = `<p class="readout">${text}</p>`; $('more-tf').querySelectorAll('.result-plate, .dl').forEach(x => { x.hidden = true; }); plots.tf = null; };
+    const cannot = text => { box.innerHTML = `<p class="readout">${text}</p>`; $('more-tf').querySelectorAll('.plot-bench').forEach(x => { x.hidden = true; }); plots.tf = null; };
     if (f.k < 3) return cannot(t('Trim-and-fill needs at least 3 studies that can be pooled, and there are {k}.', { k: f.k }));
     const r = await h.runR(`${trimfillCode()}\ntf <<- tf\npooled_trimfill(tf, m)`);
     if (!r.ok) { box.innerHTML = `<p class="err-box">${esc(t('R could not run trim-and-fill: {error}', { error: r.error }))}</p>`; $('more-tf-host').innerHTML = ''; return; }
@@ -104,17 +126,17 @@ export function initMore(h) {
     box.innerHTML = `<p class="readout">${T.k0 > 0
       ? t('Trim-and-fill added <b>{k0}</b> hypothetical studies on the {side} of the funnel plot (open circles). The adjusted estimate is {adj}, against {orig} from the studies you entered.', { k0: T.k0, side: t(T.side === 'left' ? 'left' : 'right'), adj: ltr(ci(A)), orig: ltr(ci(O)) })
       : t('Trim-and-fill found no asymmetry to fill, so the estimate is unchanged: {orig}.', { orig: ltr(ci(O)) })} ${t('It is a sensitivity analysis: it shows what the result might be if small-study effects come from missing studies, not a corrected answer.')}</p>`;
-    await draw('tf', trimfillFunnelCode(h.cfg()), 7, 5.6, t('Funnel plot with filled studies'));
+    await drawFilled();
   }
 
   async function cumulative() {
     const m = h.cur(), f = h.fit(), box = $('more-cum-body'); if (!box) return;
-    const r = await h.runR(`${cumCode(m)}\nm.cum <<- m.cum\npooled_cum(m.cum, m)`);
+    const r = await h.runR(`${cumCode(h.cfg())}\nm.cum <<- m.cum\npooled_cum(m.cum, m)`);
     if (!r.ok) { box.innerHTML = `<p class="err-box">${esc(t('R could not run the cumulative meta-analysis: {error}', { error: r.error }))}</p>`; return; }
     const C = r.value, nv = f.null_effect;
     const sig = C.est.map((_, i) => C.lower[i] > nv || C.upper[i] < nv);
     const first = sig.findIndex((x, i) => x && sig.slice(i).every(Boolean));
-    box.innerHTML = `<p class="readout">${t('Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.')} ${['proportion', 'mean'].includes(h.scn()) ? '' : first >= 0
+    box.innerHTML = `<p class="readout">${t({ seTE: 'Studies are added one at a time, the most precise first.', 'dat$cov': 'Studies are added one at a time in the order of {covariate}, lowest first.' }[cumSort(h.cfg())] || 'Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.', { covariate: esc(m.labels.cov || t('the covariate')) })} ${['proportion', 'mean'].includes(h.scn()) ? '' : first >= 0
       ? t('The pooled result has excluded no effect since <b>{study}</b> was added ({n} of {k} studies).', { study: esc(C.studlab[first]), n: first + 1, k: C.studlab.length })
       : t('The pooled result does not yet clearly exclude no effect.')}</p>`;
     await draw('cum', cumForestCode(h.cfg()), 0, 0, t('Cumulative forest plot'), true);
@@ -150,7 +172,7 @@ export function initMore(h) {
       <p class="readout">${verdict} ${ci}</p>
       ${T.warnings?.length ? `<div class="notes"><p><b>${esc(t('Notes from RTSA'))}</b></p>${T.warnings.map(w => `<p dir="ltr">${esc(w)}</p>`).join('')}</div>` : ''}`;
     $('more-tsa-plot').hidden = false;
-    await draw('tsa', tsaPlotCode(h.cfg()), 9, 5.5, t('Trial sequential analysis plot'));
+    await drawTsa();
     const again = $('more').querySelector('[data-act="tsa"]'); if (again) again.textContent = t('Run again');   // gone if another analysis was picked meanwhile
   }
 
@@ -205,5 +227,5 @@ export function initMore(h) {
   });
 
   const choose = k => { pick = k; try { localStorage.setItem('pooled.more', k); } catch { /* fine */ } };   // the next render shows it
-  return { render, choose, reset: () => { tsaOn = false; } };
+  return { render, restyle, panel, choose, reset: () => { tsaOn = false; } };
 }

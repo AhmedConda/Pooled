@@ -291,6 +291,18 @@ export const PLOT_DEFAULTS = {
   loo_col_diamond: '#bebebe', loo_col_diamond_lines: '#000000', loo_col_predict: '#ff0000',
   loo_squaresize: 0.8, loo_lwd: 1, loo_spacing: 1, loo_plotwidth: 6,
   loo_xlim_lo: '', loo_xlim_hi: '', loo_at: '', loo_ref: '', loo_extra: '',
+  // The plots under More analyses. Cumulative: meta's own defaults, as for leave-one-out.
+  cum_sort: 'entered', cum_type: 'square', cum_prediction: true,
+  cum_show_pval: true, cum_show_tau2: true, cum_show_tau: true, cum_show_I2: true,
+  cum_smlab: '', cum_font: 'sans', cum_fontsize: 12, cum_digits: 2,
+  cum_col_bg: '#bebebe', cum_col_border: '#bebebe', cum_col: '#000000',
+  cum_col_diamond: '#bebebe', cum_col_diamond_lines: '#000000', cum_col_predict: '#ff0000',
+  cum_squaresize: 0.8, cum_lwd: 1, cum_spacing: 1, cum_plotwidth: 6,
+  cum_xlim_lo: '', cum_xlim_hi: '', cum_at: '', cum_ref: '', cum_extra: '',
+  tf_contour: false, tf_studlab: false, tf_col: '#1b1d22', tf_col_fill: '#1b1d22', tf_pch: 21, tf_cex: 1.2, tf_text: 1,
+  bub_col: '#8c1c24', bub_max: 5, bub_studlab: true, bub_labsize: 0.7, bub_pos: 2, bub_regline: true, bub_col_line: '#000000', bub_lwd: 1, bub_ref: true,
+  bub_ylab: '', bub_text: 1, bub_xlim_lo: '', bub_xlim_hi: '', bub_ylim_lo: '', bub_ylim_hi: '',
+  tsa_col_z: '#000000', tsa_col_bound: '#ff0000', tsa_col_naive: '#006400', tsa_lwd: 0.25, tsa_text: 1, tsa_head: true, tsa_note: true,
 };
 
 // Settings whose meta default depends on another setting. The sliders show these values, and a value
@@ -300,9 +312,10 @@ export const AUTO = {
   plotwidth: p => ({ JAMA: 8, ggplot: 10.5 }[p.layout] || 6),
   fs_heading: p => +p.fontsize,
   loo_squaresize: p => +(0.8 / (+p.loo_spacing || 1)).toFixed(2),
+  cum_squaresize: p => +(0.8 / (+p.cum_spacing || 1)).toFixed(2),
 };
 // Which setting each automatic one follows.
-export const AUTO_DRIVER = { spacing: 'squaresize', layout: 'plotwidth', fontsize: 'fs_heading', loo_spacing: 'loo_squaresize' };
+export const AUTO_DRIVER = { spacing: 'squaresize', layout: 'plotwidth', fontsize: 'fs_heading', loo_spacing: 'loo_squaresize', cum_spacing: 'cum_squaresize' };
 const isAuto = (p, k) => Math.abs(+p[k] - AUTO[k](p)) < 0.006;
 // Another layout. ggplot2 and meta's forest() start from different colours, so colours still at the start
 // of one move to the start of the other; colours you picked stay.
@@ -317,18 +330,30 @@ export function relayout(p, layout) {
   return out;
 }
 // Fill every automatic setting not named in `given` from the settings it follows.
-export function withAuto(p, given = {}) { for (const k of Object.keys(AUTO)) if (!(k in given)) p[k] = AUTO[k](p); return p; }
+// An analysis or theme from before the plots under More analyses had settings keeps the look it had: those plots took
+// their points from the funnel plot, their font from the forest plot and their colours from a theme with a page colour.
+export function withAuto(p, given = {}) {
+  for (const k of Object.keys(AUTO)) if (!(k in given)) p[k] = AUTO[k](p);
+  return fillMore(p, given);
+}
+export function fillMore(p, given) {
+  const m = moreLook(p), old = pageOf(p) ? Object.keys(m) : ['tf_col', 'tf_col_fill', 'cum_font'];
+  for (const k of old) if (!(k in given)) p[k] = m[k];
+  if (!('tf_cex' in given)) p.tf_cex = p.funnel_cex;
+  return p;
+}
+// The settings that differ from the start, for a saved analysis or theme. Those that withAuto() would fill in are always named.
+export function plotDiff(p) { const named = new Set([...Object.keys(moreLook(p)), 'tf_cex']); return Object.fromEntries(Object.entries(p).filter(([k, v]) => PLOT_DEFAULTS[k] !== v || named.has(k))); }
 
 // The colours of the page, the words and the axis, when they are not black on white. meta and netmeta cannot set them, so
 // their plots are drawn through on_page() (onpage.R); base R plots take them from par().
 export function pageOf(p) { return p && ['col_paper', 'col_ink', 'col_mute'].some(k => p[k] && p[k] !== PLOT_DEFAULTS[k]) ? { paper: p.col_paper, ink: p.col_ink, mute: p.col_mute } : null; }
-export function onPage(p, call, accent) { const c = pageOf(p); return c ? `on_page(${call},\n  paper = ${rStr(c.paper)}, ink = ${rStr(c.ink)}, mute = ${rStr(c.mute)}${accent ? `, accent = ${rStr(accent)}` : ''})` : call; }
+export function onPage(p, call, accent, keep) { const c = pageOf(p); return c ? `on_page(${call},\n  paper = ${rStr(c.paper)}, ink = ${rStr(c.ink)}, mute = ${rStr(c.mute)}${accent ? `, accent = ${rStr(accent)}` : ''}${keep ? `, keep = ${rVec(keep)}` : ''})` : call; }
 function basePage(p, call) { const c = pageOf(p); return c ? `par(bg = ${rStr(c.paper)}, fg = ${rStr(c.mute)}, col = ${rStr(c.ink)}, col.axis = ${rStr(c.mute)}, col.lab = ${rStr(c.ink)}, col.main = ${rStr(c.ink)})\n${call}` : call; }
 // One colour laid thinly over another, for shading.
 const over = (paper, col, a) => `#${[1, 3, 5].map(i => Math.round(parseInt(paper.slice(i, i + 2), 16) * (1 - a) + parseInt(col.slice(i, i + 2), 16) * a).toString(16).padStart(2, '0')).join('')}`;
-// The forest plots without settings of their own (cumulative, network) take the theme's colours.
-const themeCols = (p, loo) => (pageOf(p) ? [...(loo ? [['col', 'col_study'], ['col.bg', 'col_square'], ['col.border', 'col_square'], ['col.bg.predict', 'col_predict'], ['col.border.predict', 'col_predict'], ['col.predict', 'col_predict'], ['col.predict.lines', 'col_predict']]
-  : [['col.study', 'col_study'], ['col.square', 'col_square'], ['col.square.lines', 'col_square']]), ['col.diamond', 'col_diamond'], ['col.diamond.lines', 'col_diamond']].map(([arg, k]) => `${arg} = ${rStr(p[k])}`) : []);
+// The forest plots without settings of their own (network) take the theme's colours.
+const themeCols = p => (pageOf(p) ? [['col.study', 'col_study'], ['col.square', 'col_square'], ['col.square.lines', 'col_square'], ['col.diamond', 'col_diamond'], ['col.diamond.lines', 'col_diamond']].map(([arg, k]) => `${arg} = ${rStr(p[k])}`) : []);
 
 // Leave-one-out settings that mirror a forest plot setting (used by themes and "Match the forest plot").
 export const LOO_FROM_FOREST = {
@@ -336,6 +361,20 @@ export const LOO_FROM_FOREST = {
   loo_col_diamond: 'col_diamond', loo_col_diamond_lines: 'col_diamond_lines', loo_col_predict: 'col_predict',
   loo_font: 'font', loo_fontsize: 'fontsize', loo_digits: 'digits',
 };
+
+// The same for the plots under More analyses: what a theme gives them.
+export const CUM_FROM_FOREST = Object.fromEntries(Object.entries(LOO_FROM_FOREST).map(([l, f]) => [l.replace('loo_', 'cum_'), f]));
+export function moreLook(p) {
+  const pg = pageOf(p), d = PLOT_DEFAULTS;
+  return {
+    ...Object.fromEntries(Object.entries(CUM_FROM_FOREST).map(([c, f]) => [c, p[f]])), tf_col: p.funnel_col, tf_col_fill: p.funnel_col,
+    bub_col: pg ? p.col_diamond : d.bub_col, bub_col_line: pg ? pg.ink : d.bub_col_line,
+    tsa_col_z: pg ? pg.ink : d.tsa_col_z, tsa_col_bound: pg ? p.col_diamond : d.tsa_col_bound, tsa_col_naive: pg ? pg.mute : d.tsa_col_naive,
+  };
+}
+
+// A colour still at its start, chosen for a white page, takes the theme's on another one.
+const onTheme = (p, pg) => (pg ? { ...p, ...Object.fromEntries(Object.entries(moreLook(p)).filter(([k]) => /^(bub|tsa)_/.test(k) && p[k] === PLOT_DEFAULTS[k])) } : p);
 
 // --- Plot language ----------------------------------------------------------
 // The words meta draws in the plots, for the plot language the user picks.
@@ -349,7 +388,7 @@ const PT = {
     het: 'Heterojenite: ', overall: 'Genel etki testi: ', overallC: 'Genel etki testi (ortak etki): ', overallR: 'Genel etki testi (rastgele etkiler): ',
     tot: 'Toplam', totC: 'Toplam (ortak etki)', totR: 'Toplam (rastgele etkiler)',
     totCI: 'Toplam (%95 GA)', totCCI: 'Toplam (ortak etki, %95 GA)', totRCI: 'Toplam (rastgele etkiler, %95 GA)',
-    pval: 'P değeri', se: 'Standart hata', omitting: 'Hariç: ', loo: 'Birini dışarıda bırakma', prop: 'Oran',
+    pval: 'P değeri', se: 'Standart hata', omitting: 'Hariç: ', loo: 'Birini dışarıda bırakma', adding: 'Eklenen: ', cum: 'Kümülatif meta-analiz', prop: 'Oran',
     fixed: 'Sabit', rnd: 'Rastgele', fixrnd: 'Sabit + Rastgele',
     sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı' },
     funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama' },
@@ -363,7 +402,7 @@ const PT = {
     het: 'عدم التجانس: ', overall: 'اختبار التأثير الكلي: ', overallC: 'اختبار التأثير الكلي (المشترك): ', overallR: 'اختبار التأثير الكلي (العشوائي): ',
     tot: 'المجموع', totC: 'المجموع (التأثير المشترك)', totR: 'المجموع (التأثيرات العشوائية)',
     totCI: 'المجموع (فترة الثقة 95%)', totCCI: 'المجموع (المشترك، فترة الثقة 95%)', totRCI: 'المجموع (العشوائي، فترة الثقة 95%)',
-    pval: 'القيمة الاحتمالية', se: 'الخطأ المعياري', omitting: 'باستثناء ', loo: 'حذف دراسة في كل مرة', prop: 'النسبة',
+    pval: 'القيمة الاحتمالية', se: 'الخطأ المعياري', omitting: 'باستثناء ', loo: 'حذف دراسة في كل مرة', adding: 'بإضافة ', cum: 'التحليل التلوي التراكمي', prop: 'النسبة',
     fixed: 'ثابت', rnd: 'عشوائي', fixrnd: 'ثابت + عشوائي',
     sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر' },
     funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي' },
@@ -576,18 +615,17 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
 }
 
 const funnelLines = pg => [`col.common = ${rStr(pg.mute)}`, `col.random = ${rStr(pg.mute)}`, `col.ref = ${rStr(pg.mute)}`];
+const contours = pg => ['contour = c(0.9, 0.95, 0.99)', `col.contour = ${pg ? rVec([0.24, 0.15, 0.07].map(x => over(pg.paper, pg.mute, x))) : 'c("#d9d3c7", "#e7e2d8", "#f3f0ea")'}`];
+function funnelWords(st) {
+  const L = plotText(st.plot), x = st.labels?.xlab || (L && (L.funnel[st.sm] || L.sm[st.sm]));
+  return [...(x ? [`xlab = ${rStr(x)}`] : []), ...(L ? [`ylab = ${rStr(L.se)}`] : [])];
+}
 export function funnelCode(st) {
   const p = st.plot, a = ['m'], pg = pageOf(p);
-  if (p.funnel_contour) a.push('contour = c(0.9, 0.95, 0.99)', `col.contour = ${pg ? rVec([0.24, 0.15, 0.07].map(x => over(pg.paper, pg.mute, x))) : 'c("#d9d3c7", "#e7e2d8", "#f3f0ea")'}`);
+  if (p.funnel_contour) a.push(...contours(pg));
   if (p.funnel_studlab) a.push('studlab = TRUE');
   a.push(`pch = ${p.funnel_pch}`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
-  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
-  const L = plotText(p);
-  if (L) {
-    const x = L.funnel[st.sm] || L.sm[st.sm];
-    if (!st.labels?.xlab && x) a.push(`xlab = ${rStr(x)}`);
-    a.push(`ylab = ${rStr(L.se)}`);
-  }
+  a.push(...funnelWords(st));
   if (p.font !== 'sans') a.push(`family = ${rStr(p.font)}`);
   if (pg) a.push(...funnelLines(pg));
   return basePage(p, `funnel(${a.join(', ')})`);
@@ -606,50 +644,51 @@ export function looCode(st) {
 }
 
 export const looHasP = st => !['proportion', 'mean'].includes(st.scn);
-export function looForestCode(st) {
-  const p = st.plot, d = PLOT_DEFAULTS, a = ['m.inf'];
-  const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
+// Leave-one-out and cumulative results are drawn by the same forest(), with settings of their own (loo_, cum_).
+function resultsForestCode(st, pre, obj, word, title) {
+  const p = st.plot, d = PLOT_DEFAULTS, a = [obj], v = k => p[pre + k];
+  const set = (k, code) => { if (v(k) !== d[pre + k] && v(k) !== '' && v(k) != null) a.push(code); };
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
-  if (p.loo_smlab && p.loo_smlab.trim()) a.push(`smlab = ${rStr(p.loo_smlab.trim())}`);
-  // metainf() has no p value column for one-group data (no null hypothesis to test).
+  if (v('smlab') && v('smlab').trim()) a.push(`smlab = ${rStr(v('smlab').trim())}`);
+  // metainf() and metacum() have no p value column for one-group data (no null hypothesis to test).
   const cols = looHasP(st) ? ['pval', 'tau2', 'tau', 'I2'] : ['tau2', 'tau', 'I2'];
-  const extra = cols.filter(c => p['loo_show_' + c] !== false);
+  const extra = cols.filter(c => v('show_' + c) !== false);
   if (extra.length < cols.length) a.push(`rightcols = c(${['effect', 'ci', ...extra].map(rStr).join(', ')})`);
-  if (st.prediction && p.loo_prediction === false) a.push('prediction = FALSE');
-  if (p.loo_type === 'diamond') a.push('type = "diamond"');
-  if (p.loo_xlim_lo !== '' && p.loo_xlim_hi !== '' && !Number.isNaN(+p.loo_xlim_lo) && !Number.isNaN(+p.loo_xlim_hi)) a.push(`xlim = c(${+p.loo_xlim_lo}, ${+p.loo_xlim_hi})`);
-  const at = csv(p.loo_at); if (at.length > 1) a.push(`at = c(${at.join(', ')})`);
-  if (p.loo_ref !== '' && !Number.isNaN(+p.loo_ref)) a.push(`ref = ${+p.loo_ref}`);
-  if (p.loo_font && p.loo_font !== 'sans') a.push(`fontfamily = ${rStr(p.loo_font)}`);
-  set('loo_fontsize', `fontsize = ${p.loo_fontsize}`);
-  set('loo_digits', `digits = ${p.loo_digits}`);
-  if (!isAuto(p, 'loo_squaresize')) a.push(`squaresize = ${p.loo_squaresize}`);
-  set('loo_lwd', `lwd = ${p.loo_lwd}`);
-  set('loo_spacing', `spacing = ${p.loo_spacing}`);
-  set('loo_plotwidth', `plotwidth = "${p.loo_plotwidth}cm"`);
-  set('loo_col_bg', `col.bg = ${rStr(p.loo_col_bg)}`);
-  set('loo_col_border', `col.border = ${rStr(p.loo_col_border)}`);
-  set('loo_col', `col = ${rStr(p.loo_col)}`);
-  set('loo_col_diamond', `col.diamond = ${rStr(p.loo_col_diamond)}`);
-  set('loo_col_diamond_lines', `col.diamond.lines = ${rStr(p.loo_col_diamond_lines)}`);
-  if (pageOf(p)) a.push(`col.predict = ${rStr(p.loo_col_predict)}`, `col.predict.lines = ${rStr(p.loo_col_predict)}`);
-  if (p.loo_col_predict !== d.loo_col_predict) a.push(`col.bg.predict = ${rStr(p.loo_col_predict)}`, `col.border.predict = ${rStr(p.loo_col_predict)}`);
+  if (st.prediction && v('prediction') === false) a.push('prediction = FALSE');
+  if (v('type') === 'diamond') a.push('type = "diamond"');
+  if (v('xlim_lo') !== '' && v('xlim_hi') !== '' && !Number.isNaN(+v('xlim_lo')) && !Number.isNaN(+v('xlim_hi'))) a.push(`xlim = c(${+v('xlim_lo')}, ${+v('xlim_hi')})`);
+  const at = csv(v('at')); if (at.length > 1) a.push(`at = c(${at.join(', ')})`);
+  if (v('ref') !== '' && !Number.isNaN(+v('ref'))) a.push(`ref = ${+v('ref')}`);
+  if (v('font') && v('font') !== 'sans') a.push(`fontfamily = ${rStr(v('font'))}`);
+  set('fontsize', `fontsize = ${v('fontsize')}`);
+  set('digits', `digits = ${v('digits')}`);
+  if (!isAuto(p, pre + 'squaresize')) a.push(`squaresize = ${v('squaresize')}`);
+  set('lwd', `lwd = ${v('lwd')}`);
+  set('spacing', `spacing = ${v('spacing')}`);
+  set('plotwidth', `plotwidth = "${v('plotwidth')}cm"`);
+  set('col_bg', `col.bg = ${rStr(v('col_bg'))}`);
+  set('col_border', `col.border = ${rStr(v('col_border'))}`);
+  set('col', `col = ${rStr(v('col'))}`);
+  set('col_diamond', `col.diamond = ${rStr(v('col_diamond'))}`);
+  set('col_diamond_lines', `col.diamond.lines = ${rStr(v('col_diamond_lines'))}`);
+  if (v('col_predict') !== d[pre + 'col_predict']) a.push(`col.predict = ${rStr(v('col_predict'))}`, `col.predict.lines = ${rStr(v('col_predict'))}`, `col.bg.predict = ${rStr(v('col_predict'))}`, `col.border.predict = ${rStr(v('col_predict'))}`);
   const L = plotText(p);
-  let pre = '';
+  let words = '';
   if (L) {
-    // metainf() names each row "Omitting <study>"; say it in the plot language.
-    pre = `m.inf$studlab <- sub("^Omitting ", ${rStr(L.omitting)}, m.inf$studlab)\n`;
-    if (!/\b(left|right)(cols|labs)\b/.test(p.loo_extra || '')) {
+    // metainf() names each row "Omitting <study>" and metacum() "Adding <study>"; say it in the plot language.
+    words = `${obj}$studlab <- sub("^${word} ", ${rStr(L[word === 'Adding' ? 'adding' : 'omitting'])}, ${obj}$studlab)\n`;
+    if (!/\b(left|right)(cols|labs)\b/.test(v('extra') || '')) {
       a.push(`leftlabs = ${rStr(L.study)}`);
       a.push(`rightlabs = ${rVec(['effect', 'ci', ...extra].map(c => (c === 'ci' ? L.cipi : c === 'pval' ? L.pval : null)))}`);
     }
-    if (!(p.loo_smlab && p.loo_smlab.trim())) a.push(`smlab = ${rStr(L.loo)}`);
+    if (!(v('smlab') && v('smlab').trim())) a.push(`smlab = ${rStr(L[title])}`);
     a.push(st.random ? `text.random = ${rStr(L.random)}` : `text.common = ${rStr(L.common)}`);
-    if (st.random && st.prediction && p.loo_prediction !== false) a.push(`text.predict = ${rStr(L.predict)}`);
+    if (st.random && st.prediction && v('prediction') !== false) a.push(`text.predict = ${rStr(L.predict)}`);
   }
-  if (p.loo_extra && p.loo_extra.trim()) a.push(p.loo_extra.trim().replace(/^,|,$/g, ''));
-  return pre + onPage(p, a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`);
+  if (v('extra') && v('extra').trim()) a.push(v('extra').trim().replace(/^,|,$/g, ''));
+  return words + onPage(p, a.length > 2 ? `forest(${a.join(',\n       ')})` : `forest(${a.join(', ')})`);
 }
+export const looForestCode = st => resultsForestCode(st, 'loo_', 'm.inf', 'Omitting', 'loo');
 
 // Draw a ggplot2 figure and say how to save it at its own size (cairo_pdf keeps letters such as τ).
 export const panelScript = (code, name, paper = 'white') => [`figure <- ${code}`, 'print(figure)', 'size <- attr(figure, "forest")',
@@ -704,29 +743,39 @@ const MORE_TXT = {
   ar: ['تحليل المجموعات الفرعية: يجمع النموذج أعلاه كل مجموعة فرعية ويختبر الفرق بينها', 'الانحدار التلوي على المتغيّر المصاحب', 'مخطط الفقاعات للانحدار التلوي', 'التشذيب والملء: يصحّح عدم تماثل مخطط القمع بإضافة الدراسات المفقودة', 'التحليل التلوي التراكمي، بإضافة الدراسات بترتيب الجدول', 'تحليل التجارب المتتابعة (يتطلب حزمة RTSA)', 'عنوان المخطط: التقدير النهائي مع فترته الخاصة، لا فترة التقدير وقت تجاوز الحد'],
 };
 export function metaregCode(st) { return `mr <- metareg(m, ~ cov)`; }
+// Base R plots: larger or smaller words on the axes.
+const axisText = x => (+x && +x !== 1 ? [`cex.axis = ${+x}`, `cex.lab = ${+x}`] : []);
+const range2 = (p, k) => { const lo = p[k + '_lo'], hi = p[k + '_hi']; return lo !== '' && hi !== '' && Number.isFinite(+lo) && Number.isFinite(+hi) && +lo < +hi ? `c(${+lo}, ${+hi})` : null; };
 export function bubbleCode(st) {
-  const L = st.labels || {}, a = ['mr'], pg = pageOf(st.plot);
+  const L = st.labels || {}, pg = pageOf(st.plot), p = onTheme(st.plot, pg), a = ['mr'], T = plotText(p), ylab = p.bub_ylab.trim() || T?.sm[st.sm] || T?.funnel[st.sm];
   if (L.cov) a.push(`xlab = ${rStr(L.cov)}`);
+  if (ylab) a.push(`ylab = ${rStr(ylab)}`);
   // A little room either side, so the outermost bubbles are not cut off.
-  a.push('xlim = range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))', ...(pg ? [`col = ${rStr(st.plot.col_diamond)}`, `bg = ${rStr(over(pg.paper, st.plot.col_diamond, 0.33))}`, `col.line = ${rStr(pg.ink)}`, `col.ref = ${rStr(pg.mute)}`] : ['col = "#8c1c24"', 'bg = "#8c1c2455"']), 'studlab = TRUE', 'cex.studlab = 0.7');
-  return basePage(st.plot, `bubble(${a.join(', ')})`);
+  a.push(`xlim = ${range2(p, 'bub_xlim') || 'range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))'}`);
+  if (range2(p, 'bub_ylim')) a.push(`ylim = ${range2(p, 'bub_ylim')}`);
+  a.push(`col = ${rStr(p.bub_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.bub_col, 0.33) : p.bub_col + '55')}`);
+  if (+p.bub_max !== PLOT_DEFAULTS.bub_max) a.push(`max.cex = ${+p.bub_max}`);
+  if (!p.bub_regline) a.push('regline = FALSE');
+  else { if (p.bub_col_line !== PLOT_DEFAULTS.bub_col_line) a.push(`col.line = ${rStr(p.bub_col_line)}`); if (+p.bub_lwd !== 1) a.push(`lwd = ${+p.bub_lwd}`); }
+  if (!p.bub_ref) a.push('ref = NA'); else if (pg) a.push(`col.ref = ${rStr(pg.mute)}`);
+  a.push(...(p.bub_studlab ? ['studlab = TRUE', `cex.studlab = ${+p.bub_labsize}`, ...(+p.bub_pos !== 2 ? [`pos.studlab = ${+p.bub_pos}`] : [])] : []), ...axisText(p.bub_text));
+  return basePage(p, `bubble(${a.join(', ')})`);
 }
 export function trimfillCode() { return 'tf <- trimfill(m)'; }
+const OPEN = { 21: 1, 22: 0, 23: 5, 24: 2 };   // the same shapes, not filled in, for the studies that were added
 export function trimfillFunnelCode(st) {
-  const p = st.plot, a = ['tf'];
-  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
-  a.push(`pch = ifelse(tf$trimfill, 1, 21)`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
-  if (pageOf(p)) a.push(...funnelLines(pageOf(p)));
+  const p = st.plot, a = ['tf'], pg = pageOf(p);
+  if (p.tf_contour) a.push(...contours(pg));
+  if (p.tf_studlab) a.push('studlab = TRUE');
+  a.push(...funnelWords(st));
+  a.push(`pch = ifelse(tf$trimfill, ${OPEN[p.tf_pch] ?? 1}, ${+p.tf_pch})`, `bg = ${rStr(p.tf_col)}`, `col = ${p.tf_col_fill === p.tf_col ? rStr(p.tf_col) : `ifelse(tf$trimfill, ${rStr(p.tf_col_fill)}, ${rStr(p.tf_col)})`}`, `cex = ${+p.tf_cex}`, ...axisText(p.tf_text));
+  if (pg) a.push(...funnelLines(pg));
   return basePage(p, `funnel(${a.join(', ')})`);
 }
-export function cumCode(st) { return `m.cum <- metacum(m, pooled = "${st.random ? 'random' : 'common'}")`; }
-export function cumForestCode(st) {
-  const a = ['m.cum'];
-  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
-  if (st.plot.font !== 'sans') a.push(`fontfamily = ${rStr(st.plot.font)}`);
-  a.push(...themeCols(st.plot, true));
-  return onPage(st.plot, `forest(${a.join(', ')})`);
-}
+// The order in which the studies are added.
+export const cumSort = st => { const v = st.plot?.cum_sort; return v === 'precision' ? 'seTE' : v === 'cov' && st.use_cov ? 'dat$cov' : null; };
+export function cumCode(st) { const by = cumSort(st); return `m.cum <- metacum(m, pooled = "${st.random ? 'random' : 'common'}"${by ? `, sortvar = ${by}` : ''})`; }
+export const cumForestCode = st => resultsForestCode(st, 'cum_', 'm.cum', 'Adding', 'cum');
 // Trial sequential analysis settings, with defaults.
 export const TSA_DEFAULTS = { alpha: 0.05, power: 0.9, mc: '', adj: 'D2', ran: false };
 export const tsaAvailable = (scn, sm) => (scn === 'binary' && ['RR', 'OR', 'RD'].includes(sm)) || (scn === 'continuous' && sm === 'MD');
@@ -758,7 +807,7 @@ function moreScript(scn, st, k) {
   // Trial sequential analysis needs an extra package, so it is in the script only once you have run it.
   if (tsaAvailable(scn, st.sm) && st.tsa?.ran) {
     if (tsaMC(scn, st) == null) out.push(c(5), '# Set mc to the smallest mean difference worth detecting, then remove the # signs:', ...['install.packages("RTSA")', 'library(RTSA)', ...tsaCode(scn, { ...st, tsa: { ...(st.tsa || {}), mc: 0 } }).replace('mc = 0,', 'mc = ...,').split('\n'), 'tsa', 'plot(tsa)'].map(x => '# ' + x), '');
-    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', c(6), pageOf(st.plot) ? tsaPlotCode(st) : `${TSA_HEADING}\nplot(tsa)`, '');
+    else out.push(c(5), '# install.packages("RTSA")', 'library(RTSA)', tsaCode(scn, st), 'tsa', c(6), tsaPlotCode(st), '');
   }
   return out;
 }
@@ -794,7 +843,16 @@ export function netsplitForestCode(st) { return onPage(st?.plot, `forest(${['net
 // Once a boundary is crossed, plot() heads the graph with the final estimate beside the interval of another one, the
 // median unbiased estimate from that moment (print() gives the pair). Without it, the heading keeps the final interval.
 const TSA_HEADING = 'tsa$results$seq_inf[c("median_unbiased", "median_unbiased_z")] <- NULL';
-export function tsaPlotCode(st) { return `${TSA_HEADING}\n` + onPage(st?.plot, 'print(plot(tsa))', st?.plot?.col_diamond); }
+// RTSA draws with ggplot2 and has no settings for its look, so they are changed on the finished plot.
+export function tsaPlotCode(st) {
+  const d = PLOT_DEFAULTS, pg = pageOf(st.plot), p = onTheme(st.plot, pg), g = 'ggplot2::', x = +p.tsa_text || 1, add = [];
+  const cols = ['tsa_col_bound', 'tsa_col_naive', 'tsa_col_z'], own = pg || cols.some(k => p[k] !== d[k]);
+  if (own) add.push(`${g}scale_colour_manual(name = "", values = c(aline = ${rStr(p.tsa_col_bound)}, naiveline = ${rStr(p.tsa_col_naive)}, zline = ${rStr(p.tsa_col_z)}),\n    labels = c("alpha boundaries", "naive boundaries", "z scores"))`);
+  if (x !== 1) add.push(`${g}theme(${[['axis.title.x', 10], ['axis.title.y', 10], ['axis.text.x', 9], ['axis.text.y', 9], ['legend.text', 9], ['plot.tag', 9], ['plot.caption', 8]].map(([k, n]) => `${k} = ${g}element_text(size = ${+(n * x).toFixed(1)})`).join(', ')}, plot.margin = ${g}margin(${(1.4 * x - 0.4).toFixed(2)}, 0.1, 0.1, 0.1, "cm"))`);   // room above for the heading
+  const off = [...(p.tsa_head ? [] : ['tag = NULL']), ...(p.tsa_note ? [] : ['caption = NULL'])]; if (off.length) add.push(`${g}labs(${off.join(', ')})`);
+  const lwd = +p.tsa_lwd !== d.tsa_lwd ? `for (i in which(vapply(p.tsa$layers, function(l) inherits(l$geom, "GeomLine") && grepl("zline", deparse(l$mapping$colour)[1]), NA))) p.tsa$layers[[i]]$aes_params$linewidth <- ${+p.tsa_lwd}\n` : '';
+  return `${TSA_HEADING}\np.tsa <- plot(tsa)\ny.axis <- p.tsa$scales$get_scales("y"); y.axis$name <- "Cumulative Z-score"   # RTSA writes Cummulative\n${lwd}${add.length ? `p.tsa <- p.tsa + ${add.join(' +\n  ')}\n` : ''}` + onPage(p, 'print(p.tsa)', p.tsa_col_bound, cols.map(k => p[k]));
+}
 const NET_TXT = {
   en: ['Network meta-analysis script written by Pooled on {date}', '{name}: netmeta(){ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Arm-level data to one row per comparison, then the network model', 'Network graph: line width is the number of studies', 'Forest plot against the reference, best P-score first', 'League table of every pair of treatments', 'Ranking by P-score', 'Consistency: direct against indirect evidence, and the design-by-treatment decomposition'],
   tr: ['Pooled tarafından {date} tarihinde yazılan ağ meta-analizi betiği', '{name}: netmeta(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Kol düzeyindeki veriler karşılaştırma başına bir satıra, ardından ağ modeli', 'Ağ grafiği: çizgi kalınlığı çalışma sayısıdır', 'Referansa karşı orman grafiği, en yüksek P-skoru önce', 'Her tedavi çiftinin lig tablosu', 'P-skoruna göre sıralama', 'Tutarlılık: doğrudan ve dolaylı kanıt, tasarım-tedavi ayrıştırması'],

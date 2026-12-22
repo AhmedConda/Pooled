@@ -3,7 +3,8 @@
 # colours given as "#rrggbb" stay as they are.
 #   accent: for a plot whose colours cannot be chosen (RTSA's). Then every colour changes: red becomes the accent, and
 #   the others move towards the text colour until they stand out from the page.
-on_page <- function(plot, paper, ink, mute, accent = NULL) {
+#   keep: colours that stay all the same, because they were chosen.
+on_page <- function(plot, paper, ink, mute, accent = NULL, keep = NULL) {
   size <- grDevices::dev.size(); here <- grDevices::dev.cur()
   grDevices::pdf(NULL, width = size[1], height = size[2])   # drawn out of sight first, so that only one page is made
   drawn <- suppressWarnings(tryCatch({ force(plot); grid::grid.grab() }, finally = grDevices::dev.off()))
@@ -12,7 +13,7 @@ on_page <- function(plot, paper, ink, mute, accent = NULL) {
   contrast <- function(a, b) { l <- sort(c(light(a), light(b))); (l[2] + 0.05) / (l[1] + 0.05) }
   page <- grDevices::col2rgb(paper)[, 1]
   swap <- function(col, base, fill = FALSE) vapply(col, function(x) {
-    if (is.na(x) || x == "transparent" || (is.null(accent) && grepl("^#[0-9A-Fa-f]{6}$", x))) return(as.character(x))
+    if (is.na(x) || x == "transparent" || tolower(substr(x, 1, 7)) %in% tolower(keep) || (is.null(accent) && grepl("^#[0-9A-Fa-f]{6}$", x))) return(as.character(x))
     v <- grDevices::col2rgb(x, alpha = TRUE)[, 1]; rgb <- v[1:3]
     if (v[4] == 0) return(as.character(x))
     if (diff(range(rgb)) <= 3) {

@@ -5,8 +5,8 @@
 <table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
 <script type="module">
 // Uses the Analyze page as a person would (paste, change the model, read the screen) and asks R directly where a number
-// matters. Part 1 needs no R; ?quick stops after it. With R it takes about two minutes. ?net adds trial sequential
-// analysis, whose package (RTSA) comes from the network (?cdn on localhost).
+// matters. Part 1 needs no R; ?quick stops after it. With R it takes about five minutes: open ?part=1 and ?part=2
+// at once to finish sooner. ?net adds trial sequential analysis, whose package (RTSA) comes from the network (?cdn on localhost).
 // Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
 import * as S from '../assets/scenarios.js';
 import { previewFit } from '../assets/preview.js';
@@ -14,7 +14,8 @@ import { isHeader } from '../assets/table.js';
 let pass = 0; const fails = [];
 const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
 const near = (label, got, want, tol = 1e-6) => check(label, got, want, typeof got === 'number' && Math.abs(got - want) <= tol);
-const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const part = +new URLSearchParams(location.search).get('part'); let skip = false;
+const step = async (label, fn) => { if (skip) return; try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (fn, ms = 120000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(100)) { const v = fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
 const kept = { ...localStorage };
@@ -56,6 +57,19 @@ await step('model code', () => {
   check('no test in the script for ready-made odds ratios', /metabias\(/.test(script('generic', lines, { sm: 'OR' })), false);
   check('Egger for hazard ratios', /^metabias\(m, method\.bias = "Egger"\)/m.test(script('generic', lines, { sm: 'HR' })), true);
   check('scripts keep the defaults of meta 8', /packageVersion\("meta"\) >= "9\.0"\) settings\.meta\("meta8"\)/.test(script('binary', BCG)), true);
+});
+await step('more analyses: settings in the code', () => {
+  const st = (over = {}, m = {}) => setup('binary', { labels: {}, ...m, plot: { ...S.PLOT_DEFAULTS, ...over } });
+  check('cumulative: nothing written until a setting is changed', S.cumForestCode(st()), 'forest(m.cum)');
+  check('its order: as entered', S.cumCode(st()), 'm.cum <- metacum(m, pooled = "random")');
+  check('its order: most precise first', S.cumCode(st({ cum_sort: 'precision' })), 'm.cum <- metacum(m, pooled = "random", sortvar = seTE)');
+  check('its order: by the covariate, if there is one', [{ use_cov: true }, {}].map(m => /sortvar = dat\$cov/.test(S.cumCode(st({ cum_sort: 'cov' }, m)))), [true, false]);
+  check('trim-and-fill: as before', S.trimfillFunnelCode(st()), 'funnel(tf, pch = ifelse(tf$trimfill, 1, 21), bg = "#1b1d22", col = "#1b1d22", cex = 1.2)');
+  check('trial sequential: only the spelling and the heading are changed', S.tsaPlotCode(st()).split('\n').length, 4);
+  const dark = S.withAuto({ ...S.PLOT_DEFAULTS, ...S.THEMES.dark.plot }, S.THEMES.dark.plot);
+  check('an analysis saved before these settings existed keeps its theme', [dark.cum_col_diamond, dark.tf_col, dark.bub_col, dark.tsa_col_z], [dark.col_diamond, dark.funnel_col, dark.col_diamond, dark.col_ink]);
+  const own = S.withAuto({ ...S.PLOT_DEFAULTS, funnel_col: '#224466' }, { funnel_col: '#224466' }); check('and its point colour', [own.tf_col, own.cum_col], ['#224466', '#000000']);
+  const kept = S.plotDiff({ ...S.PLOT_DEFAULTS, funnel_col: '#224466' }); check('a new one keeps points of two colours apart', S.withAuto({ ...S.PLOT_DEFAULTS, ...kept }, kept).tf_col, S.PLOT_DEFAULTS.tf_col);
 });
 await step('preview', () => {
   const pf = (rows, over) => previewFit('binary', table('binary', rows), setup('binary', { hk: true, ...over }));
@@ -202,6 +216,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
   const settled = () => until(() => !$('res-status').classList.contains('busy') && !D.querySelector('#results .panel.stale'));
   const show = async rows => { await paste(tsv(rows)); await wait(700); await settled(); };
   const tab = async k => { $(`t-${k}`).click(); await wait(300); };
+  skip = part === 2;
   await step('nothing to pool', async () => {
     await choose('binary', 'RR'); await show(BCG);
     check('first a normal result', /0\.49/.test($('p-summary').textContent), true);
@@ -255,6 +270,50 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     await tab('summary'); await choose('generic', 'OR'); await show(Array.from({ length: 11 }, (_, i) => [`G${i}`, (0.6 + i / 20).toFixed(2), (0.4 + i / 30).toFixed(2), (1 + i / 10).toFixed(2)]));
     check('ready-made odds ratios: explained, not run', /does not run a funnel plot test/.test(await said(/funnel plot test/)), true);
   });
+  skip = part === 1;
+  // More analyses: every setting changes the plot, and none stops R.
+  const TRY_MORE = {
+    cum: { cum_type: 'diamond', cum_prediction: false, cum_smlab: 'Over time', cum_show_pval: false, cum_show_tau2: false, cum_show_tau: false, cum_show_I2: false, cum_font: 'serif', cum_fontsize: 9, cum_digits: 3, cum_col_bg: '#224466', cum_col_border: '#224466', cum_col: '#224466', cum_col_diamond: '#224466', cum_col_diamond_lines: '#224466', cum_col_predict: '#224466', cum_squaresize: 0.5, cum_lwd: 2, cum_spacing: 1.4, cum_plotwidth: 9, cum_at: '0.25, 0.5, 1', cum_ref: '0.8', cum_extra: 'leftlabs = "Trial"', plot_lang: 'tr' },
+    tf: { tf_contour: true, tf_studlab: true, tf_col: '#224466', tf_col_fill: '#224466', tf_pch: 22, tf_cex: 2, tf_text: 1.4, plot_lang: 'tr' },
+    bub: { bub_col: '#224466', bub_col_line: '#224466', bub_lwd: 3, bub_regline: false, bub_ref: false, bub_max: 8, bub_studlab: false, bub_labsize: 1.1, bub_pos: 4, bub_text: 1.4, bub_ylab: 'Effect', bub_xlim_lo: '0', bub_ylim_lo: '0.1' },
+  };
+  await step('more analyses: every setting', async () => {
+    const st = (over = {}) => setup('binary', { labels: { cov: 'Latitude' }, use_cov: true, prediction: true, plot: { ...S.PLOT_DEFAULTS, ...over, ...(over.bub_xlim_lo ? { bub_xlim_hi: '70' } : {}), ...(over.bub_ylim_lo ? { bub_ylim_hi: '3' } : {}) } });
+    const rows = table('binary', BCG).map((r, i) => ({ ...r, cov: [44, 55, 42, 52, 13, 44, 19, 13, 27, 42, 18, 33, 33][i] }));
+    const f = await N.fitModel(S.dataFrameCode('binary', rows, st()), S.modelCode('binary', st())); check('the model', f.ok ? '' : f.error, '');
+    await R(`{ ${S.trimfillCode()}; tf <<- tf; ${S.metaregCode(st())}; mr <<- mr; ${S.cumCode(st())}; m.cum <<- m.cum; 1 }`);
+    const draw = { cum: x => N.forestSVG(S.cumForestCode(x)), tf: x => N.plotSVG(S.trimfillFunnelCode(x), 7, 5.6), bub: x => N.plotSVG(S.bubbleCode(x), 7, 5.6) };
+    for (const [k, all] of Object.entries(TRY_MORE)) {
+      check(`${k}: every setting is tried`, Object.keys(S.PLOT_DEFAULTS).filter(x => x.startsWith(k + '_') && !/_(sort|xlim_\w\w|ylim_\w\w)$/.test(x) && !(x in all)), []);
+      const before = (await draw[k](st())).value;
+      for (const [key, v] of Object.entries(all)) { const r = await draw[k](st({ [key]: v })); check(`${key}: drawn`, r.ok ? '' : r.error, ''); check(`${key}: changes the plot`, r.ok && r.value !== before, true); }
+      const r = await draw[k](st(all)); check(`${k}: all of them at once`, r.ok ? '' : r.error, '');
+    }
+    for (const sort of ['precision', 'cov']) { const c = await R(`{ ${S.cumCode(st({ cum_sort: sort }))}; m.cum$studlab[1:2] }`); check(`cumulative order, ${sort}`, c.map(x => x.replace(/^Adding | \(k=.*$/g, '')), sort === 'cov' ? ['Frimodt-Moller 1973', 'TPT Madras 1980'] : await R('m$studlab[order(m$seTE)][1:2]')); }
+    // the plots of one-group data, which have no p value column
+    const P = setup('proportion', { prediction: true }), pr = table('proportion', BCG.map(r => [r[0], r[1], r[2]])); await N.fitModel(S.dataFrameCode('proportion', pr, P), S.modelCode('proportion', P)); await R(`{ ${S.cumCode(P)}; m.cum <<- m.cum; 1 }`);
+    for (const over of [{}, { cum_show_tau: false, plot_lang: 'ar' }]) { const r = await N.forestSVG(S.cumForestCode({ ...P, plot: { ...S.PLOT_DEFAULTS, ...over } })); check(`cumulative, proportions ${Object.keys(over)}`, r.ok ? '' : r.error, ''); }
+  });
+  await step('more analyses: the Customise panel', async () => {
+    await tab('summary'); await choose('binary', 'RR'); await show(BCG); await tab('more');
+    const svg = k => D.querySelector(`#more-${k}-host svg`)?.outerHTML, drawn = async (k, was) => until(() => svg(k) && svg(k) !== was, 40000);
+    const set = (k, v) => { const e = $(`p-${k}`); if (e.type === 'checkbox') e.click(); else { e.value = v; e.dispatchEvent(new W.Event(e.type === 'range' || e.type === 'color' || e.type === 'text' ? 'input' : 'change', { bubbles: true })); } return e; };
+    for (const [pick, k, key, v] of [['cum', 'cum', 'cum_fontsize', 9], ['tf', 'tf', 'tf_cex', 2.5]]) {
+      D.querySelector(`[data-pick="${pick}"]`).click(); await drawn(k); let was = svg(k);
+      const e = set(key, v); await drawn(k, was); check(`${pick}: a slider redraws the plot`, true, true); check(`${pick}: and is not replaced while you drag it`, $(`p-${key}`) === e && e.isConnected, true);
+      check(`${pick}: the R script has it`, new RegExp(k === 'cum' ? 'forest\\(m\\.cum.*fontsize = 9' : 'funnel\\(tf.*cex = 2\\.5', 's').test($('code').textContent), true);
+      was = svg(k); D.querySelector('#more-custom [data-reset]:not([hidden])'); const g = $(`p-${key}`).closest('details').querySelector('[data-reset]'); g.click(); await drawn(k, was); check(`${pick}: Reset puts it back`, +$(`p-${key}`).value, S.PLOT_DEFAULTS[key]);
+    }
+    D.querySelector('[data-pick="cum"]').click(); await drawn('cum'); const box = D.querySelector('#more .plot-bench'), b = $('b-more-custom');
+    b.click(); check('Customise closes the panel', [box.classList.contains('closed'), b.getAttribute('aria-expanded')], [true, 'false']); b.click(); check('and opens it', box.classList.contains('closed'), false);
+    let was = svg('cum'); await tab('forest'); D.querySelector('[data-theme-k="dark"]').click(); await wait(600); await tab('more'); await drawn('cum', was); check('a theme reaches this plot and its settings', $('p-cum_col_diamond').value, S.THEMES.dark.plot.col_diamond);
+    was = svg('cum'); set('cum_col_diamond', '#224466'); await drawn('cum', was); check('and a colour of your own wins', /#224466/i.test(svg('cum')), true);
+    await tab('forest'); D.querySelector('[data-theme-k="meta"]').click(); await wait(600);
+    // a saved analysis brings them back, but not R code from a file
+    const file = { pooled_analysis: 1, type: 'binary', studies: table('binary', BCG), model: { sm: 'RR', random: true, common: false }, plot: { cum_type: 'diamond', cum_digits: 3, tf_pch: 24, bub_max: 9, tsa_lwd: 1, cum_extra: 'digits = 1', cum_col: 'red; x' } };
+    const dt = new W.DataTransfer(); dt.items.add(new W.File([JSON.stringify(file)], 'a.pooled.json', { type: 'application/json' })); $('f-open').files = dt.files; $('f-open').dispatchEvent(new W.Event('change', { bubbles: true })); await wait(900); await settled();
+    await tab('more'); await until(() => $('p-cum_type')); check('a saved analysis brings its settings back', [$('p-cum_type').value, $('p-cum_digits').value], ['diamond', '3']); check('but no R code and no colour that is not one', [$('p-cum_extra').value, $('p-cum_col').value], ['', '#000000']);
+  });
   // Trial sequential analysis: one estimate and one interval, the same under the title and in the plot's own heading.
   await step('trial sequential interval', async () => {
     const made = (overrun, lo, hi) => R(`{ d <- data.frame(z_random = c(-3, -4), upper = c(5, 2), lower = c(-5, -2), outcome_random = c(0.7, 0.6), TSAadjCIrandom_lower = c(NA, ${lo}), TSAadjCIrandom_upper = c(NA, ${hi}), naiveCIrandom_lower = c(0.5, 0.45), naiveCIrandom_upper = c(0.9, 0.8)); P <- pooled_tsa(list(results = list(results_df = d, AIS = 10, SMA_RIS = 9, seq_inf = list(overrun = ${overrun}))), TRUE); list(unadjusted = P$unadjusted, ci = c(P$lower, P$upper)) }`);
@@ -271,6 +330,13 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     check(`${at} the interval is named for what it is`, [/TSA-adjusted 95% CI/.test(text), /not adjusted/.test(text)], [!unadjusted, unadjusted]);
     const heading = [...D.querySelectorAll('#more-tsa-host svg text')].map(x => x.textContent).find(x => /Pooled effect/.test(x)) || '';
     check(`${at} the plot's heading gives the same three numbers`, heading.match(/\d+\.\d+/g)?.slice(0, 3).map(Number), said);
+  });
+  if (new URLSearchParams(location.search).has('net')) await step('trial sequential: every setting', async () => {
+    const all = { tsa_col_z: '#224466', tsa_col_bound: '#224466', tsa_col_naive: '#224466', tsa_lwd: 1.5, tsa_text: 1.4, tsa_head: false, tsa_note: false }, draw = over => N.plotSVG(S.tsaPlotCode(setup('binary', { plot: { ...S.PLOT_DEFAULTS, ...over } })), 9, 5.5);
+    check('every setting is tried', Object.keys(S.PLOT_DEFAULTS).filter(k => k.startsWith('tsa_') && !(k in all)), []);
+    const before = (await draw({})).value; check('the word Cumulative is spelled right', [/Cumulative Z-score/.test(before), /Cummulative/.test(before)], [true, false]);
+    for (const [k, v] of Object.entries(all)) { const r = await draw({ [k]: v }); check(`${k}: drawn`, r.ok ? '' : r.error, ''); check(`${k}: changes the plot`, r.ok && r.value !== before, true); }
+    const dark = { ...S.THEMES.dark.plot, tsa_col_z: '#55bbee' }, r = await draw(S.withAuto({ ...S.PLOT_DEFAULTS, ...dark }, dark)); check('on a dark page, a colour of your own stays', r.ok && /#55bbee/i.test(r.value), true);
   });
 });
 await wait(600); frame.remove();

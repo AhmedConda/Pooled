@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -139,7 +139,7 @@ function cleanStart(k, m) {
 const COLS = () => colsOf(st.scn, cur());
 const isNet = (scn = st.scn) => Boolean(SCENARIOS[scn]?.network);
 function freshState() {
-  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, layout: 'stack', inW: 440, pv: 2, figure: emptyFigure() };
+  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, moreCustomOpen: true, layout: 'stack', inW: 440, pv: 2, figure: emptyFigure() };
   for (const k of SKEYS) {
     st.model[k] = defaultsFor(k);
     st.data[k] = blankRows(k, st.model[k]);
@@ -152,6 +152,7 @@ const KEY = 'pooled.v1';
 // known keys only, the same type as the default, colours as #rrggbb, sane lengths. Anything else is dropped,
 // so a crafted file can neither break the page's HTML nor slip text into R where a number belongs.
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const RAW = ['extra', 'loo_extra', 'cum_extra'];   // settings that are R code
 function cleanPlot(obj, { keepRaw = false } = {}) {
   const out = {};
   for (const [k, v] of Object.entries(obj && typeof obj === 'object' ? obj : {})) {
@@ -163,7 +164,7 @@ function cleanPlot(obj, { keepRaw = false } = {}) {
       if (v.length >= 2000) continue;
       if (HEX.test(d) && !HEX.test(v)) continue;
     }
-    if ((k === 'extra' || k === 'loo_extra') && !keepRaw) continue;
+    if (RAW.includes(k) && !keepRaw) continue;
     if (k === 'plot_lang' && !PLOT_LANGS.some(([l]) => l === v)) continue;
     out[k] = v;
   }
@@ -181,7 +182,7 @@ function loadSaved() {
         // An empty table opens clean, without columns or labels left over from an earlier example.
         if (isBlank(base.data[k], colsOf(k, base.model[k]))) { cleanStart(k, base.model[k]); base.data[k] = blankRows(k, base.model[k]); }
       }
-      base.plot = { ...PLOT_DEFAULTS, ...cleanPlot(raw.plot, { keepRaw: true }) };
+      const given = cleanPlot(raw.plot, { keepRaw: true }); base.plot = fillMore({ ...PLOT_DEFAULTS, ...given }, given);
       // Before v1.2 the colour pickers showed #808080 while meta drew its default grey (#bebebe).
       for (const k of ['col_square', 'col_square_lines', 'col_diamond']) if (base.plot[k] === '#808080') base.plot[k] = PLOT_DEFAULTS[k];
       if (raw.pv !== 2) {
@@ -199,7 +200,7 @@ function loadSaved() {
         const A = readAnalysis({ pooled_analysis: 1, type: p.scn, studies: p.rows, model: p.model });
         return { title: p.title.slice(0, 200), scn: p.scn, rows: A.studies, model: A.model, axis: Object.fromEntries(Object.entries(cleanPlot(p.axis)).filter(([k]) => FIG_AXIS.includes(k))) };
       });
-      base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false; base.looCustomOpen = raw.looCustomOpen !== false;
+      base.auto = raw.auto !== false; base.customOpen = raw.customOpen !== false; base.looCustomOpen = raw.looCustomOpen !== false; base.moreCustomOpen = raw.moreCustomOpen !== false;
       if (raw.layout === 'side' || raw.layout === 'stack') base.layout = raw.layout;
       if (Number.isFinite(raw.inW)) base.inW = raw.inW;
       if (raw.cloud && typeof raw.cloud === 'object') for (const k of SKEYS) { const l = raw.cloud[k]; if (l && typeof l.id === 'string' && typeof l.title === 'string' && typeof l.user === 'string') (base.cloud ||= {})[k] = l; }
@@ -645,8 +646,8 @@ function analysisFile() {
     type_name: S.name,
     studies: rows(),
     model: m,
-    plot: Object.fromEntries(Object.entries(st.plot).filter(([k, val]) => PLOT_DEFAULTS[k] !== val && !k.startsWith('export_'))),
-    // extra / loo_extra are saved for your own reference; Pooled does not apply them when the file is opened.
+    plot: Object.fromEntries(Object.entries(plotDiff(st.plot)).filter(([k]) => !k.startsWith('export_'))),
+    // extra, loo_extra and cum_extra are saved for your own reference; Pooled does not apply them when the file is opened.
     r_script: currentScript(),
   };
 }
@@ -690,7 +691,7 @@ function readAnalysis(j) {
   if (M.labels && typeof M.labels === 'object') for (const k of Object.keys(model.labels)) if (typeof M.labels[k] === 'string') model.labels[k] = M.labels[k].slice(0, 300);
   const P = j.plot && typeof j.plot === 'object' ? j.plot : {};
   // Raw R code is never taken from a file: someone else's file could otherwise run code in this browser.
-  const dropped = ['extra', 'loo_extra'].filter(k => typeof P[k] === 'string' && P[k].trim());
+  const dropped = RAW.filter(k => typeof P[k] === 'string' && P[k].trim());
   const given = cleanPlot(P);
   return { type: j.type, studies, model, given, dropped };
 }
@@ -1430,6 +1431,7 @@ const more = initMore({
   fit: () => lastFit, cur, scn: () => st.scn,
   glyphs: Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), note: (...ids) => noteLink(...ids), downloadPlot: (...a) => downloadPlot(...a),
+  custom: kind => moreCustom(kind), customOpen: () => st.moreCustomOpen,
 });
 
 // ---------------------------------------------------------------- learn page contents
@@ -1688,23 +1690,63 @@ const LOO_GROUPS = [
   { id: 'loo-axis', title: 'Axis', keys: ['loo_xlim_lo', 'loo_xlim_hi', 'loo_at', 'loo_ref'] },
   { id: 'loo-advanced', title: 'Advanced', keys: ['loo_extra'] },
 ];
-function renderLooCustom() {
-  const p = st.plot, m = cur();
+// The plots under More analyses. The cumulative plot has the settings of the leave-one-out plot.
+const CUM_GROUPS = LOO_GROUPS.map(g => ({ ...g, id: g.id.replace('loo-', 'cum-'), keys: g.keys.map(k => k.replace('loo_', 'cum_')) }));
+const MORE_GROUPS = {
+  cum: CUM_GROUPS,
+  tf: [
+    { id: 'tf-points', title: 'Points', keys: ['tf_col', 'tf_col_fill', 'tf_pch', 'tf_cex', 'tf_studlab'] },
+    { id: 'tf-plot', title: 'Background and text', keys: ['tf_contour', 'tf_text'] },
+  ],
+  reg: [
+    { id: 'bub-points', title: 'Bubbles', keys: ['bub_col', 'bub_max', 'bub_studlab', 'bub_pos', 'bub_labsize'] },
+    { id: 'bub-lines', title: 'Lines', keys: ['bub_regline', 'bub_col_line', 'bub_lwd', 'bub_ref'] },
+    { id: 'bub-axis', title: 'Axis', keys: ['bub_ylab', 'bub_xlim_lo', 'bub_xlim_hi', 'bub_ylim_lo', 'bub_ylim_hi', 'bub_text'] },
+  ],
+  tsa: [
+    { id: 'tsa-colours', title: 'Colours', keys: ['tsa_col_z', 'tsa_col_bound', 'tsa_col_naive'] },
+    { id: 'tsa-text', title: 'Lines and text', keys: ['tsa_lwd', 'tsa_text', 'tsa_head', 'tsa_note'] },
+  ],
+};
+const col = (k, l) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}"></label>`;
+// The settings of a forest plot of results: leave-one-out (loo) or cumulative (cum).
+function resultsCustom(w, o) {
+  const p = st.plot, m = cur(), k = x => `${w}_${x}`;
   const body = {
-    'loo-rows': sel('loo_sort', 'Study order', [['entered', 'As entered'], ['loo', 'By pooled estimate'], ['effect', 'By study effect'], ['precision', 'By precision']]) +
-      sel('loo_type', 'Marker', [['square', 'Squares'], ['diamond', 'Diamonds']]) +
-      (m.prediction && m.random ? chk('loo_prediction', 'Prediction intervals') : hint('Turn on the prediction interval in Model to show it here.')),
-    'loo-cols': txt('loo_smlab', 'Title above the estimates', 'Leave-One-Out Meta-Analysis') +
-      `<fieldset class="f"><legend>${t('Columns on the right')}</legend><div class="chk-grid">${looHasP(cfg()) ? chk('loo_show_pval', 'p value') : ''}${chk('loo_show_I2', 'I²')}${chk('loo_show_tau2', 'τ²')}${chk('loo_show_tau', 'τ')}</div></fieldset>`,
-    'loo-text': sel('loo_font', 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
-      rng('loo_fontsize', 'Text size', 7, 20, 0.5, ' pt') + sel('loo_digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)])),
-    'loo-colours': LOO_COLOURS.map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join('') +
-      `<button class="btn sm" type="button" id="b-loo-match">${t('Match the forest plot')}</button>${hint('Copies the forest plot’s colours, font, text size and decimals.')}`,
-    'loo-shapes': rng('loo_squaresize', 'Marker size', 0.3, 1.5, 0.01) + rng('loo_lwd', 'Line width', 0.5, 3, 0.25) + rng('loo_spacing', 'Row spacing', 0.8, 2, 0.05) + rng('loo_plotwidth', 'Plot width', 4, 16, 0.5, ' cm'),
-    'loo-axis': `<div class="two">${txt('loo_xlim_lo', 'Axis from', 'auto')}${txt('loo_xlim_hi', 'Axis to', 'auto')}</div>` + txt('loo_at', 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt('loo_ref', 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
-    'loo-advanced': `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-loo_extra" data-k="loo_extra" rows="3" dir="ltr" placeholder='e.g. leftlabs = c("Omitted study")'>${esc(p.loo_extra)}</textarea></label>${hint('Added to the leave-one-out forest() call as written.')}`,
+    rows: sel(k('sort'), 'Study order', o.sort) +
+      sel(k('type'), 'Marker', [['square', 'Squares'], ['diamond', 'Diamonds']]) +
+      (m.prediction && m.random ? chk(k('prediction'), 'Prediction intervals') : hint('Turn on the prediction interval in Model to show it here.')),
+    cols: txt(k('smlab'), 'Title above the estimates', o.title) +
+      `<fieldset class="f"><legend>${t('Columns on the right')}</legend><div class="chk-grid">${looHasP(cfg()) ? chk(k('show_pval'), 'p value') : ''}${chk(k('show_I2'), 'I²')}${chk(k('show_tau2'), 'τ²')}${chk(k('show_tau'), 'τ')}</div></fieldset>`,
+    text: sel(k('font'), 'Font', [['sans', 'Sans serif (Helvetica)'], ['serif', 'Serif (Times)'], ['mono', 'Monospace (Courier)']]) +
+      rng(k('fontsize'), 'Text size', 7, 20, 0.5, ' pt') + sel(k('digits'), 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)])),
+    colours: LOO_COLOURS.map(([x, l]) => col(x.replace('loo', w), l)).join('') +
+      `<button class="btn sm" type="button" id="b-${w}-match">${t('Match the forest plot')}</button>${hint('Copies the forest plot’s colours, font, text size and decimals.')}`,
+    shapes: rng(k('squaresize'), 'Marker size', 0.3, 1.5, 0.01) + rng(k('lwd'), 'Line width', 0.5, 3, 0.25) + rng(k('spacing'), 'Row spacing', 0.8, 2, 0.05) + rng(k('plotwidth'), 'Plot width', 4, 16, 0.5, ' cm'),
+    axis: `<div class="two">${txt(k('xlim_lo'), 'Axis from', 'auto')}${txt(k('xlim_hi'), 'Axis to', 'auto')}</div>` + txt(k('at'), 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt(k('ref'), 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
+    advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-${k('extra')}" data-k="${k('extra')}" rows="3" dir="ltr" placeholder='${o.eg}'>${esc(p[k('extra')])}</textarea></label>${hint(o.added)}`,
   };
-  $('loo-custom').innerHTML = LOO_GROUPS.map((g, i) => groupHTML(g, i, body[g.id])).join('');
+  return (w === 'cum' ? CUM_GROUPS : LOO_GROUPS).map((g, i) => groupHTML(g, i, body[g.id.slice(4)])).join('');
+}
+function renderLooCustom() {
+  $('loo-custom').innerHTML = resultsCustom('loo', { sort: [['entered', 'As entered'], ['loo', 'By pooled estimate'], ['effect', 'By study effect'], ['precision', 'By precision']], title: 'Leave-One-Out Meta-Analysis', eg: 'e.g. leftlabs = c("Omitted study")', added: 'Added to the leave-one-out forest() call as written.' });
+}
+const SHAPES = [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']];
+// The panel beside the plot of one of the more analyses (cum, tf, reg or tsa).
+function moreCustom(kind) {
+  const m = cur();
+  if (kind === 'cum') return resultsCustom('cum', { sort: [['entered', 'As entered'], ['precision', 'Most precise first'], ...(m.use_cov ? [['cov', t('By {covariate}, lowest first', { covariate: m.labels.cov || t('the covariate') })]] : [])], title: 'Cumulative Meta-Analysis', eg: 'e.g. leftlabs = c("Study added")', added: 'Added to the cumulative forest() call as written.' });
+  const two = (k, l) => `<div class="two">${txt(k + '_lo', l[0], 'auto')}${txt(k + '_hi', l[1], 'auto')}</div>`;
+  const body = {
+    'tf-points': col('tf_col', 'Point colour') + col('tf_col_fill', 'Colour of the added studies') + sel('tf_pch', 'Point shape', SHAPES) + rng('tf_cex', 'Point size', 0.5, 3, 0.1) + chk('tf_studlab', 'Label studies'),
+    'tf-plot': chk('tf_contour', 'Contour-enhanced (90, 95, 99%)') + rng('tf_text', 'Size of the axis text', 0.6, 2, 0.1, '×'),
+    'bub-points': col('bub_col', 'Bubble colour') + rng('bub_max', 'Largest bubble', 2, 12, 0.5) + chk('bub_studlab', 'Label studies') + sel('bub_pos', 'Place of the labels', [[2, 'Left'], [3, 'Above'], [4, 'Right'], [1, 'Below']]) + rng('bub_labsize', 'Size of the labels', 0.4, 1.5, 0.1, '×'),
+    'bub-lines': chk('bub_regline', 'Regression line') + col('bub_col_line', 'Colour of the regression line') + rng('bub_lwd', 'Line width', 0.5, 5, 0.5) + chk('bub_ref', 'No-effect line'),
+    'bub-axis': txt('bub_ylab', 'Label of the vertical axis', smName(m.sm)) + two('bub_xlim', ['Horizontal axis from', 'Horizontal axis to']) + two('bub_ylim', ['Vertical axis from', 'Vertical axis to']) + rng('bub_text', 'Size of the axis text', 0.6, 2, 0.1, '×'),
+    'tsa-colours': col('tsa_col_z', 'Z-curve') + col('tsa_col_bound', 'Monitoring boundaries') + col('tsa_col_naive', 'Conventional limits'),
+    'tsa-text': rng('tsa_lwd', 'Width of the Z-curve', 0.25, 2, 0.25) + rng('tsa_text', 'Text size', 0.6, 1.6, 0.1, '×') + chk('tsa_head', 'Result above the plot') + chk('tsa_note', 'Settings below the plot'),
+  };
+  return (MORE_GROUPS[kind] || []).map((g, i) => groupHTML(g, i, body[g.id])).join('');
 }
 function renderCustom() {
   const p = st.plot, gg = p.layout === 'ggplot';   // ggplot2 has no use for a few of the forest() settings
@@ -1725,10 +1767,10 @@ function renderCustom() {
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
   };
   $('custom').innerHTML = GROUPS.filter(g => !(gg && g.id === 'advanced')).map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');
-  $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${esc(p.funnel_col)}"></label>${sel('funnel_pch', 'Point shape', [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']])}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
-  renderLooCustom();
+  $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${esc(p.funnel_col)}"></label>${sel('funnel_pch', 'Point shape', SHAPES)}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
+  renderLooCustom(); more.panel();
 }
-const replot = debounce(() => { markDirty(); renderCode(); persist(); renderVisiblePlot(); figure.restyle(); }, 350);
+const replot = debounce(() => { markDirty(); renderCode(); persist(); if (st.tab === 'more' && $('more-custom')) { dirty.more = false; more.restyle(); } else renderVisiblePlot(); figure.restyle(); }, 350);
 // Several outcomes in one figure: a copy of the analysis on screen becomes a panel.
 const figure = initFigure({
   $, t, esc, toast, persist, smName, mountSVG, ensurePackages, panelSVG, saveFile, figure: () => st.figure, plot: () => st.plot,
@@ -1736,13 +1778,13 @@ const figure = initFigure({
   downloadPlot: (...a) => downloadPlot(...a),
 });
 onLang.push(() => figure.relabel());
-const unitOf = k => (/(plotwidth|colgap)/.test(k) ? ' cm' : /fontsize|fs_/.test(k) ? ' pt' : '');
+const unitOf = k => (/(plotwidth|colgap)/.test(k) ? ' cm' : /fontsize|fs_/.test(k) ? ' pt' : /_(text|labsize)$/.test(k) ? '×' : '');
 function onPlotInput(e) {
   const t = e.target;
   if (t.id === 'p-smlab') { cur().labels.smlab = t.value; replot(); return; }
   const k = t.dataset.k; if (!k) return;
   let v = t.type === 'checkbox' ? t.checked : t.value;
-  if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits'].includes(k)) v = +v;
+  if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits', 'cum_digits', 'tf_pch', 'bub_pos'].includes(k)) v = +v;
   if (k === 'layout') {
     if (v === st.plot.layout) return;
     const own = st.plot.plotwidth !== AUTO.plotwidth(st.plot);
@@ -1760,38 +1802,47 @@ function onPlotInput(e) {
   }
   replot();
 }
-['custom', 'funnel-custom', 'loo-custom'].forEach(id => {
+['custom', 'funnel-custom', 'loo-custom', 'more'].forEach(id => {
   $(id).addEventListener('input', onPlotInput);
   $(id).addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onPlotInput(e); });
   $(id).addEventListener('click', e => {
     const r = e.target.closest('[data-reset]');
     if (r) {
       const g = r.dataset.reset;
-      const keys = g === 'funnel' ? Object.keys(PLOT_DEFAULTS).filter(k => k.startsWith('funnel_')) : [...GROUPS, ...LOO_GROUPS].find(x => x.id === g).keys;
+      const keys = g === 'funnel' ? Object.keys(PLOT_DEFAULTS).filter(k => k.startsWith('funnel_')) : [...GROUPS, ...LOO_GROUPS, ...Object.values(MORE_GROUPS).flat()].find(x => x.id === g).keys;
       if (g === 'layout') st.plot = relayout(st.plot, PLOT_DEFAULTS.layout);
-      const start = startOf(st.plot.layout);
+      // On a page of another colour these plots go back to the theme, not to black on white; without it, they follow.
+      const page = pageOf(st.plot), look = () => ({ ...Object.fromEntries(Object.entries(LOO_FROM_FOREST).map(([l, f]) => [l, st.plot[f]])), ...moreLook(st.plot) });
+      const start = { ...startOf(st.plot.layout), ...(page && g !== 'funnel' && !GROUPS.some(x => x.id === g) ? look() : {}) };
       keys.forEach(k => { st.plot[k] = start[k]; });
+      if (page && g === 'colours') Object.assign(st.plot, look());
       [...keys, ...(g === 'layout' ? ['plotwidth'] : [])].forEach(k => { if (AUTO[k]) st.plot[k] = AUTO[k](st.plot); });
       if (r.dataset.reset === 'text') cur().labels.smlab = '';
       reopen(() => renderCustom()); replot(); return;
     }
     const th = e.target.closest('[data-theme-k]');
     if (th) {
-      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|plot_lang$|xlim|at$|ref$|sort$|extra$)/.test(k)));
+      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|cum_|tf_|bub_|tsa_|plot_lang$|xlim|at$|ref$|sort$|extra$)/.test(k)));
       const look = THEMES[th.dataset.themeK].plot || {};
       // Points take the colour of a theme that has one, and lose it again with the next theme: light points vanish on white.
       if (look.funnel_col || Object.values(THEMES).some(x => x.plot?.funnel_col === keep.funnel_col)) keep.funnel_col = look.funnel_col || PLOT_DEFAULTS.funnel_col;
       const given = { ...look, ...keep };
       st.plot = withAuto({ ...PLOT_DEFAULTS, ...given }, given);
       for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
+      Object.assign(st.plot, moreLook(st.plot));
       reopen(() => renderCustom()); replot(); toast(t('Theme: {name}', { name: t(THEMES[th.dataset.themeK].name) }));
     }
     if (e.target.id === 'b-loo-match') {
       for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
       reopen(() => renderCustom()); replot(); toast(t('Leave-one-out plot now matches the forest plot')); return;
     }
+    if (e.target.id === 'b-cum-match') {
+      for (const [c, f] of Object.entries(CUM_FROM_FOREST)) st.plot[c] = st.plot[f];
+      reopen(() => renderCustom()); replot(); toast(t('The cumulative plot now matches the forest plot')); return;
+    }
+    if (e.target.closest('#b-more-custom')) { st.moreCustomOpen = !st.moreCustomOpen; persist(); more.panel(); return; }
     if (e.target.id === 'b-theme-save') {
-      const diff = Object.fromEntries(Object.entries(st.plot).filter(([k, v]) => PLOT_DEFAULTS[k] !== v));
+      const diff = plotDiff(st.plot);
       saveFile('pooled-theme.json', JSON.stringify({ pooled_theme: 1, plot: diff }, null, 2), 'application/json');
     }
   });
@@ -1878,7 +1929,7 @@ $('export').addEventListener('click', async e => {
     if (what === 'csv') return saveFile('pooled-results.csv', lastFit.net ? netCSV() : resultsCSV(), 'text/csv');
     if (what === 'league') return saveFile('pooled-league-table.csv', leagueCSV(), 'text/csv');
     if (what === 'r') return saveFile('pooled-analysis.R', currentScript(), 'text/plain', 'pooled-analysis.R.txt');
-    if (what === 'theme') return saveFile('pooled-theme.json', JSON.stringify({ pooled_theme: 1, plot: Object.fromEntries(Object.entries(st.plot).filter(([k, v]) => PLOT_DEFAULTS[k] !== v)) }, null, 2), 'application/json');
+    if (what === 'theme') return saveFile('pooled-theme.json', JSON.stringify({ pooled_theme: 1, plot: plotDiff(st.plot) }, null, 2), 'application/json');
     if (dirty[what] || !plots[what]) {
       toast(t('Drawing the plot first…'));
       const draw = { forest: () => drawForest(true), funnel: drawFunnel, loo: drawLoo, netgraph: drawNetgraph, split: drawSplit }[what];

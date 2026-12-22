@@ -15,11 +15,12 @@ export function initMore(h) {
     ['cum', 'Cumulative meta-analysis', 'How did the evidence build up, study by study?'],
     ['tsa', 'Trial sequential analysis', 'Is there enough evidence to be conclusive?'],
   ];
+  const NOTE = { sub: 'subgroups', reg: 'metareg', tf: 'trimfill', cum: 'cumulative', tsa: 'tsa' };   // its note on the Learn page
   let pick = null;
   try { const p = localStorage.getItem('pooled.more'); if (KINDS.some(([k]) => k === p)) pick = p; } catch { /* storage unavailable */ }
 
   const dl = key => `<div class="tools dl" data-plot="${key}">${['PNG', 'SVG', 'PDF'].map(f => `<button class="btn sm" type="button" data-fmt="${f.toLowerCase()}">${f}</button>`).join('')}</div>`;
-  const sec = (id, title, body) => `<section class="more-sec" id="more-${id}" aria-labelledby="more-${id}-h"><h3 id="more-${id}-h">${esc(t(title))}</h3>${body}</section>`;
+  const sec = (id, title, body) => `<section class="more-sec" id="more-${id}" aria-labelledby="more-${id}-h"><h3 id="more-${id}-h">${esc(t(title))}</h3>${body}${h.note(NOTE[id])}</section>`;
   const plate = key => `<figure class="plate result-plate"><div class="plot-host" id="more-${key}-host"><p class="ph">${esc(t('Drawing…'))}</p></div></figure>${dl(key)}`;
 
   function frame() {
@@ -133,7 +134,7 @@ export function initMore(h) {
     }
     if (!m.tsa.ran) { m.tsa.ran = true; h.persist(); h.renderCode(); }
     const T = r.value, pct = T.ris > 0 ? Math.round(100 * T.ais / T.ris) : null;
-    const verdict = T.crossed ? t('The cumulative Z-curve <b>crossed the monitoring boundary</b>: the evidence is conclusive for this effect size, even allowing for repeated testing.')
+    const verdict = T.crossed ? t('The cumulative Z-curve <b>crossed the monitoring boundary</b>: the evidence supports an effect, even allowing for repeated testing. That does not settle risk of bias or differences between the studies.')
       : T.ais >= T.ris ? t('The required information size is reached without crossing the boundary: an effect as large as the one you set is unlikely.')
       : t('The Z-curve has not crossed the boundary and only <b>{pct}%</b> of the required information is in, so the evidence is <b>not yet conclusive</b>; more trials are needed.', { pct });
     const ci = T.tsa_lower != null ? t('TSA-adjusted 95% CI: {est} [{lo}; {hi}]. RTSA estimates this with its own model, so it can differ slightly from the main result.', { est: fmt(T.est, 2), lo: fmt(T.tsa_lower, 2), hi: fmt(T.tsa_upper, 2) }) : '';
@@ -198,5 +199,6 @@ export function initMore(h) {
     finally { b.disabled = false; }
   });
 
-  return { render, reset: () => { tsaOn = false; } };
+  const choose = k => { pick = k; try { localStorage.setItem('pooled.more', k); } catch { /* fine */ } };   // the next render shows it
+  return { render, choose, reset: () => { tsaOn = false; } };
 }

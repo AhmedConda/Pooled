@@ -28,7 +28,7 @@ const EXAMPLE = [
 // paper: { open(mark), isOpen(), refresh() }, the PDF beside the table (pdf-page.js).
 // analyze(handOver, replace): fill the Analyze page; returns how many studies are in the way, or 0 when done.
 // project: { changed(), leaving(key) }, told when the table changes and before it is cleared (project-page.js).
-export function initExtract({ host, t, toast, go, store, save: download, analyze, paper, project }) {
+export function initExtract({ host, t, note = () => '', toast, go, store, save: download, analyze, paper, project }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let st = null; try { st = store.read(); } catch { /* nothing saved */ }
   let kept = JSON.stringify(st?.p);   // the table in the browser's storage, as this tab last saw it
@@ -106,7 +106,7 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
     const score = o.kind === 'mean' && !o.min && !o.max && /score|severity|scale|\b(vas|nrs|apgar)\b|pain|skor|şiddet|ağrı|مقياس|شدة|درجة|ألم/i.test(o.name) && rows().some(r => p.arms.some(a => X.filled(r.cells[a.id])));
     const any = p.rows.some(r => p.arms.some(a => X.filled(r.cells[a.id])));
     const html = !any ? '' : `<h3 class="ck-n${todo.length ? ' some' : ''}">${todo.length ? T('{n} to check', { n: todo.length }) : T('Nothing to check')}</h3>${
-      kinds.map(c => { const l = todo.filter(f => f.code === c); return `<details class="ck" data-code="${c}"${ck.open === c ? ' open' : ''}><summary>${T(CHECKS[c].title)} <b>${l.length}</b></summary><p>${T(CHECKS[c].why)}</p><ul>${l.map(one).join('')}</ul></details>`; }).join('')
+      kinds.map(c => { const l = todo.filter(f => f.code === c); return `<details class="ck" data-code="${c}"${ck.open === c ? ' open' : ''}><summary>${T(CHECKS[c].title)} <b>${l.length}</b></summary><p>${T(CHECKS[c].why)}</p>${c === 'shared' ? note('several') : ''}<ul>${l.map(one).join('')}</ul></details>`; }).join('')
     }${done.length ? `<details class="ck-kept"${ck.kept ? ' open' : ''}><summary>${T('Kept with a reason ({n})', { n: done.length })}</summary><ul>${done.map(f => `<li>${words(f)}<q><bdi>${esc(f.kept)}</bdi></q><div class="tools"><button class="btn sm quiet" type="button" data-act="ck-back" data-key="${esc(f.key)}" aria-label="${esc(`${t('Check again')}: ${f.study}`)}">${T('Check again')}</button></div></li>`).join('')}</ul></details>` : ''}${
       score ? `<p class="ck-hint">${T('Is this a score, such as 0 to 10? Set its lowest and highest value, and Pooled checks that the numbers fit.')} <button class="btn sm quiet" type="button" data-act="ck-scale">${T('Set the scale')}</button></p>` : ''}${
       other.length ? `<p class="ck-other"><span>${T('Other outcomes to check:')}</span> ${other.map(([x, n]) => `<button class="btn sm quiet" type="button" data-act="ck-go" data-out="${x.id}"><bdi>${esc(x.name)}</bdi> (${n})</button>`).join('')}</p>` : ''}`;

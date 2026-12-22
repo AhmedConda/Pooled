@@ -1,12 +1,57 @@
-// Pooled: the Learn page's contents. A numbered eyebrow and a "Next" link on each note,
-// and a side index (a pill on narrow screens) that follows your reading.
-export function initLearn({ $, t, esc }) {
+import { drawPictures } from './learn-pictures.js';
+
+// Pooled: the Learn page's contents. A numbered eyebrow and a "Next" link on each note, its pictures,
+// sources and Try it button, and a side index (a pill on narrow screens) that follows your reading.
+
+// "Try it": the example each note opens. [data type, results tab, analysis under More] or ['convert', calculator].
+export const TRY = {
+  reading: ['binary', 'forest'], models: ['binary', 'summary'], het: ['binary', 'summary'], pi: ['binary', 'forest'], tau: ['binary', 'summary'],
+  measures: ['continuous', 'summary'], zero: ['binary', 'summary', 'data'], funnel: ['proportion', 'funnel'], loo: ['binary', 'loo'],
+  subgroups: ['binary', 'more', 'sub'], metareg: ['proportion', 'more', 'reg'], trimfill: ['proportion', 'more', 'tf'], cumulative: ['binary', 'more', 'cum'], tsa: ['binary', 'more', 'tsa'],
+  nma: ['netbin', 'netgraph'],
+  medians: ['convert', 'iqr'], baseline: ['convert', 'change'], hazard: ['convert', 'hr'], several: ['convert', 'combine'],
+};
+// Sources: a chapter and section of the Cochrane Handbook, or a paper or package with its address.
+const HB = 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-';
+const SOURCES = {
+  reading: [['10', '10.2.1']], models: [['10', '10.10.4']], het: [['10', '10.10.2']], pi: [['10', '10.10.4.3']], tau: [['10', '10.10.4.4']],
+  measures: [['10', '10.4.3'], ['10', '10.5.1'], ['Schwarzer 2019', 'https://doi.org/10.1002/jrsm.1348']],
+  zero: [['10', '10.4.4']], funnel: [['13', '13.3.4']], loo: [['10', '10.14']], subgroups: [['10', '10.11.3']], metareg: [['10', '10.11.4']],
+  trimfill: [['Duval, Tweedie 2000', 'https://doi.org/10.1111/j.0006-341X.2000.00455.x']],
+  cumulative: [['Lau 1992', 'https://doi.org/10.1056/NEJM199207233270406'], ['10', '10.15.1']],
+  tsa: [['10', '10.15.3'], ['Wetterslev 2017', 'https://doi.org/10.1186/s12874-017-0315-7']],
+  nma: [['11', '11.2.2'], ['11', '11.4.4']],
+  medians: [['06', '6.5.2']], baseline: [['06', '6.5.2.8'], ['10', '10.5.2']], hazard: [['06', '6.8.2'], ['Tierney 2025', 'https://doi.org/10.1186/s13643-025-02752-z']], several: [['06', '6.2.4'], ['23', '23.3.4']],
+};
+
+export function initLearn({ $, t, esc, hero }) {
   const toc = $('learn-toc'), rail = $('learn-rail'), pill = $('learn-pill');
-  if (!toc || !rail) return { relabel() {} };
+  if (!toc || !rail) return { relabel() {}, name: () => '' };
   const links = [...toc.querySelectorAll('a[data-to]')];
   const ids = links.map(a => a.dataset.to);
   const arts = ids.map(id => $(id)).filter(Boolean);
   const view = toc.closest('.view');
+
+  const name = id => links[ids.indexOf(id)]?.querySelector('.tt').textContent || '';
+  const linkText = id => t('Learn: {note}', { note: name(id) });
+  // The part of a note drawn here rather than written in the page: made once, filled in again for each language.
+  function part(art, tag, cls, before) {
+    let el = art.querySelector(`:scope > .${cls}`);
+    if (!el) { el = document.createElement(tag); el.className = cls; el.setAttribute('data-no-i18n', ''); before ? before.before(el) : art.append(el); }
+    return el;
+  }
+  // One picture, or two side by side with a title each. Its numbered lines and the small print are ordinary text.
+  function picture(id, { title, svg, two, lines, foot }) {
+    const art = $(id); if (!art) return;
+    const el = part(art, 'figure', 'lf', art.querySelector(':scope > p:not(.eyebrow)'));
+    el.setAttribute('aria-label', title ? t(title) : name(id));
+    el.innerHTML = `<div class="lf-d" dir="ltr">${two ? two.map(([x, d]) => `<div><p dir="auto">${esc(t(x))}</p>${d}</div>`).join('') : svg}</div><div class="lf-t"><ol>${lines.map(x => `<li>${esc(t(x))}</li>`).join('')}</ol><p>${esc(t(foot || 'Invented data, drawn to show the idea.'))}</p></div>`;
+  }
+  function extras(art) {
+    const id = art.id, src = SOURCES[id] || [];
+    if (TRY[id]) part(art, 'p', 'try').innerHTML = `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with example data'))}</button>`;
+    if (src.length) part(art, 'p', 'src').innerHTML = `<b>${esc(t('Sources'))}</b> ${src.map(([a, b]) => b.startsWith('http') ? `<a href="${b}" target="_blank" rel="noopener"><bdi>${esc(a)}</bdi></a>` : `<a href="${HB}${a}" target="_blank" rel="noopener">${esc(t('Cochrane Handbook, {x}', { x: b }))}</a>`).join(' ')}`;
+  }
 
   // Text that depends on the language: run once now and again after every language change.
   function relabel() {
@@ -16,14 +61,17 @@ export function initLearn({ $, t, esc }) {
       let eb = art.querySelector(':scope > .eyebrow');
       if (!eb) { eb = document.createElement('p'); eb.className = 'eyebrow'; eb.setAttribute('data-no-i18n', ''); art.prepend(eb); }
       eb.innerHTML = `<span class="tn">${a.querySelector('.tn').textContent}</span><span>${esc(group)}</span>`;
+      extras(art);
       let nx = art.querySelector(':scope > .next');
-      if (!nx) { nx = document.createElement('a'); nx.className = 'next'; nx.href = '#learn'; nx.setAttribute('data-no-i18n', ''); art.append(nx); }
+      if (!nx) { nx = document.createElement('a'); nx.className = 'next'; nx.setAttribute('data-no-i18n', ''); art.append(nx); }
       const next = links[i + 1];
-      nx.dataset.to = next ? next.dataset.to : 'learn-toc';
+      nx.dataset.to = next ? next.dataset.to : 'learn-toc'; nx.href = next ? `#learn/${next.dataset.to}` : '#learn';
       nx.innerHTML = next
         ? `<span class="nx-k">${esc(t('Next'))}</span><span class="nx-t"><span class="tn">${next.querySelector('.tn').textContent}</span> ${esc(next.querySelector('.tt').textContent)}</span>`
         : `<span class="nx-t">${esc(t('Back to the contents'))}</span>`;
     });
+    for (const [id, p] of Object.entries(drawPictures(hero, x => esc(t(x))))) picture(id, p);
+    document.querySelectorAll('a[data-note]').forEach(a => { a.textContent = linkText(a.dataset.note); });
   }
 
   // Which note you are reading: the last one whose top has passed a line a third of the way down.
@@ -55,5 +103,5 @@ export function initLearn({ $, t, esc }) {
   addEventListener('hashchange', () => setTimeout(spy, 50));
 
   relabel(); spy();
-  return { relabel: () => { relabel(); spy(); } };
+  return { relabel: () => { relabel(); spy(); }, name: linkText };
 }

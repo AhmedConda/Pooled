@@ -7,7 +7,7 @@ import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
 import { initViewer } from './viewer.js';
-import { initLearn } from './learn.js';
+import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
 import { parseTable, isHeader } from './table.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn, accountKit } from './account.js';
@@ -209,17 +209,33 @@ const rows = () => st.data[st.scn];
 // ---------------------------------------------------------------- router
 const VIEWS = ['home', 'analyze', 'convert', 'learn', 'about', 'library', 'profile', 'privacy'];
 const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+// A Learn note has its own address, #learn/funnel, and its own title.
+const noteAt = () => { const [h, id] = location.hash.slice(1).split('/'); return h === 'learn' && id ? document.querySelector(`.doc article[id="${CSS.escape(id)}"]`) : null; };
+function pageTitle() {
+  const v = location.hash.slice(1).split('/')[0], h2 = noteAt()?.querySelector('h2');
+  return h2 ? `${h2.textContent} · Pooled` : viewTitle(VIEWS.includes(v) ? v : 'home');
+}
 function route() {
+  const stay = !document.querySelector('[data-view=learn]').hidden;   // moving between notes glides; arriving jumps
   const [h, part, key] = location.hash.slice(1).split('/');
   const view = VIEWS.includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = viewTitle(view);
+  document.title = pageTitle();
   if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
   if (view === 'profile') renderProfile();
   if (view === 'convert') showConvert(['table', 'studies', 'graph'].includes(part) ? part : 'calc', key);
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
+  const note = noteAt();
+  if (note) { showNote(note, stay && view === 'learn'); return; }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
+}
+// Go to a note. When you arrive from outside, fonts that load late move the text, so it lines up once more unless you have scrolled.
+function showNote(note, glide) {
+  note.scrollIntoView({ behavior: glide && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  if (glide) return;
+  const at = scrollY;
+  document.fonts?.ready.then(() => { if (Math.abs(scrollY - at) < 2 && noteAt() === note) note.scrollIntoView(); });
 }
 addEventListener('hashchange', route);
 // Saved projects (project-page.js): the extraction table and its figures in the account. Loaded with the table or My analyses.
@@ -241,9 +257,10 @@ const paper = {
   },
 };
 // The Convert page has four tabs. Each part loads the first time it is opened.
+let tryCard = null;   // a calculator opened from a note's Try it button, which fills in its example
 let converter = null, extractor = null, grapher = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
-  host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
+  host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 function showConvert(tab, key) {
@@ -253,15 +270,16 @@ function showConvert(tab, key) {
     $('project').classList.add('off');
     const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
     grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
-      host: $('graph'), t, toast, copy: copyText, go: to => { location.hash = `convert/${to}`; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
+      host: $('graph'), t, note: noteLink, toast, copy: copyText, go: to => { location.hash = `convert/${to}`; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
     })).catch(() => { grapher = null; $('graph').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
     grapher.then(x => x?.show(key)); return;
   }
   $('project').classList.toggle('off', !['table', 'studies'].includes(tab)); if (tab !== 'calc') { extraction().then(x => { x?.show(tab); if (x) saved(y => y.show()); }); return; }   // extract-page.js
   converter ??= import('./convert-page.js').then(m => m.initConvert({
-    host: $('convert'), t, copy: copyText, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
+    host: $('convert'), t, copy: copyText, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+  if (key) { const eg = tryCard === key; tryCard = null; converter.then(c => c?.open(key, eg)); }   // #convert/calc/hr opens that calculator
 }
 // The site in two tabs: each takes over what the other saved, or its next save would undo it. Coming back to a tab checks again,
 // because a sleeping tab can miss the message.
@@ -273,9 +291,15 @@ document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }
   const to = e.target.closest('[data-to]');
-  if (to) { e.preventDefault(); if (location.hash !== '#learn') location.hash = 'learn'; requestAnimationFrame(() => $(to.dataset.to)?.scrollIntoView({ behavior: 'smooth' })); }
-  const lr = e.target.closest('[data-learn]');
-  if (lr) { e.preventDefault(); location.hash = 'learn'; setTimeout(() => $(lr.dataset.learn)?.scrollIntoView(), 30); }
+  if (to && !(e.ctrlKey || e.metaKey || e.shiftKey)) {   // the address changes; route() goes there
+    e.preventDefault();
+    const id = to.dataset.to;
+    if (id === 'learn-toc') { if (location.hash !== '#learn') { history.pushState(null, '', '#learn'); document.title = pageTitle(); } showNote($(id), true); }
+    else if (location.hash === `#learn/${id}`) showNote($(id), true);
+    else location.hash = `learn/${id}`;
+  }
+  const tr = e.target.closest('[data-try]');
+  if (tr) { e.preventDefault(); tryNote(tr.dataset.try); }
 });
 // ?still: a static capture for the sharing image (no engine pill).
 if (new URLSearchParams(location.search).has('still')) document.documentElement.classList.add('still');
@@ -374,7 +398,7 @@ function renderKinds() {
     const S = SCENARIOS[k], name = t(S.name);
     return `<li>${GLYPH[k]}<a class="kn" href="#analyze" data-example="${k}" data-intent="kind">${esc(name)}</a><span class="kd">${esc(t(S.short))}</span><button type="button" class="kt" data-tour="${k}">${play}<span class="kt-l">${esc(t('Take the tour'))}</span><span class="kt-s">${esc(t('Tour'))}</span><span class="kt-n">: ${esc(name)}</span></button>${ICON.arrow}</li>`;
   }).join('');
-  $('kind-more').innerHTML = ADVANCED.map(([, title, , art]) => `<a href="#learn" data-learn="${art}">${esc(t(title))}</a>`).join(' ');
+  $('kind-more').innerHTML = ADVANCED.map(([, title, , art]) => `<a href="#learn/${art}">${esc(t(title))}</a>`).join(' ');
 }
 function highlightR(code) {
   return code.split('\n').map(line => {
@@ -1251,6 +1275,7 @@ function renderSummary() {
       <div class="stat"><div class="t">${t('Prediction interval')}</div><div class="n">${piOk ? `${ltr(show(f.predict.lower))}<small>${t('to')}</small> ${ltr(show(f.predict.upper))}` : '—'}</div>
         <p>${t(piOk ? (piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
     </div>
+    ${noteLink('models', 'het', 'pi')}
     ${f.subgroup ? subgroupHTML(f, show) : ''}
     ${interpretHTML(f, show, piOk, piCross)}
     <h3 class="h3">${t('Studies')}</h3>
@@ -1358,6 +1383,7 @@ function renderNetSummary() {
       <div class="stat"><div class="t">${t('Inconsistency between designs')}</div><div class="n">${het.Q_inc == null ? '—' : fmt(het.Q_inc, 2)}<small>${het.df_inc ? t('df {n}', { n: het.df_inc }) : ''}</small></div>
         <p>${het.p_inc == null || !het.df_inc ? t('The network has no closed loops, so consistency cannot be tested.') : ltr(pText(het.p_inc)) + '. ' + t(incSig ? 'Direct and indirect evidence disagree somewhere; see Consistency.' : 'No clear evidence that direct and indirect evidence disagree.')}</p></div>
     </div>
+    ${noteLink('nma')}
     <h3 class="h3">${t('Treatments, best first')}</h3>
     <div class="scroll"><table class="data stack"><thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsH}</tbody></table></div>
     <p class="plot-meta" style="margin-top:10px">${esc([t(f.random ? 'Random-effects model' : 'Common-effect model'), f.random ? t('{m} estimate of τ²', { m: f.method_tau }) : null, abbr || smName(f.sm), `k = ${f.k}`].filter(Boolean).join(' · '))}</p>
@@ -1369,11 +1395,29 @@ const more = initMore({
   $, t, esc, fmt, fmtP, pText, ltr, smName, toast, persist, renderCode, cfg, mountSVG, ensurePackages, forestSVG, plotSVG, runR,
   fit: () => lastFit, cur, scn: () => st.scn,
   glyphs: Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
-  toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), downloadPlot: (...a) => downloadPlot(...a),
+  toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), note: (...ids) => noteLink(...ids), downloadPlot: (...a) => downloadPlot(...a),
 });
 
 // ---------------------------------------------------------------- learn page contents
-const learn = initLearn({ $, t, esc });
+const learn = initLearn({ $, t, esc, hero: HERO });
+// A link to a note, named after it: "Learn: Prediction intervals".
+function noteLink(...ids) { return `<p class="note-links">${ids.map(id => `<a href="#learn/${id}">${esc(learn.name(id))}</a>`).join(' ')}</p>`; }
+// "Try it" under a note: the matching example, on the tab the note is about. Your own table is never replaced.
+function tryNote(id) {
+  const [k, tab, pick] = TRY[id];
+  if (k === 'convert') { tryCard = tab; location.hash = `convert/calc/${tab}`; return; }
+  if (st.scn !== k) setScenario(k);
+  const cols = SCENARIOS[k].cols, R = rows().filter(r => !isBlank([r], cols)), X = exampleRows(k), text = L => JSON.stringify(L.map(r => cols.map(c => String(r[c.key] ?? ''))));
+  if (R.length && text(R) !== text(X)) toast(t('Your own table is open, so the example was not loaded'));
+  else {
+    if (!R.length) loadExample();
+    if (pick === 'sub' && !cur().use_sub) toggleExtra('sub');
+    if (pick === 'reg' && !cur().use_cov) toggleExtra('cov');
+  }
+  if (tab === 'more') { more.choose(pick); dirty.more = true; }
+  selectTab(tab); location.hash = 'analyze';
+  if (pick !== 'data') setTimeout(() => $('results').scrollIntoView(), 60);   // after route() has shown the page; the zero cell note is by the table
+}
 onLang.push(() => learn.relabel());
 
 // ---------------------------------------------------------------- guided tours
@@ -1953,9 +1997,8 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
     $('egger').innerHTML = ''; $('loo-read').textContent = ''; $('loo-table').innerHTML = '';
     markDirty(); renderVisiblePlot();
     applyLayout();
-    const v = location.hash.slice(1).split('/')[0];
-    document.title = viewTitle(VIEWS.includes(v) ? v : 'home');
     onLang.forEach(fn => fn());
+    document.title = pageTitle();
     toast(t('Language: {name}', { name: LANGS[l] }));
   }
   $('s-plotlang').addEventListener('change', e => {

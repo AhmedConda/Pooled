@@ -368,7 +368,10 @@ const clash = s => ({ a: String(s).trim().replace(',', '.'), b: String(s).trim()
 
 // host: the element to fill. t: translate. copy: put text on the clipboard. runR: run R code, as engine.js results().
 // store: { read, write } keeps what was typed for the next visit.
-export function initConvert({ host, t, copy, runR, store }) {
+// The Learn note behind each calculator.
+const NOTE = { iqr: 'medians', range: 'medians', five: 'medians', se: 'medians', ci: 'medians', change: 'baseline', corr: 'baseline', smd: 'measures', ratio: 'hazard', absolute: 'measures', hr: 'hazard', combine: 'several' };
+
+export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
   const T = (s, vars) => esc(t(s, vars && Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, Array.isArray(x) ? t(x[0]) : x]))));
   const $ = s => host.querySelector(s);
   let st = {}; try { st = store.read() || {}; } catch { /* nothing saved */ }
@@ -413,7 +416,7 @@ export function initConvert({ host, t, copy, runR, store }) {
     };
     $('.cv-main').innerHTML = `<section class="card cv-card" data-id="${card.id}" aria-labelledby="cv-h">
       <div class="card-h"><h2 id="cv-h">${T(card.title)} <span class="cv-to"><i aria-hidden="true"></i>${T(card.to)}</span></h2><div class="tools"><button class="btn sm" type="button" data-act="example">${T('Example')}</button><button class="btn sm quiet" type="button" data-act="clear">${T('Clear')}</button></div></div>
-      <p class="hint">${T(card.lead)}</p>
+      <p class="hint">${T(card.lead)}</p>${NOTE[card.id] ? note(NOTE[card.id]) : ''}
       ${card.boxes(raw).map(set).join('')}
       ${rows ? `<button class="btn sm" type="button" data-act="add"${rows >= 20 ? ' disabled' : ''}>${T('Add a group')}</button>` : ''}
       ${how.length ? `<div class="cv-row cv-how">${how.map(x => boxHTML(x, raw)).join('')}</div>` : ''}
@@ -527,5 +530,12 @@ export function initConvert({ host, t, copy, runR, store }) {
   };
   host.addEventListener('toggle', e => { if (e.target.matches('.cv-why') && !!st.why !== e.target.open) { st.why = e.target.open; save(); } }, true);
   markAll(); draw();
-  return { redraw: draw };
+  // Open a calculator from its address. With eg, an empty one is filled with its example.
+  const openCard = (id, eg) => {
+    if (!CARDS.some(c => c.id === id)) return;
+    go(id);
+    const raw = rawOf(card);
+    if (eg && allBoxes(card, raw).every(b => ['select', 'tick'].includes(b[2]) || raw[b[0]] === (b[3]?.value || ''))) { reset({ ...card.eg }); rawOf(card); markAll(); save(); drawCard(); }
+  };
+  return { redraw: draw, open: openCard };
 }

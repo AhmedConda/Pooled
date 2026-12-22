@@ -475,9 +475,9 @@ en: The vertical line marks no effect: 1 for ratios (odds, risk and hazard ratio
 tr: Dikey çizgi etkisizliği gösterir: oranlar (odds, risk ve hazard oranları) için 1, farklar için 0. Alttaki elmas havuzlanmış tahmindir; merkezi tahmini, genişliği %95 güven aralığını gösterir. Elmas etkisizlik çizgisine değmiyorsa, havuzlanmış sonuç %5 düzeyinde istatistiksel olarak anlamlıdır.
 ar: يشير الخط العمودي إلى انعدام التأثير: 1 للنسب (نسب الأرجحية والخطر والمخاطر)، و0 للفروق. والمعيّن في الأسفل هو التقدير المجمّع؛ مركزه هو التقدير وعرضه هو فترة الثقة 95%. إذا لم يلمس المعيّن خط انعدام التأثير، فالنتيجة المجمّعة دالة إحصائيًا عند مستوى 5%.
 
-en: What to do: read the diamond first, then check whether the studies roughly agree with each other. If the squares scatter widely, look at the heterogeneity statistics before you trust the diamond.
-tr: Ne yapmalı: önce elması okuyun, sonra çalışmaların birbiriyle kabaca uyuşup uyuşmadığına bakın. Kareler geniş bir alana dağılıyorsa, elmasa güvenmeden önce heterojenlik istatistiklerine bakın.
-ar: ما العمل: اقرأ المعيّن أولًا، ثم تحقّق من أن الدراسات متوافقة تقريبًا فيما بينها. وإذا تبعثرت المربعات كثيرًا، فانظر في إحصاءات عدم التجانس قبل أن تثق بالمعيّن.
+en: What to do: read the diamond first, then check whether the studies roughly agree with each other. If the squares scatter widely, look at the heterogeneity statistics before you trust the diamond. The size of the effect and the width of its interval matter more than which side of 5% the p value falls.
+tr: Ne yapmalı: önce elması okuyun, sonra çalışmaların birbiriyle kabaca uyuşup uyuşmadığına bakın. Kareler geniş bir alana dağılıyorsa, elmasa güvenmeden önce heterojenlik istatistiklerine bakın. Etkinin büyüklüğü ve aralığının genişliği, p değerinin %5’in hangi tarafında kaldığından daha önemlidir.
+ar: ما العمل: اقرأ المعيّن أولًا، ثم تحقّق من أن الدراسات متوافقة تقريبًا فيما بينها. وإذا تبعثرت المربعات كثيرًا، فانظر في إحصاءات عدم التجانس قبل أن تثق بالمعيّن. وحجم التأثير وعرض فترته أهم من الجهة التي تقع فيها القيمة الاحتمالية p من حد 5%.
 
 en: Common-effect vs random-effects models
 tr: Ortak etki ve rastgele etkiler modelleri

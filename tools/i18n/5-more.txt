@@ -593,9 +593,9 @@ en: R could not run the trial sequential analysis: {error}
 tr: R ardışık deneme analizini çalıştıramadı: {error}
 ar: تعذّر على R تشغيل تحليل التجارب المتتابعة: {error}
 
-en: The cumulative Z-curve <b>crossed the monitoring boundary</b>: the evidence is conclusive for this effect size, even allowing for repeated testing.
-tr: Kümülatif Z-eğrisi <b>izleme sınırını geçti</b>: tekrarlı testler hesaba katıldığında bile kanıt bu etki büyüklüğü için kesindir.
-ar: <b>تجاوز منحنى Z التراكمي حد المراقبة</b>: الدليل حاسم لهذا الحجم من التأثير، حتى مع مراعاة الاختبار المتكرر.
+en: The cumulative Z-curve <b>crossed the monitoring boundary</b>: the evidence supports an effect, even allowing for repeated testing. That does not settle risk of bias or differences between the studies.
+tr: Kümülatif Z-eğrisi <b>izleme sınırını geçti</b>: tekrarlı testler hesaba katıldığında bile kanıt bir etkiyi destekler. Bu, yanlılık riskini veya çalışmalar arasındaki farkları çözmez.
+ar: <b>تجاوز منحنى Z التراكمي حد المراقبة</b>: يدعم الدليل وجود تأثير، حتى مع مراعاة الاختبار المتكرر. لكن ذلك لا يحسم خطر التحيز أو الفروق بين الدراسات.
 
 en: The required information size is reached without crossing the boundary: an effect as large as the one you set is unlikely.
 tr: Gerekli bilgi büyüklüğüne sınır geçilmeden ulaşıldı: belirlediğiniz kadar büyük bir etki olası değil.
@@ -789,9 +789,9 @@ en: Trim-and-fill looks for asymmetry in the funnel plot, imputes the studies th
 tr: Kırp-ve-doldur huni grafiğinde asimetri arar, grafiği simetrik yapacak çalışmaları tahmin ederek ekler (boş daireler) ve birleştirilmiş tahmini onlarla yeniden hesaplar. Bu bir düzeltme değil, duyarlılık analizidir: asimetri yalnızca eksik çalışmalardan değil, küçük ve büyük çalışmalar arasındaki gerçek farklardan da kaynaklanabilir.
 ar: يبحث التشذيب والملء عن عدم التماثل في مخطط القمع، ويضيف الدراسات التي تجعله متماثلًا (تُرسم دوائر مفرغة)، ثم يعيد حساب التقدير المجمّع بها. إنه تحليل حساسية لا تصحيح: فقد ينتج عدم التماثل عن فروق حقيقية بين الدراسات الصغيرة والكبيرة، لا عن الدراسات المفقودة فقط.
 
-en: A cumulative meta-analysis adds the studies one at a time and recomputes the pooled estimate at each step. Sorted by year, it shows when the evidence became clear, and whether later trials were needed. Pooled adds the studies in the order of your table, so sort it first.
-tr: Kümülatif meta-analiz çalışmaları tek tek ekler ve her adımda birleştirilmiş tahmini yeniden hesaplar. Yıla göre sıralandığında kanıtın ne zaman netleştiğini ve sonraki denemelere ihtiyaç olup olmadığını gösterir. Pooled çalışmaları tablonuzdaki sırayla ekler, bu yüzden önce tabloyu sıralayın.
-ar: يضيف التحليل التلوي التراكمي الدراسات واحدة تلو الأخرى ويعيد حساب التقدير المجمّع في كل خطوة. وعند ترتيبه حسب السنة يُظهر متى أصبح الدليل واضحًا وهل كانت التجارب اللاحقة ضرورية. يضيف Pooled الدراسات بترتيب جدولك، فرتّبه أولًا.
+en: A cumulative meta-analysis adds the studies one at a time and recomputes the pooled estimate at each step. Sorted by year, it shows how the evidence grew, and how much each new study changed the result. Pooled adds the studies in the order of your table, so sort it first.
+tr: Kümülatif meta-analiz çalışmaları tek tek ekler ve her adımda birleştirilmiş tahmini yeniden hesaplar. Yıla göre sıralandığında kanıtın nasıl biriktiğini ve her yeni çalışmanın sonucu ne kadar değiştirdiğini gösterir. Pooled çalışmaları tablonuzdaki sırayla ekler, bu yüzden önce tabloyu sıralayın.
+ar: يضيف التحليل التلوي التراكمي الدراسات واحدة تلو الأخرى ويعيد حساب التقدير المجمّع في كل خطوة. وعند ترتيبه حسب السنة يُظهر كيف تراكم الدليل، وكم غيّرت كل دراسة جديدة النتيجة. يضيف Pooled الدراسات بترتيب جدولك، فرتّبه أولًا.
 
 en: Each time a new trial is added and the meta-analysis is updated, there is another chance of a false positive. Trial sequential analysis works out the number of participants a conclusive meta-analysis needs (the required information size, adjusted for heterogeneity) and draws monitoring boundaries that allow for the repeated looks.
 tr: Her yeni deneme eklenip meta-analiz güncellendiğinde, yanlış pozitif için yeni bir şans doğar. Ardışık deneme analizi, kesin bir meta-analizin ihtiyaç duyduğu katılımcı sayısını (heterojenlik için düzeltilmiş gerekli bilgi büyüklüğü) hesaplar ve tekrarlı bakışları hesaba katan izleme sınırları çizer.

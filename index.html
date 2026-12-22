@@ -246,7 +246,7 @@ translateHome();
 
       <details class="card fold" id="card-model" open>
         <summary class="card-h"><h2 id="model-h">Model</h2><span class="sum" id="model-sum"></span></summary>
-        <p class="hint"><a class="more" href="#learn" data-learn="models">What do these settings mean?</a></p>
+        <p class="hint"><a class="more" href="#learn/models">What do these settings mean?</a></p>
         <div class="fields">
           <label class="f wide"><span>Effect measure</span><select id="s-sm"></select></label>
           <label class="f wide" id="w-method"><span>Pooling method</span><select id="s-method"></select></label>
@@ -307,6 +307,7 @@ translateHome();
               <button class="btn sm" type="button" id="b-custom" aria-expanded="true" aria-controls="custom">Customise</button>
             </div>
             <figure class="plate result-plate" id="forest-plate"><div class="plot-host" id="forest-host"></div></figure>
+            <p class="note-links"><a data-note="reading" href="#learn/reading" data-no-i18n></a> <a data-note="pi" href="#learn/pi" data-no-i18n></a></p>
             <details class="fig" id="fig"><summary><span id="fig-t">Several outcomes in one figure</span> <b class="fig-count" id="fig-count"></b></summary><div class="fig-body" id="fig-body"></div></details>
           </div>
           <aside class="custom" id="custom" aria-label="Forest plot settings"></aside>
@@ -317,12 +318,14 @@ translateHome();
           <div class="plot-col">
             <figure class="plate result-plate"><div class="plot-host" id="funnel-host"></div></figure>
             <div class="egger" id="egger"></div>
+            <p class="note-links"><a data-note="funnel" href="#learn/funnel" data-no-i18n></a></p>
           </div>
           <aside class="custom" id="funnel-custom" aria-label="Funnel plot settings"></aside>
         </div>
       </div>
       <div role="tabpanel" id="p-loo" aria-labelledby="t-loo" class="panel" hidden>
         <div id="loo-read" class="readout"></div>
+        <p class="note-links"><a data-note="loo" href="#learn/loo" data-no-i18n></a></p>
         <div class="plot-bench">
           <div class="plot-col">
             <div class="plot-bar">
@@ -339,14 +342,17 @@ translateHome();
       <div role="tabpanel" id="p-more" aria-labelledby="t-more" class="panel" hidden><div id="more" class="more"></div></div>
       <div role="tabpanel" id="p-netgraph" aria-labelledby="t-netgraph" class="panel" hidden>
         <div id="netgraph-read" class="readout"></div>
+        <p class="note-links"><a data-note="nma" href="#learn/nma" data-no-i18n></a></p>
         <figure class="plate result-plate"><div class="plot-host" id="netgraph-host"></div></figure>
       </div>
       <div role="tabpanel" id="p-league" aria-labelledby="t-league" class="panel" hidden>
         <div id="league-read" class="readout"></div>
+        <p class="note-links"><a data-note="nma" href="#learn/nma" data-no-i18n></a></p>
         <div class="scroll"><table class="league" id="league-table"></table></div>
       </div>
       <div role="tabpanel" id="p-split" aria-labelledby="t-split" class="panel" hidden>
         <div id="split-read" class="readout"></div>
+        <p class="note-links"><a data-note="nma" href="#learn/nma" data-no-i18n></a></p>
         <div class="scroll"><table class="data stack" id="split-table"></table></div>
         <h3 class="sub-h">Direct and indirect estimates</h3>
         <figure class="plate result-plate"><div class="plot-host" id="split-host"></div></figure>
@@ -385,25 +391,29 @@ translateHome();
   <nav class="rail" id="learn-rail" aria-label="Contents">
     <p class="rail-h">Contents</p>
     <ol>
-        <li><a href="#learn" data-to="reading"><span class="tn">01</span><span class="rt">Reading a forest plot</span></a></li>
-        <li><a href="#learn" data-to="models"><span class="tn">02</span><span class="rt">Common vs random effects</span></a></li>
-        <li><a href="#learn" data-to="het"><span class="tn">03</span><span class="rt">I², τ² and Q</span></a></li>
-        <li><a href="#learn" data-to="pi"><span class="tn">04</span><span class="rt">Prediction intervals</span></a></li>
-        <li><a href="#learn" data-to="tau"><span class="tn">05</span><span class="rt">τ² estimators and Hartung-Knapp</span></a></li>
-        <li><a href="#learn" data-to="measures"><span class="tn">06</span><span class="rt">Choosing an effect measure</span></a></li>
-        <li><a href="#learn" data-to="zero"><span class="tn">07</span><span class="rt">Zero cells</span></a></li>
-        <li><a href="#learn" data-to="funnel"><span class="tn">08</span><span class="rt">Funnel plots and Egger’s test</span></a></li>
-        <li><a href="#learn" data-to="loo"><span class="tn">09</span><span class="rt">Leave-one-out</span></a></li>
-        <li><a href="#learn" data-to="subgroups"><span class="tn">10</span><span class="rt">Subgroup analysis</span></a></li>
-        <li><a href="#learn" data-to="metareg"><span class="tn">11</span><span class="rt">Meta-regression</span></a></li>
-        <li><a href="#learn" data-to="trimfill"><span class="tn">12</span><span class="rt">Trim-and-fill</span></a></li>
-        <li><a href="#learn" data-to="cumulative"><span class="tn">13</span><span class="rt">Cumulative meta-analysis</span></a></li>
-        <li><a href="#learn" data-to="tsa"><span class="tn">14</span><span class="rt">Trial sequential analysis</span></a></li>
-        <li><a href="#learn" data-to="nma"><span class="tn">15</span><span class="rt">Network meta-analysis</span></a></li>
+        <li><a href="#learn/reading" data-to="reading"><span class="tn">01</span><span class="rt">Reading a forest plot</span></a></li>
+        <li><a href="#learn/models" data-to="models"><span class="tn">02</span><span class="rt">Common vs random effects</span></a></li>
+        <li><a href="#learn/het" data-to="het"><span class="tn">03</span><span class="rt">I², τ² and Q</span></a></li>
+        <li><a href="#learn/pi" data-to="pi"><span class="tn">04</span><span class="rt">Prediction intervals</span></a></li>
+        <li><a href="#learn/tau" data-to="tau"><span class="tn">05</span><span class="rt">τ² estimators and Hartung-Knapp</span></a></li>
+        <li><a href="#learn/measures" data-to="measures"><span class="tn">06</span><span class="rt">Choosing an effect measure</span></a></li>
+        <li><a href="#learn/zero" data-to="zero"><span class="tn">07</span><span class="rt">Zero cells</span></a></li>
+        <li><a href="#learn/funnel" data-to="funnel"><span class="tn">08</span><span class="rt">Funnel plots and Egger’s test</span></a></li>
+        <li><a href="#learn/loo" data-to="loo"><span class="tn">09</span><span class="rt">Leave-one-out</span></a></li>
+        <li><a href="#learn/subgroups" data-to="subgroups"><span class="tn">10</span><span class="rt">Subgroup analysis</span></a></li>
+        <li><a href="#learn/metareg" data-to="metareg"><span class="tn">11</span><span class="rt">Meta-regression</span></a></li>
+        <li><a href="#learn/trimfill" data-to="trimfill"><span class="tn">12</span><span class="rt">Trim-and-fill</span></a></li>
+        <li><a href="#learn/cumulative" data-to="cumulative"><span class="tn">13</span><span class="rt">Cumulative meta-analysis</span></a></li>
+        <li><a href="#learn/tsa" data-to="tsa"><span class="tn">14</span><span class="rt">Trial sequential analysis</span></a></li>
+        <li><a href="#learn/nma" data-to="nma"><span class="tn">15</span><span class="rt">Network meta-analysis</span></a></li>
+        <li><a href="#learn/medians" data-to="medians"><span class="tn">16</span><span class="rt">Medians, standard errors and confidence intervals</span></a></li>
+        <li><a href="#learn/baseline" data-to="baseline"><span class="tn">17</span><span class="rt">Change from baseline</span></a></li>
+        <li><a href="#learn/hazard" data-to="hazard"><span class="tn">18</span><span class="rt">Hazard ratios from papers and curves</span></a></li>
+        <li><a href="#learn/several" data-to="several"><span class="tn">19</span><span class="rt">One study, several results</span></a></li>
     </ol>
     <i class="rail-fill" aria-hidden="true"></i>
   </nav>
-  <button class="toc-pill" id="learn-pill" type="button" data-to="learn-toc"><span class="tn" id="learn-pill-n">01</span><span class="pl-of">/ 15</span><span class="pl-t">Contents</span></button>
+  <button class="toc-pill" id="learn-pill" type="button" data-to="learn-toc"><span class="tn" id="learn-pill-n">01</span><span class="pl-of">/ 19</span><span class="pl-t">Contents</span></button>
   <div class="band doc">
     <div class="doc-in">
       <h1 id="learn-h">Learn the numbers on your forest plot</h1>
@@ -412,36 +422,45 @@ translateHome();
         <div class="tg">
           <h2 class="tg-h">Reading the result</h2>
           <ol class="tl">
-          <li><a href="#learn" data-to="reading"><span class="tn">01</span><span class="tx"><span class="tt">Reading a forest plot</span><span class="td">Squares, lines and the diamond.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="models"><span class="tn">02</span><span class="tx"><span class="tt">Common vs random effects</span><span class="td">Which model to choose, and why.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="het"><span class="tn">03</span><span class="tx"><span class="tt">I², τ² and Q</span><span class="td">How much the studies disagree.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="pi"><span class="tn">04</span><span class="tx"><span class="tt">Prediction intervals</span><span class="td">Where a new study’s effect might fall.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/reading" data-to="reading"><span class="tn">01</span><span class="tx"><span class="tt">Reading a forest plot</span><span class="td">Squares, lines and the diamond.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/models" data-to="models"><span class="tn">02</span><span class="tx"><span class="tt">Common vs random effects</span><span class="td">Which model to choose, and why.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/het" data-to="het"><span class="tn">03</span><span class="tx"><span class="tt">I², τ² and Q</span><span class="td">How much the studies disagree.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/pi" data-to="pi"><span class="tn">04</span><span class="tx"><span class="tt">Prediction intervals</span><span class="td">Where a new study’s effect might fall.</span></span><span class="tm" aria-hidden="true"></span></a></li>
           </ol>
         </div>
         <div class="tg">
           <h2 class="tg-h">Model choices</h2>
           <ol class="tl">
-          <li><a href="#learn" data-to="tau"><span class="tn">05</span><span class="tx"><span class="tt">τ² estimators and Hartung-Knapp</span><span class="td">REML, DerSimonian-Laird and safer intervals.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="measures"><span class="tn">06</span><span class="tx"><span class="tt">Choosing an effect measure</span><span class="td">Odds, risks, means and proportions.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="zero"><span class="tn">07</span><span class="tx"><span class="tt">Zero cells</span><span class="td">Studies with no events in one arm.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/tau" data-to="tau"><span class="tn">05</span><span class="tx"><span class="tt">τ² estimators and Hartung-Knapp</span><span class="td">REML, DerSimonian-Laird and safer intervals.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/measures" data-to="measures"><span class="tn">06</span><span class="tx"><span class="tt">Choosing an effect measure</span><span class="td">Odds, risks, means and proportions.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/zero" data-to="zero"><span class="tn">07</span><span class="tx"><span class="tt">Zero cells</span><span class="td">Studies with no events in one arm.</span></span><span class="tm" aria-hidden="true"></span></a></li>
           </ol>
         </div>
         <div class="tg">
           <h2 class="tg-h">Checking the result</h2>
           <ol class="tl">
-          <li><a href="#learn" data-to="funnel"><span class="tn">08</span><span class="tx"><span class="tt">Funnel plots and Egger’s test</span><span class="td">Looking for small-study effects.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="loo"><span class="tn">09</span><span class="tx"><span class="tt">Leave-one-out</span><span class="td">Does one study drive the result?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/funnel" data-to="funnel"><span class="tn">08</span><span class="tx"><span class="tt">Funnel plots and Egger’s test</span><span class="td">Looking for small-study effects.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/loo" data-to="loo"><span class="tn">09</span><span class="tx"><span class="tt">Leave-one-out</span><span class="td">Does one study drive the result?</span></span><span class="tm" aria-hidden="true"></span></a></li>
           </ol>
         </div>
         <div class="tg">
           <h2 class="tg-h">Further analyses</h2>
           <ol class="tl">
-          <li><a href="#learn" data-to="subgroups"><span class="tn">10</span><span class="tx"><span class="tt">Subgroup analysis</span><span class="td">Does the effect differ between groups of studies?</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="metareg"><span class="tn">11</span><span class="tx"><span class="tt">Meta-regression</span><span class="td">Does a study-level number explain the differences?</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="trimfill"><span class="tn">12</span><span class="tx"><span class="tt">Trim-and-fill</span><span class="td">What if small studies are missing?</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="cumulative"><span class="tn">13</span><span class="tx"><span class="tt">Cumulative meta-analysis</span><span class="td">How did the evidence build up, study by study?</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="tsa"><span class="tn">14</span><span class="tx"><span class="tt">Trial sequential analysis</span><span class="td">Is there enough evidence to be conclusive?</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn" data-to="nma"><span class="tn">15</span><span class="tx"><span class="tt">Network meta-analysis</span><span class="td">Three or more treatments compared at once.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/subgroups" data-to="subgroups"><span class="tn">10</span><span class="tx"><span class="tt">Subgroup analysis</span><span class="td">Does the effect differ between groups of studies?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/metareg" data-to="metareg"><span class="tn">11</span><span class="tx"><span class="tt">Meta-regression</span><span class="td">Does a study-level number explain the differences?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/trimfill" data-to="trimfill"><span class="tn">12</span><span class="tx"><span class="tt">Trim-and-fill</span><span class="td">What if small studies are missing?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/cumulative" data-to="cumulative"><span class="tn">13</span><span class="tx"><span class="tt">Cumulative meta-analysis</span><span class="td">How did the evidence build up, study by study?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/tsa" data-to="tsa"><span class="tn">14</span><span class="tx"><span class="tt">Trial sequential analysis</span><span class="td">Is there enough evidence to be conclusive?</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/nma" data-to="nma"><span class="tn">15</span><span class="tx"><span class="tt">Network meta-analysis</span><span class="td">Three or more treatments compared at once.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          </ol>
+        </div>
+        <div class="tg">
+          <h2 class="tg-h">From paper to table</h2>
+          <ol class="tl">
+          <li><a href="#learn/medians" data-to="medians"><span class="tn">16</span><span class="tx"><span class="tt">Medians, standard errors and confidence intervals</span><span class="td">Turning what a paper prints into a mean and SD.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/baseline" data-to="baseline"><span class="tn">17</span><span class="tx"><span class="tt">Change from baseline</span><span class="td">What the correlation r does, and what to do without it.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/hazard" data-to="hazard"><span class="tn">18</span><span class="tx"><span class="tt">Hazard ratios from papers and curves</span><span class="td">Which numbers to trust most.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/several" data-to="several"><span class="tn">19</span><span class="tx"><span class="tt">One study, several results</span><span class="td">Time points, extra groups and counting people once.</span></span><span class="tm" aria-hidden="true"></span></a></li>
           </ol>
         </div>
       </nav>
@@ -450,7 +469,7 @@ translateHome();
         <h2>Reading a forest plot</h2>
         <p>Each row is one study. The square is that study’s estimate, and its size shows how much weight the study gets in the pooled result: bigger studies with tighter estimates get bigger squares. The horizontal line through the square is the study’s 95% confidence interval.</p>
         <p>The vertical line marks no effect: 1 for ratios (odds, risk and hazard ratios), 0 for differences. The diamond at the bottom is the pooled estimate; its centre is the estimate and its width is the 95% confidence interval. If the diamond does not touch the no-effect line, the pooled result is statistically significant at the 5% level.</p>
-        <p class="do">What to do: read the diamond first, then check whether the studies roughly agree with each other. If the squares scatter widely, look at the heterogeneity statistics before you trust the diamond.</p>
+        <p class="do">What to do: read the diamond first, then check whether the studies roughly agree with each other. If the squares scatter widely, look at the heterogeneity statistics before you trust the diamond. The size of the effect and the width of its interval matter more than which side of 5% the p value falls.</p>
       </article>
 
       <article id="models">
@@ -487,6 +506,8 @@ translateHome();
         <p><b>Continuous outcomes.</b> Use the mean difference when all studies measure the outcome on the same scale, such as QRS duration in milliseconds. Use the standardised mean difference (Hedges’ g) when studies use different scales for the same concept, such as different pain scores.</p>
         <p><b>Single proportions.</b> meta’s default, a logit transformation pooled with a random intercept logistic model (GLMM), handles proportions near 0% or 100% well. The Freeman-Tukey transformation was popular but can give seriously misleading back-transformed results (Schwarzer and colleagues, 2019), so use it only if you have a reason.</p>
         <p><b>Ratios from papers.</b> When studies report a hazard ratio with a 95% CI, Pooled pools the log ratio and works out each standard error from the confidence interval, as meta’s <code>metagen()</code> does. Enter the ratio itself, not its logarithm.</p>
+        <p><b>Single means.</b> When each study measures one group, Pooled pools the means as reported. For values that are always above 0 and skewed, such as length of stay, choose the log mean.</p>
+        <p class="do">What to do: choose the measure in your protocol, before you see the results. If you pool odds ratios or risk ratios, give the absolute effect as well, because it shows what the result means for patients. Convert works it out from a control risk.</p>
       </article>
 
       <article id="zero">
@@ -505,24 +526,29 @@ translateHome();
       <article id="loo">
         <h2>Leave-one-out analysis</h2>
         <p>Leave-one-out repeats the meta-analysis once for each study, leaving that study out. If one study changes the pooled estimate, its significance or the heterogeneity a lot, your conclusion depends on it, and you should say so and examine why that study is different.</p>
+        <p class="do">What to do: report the lowest and highest pooled estimate, and name any study that changes your conclusion. Do not drop a study only because it changes the result. Leave one out of the main analysis only for a reason that has nothing to do with its result, such as a high risk of bias.</p>
       </article>
       <article id="subgroups">
         <h2>Subgroup analysis</h2>
         <p>Subgroup analysis pools the studies in each group separately, for example trials against observational studies, and then asks whether the pooled effects differ by more than chance would explain (the test for subgroup differences). Add a subgroup column to the table to run it.</p>
         <p>Read it with care: subgroups are observational comparisons across studies, a difference can come from anything else that differs between the groups, and many subgroup tests will find something by chance. Plan subgroups in your protocol and report every one you looked at.</p>
+        <p class="do">What to do: judge a difference by the test for subgroup differences, not by one subgroup being significant and another not. Treat a difference you did not plan to look for as an idea for later research, not as a finding.</p>
       </article>
       <article id="metareg">
         <h2>Meta-regression</h2>
         <p>Meta-regression asks whether a number that describes each study, such as publication year, mean age or dose, explains why the studies’ effects differ. Pooled runs metareg() from meta, which uses metafor’s mixed-effects model with the same τ² estimator as your main analysis.</p>
         <p>The slope says how much the effect changes for each one-unit increase in the covariate, and R² how much of the between-study variance it explains. With fewer than about 10 studies per covariate the test has little power, and like subgroups it is observational: it cannot show cause.</p>
+        <p class="do">What to do: choose one or two covariates in your protocol, with a reason for each. Be careful with averages such as mean age: a pattern across studies may not hold for the patients within them.</p>
       </article>
       <article id="trimfill">
         <h2>Trim-and-fill</h2>
         <p>Trim-and-fill looks for asymmetry in the funnel plot, imputes the studies that would make it symmetric (drawn as open circles), and recomputes the pooled estimate with them. It is a sensitivity analysis, not a correction: asymmetry can come from real differences between small and large studies, not only from missing studies.</p>
+        <p class="do">What to do: report it beside your main result, never in its place. If the two differ a lot, say that small-study effects, such as missing studies, could have changed your result.</p>
       </article>
       <article id="cumulative">
         <h2>Cumulative meta-analysis</h2>
-        <p>A cumulative meta-analysis adds the studies one at a time and recomputes the pooled estimate at each step. Sorted by year, it shows when the evidence became clear, and whether later trials were needed. Pooled adds the studies in the order of your table, so sort it first.</p>
+        <p>A cumulative meta-analysis adds the studies one at a time and recomputes the pooled estimate at each step. Sorted by year, it shows how the evidence grew, and how much each new study changed the result. Pooled adds the studies in the order of your table, so sort it first.</p>
+        <p class="do">What to do: use it to describe how the evidence grew, not to decide when it became conclusive. Every added study is another look at the data, so the result can become significant by chance along the way. Trial sequential analysis, the next note, allows for this.</p>
       </article>
       <article id="tsa">
         <h2>Trial sequential analysis</h2>
@@ -534,6 +560,32 @@ translateHome();
         <h2>Network meta-analysis</h2>
         <p>A network meta-analysis compares three or more treatments at once, combining direct evidence (trials that compared two treatments head to head) with indirect evidence through common comparators. Enter one row per arm: each study has a row for each treatment it included. Pooled runs the netmeta package by Gerta Rücker, Guido Schwarzer and colleagues, which uses the frequentist graph-theoretical method.</p>
         <p>P-scores rank the treatments from 0 to 1; they are the frequentist analogue of SUCRA, and say nothing about the size of the differences, so always read them with the estimates. The league table gives every pair. Network meta-analysis assumes consistency: that direct and indirect evidence agree. Check it with the test between designs and the node-splitting table, and look for clinical reasons if they disagree.</p>
+        <p>It also assumes transitivity: apart from the treatments they compare, the trials should be alike, on average, in everything that could change the effect. Ask whether the patients in any one trial could have been in any of the others.</p>
+        <p class="do">What to do: compare the trials’ patients, doses and settings before you run the network. Report the estimates with their intervals, not the ranking alone. If the consistency test is not significant, do not take that as proof that the evidence agrees: these tests have little power.</p>
+      </article>
+      <article id="medians">
+        <h2>Medians, standard errors and confidence intervals</h2>
+        <p>A meta-analysis of means needs three numbers from each group: the mean, the standard deviation (SD) and the number of people. The SD describes how much people differ from each other. The standard error (SE) describes how precisely the mean is known: it is the SD divided by the square root of the number of people. So the SE is the smaller of the two, and entering an SE as an SD gives a study far too much weight.</p>
+        <p>A confidence interval for one group’s mean holds the same information as the SE, so Pooled can turn either into the SD. A median with its quartiles or range gives only an estimate. The usual methods assume the data are roughly symmetric, and papers often report a median because they are not.</p>
+        <p class="do">What to do: check in the paper whether ± means SD or SE. Say in your methods which numbers you converted and how. When Pooled warns that a median looks skewed, try a method for skewed data, or repeat the analysis without that study.</p>
+      </article>
+      <article id="baseline">
+        <h2>Change from baseline</h2>
+        <p>Some papers give the mean and SD at the start and at the end, but not the SD of the change. That SD depends on the correlation, r: how closely each person’s two measurements go together. The higher r is, the smaller the SD of the change, and the more weight the study gets.</p>
+        <p>If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome.</p>
+        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script exported from the extraction table does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
+      </article>
+      <article id="hazard">
+        <h2>Hazard ratios from papers and curves</h2>
+        <p>A hazard ratio compares how quickly an event, such as death or relapse, happens in two groups during follow-up. It is not a risk ratio, and a single hazard ratio assumes that the difference between the groups stays about the same over time.</p>
+        <p>The best source is the hazard ratio with its confidence interval. Without the interval, Pooled can work from log-rank results, or from the hazard ratio with the number of events or a p value. A survival curve is the last resort. Pooled can read one and rebuild an approximate list of patients, but the result depends on a clear figure and on the numbers at risk printed below it.</p>
+        <p class="do">What to do: use the most direct source each paper gives, and record which one it was. Check which group each ratio compares with which, so that a value below 1 means the same thing in every study. If some results come from curves, repeat the analysis without them.</p>
+      </article>
+      <article id="several">
+        <h2>One study, several results</h2>
+        <p>An analysis should count each person once. A study that reports an outcome at 6 and at 12 months measured the same people twice, so only one of those results belongs in an analysis. Pooled takes the study’s first row unless you choose another.</p>
+        <p>A trial with two treatment groups and one control group raises the same problem. If you compare each treatment with the control and pool both results, the control group counts twice. The Cochrane Handbook recommends combining the treatment groups into one in most cases. Splitting the control group between them only partly solves it. If you want to compare the treatments with each other, use a network meta-analysis.</p>
+        <p class="do">What to do: choose the time point in your protocol, before you see the results. To combine two groups, for events or for means, use Several subgroups on the Convert page. If Pooled warns about a shared control group, deal with it before you pool.</p>
       </article>
     </div>
   </div>

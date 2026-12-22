@@ -1,0 +1,469 @@
+# The Learn page: notes 16 to 19, the "What to do" lines added on 2026-12-22, the pictures, sources and links.
+
+en: From paper to table
+tr: Makaleden tabloya
+ar: من البحث إلى الجدول
+
+en: Medians, standard errors and confidence intervals
+tr: Medyanlar, standart hatalar ve güven aralıkları
+ar: الوسيط والخطأ المعياري وفترات الثقة
+
+en: Turning what a paper prints into a mean and SD.
+tr: Makalede yazanı ortalama ve SS’ye çevirmek.
+ar: تحويل ما يذكره البحث إلى متوسط وانحراف معياري.
+
+en: A meta-analysis of means needs three numbers from each group: the mean, the standard deviation (SD) and the number of people. The SD describes how much people differ from each other. The standard error (SE) describes how precisely the mean is known: it is the SD divided by the square root of the number of people. So the SE is the smaller of the two, and entering an SE as an SD gives a study far too much weight.
+tr: Ortalamaların meta-analizi her gruptan üç sayı ister: ortalama, standart sapma (SS) ve kişi sayısı. SS, kişilerin birbirinden ne kadar farklı olduğunu anlatır. Standart hata (SH) ise ortalamanın ne kadar kesin bilindiğini anlatır: SS’nin, kişi sayısının kareköküne bölünmesiyle bulunur. Bu yüzden SH ikisinin küçüğüdür ve SH’yi SS olarak girmek bir çalışmaya gereğinden çok fazla ağırlık verir.
+ar: يحتاج التحليل التلوي للمتوسطات إلى ثلاثة أرقام من كل مجموعة: المتوسط والانحراف المعياري وعدد الأشخاص. يصف الانحراف المعياري مدى اختلاف الأشخاص بعضهم عن بعض. أما الخطأ المعياري فيصف مدى دقة معرفتنا بالمتوسط، وهو الانحراف المعياري مقسومًا على الجذر التربيعي لعدد الأشخاص. لذا فالخطأ المعياري هو الأصغر بينهما، وإدخاله على أنه انحراف معياري يمنح الدراسة وزنًا أكبر بكثير مما تستحق.
+
+en: A confidence interval for one group’s mean holds the same information as the SE, so Pooled can turn either into the SD. A median with its quartiles or range gives only an estimate. The usual methods assume the data are roughly symmetric, and papers often report a median because they are not.
+tr: Tek bir grubun ortalamasına ait güven aralığı SH ile aynı bilgiyi taşır; bu yüzden Pooled ikisini de SS’ye çevirebilir. Çeyrekleri veya aralığıyla verilen bir medyan ise yalnızca bir tahmin sağlar. Yaygın yöntemler verilerin kabaca simetrik olduğunu varsayar; makaleler ise medyanı çoğu zaman veriler simetrik olmadığı için verir.
+ar: تحمل فترة الثقة لمتوسط مجموعة واحدة المعلومات نفسها التي يحملها الخطأ المعياري، لذا يستطيع Pooled تحويل أي منهما إلى الانحراف المعياري. أما الوسيط مع ربيعيّيه أو مع المدى فلا يعطي إلا تقديرًا. تفترض الطرق المعتادة أن البيانات متماثلة تقريبًا، وكثيرًا ما تذكر الأبحاث الوسيط لأنها ليست كذلك.
+
+en: What to do: check in the paper whether ± means SD or SE. Say in your methods which numbers you converted and how. When Pooled warns that a median looks skewed, try a method for skewed data, or repeat the analysis without that study.
+tr: Ne yapmalı: makalede ± işaretinin SS mi yoksa SH mi olduğunu kontrol edin. Hangi sayıları nasıl çevirdiğinizi yöntem bölümünüzde belirtin. Pooled bir medyanın çarpık göründüğü konusunda uyarırsa çarpık veriler için bir yöntem deneyin veya analizi o çalışma olmadan yineleyin.
+ar: ما العمل: تحقّق في البحث مما إذا كانت العلامة ± تعني الانحراف المعياري أم الخطأ المعياري. واذكر في قسم الطرائق الأرقام التي حوّلتها وكيف حوّلتها. وعندما ينبّهك Pooled إلى أن الوسيط يبدو ملتويًا، جرّب طريقة للبيانات الملتوية، أو أعد التحليل من دون تلك الدراسة.
+
+en: Change from baseline
+tr: Başlangıca göre değişim
+ar: التغيّر عن القيمة الأولية
+
+en: What the correlation r does, and what to do without it.
+tr: Korelasyon (r) ne işe yarar, bilinmiyorsa ne yapılır.
+ar: ما دور الارتباط r، وما العمل من دونه.
+
+en: Some papers give the mean and SD at the start and at the end, but not the SD of the change. That SD depends on the correlation, r: how closely each person’s two measurements go together. The higher r is, the smaller the SD of the change, and the more weight the study gets.
+tr: Bazı makaleler başlangıçtaki ve sondaki ortalama ile SS’yi verir, ancak değişimin SS’sini vermez. Bu SS korelasyona (r), yani her kişinin iki ölçümünün birbiriyle ne kadar yakından ilişkili olduğuna bağlıdır. r ne kadar yüksekse değişimin SS’si o kadar küçük, çalışmanın aldığı ağırlık o kadar büyük olur.
+ar: تذكر بعض الأبحاث المتوسط والانحراف المعياري في البداية وفي النهاية، لكنها لا تذكر الانحراف المعياري للتغيّر. ويعتمد هذا الانحراف على الارتباط r، أي مدى ترابط قياسَي كل شخص. وكلما ارتفع r صغر الانحراف المعياري للتغيّر وزاد وزن الدراسة.
+
+en: If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome.
+tr: Bir çalışma başlangıçtaki, sondaki ve değişimin SS’sini veriyorsa Pooled o çalışmanın r değerini hesaplayabilir; bunu benzer çalışmalarda kullanabilirsiniz. Aksi hâlde r bir varsayımdır. Pooled yaygın bir seçim olan 0,5 ile başlar, ancak hiçbir değer her sonuç için doğru değildir.
+ar: إذا ذكرت دراسة الانحراف المعياري في البداية وفي النهاية وللتغيّر، استطاع Pooled حساب r الخاص بها، ويمكنك استخدامه للدراسات المشابهة. وإلا فإن r افتراض. يبدأ Pooled بالقيمة 0.5، وهي اختيار شائع، لكن لا توجد قيمة واحدة تصلح لكل نتيجة.
+
+en: What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script exported from the extraction table does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.
+tr: Ne yapmalı: randomize bir çalışmada çoğu zaman bunun yerine son değerleri karşılaştırarak sorundan kaçınabilirsiniz. r’yi varsayıyorsanız bunu belirtin ve analizi 0,2, 0,5 ve 0,8 ile yineleyin; veri çıkarma tablosundan indirilen R betiği bunu sizin için yapar. Değişimleri ve son değerleri ortalama farkı olarak birlikte havuzlayabilirsiniz, ancak standartlaştırılmış ortalama farkı olarak havuzlayamazsınız.
+ar: ما العمل: في التجربة العشوائية يمكنك غالبًا تجنّب المشكلة بمقارنة القيم النهائية بدلًا من التغيّر. وإذا افترضت قيمة r فاذكر ذلك، وأعد التحليل بالقيم 0.2 و0.5 و0.8؛ ونص R المُصدَّر من جدول الاستخراج يفعل ذلك نيابة عنك. ويمكنك تجميع التغيّرات والقيم النهائية معًا على شكل فروق متوسطات، لكن ليس على شكل فروق معيارية بين المتوسطات.
+
+en: Hazard ratios from papers and curves
+tr: Makalelerden ve eğrilerden hazard oranları
+ar: نسب المخاطر من الأبحاث والمنحنيات
+
+en: Which numbers to trust most.
+tr: En çok hangi sayılara güvenmeli.
+ar: أي الأرقام أجدر بالثقة.
+
+en: A hazard ratio compares how quickly an event, such as death or relapse, happens in two groups during follow-up. It is not a risk ratio, and a single hazard ratio assumes that the difference between the groups stays about the same over time.
+tr: Hazard oranı, ölüm veya nüks gibi bir olayın izlem süresince iki grupta ne kadar hızlı gerçekleştiğini karşılaştırır. Risk oranı değildir ve tek bir hazard oranı, gruplar arasındaki farkın zaman içinde yaklaşık aynı kaldığını varsayar.
+ar: تقارن نسبة المخاطر (HR) سرعة وقوع حدث، مثل الوفاة أو الانتكاس، في مجموعتين خلال المتابعة. وهي ليست نسبة الخطر (RR)، كما أن نسبة المخاطر الواحدة تفترض أن الفرق بين المجموعتين يبقى ثابتًا تقريبًا مع الوقت.
+
+en: The best source is the hazard ratio with its confidence interval. Without the interval, Pooled can work from log-rank results, or from the hazard ratio with the number of events or a p value. A survival curve is the last resort. Pooled can read one and rebuild an approximate list of patients, but the result depends on a clear figure and on the numbers at risk printed below it.
+tr: En iyi kaynak, güven aralığıyla birlikte verilen hazard oranıdır. Aralık yoksa Pooled log-rank sonuçlarından ya da olay sayısı veya p değeriyle birlikte hazard oranından yararlanabilir. Sağkalım eğrisi son çaredir. Pooled bir eğriyi okuyup yaklaşık bir hasta listesi oluşturabilir, ancak sonuç şeklin netliğine ve altında yazılı risk altındaki kişi sayılarına bağlıdır.
+ar: أفضل مصدر هو نسبة المخاطر مع فترة ثقتها. ومن دون الفترة، يستطيع Pooled الاعتماد على نتائج اختبار log-rank، أو على نسبة المخاطر مع عدد الأحداث أو القيمة الاحتمالية p. أما منحنى البقاء فهو الملاذ الأخير. يستطيع Pooled قراءته وإعادة بناء قائمة تقريبية بالمرضى، لكن النتيجة تعتمد على وضوح الشكل وعلى أعداد المعرّضين للخطر المطبوعة تحته.
+
+en: What to do: use the most direct source each paper gives, and record which one it was. Check which group each ratio compares with which, so that a value below 1 means the same thing in every study. If some results come from curves, repeat the analysis without them.
+tr: Ne yapmalı: her makalenin verdiği en doğrudan kaynağı kullanın ve hangisi olduğunu kaydedin. Her oranın hangi grubu hangisiyle karşılaştırdığını kontrol edin; böylece 1’in altındaki bir değer her çalışmada aynı anlama gelir. Bazı sonuçlar eğrilerden geliyorsa analizi onlar olmadan yineleyin.
+ar: ما العمل: استخدم أكثر المصادر مباشرةً في كل بحث، وسجّل أيها استخدمت. وتحقّق من المجموعة التي تقارنها كل نسبة بالأخرى، كي تحمل القيمة الأقل من 1 المعنى نفسه في كل الدراسات. وإذا جاءت بعض النتائج من المنحنيات، فأعد التحليل من دونها.
+
+en: One study, several results
+tr: Tek çalışma, birden çok sonuç
+ar: دراسة واحدة ونتائج عدة
+
+en: Time points, extra groups and counting people once.
+tr: Zaman noktaları, ek gruplar ve herkesi bir kez saymak.
+ar: النقاط الزمنية والمجموعات الإضافية وعدّ كل شخص مرة واحدة.
+
+en: An analysis should count each person once. A study that reports an outcome at 6 and at 12 months measured the same people twice, so only one of those results belongs in an analysis. Pooled takes the study’s first row unless you choose another.
+tr: Bir analiz her kişiyi bir kez saymalıdır. Bir sonucu hem 6. hem 12. ayda bildiren bir çalışma aynı kişileri iki kez ölçmüştür; bu yüzden bir analize bu sonuçlardan yalnızca biri girer. Siz başka birini seçmedikçe Pooled çalışmanın ilk satırını alır.
+ar: ينبغي أن يعدّ التحليل كل شخص مرة واحدة. فالدراسة التي تذكر نتيجة عند 6 أشهر وعند 12 شهرًا قاست الأشخاص أنفسهم مرتين، لذا لا يدخل التحليل إلا إحدى النتيجتين. ويأخذ Pooled الصف الأول للدراسة ما لم تختر غيره.
+
+en: A trial with two treatment groups and one control group raises the same problem. If you compare each treatment with the control and pool both results, the control group counts twice. The Cochrane Handbook recommends combining the treatment groups into one in most cases. Splitting the control group between them only partly solves it. If you want to compare the treatments with each other, use a network meta-analysis.
+tr: İki tedavi grubu ve bir kontrol grubu olan bir çalışma da aynı sorunu doğurur. Her tedaviyi kontrolle karşılaştırıp iki sonucu birlikte havuzlarsanız kontrol grubu iki kez sayılır. Cochrane El Kitabı çoğu durumda tedavi gruplarını tek grupta birleştirmeyi önerir. Kontrol grubunu aralarında bölmek sorunu yalnızca kısmen çözer. Tedavileri birbiriyle karşılaştırmak istiyorsanız ağ meta-analizi kullanın.
+ar: وتثير التجربة التي تضم مجموعتي علاج ومجموعة ضابطة واحدة المشكلة نفسها. فإذا قارنت كل علاج بالمجموعة الضابطة وجمّعت النتيجتين معًا، حُسبت المجموعة الضابطة مرتين. يوصي دليل كوكرين في معظم الحالات بدمج مجموعتي العلاج في مجموعة واحدة. أما تقسيم المجموعة الضابطة بينهما فلا يحل المشكلة إلا جزئيًا. وإذا أردت مقارنة العلاجات بعضها ببعض، فاستخدم التحليل التلوي الشبكي.
+
+en: What to do: choose the time point in your protocol, before you see the results. To combine two groups, for events or for means, use Several subgroups on the Convert page. If Pooled warns about a shared control group, deal with it before you pool.
+tr: Ne yapmalı: zaman noktasını sonuçları görmeden önce, protokolünüzde seçin. İki grubu birleştirmek için, olaylarda da ortalamalarda da, Dönüştür sayfasındaki Birkaç alt grup kartını kullanın. Pooled ortak bir kontrol grubu konusunda uyarırsa havuzlamadan önce bunu çözün.
+ar: ما العمل: اختر النقطة الزمنية في بروتوكولك قبل أن ترى النتائج. ولدمج مجموعتين، سواء للأحداث أو للمتوسطات، استخدم بطاقة «عدة مجموعات فرعية» في صفحة التحويل. وإذا نبّهك Pooled إلى مجموعة ضابطة مشتركة، فعالج ذلك قبل التجميع.
+
+# Lines added to the older notes
+en: <b>Single means.</b> When each study measures one group, Pooled pools the means as reported. For values that are always above 0 and skewed, such as length of stay, choose the log mean.
+tr: <b>Tek grup ortalamaları.</b> Her çalışma tek bir grubu ölçtüğünde Pooled ortalamaları bildirildikleri gibi havuzlar. Hastanede kalış süresi gibi her zaman 0’ın üzerinde olan ve çarpık dağılan değerler için log ortalamayı seçin.
+ar: <b>متوسطات المجموعة الواحدة.</b> عندما تقيس كل دراسة مجموعة واحدة، يجمّع Pooled المتوسطات كما وردت. وللقيم التي تكون دائمًا أكبر من 0 وملتوية التوزيع، مثل مدة الإقامة في المستشفى، اختر لوغاريتم المتوسط.
+
+en: What to do: choose the measure in your protocol, before you see the results. If you pool odds ratios or risk ratios, give the absolute effect as well, because it shows what the result means for patients. Convert works it out from a control risk.
+tr: Ne yapmalı: etki ölçüsünü sonuçları görmeden önce, protokolünüzde seçin. Odds oranlarını veya risk oranlarını havuzluyorsanız mutlak etkiyi de verin; sonucun hastalar için ne anlama geldiğini o gösterir. Dönüştür sayfası bunu kontrol grubundaki riskten hesaplar.
+ar: ما العمل: اختر مقياس التأثير في بروتوكولك قبل أن ترى النتائج. وإذا جمّعت نسب الأرجحية أو نسب الخطر، فاذكر التأثير المطلق أيضًا، لأنه يوضّح ما تعنيه النتيجة للمرضى. وتحسبه صفحة التحويل من الخطر في المجموعة الضابطة.
+
+en: What to do: report the lowest and highest pooled estimate, and name any study that changes your conclusion. Do not drop a study only because it changes the result. Leave one out of the main analysis only for a reason that has nothing to do with its result, such as a high risk of bias.
+tr: Ne yapmalı: en düşük ve en yüksek havuzlanmış tahmini bildirin ve sonucunuzu değiştiren her çalışmanın adını verin. Bir çalışmayı yalnızca sonucu değiştirdiği için çıkarmayın. Ana analizden ancak sonucuyla ilgisi olmayan bir nedenle, örneğin yüksek yanlılık riski nedeniyle çıkarın.
+ar: ما العمل: اذكر أدنى تقدير مجمّع وأعلاه، وسمِّ أي دراسة تغيّر استنتاجك. ولا تحذف دراسة لمجرد أنها تغيّر النتيجة. ولا تستبعد دراسة من التحليل الرئيسي إلا لسبب لا علاقة له بنتيجتها، مثل ارتفاع خطر التحيز.
+
+en: What to do: judge a difference by the test for subgroup differences, not by one subgroup being significant and another not. Treat a difference you did not plan to look for as an idea for later research, not as a finding.
+tr: Ne yapmalı: farkı, bir alt grubun anlamlı olup diğerinin olmamasına göre değil, alt gruplar arası fark testine göre değerlendirin. Önceden planlamadığınız bir farkı bulgu olarak değil, sonraki araştırmalar için bir fikir olarak görün.
+ar: ما العمل: احكم على الفرق باختبار الفروق بين المجموعات الفرعية، لا بكون إحدى المجموعات دالة إحصائيًا والأخرى غير دالة. وتعامل مع أي فرق لم تخطط للبحث عنه على أنه فكرة لأبحاث لاحقة، لا على أنه نتيجة.
+
+en: What to do: choose one or two covariates in your protocol, with a reason for each. Be careful with averages such as mean age: a pattern across studies may not hold for the patients within them.
+tr: Ne yapmalı: protokolünüzde bir veya iki kovaryat seçin ve her birinin nedenini yazın. Ortalama yaş gibi ortalamalarda dikkatli olun: çalışmalar arasında görülen bir örüntü, çalışmaların içindeki hastalar için geçerli olmayabilir.
+ar: ما العمل: اختر متغيرًا مصاحبًا أو اثنين في بروتوكولك، مع سبب لكل منهما. واحذر من المتوسطات مثل متوسط العمر: فالنمط الذي يظهر بين الدراسات قد لا ينطبق على المرضى داخلها.
+
+en: What to do: report it beside your main result, never in its place. If the two differ a lot, say that small-study effects, such as missing studies, could have changed your result.
+tr: Ne yapmalı: bunu ana sonucunuzun yerine değil, her zaman yanında bildirin. İkisi çok farklıysa, eksik çalışmalar gibi küçük çalışma etkilerinin sonucunuzu değiştirmiş olabileceğini belirtin.
+ar: ما العمل: اذكره إلى جانب نتيجتك الرئيسية، لا بدلًا منها أبدًا. وإذا اختلف الاثنان كثيرًا، فاذكر أن تأثيرات الدراسات الصغيرة، مثل الدراسات المفقودة، ربما غيّرت نتيجتك.
+
+en: What to do: use it to describe how the evidence grew, not to decide when it became conclusive. Every added study is another look at the data, so the result can become significant by chance along the way. Trial sequential analysis, the next note, allows for this.
+tr: Ne yapmalı: bunu kanıtın nasıl biriktiğini anlatmak için kullanın, ne zaman kesinleştiğine karar vermek için değil. Eklenen her çalışma verilere yeni bir bakıştır; bu yüzden sonuç bu süreçte şans eseri anlamlı çıkabilir. Bir sonraki notta anlatılan deneme ardışık analizi bunu hesaba katar.
+ar: ما العمل: استخدمه لوصف كيف تراكم الدليل، لا لتقرير متى أصبح حاسمًا. فكل دراسة تُضاف هي نظرة أخرى إلى البيانات، وقد تصبح النتيجة دالة إحصائيًا بالصدفة في أثناء ذلك. ويراعي تحليل التجارب التتابعي، في الملاحظة التالية، هذا الأمر.
+
+en: It also assumes transitivity: apart from the treatments they compare, the trials should be alike, on average, in everything that could change the effect. Ask whether the patients in any one trial could have been in any of the others.
+tr: Ayrıca geçişlilik varsayılır: karşılaştırdıkları tedaviler dışında çalışmalar, etkiyi değiştirebilecek her konuda ortalama olarak benzer olmalıdır. Bir çalışmadaki hastaların diğerlerinden herhangi birinde de yer alıp alamayacağını sorun.
+ar: ويفترض أيضًا قابلية الانتقال: ينبغي أن تتشابه التجارب في المتوسط، ما عدا العلاجات التي تقارنها، في كل ما قد يغيّر التأثير. اسأل هل كان يمكن لمرضى أي تجربة أن يكونوا في أي من التجارب الأخرى.
+
+en: What to do: compare the trials’ patients, doses and settings before you run the network. Report the estimates with their intervals, not the ranking alone. If the consistency test is not significant, do not take that as proof that the evidence agrees: these tests have little power.
+tr: Ne yapmalı: ağı çalıştırmadan önce çalışmaların hastalarını, dozlarını ve ortamlarını karşılaştırın. Yalnızca sıralamayı değil, tahminleri aralıklarıyla birlikte bildirin. Tutarlılık testi anlamlı değilse bunu kanıtların uyuştuğunun ispatı saymayın: bu testlerin gücü düşüktür.
+ar: ما العمل: قارن بين مرضى التجارب وجرعاتها وظروفها قبل تشغيل الشبكة. واذكر التقديرات مع فتراتها، لا الترتيب وحده. وإذا لم يكن اختبار الاتساق دالًا إحصائيًا، فلا تعدّ ذلك برهانًا على اتفاق الأدلة: فقوة هذه الاختبارات ضعيفة.
+
+# Pictures
+en: A square is one study’s estimate. A bigger square carries more weight.
+tr: Kare, bir çalışmanın tahminidir. Büyük karenin ağırlığı daha fazladır.
+ar: المربع هو تقدير دراسة واحدة. وكلما كبر المربع زاد وزن الدراسة.
+
+en: The line through it is the study’s 95% confidence interval.
+tr: İçinden geçen çizgi çalışmanın %95 güven aralığıdır.
+ar: الخط الذي يمر به هو فترة الثقة 95% للدراسة.
+
+en: The dashed line marks no effect, which is 1 for a ratio.
+tr: Kesikli çizgi etkisizliği gösterir; bu, oranlarda 1’dir.
+ar: الخط المتقطع يشير إلى انعدام التأثير، وهو 1 للنسب.
+
+en: The diamond is the pooled estimate. Its width is the 95% confidence interval.
+tr: Elmas havuzlanmış tahmindir. Genişliği %95 güven aralığıdır.
+ar: المعيّن هو التقدير المجمّع. وعرضه هو فترة الثقة 95%.
+
+en: The bar is the prediction interval: where the true effect in a new study would probably fall.
+tr: Çubuk tahmin aralığıdır: yeni bir çalışmadaki gerçek etkinin muhtemelen nereye düşeceğini gösterir.
+ar: الشريط هو فترة التنبؤ: حيث يُرجَّح أن يقع التأثير الحقيقي في دراسة جديدة.
+
+en: The parts of a forest plot
+tr: Orman grafiğinin bölümleri
+ar: أجزاء مخطط الغابة
+
+en: Two funnel plots: one symmetrical, one with an empty corner
+tr: İki huni grafiği: biri simetrik, birinin bir köşesi boş
+ar: مخططا قمع: أحدهما متماثل، والآخر بزاوية فارغة
+
+en: Symmetrical
+tr: Simetrik
+ar: متماثل
+
+en: An empty corner
+tr: Boş bir köşe
+ar: زاوية فارغة
+
+en: Each dot is a study. The largest, most precise studies are at the top.
+tr: Her nokta bir çalışmadır. En büyük ve en kesin çalışmalar üsttedir.
+ar: كل نقطة هي دراسة. وأكبر الدراسات وأدقّها في الأعلى.
+
+en: The middle line is the pooled estimate.
+tr: Ortadaki çizgi havuzlanmış tahmindir.
+ar: الخط الأوسط هو التقدير المجمّع.
+
+en: Small studies are at the bottom, where chance spreads them more widely.
+tr: Küçük çalışmalar alttadır; şans onları orada daha geniş bir alana yayar.
+ar: الدراسات الصغيرة في الأسفل، حيث تبعثرها الصدفة على نطاق أوسع.
+
+en: A gap here may mean that small studies are missing. It can also have other causes.
+tr: Buradaki boşluk küçük çalışmaların eksik olduğu anlamına gelebilir. Başka nedenleri de olabilir.
+ar: قد تعني الفجوة هنا أن دراسات صغيرة مفقودة. وقد تكون لها أسباب أخرى.
+
+en: Invented data, drawn to show the two shapes.
+tr: İki şekli göstermek için uydurulmuş veriler.
+ar: بيانات مُختلَقة، رُسمت لإظهار الشكلين.
+
+# Links, buttons and sources
+en: Learn: {note}
+tr: Öğren: {note}
+ar: تعلّم: {note}
+
+en: Try it with example data
+tr: Örnek verilerle dene
+ar: جرّبه ببيانات المثال
+
+en: Try it in the calculator
+tr: Hesaplayıcıda dene
+ar: جرّبه في الحاسبة
+
+en: Your own table is open, so the example was not loaded
+tr: Kendi tablonuz açık olduğu için örnek yüklenmedi
+ar: جدولك الخاص مفتوح، لذا لم يُحمَّل المثال
+
+en: Sources
+tr: Kaynaklar
+ar: المصادر
+
+en: Cochrane Handbook, {x}
+tr: Cochrane El Kitabı, {x}
+ar: دليل كوكرين، {x}
+
+# The pictures in the other notes (assets/learn-pictures.js)
+en: Invented data, drawn to show the idea.
+tr: Fikri göstermek için uydurulmuş veriler.
+ar: بيانات مُختلَقة، رُسمت لتوضيح الفكرة.
+
+en: Drawn to show the idea.
+tr: Fikri göstermek için çizilmiştir.
+ar: رُسم لتوضيح الفكرة.
+
+en: Every study aims at the same true effect. They differ only by chance.
+tr: Her çalışma aynı gerçek etkiyi tahmin eder. Farklar yalnızca şanstan kaynaklanır.
+ar: تقدّر كل الدراسات التأثير الحقيقي نفسه. ولا تختلف إلا بالصدفة.
+
+en: Each study has a true effect of its own, shown by a ring.
+tr: Her çalışmanın kendi gerçek etkisi vardır; halka bunu gösterir.
+ar: لكل دراسة تأثيرها الحقيقي الخاص، وتشير إليه الحلقة.
+
+en: The curve shows how those true effects spread. The model estimates their average.
+tr: Eğri bu gerçek etkilerin nasıl dağıldığını gösterir. Model bunların ortalamasını tahmin eder.
+ar: يبيّن المنحنى كيف تنتشر تلك التأثيرات الحقيقية. ويقدّر النموذج متوسطها.
+
+en: The studies agree
+tr: Çalışmalar uyuşuyor
+ar: الدراسات متوافقة
+
+en: The studies disagree
+tr: Çalışmalar uyuşmuyor
+ar: الدراسات غير متوافقة
+
+en: The intervals overlap. Chance alone could explain these differences, so I² is low.
+tr: Aralıklar örtüşüyor. Bu farkları tek başına şans açıklayabilir, bu yüzden I² düşüktür.
+ar: الفترات متداخلة. ويمكن للصدفة وحدها أن تفسّر هذه الفروق، لذا فإن I² منخفض.
+
+en: The intervals are just as wide, but the squares lie far apart. Chance cannot explain that, so I² is high.
+tr: Aralıklar aynı genişlikte, ancak kareler birbirinden uzak. Bunu şans açıklayamaz, bu yüzden I² yüksektir.
+ar: الفترات بالعرض نفسه، لكن المربعات متباعدة. ولا تستطيع الصدفة تفسير ذلك، لذا فإن I² مرتفع.
+
+en: τ measures how far the studies’ true effects typically lie from their average.
+tr: τ, çalışmaların gerçek etkilerinin ortalamalarından tipik olarak ne kadar uzakta olduğunu ölçer.
+ar: يقيس τ مقدار البعد المعتاد للتأثيرات الحقيقية في الدراسات عن متوسطها.
+
+en: The diamond shows where the average effect probably lies.
+tr: Elmas, ortalama etkinin muhtemelen nerede olduğunu gösterir.
+ar: يبيّن المعيّن أين يقع متوسط التأثير على الأرجح.
+
+en: The bar shows where the true effect in a new study would probably fall. It is wider because the studies differ.
+tr: Çubuk, yeni bir çalışmadaki gerçek etkinin muhtemelen nereye düşeceğini gösterir. Çalışmalar farklı olduğu için daha geniştir.
+ar: يبيّن الشريط أين يُرجَّح أن يقع التأثير الحقيقي في دراسة جديدة. وهو أعرض لأن الدراسات تختلف.
+
+en: Here the bar crosses the no-effect line and the diamond does not. The average effect is clear, but a new study could still show no effect.
+tr: Burada çubuk etkisizlik çizgisini kesiyor, elmas kesmiyor. Ortalama etki açıktır, ancak yeni bir çalışma yine de etki göstermeyebilir.
+ar: هنا يقطع الشريط خط انعدام التأثير ولا يقطعه المعيّن. متوسط التأثير واضح، لكن دراسة جديدة قد لا تُظهر أي تأثير.
+
+en: The classic interval multiplies the standard error by 1.96, however few studies there are.
+tr: Klasik aralık, çalışma sayısı ne kadar az olursa olsun standart hatayı 1,96 ile çarpar.
+ar: تضرب الفترة التقليدية الخطأ المعياري في 1.96 مهما قلّ عدد الدراسات.
+
+en: Hartung-Knapp uses a larger number when studies are few, so its interval is wider.
+tr: Hartung-Knapp, çalışma sayısı azken daha büyük bir sayı kullanır; bu yüzden aralığı daha geniştir.
+ar: يستخدم Hartung-Knapp رقمًا أكبر عندما تقلّ الدراسات، لذا تكون فترته أعرض.
+
+en: With more studies, the two come closer together.
+tr: Çalışma sayısı arttıkça ikisi birbirine yaklaşır.
+ar: ومع زيادة عدد الدراسات تتقارب الفترتان.
+
+en: k is the number of studies. Drawn with the same standard error throughout; in real data Hartung-Knapp also works that out in its own way.
+tr: k çalışma sayısıdır. Hepsi aynı standart hatayla çizilmiştir; gerçek verilerde Hartung-Knapp standart hatayı da kendi yöntemiyle hesaplar.
+ar: k هو عدد الدراسات. رُسمت كلها بالخطأ المعياري نفسه؛ أما في البيانات الحقيقية فيحسب Hartung-Knapp الخطأ المعياري أيضًا بطريقته الخاصة.
+
+en: 20 of 100 people have the event.
+tr: 100 kişiden 20’sinde olay görülür.
+ar: يقع الحدث لدى 20 من كل 100 شخص.
+
+en: 10 of 100 people have it.
+tr: 100 kişiden 10’unda görülür.
+ar: يقع لدى 10 من كل 100 شخص.
+
+en: Risk ratio: 10 ÷ 20 = 0.50. Odds ratio: (10 ÷ 90) ÷ (20 ÷ 80) = 0.44. Risk difference: 10 fewer per 100. The same result, told in three ways.
+tr: Risk oranı: 10 ÷ 20 = 0,50. Odds oranı: (10 ÷ 90) ÷ (20 ÷ 80) = 0,44. Risk farkı: 100 kişide 10 daha az. Aynı sonuç, üç farklı anlatım.
+ar: نسبة الخطر: ⁦10 ÷ 20 = 0.50⁩. نسبة الأرجحية: ⁦(10 ÷ 90) ÷ (20 ÷ 80) = 0.44⁩. فرق الخطر: أقل بمقدار 10 لكل 100. النتيجة نفسها بثلاث طرق.
+
+en: No events
+tr: Olay yok
+ar: بلا أحداث
+
+en: As reported
+tr: Bildirildiği gibi
+ar: كما وردت
+
+en: With 0.5 added
+tr: 0,5 eklenince
+ar: بعد إضافة 0.5
+
+en: No one in the treatment group had the event. The ratio is 0, which has no logarithm, so it cannot be pooled as it is.
+tr: Tedavi grubunda hiç kimsede olay görülmedi. Oran 0’dır ve 0’ın logaritması yoktur, bu yüzden bu hâliyle havuzlanamaz.
+ar: لم يقع الحدث لدى أي شخص في مجموعة العلاج. النسبة 0، وليس للصفر لوغاريتم، لذا لا يمكن تجميعها كما هي.
+
+en: meta adds 0.5 to all four cells. Now there is a ratio to pool, with a wide interval.
+tr: meta dört hücrenin hepsine 0,5 ekler. Artık havuzlanabilecek, aralığı geniş bir oran vardır.
+ar: يضيف meta القيمة 0.5 إلى الخلايا الأربع كلها. فتصبح هناك نسبة يمكن تجميعها، بفترة واسعة.
+
+en: Each row is the pooled result with one study left out. In the first row it is study A.
+tr: Her satır, bir çalışma dışarıda bırakıldığında elde edilen havuzlanmış sonuçtur. İlk satırda bu A çalışmasıdır.
+ar: كل صف هو النتيجة المجمّعة بعد حذف دراسة واحدة. وفي الصف الأول هي الدراسة A.
+
+en: Without study D the interval crosses the no-effect line, so the conclusion depends on that study.
+tr: D çalışması olmadan aralık etkisizlik çizgisini keser, yani sonuç o çalışmaya bağlıdır.
+ar: من دون الدراسة D تقطع الفترة خط انعدام التأثير، أي أن الاستنتاج يعتمد على تلك الدراسة.
+
+en: The diamond is the result with all five studies.
+tr: Elmas, beş çalışmanın hepsiyle elde edilen sonuçtur.
+ar: المعيّن هو النتيجة بالدراسات الخمس كلها.
+
+en: The pooled effect in the first group of studies.
+tr: Birinci çalışma grubundaki havuzlanmış etki.
+ar: التأثير المجمّع في المجموعة الأولى من الدراسات.
+
+en: The pooled effect in the second group.
+tr: İkinci gruptaki havuzlanmış etki.
+ar: التأثير المجمّع في المجموعة الثانية.
+
+en: The test for subgroup differences asks whether chance alone could explain this gap.
+tr: Alt gruplar arası fark testi, bu farkı tek başına şansın açıklayıp açıklayamayacağını sorar.
+ar: يسأل اختبار الفروق بين المجموعات الفرعية هل يمكن للصدفة وحدها أن تفسّر هذه الفجوة.
+
+en: Each bubble is a study. A bigger bubble carries more weight.
+tr: Her balon bir çalışmadır. Büyük balonun ağırlığı daha fazladır.
+ar: كل فقاعة هي دراسة. وكلما كبرت الفقاعة زاد وزنها.
+
+en: The line shows how the effect changes as the study-level number, along the bottom, goes up.
+tr: Çizgi, alt eksendeki çalışma düzeyindeki sayı arttıkça etkinin nasıl değiştiğini gösterir.
+ar: يبيّن الخط كيف يتغيّر التأثير كلما ارتفع الرقم الذي يصف الدراسات على المحور السفلي.
+
+en: The further the bubbles lie from the line, the less that number explains.
+tr: Balonlar çizgiden ne kadar uzaksa, bu sayı o kadar az şey açıklar.
+ar: وكلما ابتعدت الفقاعات عن الخط قلّ ما يفسّره ذلك الرقم.
+
+en: These small studies have no partners on the other side.
+tr: Bu küçük çalışmaların karşı tarafta eşi yok.
+ar: ليس لهذه الدراسات الصغيرة ما يقابلها في الجهة الأخرى.
+
+en: Trim-and-fill adds the partners, drawn as open circles.
+tr: Kırp-ve-doldur bu eşleri ekler; içi boş daireler olarak çizilir.
+ar: يضيف التشذيب والملء ما يقابلها، وتُرسم دوائر مفرغة.
+
+en: The pooled estimate moves from the dashed line to the solid one.
+tr: Havuzlanmış tahmin kesikli çizgiden düz çizgiye kayar.
+ar: ينتقل التقدير المجمّع من الخط المتقطع إلى الخط المتصل.
+
+en: The first row is the first study alone.
+tr: İlk satır yalnızca ilk çalışmadır.
+ar: الصف الأول هو الدراسة الأولى وحدها.
+
+en: Each row adds one more study. The interval usually gets narrower.
+tr: Her satır bir çalışma daha ekler. Aralık genellikle daralır.
+ar: يضيف كل صف دراسة أخرى. وعادةً ما تضيق الفترة.
+
+en: The last row is the result with all the studies.
+tr: Son satır, tüm çalışmalarla elde edilen sonuçtur.
+ar: الصف الأخير هو النتيجة بكل الدراسات.
+
+en: The Z-curve gains a point each time a study is added.
+tr: Her çalışma eklendiğinde Z-eğrisine bir nokta eklenir.
+ar: تُضاف نقطة إلى منحنى Z كلما أُضيفت دراسة.
+
+en: The dashed line is the usual cut-off, p = 0.05. Here the curve crosses it, then falls back.
+tr: Kesikli çizgi alışılmış sınırdır: p = 0,05. Burada eğri onu geçer, sonra geri düşer.
+ar: الخط المتقطع هو الحد المعتاد، ⁦p = 0.05⁩. هنا يتجاوزه المنحنى ثم يعود إلى ما دونه.
+
+en: The monitoring boundary is strict at first and relaxes as information builds up. This curve has not reached it.
+tr: İzleme sınırı başta katıdır, bilgi biriktikçe gevşer. Bu eğri ona ulaşmamıştır.
+ar: حد المراقبة صارم في البداية، ثم يخفّ كلما تراكمت المعلومات. ولم يبلغه هذا المنحنى.
+
+en: The required information size: how many participants a conclusive answer needs.
+tr: Gerekli bilgi büyüklüğü: kesin bir yanıt için gereken katılımcı sayısı.
+ar: حجم المعلومات المطلوب: عدد المشاركين اللازم لإجابة حاسمة.
+
+en: Invented data. The boundary is a sketch of its usual shape, not a calculation.
+tr: Uydurulmuş veriler. Sınır bir hesaplama değil, alışılmış şeklinin bir çizimidir.
+ar: بيانات مُختلَقة. والحد رسم تقريبي لشكله المعتاد، وليس حسابًا.
+
+en: Many trials compared A with B, so this line is thick.
+tr: A ile B’yi birçok çalışma karşılaştırmıştır, bu yüzden bu çizgi kalındır.
+ar: قارنت تجارب كثيرة بين A وB، لذا فهذا الخط سميك.
+
+en: Fewer trials compared A with C.
+tr: A ile C’yi daha az çalışma karşılaştırmıştır.
+ar: وقارنت تجارب أقل بين A وC.
+
+en: No trial compared B with C. The network estimates that difference indirectly, through A.
+tr: B ile C’yi hiçbir çalışma karşılaştırmamıştır. Ağ bu farkı dolaylı olarak, A üzerinden tahmin eder.
+ar: لم تقارن أي تجربة بين B وC. فتقدّر الشبكة ذلك الفرق بطريقة غير مباشرة، عبر A.
+
+en: SD and standard error
+tr: SS ve standart hata
+ar: الانحراف والخطأ المعياريان
+
+en: A skewed outcome
+tr: Çarpık bir sonuç
+ar: بيانات ملتوية
+
+en: The wide curve is the people. The SD measures its width.
+tr: Geniş eğri kişileri gösterir. SS onun genişliğini ölçer.
+ar: المنحنى العريض هو الأشخاص. ويقيس الانحراف المعياري عرضه.
+
+en: The narrow curve is where the mean probably lies. The SE measures its width. With 25 people it is one fifth of the SD.
+tr: Dar eğri ortalamanın muhtemelen nerede olduğunu gösterir. SH onun genişliğini ölçer. 25 kişiyle SS’nin beşte biridir.
+ar: المنحنى الضيق هو المكان الذي يقع فيه المتوسط على الأرجح. ويقيس الخطأ المعياري عرضه. ومع 25 شخصًا يساوي خُمس الانحراف المعياري.
+
+en: The median: half of the people lie on each side.
+tr: Medyan: kişilerin yarısı bir tarafta, yarısı diğer taraftadır.
+ar: الوسيط: يقع نصف الأشخاص على كل جانب منه.
+
+en: A few high values pull the mean away from the median, so one cannot simply stand in for the other.
+tr: Birkaç yüksek değer ortalamayı medyandan uzaklaştırır; bu yüzden biri doğrudan diğerinin yerine kullanılamaz.
+ar: تسحب بضع قيم مرتفعة المتوسط بعيدًا عن الوسيط، لذا لا يمكن أن يحل أحدهما محل الآخر ببساطة.
+
+en: High r
+tr: Yüksek r
+ar: قيمة r مرتفعة
+
+en: Low r
+tr: Düşük r
+ar: قيمة r منخفضة
+
+en: Each line is one person, from the start to the end. Here everyone changes by about the same amount, so the SD of the change is small.
+tr: Her çizgi, başlangıçtan sona bir kişidir. Burada herkes yaklaşık aynı miktarda değişir, bu yüzden değişimin SS’si küçüktür.
+ar: كل خط هو شخص واحد من البداية إلى النهاية. وهنا يتغيّر الجميع بالمقدار نفسه تقريبًا، لذا فالانحراف المعياري للتغيّر صغير.
+
+en: Here the changes differ a lot from person to person, so the SD of the change is large.
+tr: Burada değişimler kişiden kişiye çok farklıdır, bu yüzden değişimin SS’si büyüktür.
+ar: وهنا يختلف التغيّر كثيرًا من شخص إلى آخر، لذا فالانحراف المعياري للتغيّر كبير.
+
+en: Each step down means that one or more people had the event.
+tr: Aşağı doğru her basamak, bir veya daha fazla kişide olay görüldüğü anlamına gelir.
+ar: كل درجة إلى الأسفل تعني أن الحدث وقع لدى شخص واحد أو أكثر.
+
+en: The lower curve falls faster. The hazard ratio compares the speed of the two falls.
+tr: Alttaki eğri daha hızlı düşer. Hazard oranı iki düşüşün hızını karşılaştırır.
+ar: ينخفض المنحنى السفلي أسرع. وتقارن نسبة المخاطر سرعة الانخفاضين.
+
+en: The numbers at risk: how many people were still being followed. Pooled uses them to rebuild the patients.
+tr: Risk altındaki kişi sayıları: o anda hâlâ izlenen kişiler. Pooled bunları hasta listesini yeniden oluşturmak için kullanır.
+ar: أعداد المعرّضين للخطر: عدد الأشخاص الذين ما زالوا تحت المتابعة. ويستخدمها Pooled لإعادة بناء قائمة المرضى.
+
+en: Counted twice
+tr: İki kez sayılmış
+ar: حُسبت مرتين
+
+en: Counted once
+tr: Bir kez sayılmış
+ar: حُسبت مرة واحدة
+
+en: A and B are treatments and C is the control group. Two separate comparisons use the same 50 control patients twice.
+tr: A ve B tedavi, C kontrol grubudur. İki ayrı karşılaştırma aynı 50 kontrol hastasını iki kez kullanır.
+ar: A وB علاجان وC هي المجموعة الضابطة. تستخدم المقارنتان المنفصلتان مرضى المجموعة الضابطة الخمسين أنفسهم مرتين.
+
+en: With A and B combined into one group, every patient counts once.
+tr: A ve B tek grupta birleştirildiğinde her hasta bir kez sayılır.
+ar: وعند دمج A وB في مجموعة واحدة، يُحسب كل مريض مرة واحدة.
+
+en: n is the number of patients. Invented data.
+tr: n hasta sayısıdır. Uydurulmuş veriler.
+ar: n هو عدد المرضى. بيانات مُختلَقة.

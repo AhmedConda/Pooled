@@ -449,8 +449,6 @@ dialog.pv[open]{display:grid}
 }
 .tl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:720px){.toc{columns:1}}
-.doc article{scroll-margin-top:84px}
-#learn-toc{scroll-margin-top:84px}
 .doc .eyebrow{display:flex;gap:10px;align-items:baseline;margin:0 0 10px;font:600 11.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .doc .eyebrow .tn{font:400 15px/1 var(--serif);letter-spacing:0;color:var(--acc)}
 .doc .next{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:26px;padding:16px 18px;border:1px solid var(--rule);border-radius:var(--r);color:var(--ink);text-decoration:none;transition:border-color .2s var(--ease),background-color .2s var(--ease)}
@@ -481,6 +479,40 @@ dialog.pv[open]{display:grid}
 .toc-pill .pl-t{margin-inline-start:6px}
 @media (min-width:1280px){.toc-pill{display:none}}
 @media (prefers-reduced-motion:reduce){.rail,.toc-pill,.tl a::before,.tm::after{transition:none}}
+/* what each note ends with, and its pictures */
+.doc .try{margin:20px 0 0}
+.doc article .src{display:flex;flex-wrap:wrap;gap:4px 16px;margin:18px 0 0;font-size:13.5px;color:var(--mute)}
+.doc .src b{font-weight:600}
+.lf{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 28px;align-items:center;margin:20px 0 24px;padding:20px;border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet)}
+@media (max-width:640px){.lf{grid-template-columns:minmax(0,1fr);padding:16px}}
+.lf-d{display:flex;gap:14px}
+.lf-d>*{flex:1}
+.doc .lf-d p{margin:0 0 8px;font-size:13.5px;font-weight:600;text-align:center}
+.lf svg{display:block;width:100%;height:auto}
+.lf ol{list-style:none;counter-reset:lf;margin:0;padding:0;display:grid;gap:9px}
+.lf li{counter-increment:lf;position:relative;padding-inline-start:30px;font-size:14.5px;line-height:1.4}
+.lf li::before{content:counter(lf);position:absolute;inset-inline-start:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:600 12px/20px var(--sans);text-align:center}
+.doc article .lf-t p{margin:14px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}
+.lf .ci,.lf .ax{stroke:var(--ink);stroke-width:1.4}.lf .ax{stroke:var(--mute);stroke-width:1}
+.lf .sq,.lf .pt{fill:var(--ink)}.lf .dia{fill:var(--acc)}.lf .pi{stroke:var(--acc);stroke-width:4}
+.lf .null{stroke:var(--mute);stroke-dasharray:3 3}.lf .cone{fill:none;stroke:var(--mute)}
+.lf .gap{fill:none;stroke:var(--acc);stroke-width:1.4;stroke-dasharray:4 3}
+.lf .nm,.lf .tk{font:11.5px var(--sans);fill:var(--ink)}.lf .tk{fill:var(--mute);text-anchor:middle}
+.lf .nb circle{fill:var(--acc);stroke:var(--sheet);stroke-width:2}.lf .nb text{font:600 12px var(--sans);fill:var(--acc-ink);text-anchor:middle}
+.lf .cv,.lf .zz,.lf .km,.lf .br{fill:none;stroke:var(--ink);stroke-width:1.6}.lf .zz{stroke:var(--acc);stroke-width:2}.lf .br{stroke:var(--acc)}
+.lf .fit,.lf .hk{stroke:var(--acc);stroke-width:2}
+.lf .pa{fill:var(--acc)}.lf .po{fill:none;stroke:var(--mute);stroke-width:1.2}.lf .ring{fill:var(--sheet);stroke:var(--acc);stroke-width:2}
+.lf .bub{fill:color-mix(in srgb,var(--ink) 30%,transparent);stroke:var(--ink)}
+.lf .ed{stroke:var(--ink)}.lf .dash{stroke:var(--mute);stroke-dasharray:6 5}.lf .node{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+.lf .big,.lf .nl,.lf .bk{font:600 13px var(--sans);fill:var(--ink);text-anchor:middle}.lf .nl{font-size:17px}
+.lf .bx{fill:var(--paper);stroke:var(--mute)}.lf .bx.hot{stroke:var(--acc);stroke-width:2}
+.lf-tab{width:100%;margin:0 0 10px;border-collapse:collapse;font-size:13px;text-align:center}
+.lf-tab th{padding:6px 2px;font-weight:500;color:var(--mute)}.lf-tab tbody td{padding:9px 2px;border:1px solid var(--rule);background:var(--paper);font-size:16px;font-variant-numeric:tabular-nums}
+.lf-tab .hot{color:var(--acc);font-weight:600;box-shadow:inset 0 0 0 1px var(--acc)}
+/* links from a result or a calculator to its note */
+.note-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 16px;font-size:14px;color:var(--mute)}
+.note-links a{padding-block:3px}
+.note-links a:hover{color:var(--acc)}
 blockquote{margin:0 0 1em;padding:14px 18px;background:var(--sheet);border-radius:var(--r);font:17px/1.5 var(--serif)}
 .versions{font:14px var(--mono);color:var(--mute)}
 

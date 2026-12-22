@@ -6,6 +6,7 @@ import { paperBox } from './paper-box.js';
 import { readNumber } from './convert-page.js';
 import { CHECKS, runChecks, keep, unkeep } from './checks.js';
 import * as E from './export.js';
+import { REPORT_NAME, toDOCX } from './report.js';
 import { change as changeOf, correlation } from './convert.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -34,6 +35,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   let st = null; try { st = store.read(); } catch { /* nothing saved */ }
   let kept = JSON.stringify(st?.p);   // the table in the browser's storage, as this tab last saw it
   let p = X.valid(st?.p) || X.empty();
+  let was = X.numbersOf(p);   // the numbers at the last save, to see which are new (extract.js, stamp)
   let at = { outcome: st?.at?.outcome ?? null, study: st?.at?.study ?? null, control: st?.at?.control ?? null, sub: st?.at?.sub ?? '' };
   let tab = 'table', panel = null, open = null, sets = false, allFields = false, typing = false, saveFailed = false;   // panel: { paste, as, name } or { add }
   const past = [];
@@ -49,6 +51,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   const rows = () => { const o = outcome(); return o ? p.rows.filter(r => r.outcome === o.id) : []; };
   const snap = () => { past.push(JSON.stringify({ p, at })); if (past.length > 50) past.shift(); const b = $('[data-act="undo"]'); if (b) b.disabled = false; };
   function save() {
+    was = X.stamp(p, was, X.today());
     try { store.write({ p, at }); saveFailed = false; kept = JSON.stringify(p); } catch { saveFailed = true; }
     project?.changed(); const el = $('.ex-save'); if (el) el.textContent = saveFailed ? t('This browser could not save your last change. Its storage may be full or switched off, so keep a copy elsewhere.') : '';
   }
@@ -56,7 +59,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   // go, because they hold the table as it was before the other tab's change.
   function sync() {
     if (saveFailed) return; let s = null; try { s = store.read(); } catch { return; } const now = JSON.stringify(s?.p), q = now && now !== kept && X.valid(s.p); if (!q) return;
-    kept = now; p = q; past.length = 0; typing = false; xp.ask = 0; ck.key = null; if (open && !p.rows.some(r => r.id === open.split('/')[0] && p.arms.some(a => a.id === open.split('/')[1]))) open = chg = null; draw(); project?.changed();
+    kept = now; p = q; was = X.numbersOf(p); past.length = 0; typing = false; xp.ask = 0; ck.key = null; if (open && !p.rows.some(r => r.id === open.split('/')[0] && p.arms.some(a => a.id === open.split('/')[1]))) open = chg = null; draw(); project?.changed();
   }
   const change = fn => { snap(); fn(); save(); draw(); };
   const newRow = (name = '') => { const r = { id: X.nextId(p, 'r'), study: name, outcome: outcome().id, time: '', cells: {} }; p.rows.push(r); return r; };
@@ -184,7 +187,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
       left.length ? `<details class="cv-why xp-left"${xp.left ? ' open' : ''}><summary>${left.length === 1 ? T('1 study is left out') : T('{n} studies are left out', { n: left.length })}</summary><ul>${left.map(r => `<li><bdi>${esc(r.study)}</bdi>: ${T(OUT[r.why])}</li>`).join('')}</ul></details>` : ''}${
       xp.ask ? `<div class="xp-ask" role="alert"><p>${xp.ask === 1 ? T('Analyze already holds a table with 1 study of this kind of data. Replace it?') : T('Analyze already holds a table with {n} studies of this kind of data. Replace it?', { n: xp.ask })}</p><div class="tools"><button class="btn sm primary" type="button" data-act="xp-yes">${T('Replace it')}</button><button class="btn sm" type="button" data-act="xp-no">${T('Cancel')}</button></div></div>`
         : `<div class="tools"><button class="btn primary" type="button" data-act="xp-go"${used.length ? '' : ' disabled'}>${T('Analyze this outcome')}</button><button class="btn" type="button" data-act="xp-files" aria-expanded="${xp.files}">${T('Download')}</button></div>`}${
-      xp.files ? `<ul class="xp-files">${file('xlsx', 'Excel file', 'A sheet for each outcome, then every result with its source, and the study details.')}${file('csv', 'CSV file', 'Every outcome in one table, with the column names R’s meta package expects.')}${file('r', 'R script', 'Runs every outcome from the CSV file. Keep both files in one folder.')}</ul>${
+      xp.files ? `<ul class="xp-files">${file('xlsx', 'Excel file', 'A sheet for each outcome, then every result with its source, and the study details.')}${file('csv', 'CSV file', 'Every outcome in one table, with the column names R’s meta package expects.')}${file('r', 'R script', 'Runs every outcome from the CSV file. Keep both files in one folder.')}${file('docx', 'Extraction report', 'A Word file for your Methods section and reviewers: where each number came from, how it was worked out, and which have no source.')}</ul>${
         open ? `<p class="cv-note">${open === 1 ? T('1 check is still open in your table. It is noted in the files, next to its numbers.') : T('{n} checks are still open in your table. They are noted in the files, next to their numbers.', { n: open })}</p>` : ''}` : ''}</section>`;
   }
   const send = force => {
@@ -308,7 +311,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   host.addEventListener('focusin', e => { const f = e.target.dataset?.f; if (!f?.includes('.')) return; const [a, k] = f.split('.'); at.cell = { r: rowOf(e.target).id, a, k }; aimed(); });
   // The key goes into the earlier steps of this table too, so Undo never loses which project it is.
   function setKey(key) { const old = p.key, set = q => { if (key) q.key = key; else delete q.key; }; for (let i = past.length - 1; i >= 0; i--) { const x = JSON.parse(past[i]); if (x.p.key !== old) break; set(x.p); past[i] = JSON.stringify(x); } set(p); save(); }
-  const back = () => { const x = past.pop(); if (!x) return; ({ p, at } = JSON.parse(x)); open = null; typing = false; xp.ask = 0; chg = null; save(); draw(); };
+  const back = () => { const x = past.pop(); if (!x) return; ({ p, at } = JSON.parse(x)); was = X.numbersOf(p); open = null; typing = false; xp.ask = 0; chg = null; save(); draw(); };
   const ACT = {
     pdf() { paper.open(); }, 'src-pdf'() { const [r, a] = open.split('/'); paper.open(placeOf(r, a)); },
     paste() { panel = { paste: '' }; draw(); focus('[data-paste]'); },
@@ -331,7 +334,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     'paper-again'() { ask.answers = {}; readQuote(); focus('.pb [data-ask]'); },
     'paper-use'() {
       if (!reading) return; const x = reading;
-      change(() => { const c = srcCell(); Object.assign(c, x.cell); if (x.how.length) c.src.how = x.how.map(([s, v]) => t(s, v)).join(' '); else if (c.src.by) delete c.src.how; X.typedOver(c); if (x.by) c.src.by = x.by; if (outcome().kind === 'mean') c.src.read = 'yes'; if (x.notes.some(([k]) => k === 'skewed')) c.src.skew = 'yes'; ask = { id: open, answers: {}, n: '', on: false }; if (paper?.isOpen()) { const [r, a] = open.split('/'); at.cell = nextFree({ r, a, k: 'n' }); } });
+      change(() => { const c = srcCell(); Object.assign(c, x.cell); if (x.how.length) c.src.how = x.how.map(([s, v]) => t(s, v)).join(' '); else if (c.src.by) delete c.src.how; X.typedOver(c); X.renew(p, was, ...open.split('/'), Object.keys(x.cell)); if (x.by) c.src.by = x.by; if (outcome().kind === 'mean') c.src.read = 'yes'; if (x.notes.some(([k]) => k === 'skewed')) c.src.skew = 'yes'; ask = { id: open, answers: {}, n: '', on: false }; if (paper?.isOpen()) { const [r, a] = open.split('/'); at.cell = nextFree({ r, a, k: 'n' }); } });
       focus('[data-s="page"]'); toast(t('Numbers filled in. Undo takes them out again.'));
     },
     'ck-show'(b) { const f = flagOf(b), [r, a, k] = f.cells.find(c => rows().some(x => x.id === c[0])), el = $(`[data-row="${r}"] [data-f="${a ? `${a}.` : ''}${k}"]`); el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); el.select?.(); },
@@ -349,13 +352,14 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     'xp-files'() { xp.files = !xp.files; drawExport(); focus(xp.files ? '[data-act="xp-xlsx"]' : '[data-act="xp-files"]'); },
     'xp-csv'() { download(E.CSV_NAME, E.toCSV(p, fileOpts()), 'text/csv;charset=utf-8'); },
     'xp-xlsx'() { download('pooled-extraction.xlsx', E.toXLSX(p, fileOpts()), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
+    'xp-docx'() { download(REPORT_NAME, toDOCX(p, { arm: armName, t, lang: document.documentElement.lang }), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); },
     'xp-r'() { download('pooled-extraction.R', E.toR(p, fileOpts()), 'text/plain;charset=utf-8', 'pooled-extraction.R.txt'); },
     'xp-go'() { send(false); }, 'xp-yes'() { send(true); }, 'xp-no'() { xp.ask = 0; drawExport(); focus('[data-act="xp-go"]'); },
     'chg-use'() {
       const x = readable(['m0', 's0', 'm1', 's1', 'r']) ? chgNow() : { error: 'missing' };
       if (x.error) { $('.ex-chg .cv-err').textContent = x.error === 'r' ? t('r has to be between −1 and 1.') : x.error === 'negative' ? t('An SD cannot be negative.') : t('Fill in both means, both SDs and r with plain numbers.'); return focus('[data-c="m0"]'); }
       const r = tidy(readNumber(chg.r), 6), keep = { m0: chg.m0, s0: chg.s0, m1: chg.m1, s1: chg.s1, r, by: `r = ${r}`, how: chg.ra ? t('Change from baseline and final values, r = {r} assumed', { r }) : chg.from ? t('Change from baseline and final values, r = {r} from {study}', { r, study: chg.from }) : t('Change from baseline and final values, r = {r}', { r }) };
-      change(() => { const c = srcCell(); X.typedOver(c); c.mean = tidy(x.mean, 10); c.sd = tidy(x.sd, 6); c.src = { ...c.src, ...keep, ...(chg.ra ? { ra: 'yes' } : {}) }; chg.open = true; }); focus('[data-act="chg-use"]'); toast(t('Numbers filled in. Undo takes them out again.'));
+      change(() => { const c = srcCell(); X.typedOver(c); X.renew(p, was, ...open.split('/'), ['mean', 'sd']); c.mean = tidy(x.mean, 10); c.sd = tidy(x.sd, 6); c.src = { ...c.src, ...keep, ...(chg.ra ? { ra: 'yes' } : {}) }; chg.open = true; }); focus('[data-act="chg-use"]'); toast(t('Numbers filled in. Undo takes them out again.'));
     },
     'chg-keep'() { change(() => { const c = srcCell(); c.src = { ...c.src, m0: chg.m0, s0: chg.s0, m1: chg.m1, s1: chg.s1 }; chg.open = true; }); focus('[data-act="chg-use"]'); },
     'chg-r'(b) { const k = known().find(x => x.id === b.dataset.id); chg.r = k.r.toFixed(2); chg.ra = false; chg.from = k.study; $('[data-c="r"]').value = chg.r; $('[data-c="ra"]').checked = false; drawChange(); focus('[data-act="chg-use"]'); },
@@ -419,11 +423,11 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     put(v, pct, mark) {
       const c = here(), whole = c.k === 'n' || c.k === 'event'; if (pct && whole) return { error: ['This is a percentage, not a number of people. Select the whole result, such as 12/40 (30%), and Pooled reads it.'] };
       const bad = X.wrong(c.k, v); if (bad) return { error: bad }; const text = whole ? String(readNumber(v, true)) : v, about = aboutCell(c);
-      change(() => { X.capture(p, { row: c.r, arm: c.a, key: c.k }, text, mark); at.cell = nextFree(c); }); return { v: text, ...about };
+      change(() => { X.capture(p, { row: c.r, arm: c.a, key: c.k }, text, mark); X.renew(p, was, c.r, c.a, [c.k]); at.cell = nextFree(c); }); return { v: text, ...about };
     },
     // A whole result, read in the source form, where Pooled asks what it cannot tell.
     words(text, mark) { const c = here(); if (!c) return; snap(); X.captureWords(p, { row: c.r, arm: c.a }, text, mark); open = `${c.r}/${c.a}`; ask = { id: open, answers: {}, n: '', on: true }; save(); draw(); (focus('.pb [data-ask], .pb [data-pn], .pb .primary') || focus('[data-s="quote"]')).scrollIntoView({ block: 'center' }); },
     // For the graph reader: the table as it is, and results to add to it (extract.js, take).
     // sync: another tab may have changed the table.
-    sync, read: () => p, setKey, load(q) { change(() => { p = q; at = { outcome: null, study: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
+    sync, read: () => p, setKey, load(q) { change(() => { p = q; was = X.numbersOf(p); at = { outcome: null, study: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
 }

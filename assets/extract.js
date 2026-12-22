@@ -1,7 +1,7 @@
 // The extraction table's data: study × outcome × time point × arm, and the reader that turns a
 // pasted spreadsheet into it. No page code here; assets/extract-page.js shows it.
 //
-// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept, key }.
+// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept, key, marks, dated }.
 //   key: which project this is, once it has been saved to an account (project-page.js)
 //   kind: 'mean' (mean, sd, n) or 'event' (event, n)
 //   row: { id, study, outcome, time, use: 'yes' if it is the one to analyse, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
@@ -277,6 +277,20 @@ export function captureWords(p, { row, arm }, text, mark) {
   src.quote = text; src.page = mark.label; delete src.read; if (mark.place) src.place = mark.place; else if (src.place === auto.place) delete src.place;
   marks[spot(row, arm, 'quote')] = { ...mark, v: text }; marks[`${row}/${arm}`] = { page: src.page, place: src.place || '', quote: text };
 }
+
+// ---- the day each number was entered or last changed, for the extraction report (report.js)
+// p.dated: 'row/arm/key' → { v, on: 'YYYY-MM-DD', ai: whether AI read it }. It counts only while the cell still holds its v.
+// A number saved before Pooled kept dates has none, and never gets one by itself.
+export const today = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+export const numbersOf = p => Object.fromEntries(p.rows.flatMap(r => Object.entries(r.cells).flatMap(([a, c]) => ['mean', 'sd', 'n', 'event'].filter(k => c[k]).map(k => [spot(r.id, a, k), c[k]]))));
+// was: the numbers before this change. Dates the ones that differ, drops the dates of those that went, and returns the numbers now.
+export function stamp(p, was, on) {
+  const now = numbersOf(p), dated = {};
+  for (const id in now) { const e = p.dated?.[id]; if (e && e.v === now[id]) dated[id] = e; else if (was[id] !== now[id]) dated[id] = { v: now[id], on, ai: false }; }
+  if (Object.keys(dated).length) p.dated = dated; else delete p.dated; return now;
+}
+// Numbers taken from the paper again are dated again, also when they are the same.
+export const renew = (p, was, row, arm, keys) => { for (const k of keys) { delete was[spot(row, arm, k)]; delete p.dated?.[spot(row, arm, k)]; } };
 
 export function renameStudy(p, from, to) {
   const name = tidy(to), hit = findStudy(p, name), st = p.studies.find(s => s.name === from);

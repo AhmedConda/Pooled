@@ -958,7 +958,7 @@ table.league td.up{color:var(--mute)}
 .xp-cmp{margin:0;color:var(--mute)}
 .xp-files{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule-2)}
 .xp-files li{display:flex;align-items:center;gap:8px 16px;padding:10px 0;border-bottom:1px solid var(--rule-2);font-size:15px;color:var(--mute)}
-.xp-files .btn{flex:none;min-width:112px}
+.xp-files .btn{flex:none;min-width:168px}
 .xp-files+.cv-note{margin-top:14px}
 .xp-ask{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper)}
 .xp-ask p{margin:0 0 10px;font-size:16px}

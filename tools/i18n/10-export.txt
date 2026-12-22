@@ -221,3 +221,163 @@ ar: أُضيفت دراسة واحدة من جدول الاستخراج
 en: {n} studies added from your extraction table
 tr: Veri çıkarma tablonuzdan {n} çalışma eklendi
 ar: عدد الدراسات المضافة من جدول الاستخراج: {n}
+
+en: Extraction report
+tr: Veri çıkarma raporu
+ar: تقرير الاستخراج
+
+en: A Word file for your Methods section and reviewers: where each number came from, how it was worked out, and which have no source.
+tr: Yöntem bölümünüz ve hakemler için bir Word dosyası: her sayının nereden geldiği, nasıl hesaplandığı ve hangilerinin kaynağı olmadığı.
+ar: ملف Word لقسم الطرق وللمحكّمين: مصدر كل رقم، وكيف حُسب، والأرقام التي لا مصدر لها.
+
+en: Data extraction report
+tr: Veri çıkarma raporu
+ar: تقرير استخراج البيانات
+
+en: Made with Pooled on {date}
+tr: Pooled ile oluşturuldu: {date}
+ar: أُنشئ باستخدام Pooled بتاريخ {date}
+
+en: Summary for the Methods section
+tr: Yöntem bölümü için özet
+ar: ملخص لقسم الطرق
+
+en: The extraction table has no numbers yet.
+tr: Veri çıkarma tablosunda henüz sayı yok.
+ar: لا توجد أرقام في جدول الاستخراج بعد.
+
+en: Pooled does not record who extracted the data, or whether a second person checked it. Add that yourself.
+tr: Pooled, verileri kimin çıkardığını veya ikinci bir kişinin kontrol edip etmediğini kaydetmez. Bunu kendiniz ekleyin.
+ar: لا يسجل Pooled من استخرج البيانات، ولا ما إذا راجعها شخص ثانٍ. أضف ذلك بنفسك.
+
+en: Numbers with no source
+tr: Kaynağı olmayan sayılar
+ar: أرقام بلا مصدر
+
+en: No page, table, figure or quoted text was recorded for these numbers.
+tr: Bu sayılar için sayfa, tablo, şekil veya alıntı kaydedilmedi.
+ar: لم تُسجَّل لهذه الأرقام صفحة أو جدول أو شكل أو نص مقتبس.
+
+en: Every number has a recorded source.
+tr: Her sayının kayıtlı bir kaynağı var.
+ar: لكل رقم مصدر مسجَّل.
+
+en: Every number and its source
+tr: Her sayı ve kaynağı
+ar: كل رقم ومصدره
+
+en: Dates are the day a number was entered or last changed. Numbers saved before Pooled kept dates have none.
+tr: Tarihler, sayının girildiği veya son değiştirildiği gündür. Pooled tarih tutmaya başlamadan önce kaydedilen sayıların tarihi yoktur.
+ar: التاريخ هو يوم إدخال الرقم أو آخر تغيير له. ولا تاريخ للأرقام المحفوظة قبل أن يبدأ Pooled بتسجيل التواريخ.
+
+en: Arm
+tr: Kol
+ar: الذراع
+
+en: Method and assumptions
+tr: Yöntem ve varsayımlar
+ar: الطريقة والافتراضات
+
+en: Entered or last changed
+tr: Girildiği veya son değiştiği tarih
+ar: تاريخ الإدخال أو آخر تغيير
+
+en: No source recorded
+tr: Kaynak kaydedilmedi
+ar: لم يُسجَّل مصدر
+
+en: No study name
+tr: Çalışma adı yok
+ar: بلا اسم دراسة
+
+en: Not recorded
+tr: Kaydedilmedi
+ar: غير مسجَّل
+
+en: not recorded
+tr: kaydedilmedi
+ar: غير مسجَّل
+
+en: Still open.
+tr: Hâlâ açık.
+ar: ما زال مفتوحًا.
+
+en: Pooled could not read: {list}
+tr: Pooled şunu okuyamadı: {list}
+ar: لم يتمكن Pooled من قراءة: {list}
+
+en: Read with AI: {list}
+tr: Yapay zekâ ile okundu: {list}
+ar: قُرئ بالذكاء الاصطناعي: {list}
+
+en: Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.
+tr: Başlangıç: ortalama {m0}, SS {s0}. Son: ortalama {m1}, SS {s1}. r = {r}.
+ar: البداية: المتوسط {m0}، والانحراف المعياري {s0}. النهاية: المتوسط {m1}، والانحراف المعياري {s1}. r = {r}.
+
+en: r = {r} was assumed, not taken from a study.
+tr: r = {r} varsayıldı, bir çalışmadan alınmadı.
+ar: القيمة r = {r} مفترضة وليست مأخوذة من دراسة.
+
+en: These formulas assume data that are close to a normal distribution.
+tr: Bu formüller, verilerin normal dağılıma yakın olduğunu varsayar.
+ar: تفترض هذه الصيغ أن البيانات قريبة من التوزيع الطبيعي.
+
+en: The median and its limits looked skewed (Shi 2023 test).
+tr: Medyan ve sınırları çarpık görünüyordu (Shi 2023 testi).
+ar: بدا الوسيط وحدوده ملتويين (اختبار Shi 2023).
+
+en: The number of events was rounded to a whole number.
+tr: Olay sayısı tam sayıya yuvarlandı.
+ar: قُرّب عدد الأحداث إلى عدد صحيح.
+
+en: Outcome data were recorded in the Pooled extraction table (studies: {s}; outcomes: {o}; numbers: {n}).
+tr: Sonlanım verileri Pooled veri çıkarma tablosuna kaydedildi (çalışma: {s}; sonlanım: {o}; sayı: {n}).
+ar: سُجّلت بيانات النتائج في جدول الاستخراج في Pooled (الدراسات: {s}؛ النتائج: {o}؛ الأرقام: {n}).
+
+en: A source (page, table, figure or quoted text) was recorded for {k} of {n} numbers.
+tr: Kaynağı (sayfa, tablo, şekil veya alıntı) kaydedilen sayılar: {k} / {n}.
+ar: الأرقام التي سُجّل لها مصدر (صفحة أو جدول أو شكل أو نص مقتبس): {k} من {n}.
+
+en: change from baseline and final values
+tr: başlangıç ve son değerlerden değişim
+ar: التغير من قيم البداية والنهاية
+
+en: A result here is the data of one arm at one time point. Pooled worked out {k} of {n} results from other statistics: {list}.
+tr: Burada bir sonuç, bir kolun bir zaman noktasındaki verisidir. Pooled'un başka istatistiklerden hesapladığı sonuçlar: {k} / {n} ({list}).
+ar: النتيجة هنا هي بيانات ذراع واحدة في نقطة زمنية واحدة. النتائج التي حسبها Pooled من إحصاءات أخرى: {k} من {n}، وهي: {list}.
+
+en: Results read from a graph: {k} of {n}.
+tr: Grafikten okunan sonuçlar: {k} / {n}.
+ar: النتائج المقروءة من رسم بياني: {k} من {n}.
+
+en: The correlation between baseline and final values was assumed for {k} of {n} results ({list}).
+tr: Başlangıç ve son değerler arasındaki korelasyonun varsayıldığı sonuçlar: {k} / {n} ({list}).
+ar: النتائج التي افتُرض فيها الارتباط بين قيم البداية والنهاية: {k} من {n} ({list}).
+
+en: Warnings from the automatic checks in Pooled: {n} (kept with a written reason: {k}; still open: {o}).
+tr: Pooled'daki otomatik kontrollerin uyarıları: {n} (yazılı gerekçeyle tutulan: {k}; hâlâ açık: {o}).
+ar: تحذيرات الفحوص التلقائية في Pooled: {n} (أُبقي عليها بسبب مكتوب: {k}؛ ما زالت مفتوحة: {o}).
+
+en: The automatic checks in Pooled gave no warnings.
+tr: Pooled'daki otomatik kontroller uyarı vermedi.
+ar: لم تُظهر الفحوص التلقائية في Pooled أي تحذير.
+
+en: Numbers were entered or last changed on {a}.
+tr: Sayıların girildiği veya son değiştirildiği tarih: {a}.
+ar: أُدخلت الأرقام أو غُيّرت آخر مرة في {a}.
+
+en: Numbers were entered or last changed from {a} to {b}.
+tr: Sayıların girildiği veya son değiştirildiği tarihler: {a} ile {b} arası.
+ar: أُدخلت الأرقام أو غُيّرت آخر مرة بين {a} و{b}.
+
+en: No date was recorded for {k} of {n} numbers.
+tr: Tarihi kaydedilmeyen sayılar: {k} / {n}.
+ar: الأرقام التي لم يُسجَّل لها تاريخ: {k} من {n}.
+
+en: AI in Pooled read {k} of {n} numbers.
+tr: Pooled'daki yapay zekânın okuduğu sayılar: {k} / {n}.
+ar: الأرقام التي قرأها الذكاء الاصطناعي في Pooled: {k} من {n}.
+
+en: Pooled used no AI to read these numbers.
+tr: Pooled bu sayıları okumak için yapay zekâ kullanmadı.
+ar: لم يستخدم Pooled الذكاء الاصطناعي لقراءة هذه الأرقام.

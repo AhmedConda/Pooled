@@ -270,8 +270,8 @@ await step('downloads and Analyze', () => {
   const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('.xp'), null); act('example');
   const xp = () => $('.xp').textContent.replace(/\s+/g, ' ');
   check('says what is ready', /3 studies.*Intervention vs Control/.test(xp()), true); check('files are folded away', $('[data-act="xp-csv"]'), null);
-  act('xp-files'); check('three files', ['xp-xlsx', 'xp-csv', 'xp-r'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
-  act('xp-csv'); act('xp-xlsx'); act('xp-r'); check('named so the script finds its data', files.map(f => f.name), ['pooled-extraction.csv', 'pooled-extraction.xlsx', 'pooled-extraction.R']);
+  act('xp-files'); check('four files', ['xp-xlsx', 'xp-csv', 'xp-r', 'xp-docx'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
+  act('xp-csv'); act('xp-xlsx'); act('xp-r'); act('xp-docx'); check('the report is a zip too', [files[3]?.name, ...(files.pop()?.data.slice(0, 2) || [])], ['pooled-extraction-report.docx', 80, 75]); check('named so the script finds its data', files.map(f => f.name), ['pooled-extraction.csv', 'pooled-extraction.xlsx', 'pooled-extraction.R']);
   check('every outcome is in the CSV', files[0].data.trim().split('\n').length, 6); check('the Excel file is a zip', [...files[1].data.slice(0, 2)], [80, 75]); check('the script reads that CSV', files[2].data.includes('"pooled-extraction.csv"'), true);
   act('xp-files'); check('and fold away again', $('[data-act="xp-csv"]'), null);
   act('xp-go'); check('goes to Analyze', [sent[0].scn, sent[0].rows.length, sent[0].labels.xlab], ['continuous', 3, 'Days off work']);
@@ -299,6 +299,16 @@ await step('a change from baseline and final values', () => {
   check('the files vary it', (files.length = 0, act('xp-files'), act('xp-csv'), files[0].data.split('\n')[0].includes('sd.e_r0.8')), true); const ar = $('[data-xp="r"]'); check('and Analyze can', [...ar.options].map(o => o.textContent), ['As in the table', 'r = 0.2', 'r = 0.5', 'r = 0.8']); ar.value = '0.8'; ar.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('with that r', sent.at(-1).rows[1]['sd.e'], 6.74166);
   if (!$('.ex-chg')) $$('[data-act="source"]')[2].click(); $('.ex-chg').open = true; const from = $('[data-act="chg-r"]'); check('offers the r another study gives', from.textContent.includes(r) && from.textContent.includes('Heard 1999'), true); from.click(); check('which is not assumed', [box('r').value, box('ra').checked], [r, false]); act('chg-use'); check('and says where it is from', [src().ra, src().how.includes('Heard 1999')], [undefined, true]); check('nothing to vary then', $('[data-xp="r"]'), null);
   type(cell(1, 'a.sd'), '9'); check('typing an SD over it forgets it', src().r, undefined); saved = kept; start();
+});
+await step('the day each number was entered', () => {
+  const kept = structuredClone(saved), d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'), dated = () => saved.p.dated || {}; saved = null; start(); act('example');
+  const id = saved.p.rows[0].id; check('pasted numbers have today', [dated()[`${id}/a/mean`], Object.keys(dated()).length], [{ v: '2.09', on: today, ai: false }, 26]);
+  delete saved.p.dated; start(); const old = structuredClone(saved.p); type($('tr[data-row] [data-f="time"]'), 'Later'); check('a table saved earlier stays without dates', saved.p.dated, undefined);
+  type(cell(0, 'a.mean'), '7'); check('a number changed in it gets one', dated(), { [`${id}/a/mean`]: { v: '7', on: today, ai: false } });
+  act('undo'); check('undo gives back the number with no date', [cell(0, 'a.mean').value, saved.p.dated], ['2.09', undefined]);
+  page.load(structuredClone(old)); check('opening a table does not date it', saved.p.dated, undefined);
+  $('[data-row] [data-f="a.mean"]').focus(); page.put('2.09', false, { doc: 'd', page: 1, label: '5', turn: 0, x: 0, y: 0, w: 1, h: 1, place: 'Table 2', line: '2.09 (5.93)' }); check('the same number taken from the paper is dated today', dated(), { [`${id}/a/mean`]: { v: '2.09', on: today, ai: false } });
+  saved = kept; start();
 });
 await step('saving', () => {
   full = true; type(cell(0, 'a.mean'), '9'); check('says when the browser will not save', !!$('.ex-save').textContent, true); full = false; type(cell(0, 'a.mean'), '8'); check('and when it does again', $('.ex-save').textContent, '');

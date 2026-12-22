@@ -137,8 +137,10 @@ export function toXLSX(p, opts) {
   tabs.push([last[0], grid(columns(all, l.map(x => x.a.scn)), all)], [last[1], [['studlab', ...p.fields], ...p.studies.map(s => [s.name, ...p.fields.map(f => s.info[f] || null)])]]);
   return workbook(tabs);
 }
+// Text for an Office file: characters XML does not allow are dropped, and nothing typed can become markup.
+export const xmlText = s => String(s).replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '').slice(0, 32000).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function workbook(tabs) {
-  const x = s => String(s).replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '').slice(0, 32000).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const x = xmlText;
   const col = i => (i >= 26 ? col(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M = 'http://schemas.openxmlformats.org', S = `${M}/spreadsheetml/2006/main`, R = `${M}/officeDocument/2006/relationships`;
   const cell = (v, r, c) => { const at = `${col(c)}${r + 1}`, s = r ? '' : ' s="1"'; if (v === null || v === undefined || v === '') return ''; if (typeof v === 'number') return `<c r="${at}"${s}><v>${v}</v></c>`; if (typeof v === 'boolean') return `<c r="${at}" t="b"${s}><v>${v ? 1 : 0}</v></c>`; return `<c r="${at}" t="inlineStr"${s}><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
   const sheet = rows => `${H}<worksheet xmlns="${S}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${rows[0].map((_, c) => `<col min="${c + 1}" max="${c + 1}" width="${Math.min(44, Math.max(9, ...rows.slice(0, 60).map(r => String(r[c] ?? '').split('\n')[0].length + 2)))}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, c) => cell(v, i, c)).join('')}</row>`).join('')}</sheetData></worksheet>`;
@@ -155,7 +157,7 @@ function workbook(tabs) {
 // A zip file with nothing compressed: simple, and every spreadsheet program opens it.
 const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 export const crc32 = b => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-function zip(files) {
+export function zip(files) {
   const enc = new TextEncoder(), parts = [], index = []; let at = 0;
   const bytes = (...f) => { const b = new Uint8Array(f.reduce((n, [s]) => n + s, 0)), d = new DataView(b.buffer); let i = 0; for (const [s, v] of f) { s === 2 ? d.setUint16(i, v, true) : d.setUint32(i, v, true); i += s; } return b; };
   for (const [name, text] of Object.entries(files)) {

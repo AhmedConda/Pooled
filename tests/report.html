@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Extraction report: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}</style>
+<h1>Extraction report: tests</h1><p id="sum">Running…</p><table id="bad"></table>
+<script type="module">
+// Tests assets/report.js and the dates kept by assets/extract.js: when a number was entered, what the report says about it,
+// and the Word file. window.pageResult holds the outcome. Add ?file=en (or tr, ar) to leave the file in window.docx as base64.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const X = await load('extract.js'), R = await load('report.js'), C = await load('checks.js');
+const [tr, ar] = (await Promise.all(['tr', 'ar'].map(l => load(`i18n/${l}.js`)))).map(m => m.default);
+const used = new Set(), fill = (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s), t = (s, v) => { used.add(s); return fill(s, v); };
+const inLang = d => (s, v) => fill(d[s] ?? s, v), TODAY = '2026-12-22', opts = { t, today: TODAY };
+
+// Two outcomes: a pasted median, a change score with an assumed r, a graph reading, a plain number and one with no source.
+function sample() {
+  const p = X.empty(); p.seq = 50; p.outcomes = [{ id: 'o1', name: 'Pain', kind: 'mean' }, { id: 'o2', name: 'Nausea', kind: 'event' }];
+  p.studies = ['Ash 2020', 'Birch 2021', 'Cedar 2022'].map(name => ({ name, info: {} }));
+  p.rows = [
+    { id: 'r1', study: 'Ash 2020', outcome: 'o1', time: 'At 24 h', cells: {
+      a: { mean: '4', sd: '3.1', n: '40', src: { page: '5', place: 'Table 2', quote: '4 (2–6)', how: 'From the median and IQR: mean by Luo 2018, SD by Wan 2014.', by: 'Luo / Wan', read: 'yes', skew: 'yes' } },
+      b: { mean: '-2', sd: '9', n: '41', src: { page: '6', how: 'Change from baseline and final values, r = 0.5 assumed', by: 'r = 0.5', m0: '10', s0: '9.5', m1: '8', s1: '8.5', r: '0.5', ra: 'yes' } } } },
+    { id: 'r2', study: 'Birch 2021', outcome: 'o1', time: '', cells: { a: { mean: '3.3', sd: '1.2', n: '30' }, b: { mean: '3.9', sd: '1.4', n: '31', src: { place: 'Figure 1', how: 'Read from the graph.', fig: 'f1' } } } },
+    { id: 'r3', study: 'Cedar 2022', outcome: 'o2', time: '', cells: { a: { event: '45', n: '40', src: { page: '3', quote: '45/40' } }, b: { event: '5', n: '41', src: { page: '3', how: 'From 12% of 41 people.', by: '% × n' } } } },
+  ];
+  return p;
+}
+const all = r => r.outcomes.flatMap(o => o.rows), row = (r, study, arm) => all(r).find(x => x.study === study && x.arm === arm);
+
+await step('dates', () => {
+  const p = sample(), was = X.numbersOf(p); check('every number has a place', [Object.keys(was).length, was['r1/a/mean'], was['r3/b/event']], [16, '4', '5']);
+  X.stamp(p, was, TODAY); check('numbers saved earlier get no date', p.dated, undefined); check('and no field is left behind', 'dated' in p, false);
+  p.rows[0].cells.a.mean = '4.2'; let now = X.stamp(p, was, TODAY); check('a changed number gets the day, and that no AI was used', p.dated, { 'r1/a/mean': { v: '4.2', on: TODAY, ai: false } });
+  now = X.stamp(p, now, '2027-01-05'); check('the day stays while the number does', p.dated['r1/a/mean'].on, TODAY);
+  p.rows[0].cells.a.mean = '4.3'; now = X.stamp(p, now, '2027-01-05'); check('another number, another day', p.dated['r1/a/mean'], { v: '4.3', on: '2027-01-05', ai: false });
+  p.rows[0].cells.a.mean = ''; now = X.stamp(p, now, '2027-01-05'); check('no number, no date', p.dated, undefined);
+  p.rows[1].cells.a.n = '32'; now = X.stamp(p, now, TODAY); p.rows.splice(1, 1); X.stamp(p, now, TODAY); check('a deleted row takes its dates with it', p.dated, undefined);
+  const q = sample(), w = X.numbersOf(q); X.renew(q, w, 'r1', 'a', ['mean', 'sd']); X.stamp(q, w, TODAY); check('taken again from the paper: dated, though the number is the same', Object.keys(q.dated), ['r1/a/mean', 'r1/a/sd']);
+  check('a dated table still opens', !!X.valid(JSON.parse(JSON.stringify(q))), true); check('and an old one', !!X.valid(sample()), true);
+});
+await step('what the report says of a number', () => {
+  const p = sample(); p.dated = { 'r1/a/mean': { v: '4', on: '2026-12-20', ai: false }, 'r1/a/sd': { v: '3.1', on: '2026-12-20', ai: false }, 'r1/a/n': { v: '40', on: '2026-12-20', ai: false }, 'r1/b/mean': { v: '-2', on: '2026-12-21', ai: false }, 'r2/a/mean': { v: '99', on: '2026-12-21', ai: false } };
+  const r = R.provenance(p, opts), a = row(r, 'Ash 2020', 'Intervention'), b = row(r, 'Ash 2020', 'Control');
+  check('every outcome', r.outcomes.map(o => [o.label, o.rows.length]), [['Pain', 4], ['Nausea', 2]]);
+  check('the numbers as typed', a.numbers, [['Mean', '4'], ['SD', '3.1'], ['n', '40']]); check('the time point', a.time, 'At 24 h');
+  check('page, table and the words', [a.page, a.place, a.quote, a.sourced], ['5', 'Table 2', '4 (2–6)', true]);
+  check('the method', a.method, ['From the median and IQR: mean by Luo 2018, SD by Wan 2014.']);
+  check('what the method takes for granted', a.assumptions, ['These formulas assume data that are close to a normal distribution.', 'The median and its limits looked skewed (Shi 2023 test).']);
+  check('the inputs of a change score', b.method, ['Change from baseline and final values, r = 0.5 assumed', 'Baseline: mean 10, SD 9.5. Final: mean 8, SD 8.5. r = 0.5.']); check('an assumed r', b.assumptions, ['r = 0.5 was assumed, not taken from a study.']);
+  check('events from a percentage are rounded', row(r, 'Cedar 2022', 'Control').assumptions, ['The number of events was rounded to a whole number.']);
+  check('one day for all', a.dates, ['2026-12-20']); check('days that differ say which number', b.dates, ['Mean: 2026-12-21', 'SD: not recorded', 'n: not recorded']);
+  check('a date for another value does not count', row(r, 'Birch 2021', 'Intervention').dates, ['Not recorded']);
+  p.dated['r1/a/mean'].on = 'yesterday'; check('nor one that is not a date', row(R.provenance(p, opts), 'Ash 2020', 'Intervention').dates[0], 'Mean: not recorded'); p.dated['r1/a/mean'].on = '2026-12-20';
+  const none = row(r, 'Birch 2021', 'Intervention'); check('no source', [none.sourced, none.method], [false, []]); check('listed plainly', r.unsourced.map(x => [x.outcome, x.study, x.arm]), [['Pain', 'Birch 2021', 'Intervention']]);
+  const odd = sample(); odd.rows[1].cells.a.mean = '1,234'; check('a number Pooled cannot read says so', row(R.provenance(odd, opts), 'Birch 2021', 'Intervention').checks, ['Pooled could not read: 1,234']);
+  const half = sample(); half.rows[1].cells.a = { mean: '3.3', src: { how: 'x' } }; check('missing numbers are not made up', row(R.provenance(half, opts), 'Birch 2021', 'Intervention').numbers, [['Mean', '3.3']]);
+  const noStudy = sample(); noStudy.rows[1].study = ''; check('a row with no study name is still listed', all(R.provenance(noStudy, opts)).filter(x => x.study === 'No study name').length, 2);
+  const twin = sample(); twin.outcomes[1].name = 'pain'; check('one name for two kinds of data', R.provenance(twin, opts).outcomes.map(o => o.label), ['Pain', 'pain (events)']);
+});
+await step('checks and reasons', () => {
+  const p = sample(), text = () => row(R.provenance(p, opts), 'Cedar 2022', 'Intervention').checks;
+  check('an open check', text(), ['More events than people: Intervention: 45 events in 40 people. Still open.']);
+  C.keep(p, C.runChecks(p).filter(f => f.code === 'events').map(f => f.key), 'Counted per visit'); check('and the reason for keeping it', text(), ['More events than people: Intervention: 45 events in 40 people. Kept: Counted per visit']);
+  const s = R.provenance(p, opts).summary.join(' '), f = C.runChecks(p); check('counted', s.includes(`Warnings from the automatic checks in Pooled: ${f.length} (kept with a written reason: ${f.filter(x => x.kept).length}; still open: ${f.filter(x => !x.kept).length}).`), true);
+});
+await step('summary', () => {
+  const p = sample(); p.dated = { 'r1/a/mean': { v: '4', on: '2026-12-20', ai: false }, 'r1/a/sd': { v: '3.1', on: '2026-12-22', ai: false } }; const s = R.provenance(p, opts).summary, has = x => s.some(l => l === x) || s;
+  check('what was extracted', has('Outcome data were recorded in the Pooled extraction table (studies: 3; outcomes: 2; numbers: 16).'), true);
+  check('sources', has('A source (page, table, figure or quoted text) was recorded for 13 of 16 numbers.'), true);
+  check('conversions, by method', has('A result here is the data of one arm at one time point. Pooled worked out 3 of 6 results from other statistics: Luo / Wan (1), change from baseline and final values (1), % × n (1).'), true);
+  check('graphs', has('Results read from a graph: 1 of 6.'), true); check('assumed r', has('The correlation between baseline and final values was assumed for 1 of 6 results (r = 0.5).'), true);
+  check('dates', [has('Numbers were entered or last changed from 2026-12-20 to 2026-12-22.'), has('No date was recorded for 14 of 16 numbers.')], [true, true]);
+  check('AI', has('Pooled used no AI to read these numbers.'), true); p.dated['r1/a/mean'].ai = true; check('AI, once there is some', R.provenance(p, opts).summary.includes('AI in Pooled read 1 of 16 numbers.'), true); check('marked by the number', row(R.provenance(p, opts), 'Ash 2020', 'Intervention').method.at(-1), 'Read with AI: Mean');
+  check('nothing about a second person or verification', /verif|independent|two (people|review)|duplicate/i.test(s.join(' ')), false);
+  const clean = X.empty(); clean.outcomes = [{ id: 'o1', name: 'Pain', kind: 'mean' }]; clean.studies = [{ name: 'Ash', info: {} }]; clean.rows = [{ id: 'r1', study: 'Ash', outcome: 'o1', time: '', cells: { a: { mean: '3', sd: '1', n: '20', src: { page: '2' } } } }]; clean.dated = Object.fromEntries([['mean', '3'], ['sd', '1'], ['n', '20']].map(([k, v]) => [`r1/a/${k}`, { v, on: TODAY, ai: false }]));
+  check('a table with little to say', R.provenance(clean, opts).summary, ['Outcome data were recorded in the Pooled extraction table (studies: 1; outcomes: 1; numbers: 3).', 'A source (page, table, figure or quoted text) was recorded for 3 of 3 numbers.', 'The automatic checks in Pooled gave no warnings.', `Numbers were entered or last changed on ${TODAY}.`, 'Pooled used no AI to read these numbers.']);
+});
+
+// ---- the Word file: read back from the zip, and parsed as XML
+const unzip = b => { const d = new DataView(b.buffer, b.byteOffset), out = {}; let i = 0; while (d.getUint32(i, true) === 0x04034b50) { const size = d.getUint32(i + 18, true), n = d.getUint16(i + 26, true), at = i + 30 + n; out[new TextDecoder().decode(b.subarray(i + 30, at))] = new TextDecoder().decode(b.subarray(at, at + size)); i = at + size; } return out; };
+const xml = s => { const d = new DOMParser().parseFromString(s, 'application/xml'); if (d.querySelector('parsererror')) throw new Error('not well-formed XML'); return d; };
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', tags = (d, n) => [...d.getElementsByTagNameNS(W, n)], words = el => tags(el, 't').map(x => x.textContent).join('');
+await step('Word file', () => {
+  const f = unzip(R.toDOCX(sample(), opts)); for (const k in f) xml(f[k]); const d = xml(f['word/document.xml']), text = words(d);
+  check('the parts Word needs', ['[Content_Types].xml', '_rels/.rels', 'word/document.xml', 'word/styles.xml', 'word/_rels/document.xml.rels'].every(k => f[k]), true);
+  const heads = tags(d, 'p').filter(p => tags(p, 'pStyle')[0]?.getAttributeNS(W, 'val').startsWith('Heading')).map(words); check('headings', heads, ['Summary for the Methods section', 'Numbers with no source', 'Every number and its source', 'Pain', 'Nausea']);
+  const tables = tags(d, 'tbl'); check('a table for the numbers with no source, and one for each outcome', tables.map(x => tags(x, 'tr').length), [2, 5, 3]);
+  check('columns', tags(tags(tables[1], 'tr')[0], 'tc').map(words), ['Study', 'Time point', 'Arm', 'Numbers', 'Source', 'Method and assumptions', 'Checks', 'Entered or last changed']); check('headings repeat on each page', tables.every(x => tags(x, 'tblHeader').length === 1), true);
+  check('a space between a name and its number', words(tags(tags(tables[1], 'tr')[1], 'tc')[3]), 'Mean: 4SD: 3.1n: 40'); check('the source', words(tags(tags(tables[1], 'tr')[1], 'tc')[4]), 'p. 5, Table 2“4 (2–6)”'); check('no source, in the table too', words(tags(tags(tables[1], 'tr')[3], 'tc')[4]), 'No source recorded');
+  check('who extracted is left to the authors', text.includes('Pooled does not record who extracted the data, or whether a second person checked it. Add that yourself.'), true); check('the day it was made', text.includes(`Made with Pooled on ${TODAY}`), true);
+  const src = sample(); for (const r of src.rows) for (const c of Object.values(r.cells)) c.src = { page: '1' }; const full = words(xml(unzip(R.toDOCX(src, opts))['word/document.xml'])); check('nothing without a source', full.includes('Every number has a recorded source.'), true);
+});
+await step('hostile text', () => {
+  const p = sample(), bad = '</w:t><w:p>&<b>"\u0002\ud800 =1+1'; p.rows[0].study = p.studies[0].name = `Ash ${bad}`; p.outcomes[0].name = bad; p.arms[0].name = bad; p.rows[0].time = bad; Object.assign(p.rows[0].cells.a.src, { page: bad, place: bad, quote: `${bad}\nline two`, how: bad });
+  const f = unzip(R.toDOCX(p, opts)), d = xml(f['word/document.xml']), clean = '</w:t><w:p>&<b>" =1+1'; check('shown as typed, never as markup', words(d).includes(`Ash ${clean}`) && words(d).includes(`p. ${clean}`), true); check('the same tables', tags(d, 'tbl').length, 3); check('and the same rows', tags(tags(d, 'tbl')[1], 'tr').length, 5);
+  const empty = R.toDOCX(X.empty(), opts); check('an empty table does not break it', !!xml(unzip(empty)['word/document.xml']), true);
+});
+await step('Turkish and Arabic', () => {
+  check('every string is translated', [[tr, 'tr'], [ar, 'ar']].map(([d, l]) => [...used].filter(s => /[a-z]{2}/i.test(s) && !d[s]).map(s => `${l}: ${s}`)).flat(), []);
+  const docs = { tr: unzip(R.toDOCX(sample(), { ...opts, t: inLang(tr), lang: 'tr' })), ar: unzip(R.toDOCX(sample(), { ...opts, t: inLang(ar), lang: 'ar' })) }, a = xml(docs.ar['word/document.xml']), u = xml(docs.tr['word/document.xml']);
+  check('Arabic runs from the right: every paragraph, every table and the page', [tags(a, 'p').every(p => tags(p, 'bidi').length === 1), tags(a, 'tbl').every(x => tags(x, 'bidiVisual').length === 1), tags(tags(a, 'sectPr')[0], 'bidi').length], [true, true, 1]);
+  const runs = tags(a, 'r'), arabic = x => /\p{Script=Arabic}/u.test(words(x)); check('Arabic words as Arabic, Latin ones as they are', [runs.filter(arabic).every(x => tags(x, 'rtl').length === 1), runs.filter(x => !arabic(x) && /[a-z]/i.test(words(x))).some(x => tags(x, 'rtl').length)], [true, false]);
+  check('Turkish and English from the left', [tags(u, 'bidi').length, tags(u, 'rtl').length, tags(u, 'bidiVisual').length], [0, 0, 0]); check('no hidden direction marks', /[\u2066-\u2069]/.test(docs.ar['word/document.xml']), false); check('Arabic commas in Arabic lists', [/ \(1\)،/.test(words(a)), / \(1\),/.test(words(a))], [true, false]); check('a minus sign goes with its number', runs.some(x => words(x) === '-2' && !tags(x, 'rtl').length), true); check('Latin words on two sides of a stop or colon stay in the Arabic order', runs.map(words).filter(x => /\p{Script=Arabic}/u.test(x) === false && /[.:,] /.test(x) && /^(0:|8\.5\.)/.test(x)), []);
+});
+const want = new URLSearchParams(location.search).get('file');
+if (want) { const b = R.toDOCX(sample(), { ...opts, lang: want, t: want === 'en' ? fill : inLang({ tr, ar }[want]) }); let s = ''; for (const x of b) s += String.fromCharCode(x); window.docx = btoa(s); }
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('bad').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails, docx: window.docx };
+</script></html>

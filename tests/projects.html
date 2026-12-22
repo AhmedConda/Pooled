@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Saved projects checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Saved projects checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="pcs"></div>
+<script type="module">
+// Checks saving an extraction table and its figures to an account and opening them on another computer: the parts
+// (assets/project.js), then the page (assets/project-page.js) used as a person would, on two pretend computers that share
+// one pretend Supabase (fake-supabase.js). Nothing here reaches the real one. Studies and numbers are made up.
+import { fakeServer } from './fake-supabase.js';
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message} ${(e.stack || '').split('\n')[1] || ''}`, 'no crash'); } };
+const load = f => import(`../assets/${f}`).catch(e => ({ failed: e.message }));
+const P = await load('project.js'), X = await load('extract.js'), G = await load('graph.js'), S = await load('graph-store.js'), { initExtract } = await load('extract-page.js'), { initGraph } = await load('graph-page.js'), { initProjects } = await load('project-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+const until = async (fn, ms = 6000) => { const end = Date.now() + ms; while (Date.now() < end) { const v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, 15)); } throw new Error(`waited too long for ${String(fn).slice(0, 120)}`); };
+const picture = async (w = 400, h = 300, colour = '#246') => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = colour; x.fillRect(100, 100, 50, 50); return new Promise(r => c.toBlob(r, 'image/png')); };
+const SHEET = 'Study\tPain for intervention\t\t\tPain for control\t\t\n\tMean\tSD\tTotal\tMean\tSD\tTotal\nAsh 2020\t3.1\t1.2\t40\t4.2\t1.4\t41\nBirch 2021\t2.8\t1.5\t62\t3.9\t1.6\t60';
+const xy = (name = 'Figure 2') => ({ ...G.empty(), name, kind: 'xy', err: 'sd', y: [{ x: 90, y: 250, v: '0' }, { x: 90, y: 50, v: '10' }], items: [{ g: 0, time: '', p: { m: { x: 120, y: 150 }, hi: { x: 120, y: 130 }, lo: { x: 120, y: 170 } } }] });
+// Two curves of 100 people, and their numbers at risk.
+const kmFig = () => { const line = k => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => ({ x: 100 + 20 * i, y: 50 + 200 * (1 - Math.exp(-k * i)) })); return { ...G.empty(), name: 'Figure 3', kind: 'km', xon: true, y: [{ x: 90, y: 250, v: '0' }, { x: 90, y: 50, v: '100' }], x: [{ x: 100, y: 260, v: '0' }, { x: 300, y: 260, v: '10' }], groups: [{ name: 'Intervention', n: '100' }, { name: 'Control', n: '100' }], km: { ...G.km(), dir: 'down', curves: [line(.05), line(.1)], t: '0 5 10', r: ['100 78 60', '100 61 37'] } }; };
+
+// ---- the parts
+await step('marks', async () => {
+  check('the same whatever the order of the keys', await P.mark({ a: 1, b: [{ c: 2, d: 3 }] }) === await P.mark({ b: [{ d: 3, c: 2 }], a: 1 }), true); check('different for other contents', await P.mark({ a: 1 }) === await P.mark({ a: 2 }), false);
+  check('a gap in a list is an empty place', await P.mark([undefined, 1]) === await P.mark([null, 1]), true);
+  check('characters the database refuses are taken out', P.clean({ 'a\u0000': 'x\u0000y', b: ['\ud800z'], n: 1 }), { a: 'xy', b: ['\ufffdz'], n: 1 });
+});
+await step('which figures', () => {
+  const p = { ...X.empty(), key: 'k1', rows: [{ id: 'r1', cells: { a: { src: { fig: 'linked' } } } }] }, rec = (id, project, f = xy()) => ({ id, project, f });
+  check('the ones its numbers came from, its own, and new ones', P.belongs(p, [rec('linked', 'k2'), rec('own', 'k1'), rec('new'), rec('other', 'k2')]).map(r => r.id), ['linked', 'new', 'own']);
+  check('a page of a paper with no clicks stays here', P.belongs(p, [rec('page', undefined, { ...G.empty(), sheet: true })]), []);
+});
+await step('a page of a paper', async () => {
+  const f = { ...xy(), sheet: true }, blob = await picture(1200, 1600), out = await P.pack({ ...X.empty(), key: 'k' }, [{ id: 'f1', name: 'x', f, image: blob, changed: 1 }]), img = await createImageBitmap(out.pictures[0].blob), g = out.doc.figures[0].f;
+  check('only the part with the graph is saved', [img.width < 400, img.height < 500], [true, true]); check('every click moves with it', [g.items[0].p.m.x - g.y[0].x, g.items[0].p.m.y - g.y[0].y], [30, -100]); check('and lies inside', g.y.every(m => m.x >= 0 && m.y >= 0 && m.x <= img.width && m.y <= img.height), true);
+  check('the numbers stay the same', G.measure(g, g.items[0]).show, G.measure(f, f.items[0]).show); check('the one here is untouched', f.y[0].x, 90); check('it is no longer a whole page', g.sheet, undefined);
+  const plain = await P.pack({ ...X.empty(), key: 'k' }, [{ id: 'f1', name: 'x', f: xy(), image: blob, changed: 1 }]); check('your own pictures are saved as they are', plain.pictures[0].blob.size, blob.size); check('named by their contents', /^[0-9a-f]{64}\.png$/.test(plain.files[0]), true);
+  const big = await P.pack({ ...X.empty(), key: 'k' }, [{ id: 'f1', name: 'x', f: kmFig(), image: blob, changed: 1 }], { most: blob.size - 1 }); check('a picture over the limit is made smaller, in the same size on screen', [big.pictures[0].blob.type, (await createImageBitmap(big.pictures[0].blob)).width], ['image/webp', 1200]);
+});
+await step('what comes back is checked', () => {
+  const doc = { pooledProject: 1, p: X.empty(), figures: [] }, why = d => { try { P.checkDoc(d); return 'ok'; } catch (e) { return e.why; } };
+  check('a good one', why(doc), 'ok'); check('a newer Pooled', why({ ...doc, pooledProject: 2 }), 'newer'); check('not a table', why({ ...doc, p: {} }), 'damaged'); check('not a figure', why({ ...doc, figures: [{ id: 'a', name: '', f: {} }] }), 'damaged');
+  check('ids that are not ids', why({ ...doc, p: { ...X.empty(), arms: [{ id: '"><img>', name: 'x' }] } }), 'damaged'); check('nothing', why(null), 'damaged');
+});
+
+// ---- two computers
+const server = fakeServer(), used = new Set(), t = (s, v = {}) => { used.add(s); return s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''); }, ANN = '11111111-1111-4111-8111-111111111111', BEN = '22222222-2222-4222-8222-222222222222';
+let names = 0;
+async function computer(name, uid) {
+  const el = document.createElement('div'); el.innerHTML = `<h2>${name}</h2><div class="bar"></div><div class="host"></div><div class="graph"></div><div class="list"></div>`; document.getElementById('pcs').append(el);
+  const db = `pooled-test-${name}-${Date.now()}`, pc = { el, uid, kept: null, links: null, toasts: [], title: '', went: '', db }; pc.figures = S.figureStore(db); pc.sb = server.client(uid);
+  const $ = s => el.querySelector(s), toast = (m, a) => pc.toasts.push([m, a]); let projects;
+  pc.table = initExtract({ host: $('.host'), t, toast, go: x => { pc.went = x; }, store: { read: () => pc.kept, write: s => { pc.kept = JSON.parse(JSON.stringify(s)); } }, save() {}, analyze: () => 0, project: { changed: () => projects?.changed(), leaving: k => projects?.leaving(k) } });
+  pc.graph = initGraph({ host: $('.graph'), t, toast, go() {}, save() {}, copy() {}, store: pc.figures, table: { read: async () => pc.table.read(), take: async x => pc.table.take(x) } });
+  pc.projects = projects = initProjects({ bar: $('.bar'), list: $('.list'), t, toast, go: h => { pc.went = h; }, table: async () => pc.table, figures: pc.figures, graph: async () => pc.graph, links: { read: () => pc.links, write: l => { pc.links = JSON.parse(JSON.stringify(l)); } },
+    account: { user: () => pc.uid && { id: pc.uid }, client: async () => pc.sb, needUser: (why, then) => { if (pc.uid) return true; pc.waiting = then; return false; }, askName: async (h, l, d) => { names++; pc.offered = d; return pc.title || null; }, explain: e => `Error: ${e.message}`, when: () => 'now' } });
+  pc.$ = $; pc.bar = () => $('.bar').textContent; pc.act = async (a, scope = '.bar') => { (await until(() => $(`${scope} [data-pj="${a}"]:not([disabled])`))).click(); }; pc.last = () => pc.toasts.at(-1)?.[0] || '';
+  pc.paste = s => { pc.table.show('table'); $('.host [data-act="paste"]').click(); const x = $('[data-paste]'); x.value = s; x.dispatchEvent(new Event('input', { bubbles: true })); $('[data-act="paste-ok"]').click(); };
+  pc.cell = (i, f) => $(`.host tr[data-row]:nth-of-type(${i + 1}) [data-f="${f}"]`) || [...el.querySelectorAll('.host tr[data-row]')][i].querySelector(`[data-f="${f}"]`); pc.type = (i, f, v) => { const x = pc.cell(i, f); x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); };
+  pc.settled = async () => { await pc.projects.idle(); }; pc.choose = async v => { (await until(() => document.querySelector(`dialog[open] [data-choose="${v}"]`))).click(); }; pc.asked = () => until(() => document.querySelector('dialog[open].pj-ask')?.textContent);
+  pc.refresh = async () => { await pc.projects.show(true); await pc.settled(); }; pc.open = async i => { await pc.projects.renderList(); [...el.querySelectorAll('.list [data-pj="open"]')][i].click(); };
+  await pc.settled(); return pc;
+}
+const A = await computer('one', ANN), B = await computer('two', ANN), strip = p => { const { key, ...rest } = p; return rest; };
+let first;
+await step('the first save', async () => {
+  await A.refresh(); check('an empty table offers what is saved', [!!A.$('.bar [data-pj="save"]'), !!A.$('.bar a[href="#library"]')], [false, true]);
+  A.paste(SHEET); await A.settled(); check('a table can be saved', !!A.$('.bar [data-pj="save"]'), true);
+  const p = A.table.read(); p.fields.push('Notes'); p.studies[0].info.Notes = 'sign lost: \u00005'; p.rows[0].cells.a.src = { page: '4', fig: 'fig-xy' }; p.marks = { [`${p.rows[0].id}/a/mean`]: { doc: 'abc123', name: 'Ash paper', page: 4, label: '4', turn: 0, x: 1, y: 2, w: 3, h: 4, place: 'Table 2', line: 'Pain 3.1', v: '3.1' } };
+  await A.figures.put({ id: 'fig-xy', name: 'Figure 2', changed: 1, image: await picture(), f: xy() }); await A.figures.put({ id: 'fig-km', name: 'Figure 3', changed: 2, image: await picture(400, 300, '#a33'), f: kmFig() });
+  A.title = ''; await A.act('save'); await A.settled(); check('without a name, nothing is saved', server.rows.length, 0);
+  A.title = 'Pain review'; await A.act('save'); await until(() => server.rows.length); await A.settled(); first = server.rows[0];
+  check('saved, with what is in it', [first.title, first.studies, first.outcomes, first.figures, first.files.length], ['Pain review', 2, 1, 2, 2]); check('says so', [/Pain review/.test(A.bar()), /All changes saved/.test(A.bar()), /Pain review/.test(A.last())], [true, true, true]);
+  check('the pictures are there', first.files.every(f => server.files.has(`${ANN}/${f}`)), true); check('no paper is', /application\/pdf|%PDF/.test(JSON.stringify(first.doc)) || [...server.files.values()].some(f => !f.blob.type.startsWith('image/')), false);
+  check('but where each number was is', Object.values(first.doc.p.marks)[0].page, 4); check('clean text', first.doc.p.studies[0].info.Notes, 'sign lost: 5');
+});
+await step('another computer', async () => {
+  await B.projects.renderList(); check('listed', /Pain review/.test(B.$('.list').textContent), true); await B.open(0); await until(() => B.table.read().rows.length === 2); await B.settled();
+  check('the same table', await P.mark(P.clean(strip(B.table.read()))), await P.mark(P.clean(strip(A.table.read())))); check('goes to it', B.went, 'convert/table'); check('nothing left to save', /All changes saved/.test(B.bar()), true);
+  const [a, b] = [await A.figures.get('fig-km'), await B.figures.get('fig-km')]; check('the figure and its clicks', await P.mark(b.f), await P.mark(a.f)); check('and its picture', [b.image.size, b.image.type], [a.image.size, 'image/png']);
+  const [ra, rb] = [G.survival(a.f), G.survival(b.f)]; check('there are rebuilt patients', ra.patients?.map(x => x.time.length), [100, 100]); check('the same ones, person by person', G.patientsCSV(b.f, t), G.patientsCSV(a.f, t)); check('and the same HR', [rb.main.id, rb.main.hr, rb.main.se], ['km', ra.main.hr, ra.main.se]);
+  check('the place in the paper', X.marksIn(B.table.read(), 'abc123').map(m => [m.page, m.v]), [[4, '3.1']]);
+  await B.graph.show('fig-xy'); check('the figure opens', !!B.$('.graph .gr-pic'), true);
+  B.toasts.at(-1)[1].fn(); await B.settled(); check('opening can be undone', B.table.read().rows.length, 0); B.$('.host [data-act="undo"]')?.click(); await B.open(0); await until(() => B.table.read().rows.length === 2); await B.settled();
+});
+await step('changes', async () => {
+  const ups = () => server.log.filter(x => x.startsWith('upload')).length, n = ups(); B.type(0, 'a.mean', '3.3'); await B.settled(); check('unsaved changes are shown', /Unsaved changes/.test(B.bar()), true); check('nothing is sent by itself', server.rows[0].doc.p.rows[0].cells.a.mean, '3.1');
+  const asked = names; await B.act('save'); await until(() => server.rows[0].doc.p.rows[0].cells.a.mean === '3.3'); await B.settled(); check('the same project, no name asked, no picture sent again', [server.rows.length, names, ups()], [1, asked, n]);
+  B.type(0, 'a.mean', '3.4'); await B.settled(); B.$('.host [data-act="undo"]').click(); await B.settled(); check('undo back to the saved numbers is saved', /All changes saved/.test(B.bar()), true);
+  const f = await B.figures.get('fig-xy'); f.f.items[0].p.m.y = 160; await B.figures.put({ id: f.id, name: f.name, changed: 9, image: f.image, f: f.f }); await B.refresh(); check('a changed figure counts', /Unsaved changes/.test(B.bar()), true); await B.act('save'); await until(() => server.rows[0].doc.figures.find(x => x.id === 'fig-xy').f.items[0].p.m.y === 160); await B.settled();
+});
+await step('changes made while it is being saved', async () => {
+  B.type(0, 'a.n', '41'); await B.settled(); const sb = B.sb, from = sb.from; sb.from = tbl => { sb.from = from; B.type(0, 'b.n', '42'); return from(tbl); }; await B.act('save'); await until(() => server.rows[0].doc.p.rows[0].cells.a.n === '41'); await B.settled(); check('still count as unsaved', [server.rows[0].doc.p.rows[0].cells.b.n, /Unsaved changes/.test(B.bar())], ['41', true]); await B.act('save'); await until(() => server.rows[0].doc.p.rows[0].cells.b.n === '42'); await B.settled();
+  const f = await B.figures.get('fig-km'); f.f.km.max = '10'; await B.figures.put({ id: f.id, f: f.f }); await B.refresh(); sb.from = tbl => { sb.from = from; const g = structuredClone(f.f); g.km.max = '11'; B.figures.put({ id: f.id, f: g }); return from(tbl); }; await B.act('save'); await until(() => /Saved to your account/.test(B.last())); await B.settled(); check('a figure too', /Unsaved changes/.test(B.bar()), true); await B.act('save'); await until(() => /All changes saved/.test(B.bar()));
+});
+await step('two copies that differ', async () => {
+  await A.refresh(); check('told of the newer one', /another computer/.test(A.bar()), true);
+  A.type(1, 'a.mean', '9.9'); await A.settled(); const v = server.rows[0].version; await A.act('save'); const text = await A.asked(); check('stops and asks', [/another computer/i.test(text), server.rows[0].version === v], [true, true]);
+  await A.choose('cancel'); await A.settled(); check('leaving it changes nothing', [server.rows[0].version === v, A.table.read().rows[1].cells.a.mean], [true, '9.9']);
+  await A.act('save'); await A.choose('both'); await until(() => server.rows.length === 2); await A.settled(); const mine = server.rows[1];
+  check('keep both: mine is a new project', [mine.doc.p.rows[1].cells.a.mean, mine.title === 'Pain review', server.rows[0].doc.p.rows[1].cells.a.mean], ['9.9', false, '2.8']); check('with its figures', mine.figures, 2); check('and it is the one open here', [/All changes saved/.test(A.bar()), A.table.read().key === mine.id], [true, true]);
+  await A.projects.renderList(); await A.open(0); await until(() => A.table.read().key === first.id); await A.settled(); check('the other opens too', A.table.read().rows[0].cells.a.mean, '3.3'); check('with the newer figure', (await A.figures.get('fig-xy')).f.items[0].p.m.y, 160);
+  B.type(0, 'a.sd', '1.3'); await B.settled(); await B.act('save'); await until(() => server.rows[0].doc.p.rows[0].cells.a.sd === '1.3'); await B.settled();
+  A.type(0, 'a.sd', '7.7'); await A.settled(); await A.act('save'); await A.choose('theirs'); await until(() => A.table.read().rows[0].cells.a.sd === '1.3'); await A.settled(); check('open the saved one', [/All changes saved/.test(A.bar()), server.rows[0].doc.p.rows[0].cells.a.sd], [true, '1.3']);
+  A.$('.host [data-act="undo"]').click(); await A.settled(); check('undo brings mine back', A.table.read().rows[0].cells.a.sd, '7.7');
+  B.type(0, 'a.sd', '1.4'); await B.settled(); await B.act('save'); await until(() => server.rows[0].doc.p.rows[0].cells.a.sd === '1.4'); await B.settled(); await A.act('save'); await A.choose('mine'); await until(() => server.rows[0].doc.p.rows[0].cells.a.sd === '7.7'); await A.settled(); check('or replace it', /All changes saved/.test(A.bar()), true);
+});
+await step('a figure changed while another table was open', async () => {
+  await A.open(1); await until(() => A.table.read().key !== first.id); await A.settled(); const f = await A.figures.get('fig-km'); f.f.km.hr = '0.5'; await A.figures.put({ id: f.id, name: f.name, changed: 20, image: f.image, f: f.f }); await A.projects.leaving('x'); const n = (await A.figures.list()).length;
+  await A.open(0); await A.choose('replace'); await until(() => A.table.read().key === first.id); await A.settled(); check('it is kept, beside the saved one', [(await A.figures.get('fig-km')).f.km.hr, (await A.figures.list()).length], ['0.5', n + 1]); check('and the table still finds its figures', !!(await A.figures.get(A.table.read().rows[0].cells.a.src.fig)), true);
+});
+await step('unsaved work is not lost', async () => {
+  A.type(0, 'b.mean', '5.5'); await A.settled(); await A.open(1); check('asks first', /not saved/.test(await A.asked()), true); await A.choose('cancel'); await A.settled(); check('and can stop', A.table.read().rows[0].cells.b.mean, '5.5');
+  await A.open(1); await A.choose('save'); await until(() => A.table.read().key !== first.id); await A.settled(); check('or save first', server.rows.find(r => r.id === first.id).doc.p.rows[0].cells.b.mean, '5.5');
+  A.$('.host [data-act="clear-all"]').click(); await A.settled(); check('clearing the table lets go of the project', [!!A.table.read().key, /All changes saved/.test(A.bar())], [false, false]); A.paste(SHEET.replace(/Ash/g, 'Elm')); await A.settled(); A.title = 'New one'; const before = server.rows.length; await A.act('save'); await until(() => server.rows.length === before + 1); await A.settled(); check('so a new table is a new project, without the old figures', [server.rows.at(-1).title, server.rows.at(-1).figures], ['New one', 0]);
+});
+await step('undo keeps the link', async () => {
+  const n = server.rows.length; A.$('.host [data-act="undo"]').click(); A.paste(SHEET.replace(/Ash/g, 'Fir')); await A.settled(); await A.act('save'); await A.settled(); check('no second copy after an undo past the first save', server.rows.length, n);
+});
+await step('trouble', async () => {
+  A.type(0, 'a.mean', '1.5'); await A.settled(); server.offline = true; await A.act('save'); await until(() => /Error|connection/i.test(A.last())); await A.settled(); check('offline: says so, keeps the work', [A.table.read().rows[0].cells.a.mean, /Unsaved changes/.test(A.bar())], ['1.5', true]); server.offline = false;
+  server.dropReply = true; await A.act('save'); await until(() => !server.dropReply); await A.settled(); const n = server.rows.length; await A.act('save'); await A.settled(); check('a reply that got lost is not a conflict', [/All changes saved/.test(A.bar()), server.rows.length, !!document.querySelector('dialog[open]')], [true, n, false]);
+  server.cap = server.rows.length; A.title = 'Too many'; await A.act('new'); await until(() => /50/.test(A.last())); await A.settled(); check('the limit is explained, and the table stays with its project', [server.rows.length, /All changes saved/.test(A.bar())], [n, true]); server.cap = 50;
+  await A.figures.put({ id: 'late', name: 'Late', changed: 5, image: await picture(500, 300), f: xy('Late') }); await A.refresh(); server.room = 0; await A.act('save'); await until(() => /room/i.test(A.last())); await A.settled(); check('no room for pictures', /Unsaved changes/.test(A.bar()), true); server.room = 5e7; await A.act('save'); await until(() => /All changes saved/.test(A.bar())); 
+  server.missing = true; await A.projects.renderList(true); check('before the database is ready', /not available yet/.test(A.$('.list').textContent), true); server.missing = false; await A.projects.renderList(true);
+});
+await step('a picture that is gone', async () => {
+  const row = server.rows.at(-1), f = `${ANN}/${row.files[0]}`, kept = server.files.get(f); server.files.delete(f); await B.projects.renderList(true); await B.open(server.rows.indexOf(row)); await until(() => B.table.read().key === row.id); await B.settled(); check('the clicks still come', (await B.figures.get('late')).f.items.length, 1); check('and it says so', /picture/i.test(B.last()), true); B.type(0, 'a.n', '39'); await B.settled(); await B.act('save'); await until(() => /All changes saved/.test(B.bar())); check('saving again keeps its place', server.rows.at(-1).files, [f.split('/')[1]]); server.files.set(f, kept);
+});
+await step('the list', async () => {
+  await B.projects.renderList(true); const n = server.rows.length, id = B.table.read().key, i = server.rows.findIndex(r => r.id === id), at = a => [...B.el.querySelectorAll(`.list [data-pj="${a}"]`)][i], v = server.rows[i].version;
+  B.title = 'Better <b>name</b>'; at('rename').click(); await until(() => server.rows[i].title === B.title); await B.settled(); check('rename, which is not a new version', [server.rows[i].version === v, B.bar().includes('Better <b>name</b>'), B.$('.list').textContent.includes('Better <b>name</b>')], [true, true, true]); check('the old name is offered', B.offered, 'New one');
+  at('delete').click(); await until(() => server.rows.length === n - 1); await B.settled(); check('deleted: the table stays, unsaved', [B.table.read().rows.length, !!B.$('.bar [data-pj="save"]'), /All changes saved/.test(B.bar())], [2, true, false]); B.toasts.at(-1)[1].fn(); await until(() => server.rows.length === n); await B.settled(); check('undo puts it back, and it is still this table’s', /All changes saved/.test(B.bar()), true);
+});
+await step('pictures nobody uses', async () => {
+  const old = `${ANN}/${'e'.repeat(64)}.png`, now = `${ANN}/${'f'.repeat(64)}.png`; server.files.set(old, { blob: new Blob(['x']), at: '2020-01-01T00:00:00Z' }); server.files.set(now, { blob: new Blob(['x']), at: new Date().toISOString() }); const need = new Set(server.rows.flatMap(r => r.files));
+  const C = await computer('three', ANN); await C.projects.renderList(); await C.settled(); await until(() => !server.files.has(old)); check('old ones go, new ones and used ones stay', [server.files.has(now), [...need].every(f => server.files.has(`${ANN}/${f}`))], [true, true]);
+});
+await step('other people', async () => {
+  const D = await computer('four', BEN); await D.projects.renderList(); check('see none of it', D.el.querySelectorAll('.list [data-pj="open"]').length, 0);
+  A.uid = BEN; A.sb = server.client(BEN); await A.refresh(); check('someone else on the same computer is not shown the link', /All changes saved/.test(A.bar()), false); const n = server.rows.length; A.title = 'Ben’s copy'; await A.act('save'); await until(() => server.rows.length === n + 1); await A.settled(); check('and saves a project of their own', [server.rows.at(-1).user_id, server.rows.at(-1).id === server.rows.at(-2).id], [BEN, false]);
+  await A.projects.wipe(); check('deleting an account takes its pictures, and only those', [[...server.files.keys()].some(k => k.startsWith(BEN)), [...server.files.keys()].some(k => k.startsWith(ANN))], [false, true]);
+  A.uid = null; await A.refresh(); A.type(0, 'a.n', '44'); await A.settled(); await A.act('save'); check('signed out: asks to sign in, then goes on', typeof A.waiting, 'function');
+});
+check('every control has a name', [...document.querySelectorAll('.bar button,.list button')].filter(e => !e.textContent.trim() && !e.getAttribute('aria-label')).length, 0);
+if (P.pack) for (const f of ['project-page.js']) { const code = await (await fetch(`../assets/${f}`)).text(); for (const m of code.matchAll(/\bT?\(?'([A-Z][^'\\\n]* [^'\\\n]*)'/g)) if (/[a-z]{3}/.test(m[1])) used.add(m[1]); }
+const SAME = new Set(['SD', 'n', '{n}']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }
+for (const d of document.querySelectorAll('dialog[open]')) d.close();
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></body></html>

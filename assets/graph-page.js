@@ -4,6 +4,7 @@ import { median } from './patients.js';
 import * as G from './graph.js';
 import { readNumber } from './convert-page.js';
 import { take } from './extract.js';
+import { toCanvas } from './graph-store.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const STEPS = [['plot', 'The plot'], ['axis', 'The axis'], ['points', 'The points']];
@@ -30,7 +31,7 @@ const WAYS = {
   10: ['Curves and length of follow-up', 'Method 10 (Parmar 1998): people are taken to leave at a steady rate between the shortest and the longest follow-up.'],
 };
 const NEED = { n: 'Type n', err: 'Not known', order: 'Out of order: click again' };
-const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/, BIG = 3000;
+const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 
 // host: the element to fill. t: translate. toast: a short message. go(tab): open another tab. save(name, data, type): download a file.
 // copy(text): put text on the clipboard. store: { list, get, put, remove } keeps the figures. table: { read, take } is the extraction table (both async).
@@ -54,14 +55,6 @@ export function initGraph({ host, t, toast, go, save, store, table, copy }) {
   function change(fn, why = '') { if (!why || why !== lastWhy) { past.push(JSON.stringify(f)); if (past.length > 200) past.shift(); } lastWhy = why; fn(); sent = false; later(); }
 
   // ---- opening a figure
-  async function toCanvas(blob) {
-    const url = URL.createObjectURL(blob);
-    try {
-      const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('kind')); img.src = url; }); const w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) throw new Error('empty');
-      const k = Math.min(1, BIG / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.className = 'gr-pic';
-      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return c;
-    } finally { URL.revokeObjectURL(url); }
-  }
   const stepOf = () => !f.kind || !wanted().every(answer) ? 'plot' : axisOK() ? 'points' : 'axis';
   async function use(blob, figure, key) {
     const mine = ++turn, c = await toCanvas(blob); if (mine !== turn) return;
@@ -338,7 +331,10 @@ export function initGraph({ host, t, toast, go, save, store, table, copy }) {
     async show(key) { if (key && key !== id) return reopen(key); if (key && f) return; if (!f) return start(); try { kept = await table.read(); } catch { /* keep the last one */ } results(); marks(); },
     redraw: () => draw(),
     // A page of a paper, from pdf-page.js.
-    async add(file, from) { await read(file); if (f && from) { f.to.page = from; later(); } },
+    // sheet: this is a whole page, so only the part with the graph goes to an account (project.js).
+    async add(file, from) { await read(file); if (f && from) { f.to.page = from; f.sheet = true; later(); } },
+    // For project-page.js: write what is waiting, and put the open figure away.
+    flush, async close() { await flush(); if (!f) return; f = null; id = null; if (here()) await start(); },
   };
 }
 // Where 0 and 10 lie on the axis of the example (tools/graph/figures.R).

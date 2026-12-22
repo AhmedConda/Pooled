@@ -124,7 +124,9 @@ function paint() {
     wrap.classList.remove('open');
   }
   host.paintCloud?.();
+  if (user?.id !== told) { told = user?.id; host.accountChanged?.(); }
 }
+let told;                  // who the rest of the page was last told is signed in
 
 function menuSetup() {
   const wrap = $('acct'), btn = $('b-acct'), menu = $('acct-menu');
@@ -327,12 +329,12 @@ async function needUser(why, then) {
   return false;
 }
 
-function askName(title, label) {
+function askName(title, label, name = host.defaultTitle()) {
   return new Promise(res => {
     const d = $('dlg-name'), inp = $('name-in');
     $('dlg-name-h').textContent = title;
     $('name-ok').textContent = label;
-    inp.value = host.defaultTitle();
+    inp.value = name;
     const done = v => { d.removeEventListener('close', onClose); res(v); };
     const onClose = () => done(d.returnValue === 'ok' ? inp.value.trim().slice(0, 200) : null);
     d.addEventListener('close', onClose);
@@ -558,19 +560,20 @@ async function deleteRow(id) {
 
 async function deleteAccount() {
   const d = $('dlg-del');
-  $('del-n').textContent = t(list?.length === 1 ? 'This permanently deletes your account and your 1 saved analysis. It cannot be undone.' : 'This permanently deletes your account and all {n} saved analyses. It cannot be undone.', { n: list?.length ?? 0 });
+  $('del-n').textContent = t('This permanently deletes your account and every analysis and project saved in it. It cannot be undone.');
   d.showModal();
   const ok = await new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
   if (!ok) return;
   try {
     const c = await client();
+    await host.beforeDelete?.();   // the pictures of saved projects, which the database cannot remove by itself
     const { error } = await c.rpc('delete_my_account');
     if (error) throw error;
     await c.auth.signOut({ scope: 'local' }).catch(() => {});
     try { localStorage.removeItem(STORE); } catch { /* fine */ }
     user = null; list = null; plan = 'free'; host.clearLinks?.();
     paint(); renderLibrary(); renderProfile();
-    host.toast(t('Your account and saved analyses are deleted.'));
+    host.toast(t('Your account and everything saved in it are deleted.'));
   } catch (err) { host.toast(explain(err)); }
 }
 
@@ -624,3 +627,5 @@ export function initAccount(h) {
   h.onLang(() => { paint(); if (!$('dlg-auth').hidden && $('dlg-auth').open) setMode(mode); refreshPages(); });
 }
 export const currentUser = () => user;
+// What saved projects (project-page.js) need from here.
+export const accountKit = { user: () => user, client, needUser, askName, explain, when };

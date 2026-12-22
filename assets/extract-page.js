@@ -27,7 +27,8 @@ const EXAMPLE = [
 // store: { read, write } keeps the table for the next visit. save(name, data, type): download a file.
 // paper: { open(mark), isOpen(), refresh() }, the PDF beside the table (pdf-page.js).
 // analyze(handOver, replace): fill the Analyze page; returns how many studies are in the way, or 0 when done.
-export function initExtract({ host, t, toast, go, store, save: download, analyze, paper }) {
+// project: { changed(), leaving(key) }, told when the table changes and before it is cleared (project-page.js).
+export function initExtract({ host, t, toast, go, store, save: download, analyze, paper, project }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let st = null; try { st = store.read(); } catch { /* nothing saved */ }
   let p = X.valid(st?.p) || X.empty();
@@ -47,7 +48,7 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
   const snap = () => { past.push(JSON.stringify({ p, at })); if (past.length > 50) past.shift(); const b = $('[data-act="undo"]'); if (b) b.disabled = false; };
   function save() {
     try { store.write({ p, at }); saveFailed = false; } catch { saveFailed = true; }
-    const el = $('.ex-save'); if (el) el.textContent = saveFailed ? t('This browser could not save your last change. Its storage may be full or switched off, so keep a copy elsewhere.') : '';
+    project?.changed(); const el = $('.ex-save'); if (el) el.textContent = saveFailed ? t('This browser could not save your last change. Its storage may be full or switched off, so keep a copy elsewhere.') : '';
   }
   const change = fn => { snap(); fn(); save(); draw(); };
   const newRow = (name = '') => { const r = { id: X.nextId(p, 'r'), study: name, outcome: outcome().id, time: '', cells: {} }; p.rows.push(r); return r; };
@@ -296,6 +297,8 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
     }
   });
   host.addEventListener('focusin', e => { const f = e.target.dataset?.f; if (!f?.includes('.')) return; const [a, k] = f.split('.'); at.cell = { r: rowOf(e.target).id, a, k }; aimed(); });
+  // The key goes into the earlier steps of this table too, so Undo never loses which project it is.
+  function setKey(key) { const old = p.key, set = q => { if (key) q.key = key; else delete q.key; }; for (let i = past.length - 1; i >= 0; i--) { const x = JSON.parse(past[i]); if (x.p.key !== old) break; set(x.p); past[i] = JSON.stringify(x); } set(p); save(); }
   const back = () => { const x = past.pop(); if (!x) return; ({ p, at } = JSON.parse(x)); open = null; typing = false; xp.ask = 0; chg = null; save(); draw(); };
   const ACT = {
     pdf() { paper.open(); }, 'src-pdf'() { const [r, a] = open.split('/'); paper.open(placeOf(r, a)); },
@@ -352,7 +355,7 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
     'add-arm'() { sets = true; change(() => { const id = X.nextId(p, 'a'); let n = p.arms.length + 1; while (p.arms.some(a => a.name === `Arm ${n}`)) n++; p.arms.push({ id, name: `Arm ${n}` }); }); focus(`[data-armname="${p.arms.at(-1).id}"]`); },
     'del-arm'(b) { sets = true; const id = b.dataset.arm; change(() => { p.arms = p.arms.filter(a => a.id !== id); p.rows.forEach(r => { delete r.cells[id]; }); open = null; }); focus('[data-act="add-arm"]'); toast(t('Arm removed from every outcome. Undo brings it back.')); },
     'del-outcome'() { const o = outcome(); change(() => { const names = rows().map(r => r.study); p.rows = p.rows.filter(r => r.outcome !== o.id); p.outcomes.splice(p.outcomes.indexOf(o), 1); names.forEach(prune); at.outcome = open = null; }); focus('[data-act="undo"]'); toast(t('Outcome deleted. Undo brings it back.')); },
-    'clear-all'() { change(() => { p = X.empty(); at = { outcome: null, study: null, control: null, sub: '' }; open = null; sets = false; }); focus('[data-act="undo"]'); toast(t('Table cleared. Undo brings it back.')); },
+    'clear-all'() { if (project && (p.outcomes.length || p.studies.length)) { if (!p.key) setKey(crypto.randomUUID()); project.leaving(p.key); } change(() => { p = X.empty(); at = { outcome: null, study: null, control: null, sub: '' }; open = null; sets = false; }); focus('[data-act="undo"]'); toast(t('Table cleared. Undo brings it back.')); },
     undo() { back(); focus('[data-act="undo"]:not([disabled])') || focus('[data-act="paste"]'); },
     example() {
       change(() => { for (const s of EXAMPLE) p = X.merge(p, X.readSheet(s)).p; at.outcome = p.outcomes[0].id; const c = p.rows[0].cells; for (const a of p.arms) c[a.id].src = { page: '5', place: 'Table 2' }; });
@@ -412,5 +415,5 @@ export function initExtract({ host, t, toast, go, store, save: download, analyze
     // A whole result, read in the source form, where Pooled asks what it cannot tell.
     words(text, mark) { const c = here(); if (!c) return; snap(); X.captureWords(p, { row: c.r, arm: c.a }, text, mark); open = `${c.r}/${c.a}`; ask = { id: open, answers: {}, n: '', on: true }; save(); draw(); (focus('.pb [data-ask], .pb [data-pn], .pb .primary') || focus('[data-s="quote"]')).scrollIntoView({ block: 'center' }); },
     // For the graph reader: the table as it is, and results to add to it (extract.js, take).
-    read: () => p, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
+    read: () => p, setKey, load(q) { change(() => { p = q; at = { outcome: null, study: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
 }

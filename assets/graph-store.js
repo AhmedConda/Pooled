@@ -1,5 +1,6 @@
 // Where the graph reader keeps its figures: the browser's own database, which has room for pictures.
-// A record: { id, name, changed, image: Blob, f } (f: see graph.js). Nothing leaves this browser.
+// A record: { id, name, changed, image: Blob, f } (f: see graph.js). Nothing leaves this browser, unless you save the project it
+// belongs to in your account: then it also has { project, sent, file } (project-page.js). Saving a record keeps what it does not name.
 export function figureStore(name = 'pooled-figures') {
   let db = null;
   const open = () => db ??= new Promise((ok, no) => {
@@ -9,6 +10,16 @@ export function figureStore(name = 'pooled-figures') {
   const run = async (mode, fn) => { const tx = (await open()).transaction('figures', mode), q = fn(tx.objectStore('figures')); return new Promise((ok, no) => { tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error); }); };
   return {
     list: async () => (await run('readonly', s => s.getAll())).map(({ id, name, changed }) => ({ id, name, changed })).sort((a, b) => b.changed - a.changed),
-    get: id => run('readonly', s => s.get(id)), put: async r => { await run('readwrite', s => s.put(r)); }, remove: async id => { await run('readwrite', s => s.delete(id)); },
+    all: () => run('readonly', s => s.getAll()), get: id => run('readonly', s => s.get(id)), put: async r => { await run('readwrite', s => { const q = s.get(r.id); q.onsuccess = () => s.put({ ...q.result, ...r }); return q; }); }, remove: async id => { await run('readwrite', s => s.delete(id)); },
   };
+}
+// A picture as the graph reader works on it: at most BIG pixels a side, on white. Clicks are places in this.
+const BIG = 3000;
+export async function toCanvas(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('kind')); img.src = url; }); const w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) throw new Error('empty');
+    const k = Math.min(1, BIG / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.className = 'gr-pic';
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return c;
+  } finally { URL.revokeObjectURL(url); }
 }

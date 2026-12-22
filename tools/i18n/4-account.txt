@@ -365,17 +365,13 @@ en: Keep my account
 tr: Hesabımı koru
 ar: الإبقاء على حسابي
 
-en: This permanently deletes your account and your 1 saved analysis. It cannot be undone.
-tr: Bu işlem hesabınızı ve kayıtlı 1 analizinizi kalıcı olarak siler. Geri alınamaz.
-ar: سيؤدي هذا إلى حذف حسابك وتحليلك المحفوظ الوحيد نهائيًا. لا يمكن التراجع عن ذلك.
+en: This permanently deletes your account and every analysis and project saved in it. It cannot be undone.
+tr: Bu işlem hesabınızı ve içine kaydedilmiş tüm analizleri ve projeleri kalıcı olarak siler. Geri alınamaz.
+ar: سيؤدي هذا إلى حذف حسابك وكل ما حُفظ فيه من تحليلات ومشاريع نهائيًا. لا يمكن التراجع عن ذلك.
 
-en: This permanently deletes your account and all {n} saved analyses. It cannot be undone.
-tr: Bu işlem hesabınızı ve kayıtlı {n} analizinizin tümünü kalıcı olarak siler. Geri alınamaz.
-ar: سيؤدي هذا إلى حذف حسابك وجميع تحليلاتك المحفوظة ({n}) نهائيًا. لا يمكن التراجع عن ذلك.
-
-en: Your account and saved analyses are deleted.
-tr: Hesabınız ve kayıtlı analizleriniz silindi.
-ar: حُذف حسابك وتحليلاتك المحفوظة.
+en: Your account and everything saved in it are deleted.
+tr: Hesabınız ve içine kaydedilen her şey silindi.
+ar: حُذف حسابك وكل ما حُفظ فيه.
 
 en: Privacy notice
 tr: Gizlilik bildirimi
@@ -389,21 +385,21 @@ en: Without an account
 tr: Hesap olmadan
 ar: من دون حساب
 
-en: The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it. Papers and figures you open on the Convert page also stay on this device, until you remove them there.
-tr: Analiz, tarayıcınızın içinde R ile çalışır. Tablonuz, ayarlarınız ve grafikleriniz hiçbir sunucuya gönderilmez. Sayfa yenilendiğinde çalışmanız kaybolmasın diye bu cihazda bir taslak tutulur; tarayıcınızın site verilerini temizlemek onu siler. Dönüştür sayfasında açtığınız makaleler ve şekiller de, siz oradan kaldırana kadar bu cihazda kalır.
-ar: يجري التحليل في R داخل متصفحك. لا يُرسَل جدولك وإعداداتك ومخططاتك إلى أي خادم. تُحفظ مسودة على هذا الجهاز كي لا يضيع عملك عند إعادة تحميل الصفحة، ويحذفها مسح بيانات الموقع من متصفحك. كما تبقى الأبحاث والأشكال التي تفتحها في صفحة التحويل على هذا الجهاز إلى أن تزيلها منها.
+en: The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it. Papers you open on the Convert page also stay on this device, until you remove them there. So do figures, unless you save a project to your account.
+tr: Analiz, tarayıcınızın içinde R ile çalışır. Tablonuz, ayarlarınız ve grafikleriniz hiçbir sunucuya gönderilmez. Sayfa yenilendiğinde çalışmanız kaybolmasın diye bu cihazda bir taslak tutulur; tarayıcınızın site verilerini temizlemek onu siler. Dönüştür sayfasında açtığınız makaleler de, siz oradan kaldırana kadar bu cihazda kalır. Bir projeyi hesabınıza kaydetmediğiniz sürece şekiller de öyle.
+ar: يجري التحليل في R داخل متصفحك. لا يُرسَل جدولك وإعداداتك ومخططاتك إلى أي خادم. تُحفظ مسودة على هذا الجهاز كي لا يضيع عملك عند إعادة تحميل الصفحة، ويحذفها مسح بيانات الموقع من متصفحك. كما تبقى الأبحاث التي تفتحها في صفحة التحويل على هذا الجهاز إلى أن تزيلها منها، وكذلك الأشكال ما لم تحفظ مشروعًا في حسابك.
 
 en: With an account
 tr: Hesapla
 ar: مع حساب
 
-en: We store your email address, your password in hashed form (never readable, even by us), the analyses you choose to save to your account, and your plan. Analyses you do not save stay only in your browser.
-tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve planınızı saklarız. Kaydetmediğiniz analizler yalnızca tarayıcınızda kalır.
-ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات التي تختار حفظها في حسابك، وخطتك. أما التحليلات التي لا تحفظها فتبقى في متصفحك فقط.
+en: We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser.
+tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve projeleri ve planınızı saklarız. Kaydetmedikleriniz yalnızca tarayıcınızda kalır.
+ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات والمشاريع التي تختار حفظها في حسابك، وخطتك. أما ما لا تحفظه فيبقى في متصفحك فقط.
 
-en: Accounts and saved analyses are held by Supabase, our database provider. The database only lets you read, change or delete your own analyses; nobody else signed in to Pooled can see them.
-tr: Hesaplar ve kayıtlı analizler, veritabanı sağlayıcımız Supabase’de tutulur. Veritabanı yalnızca kendi analizlerinizi okumanıza, değiştirmenize veya silmenize izin verir; Pooled’a giriş yapmış başka hiç kimse onları göremez.
-ar: تُحفظ الحسابات والتحليلات المحفوظة لدى Supabase، مزوّد قاعدة البيانات لدينا. لا تسمح قاعدة البيانات إلا بقراءة تحليلاتك أنت أو تعديلها أو حذفها؛ ولا يمكن لأي شخص آخر مسجّل في Pooled رؤيتها.
+en: Accounts, saved analyses and projects are held by Supabase, our database provider. The database only lets you read, change or delete your own; nobody else signed in to Pooled can see them.
+tr: Hesaplar, kayıtlı analizler ve projeler, veritabanı sağlayıcımız Supabase’de tutulur. Veritabanı yalnızca kendi kayıtlarınızı okumanıza, değiştirmenize veya silmenize izin verir; Pooled’a giriş yapmış başka hiç kimse onları göremez.
+ar: تُحفظ الحسابات والتحليلات والمشاريع المحفوظة لدى Supabase، مزوّد قاعدة البيانات لدينا. لا تسمح قاعدة البيانات إلا بقراءة ما يخصّك أنت أو تعديله أو حذفه؛ ولا يمكن لأي شخص آخر مسجّل في Pooled رؤيته.
 
 en: If you sign in with Google, Google tells us your email address and name. We do not get your Google password or access to anything else in your Google account.
 tr: Google ile giriş yaparsanız Google bize e-posta adresinizi ve adınızı bildirir. Google parolanızı almayız ve Google hesabınızdaki başka hiçbir şeye erişimimiz olmaz.
@@ -429,9 +425,9 @@ en: Deleting your data
 tr: Verilerinizi silmek
 ar: حذف بياناتك
 
-en: Delete any saved analysis from My analyses, or delete your whole account there: your account and every saved analysis are removed at once and cannot be recovered.
-tr: Kayıtlı herhangi bir analizi Analizlerim’den silebilir ya da hesabınızın tamamını oradan silebilirsiniz: hesabınız ve tüm kayıtlı analizleriniz bir anda kaldırılır ve geri getirilemez.
-ar: احذف أي تحليل محفوظ من تحليلاتي، أو احذف حسابك بالكامل من هناك: يُزال حسابك وكل تحليل محفوظ دفعة واحدة ولا يمكن استعادته.
+en: Delete any saved analysis or project from My analyses, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed the next time you open My analyses, a day or more after they were saved.
+tr: Kayıtlı herhangi bir analizi veya projeyi Analizlerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız ve içine kaydedilen her şey bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Analizlerim’i ilk açışınızda kaldırılır.
+ar: احذف أي تحليل أو مشروع محفوظ من تحليلاتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه دفعة واحدة ولا يمكن استعادته. أما صور المشروع المحذوف فتُزال عند فتحك تحليلاتي في المرة التالية، بعد يوم أو أكثر من حفظها.
 
 en: Questions
 tr: Sorular
@@ -441,9 +437,9 @@ en: Open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io
 tr: <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> bir konu (issue) açın.
 ar: افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">صفحة Pooled على GitHub</a>.
 
-en: Last updated 19 December 2026.
-tr: Son güncelleme: 19 Aralık 2026.
-ar: آخر تحديث: 19 ديسمبر 2026.
+en: Last updated 22 December 2026.
+tr: Son güncelleme: 22 Aralık 2026.
+ar: آخر تحديث: 22 ديسمبر 2026.
 
 en: Profile
 tr: Profil
@@ -457,10 +453,9 @@ en: Saved analyses
 tr: Kayıtlı analizler
 ar: التحليلات المحفوظة
 
-
-en: Deletes your account and every analysis saved in it. This cannot be undone.
-tr: Hesabınızı ve içine kaydedilmiş tüm analizleri siler. Bu işlem geri alınamaz.
-ar: يحذف حسابك وكل تحليل محفوظ فيه. لا يمكن التراجع عن ذلك.
+en: Deletes your account and every analysis and project saved in it. This cannot be undone.
+tr: Hesabınızı ve içine kaydedilmiş tüm analizleri ve projeleri siler. Bu işlem geri alınamaz.
+ar: يحذف حسابك وكل تحليل ومشروع محفوظ فيه. لا يمكن التراجع عن ذلك.
 
 en: You are not signed in
 tr: Giriş yapmadınız
@@ -469,3 +464,7 @@ ar: لم تسجّل الدخول
 en: Sign in to see your account, or create one to save analyses and open them on any device.
 tr: Hesabınızı görmek için giriş yapın ya da analizleri kaydedip her cihazda açmak için bir hesap oluşturun.
 ar: سجّل الدخول لرؤية حسابك، أو أنشئ حسابًا لحفظ التحليلات وفتحها على أي جهاز.
+
+en: A project holds your extraction table and the pictures of its figures. It never holds the papers, only the page and place of each number. From a figure you read on a page of a paper, only the part around the graph is saved.
+tr: Bir proje, veri çıkarma tablonuzu ve şekillerinin resimlerini içerir. Makaleleri asla içermez; yalnızca her sayının sayfasını ve yerini tutar. Bir makale sayfasından okuduğunuz şeklin yalnızca grafiğin çevresindeki bölümü kaydedilir.
+ar: يضم المشروع جدول الاستخراج وصور أشكاله. ولا يضم الأبحاث أبدًا، بل صفحة كل رقم وموضعه فقط. ومن الشكل الذي تقرؤه من صفحة بحث، لا يُحفظ إلا الجزء المحيط بالرسم.

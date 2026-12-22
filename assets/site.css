@@ -1274,3 +1274,19 @@ table.league td.up{color:var(--mute)}
 .pd-none[hidden]{display:none}
 .pd-busy{color:var(--mute)}
 @media (max-width:760px){.pd{padding:12px}.pd .btn{min-height:44px}.pd-tools select{min-height:44px;font-size:16px}}
+/* Saved projects: the line above the extraction table, and their list under My analyses */
+.pj-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin:0 0 16px;font-size:15px;color:var(--mute)}
+.pj-bar[hidden],.pj-bar.off{display:none}
+.pj-bar p{margin:0;overflow-wrap:anywhere}
+.pj-bar a{color:var(--acc)}
+.pj-bar .pj-un{color:var(--ink);font-weight:500}
+.pj-bar .cv-note{flex-basis:100%;max-width:none}
+.pj-bar .cv-note .btn{margin-inline-start:8px}
+.pj-bar .spin,.lib-projects .spin{display:inline-block;margin-inline-end:8px}
+.pj-ask ul{list-style:none;margin:4px 0;padding:0;display:grid;gap:14px}
+.pj-ask li{display:grid;gap:4px;justify-items:start}
+.pj-ask li span{color:var(--mute);font-size:14.5px}
+.lib-projects:not(:empty){margin-top:48px}
+.lib-projects h2{margin:0 0 6px;font:400 28px/1.2 var(--serif)}
+.lib-projects .lib-count{padding-bottom:14px;border-bottom:2px solid var(--ink)}
+@media (max-width:760px){.pj-bar .btn{min-height:44px}}

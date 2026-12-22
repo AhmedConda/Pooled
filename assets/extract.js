@@ -1,7 +1,8 @@
 // The extraction table's data: study × outcome × time point × arm, and the reader that turns a
 // pasted spreadsheet into it. No page code here; assets/extract-page.js shows it.
 //
-// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept }.
+// A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept, key }.
+//   key: which project this is, once it has been saved to an account (project-page.js)
 //   kind: 'mean' (mean, sd, n) or 'event' (event, n)
 //   row: { id, study, outcome, time, use: 'yes' if it is the one to analyse, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
 //     by: the conversion that filled in the numbers, such as 'Luo / Wan'
@@ -234,7 +235,7 @@ export function renameStudy(p, from, to) {
 // What was saved, or null if it is not a table this version understands.
 export function valid(p) {
   const text = x => typeof x === 'string', list = (l, ok) => Array.isArray(l) && l.every(x => x && ok(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max].every(x => x === undefined || text(x)))
+  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && (p.key === undefined || text(p.key)) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max].every(x => x === undefined || text(x)))
     && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text) && (p.kept === undefined || (obj(p.kept) && Object.values(p.kept).every(text)))
     && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && ['mean', 'sd', 'n', 'event'].every(k => c[k] === undefined || text(c[k])) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
   return ok ? p : null;

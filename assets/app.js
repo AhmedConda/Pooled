@@ -10,7 +10,7 @@ import { initViewer } from './viewer.js';
 import { initLearn } from './learn.js';
 import { svgToCanvas, canvasToTIFF } from './raster.js';
 import { parseTable } from './table.js';
-import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn } from './account.js';
+import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn, accountKit } from './account.js';
 
 {
 // ---------------------------------------------------------------- helpers
@@ -215,13 +215,19 @@ function route() {
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = viewTitle(view);
-  if (view === 'library') renderLibrary();
+  if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
   if (view === 'profile') renderProfile();
   if (view === 'convert') showConvert(['table', 'studies', 'graph'].includes(part) ? part : 'calc', key);
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
 }
 addEventListener('hashchange', route);
+// Saved projects (project-page.js): the extraction table and its figures in the account. Loaded with the table or My analyses.
+let project = null;
+const saved = fn => { if (!accountsOn()) return Promise.resolve(); project ??= Promise.all([import('./project-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initProjects({
+  bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; }, table: extraction, figures: s.figureStore(), graph: async () => (await grapher) || null, account: accountKit,
+  links: { read: () => JSON.parse(localStorage.getItem('pooled.projects')), write: l => localStorage.setItem('pooled.projects', JSON.stringify(l)) },
+})).catch(() => { project = null; }); return project.then(x => x && fn(x)); };
 // The paper beside the extraction table (pdf-page.js) loads when it is first opened.
 let reader = null;
 const paper = {
@@ -237,26 +243,27 @@ const paper = {
 // The Convert page has four tabs. Each part loads the first time it is opened.
 let converter = null, extractor = null, grapher = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
-  host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper,
+  host: $('extract'), t, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 function showConvert(tab, key) {
   document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
   if (tab === 'graph') {   // graph-page.js
+    $('project').classList.add('off');
     const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
     grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
       host: $('graph'), t, toast, copy: copyText, go: to => { location.hash = `convert/${to}`; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
     })).catch(() => { grapher = null; $('graph').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
     grapher.then(x => x?.show(key)); return;
   }
-  if (tab !== 'calc') { extraction().then(x => x?.show(tab)); return; }   // extract-page.js
+  $('project').classList.toggle('off', !['table', 'studies'].includes(tab)); if (tab !== 'calc') { extraction().then(x => { x?.show(tab); if (x) saved(y => y.show()); }); return; }   // extract-page.js
   converter ??= import('./convert-page.js').then(m => m.initConvert({
     host: $('convert'), t, copy: copyText, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 }
-onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); reader?.redraw(); });
+onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); reader?.redraw(); project?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }
@@ -713,6 +720,8 @@ initAccount({
   whenExact: fn => exactWaiters.push(fn),
   scn: () => st.scn,
   paintCloud,
+  accountChanged: () => { project?.then(x => x?.signedOut()); if (location.hash === '#library') saved(x => x.renderList()); },
+  beforeDelete: () => saved(x => x.wipe()),
 });
 $('f-open').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;

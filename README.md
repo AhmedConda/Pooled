@@ -38,7 +38,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up. |
-| `tests/convert/*.json` | The right answers for the Convert page's conversions (in progress). Generated: do not edit by hand. |
+| `tests/convert/*.json` | The right answers for the Convert page's conversions; the survival ones have no page yet. Generated: do not edit by hand. |
 | `tools/convert/reference.R`, `tools/convert/check.R` | The R script that writes those answers (from `meta`, `estmeansd` and raw data with known summaries), and one that works them out a second way. Run both from the repository's folder after changing either. |
 | `pooled-site.zip` | The site files, ready to upload to a static host (not in git). |
 | `webr/`, `repo/` | A local copy of webR and the R packages, for fast offline testing on localhost only. Do not upload. |

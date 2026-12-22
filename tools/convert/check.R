@@ -85,10 +85,14 @@ for (x in B) { i <- x[["in"]]; o <- x$out; id <- x$id; N <- i$n1 + i$n2; df <- N
     ok(paste("known kind", x$kind), FALSE)) }
 
 # ---- groups, lists and percentages
-G <- cases("groups"); has(G, c("combine", "list", "percent_events"), "groups")
+G <- cases("groups"); has(G, c("combine", "combine_events", "list", "percent_events"), "groups")
 join <- function(a, b) { N <- a$n + b$n; list(n = N, mean = (a$n * a$mean + b$n * b$mean) / N, sd = sqrt(((a$n - 1) * a$sd^2 + (b$n - 1) * b$sd^2 + a$n * b$n / N * (a$mean - b$mean)^2) / (N - 1))) }
 for (x in G) { i <- x[["in"]]; o <- x$out; id <- x$id
   if (x$kind == "combine") { w <- Reduce(join, i$groups); near(paste(id, "n"), o$n, w$n); near(paste(id, "mean"), o$mean, w$mean); near(paste(id, "SD"), o$sd, w$sd) }
+  if (x$kind == "combine") { m <- sum(vapply(i$groups, function(g) g$n * g$mean, 0)) / o$n
+    near(paste(id, "within"), o$within, sum(vapply(i$groups, function(g) (g$n - 1) * g$sd^2, 0))); near(paste(id, "between"), 1 + o$between, 1 + sum(vapply(i$groups, function(g) g$n * (g$mean - m)^2, 0))) }
+  if (grepl("StatsToDo", id)) ok("StatsToDo's combined n 45, mean 12.2222, SD 4.5028", o$n == 45 && sprintf("%.4f %.4f", o$mean, o$sd) == "12.2222 4.5028")
+  if (x$kind == "combine_events") { near(paste(id, "events"), o$events, sum(vapply(i$groups, function(g) g$events, 0))); near(paste(id, "n"), o$n, sum(vapply(i$groups, function(g) g$n, 0))) }
   if (x$kind == "list") { v <- unlist(i$values); near(paste(id, "n"), o$n, length(v)); near(paste(id, "mean"), o$mean, sum(v) / length(v)); near(paste(id, "SD"), o$sd, sqrt((sum(v^2) - sum(v)^2 / length(v)) / (length(v) - 1))) }
   if (x$kind == "percent_events") { near(paste(id, "events"), o$events, floor(i$pct * i$n / 100 + 0.5)); ok(paste(id, "fits flag"), identical(o$fits, abs(100 * o$events / i$n - i$pct) <= 0.5 * 10^-i$decimals + 1e-9)) } }
 
@@ -96,6 +100,22 @@ for (x in G) { i <- x[["in"]]; o <- x$out; id <- x$id
 R <- cases("ratio"); has(R, c("ratio_ci"), "ratio")
 for (x in R) { i <- x[["in"]]; near(paste(x$id, "log"), x$out$te, log(i$est)); near(paste(x$id, "SE"), x$out$se, (log(i$upper) - log(i$lower)) / (2 * qnorm(1 - (1 - i$level) / 2))) }
 ok("ratio.json covers HR, OR and RR", all(c("HR", "OR", "RR") %in% vapply(R, function(x) x[["in"]]$sm, "")))
+
+# ---- absolute effects, Fisher's z, ratio of means, diagnostic tables
+E <- cases("effects"); has(E, c("absolute", "fisher", "fisher_back", "rom", "diagnostic"), "effects")
+for (x in E) { i <- x[["in"]]; o <- x$out; id <- x$id
+  if (x$kind == "absolute") { a <- i$acr; rr <- if (i$sm == "OR") i$est / (1 - a + a * i$est) else i$est; or <- if (i$sm == "OR") i$est else i$est * (1 - a) / (1 - i$est * a); rd <- a * (rr - 1)
+    near(paste(id, "RR"), o$rr, rr); near(paste(id, "OR"), o$or, or); near(paste(id, "RD"), 1 + o$rd, 1 + rd)
+    if (i$est == 1) ok(paste(id, "has no NNT"), is.null(o$nnt) && is.null(o$side)) else { near(paste(id, "NNT"), o$nnt, 1 / abs(rd), 1e-8); ok(paste(id, "side"), o$side == (if (rd < 0) "benefit" else "harm")) } }
+  if (x$kind == "fisher") { near(paste(id, "z"), o$z, 0.5 * log((1 + i$r) / (1 - i$r))); near(paste(id, "SE"), o$se, 1 / sqrt(i$n - 3)) }
+  if (x$kind == "fisher_back") near(id, o$r, tanh(i$z))
+  if (x$kind == "rom") { near(paste(id, "ln"), o$te, log(i$mean1 / i$mean2)); near(paste(id, "ratio"), o$rom, i$mean1 / i$mean2); near(paste(id, "SE"), o$se, sqrt(i$sd1^2 / (i$n1 * i$mean1^2) + i$sd2^2 / (i$n2 * i$mean2^2))) }
+  if (x$kind == "diagnostic") { tp <- floor(i$sens * i$n_dis / 100 + 0.5); tn <- floor(i$spec * i$n_nondis / 100 + 0.5); fn <- i$n_dis - tp; fp <- i$n_nondis - tn
+    ok(paste(id, "counts"), all(c(o$tp, o$fp, o$fn, o$tn) == c(tp, fp, fn, tn))); near(paste(id, "sens"), o$sens, 100 * tp / i$n_dis); near(paste(id, "spec"), o$spec, 100 * tn / i$n_nondis)
+    ok(paste(id, "flag"), identical(o$fits, max(abs(100 * tp / i$n_dis - i$sens), abs(100 * tn / i$n_nondis - i$spec)) <= 0.5))
+    same <- function(what, got, top, bottom) if (bottom == 0) ok(paste(id, what, "left out"), is.null(got)) else near(paste(id, what), got, top / bottom)
+    same("LR+", o$lr_pos, tp * i$n_nondis, fp * i$n_dis); same("LR-", o$lr_neg, fn * i$n_nondis, tn * i$n_dis); same("PPV", o$ppv, tp, tp + fp); same("NPV", o$npv, tn, tn + fn) } }
+ok("effects.json has tables that fit and ones that do not", length(unique(vapply(Filter(function(x) x$kind == "diagnostic", E), function(x) x$out$fits, NA))) == 2)
 
 # ---- survival summaries (Tierney 2007 methods 1 to 9)
 V <- cases("survival"); has(V, c("m1", "m2a", "m2b", "m2c", "m3", "m4", "m5", "m6", "m7", "m8", "m9"), "survival")

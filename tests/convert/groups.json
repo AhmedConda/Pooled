@@ -22,7 +22,9 @@
       "out": {
         "n": 43,
         "mean": 5.85581395348837,
-        "sd": 1.75123117583865
+        "sd": 1.75123117583865,
+        "between": 17.6860465116279,
+        "within": 111.12
       },
       "source": "raw data with exact summaries, then base R"
     },
@@ -51,7 +53,9 @@
       "out": {
         "n": 52,
         "mean": 5.22307692307692,
-        "sd": 2.13923345118589
+        "sd": 2.13923345118589,
+        "between": 117.152307692308,
+        "within": 116.24
       },
       "source": "raw data with exact summaries, then base R"
     },
@@ -75,7 +79,9 @@
       "out": {
         "n": 80,
         "mean": -3,
-        "sd": 1.98730145891548
+        "sd": 1.98730145891548,
+        "between": 1.77493703674728e-30,
+        "within": 312
       },
       "source": "raw data with exact summaries, then base R"
     },
@@ -114,7 +120,86 @@
       "out": {
         "n": 76,
         "mean": 10.5921052631579,
-        "sd": 2.86334364722526
+        "sd": 2.86334364722526,
+        "between": 196.355263157895,
+        "within": 418.55
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "StatsToDo's worked example",
+      "kind": "combine",
+      "in": {
+        "groups": [
+          {
+            "n": 10,
+            "mean": 11.8,
+            "sd": 2.4
+          },
+          {
+            "n": 20,
+            "mean": 15.3,
+            "sd": 3.2
+          },
+          {
+            "n": 15,
+            "mean": 8.4,
+            "sd": 4.1
+          }
+        ]
+      },
+      "out": {
+        "n": 45,
+        "mean": 12.2222222222222,
+        "sd": 4.50282178643615,
+        "between": 410.377777777778,
+        "within": 481.74
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "events of 2 subgroups",
+      "kind": "combine_events",
+      "in": {
+        "groups": [
+          {
+            "events": 7,
+            "n": 56
+          },
+          {
+            "events": 12,
+            "n": 60
+          }
+        ]
+      },
+      "out": {
+        "events": 19,
+        "n": 116
+      },
+      "source": "raw data with exact summaries, then base R"
+    },
+    {
+      "id": "events of 3 subgroups",
+      "kind": "combine_events",
+      "in": {
+        "groups": [
+          {
+            "events": 0,
+            "n": 20
+          },
+          {
+            "events": 3,
+            "n": 25
+          },
+          {
+            "events": 9,
+            "n": 31
+          }
+        ]
+      },
+      "out": {
+        "events": 12,
+        "n": 76
       },
       "source": "raw data with exact summaries, then base R"
     },

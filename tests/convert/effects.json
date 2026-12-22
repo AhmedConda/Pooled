@@ -1,0 +1,664 @@
+{
+  "about": "Absolute effects, Fisher's z, ratio of means and diagnostic 2x2 tables",
+  "seed": 1,
+  "cases": [
+    {
+      "id": "OR 0.4 at a control risk of 2%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.4,
+        "acr": 0.02
+      },
+      "out": {
+        "or": 0.4,
+        "rr": 0.404858299595142,
+        "rd": -0.0119028340080972,
+        "nnt": 84.0136054421769,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 0.4 at a control risk of 20%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.4,
+        "acr": 0.2
+      },
+      "out": {
+        "or": 0.4,
+        "rr": 0.454545454545455,
+        "rd": -0.109090909090909,
+        "nnt": 9.16666666666667,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 0.4 at a control risk of 65%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.4,
+        "acr": 0.65
+      },
+      "out": {
+        "or": 0.4,
+        "rr": 0.655737704918033,
+        "rd": -0.223770491803279,
+        "nnt": 4.46886446886447,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 0.72 at a control risk of 2%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.72,
+        "acr": 0.02
+      },
+      "out": {
+        "or": 0.72,
+        "rr": 0.724054706355591,
+        "rd": -0.00551890587288817,
+        "nnt": 181.195335276968,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 0.72 at a control risk of 20%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.72,
+        "acr": 0.2
+      },
+      "out": {
+        "or": 0.72,
+        "rr": 0.76271186440678,
+        "rd": -0.0474576271186441,
+        "nnt": 21.0714285714286,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 0.72 at a control risk of 65%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.72,
+        "acr": 0.65
+      },
+      "out": {
+        "or": 0.72,
+        "rr": 0.880195599022005,
+        "rd": -0.0778728606356969,
+        "nnt": 12.8414442700157,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 1 at a control risk of 2%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 1,
+        "acr": 0.02
+      },
+      "out": {
+        "or": 1,
+        "rr": 1,
+        "rd": 0,
+        "nnt": null,
+        "side": null
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 1 at a control risk of 20%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 1,
+        "acr": 0.2
+      },
+      "out": {
+        "or": 1,
+        "rr": 1,
+        "rd": 0,
+        "nnt": null,
+        "side": null
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 1 at a control risk of 65%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 1,
+        "acr": 0.65
+      },
+      "out": {
+        "or": 1,
+        "rr": 1,
+        "rd": 0,
+        "nnt": null,
+        "side": null
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 2.5 at a control risk of 2%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 2.5,
+        "acr": 0.02
+      },
+      "out": {
+        "or": 2.5,
+        "rr": 2.42718446601942,
+        "rd": 0.0285436893203884,
+        "nnt": 35.0340136054422,
+        "side": "harm"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 2.5 at a control risk of 20%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 2.5,
+        "acr": 0.2
+      },
+      "out": {
+        "or": 2.5,
+        "rr": 1.92307692307692,
+        "rd": 0.184615384615385,
+        "nnt": 5.41666666666666,
+        "side": "harm"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "OR 2.5 at a control risk of 65%",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 2.5,
+        "acr": 0.65
+      },
+      "out": {
+        "or": 2.5,
+        "rr": 1.26582278481013,
+        "rd": 0.172784810126582,
+        "nnt": 5.78754578754579,
+        "side": "harm"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "RR 0.6 at a control risk of 2%",
+      "kind": "absolute",
+      "in": {
+        "sm": "RR",
+        "est": 0.6,
+        "acr": 0.02
+      },
+      "out": {
+        "or": 0.595141700404858,
+        "rr": 0.6,
+        "rd": -0.008,
+        "nnt": 125,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "RR 1.4 at a control risk of 2%",
+      "kind": "absolute",
+      "in": {
+        "sm": "RR",
+        "est": 1.4,
+        "acr": 0.02
+      },
+      "out": {
+        "or": 1.41152263374486,
+        "rr": 1.4,
+        "rd": 0.008,
+        "nnt": 125,
+        "side": "harm"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "RR 0.6 at a control risk of 20%",
+      "kind": "absolute",
+      "in": {
+        "sm": "RR",
+        "est": 0.6,
+        "acr": 0.2
+      },
+      "out": {
+        "or": 0.545454545454545,
+        "rr": 0.6,
+        "rd": -0.08,
+        "nnt": 12.5,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "RR 1.4 at a control risk of 20%",
+      "kind": "absolute",
+      "in": {
+        "sm": "RR",
+        "est": 1.4,
+        "acr": 0.2
+      },
+      "out": {
+        "or": 1.55555555555556,
+        "rr": 1.4,
+        "rd": 0.08,
+        "nnt": 12.5,
+        "side": "harm"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "RR 0.6 at a control risk of 55%",
+      "kind": "absolute",
+      "in": {
+        "sm": "RR",
+        "est": 0.6,
+        "acr": 0.55
+      },
+      "out": {
+        "or": 0.402985074626866,
+        "rr": 0.6,
+        "rd": -0.22,
+        "nnt": 4.54545454545454,
+        "side": "benefit"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "RR 1.4 at a control risk of 55%",
+      "kind": "absolute",
+      "in": {
+        "sm": "RR",
+        "est": 1.4,
+        "acr": 0.55
+      },
+      "out": {
+        "or": 2.73913043478261,
+        "rr": 1.4,
+        "rd": 0.22,
+        "nnt": 4.54545454545455,
+        "side": "harm"
+      },
+      "source": "log-odds in base R"
+    },
+    {
+      "id": "table 12/80 and 24/80",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 0.411764705882353,
+        "acr": 0.3
+      },
+      "out": {
+        "or": 0.411764705882353,
+        "rr": 0.5,
+        "rd": -0.15,
+        "nnt": 6.66666666666667,
+        "side": "benefit"
+      },
+      "source": "meta (metabin)"
+    },
+    {
+      "id": "table 45/120 and 30/118",
+      "kind": "absolute",
+      "in": {
+        "sm": "OR",
+        "est": 1.76,
+        "acr": 0.254237288135593
+      },
+      "out": {
+        "or": 1.76,
+        "rr": 1.475,
+        "rd": 0.120762711864407,
+        "nnt": 8.28070175438596,
+        "side": "harm"
+      },
+      "source": "meta (metabin)"
+    },
+    {
+      "id": "r 0.5, n 30, to Fisher's z",
+      "kind": "fisher",
+      "in": {
+        "r": 0.5,
+        "n": 30
+      },
+      "out": {
+        "z": 0.549306144334055,
+        "se": 0.192450089729875
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "Fisher's z of r 0.5, back",
+      "kind": "fisher_back",
+      "in": {
+        "z": 0.549306144334055
+      },
+      "out": {
+        "r": 0.5
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "r -0.82, n 12, to Fisher's z",
+      "kind": "fisher",
+      "in": {
+        "r": -0.82,
+        "n": 12
+      },
+      "out": {
+        "z": -1.15681746459032,
+        "se": 0.333333333333333
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "Fisher's z of r -0.82, back",
+      "kind": "fisher_back",
+      "in": {
+        "z": -1.15681746459032
+      },
+      "out": {
+        "r": -0.82
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "r 0, n 50, to Fisher's z",
+      "kind": "fisher",
+      "in": {
+        "r": 0,
+        "n": 50
+      },
+      "out": {
+        "z": 0,
+        "se": 0.145864991497895
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "Fisher's z of r 0, back",
+      "kind": "fisher_back",
+      "in": {
+        "z": 0
+      },
+      "out": {
+        "r": 0
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "r 0.03, n 4, to Fisher's z",
+      "kind": "fisher",
+      "in": {
+        "r": 0.03,
+        "n": 4
+      },
+      "out": {
+        "z": 0.0300090048631265,
+        "se": 1
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "Fisher's z of r 0.03, back",
+      "kind": "fisher_back",
+      "in": {
+        "z": 0.0300090048631265
+      },
+      "out": {
+        "r": 0.03
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "r 0.995, n 210, to Fisher's z",
+      "kind": "fisher",
+      "in": {
+        "r": 0.995,
+        "n": 210
+      },
+      "out": {
+        "z": 2.99448070844493,
+        "se": 0.0695048046856916
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "Fisher's z of r 0.995, back",
+      "kind": "fisher_back",
+      "in": {
+        "z": 2.99448070844493
+      },
+      "out": {
+        "r": 0.995
+      },
+      "source": "meta (metacor)"
+    },
+    {
+      "id": "ratio of means, 5.2 and 4.1",
+      "kind": "rom",
+      "in": {
+        "n1": 12,
+        "mean1": 5.2,
+        "sd1": 1.1,
+        "n2": 10,
+        "mean2": 4.1,
+        "sd2": 1.4
+      },
+      "out": {
+        "te": 0.23767165187712,
+        "se": 0.124051480224405,
+        "rom": 1.26829268292683
+      },
+      "source": "meta (metacont)"
+    },
+    {
+      "id": "ratio of means, 35 and 61",
+      "kind": "rom",
+      "in": {
+        "n1": 56,
+        "mean1": 35,
+        "sd1": 26.87,
+        "n2": 55,
+        "mean2": 61,
+        "sd2": 49.5177
+      },
+      "out": {
+        "te": -0.555525802683898,
+        "se": 0.15001962508571,
+        "rom": 0.573770491803279
+      },
+      "source": "meta (metacont)"
+    },
+    {
+      "id": "ratio of means, 0.0121 and 0.0124",
+      "kind": "rom",
+      "in": {
+        "n1": 400,
+        "mean1": 0.0121,
+        "sd1": 0.0033,
+        "n2": 380,
+        "mean2": 0.0124,
+        "sd2": 0.0031
+      },
+      "out": {
+        "te": -0.0244910200082958,
+        "se": 0.0187196179831124,
+        "rom": 0.975806451612903
+      },
+      "source": "meta (metacont)"
+    },
+    {
+      "id": "sensitivity 85% of 100, specificity 90% of 200",
+      "kind": "diagnostic",
+      "in": {
+        "sens": 85,
+        "spec": 90,
+        "n_dis": 100,
+        "n_nondis": 200
+      },
+      "out": {
+        "tp": 85,
+        "fp": 20,
+        "fn": 15,
+        "tn": 180,
+        "sens": 85,
+        "spec": 90,
+        "fits": true,
+        "lr_pos": 8.5,
+        "lr_neg": 0.166666666666667,
+        "ppv": 0.80952380952381,
+        "npv": 0.923076923076923
+      },
+      "source": "one row per person, counted in base R"
+    },
+    {
+      "id": "sensitivity 87% of 23, specificity 78.3% of 60",
+      "kind": "diagnostic",
+      "in": {
+        "sens": 87,
+        "spec": 78.3,
+        "n_dis": 23,
+        "n_nondis": 60
+      },
+      "out": {
+        "tp": 20,
+        "fp": 13,
+        "fn": 3,
+        "tn": 47,
+        "sens": 86.9565217391304,
+        "spec": 78.3333333333333,
+        "fits": true,
+        "lr_pos": 4.0133779264214,
+        "lr_neg": 0.166512488436633,
+        "ppv": 0.606060606060606,
+        "npv": 0.94
+      },
+      "source": "one row per person, counted in base R"
+    },
+    {
+      "id": "sensitivity 85% of 23, specificity 90% of 41",
+      "kind": "diagnostic",
+      "in": {
+        "sens": 85,
+        "spec": 90,
+        "n_dis": 23,
+        "n_nondis": 41
+      },
+      "out": {
+        "tp": 20,
+        "fp": 4,
+        "fn": 3,
+        "tn": 37,
+        "sens": 86.9565217391304,
+        "spec": 90.2439024390244,
+        "fits": false,
+        "lr_pos": 8.91304347826087,
+        "lr_neg": 0.144535840188014,
+        "ppv": 0.833333333333333,
+        "npv": 0.925
+      },
+      "source": "one row per person, counted in base R"
+    },
+    {
+      "id": "sensitivity 100% of 12, specificity 100% of 30",
+      "kind": "diagnostic",
+      "in": {
+        "sens": 100,
+        "spec": 100,
+        "n_dis": 12,
+        "n_nondis": 30
+      },
+      "out": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 30,
+        "sens": 100,
+        "spec": 100,
+        "fits": true,
+        "lr_pos": null,
+        "lr_neg": 0,
+        "ppv": 1,
+        "npv": 1
+      },
+      "source": "one row per person, counted in base R"
+    },
+    {
+      "id": "sensitivity 91.7% of 36, specificity 0% of 5",
+      "kind": "diagnostic",
+      "in": {
+        "sens": 91.7,
+        "spec": 0,
+        "n_dis": 36,
+        "n_nondis": 5
+      },
+      "out": {
+        "tp": 33,
+        "fp": 5,
+        "fn": 3,
+        "tn": 0,
+        "sens": 91.6666666666667,
+        "spec": 0,
+        "fits": true,
+        "lr_pos": 0.916666666666667,
+        "lr_neg": null,
+        "ppv": 0.868421052631579,
+        "npv": 0
+      },
+      "source": "one row per person, counted in base R"
+    },
+    {
+      "id": "sensitivity 0% of 9, specificity 95% of 40",
+      "kind": "diagnostic",
+      "in": {
+        "sens": 0,
+        "spec": 95,
+        "n_dis": 9,
+        "n_nondis": 40
+      },
+      "out": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 9,
+        "tn": 38,
+        "sens": 0,
+        "spec": 95,
+        "fits": true,
+        "lr_pos": 0,
+        "lr_neg": 1.05263157894737,
+        "ppv": 0,
+        "npv": 0.808510638297872
+      },
+      "source": "one row per person, counted in base R"
+    }
+  ]
+}

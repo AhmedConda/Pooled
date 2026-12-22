@@ -140,12 +140,18 @@ save_cases("between", "Differences between groups to SDs and standardised mean d
 
 # ---------------------------------------------------------------- groups
 S <- list()
-combine <- function(id, gs) { x <- unlist(lapply(gs, function(g) exact(g$n, g$mean, g$sd))); add(id, "combine", list(groups = gs), list(n = length(x), mean = mean(x), sd = sd(x)), RAW) }
+combine <- function(id, gs) {   # the sums of squares, shown on the page as steps, come from an analysis of variance
+  x <- unlist(lapply(gs, function(g) exact(g$n, g$mean, g$sd))); ss <- anova(lm(x ~ factor(rep(seq_along(gs), vapply(gs, `[[`, 0, "n")))))[["Sum Sq"]]
+  add(id, "combine", list(groups = gs), list(n = length(x), mean = mean(x), sd = sd(x), between = ss[1], within = ss[2]), RAW)
+}
 g <- function(n, mean, sd) list(n = n, mean = mean, sd = sd)
 combine("two subgroups", list(g(18, 5.1, 1.2), g(25, 6.4, 1.9)))
 combine("three subgroups", list(g(18, 5.1, 1.2), g(25, 6.4, 1.9), g(9, 2.2, 0.8)))
 combine("same mean", list(g(40, -3, 2), g(40, -3, 2)))
 combine("five subgroups", list(g(6, 10, 1), g(11, 12, 2), g(30, 9, 3), g(8, 14, 1.5), g(21, 11, 2.2)))
+combine("StatsToDo's worked example", list(g(10, 11.8, 2.4), g(20, 15.3, 3.2), g(15, 8.4, 4.1)))   # it gives n 45, mean 12.2222, SD 4.5028
+for (a in list(list(c(7, 12), c(56, 60)), list(c(0, 3, 9), c(20, 25, 31)))) { x <- unlist(Map(function(k, n) rep(1:0, c(k, n - k)), a[[1]], a[[2]]))
+  add(sprintf("events of %d subgroups", length(a[[1]])), "combine_events", list(groups = Map(function(k, n) list(events = k, n = n), a[[1]], a[[2]])), list(events = sum(x), n = length(x)), RAW) }
 for (v in list(c(3, 5, 4, 8, 6), c(-1.5, 0, 2.25, 0.4), c(120.5, 118, 131, 127.2, 140, 99.9, 125))) add(sprintf("list of %d values from %g", length(v), v[1]), "list", list(values = v), list(n = length(v), mean = mean(v), sd = sd(v)), "base R")
 # "fits": does the whole number of events give back the percentage as printed, to its own decimals?
 for (a in list(c(30, 40, 0), c(33, 40, 0), c(31, 40, 0), c(12.5, 56, 1), c(36.4, 55, 1), c(36.8, 55, 1), c(0, 29, 0), c(100, 27, 0))) {
@@ -161,6 +167,32 @@ for (a in list(list("HR", 0.72, 0.55, 0.94, 0.95), list("HR", 0.52, 0.30, 0.92, 
   add(sprintf("%s %g (%g%% CI %g to %g)", a[[1]], a[[2]], 100 * a[[5]], a[[3]], a[[4]]), "ratio_ci", list(sm = a[[1]], est = a[[2]], lower = a[[3]], upper = a[[4]], level = a[[5]]), list(te = m$TE, se = m$seTE), "meta (metagen)")
 }
 save_cases("ratio", "HR, OR or RR with a CI to the log effect and its SE", S)
+
+# ---------------------------------------------------------------- effects
+# Absolute effects from an OR or RR, Fisher's z, the ratio of means, and a diagnostic 2x2 table.
+S <- list()
+absolute <- function(sm, est, acr, risk) {   # risk: the treated group's, found without the conversion formula
+  rd <- risk - acr; add(sprintf("%s %g at a control risk of %g%%", sm, est, 100 * acr), "absolute", list(sm = sm, est = est, acr = acr),
+    list(or = exp(qlogis(risk) - qlogis(acr)), rr = risk / acr, rd = rd, nnt = if (est == 1) NULL else 1 / abs(rd), side = if (est < 1) "benefit" else if (est > 1) "harm" else NULL), "log-odds in base R")
+}
+for (o in c(0.4, 0.72, 1, 2.5)) for (a in c(0.02, 0.2, 0.65)) absolute("OR", o, a, if (o == 1) a else plogis(qlogis(a) + log(o)))
+for (a in c(0.02, 0.2, 0.55)) for (rr in c(0.6, 1.4)) absolute("RR", rr, a, a * rr)
+for (a in list(c(12, 80, 24, 80), c(45, 120, 30, 118))) { m <- metabin(a[1], a[2], a[3], a[4], sm = "OR"); f2 <- function(sm) metabin(a[1], a[2], a[3], a[4], sm = sm)$TE   # a real 2x2 table, by meta
+  add(sprintf("table %d/%d and %d/%d", a[1], a[2], a[3], a[4]), "absolute", list(sm = "OR", est = exp(m$TE), acr = a[3] / a[4]), list(or = exp(m$TE), rr = exp(f2("RR")), rd = f2("RD"), nnt = 1 / abs(f2("RD")), side = if (f2("RD") < 0) "benefit" else "harm"), "meta (metabin)") }
+for (a in list(c(0.5, 30), c(-0.82, 12), c(0, 50), c(0.03, 4), c(0.995, 210))) { m <- metacor(a[1], a[2], sm = "ZCOR")
+  add(sprintf("r %g, n %d, to Fisher's z", a[1], a[2]), "fisher", list(r = a[1], n = a[2]), list(z = m$TE, se = m$seTE), "meta (metacor)")
+  add(sprintf("Fisher's z of r %g, back", a[1]), "fisher_back", list(z = m$TE), list(r = a[1]), "meta (metacor)") }
+for (a in list(c(12, 5.2, 1.1, 10, 4.1, 1.4), c(56, 35, 26.87, 55, 61, 49.5177), c(400, 0.0121, 0.0033, 380, 0.0124, 0.0031), c(20, 8, 0, 25, 10, 3))) {
+  m <- suppressWarnings(metacont(a[1], a[2], a[3], a[4], a[5], a[6], sm = "ROM")); if (is.na(m$seTE)) next
+  add(sprintf("ratio of means, %g and %g", a[2], a[5]), "rom", list(n1 = a[1], mean1 = a[2], sd1 = a[3], n2 = a[4], mean2 = a[5], sd2 = a[6]), list(te = m$TE, se = m$seTE, rom = exp(m$TE)), "meta (metacont)") }
+for (a in list(c(85, 90, 100, 200), c(87, 78.3, 23, 60), c(85, 90, 23, 41), c(100, 100, 12, 30), c(91.7, 0, 36, 5), c(0, 95, 9, 40))) {
+  near <- function(pct, n) which.min(abs(100 * (0:n) / n - pct)) - 1; tp <- near(a[1], a[3]); tn <- near(a[2], a[4])
+  sick <- rep(c(TRUE, FALSE), c(a[3], a[4])); test <- c(rep(c(TRUE, FALSE), c(tp, a[3] - tp)), rep(c(FALSE, TRUE), c(tn, a[4] - tn)))   # one row per person
+  part <- function(x) if (length(x) && is.finite(mean(x))) mean(x) else NULL; se <- mean(test[sick]); fpr <- mean(test[!sick])
+  add(sprintf("sensitivity %g%% of %d, specificity %g%% of %d", a[1], a[3], a[2], a[4]), "diagnostic", list(sens = a[1], spec = a[2], n_dis = a[3], n_nondis = a[4]),
+    list(tp = sum(test & sick), fp = sum(test & !sick), fn = sum(!test & sick), tn = sum(!test & !sick), sens = 100 * se, spec = 100 * (1 - fpr), fits = abs(100 * se - a[1]) <= 0.5 && abs(100 * (1 - fpr) - a[2]) <= 0.5,
+      lr_pos = if (fpr > 0) se / fpr else NULL, lr_neg = if (fpr < 1) (1 - se) / (1 - fpr) else NULL, ppv = part(sick[test]), npv = part(!sick[!test])), "one row per person, counted in base R") }
+save_cases("effects", "Absolute effects, Fisher's z, ratio of means and diagnostic 2x2 tables", S)
 
 # ---------------------------------------------------------------- survival summaries
 # Tierney 2007, methods 1 to 9. Curve methods (10 to 12) and curve reconstruction get their own reference in their build steps.

@@ -6,7 +6,7 @@
 <script type="module">
 // assets/convert.js against the answers in tests/convert/*.json (written by tools/convert/reference.R).
 const TOL = 1e-9;   // relative; the site needs about 6 significant digits
-const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'lookup'];
+const FILES = ['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'lookup'];
 const DATA = Object.fromEntries(await Promise.all(FILES.map(async f => [f, (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases])));
 
 // Which library call answers each kind of case, and what it must return.
@@ -24,6 +24,7 @@ const CALLS = {
   p_smd: (C, i) => C.smdFromP(i), smd: (C, i) => C.smd(i),
   combine: (C, i) => C.combineGroups(i.groups), list: (C, i) => C.summarise(i.values), percent_events: (C, i) => C.eventsFromPercent(i),
   ratio_ci: (C, i) => C.logRatio(i),
+  combine_events: (C, i) => C.combineEvents(i.groups), absolute: (C, i) => C.absoluteEffect(i), fisher: (C, i) => C.fisherZ(i), fisher_back: (C, i) => C.fromFisherZ(i), rom: (C, i) => C.ratioOfMeans(i), diagnostic: (C, i) => C.diagnosticTable(i),
   wan_iqr: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }), wan_range: (C, i) => ({ sd: i.n.map(n => C.fromMedian({ ...i, n }).sd.wan) }),
   t: (C, i) => ({ t: i.tail.map(a => C.tUpper(a, i.df)) }), z: (C, i) => ({ z: i.tail.map(a => C.zUpper(a)) }),
 };
@@ -34,6 +35,7 @@ const IQR = { n: 30, q1: 2, med: 4, q3: 6 }, RNG = { n: 30, min: 1, med: 4, max:
 const CHG = { mean_base: 10, sd_base: 2, mean_final: 8, sd_final: 2, r: 0.5 }, DCI = { lower: 1, upper: 3, level: 0.95, n1: 20, n2: 20 };
 const PSD = { md: 1, p: 0.03, tails: 2, n1: 20, n2: 20 }, PSMD = { p: 0.03, tails: 2, direction: 1, n1: 20, n2: 20 };
 const SMD = { n1: 12, mean1: 5, sd1: 1, n2: 10, mean2: 4, sd2: 1 }, HR = { est: 0.7, lower: 0.5, upper: 0.9, level: 0.95 }, PCT = { pct: 30, n: 40, decimals: 0 };
+const ABS = { sm: 'OR', est: 0.5, acr: 0.2 }, FIS = { r: 0.5, n: 30 }, DIAG = { sens: 85, spec: 90, n_dis: 100, n_nondis: 200 };
 const REFUSE = [
   ['fromMedian', IQR, { med: null }, 'missing'], ['fromMedian', IQR, { med: '' }, 'missing'], ['fromMedian', IQR, { med: '4' }, 'missing'], ['fromMedian', IQR, { med: NaN }, 'missing'], ['fromMedian', IQR, { n: undefined }, 'missing'],
   ['fromMedian', IQR, { q3: null }, 'missing'], ['fromMedian', IQR, { min: 1 }, 'missing'], ['fromMedian', RNG, { max: null }, 'missing'], ['fromMedian', { n: 30, med: 4 }, {}, 'missing'], ['fromMedian', { ...IQR, ...RNG }, { q1: null }, 'missing'], ['fromMedian', { ...IQR, ...RNG }, { max: null }, 'missing'],
@@ -52,6 +54,11 @@ const REFUSE = [
   ['hedges', { d: 0.5, n1: 12, n2: 10 }, { d: null }, 'missing'], ['hedges', { d: 0.5, n1: 12, n2: 10 }, { n1: 1 }, 'n'],
   ['logRatio', HR, { lower: 0 }, 'positive'], ['logRatio', HR, { est: 0 }, 'positive'], ['logRatio', HR, { est: 0.7, lower: 0.7, upper: 0.7 }, 'order'], ['logRatio', HR, { upper: 0.6 }, 'order'], ['logRatio', HR, { lower: 0.8 }, 'order'], ['logRatio', HR, { level: 95 }, 'level'],
   ['eventsFromPercent', PCT, { pct: 101 }, 'percent'], ['eventsFromPercent', PCT, { pct: -1 }, 'percent'], ['eventsFromPercent', PCT, { n: 0 }, 'n'], ['eventsFromPercent', PCT, { decimals: null }, 'missing'], ['eventsFromPercent', PCT, { decimals: -1 }, 'decimals'],
+  ['absoluteEffect', ABS, { est: null }, 'missing'], ['absoluteEffect', ABS, { acr: null }, 'missing'], ['absoluteEffect', ABS, { est: 0 }, 'positive'], ['absoluteEffect', ABS, { est: -0.5 }, 'positive'], ['absoluteEffect', ABS, { acr: 0 }, 'risk'], ['absoluteEffect', ABS, { acr: 1 }, 'risk'], ['absoluteEffect', ABS, { acr: 20 }, 'risk'], ['absoluteEffect', ABS, { sm: 'HR' }, 'method'],
+  ['absoluteEffect', ABS, { sm: 'RR', est: 5 }, 'impossible'], ['absoluteEffect', ABS, { sm: 'RR', est: 6 }, 'impossible'],
+  ['fisherZ', FIS, { r: null }, 'missing'], ['fisherZ', FIS, { n: null }, 'missing'], ['fisherZ', FIS, { r: 1 }, 'r'], ['fisherZ', FIS, { r: -1 }, 'r'], ['fisherZ', FIS, { r: 1.2 }, 'r'], ['fisherZ', FIS, { n: 3 }, 'n'], ['fisherZ', FIS, { n: 10.5 }, 'n'], ['fromFisherZ', { z: 1 }, { z: null }, 'missing'], ['fromFisherZ', { z: 1 }, { z: Infinity }, 'missing'],
+  ['ratioOfMeans', SMD, { mean1: 0 }, 'positive'], ['ratioOfMeans', SMD, { mean2: 0 }, 'positive'], ['ratioOfMeans', SMD, { mean1: -5, mean2: -4 }, 'positive'], ['ratioOfMeans', SMD, { sd1: 0, sd2: 0 }, 'positive'], ['ratioOfMeans', SMD, { sd1: -1 }, 'negative'], ['ratioOfMeans', SMD, { sd2: -1 }, 'negative'], ['ratioOfMeans', SMD, { n1: 1 }, 'n'], ['ratioOfMeans', SMD, { n2: 1 }, 'n'], ['ratioOfMeans', SMD, { sd2: null }, 'missing'],
+  ['diagnosticTable', DIAG, { sens: 101 }, 'percent'], ['diagnosticTable', DIAG, { sens: -1 }, 'percent'], ['diagnosticTable', DIAG, { spec: 101 }, 'percent'], ['diagnosticTable', DIAG, { spec: -1 }, 'percent'], ['diagnosticTable', DIAG, { n_dis: 0 }, 'n'], ['diagnosticTable', DIAG, { n_nondis: 0 }, 'n'], ['diagnosticTable', DIAG, { n_dis: 9.5 }, 'n'], ['diagnosticTable', DIAG, { spec: null }, 'missing'],
 ];
 
 function runConvert(C) {
@@ -87,6 +94,16 @@ function runConvert(C) {
   t('a negative difference still gives a positive SD', () => C.sdFromP({ ...PSD, md: -1 }).sd === C.sdFromP(PSD).sd, true);
   t('a one-tailed p above 0.5 points the other way', () => C.smdFromP({ ...PSMD, tails: 1, p: 0.9 }).d + C.smdFromP({ ...PSMD, tails: 1, p: 0.1 }).d, 0);
   t('d to g matches means and SDs to g', () => { const s = C.smd(SMD), h = C.hedges({ d: s.d, n1: SMD.n1, n2: SMD.n2 }); return [h.g - s.g, h.se_g - s.se_g]; }, [0, 0]);
+  // Groups of events, absolute effects, Fisher's z and diagnostic tables.
+  t('combineEvents refuses bad groups', () => [[], [{ events: 1, n: null }], [{ events: 6, n: 5 }], [{ events: -1, n: 5 }], [{ events: 1.5, n: 5 }], [{ events: 0, n: 0 }]].map(g => C.combineEvents(g).error), ['missing', 'missing', 'events', 'events', 'events', 'n']);
+  t('everyone or no one with an event is allowed', () => C.combineEvents([{ events: 5, n: 5 }, { events: 0, n: 1 }]), { events: 5, n: 6 });
+  t('no effect has no NNT, whatever the control risk', () => { const bad = []; for (let k = 1; k < 100; k++) for (const sm of ['OR', 'RR']) { const e = C.absoluteEffect({ sm, est: 1, acr: k / 100 }); if (e.rd !== 0 || e.nnt !== null || e.side !== null || e.rr !== 1 || e.or !== 1) bad.push([sm, k]); } return bad.length; }, 0);
+  t('OR to RR and back', () => C.absoluteEffect({ sm: 'RR', est: C.absoluteEffect({ sm: 'OR', est: 3.2, acr: 0.31 }).rr, acr: 0.31 }).or, 3.2);
+  t('an RR just under the limit is allowed', () => C.absoluteEffect({ sm: 'RR', est: 4.99, acr: 0.2 }).rd, 0.798);
+  t('four people are enough for Fisher’s z', () => C.fisherZ({ r: 0, n: 4 }), { z: 0, se: 1 });
+  t('one SD of 0 still gives a ratio of means', () => C.ratioOfMeans({ ...SMD, sd1: 0 }).se, Math.sqrt(1 / 160));
+  t('one person in each group makes a table', () => C.diagnosticTable({ sens: 100, spec: 0, n_dis: 1, n_nondis: 1 }), { tp: 1, fp: 1, fn: 0, tn: 0, fits: true, lr_pos: 1, lr_neg: null, npv: null });
+  t('a shift of exactly half a point is not flagged', () => [C.diagnosticTable({ ...DIAG, sens: 85.5, n_dis: 100 }).fits, C.diagnosticTable({ ...DIAG, sens: 85.4, n_dis: 50 }).fits, C.diagnosticTable({ ...DIAG, spec: 85.4, n_nondis: 50 }).fits], [true, false, false]);
   t('one group combined is itself', () => C.combineGroups([{ n: 7, mean: 2, sd: 1.5 }]), { n: 7, mean: 2, sd: 1.5 });
   t('close values keep their SD', () => C.summarise([1e9 + 1, 1e9 + 2, 1e9 + 3]).sd, 1);
   t('R code is refused without positive values', () => ['bc', 'cai'].map(m => C.rMedianCode({ ...IQR, q1: 0 }, m).error), ['positive', 'positive']);

@@ -5,7 +5,8 @@
 //
 // Codes: missing, n (sample size), order (numbers in the wrong order), negative, positive (must be
 // above zero), level (0.95, not 95), p, r (-1 to 1), tails, direction, percent, decimals,
-// zero (a difference of 0), impossible (no correlation fits these SDs), method.
+// zero (a difference of 0), impossible (no correlation or risk fits these numbers), method,
+// events (more than the people, or not whole), risk (a control risk of 0.2, not 20).
 
 // ---- checking the input
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -243,13 +244,30 @@ export function smd(i) {
   return { d, se_d: seOfD(d, i.n1, i.n2), ...hedges({ d, n1: i.n1, n2: i.n2 }) };
 }
 
+// Needs a scale where 0 means none and every value is above it, such as weight or time.
+export function ratioOfMeans(i) {
+  if (missing(i, ['n1', 'mean1', 'sd1', 'n2', 'mean2', 'sd2'])) return fail('missing');
+  if (badN(i.n1) || badN(i.n2)) return fail('n');
+  if (i.sd1 < 0 || i.sd2 < 0) return fail('negative');
+  if (i.mean1 <= 0 || i.mean2 <= 0 || (!i.sd1 && !i.sd2)) return fail('positive');
+  const rom = i.mean1 / i.mean2;
+  return { te: Math.log(rom), se: Math.sqrt((i.sd1 / i.mean1) ** 2 / i.n1 + (i.sd2 / i.mean2) ** 2 / i.n2), rom };
+}
+
 // ---- subgroups, lists and percentages
 export function combineGroups(groups) {
   if (!groups?.length || groups.some(g => missing(g, ['n', 'mean', 'sd']))) return fail('missing');
   if (groups.some(g => badN(g.n))) return fail('n');
   if (groups.some(g => g.sd < 0)) return fail('negative');
   const n = groups.reduce((s, g) => s + g.n, 0), mean = groups.reduce((s, g) => s + g.n * g.mean, 0) / n;
-  return { n, mean, sd: Math.sqrt(groups.reduce((s, g) => s + (g.n - 1) * g.sd ** 2 + g.n * (g.mean - mean) ** 2, 0) / (n - 1)) };
+  const within = groups.reduce((s, g) => s + (g.n - 1) * g.sd ** 2, 0), between = groups.reduce((s, g) => s + g.n * (g.mean - mean) ** 2, 0);
+  return { n, mean, sd: Math.sqrt((within + between) / (n - 1)), within, between };   // the sums of squares are the steps the page shows
+}
+export function combineEvents(groups) {
+  if (!groups?.length || groups.some(g => missing(g, ['events', 'n']))) return fail('missing');
+  if (groups.some(g => badN(g.n, 1))) return fail('n');
+  if (groups.some(g => badN(g.events, 0) || g.events > g.n)) return fail('events');
+  return { events: groups.reduce((s, g) => s + g.events, 0), n: groups.reduce((s, g) => s + g.n, 0) };
 }
 export function summarise(values) {
   if (!(values?.length >= 2)) return fail('n');
@@ -275,4 +293,41 @@ export function logRatio(i) {
   if (badLevel(level)) return fail('level');
   if (i.lower >= i.upper || i.est < i.lower || i.est > i.upper) return fail('order');
   return { te: Math.log(i.est), se: Math.log(i.upper / i.lower) / 2 / zUpper((1 - level) / 2) };
+}
+// An OR or RR as absolute effects, for an assumed control risk (acr, 0 to 1). side is for an unwanted event:
+// fewer of them is a benefit. With no effect at all there is no NNT.
+export function absoluteEffect(i) {
+  if (missing(i, ['est', 'acr'])) return fail('missing');
+  if (i.sm !== 'OR' && i.sm !== 'RR') return fail('method');
+  if (i.est <= 0) return fail('positive');
+  if (!(i.acr > 0 && i.acr < 1)) return fail('risk');
+  if (i.est === 1) return { or: 1, rr: 1, rd: 0, nnt: null, side: null };
+  if (i.sm === 'RR' && i.est * i.acr >= 1) return fail('impossible');   // the treated group's risk would be 100% or more
+  const rr = i.sm === 'RR' ? i.est : i.est / (1 - i.acr + i.acr * i.est), or = i.sm === 'OR' ? i.est : i.est * (1 - i.acr) / (1 - i.est * i.acr);
+  const rd = i.acr * (rr - 1);
+  return { or, rr, rd, nnt: 1 / Math.abs(rd), side: rd < 0 ? 'benefit' : 'harm' };
+}
+
+// ---- correlations
+export function fisherZ(i) {
+  if (missing(i, ['r', 'n'])) return fail('missing');
+  if (Math.abs(i.r) >= 1) return fail('r');
+  if (badN(i.n, 4)) return fail('n');
+  return { z: Math.atanh(i.r), se: 1 / Math.sqrt(i.n - 3) };
+}
+export const fromFisherZ = i => missing(i, ['z']) ? fail('missing') : { r: Math.tanh(i.z) };
+
+// ---- diagnostic accuracy: the 2x2 table behind a sensitivity and specificity (both in %)
+// sens and spec come back as the whole numbers of people give them; fits is false when either moved by
+// more than half a point. A ratio with nothing below the line is null.
+export function diagnosticTable(i) {
+  if (missing(i, ['sens', 'spec', 'n_dis', 'n_nondis'])) return fail('missing');
+  if (badN(i.n_dis, 1) || badN(i.n_nondis, 1)) return fail('n');
+  if ([i.sens, i.spec].some(x => x < 0 || x > 100)) return fail('percent');
+  const tp = Math.round(i.sens * i.n_dis / 100), tn = Math.round(i.spec * i.n_nondis / 100), fn = i.n_dis - tp, fp = i.n_nondis - tn;
+  const sens = 100 * tp / i.n_dis, spec = 100 * tn / i.n_nondis, over = (a, b) => b ? a / b : null;
+  return {
+    tp, fp, fn, tn, sens, spec, fits: Math.max(Math.abs(sens - i.sens), Math.abs(spec - i.spec)) <= 0.5 + 1e-9,
+    lr_pos: over(tp * i.n_nondis, fp * i.n_dis), lr_neg: over(fn * i.n_nondis, tn * i.n_dis), ppv: over(tp, tp + fp), npv: over(tn, tn + fn),
+  };
 }

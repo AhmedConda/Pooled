@@ -844,12 +844,12 @@ iframe.vmedia{background:#000}
 .cv .tg-h{font:600 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:22px 0 6px;padding:0 12px}
 .cv .tg-h:first-child{margin-top:0}
 [lang="ar"] .cv .tg-h{letter-spacing:0;font-size:13px}
-.cv-list button{position:relative;display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:var(--r);background:transparent;color:var(--ink);font:500 15px/1.3 var(--sans);text-align:start;cursor:pointer;transition:background-color .15s var(--ease)}
-.cv-list small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.cv-list button:hover{background:var(--sheet)}
-.cv-list button::before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--acc);transform:scaleY(0);transition:transform .2s var(--ease)}
-.cv-list button[aria-current]{background:var(--acc-soft)}
-.cv-list button[aria-current]::before{transform:none}
+.cv-menu button{position:relative;display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:var(--r);background:transparent;color:var(--ink);font:500 15px/1.3 var(--sans);text-align:start;cursor:pointer;transition:background-color .15s var(--ease)}
+.cv-menu small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.cv-menu button:hover{background:var(--sheet)}
+.cv-menu button::before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--acc);transform:scaleY(0);transition:transform .2s var(--ease)}
+.cv-menu button[aria-current]{background:var(--acc-soft)}
+.cv-menu button[aria-current]::before{transform:none}
 .cv-pick{display:none}
 .cv-card{padding:clamp(16px,2.4vw,30px)}
 .cv-card .card-h{align-items:flex-start}
@@ -864,7 +864,7 @@ iframe.vmedia{background:#000}
 .cv-f{align-content:start}
 .cv-f input,.cv-f select,.cv-f textarea{width:100%}
 [dir="rtl"] .cv-f input,[dir="rtl"] .cv-f textarea{text-align:right}
-.cv-f textarea{min-height:120px;resize:vertical}
+.cv-f textarea{min-height:44px;resize:vertical}
 .cv-row>.cv-r{max-width:440px}
 .cv-main{scroll-margin-top:80px}
 .cv-hint{font-size:13px;font-weight:400;line-height:1.45;color:var(--mute)}
@@ -893,14 +893,16 @@ iframe.vmedia{background:#000}
 .cv-sens{width:auto;margin:16px 0 4px}
 .cv-sens caption{text-align:start;font-size:14px;color:var(--mute);padding-bottom:6px}
 .cv-sens th,.cv-sens td{text-align:start;padding-inline-end:36px}
+[dir="rtl"] .cv-sens td[dir="ltr"]{text-align:right}
+@media(max-width:560px){.cv-abs{width:100%}.cv-abs th,.cv-abs td{padding-inline:0 12px;font-size:13px;white-space:normal}.cv-abs th:last-child,.cv-abs td:last-child{padding-inline-end:0}}
 @media (max-width:860px){
   .cv{grid-template-columns:minmax(0,1fr);gap:18px}
-  .cv-list{display:none}
+  .cv-menu{display:none}
   .cv-pick{display:grid}
   .cv-band .lede{margin-bottom:22px}
 }
 @media (max-width:560px){.cv-row{grid-template-columns:1fr 1fr}.cv-row:has(.cv-hint,.cv-select){grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.cv-list button,.cv-list button::before{transition:none}}
+@media (prefers-reduced-motion:reduce){.cv-menu button,.cv-menu button::before{transition:none}}
 
 /* The header with the Convert link in it. Small screens have room for three links; About is in the footer too. */
 .lang-btn svg,.mode svg,.acct-btn svg{flex:none}

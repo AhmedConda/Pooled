@@ -23,6 +23,9 @@ function readList(raw) {
   const parts = String(raw ?? '').split(/[;\s]+|,(?=\s|$)/).filter(Boolean).flatMap(p => (p.match(/,/g) || []).length > 1 || /\..*,/.test(p) ? p.split(',').filter(Boolean) : [p]);
   return parts.map(p => [p, readNumber(p)]);
 }
+// The list in a box. In a list of percentages the signs only separate: 10%,20%.
+const listOf = (box, raw) => readList(box[3]?.pct ? String(raw).replace(/[%٪]\s*,?/g, ' ') : raw);
+const WHOLE = ['n', 'n1', 'n0'];
 // Shown and copied to 6 significant digits.
 const show = x => String(Number(x.toPrecision(6)));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -59,7 +62,7 @@ const WHY = {
 };
 
 // ---- the cards
-// A box is [key, label, kind, options]. Kinds: n (people), sd (0 or more), pos (above 0), num, p, r, pct, list, or a select.
+// A box is [key, label, kind, options]. Kinds: n (people), n1 (1 or more), n0 (0 or more), sd (0 or more), pos (above 0), num, p, r, pct, list, or a select.
 const LEVEL = ['level', 'CI level', 'select', { options: [['95', '95%'], ['90', '90%'], ['99', '99%']] }];
 const DIST = ['dist', 'Method', 'select', { options: [['t', 't distribution (default)', 1], ['z', 'z (1.96 for a 95% CI)', 1]] }];
 const TAILS = ['tails', 'Type of test', 'select', { options: [['2', 'Two-tailed', 1], ['1', 'One-tailed', 1]] }];
@@ -179,15 +182,63 @@ const CARDS = [
     notes: () => [['info', 'A positive SMD means group 1 was higher.']], wrong: v => v.sd1 === 0 && v.sd2 === 0 ? ['sd1', 'At least one SD has to be above 0.'] : null,
   },
   {
+    id: 'rom', group: 'Two groups', title: 'Means and SDs, as a ratio', to: 'ratio of means', lead: 'For an outcome that is always above 0, such as weight, time or a blood level. It lets you pool studies that used different units.', eg: { n1: '12', mean1: '5.2', sd1: '1.1', n2: '10', mean2: '4.1', sd2: '1.4' },
+    boxes: () => [1, 2].map(g => ({ legend: 'Group {n}', n: g, f: [['n' + g, 'n', 'n'], ['mean' + g, 'Mean', 'pos'], ['sd' + g, 'SD', 'sd']] })),
+    run: v => C.ratioOfMeans(v), out: () => [['te', 'ln(RoM)', 1], ['se', 'SE'], ['rom', 'RoM']], copy: ['te', 'se'],
+    why: () => ['ln(RoM) is the log of mean 1 / mean 2, as R’s meta package works it out. Its variance is SD² / (n × mean²), added up over the two groups.'],
+    notes: () => [['info', 'A ratio above 1 means group 1 was higher. Pool ln(RoM) with its SE.'], ['info', 'Do not use it for change scores or for scales that can be 0 or below.']],
+    wrong: v => v.sd1 === 0 && v.sd2 === 0 ? ['sd1', 'At least one SD has to be above 0.'] : null,
+  },
+  {
     id: 'g', group: 'Two groups', title: 'Cohen’s d', to: 'Hedges’ g', lead: 'For a paper that gives Cohen’s d, to match the Hedges’ g of your other studies.', eg: { d: '0.62', n1: '20', n2: '22' },
     boxes: () => [{ f: [['d', 'Cohen’s d', 'num'], ...PEOPLE] }], run: v => C.hedges(v), out: () => [['g', 'Hedges’ g'], ['se_g', 'SE']],
     why: () => ['Hedges’ g is d times a small-sample correction. This uses the exact correction, as R’s meta package does.'],
   },
   {
-    id: 'combine', group: 'Other', title: 'Several subgroups', to: 'one group', lead: 'For an arm split into parts, such as two doses or men and women, that your review counts as one group.', eg: { rows: '2', n_0: '18', mean_0: '5.1', sd_0: '1.2', n_1: '25', mean_1: '6.4', sd_1: '1.9' },
-    boxes: raw => Array.from({ length: rowsOf(raw) }, (_, j) => ({ legend: 'Group {n}', n: j + 1, row: j, f: [['n_' + j, 'n', 'n'], ['mean_' + j, 'Mean', 'num'], ['sd_' + j, 'SD', 'sd']] })),
-    run: (v, raw) => C.combineGroups(Array.from({ length: rowsOf(raw) }, (_, j) => ({ n: v['n_' + j], mean: v['mean_' + j], sd: v['sd_' + j] }))),
-    out: () => [['n', 'n'], ['mean', 'Mean'], ['sd', 'SD']], copy: ['n', 'mean', 'sd'], why: () => ['This is the Cochrane Handbook formula. It gives the same mean and SD as putting everyone in one group.'],
+    id: 'ratio', group: 'Ratios and correlations', title: 'HR, OR or RR with its CI', to: 'log effect and SE', lead: 'For pooling ratios as a generic effect.', eg: { sm: 'HR', est: '0.72', lower: '0.55', upper: '0.94' },
+    boxes: () => [{ f: [['sm', 'Ratio', 'select', { options: [['HR', 'HR'], ['OR', 'OR'], ['RR', 'RR']] }], ['est', 'Estimate', 'pos'], ['lower', 'Lower limit', 'pos'], ['upper', 'Upper limit', 'pos'], LEVEL] }], limits: () => [['lower', 'upper', 'est']],
+    run: v => C.logRatio({ ...v, level: level(v) }), out: raw => [['te', `ln(${raw.sm})`, 1], ['se', 'SE']],
+    why: () => ['SE = (ln of the upper limit − ln of the lower limit) / (2 × 1.96) for a 95% CI.'], notes: () => [['info', 'Pooled’s “Ratios from papers” data type takes the ratio and its CI directly, so you only need this for other software.']],
+  },
+  {
+    id: 'absolute', group: 'Ratios and correlations', title: 'OR or RR with a control risk', to: 'RD and NNT', lead: 'For a Summary of findings table: what a pooled OR or RR means in people, at the control risks you choose.', eg: { sm: 'OR', est: '0.4', acr: '10 20 35', event: 'bad' },
+    boxes: () => [{ f: [['sm', 'Ratio', 'select', { options: [['OR', 'OR'], ['RR', 'RR']] }], ['est', 'Estimate', 'pos'], ['event', 'The event is', 'select', { options: [['bad', 'Unwanted, such as nausea', 1], ['good', 'Wanted, such as recovery', 1]] }]] },
+      { f: [['acr', 'Control risk, %', 'list', { least: 1, pct: 1, rows: 2, hint: 'One or more, with spaces between. Take them from the control groups in your review, or from a large study of people like your patients.' }]] }],
+    run: (v, raw) => {
+      const rows = v.acr.map(x => ({ acr: x, ...C.absoluteEffect({ sm: raw.sm, est: v.est, acr: x / 100 }) })), bad = rows.find(x => x.error); if (bad) return bad;
+      return { rows: rows.map(x => ({ ...x, risk: x.acr + 100 * x.rd, rd: 100 * x.rd, nnt: x.nnt && Math.ceil(x.nnt - 1e-6), side: x.side && (raw.event === 'good') === (x.side === 'benefit') ? 'harm' : x.side && 'benefit' })) };
+    },
+    out: () => [], text: (r, raw) => r.rows.map(x => [x.acr, x[raw.sm === 'OR' ? 'rr' : 'or'], x.risk, x.rd, x.nnt].map(y => y === null ? '' : show(y)).join('\t')).join('\n'),
+    why: raw => [raw.sm === 'OR' ? 'RR = OR / (1 − CR + CR × OR), where CR is the control risk as a proportion.' : 'OR = RR × (1 − CR) / (1 − RR × CR), where CR is the control risk as a proportion.', 'The risk difference is RD = CR × (RR − 1), and NNT = 1 / RD without its sign.'],
+    wrong: (v, raw) => {
+      if (v.acr.some(x => !(x > 0 && x < 100))) return ['acr', 'A control risk lies between 0 and 100%.'];
+      const over = raw.sm === 'RR' && v.acr.find(x => C.absoluteEffect({ sm: 'RR', est: v.est, acr: x / 100 }).error);
+      return over ? ['acr', 'With an RR of {rr}, a control risk of {x}% would give a risk of 100% or more. Choose a lower one.', { rr: show(v.est), x: show(over) }] : null;
+    },
+    notes: (r, v) => { const low = v.acr.find(x => x < 1); return [...(low ? [['warn', 'A control risk of {x}% is under 1 in 100. If you meant the proportion {x}, type {y}.', { x: show(low), y: show(100 * low) }]] : []), ['info', 'NNT is the number of people to treat for one more person to benefit or be harmed, rounded up.']]; },
+    extra: (r, v, tt, raw) => {
+      const other = raw.sm === 'OR' ? 'rr' : 'or', cell = (k, j, x) => `<td data-out="${k}_${j}" dir="ltr">${Number(x.toPrecision(4))}</td>`;   // Copy gives 6 digits
+      return `<table class="data cv-sens cv-abs"><thead><tr><th scope="col">${tt('Control risk, %')}</th><th scope="col">${other.toUpperCase()}</th><th scope="col">${tt('Treated risk, %')}</th><th scope="col">${tt('RD, % points')}</th><th scope="col">NNT</th></tr></thead><tbody>${
+        r.rows.map((x, j) => `<tr>${cell('acr', j, x.acr)}${cell(other, j, x[other])}${cell('risk', j, x.risk)}${cell('rd', j, x.rd)}<td data-out="nnt_${j}">${x.nnt === null ? '–' : tt(x.side === 'benefit' ? '{n} to benefit' : '{n} to harm', { n: x.nnt })}</td></tr>`).join('')}</tbody></table>`;
+    },
+  },
+  {
+    id: 'fisher', group: 'Ratios and correlations', title: 'Correlation (r)', to: 'Fisher’s z', lead: 'For pooling correlations. Turn each r into Fisher’s z, pool the z values, then turn the pooled z back into r.', eg: { dir: 'z', r: '0.5', z: '0.55', n: '30' },
+    boxes: raw => [{ f: [['dir', 'Convert', 'select', { options: [['z', 'r to Fisher’s z', 1], ['r', 'Fisher’s z to r', 1]] }], ...(raw.dir === 'r' ? [['z', 'Fisher’s z', 'num']] : [['r', 'Correlation (r)', 'r'], ['n', 'n', 'n']])] }],
+    run: (v, raw) => raw.dir === 'r' ? C.fromFisherZ(v) : C.fisherZ(v), out: raw => raw.dir === 'r' ? [['r', 'Correlation (r)']] : [['z', 'Fisher’s z'], ['se', 'SE']],
+    why: raw => raw.dir === 'r' ? ['r = tanh(z), which undoes Fisher’s z. The limits of a pooled CI are turned back the same way.'] : ['z = ½ × ln((1 + r) / (1 − r)), and SE = 1 / √(n − 3). This is what R’s meta package does.'],
+    wrong: (v, raw) => raw.dir === 'r' ? null : Math.abs(v.r) === 1 ? ['r', 'A correlation of exactly 1 or −1 has no Fisher’s z.'] : v.n !== null && v.n < 4 ? ['n', 'Fisher’s z needs at least 4 people.'] : null,
+  },
+  {
+    id: 'combine', group: 'Other', title: 'Several subgroups', to: 'one group', lead: 'For an arm split into parts, such as two doses or men and women, that your review counts as one group.', eg: { gives: 'means', rows: '2', n_0: '18', mean_0: '5.1', sd_0: '1.2', n_1: '25', mean_1: '6.4', sd_1: '1.9' },
+    boxes: raw => [{ f: [['gives', 'The paper gives', 'select', { options: [['means', 'Means and SDs', 1], ['events', 'Events and totals', 1]] }]] },
+      ...Array.from({ length: rowsOf(raw) }, (_, j) => ({ legend: 'Group {n}', n: j + 1, row: j, f: raw.gives === 'events' ? [['events_' + j, 'Events', 'n0'], ['n_' + j, 'Total (n)', 'n1']] : [['n_' + j, 'n', 'n'], ['mean_' + j, 'Mean', 'num'], ['sd_' + j, 'SD', 'sd']] }))],
+    run: (v, raw) => (raw.gives === 'events' ? C.combineEvents : C.combineGroups)(Array.from({ length: rowsOf(raw) }, (_, j) => ({ n: v['n_' + j], mean: v['mean_' + j], sd: v['sd_' + j], events: v['events_' + j] }))),
+    out: raw => raw.gives === 'events' ? [['events', 'Events'], ['n', 'n']] : [['n', 'n'], ['mean', 'Mean'], ['sd', 'SD']],
+    why: raw => raw.gives === 'events' ? ['Events and totals are simply added up.'] : ['This is the Cochrane Handbook formula. It gives the same mean and SD as putting everyone in one group.', 'Mean = sum of n × mean / total n. SD = √((within + between) / (total n − 1)).'],
+    wrong: (v, raw) => { const j = raw.gives === 'events' ? Array.from({ length: rowsOf(raw) }, (_, k) => k).find(k => v['n_' + k] !== null && v['events_' + k] > v['n_' + k]) : undefined; return j === undefined ? null : ['events_' + j, 'There cannot be more events than people.']; },
+    notes: () => [['info', 'With several active arms and one control group, you can also keep the arms apart and split the control group: divide its n and events by the number of comparisons, and keep its mean and SD.']],
+    extra: (r, v, tt, raw) => raw.gives === 'events' ? '' : `<table class="data cv-sens"><caption>${tt('Step by step')}</caption><tbody>${[['sum', 'Sum of n × mean', r.n * r.mean], ['within', 'Within: sum of (n − 1) × SD²', r.within], ['between', 'Between: sum of n × (mean − combined mean)²', r.between]].map(([k, label, x]) => `<tr><th scope="row">${tt(label)}</th><td data-out="${k}" dir="ltr">${show(x)}</td></tr>`).join('')}</tbody></table>`,
   },
   {
     id: 'list', group: 'Other', title: 'Individual values', to: 'mean and SD', lead: 'For a table that lists every person’s value.', eg: { values: '3, 5, 4, 8, 6, 5, 7' },
@@ -202,10 +253,14 @@ const CARDS = [
     notes: (r, v) => r.fits ? [['info', '{k} of {n} is {p}%, which matches.', { k: r.events, n: v.n, p: show(100 * r.events / v.n) }]] : [['warn', 'No whole number of people gives this percentage: {k} of {n} is {p}%. The paper may have used a different total.', { k: r.events, n: v.n, p: show(100 * r.events / v.n) }]],
   },
   {
-    id: 'ratio', group: 'Other', title: 'HR, OR or RR with its CI', to: 'log effect and SE', lead: 'For pooling ratios as a generic effect.', eg: { sm: 'HR', est: '0.72', lower: '0.55', upper: '0.94' },
-    boxes: () => [{ f: [['sm', 'Ratio', 'select', { options: [['HR', 'HR'], ['OR', 'OR'], ['RR', 'RR']] }], ['est', 'Estimate', 'pos'], ['lower', 'Lower limit', 'pos'], ['upper', 'Upper limit', 'pos'], LEVEL] }], limits: () => [['lower', 'upper', 'est']],
-    run: v => C.logRatio({ ...v, level: level(v) }), out: raw => [['te', `ln(${raw.sm})`, 1], ['se', 'SE']],
-    why: () => ['SE = (ln of the upper limit − ln of the lower limit) / (2 × 1.96) for a 95% CI.'], notes: () => [['info', 'Pooled’s “Ratios from papers” data type takes the ratio and its CI directly, so you only need this for other software.']],
+    id: 'diagnostic', group: 'Other', title: 'Sensitivity and specificity', to: '2×2 table', lead: 'For a diagnostic study that gives sensitivity, specificity and how many people had the condition, but not the 2×2 table.', eg: { sens: '85', spec: '90', n_dis: '100', n_nondis: '200' },
+    boxes: () => [{ f: [['sens', 'Sensitivity, %', 'pct'], ['spec', 'Specificity, %', 'pct']] }, { f: [['n_dis', 'People with the condition', 'n1'], ['n_nondis', 'People without it', 'n1']] }],
+    run: v => C.diagnosticTable(v), out: () => [['tp', 'TP'], ['fp', 'FP'], ['fn', 'FN'], ['tn', 'TN']],
+    why: () => ['TP = sensitivity × people with the condition, and TN = specificity × people without it, rounded to whole people. FN and FP are the rest.'],
+    wrong: v => { const k = ['sens', 'spec'].find(x => v[x] > 0 && v[x] <= 1); return k ? [k, 'Type a percentage: {a}, not {b}.', { a: show(100 * v[k]), b: show(v[k]) }] : null; },
+    notes: r => [r.fits ? ['info', 'This table gives a sensitivity of {a}% and a specificity of {b}%.', { a: show(r.sens), b: show(r.spec) }] : ['warn', 'In whole people, sensitivity becomes {a}% and specificity {b}%. That is more than 0.5 points from the paper, so check the group sizes.', { a: show(r.sens), b: show(r.spec) }],
+      ['info', 'The predictive values hold only where the condition is as common as in this study.']],
+    extra: (r, v, tt) => `<table class="data cv-sens"><caption>${tt('From this table')}</caption><tbody>${[['lr_pos', 'Positive likelihood ratio', r.lr_pos], ['lr_neg', 'Negative likelihood ratio', r.lr_neg], ['ppv', 'Positive predictive value, %', r.ppv === null ? null : 100 * r.ppv], ['npv', 'Negative predictive value, %', r.npv === null ? null : 100 * r.npv]].map(([k, label, x]) => `<tr><th scope="row">${tt(label)}</th><td data-out="${k}" dir="ltr">${x === null ? '–' : show(x)}</td></tr>`).join('')}</tbody></table>`,
   },
 ];
 const GROUPS = [...new Set(CARDS.map(c => c.group))];
@@ -217,18 +272,20 @@ const isNum = x => typeof x === 'number' && Number.isFinite(x);
 // shows up before the rest of the card is done.
 function problems(card, raw, v) {
   const out = {}, put = (k, ...msg) => { out[k] ??= msg; }, boxes = allBoxes(card, raw), name = Object.fromEntries(boxes.map(b => [b[0], b[1]]));
-  for (const [k, , kind] of boxes) {
+  for (const box of boxes) {
+    const [k, , kind, o = {}] = box;
     const x = v[k]; if (kind === 'select' || x === null) continue;
     if (kind === 'list') {
-      const bad = readList(raw[k]).find(([, n]) => !isNum(n));
+      const bad = listOf(box, raw[k]).find(([, n]) => !isNum(n));
       if (bad) put(k, bad[1] === 'ambiguous' ? AMBIGUOUS : '“{x}” is not a number.', bad[1] === 'ambiguous' ? clash(bad[0]) : { x: bad[0] });
-      else if (x.length < 2) put(k, 'Type at least two values.');
+      else if (x.length < (o.least || 2)) put(k, 'Type at least two values.');
       continue;
     }
     if (x === 'ambiguous') put(k, AMBIGUOUS, clash(raw[k]));
     else if (!isNum(x)) put(k, 'Type a number, such as 4.2.');
     else if (kind === 'n' && !(Number.isInteger(x) && x >= 2)) put(k, 'Type a whole number, 2 or more.');
     else if (kind === 'n1' && !(Number.isInteger(x) && x >= 1)) put(k, 'Type a whole number, 1 or more.');
+    else if (kind === 'n0' && !(Number.isInteger(x) && x >= 0)) put(k, 'Type a whole number, 0 or more.');
     else if (kind === 'sd' && x < 0) put(k, 'This cannot be negative.');
     else if (kind === 'pos' && x <= 0) put(k, 'This has to be above 0.');
     else if (kind === 'p' && !(x > 0 && x <= 1)) put(k, 'A p value lies between 0 and 1.');
@@ -241,7 +298,7 @@ function problems(card, raw, v) {
     if (v[lo] >= v[hi]) put(hi, 'The upper limit has to be larger than the lower limit.');
     else if (est && isNum(v[est]) && (v[est] < v[lo] || v[est] > v[hi])) put(est, 'This has to lie between the two limits.');
   }
-  if (!Object.keys(out).length) { const w = card.wrong?.(v, raw); if (w) put(...w); }
+  if (!Object.keys(out).length && !boxes.some(b => b[2] === 'list' && !v[b[0]])) { const w = card.wrong?.(v, raw); if (w) put(...w); }
   return out;
 }
 const AMBIGUOUS = 'Is this a decimal or a thousand? Type {a} or {b}.';
@@ -268,7 +325,7 @@ export function initConvert({ host, t, copy, runR, store }) {
     return kept;
   }
   const save = () => { st.card = card.id; try { store.write(st); } catch { /* storage unavailable */ } };
-  const values = raw => Object.fromEntries(allBoxes(card, raw).map(([k, , kind]) => [k, kind === 'select' ? raw[k] : kind === 'list' ? (raw[k].trim() ? readList(raw[k]).map(x => x[1]) : null) : readNumber(raw[k], kind === 'n' || kind === 'n1')]));
+  const values = raw => Object.fromEntries(allBoxes(card, raw).map(b => { const [k, , kind] = b; return [k, kind === 'select' ? raw[k] : kind === 'list' ? (raw[k].trim() ? listOf(b, raw[k]).map(x => x[1]) : null) : readNumber(raw[k], WHOLE.includes(kind))]; }));
 
   // ---- drawing
   function boxHTML([k, label, kind, o = {}], raw) {
@@ -278,9 +335,9 @@ export function initConvert({ host, t, copy, runR, store }) {
       const opt = ([val, text, tr], i) => `<option value="${val}"${raw[k] === val ? ' selected' : ''}>${tr ? T(text) : esc(text)}${o.mark && !i ? ` (${T('default')})` : ''}</option>`;
       const plain = o.options.filter(x => !x[3]), more = o.options.filter(x => x[3]);
       field = `<select id="${id}" data-k="${k}">${plain.map(opt).join('')}${more.length ? `<optgroup label="${T(more[0][3])}">${more.map(x => opt(x, 1)).join('')}</optgroup>` : ''}</select>`;
-    } else if (kind === 'list') field = `<textarea id="${id}" data-k="${k}" rows="5" dir="ltr" spellcheck="false" aria-describedby="${about}">${esc(raw[k])}</textarea>`;
+    } else if (kind === 'list') field = `<textarea id="${id}" data-k="${k}" rows="${o.rows || 5}" dir="ltr" spellcheck="false" aria-describedby="${about}">${esc(raw[k])}</textarea>`;
     // A plain text box: phones' number pads have no minus sign, so only counts ask for one.
-    else field = `<input id="${id}" data-k="${k}" type="text" dir="ltr"${kind === 'n' || kind === 'n1' ? ' inputmode="numeric"' : ['sd', 'pos', 'p', 'pct'].includes(kind) ? ' inputmode="decimal"' : ''} autocomplete="off" spellcheck="false" value="${esc(raw[k])}" aria-describedby="${about}">`;
+    else field = `<input id="${id}" data-k="${k}" type="text" dir="ltr"${WHOLE.includes(kind) ? ' inputmode="numeric"' : ['sd', 'pos', 'p', 'pct'].includes(kind) ? ' inputmode="decimal"' : ''} autocomplete="off" spellcheck="false" value="${esc(raw[k])}" aria-describedby="${about}">`;
     return `<div class="f cv-f cv-${kind}"><label for="${id}">${T(label)}</label>${field}${o.hint ? `<small class="cv-hint" id="${id}-h">${T(o.hint)}</small>` : ''}${kind === 'select' ? '' : `<small class="cv-err" id="${id}-e" data-err="${k}"></small>`}</div>`;
   }
   function drawCard() {
@@ -304,7 +361,7 @@ export function initConvert({ host, t, copy, runR, store }) {
   }
   function draw() {
     host.innerHTML = `<div class="cv">
-      <nav class="cv-list" aria-label="${T('Conversions')}">${GROUPS.map(g => `<p class="tg-h">${T(g)}</p>${CARDS.filter(c => c.group === g).map(c => `<button type="button" data-card="${c.id}"><span>${T(c.title)}</span><small>${T(c.to)}</small></button>`).join('')}`).join('')}</nav>
+      <nav class="cv-menu" aria-label="${T('Conversions')}">${GROUPS.map(g => `<p class="tg-h">${T(g)}</p>${CARDS.filter(c => c.group === g).map(c => `<button type="button" data-card="${c.id}"><span>${T(c.title)}</span><small>${T(c.to)}</small></button>`).join('')}`).join('')}</nav>
       <div class="f cv-pick"><label for="cv-pick">${T('What does the paper give?')}</label><select id="cv-pick" data-pick>${GROUPS.map(g => `<optgroup label="${T(g)}">${CARDS.filter(c => c.group === g).map(c => `<option value="${c.id}">${T(c.title)}</option>`).join('')}</optgroup>`).join('')}</select></div>
       <div class="cv-main"></div></div>`;
     drawCard();
@@ -336,9 +393,10 @@ export function initConvert({ host, t, copy, runR, store }) {
     $('.cv-why-t').innerHTML = card.why(raw).map(x => `<p>${T(x)}</p>`).join('');
     const cells = card.out(raw, a.r).map(([k, label, plain]) => `<div><dt>${plain ? `<bdi dir="ltr">${esc(label)}</bdi>` : T(label)}</dt><dd data-out="${k}" dir="ltr">${a.r ? show(a.r[k]) : ''}</dd></div>`).join('');
     const say = a.wait ? `<p class="cv-wait">${T(starting ? 'Working in R… The first time takes up to a minute.' : 'Working in R…')}</p>` : a.bad ? `<p class="cv-note warn">${T(a.bad)}</p>${a.retry ? `<button class="btn sm" type="button" data-act="retry">${T('Try again')}</button>` : ''}` : a.r ? '' : `<p class="cv-wait">${T('The result appears here once the boxes are filled in.')}</p>`;
-    const html = `<div class="cv-res${a.r ? '' : ' cv-none'}"><dl>${cells}</dl>${a.r ? `<button class="btn sm" type="button" data-act="copy">${T('Copy')}</button>` : ''}</div>${say}${a.r ? (card.notes?.(a.r, v, raw) || []).map(([kind, text, vars]) => `<p class="cv-note ${kind}">${T(text, vars)}</p>`).join('') + (card.extra?.(a.r, v, T) || '') : ''}`;
+    const notes = () => (card.notes?.(a.r, v, raw) || []).map(([kind, text, vars]) => `<p class="cv-note ${kind}">${T(text, vars)}</p>`).join(''), more = () => card.extra?.(a.r, v, T, raw) || '';   // a card whose answer is a table shows it first
+    const html = `<div class="cv-res${a.r ? '' : ' cv-none'}">${cells ? `<dl>${cells}</dl>` : ''}${a.r ? `<button class="btn sm" type="button" data-act="copy">${T('Copy')}</button>` : ''}</div>${say}${a.r ? (card.text ? more() + notes() : notes() + more()) : ''}`;
     if ($('.cv-out').innerHTML !== html) $('.cv-out').innerHTML = html;
-    latest = a.r ? (card.copy || card.out(raw, a.r).map(o => o[0])).map(k => a.r[k] ?? v[k]).filter(isNum).map(show).join('\t') : '';
+    latest = a.r && card.text ? card.text(a.r, raw) : a.r ? (card.copy || card.out(raw, a.r).map(o => o[0])).map(k => a.r[k] ?? v[k]).filter(isNum).map(show).join('\t') : '';
   }
   let latest = '';                           // what Copy copies: the numbers with tabs between, to paste into a table
 
@@ -373,7 +431,7 @@ export function initConvert({ host, t, copy, runR, store }) {
     if (act === 'clear') { reset({}); redraw('[data-act="clear"]'); }
     if (act === 'add') { raw.rows = String(Math.min(20, n + 1)); redraw(`[data-k="n_${n}"]`); }
     if (act === 'remove') {
-      for (let j = +b.dataset.j; j < n; j++) for (const k of ['n_', 'mean_', 'sd_']) if (j < n - 1) raw[k + j] = raw[k + (j + 1)]; else delete raw[k + j];
+      for (let j = +b.dataset.j; j < n; j++) for (const k of ['n_', 'mean_', 'sd_', 'events_']) if (j < n - 1) raw[k + j] = raw[k + (j + 1)]; else delete raw[k + j];
       raw.rows = String(n - 1); redraw('[data-act="add"]');
     }
     if (act === 'copy' && latest) copy(latest);

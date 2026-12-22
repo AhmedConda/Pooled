@@ -235,7 +235,7 @@ function route() {
   document.title = pageTitle();
   if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
   if (view === 'profile') renderProfile();
-  if (view === 'convert') showConvert(['table', 'studies', 'graph'].includes(part) ? part : 'calc', key);
+  if (view === 'convert') showConvert(['table', 'studies', 'graph', 'compare'].includes(part) ? part : 'calc', key);
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   const note = noteAt();
   if (note) { showNote(note, stay && view === 'learn'); return; }
@@ -269,14 +269,14 @@ const paper = {
 };
 // The Convert page has four tabs. Each part loads the first time it is opened.
 let tryCard = null;   // a calculator opened from a note's Try it button, which fills in its example
-let converter = null, extractor = null, grapher = null;
+let converter = null, extractor = null, grapher = null, comparer = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
   host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 function showConvert(tab, key) {
   document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
+  $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph'; $('compare').hidden = tab !== 'compare'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
   if (tab === 'graph') {   // graph-page.js
     $('project').classList.add('off');
     const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
@@ -285,7 +285,15 @@ function showConvert(tab, key) {
     })).catch(() => { grapher = null; $('graph').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
     grapher.then(x => x?.show(key)); return;
   }
-  $('project').classList.toggle('off', !['table', 'studies'].includes(tab)); if (tab !== 'calc') { extraction().then(x => { x?.show(tab); if (x) saved(y => y.show()); }); return; }   // extract-page.js
+  $('project').classList.toggle('off', !['table', 'studies'].includes(tab));
+  if (tab === 'compare') {   // compare-page.js
+    comparer ??= import('./compare-page.js').then(m => m.initCompare({
+      host: $('compare'), t, toast, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null,
+      store: { read: () => JSON.parse(localStorage.getItem('pooled.compare')), write: s => localStorage.setItem('pooled.compare', JSON.stringify(s)) },
+    })).catch(() => { comparer = null; $('compare').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+    comparer.then(x => x?.show()); return;
+  }
+  if (tab !== 'calc') { extraction().then(x => { x?.show(tab); if (x) saved(y => y.show()); }); return; }   // extract-page.js
   converter ??= import('./convert-page.js').then(m => m.initConvert({
     host: $('convert'), t, copy: copyText, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
@@ -297,7 +305,7 @@ function showConvert(tab, key) {
 const otherTab = () => extractor?.then(x => x?.sync());
 addEventListener('storage', e => { if (e.key === 'pooled.extract') otherTab(); if (e.key === 'pooled.projects') project?.then(x => x?.relink()); });
 for (const e of ['focus', 'pageshow']) addEventListener(e, otherTab); document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); });
-onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); reader?.redraw(); project?.then(x => x?.redraw()); });
+onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); comparer?.then(x => x?.redraw()); reader?.redraw(); project?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }

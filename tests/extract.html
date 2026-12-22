@@ -128,7 +128,7 @@ const cell = (row, f) => $$('tr[data-row]')[row].querySelector(`[data-f="${f}"]`
 const paste = s => { act('paste'); type($('[data-paste]'), s); };
 await step('empty page', () => {
   start();
-  check('an empty table says so and offers a way in', $$('.ex-empty [data-act]').map(b => b.dataset.act), ['paste', 'add-outcome', 'example']);
+  check('an empty table says so and offers a way in', $$('.ex-empty [data-act]').map(b => b.dataset.act), ['paste', 'add-outcome', 'example', 'table-file']);
   check('no table yet', $('table'), null);
 });
 await step('paste a sheet', () => {
@@ -270,7 +270,7 @@ await step('downloads and Analyze', () => {
   const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('.xp'), null); act('example');
   const xp = () => $('.xp').textContent.replace(/\s+/g, ' ');
   check('says what is ready', /3 studies.*Intervention vs Control/.test(xp()), true); check('files are folded away', $('[data-act="xp-csv"]'), null);
-  act('xp-files'); check('four files', ['xp-xlsx', 'xp-csv', 'xp-r', 'xp-docx'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
+  act('xp-files'); check('five files', ['xp-xlsx', 'xp-csv', 'xp-r', 'xp-docx', 'xp-table'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
   act('xp-csv'); act('xp-xlsx'); act('xp-r'); act('xp-docx'); check('the report is a zip too', [files[3]?.name, ...(files.pop()?.data.slice(0, 2) || [])], ['pooled-extraction-report.docx', 80, 75]); check('named so the script finds its data', files.map(f => f.name), ['pooled-extraction.csv', 'pooled-extraction.xlsx', 'pooled-extraction.R']);
   check('every outcome is in the CSV', files[0].data.trim().split('\n').length, 6); check('the Excel file is a zip', [...files[1].data.slice(0, 2)], [80, 75]); check('the script reads that CSV', files[2].data.includes('"pooled-extraction.csv"'), true);
   act('xp-files'); check('and fold away again', $('[data-act="xp-csv"]'), null);
@@ -288,6 +288,14 @@ await step('downloads and Analyze', () => {
   const ctl = $('[data-xp="control"]'); ctl.value = 'a'; ctl.dispatchEvent(new Event('change', { bubbles: true })); check('another control', [...$('[data-xp="cmp"]').options].map(o => o.textContent), ['Control vs Intervention', 'Arm 3 vs Intervention']); check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0);
   saved = kept; start();
   function p3() { return saved.p.arms[2].id; }
+});
+await step('a table file', async () => {
+  const kept = structuredClone(saved), F = await import('../assets/table-file.js'); saved = null; files.length = 0; start(); act('example'); act('xp-files'); act('xp-table'); const f = files.at(-1), rows = saved.p.rows.length; check('downloads the whole table', [/^pooled-table-\d{4}-\d\d-\d\d\.json$/.test(f.name), F.readTable(f.data).rows.length], [true, rows]);
+  const give = async text => { const i = $('[data-tablefile]'), d = new DataTransfer(); d.items.add(new File([text], 'x.json')); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 40)); };
+  saved = null; start(); check('can be opened from the empty page', !!$('.ex-empty [data-act="table-file"]'), true); await give('{}'); check('another file is refused, in words', [/not a Pooled table/.test(toasts.at(-1)), saved?.p?.rows?.length || 0], [true, 0]); await give(f.data); check('opens', [$$('.ex-grid tbody tr').length > 0, saved.p.rows.length], [true, rows]);
+  type(cell(0, 'a.mean'), '7.7'); saved.p.key = 'k'; start(); await give(f.data); check('takes the place of the table, and is no saved project', [cell(0, 'a.mean').value === '7.7', saved.p.key], [false, undefined]); act('undo'); check('undo', cell(0, 'a.mean').value, '7.7');
+  const q = structuredClone(saved.p), c = Object.values(q.rows[0].cells)[0]; c.src = { ...c.src, agreed: 'SD: Ann 1, Ben 2. Agreed: 2. <b>' }; page.replace(q); $('.ex-s button').click(); check('a decision from comparing two tables shows with the source', [$('.ex-agreed')?.textContent.includes('Ann 1, Ben 2. Agreed: 2. <b>'), $('.ex-agreed bdi b')], [true, null]);
+  saved = kept; start();
 });
 await step('a change from baseline and final values', () => {
   const kept = structuredClone(saved); saved = null; start(); act('example'); $$('[data-act="source"]')[0].click(); const box = k => $(`[data-c="${k}"]`), note = () => $('.ex-chg').textContent.replace(/\s+/g, ' ');

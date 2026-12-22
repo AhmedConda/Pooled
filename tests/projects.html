@@ -158,6 +158,10 @@ await step('pictures nobody uses', async () => {
   const old = `${ANN}/${'e'.repeat(64)}.png`, now = `${ANN}/${'f'.repeat(64)}.png`; server.files.set(old, { blob: new Blob(['x']), at: '2020-01-01T00:00:00Z' }); server.files.set(now, { blob: new Blob(['x']), at: new Date().toISOString() }); const need = new Set(server.rows.filter(r => r.user_id === ANN).flatMap(r => r.files));
   const C = await computer('three', ANN); await C.projects.renderList(); await C.settled(); await until(() => !server.files.has(old)); check('old ones go, new ones and used ones stay', [server.files.has(now), [...need].every(f => server.files.has(`${ANN}/${f}`))], [true, true]);
 });
+await step('for comparing two tables', async () => {
+  const C = await computer('five', ANN), before = JSON.stringify(C.table.read()), m = await C.projects.mine(), l = await m.list(); check('their own projects', l.map(x => x.title).sort(), server.rows.filter(r => r.user_id === ANN).map(r => r.title).sort()); check('one table, without opening it', [!!X.valid(await m.table(l[0].id)), JSON.stringify(C.table.read()) === before], [true, true]);
+  check('one that is gone', await m.table('99999999-9999-4999-8999-999999999999').catch(e => e.why), 'gone'); C.uid = null; check('signed out: none', await C.projects.mine(), null);
+});
 await step('other people', async () => {
   const D = await computer('four', BEN); await D.projects.renderList(); check('see none of it', D.el.querySelectorAll('.list [data-pj="open"]').length, 0);
   A.uid = BEN; A.sb = server.client(BEN); await A.refresh(); check('someone else on the same computer is not shown the link', /All changes saved/.test(A.bar()), false); const n = server.rows.length; A.title = 'Ben’s copy'; await A.act('save'); await until(() => server.rows.length === n + 1); await A.settled(); check('and saves a project of their own', [server.rows.at(-1).user_id, server.rows.at(-1).id === server.rows.at(-2).id], [BEN, false]);

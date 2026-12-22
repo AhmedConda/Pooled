@@ -53,6 +53,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up; the Example it loads is a published one. |
+| `tests/compare.html` | Checks comparing two people's tables: the table file, which names and numbers match, the agreed table with its sources, and the page. |
 | `tests/report.html` | Checks the extraction report: the day kept for each number, what the report says of it, and the Word file, read back as XML, in three languages. |
 | `tests/paper.html` | Checks the reader on about 240 made-up examples and some 2,900 generated ways of writing a result. |
 | `tests/checks.html` | Checks each of the nine checks with made-up tables: ones it must flag, and near misses it must not. |
@@ -146,6 +147,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **One row for each study:** when a study has several time points, its first row is used unless you choose another. In the CSV and the *All results* sheet every row is there, and `analysis` is TRUE for the ones used.
 - **Three or more arms:** each arm is compared with the control, as its own analysis. The control group is then in more than one of them, so do not pool these together.
 - **Method, r, flags and source** go with every row, including your reasons for keeping a flagged number.
+- **Compare two tables:** two people extract the same studies, and Pooled (`assets/compare.js`) shows where their tables agree, where they differ and what only one has, matched by outcome, study, arm and time point. A name that only looks alike is asked about, never guessed. Each difference is settled by hand, with an optional reason, and the agreed table keeps the sources of both. A table travels as a file (`assets/table-file.js`), and everything happens in the browser.
 - **Extraction report:** a Word file (`assets/report.js`) that lists every number with its page, table or figure, quoted text, method, assumptions, checks and the day it was entered or last changed, with a summary to paste into a Methods section. Numbers with no source are listed on their own. Numbers saved before Pooled kept dates are *not recorded*. Pooled does not know who extracted the data or whether a second person checked it, so the report says so.
 - **Assumed correlations:** *Work out the change from baseline and final values*, in a result's source form, records r. When r was assumed, the files also give the SD at r = 0.2, 0.5 and 0.8, and the script repeats the analysis with each.
 

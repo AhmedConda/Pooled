@@ -1,0 +1,125 @@
+// Compares two extraction tables of the same review, made by two people, and makes the table they agree on.
+// Neither table is ever changed. No page code here; assets/compare-page.js shows it, and tests/compare.html holds the cases.
+//
+// compare(a, b, links) → { questions, units, others, counts }
+//   questions: names in one table with no match in the other: { id, kind: 'arm' | 'outcome' | 'study' | 'row', a: name, where, options: [{ id, name, n }], likely, answer, open }
+//     open: it looks like one of the options, and nobody has said yet. Such names are not matched until someone does.
+//     links holds the answers: { question id: option id, or '-' for "not in the other table" }
+//   units: every number: { id, type: 'num', outcome, study, time, arm, key, a, b, srcA, srcB, is: 'same' | 'differ' | 'a' | 'b' }, 'a' and 'b' being the table that has it
+//   others: scales and study details of what both tables have, in the same form. counts: of numbers only.
+// agreed(a, b, links, choices, { titles, today, t, arm }) → a new table. choices: { unit id: { pick: 'a' | 'b' | 'own' | 'none', v, why } }
+import { KEYS, same as plainName, filled, wrong, nextId, empty } from './extract.js';
+import { readNumber } from './convert-page.js';
+import { runChecks } from './checks.js';
+
+const seen = new Map(), same = s => { let k = seen.get(s); if (k === undefined) { if (seen.size > 20000) seen.clear(); seen.set(s, k = plainName(s)); } return k; };   // names are compared many times
+const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim(), num = (raw, whole) => { const x = readNumber(String(raw), whole); return typeof x === 'number' && Number.isFinite(x) ? x : null; };
+const equal = (a, b, whole) => { const x = num(a, whole), y = num(b, whole); return x === null || y === null ? tidy(a) === tidy(b) : x === y; };
+const alike = (a, b) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
+
+// ---- does one name look like the other? Only to decide what to ask.
+function apart(a, b) { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
+const near = (a, b) => { const n = Math.min(a.length, b.length); return a === b || (n >= 3 && (a.startsWith(b) || b.startsWith(a))) || (n >= 4 && apart(a, b) <= (n >= 7 ? 2 : 1)); };
+const words = s => same(s).split(' ');
+const LIKE = {
+  arm: () => true, study: (a, b) => near(words(a)[0], words(b)[0]) || near(same(a).replace(/ /g, ''), same(b).replace(/ /g, '')),
+  outcome: (a, b) => near(same(a), same(b)) || words(a).some(x => x.length >= 4 && words(b).some(y => y.length >= 4 && near(x, y))),
+  row: (a, b) => !tidy(a) || !tidy(b) || same(a) === same(b) || words(a).some(x => (x.length >= 4 || /\d/.test(x)) && words(b).includes(x)),
+};
+// Pairs two lists by name. A name that is there twice is never paired by itself.
+function pair(kind, la, lb, name, links, questions, where = '', prefix = '', fits = () => true) {
+  const key = x => same(name(x)), once = (l, x) => l.filter(y => key(y) === key(x) && fits(x, y)).length === 1, pairs = [], idOf = x => x.id ?? x.name;
+  for (const x of la) if (once(la, x)) { const hit = lb.filter(y => key(y) === key(x) && fits(x, y)); if (hit.length === 1 && once(lb, hit[0])) pairs.push([x, hit[0]]); }
+  const restA = la.filter(x => !pairs.some(p => p[0] === x)), restB = lb.filter(y => !pairs.some(p => p[1] === y)), qid = x => JSON.stringify([kind, prefix, idOf(x)]), taken = new Map();
+  for (const x of restA) { const y = restB.find(y => idOf(y) === links[qid(x)] && fits(x, y)); if (y && ![...taken.values()].includes(y)) taken.set(x, y); }
+  const nth = (l, x) => (l.filter(y => key(y) === key(x)).length > 1 ? l.indexOf(x) + 1 : 0);
+  for (const x of restA) {
+    const mine = taken.get(x), free = restB.filter(y => fits(x, y) && (y === mine || ![...taken.values()].includes(y))); if (!free.length) continue;
+    const likely = free.filter(y => LIKE[kind](name(x), name(y))).map(idOf), answer = mine ? idOf(mine) : links[qid(x)] === '-' ? '-' : '';
+    questions.push({ id: qid(x), kind, a: name(x), n: nth(la, x), where, options: free.map(y => ({ id: idOf(y), name: name(y), n: nth(lb, y) })), likely, answer, open: !!likely.length && !answer });
+  }
+  pairs.push(...taken); const all = la.map(x => pairs.find(p => p[0] === x) || [x, null]); return [...all, ...lb.filter(y => !pairs.some(p => p[1] === y)).map(y => [null, y])];
+}
+
+function match(a, b, links) {
+  const questions = [], name = x => x.name, arms = pair('arm', a.arms, b.arms, name, links, questions), outcomes = pair('outcome', a.outcomes, b.outcomes, name, links, questions, '', '', (x, y) => x.kind === y.kind), studies = pair('study', a.studies, b.studies, name, links, questions), rows = [];
+  // Rows go in the order of the first table, then those only the second has.
+  for (const [oa, ob] of outcomes) for (const [sa, sb] of [...studies, [{ name: '' }, null], [null, { name: '' }]]) {
+    const ra = oa && sa ? a.rows.filter(r => r.outcome === oa.id && r.study === sa.name) : [], rb = ob && sb ? b.rows.filter(r => r.outcome === ob.id && r.study === sb.name) : []; if (!ra.length && !rb.length) continue;
+    const l = ra.length && rb.length ? pair('row', ra, rb, r => r.time, links, questions, `${sa.name} · ${oa.name}`, `${oa.id}/${sa.name}`) : [...ra.map(r => [r, null]), ...rb.map(r => [null, r])]; rows.push(...l.map(([x, y]) => ({ oa, ob, sa: sa?.name ? sa : null, sb: sb?.name ? sb : null, x, y })));
+  }
+  return { questions, arms, outcomes, studies, rows };
+}
+
+export function compare(a, b, links = {}) {
+  const m = match(a, b, links), units = [], others = [];
+  const state = (x, y, eq) => (x && y ? (eq(x, y) ? 'same' : 'differ') : x ? 'a' : 'b');
+  for (const { oa, ob, sa, sb, x, y } of m.rows) for (const [xa, xb] of m.arms) {
+    const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], o = oa || ob;
+    for (const key of KEYS[o.kind]) {
+      const va = tidy(ca?.[key]), vb = tidy(cb?.[key]); if (!va && !vb) continue;
+      units.push({ id: JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', key]), type: 'num', outcome: o.name, group: `${oa?.id || ''}/${ob?.id || ''}`, study: (sa || sb)?.name || '', time: tidy(x?.time) || tidy(y?.time), arm: (xa || xb).name, armOf: xa || xb, key, a: va, b: vb, srcA: ca?.src, srcB: cb?.src, is: state(va, vb, (p, q) => equal(p, q, key === 'n' || key === 'event')) });
+    }
+  }
+  for (const [oa, ob] of m.outcomes) if (oa && ob) for (const key of ['min', 'max']) if (oa[key] || ob[key]) others.push({ id: JSON.stringify(['scale', oa.id, ob.id, key]), type: 'scale', outcome: oa.name, study: '', time: '', arm: '', key, a: tidy(oa[key]), b: tidy(ob[key]), is: state(oa[key], ob[key], equal) });
+  for (const [sa, sb] of m.studies) if (sa && sb) for (const [fa, fb] of fieldsOf(a, b)) {
+    const va = String(fa ? sa.info[fa] ?? '' : '').trim(), vb = String(fb ? sb.info[fb] ?? '' : '').trim(); if (va || vb) others.push({ id: JSON.stringify(['info', sa.name, sb.name, fa || fb]), type: 'info', outcome: '', study: sa.name, time: '', arm: '', key: fa || fb, a: va, b: vb, is: state(va, vb, alike) });
+  }
+  const n = is => units.filter(u => u.is === is).length; return { questions: m.questions, units, others, counts: { both: n('same') + n('differ'), same: n('same'), differ: n('differ'), a: n('a'), b: n('b') } };
+}
+const fieldsOf = (a, b) => { const free = [...b.fields], out = a.fields.map(f => { const i = free.findIndex(g => same(g) === same(f)); return [f, i < 0 ? null : free.splice(i, 1)[0]]; }); return [...out, ...free.map(g => [null, g])]; };
+
+// ---- settling
+// What is wrong with a value of your own, in words, or null. An empty one is not wrong yet, only not there.
+export const ownWrong = (u, v) => (!tidy(v) || u.type === 'info' ? null : wrong(u.type === 'num' ? u.key : 'mean', tidy(v)));
+export const settled = (u, c) => u.is === 'same' || (c?.pick === 'a' ? !!u.a : c?.pick === 'b' ? !!u.b : c?.pick === 'none' ? true : c?.pick === 'own' ? !!tidy(c.v) && !ownWrong(u, c.v) : false);
+export const unsettled = (r, choices) => [...r.units, ...r.others].filter(u => !settled(u, choices[u.id]));
+const value = (u, c) => (u.is === 'same' ? u.a : c.pick === 'a' ? u.a : c.pick === 'b' ? u.b : c.pick === 'own' ? (u.type === 'info' ? String(c.v).trim() : tidy(c.v)) : '');
+
+const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' };
+const WORDS = ['page', 'place', 'quote', 'how', 'agreed'], WORKED = ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra'];
+// Where a result came from: the words of every table a number was taken from. How it was worked out holds only while all its
+// numbers are still that table's.
+function sources(cell, keys, from, ca, cb) {
+  const src = {}, used = [['a', ca], ['b', cb]].filter(([s, c]) => c?.src && from.has(s)).map(([, c]) => c);
+  for (const k of WORDS) { const l = [...new Set(used.map(c => String(c.src[k] ?? '').trim()).filter(Boolean))]; if (l.length) src[k] = l.join(k === 'quote' || k === 'how' ? '\n' : '; '); }
+  const whole = used.find(c => c.src.by && keys.every(k => equal(c[k] ?? '', cell[k] ?? '', k === 'n' || k === 'event'))); if (whole) for (const k of WORKED) if (whole.src[k]) src[k] = whole.src[k];
+  return src;
+}
+
+export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) }) {
+  const r = compare(a, b, links); if (r.questions.some(q => q.open) || unsettled(r, choices).length) throw Object.assign(new Error('unsettled'), { why: 'unsettled' });
+  const m = match(a, b, links), all = new Map([...r.units, ...r.others].map(u => [u.id, u])), get = (...id) => { const u = all.get(JSON.stringify(id)); return u ? value(u, choices[u.id]) : ''; };
+  const p = { ...empty(), seq: 0 }, ids = [{}, {}], dated = {}, made = (letter, x, y) => { const id = nextId(p, letter); if (x) ids[0][x.id] = id; if (y) ids[1][y.id] = id; return id; };
+  p.outcomes = m.outcomes.map(([x, y]) => { const o = { id: made('o', x, y), name: (x || y).name, kind: (x || y).kind }; for (const k of ['min', 'max']) { const v = x && y ? get('scale', x.id, y.id, k) : (x || y)[k]; if (v) o[k] = v; } return o; });
+  p.arms = m.arms.map(([x, y]) => ({ id: made('a', x, y), name: (x || y).name }));
+
+  for (const { oa, ob, sa, sb, x, y } of m.rows) {
+    const o = oa || ob, row = { id: made('r', x, y), study: (sa || sb)?.name || '', outcome: oa ? ids[0][oa.id] : ids[1][ob.id], time: tidy(x?.time) || tidy(y?.time), cells: {} }; if (x?.use || y?.use) row.use = 'yes';
+    m.arms.forEach(([xa, xb], i) => {
+      const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], cell = {}, from = new Set(), notes = [], arm = p.arms[i].id;
+      for (const k of KEYS[o.kind]) {
+        const u = all.get(JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', k])); if (!u) continue;
+        const c = u.is === 'same' ? { pick: 'same' } : choices[u.id], v = value(u, c), why = tidy(c.why), sides = c.pick === 'a' || c.pick === 'b' ? [c.pick] : [u.a && 'a', u.b && 'b'].filter(Boolean);
+        if (u.is === 'differ' || c.pick === 'own' || why) notes.push([`${t(LABEL[k])}: ${titles[0]} ${u.a || '–'}, ${titles[1]} ${u.b || '–'}.`, v ? t('Agreed: {v}.', { v }) : t('Agreed: left out.'), why && t('Reason: {why}', { why })].filter(Boolean).join(' '));
+        if (!v) continue; cell[k] = v; sides.forEach(s => from.add(s));
+        const days = sides.map(s => (s === 'a' ? [a, x, xa, u.a] : [b, y, xb, u.b])).map(([q, rw, ar, was]) => { const e = q.dated?.[`${rw.id}/${ar.id}/${k}`]; return e?.v === was ? e.on : null; }).filter(Boolean), on = c.pick === 'own' ? today : days[0]; if (on) dated[`${row.id}/${arm}/${k}`] = { v, on };
+      }
+      if (!filled(cell)) return; const src = sources(cell, KEYS[o.kind], from, ca, cb); if (notes.length) src.agreed = [src.agreed, ...notes].filter(Boolean).join(' '); if (Object.keys(src).length) cell.src = src; row.cells[arm] = cell;
+    });
+    if (Object.keys(row.cells).length) p.rows.push(row);
+  }
+  // What only one table has stays when any of its numbers does, or when it had no numbers to leave out.
+  const fields = fieldsOf(a, b); p.fields = fields.map(([x, y]) => x || y);
+  for (const [sa, sb] of m.studies) {
+    const { name } = sa || sb; if (!(sa && sb) && !p.rows.some(x => x.study === name) && r.units.some(u => u.study === name && u.is === (sa ? 'a' : 'b'))) continue;
+    const info = {}; for (const [fa, fb] of fields) { const v = sa && sb ? get('info', sa.name, sb.name, fa || fb) : (sa || sb).info[sa ? fa : fb]; if (v) info[fa || fb] = v; } p.studies.push({ name, info });
+  }
+  p.outcomes = p.outcomes.filter((o, i) => { const [x, y] = m.outcomes[i]; return (x && y) || p.rows.some(q => q.outcome === o.id) || !r.units.some(u => u.group === `${x?.id || ''}/${y?.id || ''}`); });
+  p.arms = p.arms.filter((x, i) => m.arms[i][0] || p.rows.some(q => q.cells[x.id])); if (Object.keys(dated).length) p.dated = dated;
+
+  // Reasons for keeping a flagged number go along while the same flag is still there.
+  const flags = new Set(runChecks(p).map(f => f.key)), names = [{}, Object.fromEntries(m.studies.filter(([x, y]) => x && y).map(([x, y]) => [y.name, x.name]))], kept = {};
+  [a, b].forEach((q, i) => { for (const [old, why] of Object.entries(q.kept || {})) { let key; try { key = JSON.stringify(JSON.parse(old).map((x, j) => (j === 1 ? names[i][x] ?? x : j ? ids[i][x] ?? x : x))); } catch { continue; } if (flags.has(key)) kept[key] = kept[key] && kept[key] !== why ? `${kept[key]}; ${why}` : why; } });
+  if (Object.keys(kept).length) p.kept = kept; return p;
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Comparing two tables: checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Comparing two tables: checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Checks the table file (assets/table-file.js), the comparison of two people's extraction tables (assets/compare.js), and the
+// page for it (assets/compare-page.js), used as a person would. Studies and numbers are made up.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message} ${(e.stack || '').split('\n')[1] || ''}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const X = await load('extract.js'), F = await load('table-file.js'), C = await load('compare.js'), { initCompare } = await load('compare-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+const copy = x => JSON.parse(JSON.stringify(x));
+
+// 'Study | time | 1.2 0.3 20 | 1.4 0.4 21' under 'Outcome' (mean sd n) or 'Outcome #' (event n)
+let made = 0;
+function table(spec, { arms = ['Intervention', 'Control'], info = {}, src } = {}) {
+  const p = X.empty(), z = 'xyz'[made++ % 3]; p.arms = arms.map((name, i) => ({ id: `${z}${i}`, name })); p.seq = 100 + made;
+  for (const [head, lines] of Object.entries(spec)) {
+    const kind = head.endsWith('#') ? 'event' : 'mean', o = { id: X.nextId(p, 'o'), name: head.replace(/\s*#$/, ''), kind }; p.outcomes.push(o);
+    for (const l of lines) {
+      const [study, time, ...cells] = l.split('|').map(x => x.trim()); if (!p.studies.some(s => s.name === study)) p.studies.push({ name: study, info: { ...info[study] } }); const row = { id: X.nextId(p, 'r'), study, outcome: o.id, time, cells: {} };
+      cells.forEach((c, i) => { if (!c) return; const v = c.split(/\s+/), cell = row.cells[p.arms[i].id] = {}; X.KEYS[kind].forEach((k, j) => { if (v[j] && v[j] !== '-') cell[k] = v[j]; }); if (src) cell.src = { ...src }; }); p.rows.push(row);
+    }
+  }
+  p.fields = [...new Set(p.studies.flatMap(s => Object.keys(s.info)))]; return p;
+}
+const brief = u => [u.study, u.time, u.arm, u.key, u.a, u.b, u.is], bits = r => r.units.filter(u => u.is !== 'same').map(brief), open = r => r.questions.filter(q => q.open);
+
+await step('the table file', () => {
+  const p = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.2 40 | 4.2 1.4 41'] }, { info: { 'Ash 2020': { Country: 'India' } }, src: { page: '5', quote: '3.1 (1.2)', fig: 'f1' } }); p.key = 'secret-key'; p.marks = { a: 1 }; p.kept = { k: 'why' }; p.dated = { [`${p.rows[0].id}/${p.arms[0].id}/mean`]: { v: '3.1', on: '2026-12-20' } };
+  const text = F.tableFile(p), back = F.readTable(text); check('comes back as it was', [back.outcomes, back.rows[0].study, back.rows[0].cells[p.arms[0].id].mean, back.studies, back.kept, back.dated], [p.outcomes, 'Ash 2020', '3.1', p.studies, p.kept, p.dated]);
+  check('with its source', back.rows[0].cells[p.arms[0].id].src, { page: '5', quote: '3.1 (1.2)' }); check('not which project it is, nor links to pictures and papers of this browser', /secret-key|marks|"fig"/.test(text), false); check('the table itself is untouched', [p.key, p.rows[0].cells[p.arms[0].id].src.fig], ['secret-key', 'f1']);
+  const j = () => JSON.parse(text), why = x => { try { F.readTable(typeof x === 'string' ? x : JSON.stringify(x)); return 'ok'; } catch (e) { return e.why; } };
+  check('not a file of ours', [why('hello'), why('null'), why({}), why({ pooled_analysis: 1 }), why({ ...j(), pooled_table: 2 })], ['kind', 'kind', 'kind', 'analysis', 'newer']);
+  check('damaged', [why({ ...j(), table: {} }), (() => { const x = j(); x.table.arms[0].id = '"><img>'; return why(x); })(), (() => { const x = j(); x.table.rows.push(x.table.rows[0]); return why(x); })(), (() => { const x = j(); x.table.rows[0].cells.zz = { mean: '1' }; return why(x); })(), (() => { const x = j(); x.table.rows[0].cells[p.arms[0].id].mean = 3; return why(x); })()], Array(5).fill('damaged'));
+  check('too large', [why(' '.repeat(6e6)), (() => { const x = j(); x.table.studies[0].info.Country = 'a'.repeat(30000); return why(x); })()], ['size', 'size']);
+  const x = j(); x.table.rows[0].evil = '<b>'; x.table.rows[0].cells[p.arms[0].id].more = 'x'; x.table.extra = 1; x.table.dated.bad = { v: 1, on: 'today' }; const q = F.readTable(JSON.stringify(x)); check('only what Pooled knows is taken in', [q.extra, q.rows[0].evil, q.rows[0].cells[p.arms[0].id].more, Object.keys(q.dated).length], [undefined, undefined, undefined, 1]);
+});
+await step('the same and different', () => {
+  const a = table({ Pain: ['Ash 2020 | At 24 h | 3.10 1.2 40 | 4.2 1.4 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41'] }), b = table({ 'Nausea #': ['ASH 2020 | | 6 40 | 13 41'], pain: ['ASH 2020 | at 24 H | 3,1 1.3 40 | 4.2 1.4 -', 'Cedar 2022 | | 1 1 20 | 2 1 20'] });
+  const was = JSON.stringify([a, b]), r = C.compare(a, b); check('neither table changes', JSON.stringify([a, b]), was); check('nothing to ask', open(r).length, 0);
+  check('what differs', bits(r).filter(u => u[0] === 'Ash 2020'), [['Ash 2020', 'At 24 h', 'Intervention', 'sd', '1.2', '1.3', 'differ'], ['Ash 2020', 'At 24 h', 'Control', 'n', '41', '', 'a']]);
+  check('a study in one table only', [bits(r).filter(u => u[0] === 'Birch 2021').map(u => u[6]), bits(r).filter(u => u[0] === 'Cedar 2022').map(u => u[6])], [Array(6).fill('a'), Array(6).fill('b')]);
+  check('counts', r.counts, { both: 9, same: 8, differ: 1, a: 7, b: 6 }); check('3.10 and 3,1 are one number', r.units.find(u => u.key === 'mean').is, 'same');
+  const text = C.compare(table({ Pain: ['Ash | | 1,234 1 20 | 1 1 20'] }), table({ Pain: ['Ash | | 1234 1 20 | 1 1 20'] })); check('a number that can be read two ways is not taken as the same', text.units.find(u => u.key === 'mean').is, 'differ');
+  const kinds = C.compare(table({ Pain: ['Ash | | 1 1 20 | 1 1 20'] }), table({ 'Pain #': ['Ash | | 1 20 | 1 20'] })); check('means and events are never one outcome', [kinds.counts.both, kinds.questions.length], [0, 0]);
+  check('two empty tables', C.compare(X.empty(), X.empty()).counts, { both: 0, same: 0, differ: 0, a: 0, b: 0 });
+});
+await step('names it is not sure of', () => {
+  const a = table({ 'Pain score': ['Ash 2020 | At 24 h | 3 1 40 | 4 1 41', 'Zelkova 2019 | | 3 1 40 | 4 1 41'] }, { arms: ['Metoclopramide', 'Placebo'] }), b = table({ 'Pain at rest': ['Ashe 2020 | 24 hours | 3 1 40 | 4 1 41', 'Willow 2001 | | 3 1 40 | 4 1 41'] }, { arms: ['Metoclopramide', 'Control'] });
+  let r = C.compare(a, b), links = {}; const ask = k => open(r).find(q => q.kind === k); check('it asks about arms, outcomes and studies', open(r).map(q => [q.kind, q.a]), [['arm', 'Placebo'], ['outcome', 'Pain score'], ['study', 'Ash 2020']]); check('nothing is matched meanwhile', r.counts.both, 0);
+  check('only what looks alike is asked, the rest can be matched', r.questions.filter(q => !q.open).map(q => [q.kind, q.a, q.options.map(o => o.name)]), [['study', 'Zelkova 2019', ['Ashe 2020', 'Willow 2001']]]);
+  for (const k of ['arm', 'outcome', 'study']) links[ask(k).id] = ask(k).options[0].id; r = C.compare(a, b, links); check('then about time points', open(r).map(q => [q.kind, q.a, q.options.map(o => o.name)]), [['row', 'At 24 h', ['24 hours']]]); links[ask('row').id] = ask('row').options[0].id;
+  r = C.compare(a, b, links); check('now they are compared', [r.counts.both, r.counts.same, open(r).length], [6, 6, 0]); const st = r.questions.find(q => q.a === 'Ash 2020'); check('an answer can be changed', [st.answer, st.options.map(o => o.name)], [links[st.id], ['Ashe 2020', 'Willow 2001']]); check('a name is matched once', r.questions.find(q => q.a === 'Zelkova 2019').options.map(o => o.name), ['Willow 2001']);
+  links[st.id] = '-'; r = C.compare(a, b, links); check('or refused', [r.counts.both, open(r).length], [0, 0]); links[st.id] = 'gone'; check('an answer about something that is gone is asked again', open(C.compare(a, b, links)).map(q => q.a), ['Ash 2020']);
+  const twice = table({ Pain: ['Ash | 1 h | 1 1 20 | 1 1 20', 'Ash | 1 h | 2 1 20 | 2 1 20'] }), once = table({ Pain: ['Ash | 1 h | 2 1 20 | 2 1 20'] }), d = C.compare(twice, once); check('two rows for one time point: it asks which', [open(d).map(q => q.kind), d.counts.both], [['row', 'row'], 0]);
+  const blank = C.compare(table({ Pain: ['Ash | | 1 1 20 | 1 1 20'] }), table({ Pain: ['Ash | 1 h | 1 1 20 | 1 1 20'] })); check('no time point against one', open(blank).map(q => q.kind), ['row']); const far = C.compare(table({ Pain: ['Ash | 1 h | 1 1 20 | 1 1 20'] }), table({ Pain: ['Ash | 24 h | 1 1 20 | 1 1 20'] })); check('1 h and 24 h are two time points', [open(far).length, far.counts.a, far.counts.b], [0, 6, 6]);
+});
+await step('study details and scales', () => {
+  const a = table({ Pain: ['Ash | | 1 1 20 | 1 1 20'] }, { info: { Ash: { Country: 'India', Design: 'RCT' } } }), b = table({ Pain: ['Ash | | 1 1 20 | 1 1 20'] }, { info: { Ash: { country: 'Nepal', Design: 'rct ', Funding: 'None' } } }); a.outcomes[0].max = '10'; b.outcomes[0].max = '100';
+  const r = C.compare(a, b); check('compared too, apart from the numbers', r.others.filter(u => u.is !== 'same').map(u => [u.type, u.key, u.a, u.b, u.is]), [['scale', 'max', '10', '100', 'differ'], ['info', 'Country', 'India', 'Nepal', 'differ'], ['info', 'Funding', '', 'None', 'b']]); check('the counts are of numbers only', r.counts.both, 6);
+  const p = C.agreed(a, b, {}, Object.fromEntries(r.others.map(u => [u.id, { pick: 'b' }])), { titles: ['one', 'two'], today: '2026-12-22' }); check('and agreed', [p.outcomes[0].max, p.studies[0].info, p.fields], ['100', { Country: 'Nepal', Design: 'RCT', Funding: 'None' }, ['Country', 'Design', 'Funding']]);
+});
+await step('the agreed table', () => {
+  const a = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.2 40 | 4.2 1.4 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60'] }, { src: { page: '5', place: 'Table 2', how: 'From the median.', by: 'Luo / Wan' } }), b = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.3 40 | 4.2 1.4 42', 'Cedar 2022 | | 1 1 20 | 2 1 20'] }, { src: { page: '6', quote: '3.1 (1.3)' } });
+  a.key = 'mine'; a.dated = { [`${a.rows[0].id}/${a.arms[0].id}/mean`]: { v: '3.1', on: '2026-12-01' } }; b.dated = { [`${b.rows[0].id}/${b.arms[0].id}/sd`]: { v: '1.3', on: '2026-12-02' } }; const was = JSON.stringify([a, b]), r = C.compare(a, b), ch = {}, o = { titles: ['Ann', 'Ben'], today: '2026-12-22' };
+  const left = () => C.unsettled(r, ch).length; check('every difference has to be settled', left(), 14); let stop = ''; try { C.agreed(a, b, {}, ch, o); } catch (e) { stop = e.why; } check('or there is no agreed table', stop, 'unsettled');
+  const u = (s, k, i = 0) => r.units.filter(x => x.study === s && x.key === k)[i]; ch[u('Ash 2020', 'sd').id] = { pick: 'b', why: 'Ann read the SE' }; ch[u('Ash 2020', 'n', 1).id] = { pick: 'own', v: '' }; check('an empty value of your own settles nothing', left(), 13); ch[u('Ash 2020', 'n', 1).id].v = '4.5'; check('nor one that cannot be', left(), 13); ch[u('Ash 2020', 'n', 1).id].v = '43';
+  for (const x of r.units) if (x.is === 'a') ch[x.id] = { pick: 'none' }; else if (x.is === 'b') ch[x.id] = { pick: 'b' }; check('all settled', left(), 0);
+  const p = C.agreed(a, b, {}, ch, o), [ash, cedar] = p.rows, [i, c] = p.arms.map(x => ash.cells[x.id]); check('neither original changes', JSON.stringify([a, b]), was); check('it is a table that opens', !!X.valid(copy(p)), true); check('and one of its own, not either project', p.key, undefined);
+  check('the numbers', [i.mean, i.sd, i.n, c.mean, c.sd, c.n], ['3.1', '1.3', '40', '4.2', '1.4', '43']); check('left out, and taken over', [p.studies.map(s => s.name), p.rows.length, cedar.cells[p.arms[1].id].mean], [['Ash 2020', 'Cedar 2022'], 2, '2']);
+  check('sources of both where both have the number', [i.src.page, i.src.place, i.src.quote], ['5; 6', 'Table 2', '3.1 (1.3)']); check('a conversion that no longer gives these numbers is not claimed', [i.src.by, c.src.by], [undefined, undefined]); check('one source where one has it', cedar.cells[p.arms[0].id].src, { page: '6', quote: '3.1 (1.3)' });
+  check('what was decided is written down', i.src.agreed, 'SD: Ann 1.2, Ben 1.3. Agreed: 1.3. Reason: Ann read the SE'); check('also for a value of your own', c.src.agreed, 'n: Ann 41, Ben 42. Agreed: 43.');
+  const key = (k, arm = 0) => p.dated?.[`${ash.id}/${p.arms[arm].id}/${k}`]?.on; check('dates go along, and today for a new value', [key('mean'), key('sd'), key('n'), key('n', 1)], ['2026-12-01', '2026-12-02', undefined, '2026-12-22']);
+  const same = C.agreed(a, copy(a), {}, {}, o); check('two copies of one table give that table', [same.rows.map(x => Object.values(x.cells).map(({ src, ...v }) => v)), same.rows[0].cells[same.arms[0].id].src], [a.rows.map(x => Object.values(x.cells).map(({ src, ...v }) => v)), a.rows[0].cells[a.arms[0].id].src]);
+});
+await step('arms, outcomes and rows in one table only', () => {
+  const a = table({ Pain: ['Ash | | 1 1 20 | 2 1 20'] }), b = table({ Pain: ['Ash | | 1 1 20 | 2 1 20 | 3 1 21'], 'Nausea #': ['Ash | 1 h | 3 20 | 4 20 | 5 21'] }, { arms: ['Intervention', 'Control', 'Sham'] }); b.rows[0].use = 'yes';
+  const r = C.compare(a, b), ch = Object.fromEntries(r.units.filter(u => u.is !== 'same').map(u => [u.id, { pick: 'b' }])), p = C.agreed(a, b, {}, ch, { titles: ['1', '2'], today: '2026-12-22' }); check('all come along', [p.arms.map(x => x.name), p.outcomes.map(x => x.name), p.rows.length, p.rows[0].cells[p.arms[2].id].n, p.rows[1].cells[p.arms[2].id].event], [['Intervention', 'Control', 'Sham'], ['Pain', 'Nausea'], 2, '21', '5']);
+  check('ids are its own, and each is used once', new Set([...p.arms, ...p.outcomes, ...p.rows].map(x => x.id)).size, 7); const next = X.nextId(p, 'r'); check('also for the next row', p.rows.some(x => x.id === next), false);
+  const nameless = table({ Pain: ['Ash | | 1 1 20 | 2 1 20'] }); nameless.rows[0].study = ''; const n = C.compare(nameless, a); check('a row with no study name is shown, never matched', [n.counts.a, n.counts.b, n.questions.length], [6, 6, 0]);
+});
+
+// ---- the page
+const used = new Set(), t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s; }, host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)];
+let kept = null, here = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.2 40 | 4.2 1.4 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60'] }, { src: { page: '5' } }), opened = [], files = [], went = '', toasts = [], mine = null, full = false, page;
+const theirs = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.3 40 | 4.2 1.4 41', 'Birche 2021 | | 2.8 1.5 62 | 3.9 1.6 60', 'Cedar <i>2022</i> | | 1 1 20 | 2 1 20'] }, { src: { page: '6', quote: '<b>x</b>' } });
+const start = () => { host.replaceChildren(); page = initCompare({ host: host.appendChild(document.createElement('div')), t, toast: m => toasts.push(m), go: x => { went = x; }, save: (name, data) => files.push({ name, data }), store: { read: () => copy(kept), write: s => { if (full) throw new Error('full'); kept = copy(s); } }, table: async () => ({ read: () => here, replace: p => { opened.push(p); here = p; } }), projects: async () => mine }); return page.show(); };
+const act = async (a, scope = '') => { const b = $(`${scope} [data-act="${a}"]`); if (!b) throw new Error(`no button ${a}`); b.click(); await new Promise(r => setTimeout(r, 20)); };
+const give = async (side, text, name = 'ben.json') => { const i = $(`[data-side="${side}"] input[type="file"]`), d = new DataTransfer(); d.items.add(new File([text], name)); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 40)); };
+const set = async (el, v) => { el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await new Promise(r => setTimeout(r, 5)); }, text = () => host.textContent.replace(/\s+/g, ' ');
+const nameless = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length;
+
+await step('choosing two tables', async () => {
+  await start(); check('two places', $$('[data-side]').length, 2); check('nothing to finish yet', $('[data-act="open"]'), null); check('no saved projects when signed out', $('[data-act="saved"]'), null);
+  await act('here', '[data-side="0"]'); check('the table open here', /2 studies|Studies: 2/.test($('[data-side="0"]').textContent), true);
+  await give(1, '{"pooled_analysis":1}'); check('the wrong kind of file is explained', /analysis/.test($('[data-side="1"] .cv-err').textContent), true); await give(1, 'x'); check('and a file that is something else', !!$('[data-side="1"] .cv-err').textContent, true); check('nothing went in', !!$('[data-side="1"] input[type="file"]'), true);
+  await give(1, F.tableFile(theirs)); check('a file from someone else, by its name', $('[data-side="1"]').textContent.includes('ben'), true); check('every box has a name', nameless(), 0);
+});
+await step('settling', async () => {
+  const q = $('[data-ask]'); check('asks about the name it is not sure of', [$$('[data-ask]').length > 0, /Birch 2021/.test(text())], [true, true]); check('and waits for it: nothing to settle yet, so no work is lost', [$('[data-act="open"]').disabled, $$('[data-unit]').length, $('[data-act="all-b"]')], [true, 0, null]);
+  await set($$('[data-ask]').find(x => x.closest('li').textContent.includes('Birch 2021')), $$('[data-ask]').find(x => x.closest('li').textContent.includes('Birch 2021')).options[1].value); check('the answer is kept on the page', document.activeElement?.dataset.ask !== undefined, true);
+  check('the counts', /11 of 12/.test(text()), true); check('names are shown as text', [host.querySelector('i,b.x'), text().includes('Cedar <i>2022</i>')], [null, true]);
+  const d = $$('[data-unit]'); check('one card for each difference', d.length, 7); check('with both values and their sources', /1\.2.*p\. 5.*1\.3.*p\. 6/.test(d[0].textContent.replace(/\s+/g, ' ')), true); check('numbers keep their direction in Arabic', d[0].querySelector('.cp-pick bdi').dir, 'ltr'); check('nothing is chosen for you', $$('[data-unit] input:checked').length, 0); check('every box has a name', nameless(), 0);
+  d[0].querySelector('input[value="own"]').click(); const own = d[0].querySelector('[data-own]'); await set(own, 'abc'); check('a value that is not a number is refused, with the reason', !!d[0].querySelector('.cv-err').textContent, true); await set(own, '1.25'); check('a value of your own', [d[0].querySelector('.cv-err').textContent, /1 of 7/.test(text())], ['', true]);
+  await set(d[0].querySelector('[data-why]'), 'Asked the authors'); await start(); check('it is all there after a reload', [$('[data-own]').value, $('[data-why]').value, $$('[data-unit] input:checked').length], ['1.25', 'Asked the authors', 1]);
+  $('[data-own]').dispatchEvent(new Event('focus')); $$('[data-unit]')[0].querySelector('input[value="b"]').click(); await new Promise(r => setTimeout(r, 5)); check('changing your mind', kept.choices[$$('[data-unit]')[0].dataset.unit].pick, 'b');
+  await act('all-b'); check('all that only one table has, in one step', [/7 of 7/.test(text()), $('[data-act="open"]').disabled], [true, false]);
+});
+await step('the result', async () => {
+  const before = JSON.stringify(here); await act('save'); check('a file to keep', [files.length, /^pooled-agreed-table.*\.json$/.test(files[0].name), F.readTable(files[0].data).rows.length], [1, true, 3]); check('the table open here is untouched', JSON.stringify(here), before);
+  await act('open'); check('asks before taking the place of the table there', [opened.length, !!$('[data-act="open-yes"]')], [0, true]); await act('keep-here'); check('which can be saved first', F.readTable(files[1].data).studies.length, 2); await act('open-no'); check('no', opened.length, 0); await act('open'); await act('open-yes'); check('yes', [opened.length, went, opened[0].rows.length, opened[0].key], [1, 'convert/table', 3, undefined]);
+  check('and why', Object.values(opened[0].rows[0].cells)[0].src.agreed, 'SD: The table open here 1.2, ben 1.3. Agreed: 1.3. Reason: Asked the authors');
+  await start(); await act('restart'); check('start again', $$('[data-act="here"]').length, 2); check('nothing is kept', kept?.sides?.filter(Boolean).length || 0, 0);
+  full = true; await act('here', '[data-side="0"]'); check('says when the browser will not keep it', !!$('.cp-save').textContent, true); full = false;
+});
+await step('saved projects', async () => {
+  mine = { list: async () => [{ id: 'p1', title: 'Pain review' }, { id: 'p2', title: 'Other' }], table: async id => { if (id === 'p2') throw new Error('offline'); return theirs; } }; kept = null; await start(); const s = $('[data-side="1"] [data-saved]'); check('to choose from when signed in', [...s.options].slice(1).map(o => o.textContent), ['Pain review', 'Other']);
+  await set(s, 'p2'); await new Promise(r => setTimeout(r, 20)); check('one that does not open is explained', !!$('[data-side="1"] .cv-err').textContent, true); await set($('[data-side="1"] [data-saved]'), 'p1'); await new Promise(r => setTimeout(r, 20)); check('one that does', $('[data-side="1"]').textContent.includes('Pain review'), true);
+});
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => /[a-z]{2}/i.test(s) && d[s] == null); check(`${l} translations`, none, [], !none.length && used.size > 30); }
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></body></html>

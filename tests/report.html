@@ -50,6 +50,7 @@ await step('what the report says of a number', () => {
   check('the method', a.method, ['From the median and IQR: mean by Luo 2018, SD by Wan 2014.']);
   check('what the method takes for granted', a.assumptions, ['These formulas assume data that are close to a normal distribution.', 'The median and its limits looked skewed (Shi 2023 test).']);
   check('the inputs of a change score', b.method, ['Change from baseline and final values, r = 0.5 assumed', 'Baseline: mean 10, SD 9.5. Final: mean 8, SD 8.5. r = 0.5.']); check('an assumed r', b.assumptions, ['r = 0.5 was assumed, not taken from a study.']);
+  const two = sample(); two.rows[0].cells.a.src.agreed = 'SD: Ann 1, Ben 3.1. Agreed: 3.1.'; check('what two people agreed', row(R.provenance(two, opts), 'Ash 2020', 'Intervention').method.at(-1), 'SD: Ann 1, Ben 3.1. Agreed: 3.1.');
   check('events from a percentage are rounded', row(r, 'Cedar 2022', 'Control').assumptions, ['The number of events was rounded to a whole number.']);
   check('one day for all', a.dates, ['2026-12-20']); check('days that differ say which number', b.dates, ['Mean: 2026-12-21', 'SD: not recorded', 'n: not recorded']);
   check('a date for another value does not count', row(r, 'Birch 2021', 'Intervention').dates, ['Not recorded']);

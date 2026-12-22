@@ -155,6 +155,8 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
   return {
     // Another tab saved, opened or renamed a project.
     relink: () => run(() => { try { all = links.read() || {}; } catch { /* keep what is known */ } }).then(refresh),
+    // For comparing two tables (compare-page.js): this person's projects, and the table of one, without opening it.
+    mine: async () => (me() ? { list: async () => (await cloud()).list(), table: async id => { const r = await (await cloud()).row(id); if (!r) throw Object.assign(new Error('gone'), { why: 'gone' }); return P.checkDoc(r.doc).p; } } : null),
     changed, refresh, renderList, redraw() { drawn = ''; refresh(); if (shown) renderList(); },
     // The table is on screen: look for a newer version now and then.
     show: async force => { await refresh(); await run(() => news(force)); await refresh(); },

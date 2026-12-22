@@ -27,7 +27,7 @@ export function provenance(p, opts) {
       rows.push({
         outcome: label, study: plain(r.study) || t('No study name'), time: plain(r.time), arm: plain(arm(a)), numbers: keys.map(k => [name(k), plain(c[k])]),
         page: plain(s.page), place: plain(s.place), quote: plain(s.quote), sourced: sourced(c), by: plain(s.by), graph: !!s.fig, r: s.ra ? plain(s.r) : null, days,
-        method: [plain(s.how) || (s.by ? plain(s.by) : ''), s.r && s.s0 && s.s1 ? t('Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.', { m0: s.m0, s0: s.s0, m1: s.m1, s1: s.s1, r: s.r }) : ''].filter(Boolean),
+        method: [plain(s.how) || (s.by ? plain(s.by) : ''), s.r && s.s0 && s.s1 ? t('Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.', { m0: s.m0, s0: s.s0, m1: s.m1, s1: s.s1, r: s.r }) : '', plain(s.agreed)].filter(Boolean),
         assumptions: [s.ra && t('r = {r} was assumed, not taken from a study.', { r: s.r }), /^Luo/.test(s.by || '') && t('These formulas assume data that are close to a normal distribution.'), s.skew && t('The median and its limits looked skewed (Shi 2023 test).'), s.by === '% × n' && t('The number of events was rounded to a whole number.')].filter(Boolean),
         checks: [...flags.filter(f => f.cells.some(q => q[0] === r.id && (!q[1] || q[1] === a.id))).map(f => `${t(CHECKS[f.code].title)}: ${t(...f.text)} ${f.kept ? t('Kept: {reason}', { reason: f.kept }) : t('Still open.')}`), ...(odd.length ? [t('Pooled could not read: {list}', { list: odd.map(k => c[k]).join('; ') })] : [])],
         dates: days.every(d => !d) ? [t('Not recorded')] : new Set(days).size === 1 ? [days[0]] : keys.map((k, i) => `${name(k)}: ${days[i] || t('not recorded')}`),

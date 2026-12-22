@@ -1,0 +1,235 @@
+en: Compare two tables
+tr: İki tabloyu karşılaştır
+ar: مقارنة جدولين
+
+en: Two people extract the same studies, each in a table of their own. Pooled shows where they agree and where they differ, and you settle each difference. To share a table, choose Download under it, then Table file.
+tr: İki kişi aynı çalışmaların verilerini ayrı tablolara çıkarır. Pooled nerede uyuştuklarını ve nerede ayrıldıklarını gösterir; her farkı siz karara bağlarsınız. Bir tabloyu paylaşmak için altındaki İndir’i, sonra Tablo dosyası’nı seçin.
+ar: يستخرج شخصان بيانات الدراسات نفسها، كلٌّ في جدوله. يعرض Pooled مواضع الاتفاق والاختلاف، وأنت تحسم كل اختلاف. لمشاركة جدول، اختر «تنزيل» أسفله ثم «ملف الجدول».
+
+en: First table
+tr: Birinci tablo
+ar: الجدول الأول
+
+en: Second table
+tr: İkinci tablo
+ar: الجدول الثاني
+
+en: Table {n}
+tr: Tablo {n}
+ar: الجدول {n}
+
+en: The table open here
+tr: Burada açık olan tablo
+ar: الجدول المفتوح هنا
+
+en: Use the table open here
+tr: Burada açık olan tabloyu kullan
+ar: استخدم الجدول المفتوح هنا
+
+en: The table open here is empty.
+tr: Burada açık olan tablo boş.
+ar: الجدول المفتوح هنا فارغ.
+
+en: Open a table file
+tr: Tablo dosyası aç
+ar: افتح ملف جدول
+
+en: Table file
+tr: Tablo dosyası
+ar: ملف الجدول
+
+en: The whole table with its sources, to share with a colleague, compare with theirs, or open again in Pooled.
+tr: Kaynaklarıyla birlikte tablonun tamamı: bir meslektaşınızla paylaşmak, onunkiyle karşılaştırmak veya Pooled’da yeniden açmak için.
+ar: الجدول كاملًا مع مصادره، لمشاركته مع زميل أو مقارنته بجدوله أو فتحه من جديد في Pooled.
+
+en: Table opened. Undo brings back the one before.
+tr: Tablo açıldı. Geri al, önceki tabloyu geri getirir.
+ar: فُتح الجدول. يعيد «تراجع» الجدول السابق.
+
+en: Name of this table
+tr: Bu tablonun adı
+ar: اسم هذا الجدول
+
+en: Choose another table
+tr: Başka bir tablo seç
+ar: اختر جدولًا آخر
+
+en: Or one of your saved projects
+tr: Ya da kayıtlı projelerinizden biri
+ar: أو أحد مشاريعك المحفوظة
+
+en: Match the names
+tr: Adları eşleştirin
+ar: طابِق الأسماء
+
+en: These names in {a} have no exact match in {b}. Choose what each one is there.
+tr: {a} içindeki bu adların {b} içinde tam karşılığı yok. Her birinin oradaki karşılığını seçin.
+ar: هذه الأسماء في {a} ليس لها مطابق تام في {b}. اختر ما يقابل كلًّا منها هناك.
+
+en: Every name that looks alike is matched.
+tr: Birbirine benzeyen bütün adlar eşleşti.
+ar: تمت مطابقة كل الأسماء المتشابهة.
+
+en: Still to match: {n}. Their numbers count as missing from the other table until you choose.
+tr: Eşleştirilecek: {n}. Siz seçene kadar sayıları öteki tabloda yok sayılır.
+ar: بقي للمطابقة: {n}. تُعدّ أرقامها غير موجودة في الجدول الآخر حتى تختار.
+
+en: Names only in the first table: {n}
+tr: Yalnızca birinci tablodaki adlar: {n}
+ar: أسماء في الجدول الأول فقط: {n}
+
+en: Not in the other table
+tr: Öteki tabloda yok
+ar: غير موجود في الجدول الآخر
+
+en: No time point
+tr: Zaman noktası yok
+ar: بلا نقطة زمنية
+
+en: Agreement
+tr: Uyuşma
+ar: الاتفاق
+
+en: The same
+tr: Aynı
+ar: متطابقة
+
+en: Different
+tr: Farklı
+ar: مختلفة
+
+en: {k} of {n} numbers that both tables have
+tr: İki tabloda da bulunan {n} sayıdan {k} tanesi
+ar: {k} من {n} من الأرقام الموجودة في الجدولين
+
+en: Only in {name}
+tr: Yalnızca {name} içinde
+ar: في {name} فقط
+
+en: Different study details and scales
+tr: Farklı çalışma bilgileri ve ölçekler
+ar: تفاصيل دراسات ومقاييس مختلفة
+
+en: Settle each difference
+tr: Her farkı karara bağlayın
+ar: احسم كل اختلاف
+
+en: Look at the paper together, then choose the right value. Nothing is chosen for you.
+tr: Makaleye birlikte bakın, sonra doğru değeri seçin. Sizin yerinize hiçbir şey seçilmez.
+ar: راجعا الورقة معًا ثم اختارا القيمة الصحيحة. لا يُختار شيء نيابةً عنكما.
+
+en: Take everything only {name} has ({n})
+tr: Yalnızca {name} içinde olanların hepsini al ({n})
+ar: خذ كل ما يوجد في {name} فقط ({n})
+
+en: Another value
+tr: Başka bir değer
+ar: قيمة أخرى
+
+en: Leave it out
+tr: Dışarıda bırak
+ar: استبعدها
+
+en: Agreed value
+tr: Üzerinde anlaşılan değer
+ar: القيمة المتفق عليها
+
+en: Reason (optional)
+tr: Gerekçe (isteğe bağlı)
+ar: السبب (اختياري)
+
+en: {k} of {n} settled
+tr: {n} farktan {k} tanesi karara bağlandı
+ar: حُسم {k} من {n}
+
+en: Nothing differs.
+tr: Hiçbir fark yok.
+ar: لا يوجد أي اختلاف.
+
+en: Show more ({n})
+tr: Daha fazla göster ({n})
+ar: اعرض المزيد ({n})
+
+en: The agreed table
+tr: Üzerinde anlaşılan tablo
+ar: الجدول المتفق عليه
+
+en: Open the agreed table
+tr: Üzerinde anlaşılan tabloyu aç
+ar: افتح الجدول المتفق عليه
+
+en: Download it
+tr: İndir
+ar: نزّله
+
+en: It keeps the sources of both tables and writes each decision next to its number. Your two tables stay as they are.
+tr: İki tablonun kaynaklarını korur ve her kararı sayısının yanına yazar. İki tablonuz olduğu gibi kalır.
+ar: يحتفظ بمصادر الجدولين ويكتب كل قرار بجانب رقمه. ويبقى جدولاك كما هما.
+
+en: The agreed table takes the place of the table open here. Undo there brings it back, until you leave the page.
+tr: Üzerinde anlaşılan tablo, burada açık olan tablonun yerine geçer. Sayfadan ayrılana kadar oradaki Geri al onu geri getirir.
+ar: يحل الجدول المتفق عليه محل الجدول المفتوح هنا. ويعيده «تراجع» هناك إلى أن تغادر الصفحة.
+
+en: Download the one open here first
+tr: Önce burada açık olanı indir
+ar: نزّل المفتوح هنا أولًا
+
+en: The agreed table is open. Undo brings back the one before.
+tr: Üzerinde anlaşılan tablo açık. Geri al, önceki tabloyu geri getirir.
+ar: الجدول المتفق عليه مفتوح. يعيد «تراجع» الجدول السابق.
+
+en: Start again
+tr: Baştan başla
+ar: ابدأ من جديد
+
+en: Comparison cleared
+tr: Karşılaştırma temizlendi
+ar: مُسحت المقارنة
+
+en: This browser has no room to keep the comparison. Finish it before you close the page.
+tr: Bu tarayıcıda karşılaştırmayı saklayacak yer yok. Sayfayı kapatmadan önce bitirin.
+ar: لا توجد في هذا المتصفح مساحة لحفظ المقارنة. أنهِها قبل إغلاق الصفحة.
+
+en: This could not be opened. Check your connection and try again.
+tr: Açılamadı. Bağlantınızı denetleyip yeniden deneyin.
+ar: تعذّر الفتح. تحقق من اتصالك وحاول مرة أخرى.
+
+en: Agreed: {v}.
+tr: Üzerinde anlaşılan: {v}.
+ar: المتفق عليه: {v}.
+
+en: Agreed: left out.
+tr: Karar: dışarıda bırakıldı.
+ar: القرار: استُبعد.
+
+en: Reason: {why}
+tr: Gerekçe: {why}
+ar: السبب: {why}
+
+en: Agreed after comparing two tables
+tr: İki tablo karşılaştırıldıktan sonra anlaşılan
+ar: اتُّفق عليه بعد مقارنة جدولين
+
+en: That file is not a Pooled table file.
+tr: Bu dosya bir Pooled tablo dosyası değil.
+ar: هذا الملف ليس ملف جدول من Pooled.
+
+en: That is an analysis file. Open it on the Analyze page.
+tr: Bu bir analiz dosyası. Analiz sayfasında açın.
+ar: هذا ملف تحليل. افتحه في صفحة التحليل.
+
+en: That file is from a newer Pooled. Reload the page, then try again.
+tr: Bu dosya daha yeni bir Pooled sürümünden. Sayfayı yenileyip tekrar deneyin.
+ar: هذا الملف من إصدار أحدث من Pooled. أعد تحميل الصفحة ثم حاول مرة أخرى.
+
+en: That table file is damaged and cannot be opened.
+tr: Bu tablo dosyası bozuk ve açılamıyor.
+ar: ملف الجدول هذا تالف ولا يمكن فتحه.
+
+en: That table file is too large to open.
+tr: Bu tablo dosyası açılamayacak kadar büyük.
+ar: ملف الجدول هذا أكبر من أن يُفتح.
+
+en: Match the names first.
+tr: Önce adları eşleştirin.
+ar: طابِق الأسماء أولًا.

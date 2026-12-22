@@ -15,6 +15,14 @@ const VENDOR = new URL('../webr/webr.js', import.meta.url).href;
 // Use the vendored copy only when it is really there; otherwise fall back to the CDNs.
 const hasVendor = () => local ? fetch(VENDOR, { method: 'HEAD' }).then(r => r.ok, () => false) : Promise.resolve(false);
 
+// webR fetches its fonts one by one, when R first needs them, and takes the size the server reports as the size of the
+// file. Public servers compress fonts, so that size is too small and R gets the first third of each font: every letter
+// is then 0 high, and titles, axis numbers and superscripts land on top of each other. So they are fetched here, whole,
+// and put in place before R looks for fonts.
+const FONTS = ['Sans-Regular', 'Sans-Bold', 'Sans-Italic', 'Sans-BoldItalic', 'Serif-Regular', 'Serif-Bold', 'Serif-Italic', 'Serif-BoldItalic', 'SansMono-Regular', 'SansMono-Bold'].map(f => `/usr/share/fonts/Noto${f}.ttf`);
+const FONT_FILES = [...FONTS, '/etc/fonts/fonts.conf', '/var/cache/fontconfig/3830d5c3ddfd5cd38a049b759396e72e-le32d8.cache-9'];
+const getFile = url => fetch(url).then(r => (r.ok ? r.arrayBuffer() : null), () => null);
+
 const listeners = new Set();
 let state = { phase: 'idle', step: 0, steps: 3, label: 'Waiting', detail: '' };
 export const engineState = () => state;
@@ -30,11 +38,13 @@ export function startEngine() {
     const t0 = performance.now();
     emit({ phase: 'loading', step: 1, label: 'Starting R', detail: 'Downloading the R runtime (about 20 MB, cached after the first visit)' });
     const fontsP = Promise.all(Object.entries(AR_FONTS).map(([name, w]) =>
-      fetch(arFontURL(w)).then(r => (r.ok ? r.arrayBuffer() : null), () => null).then(b => [name, b])));
-    const useVendor = await hasVendor();
+      getFile(arFontURL(w)).then(b => [name, b])));
+    const useVendor = await hasVendor(), base = useVendor ? new URL('../webr/', import.meta.url).href : CDN;
+    const filesP = Promise.all(FONT_FILES.map(f => getFile(`${base}vfs${f}`).then(b => [f, b])));
     const { WebR } = await import(useVendor ? VENDOR : CDN + 'webr.js');
-    webR = new WebR({ baseUrl: useVendor ? new URL('../webr/', import.meta.url).href : CDN, repoUrl: useVendor ? new URL('../repo/', import.meta.url).href : REPO, interactive: false });
+    webR = new WebR({ baseUrl: base, repoUrl: useVendor ? new URL('../repo/', import.meta.url).href : REPO, interactive: false });
     await webR.init();
+    for (const [f, b] of await filesP) if (b?.byteLength) { try { await webR.FS.unlink(f); } catch { /* not there */ } await webR.FS.writeFile(f, new Uint8Array(b)); }
     // The Arabic font goes in a fonts folder that has no prebuilt font index (the one in
     // /usr/share/fonts would hide it), before R first looks up fonts.
     try { await webR.FS.mkdir('/home/web_user/fonts'); } catch { /* already there */ }

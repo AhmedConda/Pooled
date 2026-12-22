@@ -249,7 +249,7 @@ export const THEMES = {
     plot: { col_square: '#1b1d22', col_square_lines: '#1b1d22', col_study: '#1b1d22', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', font: 'serif', fontsize: 11, squaresize: 0.7, spacing: 1.1 },
   },
   revman: { name: 'RevMan 5', plot: { layout: 'RevMan5', col_square: '#2a7a2a', col_square_lines: '#2a7a2a', col_diamond: '#000000', col_diamond_lines: '#000000' } },
-  jama: { name: 'JAMA', plot: { layout: 'JAMA', font: 'sans', fontsize: 10 } },
+  jama: { name: 'JAMA', plot: { layout: 'JAMA', font: 'sans', fontsize: 10, squaresize: 0.6 } },
   // Drawn with ggplot2 instead of meta's forest(); these are the defaults of forest_panel() in ggforest.js.
   ggplot: { name: 'ggplot2 navy and red', plot: { layout: 'ggplot', fontsize: 11, digits_pval: 3, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
 };
@@ -288,11 +288,13 @@ export const AUTO_DRIVER = { spacing: 'squaresize', layout: 'plotwidth', fontsiz
 const isAuto = (p, k) => Math.abs(+p[k] - AUTO[k](p)) < 0.006;
 // Another layout. ggplot2 and meta's forest() start from different colours, so colours still at the start
 // of one move to the start of the other; colours you picked stay.
-const GG = THEMES.ggplot.plot;
+const GG = THEMES.ggplot.plot, JAMA_SQUARE = THEMES.jama.plot.squaresize;
 // Where a layout starts: what "Reset" goes back to.
-export const startOf = layout => (layout === 'ggplot' ? { ...PLOT_DEFAULTS, ...GG } : PLOT_DEFAULTS);
+export const startOf = layout => (layout === 'ggplot' ? { ...PLOT_DEFAULTS, ...GG } : layout === 'JAMA' ? { ...PLOT_DEFAULTS, squaresize: JAMA_SQUARE } : PLOT_DEFAULTS);
 export function relayout(p, layout) {
   const out = { ...p, layout }, was = p.layout === 'ggplot', now = layout === 'ggplot';
+  // JAMA's rows are close together: smaller squares, unless you chose a size.
+  const free = isAuto(p, 'squaresize') || (p.layout === 'JAMA' && +p.squaresize === JAMA_SQUARE); if (free) out.squaresize = layout === 'JAMA' ? JAMA_SQUARE : AUTO.squaresize(out);
   if (was !== now) for (const k of Object.keys(GG)) if (k.startsWith('col_') && p[k] === (was ? GG : PLOT_DEFAULTS)[k]) out[k] = (now ? GG : PLOT_DEFAULTS)[k];
   return out;
 }
@@ -353,6 +355,8 @@ export function forestCols(scn, st) {
   return { left: ['studlab', ...data], right: ['effect', 'ci', ...w] };
 }
 const rVec = labs => (labs.some(x => x != null) ? `c(${labs.map(x => (x == null ? 'NA' : rStr(x))).join(', ')})` : null);
+// The effect in JAMA's words, such as "MD (95% CI)".
+const jamaEffect = st => { const L = plotText(st.plot), sm = st.sm; return `${PROP.has(sm) ? L?.prop || 'Proportion' : ['MRAW', 'MLN'].includes(sm) ? L?.mean || 'Mean' : sm} (${L?.ci || '95% CI'})`; };
 function forestLangArgs(scn, st) {
   const p = st.plot, L = plotText(p); if (!L) return [];
   const a = [], lay = p.layout, both = st.common && st.random, sm = st.sm;
@@ -370,7 +374,7 @@ function forestLangArgs(scn, st) {
     if (c === 'w.common') return both ? L.wC : L.weight;
     if (c === 'w.random') return both ? L.wR : L.weight;
     if (c === 'effect') return PROP.has(sm) ? L.prop : null;
-    if (c === 'effect.ci') return lay === 'JAMA' ? `${abbr} (${L.ci})` : revHead;
+    if (c === 'effect.ci') return lay === 'JAMA' ? jamaEffect(st) : revHead;
     return null;
   };
   // Your own leftcols / rightcols in the extra arguments win: labels would no longer line up.
@@ -480,11 +484,21 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj];
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
-  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
-  if (st.labels?.smlab) a.push(`smlab = ${rStr(st.labels.smlab)}`);
+  // Settings you typed under "Extra arguments" win over the ones added here.
+  const jama = p.layout === 'JAMA' && obj === 'm', typed = k => new RegExp(`\\b${k.replace('.', '\\.')}\\s*=`).test(p.extra || '');
+  const add = (k, code) => { if (obj === 'm' && scn && !typed(k)) a.push(code); };
+  // JAMA has no heading over the plot to name the effect, so the axis title does, under the outcome.
+  if (jama) a.push(`xlab = ${rStr([st.labels?.xlab, st.labels?.smlab || jamaEffect(st)].filter(Boolean).join('\n'))}`);
+  else {
+    if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+    if (st.labels?.smlab) a.push(`smlab = ${rStr(st.labels.smlab)}`);
+  }
   const sorts = { effect: 'TE', weight: st.random ? '-w.random' : '-w.common', se: 'seTE', name: 'studlab' };
   if (obj === 'm' && sorts[p.sort]) a.push(`sortvar = ${sorts[p.sort]}`);
   if (p.xlim_lo !== '' && p.xlim_hi !== '' && !Number.isNaN(+p.xlim_lo) && !Number.isNaN(+p.xlim_hi)) a.push(`xlim = c(${+p.xlim_lo}, ${+p.xlim_hi})`);
+  // JAMA's row lines run up to the plot, and forest() starts the plot at the widest interval: leave a margin between them.
+  // (Not for ratios: with limits of its own, forest() prints them unrounded on a log axis.)
+  else if (jama && ['MD', 'SMD', 'RD', 'ASD'].includes(st.sm)) add('xlim', `xlim = c(-1, 1) * 1.08 * max(abs(c(m$lower, m$upper${st.prediction && st.random ? ', m$lower.predict, m$upper.predict' : ''})), na.rm = TRUE)`);
   const at = csv(p.at); if (at.length > 1) a.push(`at = c(${at.join(', ')})`);
   if (p.ref !== '' && !Number.isNaN(+p.ref)) a.push(`ref = ${+p.ref}`);
   if (p.font !== 'sans') a.push(`fontfamily = ${rStr(p.font)}`);
@@ -503,6 +517,12 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (st.prediction) set('col_predict', `col.predict = ${rStr(p.col_predict)}`);
   set('digits', `digits = ${p.digits}`);
   set('digits_pval', `digits.pval = ${p.digits_pval}`);
+  if (['continuous', 'mean'].includes(scn)) add('digits.sd', `digits.sd = ${p.digits}`);
+  // With meta's small gap, a square or an interval at the edge of the plot touches the table.
+  add('colgap.forest', `colgap.forest = "${+(+p.colgap + 0.4).toFixed(2)}cm"`);
+  if (jama && st.prediction && st.random) add('calcwidth.predict', 'calcwidth.predict = TRUE');
+  // Narrow tables: the heterogeneity line goes below the axis, not into it. (meta itself does this for ready-made effects.)
+  if ((scn === 'proportion' || (scn === 'generic' && p.layout === 'RevMan5')) && !jama && p.show_het) add('addrows.below.overall', `addrows.below.overall = ${st.labels?.xlab ? 3 : 2}`);
   if (!p.show_weights && obj === 'm') a.push(st.random && !st.common ? 'weight.study = "same"' : 'weight.study = "same"');
   if (!p.show_het) a.push('hetstat = FALSE');
   if (p.test_overall) a.push('test.overall = TRUE');

@@ -118,7 +118,7 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
   # ---- room for the names and numbers, estimated from their letters
   pt <- 0.8 * base_size
   inches <- function(s, size, bold) vapply(strsplit(enc2utf8(s), ""), function(ch)
-    sum(ifelse(grepl("[A-Z%MWmw]", ch), 0.74, ifelse(grepl("[ .,;:()|Iil'-]", ch), 0.34, 0.57))), 0) * size / 72 * ifelse(bold, 1.07, 1)
+    sum(ifelse(grepl("[A-Z%MWmw]", ch), 0.74, ifelse(grepl("[ .,;:()|Iil'-]", ch), 0.34, ifelse(grepl("[\u0600-\u06ff]", ch), 0.45, 0.57)))), 0) * size / 72 * ifelse(bold, 1.07, 1)
   strong <- d$type %in% c("pooled", "group", "head")
   left <- max(inches(d$label, pt, TRUE)) + 0.2
   right <- max(inches(d$text, pt, strong)) + 0.25

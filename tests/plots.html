@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Plot layouts: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}figure{border:1px solid #ddd;margin:8px 0}figure svg{display:block;max-width:100%;height:auto}</style>
+<h1>Plot layouts: tests</h1><p id="sum">Running…</p><table id="bad"></table><div id="show"></div>
+<script type="module">
+// Draws every plot layout and theme for every kind of data in webR and looks for faults a reader would see: words on
+// top of each other, an axis without numbers, anything drawn over the table, wasted space. About two minutes.
+//   ?cdn        with R and its fonts from the public server, as on the live site. Always run it this way too:
+//               the server compresses the fonts, which a local copy cannot show.
+//   ?show       also puts the plots on this page     ?only=JAMA  one theme     ?none  loads the tools and stops
+// window.pageResult holds the outcome.
+import * as S from '../assets/scenarios.js';
+import * as N from '../assets/engine.js';
+const Q = new URLSearchParams(location.search);
+const { SCENARIOS, PLOT_DEFAULTS, THEMES } = S;
+const table = (scn, rows) => { const c = S.colsOf(scn, {}); return rows.map(r => Object.fromEntries(c.map((k, i) => [k.key, r[i]]))); };
+const look = plot => S.withAuto({ ...PLOT_DEFAULTS, ...plot }, plot);
+window.draw = async (scn, plot, over = {}, rows = SCENARIOS[scn].example.rows) => {
+  const st = { ...S.defaultsFor(scn), scn, common: false, random: true, prediction: true, ...over, plot: look(plot) };
+  st.labels = { ...S.defaultsFor(scn).labels, ...SCENARIOS[scn].example.labels, ...over.labels };
+  const f = await N.fitModel(S.dataFrameCode(scn, table(scn, rows), st), S.modelCode(scn, st)); if (!f.ok) return f;
+  const code = S.forestCode(st, 'm', scn);
+  const r = await (st.plot.layout === 'ggplot' ? N.panelSVG(code) : N.forestSVG(code)); r.code = code; return r;
+};
+window.show = (label, r) => { const f = document.createElement('figure'); f.innerHTML = `<figcaption>${label} · ${r.ok ? `${r.size.w.toFixed(2)} × ${r.size.h.toFixed(2)} in` : r.error}</figcaption>${r.ok ? r.value : ''}`; document.getElementById('show').append(f); return f; };
+// ---- what a reader would call a fault, measured on the drawing itself (points)
+// Words are measured by the size R gave them; lines and shapes by the browser.
+window.measure = r => {
+  const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px'; host.innerHTML = r.value; document.body.append(host);
+  const svg = host.querySelector('svg'), [, , W, H] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  const st = e => e.getAttribute('style') || '';
+  const texts = [...svg.querySelectorAll('text')].filter(e => e.textContent.trim() && !/rotate/.test(e.getAttribute('transform') || '')).map(e => {
+    const fs = +(/font-size: ([\d.]+)px/.exec(st(e)) || [])[1], w = parseFloat(e.getAttribute('textLength')) || 0, x = +e.getAttribute('x'), y = +e.getAttribute('y'), an = e.getAttribute('text-anchor');
+    const l = x - (an === 'middle' ? w / 2 : an === 'end' ? w : 0); return { s: e.textContent.trim(), l, r: l + w, t: y - 0.72 * fs, b: y + 0.05 * fs, fs, y };
+  });
+  const shapes = [...svg.querySelectorAll('rect,line,polyline,polygon,circle,path')].filter(e => !e.closest('defs,clipPath')).map(e => {
+    const b = e.getBBox(), cs = getComputedStyle(e); return { tag: e.tagName, l: b.x, r: b.x + b.width, t: b.y, b: b.y + b.height, fill: cs.fill, stroke: cs.stroke };
+  }).filter(b => !(b.r - b.l > W - 2 && b.b - b.t > H - 2));
+  host.remove();
+  const ink = [...texts, ...shapes], hit = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.75 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.75;
+  const clash = []; texts.forEach((a, i) => texts.slice(i + 1).forEach(b => { if (hit(a, b)) clash.push(`${a.s} / ${b.s}`); }));
+  // A line drawn through words: flat lines have no height of their own, so they get a little.
+  const through = []; shapes.forEach(a => { const f = { ...a, t: a.t - 0.5, b: a.b + 0.5, l: a.l - 0.5, r: a.r + 0.5 }; texts.forEach(b => { if (hit(f, b)) through.push(`${a.tag} over ${b.s}`); }); });
+  return { W, H, texts, shapes, clash, through, room: { l: Math.min(...ink.map(b => b.l)), r: W - Math.max(...ink.map(b => b.r)), t: Math.min(...ink.map(b => b.t)), b: H - Math.max(...ink.map(b => b.b)) } };
+};
+window.S = S; window.N = N; window.THEMES = THEMES; window.up = true;
+
+let pass = 0; const fails = [], sum = document.getElementById('sum');
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const colour = c => { const m = /^#(..)(..)(..)$/.exec(c); return `rgb(${m.slice(1).map(x => parseInt(x, 16)).join(', ')})`; };
+const number = /^[-−–]?\d+(\.\d+)?$/;
+if (!Q.has('none')) try {
+  await N.startEngine();
+  // The cause of the worst faults: with a font cut short, R takes every letter to be 0 high.
+  const letters = await N.results(`{ all <- systemfonts::system_fonts(); lapply(split(all$path, seq_along(all$path)), function(p) list(p, systemfonts::glyph_info("M", path = p, size = 12)$height)) }`);
+  for (const [p, h] of Object.values(letters.value)) check(`letters have a height in ${p.split('/').pop()}`, h, '> 5', h > 5);
+  const look1 = (label, r, { plot = {}, scn }) => {
+    check(`${label}: drawn`, r.ok ? '' : r.error, ''); if (!r.ok) return; if (Q.has('show')) show(label, r);
+    const m = measure(r), gg = plot.layout === 'ggplot', p = { ...PLOT_DEFAULTS, ...plot };
+    check(`${label}: no words on top of words`, m.clash, []);
+    check(`${label}: nothing drawn over words`, [...new Set(m.through)].slice(0, 4), []);
+    // the axis numbers: the lowest row that holds only numbers and has at least two of them
+    const rows = {}; m.texts.filter(t => number.test(t.s) && t.fs > 0.74 * Math.max(...m.texts.map(x => x.fs))).forEach(t => { (rows[Math.round(t.y)] ||= []).push(t); });
+    const axisY = Math.max(...Object.keys(rows).filter(y => rows[y].length > 1).map(Number)), axis = rows[axisY] || [];
+    check(`${label}: at least three numbers on the axis`, axis.length, '3 or more', axis.length >= 3);
+    check(`${label}: short numbers on the axis`, axis.map(t => t.s).filter(x => x.length > 6), []);
+    const bar = m.shapes.filter(s => (s.fill === colour(p.col_predict) || s.stroke === colour(p.col_predict)) && s.b - s.t < 9 && s.r - s.l > 4).sort((a, b) => (b.r - b.l) - (a.r - a.l))[0];
+    check(`${label}: the prediction interval is drawn`, !!bar, true);
+    if (bar) { const left = m.texts.filter(t => t.r < (axis[0]?.l ?? 1e9) + 30 && t.b > bar.t - 3 && t.t < bar.b + 3).map(t => t.r); check(`${label}: with room between it and the table`, left.length ? +(bar.l - Math.max(...left)).toFixed(1) : null, '4 or more', !left.length || bar.l - Math.max(...left) >= 4); }
+    if (bar && p.layout === 'JAMA' && scn === 'continuous') { const lines = m.shapes.filter(s => s !== bar && s.b - s.t < 2 && s.l < bar.l - 2 && s.r <= bar.l + 1).map(s => s.r); check(`${label}: with room between it and the row lines`, lines.length ? +(bar.l - Math.max(...lines)).toFixed(1) : null, '3 or more', lines.length > 0 && bar.l - Math.max(...lines) >= 3); }
+    const { l, r: right, t, b } = m.room; check(`${label}: no wide empty edges`, [l, right, t, b].map(Math.round), 'about 3 to 34', [l, right].every(x => x >= 3 && x <= 34) && [t, b].every(x => x >= 3) && Math.min(t, b) <= 14);
+    if (['continuous', 'mean'].includes(scn) && !gg && p.layout !== 'JAMA') check(`${label}: SDs as precise as the means`, m.texts.filter(x => /^\d+\.\d{3,}$/.test(x.s)).map(x => x.s), []);
+    if (p.layout === 'JAMA') { const below = m.texts.filter(x => x.y > axisY + 2 && x.l > (axis[0]?.l ?? 0) - 60).map(x => x.s).join(' '); check(`${label}: the axis says which effect it shows`, below, 'names the effect', (scn !== 'continuous' || /QRS/.test(below)) && /\(.*(CI|GA|فترة)/.test(below)); }
+  };
+  for (const [k, v] of Object.entries(THEMES)) { if (Q.get('only') && Q.get('only') !== v.name && Q.get('only') !== k) continue;
+    for (const scn of ['binary', 'continuous', 'proportion', 'mean', 'generic']) { sum.textContent = `Drawing ${v.name}, ${scn}…`; look1(`${v.name}, ${scn}`, await draw(scn, v.plot), { plot: v.plot, scn }); } }
+  for (const [k, lang] of [['meta', 'tr'], ['jama', 'tr'], ['revman', 'tr'], ['ggplot', 'tr'], ['meta', 'ar'], ['jama', 'ar'], ['ggplot', 'ar']]) { const plot = { ...THEMES[k].plot, plot_lang: lang }; look1(`${THEMES[k].name}, in ${lang}`, await draw('continuous', plot), { plot, scn: 'continuous' }); }
+  // Three small studies that disagree: the prediction interval is far wider than any of them.
+  const wild = [['Small A 2019', 0.3, 0.15, 0.6], ['Small B 2020', 1.4, 0.7, 2.8], ['Small C 2021', 3.1, 1.6, 6.0]];
+  for (const k of ['meta', 'revman', 'jama', 'ggplot']) look1(`${THEMES[k].name}, a very wide prediction interval`, await draw('generic', THEMES[k].plot, {}, wild), { plot: THEMES[k].plot, scn: 'generic' });
+} catch (e) { check('the page', `crashed: ${e.message}`, 'no crash'); }
+if (!Q.has('none')) {
+  sum.textContent = `${pass} passed, ${fails.length} failed. DONE`;
+  document.getElementById('bad').innerHTML = fails.map(f => `<tr>${f.map(c => `<td>${c.replace(/[&<]/g, x => ({ '&': '&amp;', '<': '&lt;' }[x]))}</td>`).join('')}</tr>`).join('');
+  window.pageResult = { pass, fails };
+}
+</script></html>

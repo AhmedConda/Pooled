@@ -329,9 +329,9 @@ table.data{border-collapse:collapse;width:100%;font-size:14px}
 .plot-meta{font-size:13px;color:var(--mute)}
 .result-plate{padding:12px;overflow:auto}
 .plot-host{min-height:200px;display:grid;place-items:center}
+.plot-host:has(> svg){min-height:0}
 .plot-host svg{display:block;width:100%;height:auto;max-width:100%;cursor:zoom-in}
-.result-plate{position:relative}
-.plate-zoom{position:absolute;top:8px;inset-inline-end:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #d8d2c6;border-radius:999px;background:rgba(255,255,255,.92);color:#2a2620;font:600 12.5px var(--sans);cursor:pointer;opacity:.8;transition:opacity .15s,border-color .15s;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.plate-zoom{display:flex;width:fit-content;margin:0 0 8px auto;align-items:center;gap:6px;padding:5px 10px;border:1px solid #d8d2c6;border-radius:999px;background:rgba(255,255,255,.92);color:#2a2620;font:600 12.5px var(--sans);cursor:pointer;opacity:.8;transition:opacity .15s,border-color .15s;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .plate-zoom:hover,.plate-zoom:focus-visible,.result-plate:hover .plate-zoom{opacity:1}
 .plate-zoom:hover{border-color:#2a2620}
 .plate-zoom:focus-visible{outline:2px solid var(--acc);outline-offset:2px}

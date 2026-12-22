@@ -124,39 +124,36 @@ pooled_forest_size <- function(call_text) {
   v <- as.numeric(strsplit(gsub("[^0-9. ]", "", mb), " +")[[1]])
   v <- v[!is.na(v)]
   size <- list(w = v[3] / 72, h = v[4] / 72)
-  # forest() works out the page size with R's standard PDF device. It cannot measure
-  # Arabic or Turkish letters, so labels in those languages can spill past the sides, and
-  # with larger text its height leaves no room for the axis title, which falls off the
-  # bottom. Draw once, measure what spills over each edge, and enlarge the page to fit
-  # (meta centres the plot on the page, so each spill is added on both sides).
-  sp <- pooled_text_spill(call_text, size$w, size$h)
-  if (sp$x > 0) size$w <- size$w + 2 * sp$x / 72 + 0.05
-  if (sp$y > 0) size$h <- size$h + 2 * sp$y / 72 + 0.05
+  # That size does not fit what is drawn: forest() cannot measure Arabic or Turkish letters, and leaves no room for the
+  # axis title with larger text but a wide empty band elsewhere. So the plot is drawn once, measured, and the page set to
+  # leave a small margin. forest() centres the plot on the page, so both sides always change by the same amount.
+  ink <- pooled_ink(call_text, size$w, size$h)
+  if (!is.null(ink)) {
+    x <- min(ink$left, ink$right); y <- min(ink$top, ink$bottom)
+    size$w <- size$w + 2 * (12 - x) / 72
+    size$h <- size$h + 2 * (min(max(y, 5), 10) - y) / 72
+  }
   size
 }
 
-# How far (in points) the text of a plot reaches past the left or right edge (x),
-# and past the top or bottom edge (y).
-pooled_text_spill <- function(call_text, w, h) {
+# The empty space (in points) at each edge of a plot: negative where something falls off the page. NULL if it cannot be read.
+pooled_ink <- function(call_text, w, h) {
   svg <- pooled_svg(call_text, w, h)
-  tags <- regmatches(svg, gregexpr("<text [^>]*>", svg))[[1]]
-  if (!length(tags)) return(list(x = 0, y = 0))
-  num <- function(re, def = 0) { v <- ifelse(grepl(re, tags), sub(paste0(".*", re, ".*"), "\\1", tags), def); suppressWarnings(as.numeric(v)) }
-  x <- num("x='([-0-9.]+)'")
-  y <- num("y='([-0-9.]+)'")
-  fs <- num("font-size: ([0-9.]+)px", 12)
-  len <- num("textLength='([0-9.]+)px'")
-  anchor <- ifelse(grepl("text-anchor: middle", tags), 0.5, ifelse(grepl("text-anchor: end", tags), 1, 0))
-  # Rotated text (a vertical axis title) is left to the plot itself.
-  flat <- !grepl("rotate\\(", tags)
-  left <- x - anchor * len
-  right <- left + len
-  # y is the baseline: capitals rise about 0.8 of the font size above it, descenders drop about 0.25 below.
-  top <- y - 0.8 * fs
-  bottom <- y + 0.25 * fs
-  sx <- max(0, -min(left[flat], na.rm = TRUE), max(right[flat], na.rm = TRUE) - w * 72)
-  sy <- max(0, -min(top[flat], na.rm = TRUE), max(bottom[flat], na.rm = TRUE) - h * 72)
-  list(x = if (is.finite(sx)) sx else 0, y = if (is.finite(sy)) sy else 0)
+  tags <- regmatches(svg, gregexpr("<(text|rect|line|circle|polygon|polyline) [^>]*>", svg))[[1]]
+  tags <- tags[!grepl("rotate\\(|width='100%'", tags)]
+  num <- function(tag, re, def = 0) { hit <- regmatches(tag, regexpr(re, tag)); if (length(hit)) as.numeric(gsub("[^-0-9.]", "", sub("^[^=:]*[=:]", "", hit))) else def }
+  box <- lapply(tags, function(g) switch(sub("^<([a-z]+) .*", "\\1", g),
+    text = { len <- num(g, "textLength='[0-9.]+"); fs <- num(g, "font-size: [0-9.]+", 12); x <- num(g, " x='[-0-9.]+"); y <- num(g, " y='[-0-9.]+")
+      x <- x - len * (if (grepl("text-anchor(: |=')middle", g)) 0.5 else if (grepl("text-anchor(: |=')end", g)) 1 else 0)
+      c(x, x + len, y - 0.8 * fs, y + 0.25 * fs) },
+    rect = { x <- num(g, " x='[-0-9.]+"); y <- num(g, " y='[-0-9.]+"); r <- c(x, x + num(g, " width='[0-9.]+"), y, y + num(g, " height='[0-9.]+")); if (r[2] - r[1] > 72 * w - 2 && r[4] - r[3] > 72 * h - 2) NULL else r },
+    line = c(range(num(g, "x1='[-0-9.]+"), num(g, "x2='[-0-9.]+")), range(num(g, "y1='[-0-9.]+"), num(g, "y2='[-0-9.]+"))),
+    circle = { x <- num(g, "cx='[-0-9.]+"); y <- num(g, "cy='[-0-9.]+"); r <- num(g, " r='[0-9.]+"); c(x - r, x + r, y - r, y + r) },
+    { xy <- as.numeric(strsplit(trimws(sub(".*points='([^']*)'.*", "\\1", g)), "[ ,]+")[[1]]); i <- seq_along(xy) %% 2 == 1; c(range(xy[i]), range(xy[!i])) }))
+  box <- do.call(rbind, box)
+  if (!is.null(box)) box <- box[stats::complete.cases(box), , drop = FALSE]
+  if (is.null(box) || !nrow(box)) return(NULL)
+  list(left = min(box[, 1]), right = 72 * w - max(box[, 2]), top = min(box[, 3]), bottom = 72 * h - max(box[, 4]))
 }
 
 pooled_svg <- function(call_text, w, h) {

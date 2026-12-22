@@ -279,14 +279,14 @@ export function captureWords(p, { row, arm }, text, mark) {
 }
 
 // ---- the day each number was entered or last changed, for the extraction report (report.js)
-// p.dated: 'row/arm/key' → { v, on: 'YYYY-MM-DD', ai: whether AI read it }. It counts only while the cell still holds its v.
+// p.dated: 'row/arm/key' → { v, on: 'YYYY-MM-DD' }. It counts only while the cell still holds its v.
 // A number saved before Pooled kept dates has none, and never gets one by itself.
 export const today = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
 export const numbersOf = p => Object.fromEntries(p.rows.flatMap(r => Object.entries(r.cells).flatMap(([a, c]) => ['mean', 'sd', 'n', 'event'].filter(k => c[k]).map(k => [spot(r.id, a, k), c[k]]))));
 // was: the numbers before this change. Dates the ones that differ, drops the dates of those that went, and returns the numbers now.
 export function stamp(p, was, on) {
   const now = numbersOf(p), dated = {};
-  for (const id in now) { const e = p.dated?.[id]; if (e && e.v === now[id]) dated[id] = e; else if (was[id] !== now[id]) dated[id] = { v: now[id], on, ai: false }; }
+  for (const id in now) { const e = p.dated?.[id]; if (e && e.v === now[id]) dated[id] = { v: e.v, on: e.on }; else if (was[id] !== now[id]) dated[id] = { v: now[id], on }; }
   if (Object.keys(dated).length) p.dated = dated; else delete p.dated; return now;
 }
 // Numbers taken from the paper again are dated again, also when they are the same.

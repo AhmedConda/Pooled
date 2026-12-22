@@ -306,10 +306,6 @@ en: Pooled could not read: {list}
 tr: Pooled şunu okuyamadı: {list}
 ar: لم يتمكن Pooled من قراءة: {list}
 
-en: Read with AI: {list}
-tr: Yapay zekâ ile okundu: {list}
-ar: قُرئ بالذكاء الاصطناعي: {list}
-
 en: Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.
 tr: Başlangıç: ortalama {m0}, SS {s0}. Son: ortalama {m1}, SS {s1}. r = {r}.
 ar: البداية: المتوسط {m0}، والانحراف المعياري {s0}. النهاية: المتوسط {m1}، والانحراف المعياري {s1}. r = {r}.
@@ -374,10 +370,3 @@ en: No date was recorded for {k} of {n} numbers.
 tr: Tarihi kaydedilmeyen sayılar: {k} / {n}.
 ar: الأرقام التي لم يُسجَّل لها تاريخ: {k} من {n}.
 
-en: AI in Pooled read {k} of {n} numbers.
-tr: Pooled'daki yapay zekânın okuduğu sayılar: {k} / {n}.
-ar: الأرقام التي قرأها الذكاء الاصطناعي في Pooled: {k} من {n}.
-
-en: Pooled used no AI to read these numbers.
-tr: Pooled bu sayıları okumak için yapay zekâ kullanmadı.
-ar: لم يستخدم Pooled الذكاء الاصطناعي لقراءة هذه الأرقام.

@@ -302,12 +302,12 @@ await step('a change from baseline and final values', () => {
 });
 await step('the day each number was entered', () => {
   const kept = structuredClone(saved), d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'), dated = () => saved.p.dated || {}; saved = null; start(); act('example');
-  const id = saved.p.rows[0].id; check('pasted numbers have today', [dated()[`${id}/a/mean`], Object.keys(dated()).length], [{ v: '2.09', on: today, ai: false }, 26]);
+  const id = saved.p.rows[0].id; check('pasted numbers have today', [dated()[`${id}/a/mean`], Object.keys(dated()).length], [{ v: '2.09', on: today }, 26]);
   delete saved.p.dated; start(); const old = structuredClone(saved.p); type($('tr[data-row] [data-f="time"]'), 'Later'); check('a table saved earlier stays without dates', saved.p.dated, undefined);
-  type(cell(0, 'a.mean'), '7'); check('a number changed in it gets one', dated(), { [`${id}/a/mean`]: { v: '7', on: today, ai: false } });
+  type(cell(0, 'a.mean'), '7'); check('a number changed in it gets one', dated(), { [`${id}/a/mean`]: { v: '7', on: today } });
   act('undo'); check('undo gives back the number with no date', [cell(0, 'a.mean').value, saved.p.dated], ['2.09', undefined]);
   page.load(structuredClone(old)); check('opening a table does not date it', saved.p.dated, undefined);
-  $('[data-row] [data-f="a.mean"]').focus(); page.put('2.09', false, { doc: 'd', page: 1, label: '5', turn: 0, x: 0, y: 0, w: 1, h: 1, place: 'Table 2', line: '2.09 (5.93)' }); check('the same number taken from the paper is dated today', dated(), { [`${id}/a/mean`]: { v: '2.09', on: today, ai: false } });
+  $('[data-row] [data-f="a.mean"]').focus(); page.put('2.09', false, { doc: 'd', page: 1, label: '5', turn: 0, x: 0, y: 0, w: 1, h: 1, place: 'Table 2', line: '2.09 (5.93)' }); check('the same number taken from the paper is dated today', dated(), { [`${id}/a/mean`]: { v: '2.09', on: today } });
   saved = kept; start();
 });
 await step('saving', () => {

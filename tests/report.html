@@ -32,16 +32,17 @@ const all = r => r.outcomes.flatMap(o => o.rows), row = (r, study, arm) => all(r
 await step('dates', () => {
   const p = sample(), was = X.numbersOf(p); check('every number has a place', [Object.keys(was).length, was['r1/a/mean'], was['r3/b/event']], [16, '4', '5']);
   X.stamp(p, was, TODAY); check('numbers saved earlier get no date', p.dated, undefined); check('and no field is left behind', 'dated' in p, false);
-  p.rows[0].cells.a.mean = '4.2'; let now = X.stamp(p, was, TODAY); check('a changed number gets the day, and that no AI was used', p.dated, { 'r1/a/mean': { v: '4.2', on: TODAY, ai: false } });
+  p.rows[0].cells.a.mean = '4.2'; let now = X.stamp(p, was, TODAY); check('a changed number gets the day', p.dated, { 'r1/a/mean': { v: '4.2', on: TODAY } });
   now = X.stamp(p, now, '2027-01-05'); check('the day stays while the number does', p.dated['r1/a/mean'].on, TODAY);
-  p.rows[0].cells.a.mean = '4.3'; now = X.stamp(p, now, '2027-01-05'); check('another number, another day', p.dated['r1/a/mean'], { v: '4.3', on: '2027-01-05', ai: false });
+  p.dated['r1/a/mean'].ai = false; X.stamp(p, now, TODAY); check('nothing else is kept with it', p.dated['r1/a/mean'], { v: '4.2', on: TODAY });
+  p.rows[0].cells.a.mean = '4.3'; now = X.stamp(p, now, '2027-01-05'); check('another number, another day', p.dated['r1/a/mean'], { v: '4.3', on: '2027-01-05' });
   p.rows[0].cells.a.mean = ''; now = X.stamp(p, now, '2027-01-05'); check('no number, no date', p.dated, undefined);
   p.rows[1].cells.a.n = '32'; now = X.stamp(p, now, TODAY); p.rows.splice(1, 1); X.stamp(p, now, TODAY); check('a deleted row takes its dates with it', p.dated, undefined);
   const q = sample(), w = X.numbersOf(q); X.renew(q, w, 'r1', 'a', ['mean', 'sd']); X.stamp(q, w, TODAY); check('taken again from the paper: dated, though the number is the same', Object.keys(q.dated), ['r1/a/mean', 'r1/a/sd']);
   check('a dated table still opens', !!X.valid(JSON.parse(JSON.stringify(q))), true); check('and an old one', !!X.valid(sample()), true);
 });
 await step('what the report says of a number', () => {
-  const p = sample(); p.dated = { 'r1/a/mean': { v: '4', on: '2026-12-20', ai: false }, 'r1/a/sd': { v: '3.1', on: '2026-12-20', ai: false }, 'r1/a/n': { v: '40', on: '2026-12-20', ai: false }, 'r1/b/mean': { v: '-2', on: '2026-12-21', ai: false }, 'r2/a/mean': { v: '99', on: '2026-12-21', ai: false } };
+  const p = sample(); p.dated = { 'r1/a/mean': { v: '4', on: '2026-12-20' }, 'r1/a/sd': { v: '3.1', on: '2026-12-20' }, 'r1/a/n': { v: '40', on: '2026-12-20' }, 'r1/b/mean': { v: '-2', on: '2026-12-21' }, 'r2/a/mean': { v: '99', on: '2026-12-21' } };
   const r = R.provenance(p, opts), a = row(r, 'Ash 2020', 'Intervention'), b = row(r, 'Ash 2020', 'Control');
   check('every outcome', r.outcomes.map(o => [o.label, o.rows.length]), [['Pain', 4], ['Nausea', 2]]);
   check('the numbers as typed', a.numbers, [['Mean', '4'], ['SD', '3.1'], ['n', '40']]); check('the time point', a.time, 'At 24 h');
@@ -66,16 +67,16 @@ await step('checks and reasons', () => {
   const s = R.provenance(p, opts).summary.join(' '), f = C.runChecks(p); check('counted', s.includes(`Warnings from the automatic checks in Pooled: ${f.length} (kept with a written reason: ${f.filter(x => x.kept).length}; still open: ${f.filter(x => !x.kept).length}).`), true);
 });
 await step('summary', () => {
-  const p = sample(); p.dated = { 'r1/a/mean': { v: '4', on: '2026-12-20', ai: false }, 'r1/a/sd': { v: '3.1', on: '2026-12-22', ai: false } }; const s = R.provenance(p, opts).summary, has = x => s.some(l => l === x) || s;
+  const p = sample(); p.dated = { 'r1/a/mean': { v: '4', on: '2026-12-20' }, 'r1/a/sd': { v: '3.1', on: '2026-12-22' } }; const s = R.provenance(p, opts).summary, has = x => s.some(l => l === x) || s;
   check('what was extracted', has('Outcome data were recorded in the Pooled extraction table (studies: 3; outcomes: 2; numbers: 16).'), true);
   check('sources', has('A source (page, table, figure or quoted text) was recorded for 13 of 16 numbers.'), true);
   check('conversions, by method', has('A result here is the data of one arm at one time point. Pooled worked out 3 of 6 results from other statistics: Luo / Wan (1), change from baseline and final values (1), % × n (1).'), true);
   check('graphs', has('Results read from a graph: 1 of 6.'), true); check('assumed r', has('The correlation between baseline and final values was assumed for 1 of 6 results (r = 0.5).'), true);
   check('dates', [has('Numbers were entered or last changed from 2026-12-20 to 2026-12-22.'), has('No date was recorded for 14 of 16 numbers.')], [true, true]);
-  check('AI', has('Pooled used no AI to read these numbers.'), true); p.dated['r1/a/mean'].ai = true; check('AI, once there is some', R.provenance(p, opts).summary.includes('AI in Pooled read 1 of 16 numbers.'), true); check('marked by the number', row(R.provenance(p, opts), 'Ash 2020', 'Intervention').method.at(-1), 'Read with AI: Mean');
+  check('AI is not mentioned: Pooled has none', /\bAI\b/.test(JSON.stringify(R.provenance(p, opts))) || [...used].some(s => /\bAI\b/.test(s)), false);
   check('nothing about a second person or verification', /verif|independent|two (people|review)|duplicate/i.test(s.join(' ')), false);
-  const clean = X.empty(); clean.outcomes = [{ id: 'o1', name: 'Pain', kind: 'mean' }]; clean.studies = [{ name: 'Ash', info: {} }]; clean.rows = [{ id: 'r1', study: 'Ash', outcome: 'o1', time: '', cells: { a: { mean: '3', sd: '1', n: '20', src: { page: '2' } } } }]; clean.dated = Object.fromEntries([['mean', '3'], ['sd', '1'], ['n', '20']].map(([k, v]) => [`r1/a/${k}`, { v, on: TODAY, ai: false }]));
-  check('a table with little to say', R.provenance(clean, opts).summary, ['Outcome data were recorded in the Pooled extraction table (studies: 1; outcomes: 1; numbers: 3).', 'A source (page, table, figure or quoted text) was recorded for 3 of 3 numbers.', 'The automatic checks in Pooled gave no warnings.', `Numbers were entered or last changed on ${TODAY}.`, 'Pooled used no AI to read these numbers.']);
+  const clean = X.empty(); clean.outcomes = [{ id: 'o1', name: 'Pain', kind: 'mean' }]; clean.studies = [{ name: 'Ash', info: {} }]; clean.rows = [{ id: 'r1', study: 'Ash', outcome: 'o1', time: '', cells: { a: { mean: '3', sd: '1', n: '20', src: { page: '2' } } } }]; clean.dated = Object.fromEntries([['mean', '3'], ['sd', '1'], ['n', '20']].map(([k, v]) => [`r1/a/${k}`, { v, on: TODAY }]));
+  check('a table with little to say', R.provenance(clean, opts).summary, ['Outcome data were recorded in the Pooled extraction table (studies: 1; outcomes: 1; numbers: 3).', 'A source (page, table, figure or quoted text) was recorded for 3 of 3 numbers.', 'The automatic checks in Pooled gave no warnings.', `Numbers were entered or last changed on ${TODAY}.`]);
 });
 
 // ---- the Word file: read back from the zip, and parsed as XML

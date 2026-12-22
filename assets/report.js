@@ -23,11 +23,11 @@ export function provenance(p, opts) {
     const label = o.kind === 'event' && p.outcomes.some(y => y !== o && same(y.name) === same(o.name)) ? t('{name} (events)', { name: o.name }) : plain(o.name), rows = [];
     for (const r of p.rows.filter(r => r.outcome === o.id)) for (const a of p.arms.filter(a => filled(r.cells[a.id]))) {
       const c = r.cells[a.id], s = c.src || {}, keys = KEYS[o.kind].filter(k => c[k]); if (!keys.length) continue;
-      const name = k => t(LABEL[k]), days = keys.map(k => day(entry(r, a, k))), ai = keys.filter(k => entry(r, a, k)?.ai === true), odd = keys.filter(k => typeof readNumber(c[k], k === 'n' || k === 'event') !== 'number' || !Number.isFinite(readNumber(c[k], k === 'n' || k === 'event')));
+      const name = k => t(LABEL[k]), days = keys.map(k => day(entry(r, a, k))), odd = keys.filter(k => typeof readNumber(c[k], k === 'n' || k === 'event') !== 'number' || !Number.isFinite(readNumber(c[k], k === 'n' || k === 'event')));
       rows.push({
         outcome: label, study: plain(r.study) || t('No study name'), time: plain(r.time), arm: plain(arm(a)), numbers: keys.map(k => [name(k), plain(c[k])]),
-        page: plain(s.page), place: plain(s.place), quote: plain(s.quote), sourced: sourced(c), by: plain(s.by), graph: !!s.fig, r: s.ra ? plain(s.r) : null, days, ai: ai.length,
-        method: [plain(s.how) || (s.by ? plain(s.by) : ''), s.r && s.s0 && s.s1 ? t('Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.', { m0: s.m0, s0: s.s0, m1: s.m1, s1: s.s1, r: s.r }) : '', ai.length ? t('Read with AI: {list}', { list: ai.map(name).join(sep) }) : ''].filter(Boolean),
+        page: plain(s.page), place: plain(s.place), quote: plain(s.quote), sourced: sourced(c), by: plain(s.by), graph: !!s.fig, r: s.ra ? plain(s.r) : null, days,
+        method: [plain(s.how) || (s.by ? plain(s.by) : ''), s.r && s.s0 && s.s1 ? t('Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.', { m0: s.m0, s0: s.s0, m1: s.m1, s1: s.s1, r: s.r }) : ''].filter(Boolean),
         assumptions: [s.ra && t('r = {r} was assumed, not taken from a study.', { r: s.r }), /^Luo/.test(s.by || '') && t('These formulas assume data that are close to a normal distribution.'), s.skew && t('The median and its limits looked skewed (Shi 2023 test).'), s.by === '% × n' && t('The number of events was rounded to a whole number.')].filter(Boolean),
         checks: [...flags.filter(f => f.cells.some(q => q[0] === r.id && (!q[1] || q[1] === a.id))).map(f => `${t(CHECKS[f.code].title)}: ${t(...f.text)} ${f.kept ? t('Kept: {reason}', { reason: f.kept }) : t('Still open.')}`), ...(odd.length ? [t('Pooled could not read: {list}', { list: odd.map(k => c[k]).join('; ') })] : [])],
         dates: days.every(d => !d) ? [t('Not recorded')] : new Set(days).size === 1 ? [days[0]] : keys.map((k, i) => `${name(k)}: ${days[i] || t('not recorded')}`),
@@ -44,14 +44,13 @@ function summary(p, all, outcomes, flags, t, sep) {
   const studies = new Set(p.rows.filter(r => r.study && p.arms.some(a => filled(r.cells[a.id]))).map(r => r.study)).size;
   out.push(t('Outcome data were recorded in the Pooled extraction table (studies: {s}; outcomes: {o}; numbers: {n}).', { s: studies, o: outcomes.length, n }), t('A source (page, table, figure or quoted text) was recorded for {k} of {n} numbers.', { k: count(all.filter(r => r.sourced)), n }));
   for (const r of all) if (r.by) { const k = /^r = /.test(r.by) ? t('change from baseline and final values') : r.by; by.set(k, (by.get(k) || 0) + 1); }
-  const worked = all.filter(r => r.by).length, graphs = all.filter(r => r.graph).length, assumed = all.filter(r => r.r !== null), days = all.flatMap(r => r.days).filter(Boolean).sort(), ai = all.reduce((k, r) => k + r.ai, 0), kept = flags.filter(f => f.kept).length;
+  const worked = all.filter(r => r.by).length, graphs = all.filter(r => r.graph).length, assumed = all.filter(r => r.r !== null), days = all.flatMap(r => r.days).filter(Boolean).sort(), kept = flags.filter(f => f.kept).length;
   if (worked) out.push(t('A result here is the data of one arm at one time point. Pooled worked out {k} of {n} results from other statistics: {list}.', { k: worked, n: of, list: [...by].map(([m, k]) => `${m} (${k})`).join(sep) }));
   if (graphs) out.push(t('Results read from a graph: {k} of {n}.', { k: graphs, n: of }));
   if (assumed.length) out.push(t('The correlation between baseline and final values was assumed for {k} of {n} results ({list}).', { k: assumed.length, n: of, list: [...new Set(assumed.map(r => `r = ${r.r}`))].join(sep) }));
   out.push(flags.length ? t('Warnings from the automatic checks in Pooled: {n} (kept with a written reason: {k}; still open: {o}).', { n: flags.length, k: kept, o: flags.length - kept }) : t('The automatic checks in Pooled gave no warnings.'));
   if (days.length) out.push(days[0] === days.at(-1) ? t('Numbers were entered or last changed on {a}.', { a: days[0] }) : t('Numbers were entered or last changed from {a} to {b}.', { a: days[0], b: days.at(-1) }));
   if (days.length < n) out.push(t('No date was recorded for {k} of {n} numbers.', { k: n - days.length, n }));
-  out.push(ai ? t('AI in Pooled read {k} of {n} numbers.', { k: ai, n }) : t('Pooled used no AI to read these numbers.'));
   return out;
 }
 

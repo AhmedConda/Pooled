@@ -212,10 +212,6 @@ en: What the paper says
 tr: Makalede yazan
 ar: ما يذكره البحث
 
-en: Copy the words or numbers exactly.
-tr: Sözcükleri veya sayıları aynen kopyalayın.
-ar: انسخ الكلمات أو الأرقام كما هي.
-
 en: How you got these numbers
 tr: Bu sayıları nasıl elde ettiniz?
 ar: كيف حصلت على هذه الأرقام؟

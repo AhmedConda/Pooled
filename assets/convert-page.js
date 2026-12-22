@@ -2,6 +2,8 @@
 // it reads what is typed, says what is wrong and where, and shows the result as you type.
 // tests/convert-page.html drives it with R's test cases.
 import * as C from './convert.js';
+import { readPaper, toCard } from './paper.js';
+import { paperBox } from './paper-box.js';
 
 // ---- reading numbers as people type them: 4.2, 4,2, 1,234.5, −3, ٤٫٥
 // null for an empty box, NaN for something that is not a number, 'ambiguous' for 1,234
@@ -313,6 +315,7 @@ export function initConvert({ host, t, copy, runR, store }) {
   if (!st.v || typeof st.v !== 'object') st.v = {};
   let card = CARDS.find(c => c.id === st.card) || CARDS[0];
   const done = new Set();                    // boxes you have left at least once: only these show messages
+  const box = paperBox(t); let said = '', answers = {}, reading = { state: 'empty' };   // the words from the paper, and what was answered about them
   const fromR = new Map(); let running = null, failed = null, starting = true;
 
   // What is typed in a card. Anything saved that no longer makes sense falls back to the default.
@@ -360,11 +363,26 @@ export function initConvert({ host, t, copy, runR, store }) {
     update();
   }
   function draw() {
-    host.innerHTML = `<div class="cv">
+    host.innerHTML = `<section class="card cv-paper"><div class="f"><label for="cv-paper">${T('What the paper says')}</label><textarea id="cv-paper" data-paper rows="1" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="cv-paper-h">${esc(said)}</textarea>
+      <small class="cv-hint" id="cv-paper-h">${T('Type or paste a result, such as 4 (2–6) or HR 0.72 (95% CI 0.55–0.94). Pooled finds the right calculator and fills it in. Or choose one yourself below.')}</small></div><div class="pb" aria-live="polite"></div></section>
+      <div class="cv">
       <nav class="cv-menu" aria-label="${T('Conversions')}">${GROUPS.map(g => `<p class="tg-h">${T(g)}</p>${CARDS.filter(c => c.group === g).map(c => `<button type="button" data-card="${c.id}"><span>${T(c.title)}</span><small>${T(c.to)}</small></button>`).join('')}`).join('')}</nav>
       <div class="f cv-pick"><label for="cv-pick">${T('What does the paper give?')}</label><select id="cv-pick" data-pick>${GROUPS.map(g => `<optgroup label="${T(g)}">${CARDS.filter(c => c.group === g).map(c => `<option value="${c.id}">${T(c.title)}</option>`).join('')}</optgroup>`).join('')}</select></div>
       <div class="cv-main"></div></div>`;
-    drawCard();
+    drawCard(); readSaid();
+  }
+  // What the words from the paper say, or the question they leave open.
+  function readSaid() {
+    const r = reading = readPaper(said, { answers }), k = r.state === 'ok' ? toCard(r) : null, el = $('.pb');
+    const same = r.type === 'meansd' ? 'This is already a mean and SD, so there is nothing to convert.' : r.type === 'event' ? 'This is already events and a total, so there is nothing to convert.' : 'This is a number of events. All it still needs is the group’s total.';
+    el.innerHTML = r.state === 'empty' ? '' : r.state === 'ask' ? box.ask(r) + box.again(answers) : r.state === 'no' ? box.no(r.code, r.vars) + box.again(answers)
+      : `${box.numbers(r.v, r.v.sm)}${k ? '' : `<p class="cv-note">${T(same)}</p>`}<div class="tools">${k ? `<button class="btn primary sm" type="button" data-act="paper-fill">${T('Fill in the calculator')}</button>` : ''}${box.again(answers)}</div>`;
+  }
+  function fillCard() {
+    const k = toCard(reading); if (!k) return;
+    card = CARDS.find(c => c.id === k.id); reset({ ...k.raw }); rawOf(card); markAll(); save(); drawCard();
+    const empty = [...host.querySelectorAll('.cv-card input[data-k]')].find(e => !e.value); (empty || $('[data-act="copy"]') || $('.cv-card input'))?.focus({ preventScroll: true });
+    $('.cv-main').scrollIntoView({ block: 'nearest' });
   }
 
   // The answer for what is typed now: { r } or { wait } or { bad: message } or nothing yet.
@@ -409,9 +427,11 @@ export function initConvert({ host, t, copy, runR, store }) {
   const redraw = focus => { save(); drawCard(); $(focus)?.focus(); };
   const reset = raw => { st.v[card.id] = raw; done.clear(); };
   host.oninput = e => {
+    if ('paper' in e.target.dataset) { said = e.target.value; answers = {}; return readSaid(); }
     const k = e.target.dataset.k; if (!k || e.target.tagName === 'SELECT') return;
     rawOf(card)[k] = e.target.value; done.delete(k); save(); update();
   };
+  host.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && 'paper' in e.target.dataset) { e.preventDefault(); fillCard(); } };
   host.onchange = e => {
     if (e.target.matches('[data-pick]')) return go(e.target.value);
     const k = e.target.dataset.k; if (!k) return;
@@ -426,6 +446,11 @@ export function initConvert({ host, t, copy, runR, store }) {
   host.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.card) return go(b.dataset.card);
+    if (b.dataset.ask || b.dataset.act === 'paper-again') {
+      if (b.dataset.ask) answers[b.dataset.ask] = b.dataset.val; else answers = {};
+      readSaid(); return ($('.pb [data-ask], .pb .primary') || $('[data-paper]')).focus();
+    }
+    if (b.dataset.act === 'paper-fill') return fillCard();
     const raw = rawOf(card), n = rowsOf(raw), act = b.dataset.act;
     if (act === 'example') { reset({ ...card.eg }); rawOf(card); markAll(); redraw('[data-act="example"]'); }
     if (act === 'clear') { reset({}); redraw('[data-act="clear"]'); }

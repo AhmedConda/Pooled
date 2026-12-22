@@ -1,12 +1,14 @@
 // The extraction table on the Convert page: one outcome at a time, a source for each arm's numbers,
 // study details on their own tab, and pasting from a spreadsheet. The data and the reader are in extract.js.
 import * as X from './extract.js';
+import { readPaper, toCell } from './paper.js';
+import { paperBox } from './paper-box.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' };
 const SOURCE = [
-  ['page', 'Page', 'input'], ['place', 'Table or figure', 'input'],
-  ['quote', 'What the paper says', 'textarea', 'Copy the words or numbers exactly.'], ['how', 'How you got these numbers', 'textarea', 'Such as “from median and IQR, Luo and Wan” or “r = 0.5 assumed”.'],
+  ['quote', 'What the paper says', 'textarea', 'Paste the result as printed, such as 4 (2–6) or 12/40 (30%). Pooled reads the numbers and keeps your words.'],
+  ['page', 'Page', 'input'], ['place', 'Table or figure', 'input'], ['how', 'How you got these numbers', 'textarea', 'Such as “from median and IQR, Luo and Wan” or “r = 0.5 assumed”.'],
 ];
 // Made up, so nobody mistakes it for real data.
 const EXAMPLE = [
@@ -24,6 +26,7 @@ export function initExtract({ host, t, toast, go, store }) {
   let at = { outcome: st?.at?.outcome ?? null, study: st?.at?.study ?? null };
   let tab = 'table', panel = null, open = null, sets = false, allFields = false, typing = false, saveFailed = false;   // panel: { paste, as, name } or { add }
   const past = [];
+  const box = paperBox(t); let ask = null, reading = null;   // ask: { answers, n, needN, on } for the open source form; reading: what its words come to
 
   const outcome = () => p.outcomes.find(o => o.id === at.outcome) || p.outcomes[0] || null;
   const study = () => p.studies.find(s => s.name === at.study) || p.studies[0] || null;
@@ -53,7 +56,20 @@ export function initExtract({ host, t, toast, go, store }) {
     const wrap = $('.ex-wrap'); if (wrap) { wrap.scrollTop = y; wrap.scrollLeft = x; }
     if (saveFailed) save();
     if (panel?.paste !== undefined) found();
-    marks();
+    marks(); readQuote();
+  }
+  // What the pasted words mean for this cell, shown before anything changes. A cell that already has its numbers is left alone until you type.
+  function readQuote() {
+    const el = $('.pb'); if (!el) return;
+    const [rid, aid] = open.split('/'), row = p.rows.find(r => r.id === rid), c = row?.cells[aid] || {}, o = outcome();
+    reading = null; if (ask?.id !== open) ask = { id: open, answers: {}, n: '', on: !X.filled(c) };
+    const r = ask.on ? readPaper(c.src?.quote, { answers: ask.answers, want: o.kind }) : { state: 'empty' }; if (r.state === 'empty') { el.innerHTML = ''; return; }
+    if (r.state !== 'ok') { el.innerHTML = (r.state === 'ask' ? box.ask(r) : box.no(r.code, r.vars)) + box.again(ask.answers); return; }
+    const x = toCell(r, o.kind, ask.needN ? ask.n : c.n); if (x.needs) ask.needN = true; if (x.about) ask.about = x.about;
+    const keys = X.KEYS[o.kind], old = x.cell && keys.filter(k => c[k] && x.cell[k] && c[k] !== x.cell[k]);
+    const nBox = ask.needN ? `<div class="f pb-pn"><label for="pb-n">${T('n, the people in this arm')}</label><input id="pb-n" type="text" inputmode="numeric" dir="ltr" data-pn autocomplete="off" value="${esc(ask.n)}">${ask.about ? `<small class="cv-hint">${T('By the percentage, about {n}.', { n: ask.about })}</small>` : ''}</div>` : '';
+    if (x.cell) reading = x;
+    el.innerHTML = `${box.numbers(r.v, r.v.sm)}${nBox}${x.code ? box.no(x.code, x.vars) : ''}${x.cell ? `<div class="pb-to">${x.how.length ? `<p>${x.how.map(([s, v]) => T(s, v)).join(' ')}</p>${box.numbers(x.cell)}` : ''}${box.notes(x.notes)}${old.length ? `<p class="cv-note">${T('Replaces: {list}.', { list: box.list(Object.fromEntries(old.map(k => [k, c[k]]))) })}</p>` : ''}</div>` : ''}<div class="tools">${x.cell ? `<button class="btn primary sm" type="button" data-act="paper-use">${T('Use these numbers')}</button>` : ''}${box.again(ask.answers)}</div>`;
   }
   const undoBtn = () => `<button class="btn sm quiet" type="button" data-act="undo"${past.length ? '' : ' disabled'}>${T('Undo')}</button>`;
   const emptyHTML = () => `<div class="ex-empty"><h2>${T('Nothing extracted yet')}</h2><p class="hint">${T('Keep every number for your review here, with where it came from. Paste the sheet you already have, or start with an outcome.')}</p>
@@ -87,7 +103,7 @@ export function initExtract({ host, t, toast, go, store }) {
   }
 
   const srcText = c => { const s = c?.src || {}; return [s.page && t('p. {n}', { n: s.page }), s.place].filter(Boolean).join(', ') || s.quote || ''; };
-  const srcBtn = (r, a) => { const c = r.cells[a.id], has = X.sourced(c); return `<button class="ex-sb${has ? ' has' : ''}" type="button" data-act="source" data-arm="${a.id}" aria-expanded="${open === `${r.id}/${a.id}`}" aria-label="${esc(`${t('Source')}, ${armName(a)}, ${r.study}: ${has ? srcText(c) : t('none yet')}`)}"><span>${has ? esc(srcText(c)) : T('Add source')}</span></button>`; };
+  const srcBtn = (r, a) => { const c = r.cells[a.id], has = X.sourced(c); return `<button class="ex-sb${has ? ' has' : ''}" type="button" data-act="source" data-arm="${a.id}" aria-expanded="${open === `${r.id}/${a.id}`}" aria-label="${esc(`${t('Source')}, ${armName(a)}, ${r.study}: ${has ? srcText(c) : t('none yet')}`)}"><span>${has ? esc(srcText(c)) : T(X.filled(c) ? 'Add source' : 'From the paper')}</span>${c?.src?.by && X.filled(c) ? `<em>${esc(c.src.by)}</em>` : ''}</button>`; };
   const countText = () => { const all = rows().flatMap(r => p.arms.map(a => r.cells[a.id])).filter(X.filled); return all.length ? t('{k} of {n} results have a source.', { k: all.filter(X.sourced).length, n: all.length }) : ''; };
   function rowHTML(r, o) {
     const keys = X.KEYS[o.kind], box = (f, label, val, num) => `<input type="text" data-f="${f}"${num ? ' dir="ltr" inputmode="text"' : ''} aria-label="${esc(label)}" value="${esc(val)}" autocomplete="off" spellcheck="false"${f === 'study' ? ' list="ex-studies"' : ''}${num ? '' : ` title="${esc(val)}"`}>`;
@@ -96,7 +112,7 @@ export function initExtract({ host, t, toast, go, store }) {
       p.arms.map(a => `<th class="ex-arm" scope="rowgroup" aria-hidden="true">${esc(armName(a))}</th>${keys.map(k => `<td class="ex-n${k === 'n' ? ' ex-c' : ''}" data-l="${T(LABEL[k])}">${box(`${a.id}.${k}`, `${t(LABEL[k])}, ${armName(a)}`, r.cells[a.id]?.[k] ?? '', 1)}</td>`).join('')}<td class="ex-s">${srcBtn(r, a)}</td>`).join('')
     }<td class="x"><button type="button" data-act="del-row" aria-label="${esc(`${t('Remove this row')}: ${r.study}`)}" title="${T('Remove this row')}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td></tr>${
       arm ? `<tr class="ex-srow"><td colspan="${3 + p.arms.length * (keys.length + 1)}"><div class="ex-src"><h3>${T('Source')}: <bdi>${esc(r.study || '–')}</bdi>${r.time ? ` · <bdi>${esc(r.time)}</bdi>` : ''} · <bdi>${esc(armName(arm))}</bdi></h3><div class="cv-row">${
-        SOURCE.map(([k, label, tag, hint]) => { const v = esc(r.cells[arm.id]?.src?.[k] ?? ''), id = `ex-s-${k}`, d = hint ? ` aria-describedby="${id}-h"` : ''; return `<div class="f ex-f-${k}"><label for="${id}">${T(label)}</label>${tag === 'input' ? `<input id="${id}" type="text" data-s="${k}" value="${v}" autocomplete="off"${d}>` : `<textarea id="${id}" data-s="${k}" rows="2"${d}>${v}</textarea>`}${hint ? `<small class="cv-hint" id="${id}-h">${T(hint)}</small>` : ''}</div>`; }).join('')
+        SOURCE.map(([k, label, tag, hint]) => { const v = esc(r.cells[arm.id]?.src?.[k] ?? ''), id = `ex-s-${k}`, d = hint ? ` aria-describedby="${id}-h"` : ''; return `<div class="f ex-f-${k}"><label for="${id}">${T(label)}</label>${tag === 'input' ? `<input id="${id}" type="text" data-s="${k}" value="${v}" autocomplete="off"${d}>` : `<textarea id="${id}" data-s="${k}" rows="2"${d}>${v}</textarea>`}${hint ? `<small class="cv-hint" id="${id}-h">${T(hint)}</small>` : ''}</div>${k === 'quote' ? '<div class="pb" aria-live="polite"></div>' : ''}`; }).join('')
       }</div><button class="btn sm" type="button" data-act="src-done">${T('Done')}</button></div></td></tr>` : ''}`;
   }
   function tableHTML() {
@@ -141,13 +157,14 @@ export function initExtract({ host, t, toast, go, store }) {
   host.addEventListener('input', e => {
     const el = e.target, d = el.dataset;
     if ('paste' in d) { panel.paste = el.value; panel.as = undefined; panel.name = ''; return found(); }
+    if ('pn' in d) { ask.n = el.value; const at = el.selectionStart; readQuote(); const b = $('[data-pn]'); b?.focus(); b?.setSelectionRange(at, at); return; }
     if ('name' in d) { panel.name = el.value; $('[data-act="paste-ok"]').disabled = !ready(); return; }
     if (!(d.f || d.s || d.field)) return;
     if (!typing) { snap(); typing = true; }
-    if (d.s) { const c = srcCell(); (c.src ??= {})[d.s] = el.value; }
+    if (d.s) { const c = srcCell(); (c.src ??= {})[d.s] = el.value; if (d.s === 'quote') { ask = { id: open, answers: {}, n: '', on: true }; readQuote(); } }
     else if (d.field) study().info[d.field] = el.value;
     else if (d.f === 'time') rowOf(el).time = el.title = el.value;
-    else if (d.f !== 'study') { const [a, k] = d.f.split('.'); (rowOf(el).cells[a] ??= {})[k] = el.value.trim(); marks(); }
+    else if (d.f !== 'study') { const [a, k] = d.f.split('.'); const c = rowOf(el).cells[a] ??= {}; c[k] = el.value.trim(); if (c.src?.by) { delete c.src.by; host.querySelector(`[data-row="${rowOf(el).id}"] [data-arm="${a}"] em`)?.remove(); } marks(); }
     if (d.f !== 'study') save();
   });
   host.addEventListener('change', e => {
@@ -187,7 +204,13 @@ export function initExtract({ host, t, toast, go, store }) {
     },
     'add-row'() { let r; change(() => { r = newRow(); }); focus(`[data-row="${r.id}"] [data-f="study"]`); },
     'del-row'(b) { const r = rowOf(b); change(() => { p.rows.splice(p.rows.indexOf(r), 1); prune(r.study); if (open?.startsWith(`${r.id}/`)) open = null; }); focus('[data-act="add-row"]'); toast(t('Row removed. Undo brings it back.')); },
-    source(b) { const id = `${rowOf(b).id}/${b.dataset.arm}`, was = open === id; open = was ? null : id; draw(); if (was) focus(`[data-row="${id.split('/')[0]}"] [data-arm="${b.dataset.arm}"]`); else focus('[data-s="page"]'); },
+    source(b) { const id = `${rowOf(b).id}/${b.dataset.arm}`, was = open === id; open = was ? null : id; draw(); if (was) focus(`[data-row="${id.split('/')[0]}"] [data-arm="${b.dataset.arm}"]`); else focus(X.filled(p.rows.find(r => r.id === id.split('/')[0]).cells[b.dataset.arm]) ? '[data-s="page"]' : '[data-s="quote"]'); },
+    'paper-again'() { ask.answers = {}; readQuote(); focus('.pb [data-ask]'); },
+    'paper-use'() {
+      if (!reading) return; const x = reading;
+      change(() => { const c = srcCell(); Object.assign(c, x.cell); if (x.how.length) c.src.how = x.how.map(([s, v]) => t(s, v)).join(' '); else if (c.src.by) delete c.src.how; if (x.by) c.src.by = x.by; else delete c.src.by; ask = { id: open, answers: {}, n: '', on: false }; });
+      focus('[data-s="page"]'); toast(t('Numbers filled in. Undo takes them out again.'));
+    },
     'src-done'() { const [r, a] = open.split('/'); open = null; draw(); focus(`[data-row="${r}"] [data-arm="${a}"]`); },
     'add-arm'() { sets = true; change(() => { const id = X.nextId(p, 'a'); let n = p.arms.length + 1; while (p.arms.some(a => a.name === `Arm ${n}`)) n++; p.arms.push({ id, name: `Arm ${n}` }); }); focus(`[data-armname="${p.arms.at(-1).id}"]`); },
     'del-arm'(b) { sets = true; const id = b.dataset.arm; change(() => { p.arms = p.arms.filter(a => a.id !== id); p.rows.forEach(r => { delete r.cells[id]; }); open = null; }); focus('[data-act="add-arm"]'); toast(t('Arm removed from every outcome. Undo brings it back.')); },
@@ -206,6 +229,7 @@ export function initExtract({ host, t, toast, go, store }) {
     },
     'del-study'() { const s = study(); change(() => { p.rows = p.rows.filter(r => r.study !== s.name); p.studies.splice(p.studies.indexOf(s), 1); at.study = open = null; }); focus('[data-act="undo"]'); toast(t('Study deleted, with its results. Undo brings it back.')); },
   };
+  host.addEventListener('click', e => { const q = e.target.closest('[data-ask]'); if (!q) return; ask.answers[q.dataset.ask] = q.dataset.val; readQuote(); focus('.pb [data-ask], .pb [data-pn], .pb .primary') || focus('[data-s="quote"]'); });
   host.addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b && !b.disabled) ACT[b.dataset.act]?.(b); });
   host.addEventListener('toggle', e => { if (e.target.matches('.ex-set')) sets = e.target.open; }, true);
   host.addEventListener('keydown', e => {
@@ -227,7 +251,7 @@ export function initExtract({ host, t, toast, go, store }) {
     const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n').map(l => l.split('\t').map(x => x.trim()));
     change(() => lines.forEach((cells, i) => {
       const r = list[r0 + i] || (list[r0 + i] = newRow());
-      cells.forEach((v, j) => { const f = cols[c0 + j]; if (!f) return; if (f === 'study') setStudy(r, v); else if (f === 'time') r.time = v; else { const [a, k] = f.split('.'); (r.cells[a] ??= {})[k] = v; } });
+      cells.forEach((v, j) => { const f = cols[c0 + j]; if (!f) return; if (f === 'study') setStudy(r, v); else if (f === 'time') r.time = v; else { const [a, k] = f.split('.'); const c = r.cells[a] ??= {}; c[k] = v; delete c.src?.by; } });
     }));
     focus(`[data-row="${list[r0].id}"] [data-f="${el.dataset.f}"]`);
   });

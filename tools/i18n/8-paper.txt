@@ -1,0 +1,231 @@
+en: Type or paste a result, such as 4 (2–6) or HR 0.72 (95% CI 0.55–0.94). Pooled finds the right calculator and fills it in. Or choose one yourself below.
+tr: 4 (2–6) veya HR 0.72 (95% CI 0.55–0.94) gibi bir sonuç yazın veya yapıştırın. Pooled doğru hesaplayıcıyı bulup doldurur. İsterseniz aşağıdan kendiniz seçin.
+ar: اكتب نتيجة أو الصقها، مثل ⁦4 (2–6)⁩ أو ⁦HR 0.72 (95% CI 0.55–0.94)⁩. يجد Pooled الحاسبة المناسبة ويملؤها. أو اختر واحدة بنفسك أدناه.
+
+en: Paste the result as printed, such as 4 (2–6) or 12/40 (30%). Pooled reads the numbers and keeps your words.
+tr: Sonucu basıldığı gibi yapıştırın, örneğin 4 (2–6) veya 12/40 (30%). Pooled sayıları okur ve metni saklar.
+ar: الصق النتيجة كما طُبعت، مثل ⁦4 (2–6)⁩ أو ⁦12/40 (30%)⁩. يقرأ Pooled الأرقام ويحتفظ بالنص.
+
+en: This is already a mean and SD, so there is nothing to convert.
+tr: Bu zaten bir ortalama ve SS; dönüştürülecek bir şey yok.
+ar: هذا متوسط وانحراف معياري بالفعل، فلا شيء يحتاج إلى تحويل.
+
+en: This is already events and a total, so there is nothing to convert.
+tr: Bu zaten olay ve toplam sayısı; dönüştürülecek bir şey yok.
+ar: هذه أحداث ومجموع بالفعل، فلا شيء يحتاج إلى تحويل.
+
+en: This is a number of events. All it still needs is the group’s total.
+tr: Bu bir olay sayısı. Tek eksiği grubun toplamı.
+ar: هذا عدد أحداث، ولا ينقصه إلا العدد الكلي للمجموعة.
+
+en: Fill in the calculator
+tr: Hesaplayıcıyı doldur
+ar: املأ الحاسبة
+
+en: Change my answer
+tr: Yanıtımı değiştir
+ar: غيّر إجابتي
+
+en: What is {a} to {b}?
+tr: {a} ile {b} arası nedir?
+ar: ما الذي يمثله ⁦{a}–{b}⁩؟
+
+en: What is ± {x}?
+tr: ± {x} nedir?
+ar: ما الذي يمثله ⁦± {x}⁩؟
+
+en: What is the {x} in brackets?
+tr: Parantez içindeki {x} nedir?
+ar: ما الذي يمثله {x} بين القوسين؟
+
+en: What is this CI for?
+tr: Bu GA neyin güven aralığı?
+ar: لأي قيمة فترة الثقة هذه؟
+
+en: What is n = {n}?
+tr: n = {n} nedir?
+ar: ما الذي يمثله ⁦n = {n}⁩؟
+
+en: Is {x} one number or two?
+tr: {x} tek sayı mı, iki sayı mı?
+ar: هل ⁦{x}⁩ رقم واحد أم رقمان؟
+
+en: Is {x} a decimal or a thousand?
+tr: {x} ondalık mı, binlik mi?
+ar: هل ⁦{x}⁩ رقم عشري أم بالآلاف؟
+
+en: There is more than one result here. Which one do you want?
+tr: Burada birden fazla sonuç var. Hangisini istiyorsunuz?
+ar: توجد هنا أكثر من نتيجة. أيها تريد؟
+
+en: IQR
+tr: IQR
+ar: المدى الربيعي
+
+en: Range
+tr: Aralık
+ar: المدى
+
+en: Half of a 95% CI
+tr: %95 GA’nın yarısı
+ar: نصف فترة الثقة 95%
+
+en: A percentage
+tr: Bir yüzde
+ar: نسبة مئوية
+
+en: One group’s mean
+tr: Tek bir grubun ortalaması
+ar: متوسط مجموعة واحدة
+
+en: A difference between two groups
+tr: İki grup arasındaki fark
+ar: فرق بين مجموعتين
+
+en: People with the event
+tr: Olayı yaşayan kişiler
+ar: من حدث لهم الحدث
+
+en: Everyone in the group
+tr: Gruptaki herkes
+ar: جميع أفراد المجموعة
+
+en: The notes under the table or the methods section usually say.
+tr: Tablonun altındaki notlarda veya yöntem bölümünde genellikle yazar.
+ar: تذكر ذلك عادةً الملاحظات أسفل الجدول أو قسم الطرائق.
+
+en: No result found here. Paste the numbers with the words around them, such as “median 4 (IQR 2–6)”.
+tr: Burada sonuç bulunamadı. Sayıları çevresindeki sözcüklerle yapıştırın, örneğin “median 4 (IQR 2–6)”.
+ar: لم يُعثر على نتيجة هنا. الصق الأرقام مع الكلمات المحيطة بها، مثل ⁦“median 4 (IQR 2–6)”⁩.
+
+en: A sign was lost when this was copied. Put it back, such as ± or –.
+tr: Kopyalanırken bir işaret kaybolmuş. Yerine koyun, örneğin ± veya –.
+ar: ضاعت علامة عند النسخ. أعدها إلى مكانها، مثل ± أو –.
+
+en: Some numbers here have no clear place. Paste one result only, such as 5.2 ± 1.1.
+tr: Buradaki bazı sayıların yeri belli değil. Yalnızca bir sonuç yapıştırın, örneğin 5.2 ± 1.1.
+ar: بعض الأرقام هنا ليس لها موضع واضح. الصق نتيجة واحدة فقط، مثل ⁦5.2 ± 1.1⁩.
+
+en: A ratio needs its CI as well, such as HR 0.72 (95% CI 0.55–0.94).
+tr: Bir oran için GA’sı da gerekir, örneğin HR 0.72 (95% CI 0.55–0.94).
+ar: تحتاج النسبة إلى فترة ثقتها أيضًا، مثل ⁦HR 0.72 (95% CI 0.55–0.94)⁩.
+
+en: These numbers are in an impossible order. Check them against the paper.
+tr: Bu sayıların sırası olanaksız. Makaleyle karşılaştırın.
+ar: ترتيب هذه الأرقام غير ممكن. راجعها في البحث.
+
+en: Pooled can convert 90%, 95% and 99% CIs, not {x}%.
+tr: Pooled %90, %95 ve %99 GA’ları dönüştürebilir, %{x} olanı değil.
+ar: يستطيع Pooled تحويل فترات الثقة 90% و95% و99%، وليس {x}%.
+
+en: This is an SMD, so there is nothing to convert. Pool it with its SE as a generic effect.
+tr: Bu bir SMD; dönüştürülecek bir şey yok. SH’si ile genel bir etki olarak birleştirin.
+ar: هذا SMD، فلا شيء يحتاج إلى تحويل. ادمجه مع خطئه المعياري كتأثير عام.
+
+en: This is a difference between medians. No method here turns it into means and SDs.
+tr: Bu, medyanlar arasındaki farktır. Buradaki hiçbir yöntem onu ortalama ve SS’ye çevirmez.
+ar: هذا فرق بين وسيطين. لا توجد هنا طريقة تحوّله إلى متوسطات وانحرافات معيارية.
+
+en: This is the CI of a median. No method here turns it into a mean and SD, so look for the IQR or range.
+tr: Bu, bir medyanın GA’sıdır. Buradaki hiçbir yöntem onu ortalama ve SS’ye çevirmez; IQR veya aralığı arayın.
+ar: هذه فترة ثقة لوسيط. لا توجد هنا طريقة تحوّلها إلى متوسط وانحراف معياري، فابحث عن المدى الربيعي أو المدى.
+
+en: This is a mean with an IQR or range. The methods here need the median, so check which one the paper gives.
+tr: Bu, IQR veya aralıkla verilmiş bir ortalama. Buradaki yöntemler medyan ister; makalenin hangisini verdiğini kontrol edin.
+ar: هذا متوسط مع مدى ربيعي أو مدى. تحتاج الطرق هنا إلى الوسيط، فتحقق أيهما يذكره البحث.
+
+en: This gives only the width of the IQR or range. Pooled needs both ends, such as 2 to 6.
+tr: Bu yalnızca IQR veya aralığın genişliğini veriyor. Pooled iki ucu da ister, örneğin 2 ile 6.
+ar: هذا يعطي عرض المدى الربيعي أو المدى فقط. يحتاج Pooled إلى الطرفين، مثل 2 إلى 6.
+
+en: The median is missing. Add it, such as “median 4 (IQR 2–6)”.
+tr: Medyan eksik. Ekleyin, örneğin “median 4 (IQR 2–6)”.
+ar: الوسيط ناقص. أضفه، مثل ⁦“median 4 (IQR 2–6)”⁩.
+
+en: Only {x} was found. Add what the paper gives with it, such as an SD, an IQR or a percentage.
+tr: Yalnızca {x} bulundu. Makalenin onunla birlikte verdiğini ekleyin, örneğin SS, IQR veya yüzde.
+ar: لم يُعثر إلا على {x}. أضف ما يذكره البحث معه، مثل الانحراف المعياري أو المدى الربيعي أو النسبة المئوية.
+
+en: {k} of {n} is not possible: there cannot be more events than people.
+tr: {n} kişide {k} olay olamaz: olay sayısı kişi sayısını aşamaz.
+ar: ‏{k} من {n} غير ممكن: لا يمكن أن تزيد الأحداث على عدد الأشخاص.
+
+en: A negative percentage is a change, not a share of people. Use the “Percent change” card.
+tr: Negatif yüzde bir değişimdir, kişi oranı değildir. “Yüzde değişim” kartını kullanın.
+ar: النسبة السالبة تعبّر عن تغير لا عن حصة من الأشخاص. استخدم بطاقة «التغيّر المئوي».
+
+en: A percentage of people cannot be above 100%.
+tr: Kişi yüzdesi %100’ün üzerinde olamaz.
+ar: لا يمكن أن تتجاوز نسبة الأشخاص 100%.
+
+en: This is a number of events, but this outcome needs a mean and SD.
+tr: Bu bir olay sayısı, ama bu sonlanım ortalama ve SS istiyor.
+ar: هذا عدد أحداث، لكن هذه النتيجة تحتاج إلى متوسط وانحراف معياري.
+
+en: This is a mean or median, but this outcome needs a number of events.
+tr: Bu bir ortalama veya medyan, ama bu sonlanım olay sayısı istiyor.
+ar: هذا متوسط أو وسيط، لكن هذه النتيجة تحتاج إلى عدد أحداث.
+
+en: This compares two groups, so it does not belong to one arm. Use the Calculator for it.
+tr: Bu iki grubu karşılaştırıyor; tek bir kola ait değil. Bunun için Hesaplayıcıyı kullanın.
+ar: هذا يقارن بين مجموعتين، فلا يخص ذراعًا واحدة. استخدم الحاسبة له.
+
+en: The paper says n = {a}, but the table has {b}. The paper’s number will be used.
+tr: Makale n = {a} diyor, tabloda ise {b} var. Makaledeki sayı kullanılacak.
+ar: يذكر البحث ⁦n = {a}⁩ لكن في الجدول {b}. سيُستخدم رقم البحث.
+
+en: These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. The Calculator has methods for skewed data.
+tr: Bu sayılar çarpık görünüyor (Shi 2023 testi); ortalama ve SS onları iyi anlatmaz. Hesaplayıcıda çarpık veriler için yöntemler var.
+ar: تبدو هذه الأرقام ملتوية (اختبار Shi 2023)، لذا لا يصفها المتوسط والانحراف المعياري جيدًا. في الحاسبة طرق للبيانات الملتوية.
+
+en: {k} of {n} is {p}%, not {q}%. Check the numbers against the paper.
+tr: {k} / {n}, %{p} eder, %{q} değil. Sayıları makaleyle karşılaştırın.
+ar: ‏{k} من {n} تساوي {p}%، وليس {q}%. راجع الأرقام في البحث.
+
+en: From the paper
+tr: Makaleden
+ar: من البحث
+
+en: n, the people in this arm
+tr: n, bu koldaki kişi sayısı
+ar: n، عدد الأشخاص في هذه الذراع
+
+en: By the percentage, about {n}.
+tr: Yüzdeye göre yaklaşık {n}.
+ar: بحسب النسبة، نحو {n}.
+
+en: Replaces: {list}.
+tr: Değişecek değerler: {list}.
+ar: سيُستبدل: {list}.
+
+en: Use these numbers
+tr: Bu sayıları kullan
+ar: استخدم هذه الأرقام
+
+en: Numbers filled in. Undo takes them out again.
+tr: Sayılar dolduruldu. Geri al ile çıkarabilirsiniz.
+ar: مُلئت الأرقام. يزيلها زر التراجع.
+
+en: From {p}% of {n} people.
+tr: {n} kişinin %{p} oranından.
+ar: من {p}% من {n} شخصًا.
+
+en: The paper gives the SE, {x}. SD = SE × √n.
+tr: Makale SH veriyor: {x}. SS = SH × √n.
+ar: يذكر البحث الخطأ المعياري {x}. الانحراف المعياري = الخطأ المعياري × ⁦√n⁩.
+
+en: SD from the {l}% CI of the mean, {a} to {b}, with the t distribution.
+tr: SS, ortalamanın %{l} GA’sından ({a} ile {b}), t dağılımıyla.
+ar: الانحراف المعياري من فترة الثقة {l}% للمتوسط، ⁦{a}–{b}⁩، بتوزيع t.
+
+en: From the median and IQR: mean by Luo 2018, SD by Wan 2014.
+tr: Medyan ve IQR’den: ortalama Luo 2018, SS Wan 2014 ile.
+ar: من الوسيط والمدى الربيعي: المتوسط بطريقة Luo 2018 والانحراف المعياري بطريقة Wan 2014.
+
+en: From the median and range: mean by Luo 2018, SD by Wan 2014.
+tr: Medyan ve aralıktan: ortalama Luo 2018, SS Wan 2014 ile.
+ar: من الوسيط والمدى: المتوسط بطريقة Luo 2018 والانحراف المعياري بطريقة Wan 2014.
+
+en: From the median, IQR and range: mean by Luo 2018, SD by Shi 2020.
+tr: Medyan, IQR ve aralıktan: ortalama Luo 2018, SS Shi 2020 ile.
+ar: من الوسيط والمدى الربيعي والمدى: المتوسط بطريقة Luo 2018 والانحراف المعياري بطريقة Shi 2020.

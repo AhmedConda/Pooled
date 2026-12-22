@@ -173,6 +173,29 @@ await step('sources', () => {
   check('counts what is sourced', $('.ex-count').textContent, '1 of 4 results have a source.');
   start(); check('kept for the next visit', [$('[data-outcome]').selectedOptions[0].textContent, ($$('[data-act="source"]')[0].click(), $('[data-s="quote"]').value)], ['Itching', '1 of 10 <b>']);
 });
+await step('from the paper', () => {
+  const src = i => { const b = $$('[data-act="source"]')[i]; if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, say = x => { const el = $('[data-s="quote"]'); el.focus(); el.value = x; el.dispatchEvent(new Event('input', { bubbles: true })); }, box = () => $('.pb').textContent, choose = v => $(`[data-ask][data-val="${v}"]`).click();
+  const kept = saved; start(); act('clear-all'); paste(MEANS); act('paste-ok'); act('add-row'); type(cell(3, 'study'), 'Elm 2024');
+  check('an empty result offers to read the paper', $$('[data-act="source"]')[6].textContent, 'From the paper'); check('a filled one asks for its source', $$('[data-act="source"]')[0].textContent, 'Add source');
+  src(6); check('ready to paste', document.activeElement?.dataset.s, 'quote');
+  say('4 (2–6)'); check('asks', $$('[data-ask]').map(b => b.dataset.val), ['iqr', 'range', 'ci']); choose('iqr');
+  check('asks for n', !!$('[data-pn]'), true); check('with a name', !!$('[data-pn]').labels?.length, true); type($('[data-pn]'), '3'); type($('[data-pn]'), '30'); check('the n box stays while you type', $('[data-pn]')?.value, '30');
+  check('shows the conversion first', /3\.09598/.test(box()) && /Luo 2018/.test(box()) && cell(3, 'a.mean').value === '', true);
+  act('paper-use'); check('then fills the cell', ['a.mean', 'a.sd', 'a.n'].map(f => cell(3, f).value), ['4', '3.09598', '30']);
+  check('keeps the words and the method', [$('[data-s="quote"]').value, /Luo 2018/.test($('[data-s="how"]').value)], ['4 (2–6)', true]); check('goes on to the page', document.activeElement?.dataset.s, 'page'); check('the box is done', $('.pb').innerHTML, '');
+  check('a badge names the method', $$('[data-act="source"]')[6].textContent.includes('Luo / Wan'), true); check('and it is saved', Object.values(saved.p.rows.at(-1).cells)[0].src.by, 'Luo / Wan');
+  type(cell(3, 'a.mean'), '4.1'); check('typing over the number takes the badge away', $$('[data-act="source"]')[6].textContent.includes('Luo / Wan'), false); act('undo');
+  src(7); say('mean 5.2 (SD 1.1), n = 24'); act('paper-use'); check('as printed: no method, no badge', [cell(3, 'b.sd').value, $('[data-s="how"]').value, $$('[data-act="source"]')[7].textContent.includes('/')], ['1.1', '', false]);
+  act('undo'); check('undo empties it again', cell(3, 'b.sd').value, '');
+  src(0); check('a filled cell is not read again by itself', $('.pb').innerHTML, ''); say('0.3 ± 0.2 SE'); check('says what it replaces', /Replaces/.test(box()) && /1\.066/.test(box()), true); check('uses the n in the table', !$('[data-pn]'), true); act('paper-use'); check('SE to SD', cell(0, 'a.sd').value, '1.07703');
+  src(1); say('12/40'); check('events do not go into a mean', /number of events/.test(box()) && !$('[data-act="paper-use"]'), true); say('HR 0.72 (0.55–0.94)'); check('nor does an effect', /two groups/.test(box()) && !$('[data-act="paper-use"]'), true);
+  say('5 (3–8), n = 9'); choose('iqr'); check('a different n is pointed out', /9/.test(box()) && /29/.test(box()), true); say('1 (0–9), n = 60'); choose('iqr'); check('and skew', /skewed/.test(box()), true); say('0 ± 0 SD'); check('and an SD of 0', /SD of 0/.test(box()), true);
+  paste(EVENTS); act('paste-ok'); act('add-row'); type(cell(2, 'study'), 'Elm 2024'); src(4);
+  say('12 (30)'); check('brackets after a count are its percentage here', !$('[data-ask]') && !!$('[data-pn]') && /40/.test(box()), true); type($('[data-pn]'), '40'); act('paper-use'); check('events', ['a.event', 'a.n'].map(f => cell(2, f).value), ['12', '40']);
+  src(5); say('30%'); type($('[data-pn]'), '41'); check('says when no whole number fits', /12/.test(box()), true); say('12/40 (35%)'); check('and when the percentage is wrong', /35/.test(box()) && !!$('[data-act="paper-use"]'), true); say('49 (64.5%)'); type($('[data-pn]'), '40'); check('more events than people cannot be used', !$('[data-act="paper-use"]'), true); say('5 ± 1 SD'); check('a mean is not a number of events', /mean/.test(box()) && !$('[data-act="paper-use"]'), true);
+  say('12/40'); $$('[data-act="source"]')[4].click(); $$('[data-act="source"]')[5].click(); check('an unused reading is still there when you come back', !!$('[data-act="paper-use"]'), true);
+  saved = kept; start(); $('[data-outcome]').value = [...$('[data-outcome]').options].find(o => o.textContent === 'Itching').value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
+});
 await step('outcomes and arms', () => {
   act('add-outcome'); act('add-ok'); check('an outcome needs a name', !!$('.ex-add .cv-err').textContent, true);
   type($('[data-new]'), 'itching'); $('[data-newkind]').value = 'event'; act('add-ok'); check('and a new one', !!$('.ex-add .cv-err').textContent, true);
@@ -202,7 +225,7 @@ await step('saving', () => {
   act('example'); check('the example fills the table', $$('tr[data-row]').length > 1 && $$('.ex-src').length === 0, true); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
   check('every box has a name', (() => { act('example'); const bare = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; page.show('studies'); const a = bare(); page.show('table'); act('add-outcome'); const b = bare(); act('panel-no'); paste(MEANS); const c = bare(); act('paste-no'); $$('[data-act="source"]')[0].click(); return [a, b, c, bare()]; })(), [0, 0, 0, 0]);
 });
-const SAME = new Set(['SD', 'n']);
+const SAME = new Set(['SD', 'n', 'IQR', 'Q1', 'Q3']);
 for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }
 
 document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;

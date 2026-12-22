@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paper reader checks</title>
+<style>body{margin:24px;font:14px sans-serif}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Paper reader checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table>
+<script type="module">
+// Checks assets/paper.js, which reads results as papers print them. The numbers are made up; the wording,
+// typography and copying accidents are the kinds found in real papers. A result is either read right,
+// or it leads to a question or a reason: never to a quiet guess.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const P = await import(`../assets/paper.js?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const say = r => r.state === 'ok' ? [r.type, ...Object.entries(r.v).filter(([, x]) => x !== null && x !== undefined).map(([k, x]) => `${k}=${x}`)].join(' ') : r.state === 'ask' ? `ask ${r.id}: ${r.options.join(' | ')}` : r.state === 'no' ? `no ${r.code}` : r.state;
+const read = (text, want, o) => { let got; try { got = say(P.readPaper(text, o)); } catch (e) { got = `crashed: ${e.message}`; } check(`${text}${o ? ` ${JSON.stringify(o)}` : ''}`, got, want); };
+
+// ---- medians
+read('median 4, IQR 2 to 6, n 30', 'iqr med=4 q1=2 q3=6 n=30');
+read('Median (IQR) 4 (2–6)', 'iqr med=4 q1=2 q3=6');
+read('4 (IQR 2-6)', 'iqr med=4 q1=2 q3=6');
+read('4 [IQR: 2, 6] (n = 30)', 'iqr med=4 q1=2 q3=6 n=30');
+read('median (1st, 3rd quartile) fasting duration for solid food was 12 (7, 15) hours', 'iqr med=12 q1=7 q3=15');
+read('median 12.5 (interquartile range 7.5 to 13.7)', 'iqr med=12.5 q1=7.5 q3=13.7');
+read('median [25th–75th percentile] 3.4 [3.0–4.4]', 'iqr med=3.4 q1=3.0 q3=4.4');
+read('median 4, Q1 2, Q3 6', 'iqr med=4 q1=2 q3=6');
+read('Median (range) 29 (18-37)', 'range med=29 min=18 max=37');
+read('median 5 (min–max 1–11), N=40', 'range med=5 min=1 max=11 n=40');
+read('median 5, min 1, max 11', 'range med=5 min=1 max=11');
+read('median 10 (IQR 7–14, range 2–19)', 'five med=10 min=2 q1=7 q3=14 max=19');
+read('Median (IQR) [range] 10 (7–14) [2–19]', 'five med=10 min=2 q1=7 q3=14 max=19');
+read('median (minimum, 25th–75th percentile, maximum) 1 (0, 0–3, 9)', 'five med=1 min=0 q1=0 q3=3 max=9');
+read('1 (0, 0–3, 9)', 'five med=1 min=0 q1=0 q3=3 max=9');
+read('medyan 4 (IQR 2–6)', 'iqr med=4 q1=2 q3=6');
+read('−2 (IQR −5 to −1)', 'iqr med=-2 q1=-5 q3=-1');
+read('6 (IQR -3 to 10)', 'iqr med=6 q1=-3 q3=10');
+// ---- brackets that could be anything
+read('4 (2–6)', 'ask iv: iqr | range | ci');
+read('4 (2–6)', 'iqr med=4 q1=2 q3=6', { answers: { iv: 'iqr' } });
+read('4 (2–6)', 'range med=4 min=2 max=6', { answers: { iv: 'range' } });
+read('4 (2–6)', 'ask ci_of: mean | diff', { answers: { iv: 'ci' } });
+read('4 (2–6)', 'meanci mean=4 lower=2 upper=6 level=95', { answers: { iv: 'ci', ci_of: 'mean' } });
+read('4 (2–6)', 'ask iv: iqr | range | ci', { answers: { iv: 'nonsense' } });
+read('3.4 (3.0, 4.4)', 'ask iv: iqr | range | ci');
+read('3.4 (3.0,4.4)', 'ask iv: iqr | range | ci');
+read('median 4 (2–6)', 'ask iv: iqr | range');
+read('mean 4 (2–6)', 'ask iv: ci | range');
+read('5 (3À8)', 'ask iv: iqr | range | ci');
+read('6 (À3 to 10)', 'range med=6 min=-3 max=10', { answers: { iv: 'range' } });
+read('Median (IQR) or median (range) 4 (2–6)', 'ask iv: iqr | range');
+// ---- mean with SD or SE
+read('5.2 ± 1.1', 'ask pm: sd | se | ci');
+read('5.2 ± 1.1', 'meansd mean=5.2 sd=1.1', { answers: { pm: 'sd' } });
+read('5.2 ± 1.1', 'meanse mean=5.2 se=1.1', { answers: { pm: 'se' } });
+read('5.2 ± 1.1', 'meanci mean=5.2 lower=4.1 upper=6.3 level=95', { answers: { pm: 'ci' } });
+read('Mean±SD 28.77±3.7', 'meansd mean=28.77 sd=3.7');
+read('mean (SD) 41.3(1.7)', 'meansd mean=41.3 sd=1.7');
+read('5.2 (SD 1.1), n = 24', 'meansd mean=5.2 sd=1.1 n=24');
+read('5.2 (1.1 SD)', 'meansd mean=5.2 sd=1.1');
+read('mean 5.2, SD 1.1', 'meansd mean=5.2 sd=1.1');
+read('mean 5.2, standard deviation 1.1, 24 patients', 'meansd mean=5.2 sd=1.1 n=24');
+read('mean ± SEM: 5.2 ± 0.4 (n=24)', 'meanse mean=5.2 se=0.4 n=24');
+read('mean 5.2 (standard error 0.4)', 'meanse mean=5.2 se=0.4');
+read('5.2 +/- 1.1 SD', 'meansd mean=5.2 sd=1.1');
+read('Volume (mL/kg) mean (ÆSD) 1.15 Æ 0.39', 'meansd mean=1.15 sd=0.39');
+read('38. 6 ± 1.1 SD', 'meansd mean=38.6 sd=1.1');
+read('4·2 ± 1·1 SD', 'meansd mean=4.2 sd=1.1');
+read('mean ± SD 28/9±4/3', 'meansd mean=28.9 sd=4.3');
+read('ortalama 5,2 ± 1,1 (SS)', 'meansd mean=5.2 sd=1.1');
+read('المتوسط ٥٫٢ ± ١٫١ الانحراف المعياري', 'meansd mean=5.2 sd=1.1');
+read('−35 ± 26.87 SD', 'meansd mean=-35 sd=26.87');
+read('26.7(4.5)', 'ask par: sd | se');
+read('48.8 (9.3)*', 'meansd mean=48.8 sd=9.3', { answers: { par: 'sd' } });
+read('Duration of surgery (min) 52.4 ± 11.2 SD', 'meansd mean=52.4 sd=11.2');
+read('at 24 h the mean (SD) score was 3.1 (1.2)', 'meansd mean=3.1 sd=1.2');
+read('mean 5.2 (95% CI 4.1 to 6.3)', 'meanci mean=5.2 lower=4.1 upper=6.3 level=95');
+read('mean 5.2, 90% confidence interval 4.1–6.3, n=25', 'meanci mean=5.2 lower=4.1 upper=6.3 level=90 n=25');
+read('5.2 (95% CI 4.1–6.3)', 'ask ci_of: mean | diff');
+read('mean ± SD: 5.2 ± 1.1 (P < 0.001)', 'meansd mean=5.2 sd=1.1 p=0.001 p_op=<');
+// ---- events
+read('12/40 (30%)', 'event events=12 n=40 pct=30');
+read('12/40', 'event events=12 n=40');
+read('24/67 (36)', 'event events=24 n=67 pct=36');
+read('71 of 159 (45 %)', 'event events=71 n=159 pct=45');
+read('9 out of 38', 'event events=9 n=38');
+read('49 (64.5%)', 'count events=49 pct=64.5');
+read('21(52.5%)', 'count events=21 pct=52.5');
+read('42 parturients (84%), n = 50', 'count events=42 pct=84 n=50');
+read('247  81.86 %', 'count events=247 pct=81.86');
+read('n (%) 13 (13)', 'count events=13 pct=13');
+read('49 (49)', 'ask par: sd | se | pct');
+read('49 (49)', 'count events=49 pct=49', { want: 'event' });
+read('49 (49)', 'ask par: sd | se', { want: 'mean' });
+read('0 (0%)', 'count events=0 pct=0');
+read('30%', 'pct pct=30');
+read('12.5% of 40 patients', 'pct pct=12.5 n=40');
+read('30%, n = 12', 'ask n_is: events | total');
+read('30% (n = 12)', 'count events=12 pct=30', { answers: { n_is: 'events' } });
+read('n = 12, 30%', 'pct pct=30 n=12', { answers: { n_is: 'total' } });
+read('n = 12 (30%)', 'count events=12 pct=30');
+read('12 (30%) of 40 patients', 'count events=12 pct=30 n=40');
+read('12 of 40 patients (30%)', 'event events=12 n=40 pct=30');
+read('nausea occurred in 30% (95% CI 18–44%)', 'pct pct=30');
+read('40/12', 'no frac');
+read('−20%', 'no pct_change');
+read('130%', 'no pct_high');
+// ---- effects between groups
+read('HR 0.72 (95% CI 0.55–0.94)', 'ratio sm=HR est=0.72 lower=0.55 upper=0.94 level=95');
+read('odds ratio [OR] 2.44, 95% confi-\ndence interval [CI] 1.34–4.52; P5.001', 'ratio sm=OR est=2.44 lower=1.34 upper=4.52 level=95 p=0.001 p_op==');
+read('aOR 4.16, 95% CI 2.16–7.97; P,.001', 'ratio sm=OR est=4.16 lower=2.16 upper=7.97 level=95 p=0.001 p_op=<');
+read('RR 0.8 (0.6, 1.1)', 'ratio sm=RR est=0.8 lower=0.6 upper=1.1 level=95');
+read('hr 0.72 (0.55-0.94)', 'ratio sm=HR est=0.72 lower=0.55 upper=0.94 level=95');
+read('HR 0.72', 'no ratio_ci');
+read('HR 0.72 (95% CI 0.81–0.94)', 'no order');
+read('MD: –7.59; 95% CI: –14.49, –0.69; p = 0.03', 'diffci md=-7.59 lower=-14.49 upper=-0.69 level=95 p=0.03 p_op==');
+read('− 1 mL (95\n % CI − 5 to 2, P = 0.375)', 'diffci md=-1 lower=-5 upper=2 level=95 p=0.375 p_op==', { answers: { ci_of: 'diff' } });
+read('mean difference 1.2, p = 0.03', 'diffp md=1.2 p=0.03 p_op==');
+read('median difference −1 (95% CI −5 to 2)', 'no median_diff');
+read('SMD 0.5 (0.2 to 0.8)', 'no smd');
+read('P = 0.03', 'p p=0.03 p_op==');
+read('p<0.001', 'p p=0.001 p_op=<');
+// ---- commas
+read('1,234 ± 56 SD', 'ask comma: decimal | thousand');
+read('1,234 ± 56 SD', 'meansd mean=1.234 sd=56', { answers: { comma: 'decimal' } });
+read('1,234 ± 56 SD', 'meansd mean=1234 sd=56', { answers: { comma: 'thousand' } });
+read('2,143 ± 489.5 SD', 'meansd mean=2143 sd=489.5');
+read('1,234,567 ± 5 SD', 'meansd mean=1234567 sd=5');
+read('4 (3,5)', 'ask pair: decimal | two');
+read('4 (3,5)', 'ask iv: iqr | range | ci', { answers: { pair: 'two' } });
+read('4 (3,5)', 'meansd mean=4 sd=3.5', { answers: { pair: 'decimal', par: 'sd' } });
+read('4,2 (3,1-5,6) IQR', 'iqr med=4.2 q1=3.1 q3=5.6');
+read('4,2 (1,1) SD', 'meansd mean=4.2 sd=1.1');
+read('12/40 (n = 1,040)', 'event events=12 n=40');
+read('mean 5 (SD 2), n = 1,040', 'meansd mean=5 sd=2 n=1040');
+// ---- more than one result
+read('1.15 ± 0.39, 0.61 ± 0.36, and 0.65 ± 0.38, respectively', 'ask which: 1.15 ± 0.39 | 0.61 ± 0.36 | 0.65 ± 0.38');
+read('mean (SD) 1.15 ± 0.39, 0.61 ± 0.36', 'meansd mean=0.61 sd=0.36', { answers: { which: '1' } });
+read('15% vs. 44%', 'ask which: 15% | 44%');
+read('49 (64.5%)  7 (9.2%)', 'ask which: 49 (64.5%) | 7 (9.2%)');
+read('5 (3–8)  12 (0–18)', 'ask which: 5 (3–8) | 12 (0–18)');
+read('5 (3–8)  12 (0–18)', 'ask iv: iqr | range | ci', { answers: { which: '1' } });
+read('24/67 (36)  27/66 (41)', 'event events=27 n=66 pct=41', { answers: { which: '1' } });
+read('(15% vs. 44%)', 'ask which: 15% | 44%');
+read('lower in group A (13.5%) compared to the con-\ntrol group (37.4%; P=0.004; Figure 5)', 'ask which: 13.5% | 37.4%');
+read('12/40 (30%) vs 19/41 (46%)', 'ask which: 12/40 (30%) | 19/41 (46%)');
+read('12/40 vs 19/41 (46%)', 'ask which: 12/40 | 19/41 (46%)');
+read('5.2 ± 1.1 vs 4.1 ± 1.4, p = 0.03', 'ask which: 5.2 ± 1.1 | 4.1 ± 1.4');
+read('31 (31)*  23 (23)†  ,.001', 'ask which: 31 (31) | 23 (23)');
+read('5 (IQR 3–8) 7', 'ask which: 5 (3–8) | 7');
+read('5.2 ± 1.1 ± 0.3', 'no extra');
+read('4 (2–6) (1–11) (0–20)', 'no extra');
+read('12/40 (30%, 45%)', 'no extra');
+read('5.2 ± 1.1 (24)', 'no extra');
+read('4 (2–6) (30)', 'no extra');
+read('12/40 (30%; 95% CI 17–47%)', 'event events=12 n=40 pct=30');
+read('30% (18–44%)', 'pct pct=30');
+read('30% (40–60%)', 'no extra');
+read('15% vs. 44%', 'ask which: 15% | 44%', { answers: { which: '7' } });
+// ---- not enough, or not right: a reason, never a number
+read('', 'empty'); read('   ', 'empty');
+read('no numbers here', 'no none');
+read('Table 2', 'no none');
+read('n = 40', 'no none');
+read('5.2', 'no spread');
+read('median 4', 'no spread');
+read('median 4 (IQR 4)', 'no width');
+read('median 9 (IQR 2–6)', 'no order');
+read('4 (IQR 6–2)', 'no order');
+read('IQR 2–6', 'no centre');
+read('95% CI 4.1 to 6.3', 'ask ci_of: mean | diff');
+read('95% CI 4.1 to 6.3', 'meanci lower=4.1 upper=6.3 level=95', { answers: { ci_of: 'mean' } });
+read('mean 4 (range 2–6)', 'no mean_iv');
+read('median 4 (95% CI 2–6)', 'no median_ci');
+read('mean 4 (80% CI 2–6)', 'no level');
+read('5.2 \ufffd 1.1', 'no lost');
+read('Age (y) 3266', 'no spread');          // "32 ± 6" with its sign lost in copying: not read as 3266 of anything
+read('mean ± SD (n599) 32 ± 6', 'meansd mean=32 sd=6');   // "n=99" with the = copied as 5: the n is left for you to type
+read('Weight (kg/m2) mean ± SD 29.2 ± 4.4', 'meansd mean=29.2 sd=4.4');
+read('5 (IQR 3–8)†', 'iqr med=5 q1=3 q3=8');
+read('mean 5.2 SD 1.1 n 24', 'meansd mean=5.2 sd=1.1 n=24');
+read('mean 5.2 (SD 1.1, SE 0.2)', 'meansd mean=5.2 sd=1.1');
+read('mean 5.2 (SE 0.2, SD 1.1)', 'meansd mean=5.2 sd=1.1');
+read('mean 5.2 (SD 1.1; 95% CI 4.1–6.3)', 'meansd mean=5.2 sd=1.1');
+read('mean age 31 years (SD 5)', 'meansd mean=31 sd=5');
+read('range 2–6, median 4', 'range med=4 min=2 max=6');
+read('IQR: 2 to 6; median: 4', 'iqr med=4 q1=2 q3=6');
+read('mean 4.2, 95%CI 3.1-5.3', 'meanci mean=4.2 lower=3.1 upper=5.3 level=95');
+read('4.2 [95%CI: 3.1;5.3]', 'ask ci_of: mean | diff');
+read('median(IQR): 4(2,6)', 'iqr med=4 q1=2 q3=6');
+read('ortalama 4 (3,5) SS', 'meansd mean=4 sd=3.5');
+read('118/78 mmHg', 'no frac');
+read('mean ± SD in group 2: 5.2 ± 1.1', 'meansd mean=5.2 sd=1.1');
+
+// ---- one heading over two groups, and limits that are exactly equal
+read('Median (IQR): 4 (2–6) vs 5 (3–8)', 'iqr med=5 q1=3 q3=8', { answers: { which: '1' } });
+read('Median (IQR): 4 (2–6) vs 5 (3–8)', 'iqr med=4 q1=2 q3=6', { answers: { which: '0' } });
+read('median (range) 4 (2, 6), 5 (3, 8)', 'range med=5 min=3 max=8', { answers: { which: '1' } });
+read('Mean ± SD: 5.2 ± 1.1 vs 4.1 ± 1.4', 'meansd mean=4.1 sd=1.4', { answers: { which: '1' } });
+read('mean (SD) 5.2 (1.1) vs 4.1 (1.4)', 'meansd mean=4.1 sd=1.4', { answers: { which: '1' } });
+read('5.2 (1.1) vs 4.1 (1.4), mean (SE)', 'meanse mean=5.2 se=1.1', { answers: { which: '0' } });
+read('n (%) 12 (30) vs 19 (46)', 'count events=19 pct=46', { answers: { which: '1' } });
+read('mean 5.2 (95% CI 4.1–6.3) vs 4.1 (3.0–5.2)', 'meanci mean=4.1 lower=3.0 upper=5.2 level=95', { answers: { which: '1' } });
+read('4 (2–6) vs 5 (3–8)', 'ask iv: iqr | range | ci', { answers: { which: '1' } });
+read('4 (2–6) (1–11)', 'five med=4 min=1 q1=2 q3=6 max=11');
+read('4 (1–11) (2–6)', 'five med=4 min=1 q1=2 q3=6 max=11');
+read('median 4 (2–6) (2–6)', 'five med=4 min=2 q1=2 q3=6 max=6');
+read('40/40 (100%)', 'event events=40 n=40 pct=100');
+read('0/40 (0%)', 'event events=0 n=40 pct=0');
+read('0/0', 'no frac');
+read('100%', 'pct pct=100');
+read('median 0 (IQR 0–0)', 'iqr med=0 q1=0 q3=0');
+read('median 2 (IQR 2–6)', 'iqr med=2 q1=2 q3=6');
+read('median 6 (IQR 2–6)', 'iqr med=6 q1=2 q3=6');
+read('9 (2–6)', 'no order');
+read('1 (2–6)', 'no order');
+read('4 (6–2)', 'no order');
+read('mean 4 (95% CI 4–4)', 'no order');
+read('mean 4 (95% CI 5–6)', 'no order');
+read('OR 1.2 (95% CI 0–3)', 'no order');
+read('OR 1.2 (95% CI 1.2–1.2)', 'no order');
+read('OR 1.2 (95% CI 1.3–2)', 'no order');
+read('26 (100)', 'ask par: sd | se | pct');
+read('26 (0)', 'ask par: sd | se | pct');
+read('26 (101)', 'ask par: sd | se');
+read('median 4, Q1 2, Q3 6', 'iqr med=4 q1=2 q3=6');
+read('median 4, Q1 2', 'no spread');
+read('MD 1.2', 'no spread');
+read('mean 5.2 (SD 1.1), p = 0.03, p = 0.9', 'meansd mean=5.2 sd=1.1 p=0.03 p_op==');
+
+// ---- every common way of writing a result, over several sets of numbers: right, or a question, never something else
+await (async () => {
+  const wrong = [], asked = [0, 0], seps = ['-', '–', ' – ', ' to ', ', ', '−', ' - '], open = [['(', ')'], ['[', ']']], tails = ['', ', n=52', ' (n = 52)', '; p < 0.001', '*'];
+  const go = (text, want, answers) => { const r = P.readPaper(text, { answers }), got = say(r).replace(/ n=52| p=0\.001 p_op=</g, ''); asked[got === want ? 0 : 1]++; if (got !== want) wrong.push(`${text} → ${got}, not ${want}`); };
+  for (const [m, a, b, sd] of [['4', '2', '6', '1'], ['4.25', '3.10', '6.75', '0.95'], ['-3', '-11', '-1', '12'], ['0', '-5', '5', '0.4'], ['152.5', '98', '1040', '31.7'], ['0.04', '0.01', '0.56', '0.004']]) for (const t of tails) {
+    for (const sep of seps) for (const [l, r] of open) {
+      const v = `${l}${a}${sep}${b}${r}`;
+      for (const h of ['median (IQR) ', 'Median, interquartile range: ', 'median (Q1–Q3) ', 'Median [25th-75th percentile] ']) go(`${h}${m} ${v}${t}`, `iqr med=${m} q1=${a} q3=${b}`);
+      go(`median ${m} ${l}IQR ${a}${sep}${b}${r}${t}`, `iqr med=${m} q1=${a} q3=${b}`); go(`median ${m} ${l}range: ${a}${sep}${b}${r}${t}`, `range med=${m} min=${a} max=${b}`);
+      go(`mean ${m} ${l}95% CI ${a}${sep}${b}${r}${t}`, `meanci mean=${m} lower=${a} upper=${b} level=95`); go(`MD ${m} ${l}95% CI, ${a}${sep}${b}${r}${t}`, `diffci md=${m} lower=${a} upper=${b} level=95${t.includes('p <') ? '' : ''}`);
+      if (Number(a) > 0) go(`OR ${m}${v}${t}`, `ratio sm=OR est=${m} lower=${a} upper=${b} level=95`);
+      go(`${m} ${v}${t}`, `iqr med=${m} q1=${a} q3=${b}`, { iv: 'iqr' });
+    }
+    for (const pm of [' ± ', '±', ' +/- ', ' Æ ']) { go(`mean ± SD ${m}${pm}${sd}${t}`, `meansd mean=${m} sd=${sd}`); go(`${m}${pm}${sd} (SE)${t}`, `meanse mean=${m} se=${sd}`); go(`${m}${pm}${sd}${t}`, `meansd mean=${m} sd=${sd}`, { pm: 'sd' }); }
+    go(`mean (SD) ${m} (${sd})${t}`, `meansd mean=${m} sd=${sd}`); go(`mean ${m}, SD ${sd}${t}`, `meansd mean=${m} sd=${sd}`); go(`mean ${m} [SD = ${sd}]${t}`, `meansd mean=${m} sd=${sd}`);
+  }
+  check('common ways of writing a result', wrong.slice(0, 12), [], !wrong.length && asked[0] > 2500);
+})().catch(e => check('common ways of writing a result', e.message, 'no crash'));
+
+// ---- into a cell of the extraction table
+{
+  const at = (x, kind, n, answers) => P.toCell(P.readPaper(x, { answers, want: kind }), kind, n);
+  check('no events: nothing to guess n from', at('0 (0%)', 'event'), { needs: 'n', about: undefined });
+  check('everyone had the event', at('40 (100%)', 'event', '40').cell, { event: '40', n: '40' });
+  check('a CI alone still gives the mean', at('mean (95% CI) (4.1–6.3)', 'mean', '24').cell, { mean: '5.2', sd: '2.60501', n: '24' });
+  check('percentages one last digit off pass, more do not', ['12/40 (30%)', '12/40 (31%)', '3/34 (8%)', '3/34 (9%)', '3/34 (10%)', '3/34 (8.8%)', '3/34 (8.7%)'].map(x => at(x, 'event').notes.length), [0, 1, 0, 0, 1, 0, 1]);
+}
+const cell = (label, text, kind, n, want, answers = {}) => { let got; try { const r = P.readPaper(text, { answers, want: kind }), c = P.toCell(r, kind, n); got = c.cell ? [...Object.entries(c.cell).map(([k, x]) => `${k}=${x}`), c.by ? `by ${c.by}` : '', ...c.notes.map(x => x[0])].filter(Boolean).join(' ') : c.needs ? `needs ${c.needs}${c.about ? ` about ${c.about}` : ''}` : `no ${c.code}`; } catch (e) { got = `crashed: ${e.message}`; } check(label, got, want); };
+cell('mean and SD as printed', '5.2 ± 1.1 SD, n=24', 'mean', '', 'mean=5.2 sd=1.1 n=24');
+cell('mean and SD without n leave n alone', '5.2 ± 1.1 SD', 'mean', '30', 'mean=5.2 sd=1.1');
+cell('SE needs n', '5.2 ± 0.4 SE', 'mean', '', 'needs n');
+cell('SE to SD with the cell’s n', '5.2 ± 0.4 SE', 'mean', '25', 'mean=5.2 sd=2 n=25 by SE × √n');
+cell('the paper’s n wins', '5.2 ± 0.4 SE (n=16)', 'mean', '25', 'mean=5.2 sd=1.6 n=16 by SE × √n n_differs');
+cell('median and IQR', 'median 4 (IQR 2–6), n=30', 'mean', '', 'mean=4 sd=3.09598 n=30 by Luo / Wan');   // as the Median and IQR card
+cell('CI of a mean keeps the printed mean', 'mean 5.2 (95% CI 4.1 to 6.3), n=25', 'mean', '', 'mean=5.2 sd=2.66486 n=25 by CI');
+cell('events', '12/40 (30%)', 'event', '', 'event=12 n=40');
+cell('a percentage cut short is fine', '3/34 (8%)', 'event', '', 'event=3 n=34');
+cell('a wrong percentage is not', '12/40 (35%)', 'event', '', 'event=12 n=40 pct_off');
+cell('a count and percentage need n, with a hint', '49 (64.5%)', 'event', '', 'needs n about 76');
+cell('and take it from the cell', '49 (64.5%)', 'event', '76', 'event=49 n=76');
+cell('or show it does not fit', '49 (64.5%)', 'event', '60', 'event=49 n=60 pct_off');
+cell('more events than people', '49 (64.5%)', 'event', '40', 'no frac');
+cell('percentage to events', '30%', 'event', '40', 'event=12 n=40 by % × n');
+cell('percentage that fits no whole number', '30%', 'event', '7', 'event=2 n=7 by % × n pct_off');
+cell('percentage needs n', '30%', 'event', '', 'needs n');
+cell('a count is not a mean', '12/40', 'mean', '', 'no is_event');
+cell('a mean is not a count', '5.2 ± 1.1 SD', 'event', '', 'no is_mean');
+cell('an effect belongs to no arm', 'HR 0.72 (0.55–0.94)', 'mean', '', 'no effect');
+cell('an n that is not one', '5.2 ± 0.4 SE', 'mean', 'abc', 'needs n');
+cell('one person has no SD', '5.2 ± 0.4 SE', 'mean', '1', 'needs n');
+cell('an SD of 0', '0 ± 0 SD', 'mean', '29', 'mean=0 sd=0 sd_zero');
+check('skewed numbers are flagged', (() => { try { return P.toCell(P.readPaper('median 1 (IQR 0–9), n=60'), 'mean', '').notes.map(x => x[0]); } catch (e) { return e.message; } })(), ['skewed']);
+
+// ---- to the card that converts it
+const card = (text, want, answers = {}) => { let got; try { const c = P.toCard(P.readPaper(text, { answers })); got = c && [c.id, ...Object.entries(c.raw).map(([k, x]) => `${k}=${x}`)].join(' '); } catch (e) { got = `crashed: ${e.message}`; } check(`card for ${text}`, got, want); };
+card('median 4, IQR 2 to 6, n 30', 'iqr n=30 q1=2 med=4 q3=6');
+card('median 5 (range 1–11)', 'range n= min=1 med=5 max=11');
+card('median 10 (IQR 7–14, range 2–19), n=41', 'five n=41 min=2 q1=7 med=10 q3=14 max=19');
+card('5.2 ± 0.4 SE, n=24', 'se dir=sd se=0.4 n=24');
+card('mean 5.2 (95% CI 4.1 to 6.3), n=25', 'ci n=25 lower=4.1 upper=6.3 level=95');
+card('HR 0.72 (95% CI 0.55–0.94)', 'ratio sm=HR est=0.72 lower=0.55 upper=0.94 level=95');
+card('MD 1.4 (95% CI 0.2 to 2.6)', 'ci_sd lower=0.2 upper=2.6 level=95 n1= n2=');
+card('mean difference 1.2, p = 0.03', 'p_sd md=1.2 p=0.03 n1= n2=');
+card('p = 0.03', 'p_smd p=0.03 n1= n2=');
+card('30% of 40 patients', 'events pct=30 n=40');
+card('12/40', null);
+card('5.2 ± 1.1 SD', null);
+
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+for (const f of fails) { const r = document.getElementById('t').insertRow(); for (const x of f) r.insertCell().textContent = x; }
+window.pageResult = { pass, fails };
+</script></body></html>

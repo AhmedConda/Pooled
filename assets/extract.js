@@ -3,7 +3,8 @@
 //
 // A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind }], rows, studies, fields }.
 //   kind: 'mean' (mean, sd, n) or 'event' (event, n)
-//   row: { id, study, outcome, time, cells: { armId: { mean, sd, n, src: { page, place, quote, how } } } }
+//   row: { id, study, outcome, time, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
+//     by: the conversion that filled in the numbers, such as 'Luo / Wan'
 //   study: { name, info: { field: text } }
 // Numbers are kept as typed, so nothing is lost and a mistake can be shown where it is.
 import { parseTable } from './table.js';

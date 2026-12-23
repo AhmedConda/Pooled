@@ -6,7 +6,7 @@ import { initFigure } from './figure-page.js';
 import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
-import { TOURS, TABLES, tourFor, convertTours } from './tours.js';
+import { TOURS, TABLES, tourFor, toolTours } from './tours.js';
 import { initPractice } from './practice.js';
 import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
@@ -226,28 +226,39 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'convert', 'learn', 'about', 'library', 'profile', 'privacy'];
-const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+const VIEWS = ['home', 'analyze', 'convert', 'graph', 'learn', 'about', 'library', 'profile', 'privacy'];
+const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ graph: 'Graph Reader', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 // A Learn note has its own address, #learn/funnel, and its own title.
 const noteAt = () => { const [h, id] = location.hash.slice(1).split('/'); return h === 'learn' && id ? document.querySelector(`.doc article[id="${CSS.escape(id)}"]`) : null; };
 function pageTitle() {
   const v = location.hash.slice(1).split('/')[0], h2 = noteAt()?.querySelector('h2');
   return h2 ? `${h2.textContent} · Pooled` : viewTitle(VIEWS.includes(v) ? v : 'home');
 }
+// Tools that used to be tabs of Convert: their old addresses, in people's bookmarks, go to the new page.
+const MOVED = [['#convert/graph', '#graph']];
 function route() {
+  for (const [was, now] of MOVED) if (location.hash === was || location.hash.startsWith(`${was}/`)) history.replaceState(history.state, '', now + location.hash.slice(was.length));
   const stay = !document.querySelector('[data-view=learn]').hidden;   // moving between notes glides; arriving jumps
   const [h, part, key] = location.hash.slice(1).split('/');
   const view = VIEWS.includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  showNavLink();
   document.title = pageTitle();
   if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
   if (view === 'profile') renderProfile();
-  if (view === 'convert') showConvert(['table', 'studies', 'graph', 'compare'].includes(part) ? part : 'calc', key);
+  if (view === 'convert') showConvert(['table', 'studies', 'compare'].includes(part) ? part : 'calc', key);
+  if (view === 'graph') showGraph(part);
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   const note = noteAt();
   if (note) { showNote(note, stay && view === 'learn'); return; }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
+}
+// On a narrow screen the menu is a line of its own that can scroll sideways: keep the open page's link in sight.
+function showNavLink() {
+  const a = document.querySelector('.mast nav [aria-current]'); if (!a) return;
+  const nav = a.parentElement, n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+  if (r.left < n.left) nav.scrollBy({ left: r.left - n.left - 12 }); else if (r.right > n.right) nav.scrollBy({ left: r.right - n.right + 12 });
 }
 // Go to a note. When you arrive from outside, fonts that load late move the text, so it lines up once more unless you have scrolled.
 function showNote(note, glide) {
@@ -270,30 +281,31 @@ const paper = {
   async open(mark) {
     try {
       const [m, s, table] = await Promise.all([import('./pdf-page.js'), import('./graph-store.js'), extraction()]);
-      reader ??= m.initPaper({ host: $('paper'), split: $('ex-split'), t, toast, store: s.figureStore('pooled-papers'), table, graph: async ({ file, page }) => { location.hash = 'convert/graph'; await new Promise(r => setTimeout(r)); (await grapher)?.add(file, page); } });
+      reader ??= m.initPaper({ host: $('paper'), split: $('ex-split'), t, toast, store: s.figureStore('pooled-papers'), table, graph: async ({ file, page }) => { location.hash = 'graph'; await new Promise(r => setTimeout(r)); (await grapher)?.add(file, page); } });
       reader.open(mark);
     } catch { toast(t('This page could not load. Check your connection and reload.')); }
   },
 };
-// The Convert page has four tabs. Each part loads the first time it is opened.
+// The tools on Convert, and Graph Reader on its own page. Each part loads the first time it is opened.
 let tryCard = null;   // a calculator opened from a note's Try it button, which fills in its example
 let converter = null, extractor = null, grapher = null, comparer = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
-  host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
+  host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = to.startsWith('graph/') ? to : `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 const paintTabs = tab => document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+// The Graph Reader page (graph-page.js). key: a saved figure to open. Its numbers go to the extraction table, wherever that is (TABLE_AT).
+const TABLE_AT = 'convert/table';
+function showGraph(key) {
+  const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
+  grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
+    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
+  })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+  grapher.then(x => x?.show(key));
+}
 function showConvert(tab, key) {
   paintTabs(tab);
-  $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph'; $('compare').hidden = tab !== 'compare'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
-  if (tab === 'graph') {   // graph-page.js
-    $('project').classList.add('off');
-    const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
-    grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
-      host: $('graph'), t, note: noteLink, toast, copy: copyText, go: to => { location.hash = `convert/${to}`; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
-    })).catch(() => { grapher = null; $('graph').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
-    grapher.then(x => x?.show(key)); return;
-  }
+  $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('compare').hidden = tab !== 'compare'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
   $('project').classList.toggle('off', !['table', 'studies'].includes(tab));
   if (tab === 'compare') {   // compare-page.js
     comparer ??= import('./compare-page.js').then(m => m.initCompare({
@@ -1495,14 +1507,17 @@ onLang.push(() => learn.relabel());
 // A tour of a Convert tool shows a copy of it (practice.js), so your own table, figures and papers are never touched.
 const practice = initPractice({ box: $('practice'), t, note: noteLink, toast, copy: copyText, save: saveFile, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)) });
 onLang.push(practice.redraw);
-// The part of Convert that is open, or null. Study details belong to the extraction table.
-const convertTab = () => { const [h, part] = location.hash.slice(1).split('/'); return h !== 'convert' ? null : part === 'studies' ? 'table' : ['table', 'graph', 'compare'].includes(part) ? part : 'calc'; };
-// "Show me how" under the Convert tabs: the tours of the tool that is open.
-function paintConvertTours() {
-  const ids = convertTours(convertTab()), b = (id, label) => `<button class="linkish" type="button" data-tour="${id}">${esc(label)}</button>`;
-  $('tours-convert').innerHTML = ids.length === 1 ? b(ids[0], t('Show me how')) : ids.length ? `<span>${esc(t('Show me how:'))}</span> ${ids.map(id => b(id, t(TOURS[id].title))).join(' ')}` : '';
+// The tool that is open, on Convert or on its own page, or null. Study details belong to the extraction table.
+const toolAt = () => { const [h, part] = location.hash.slice(1).split('/'); return h === 'graph' ? 'graph' : h !== 'convert' ? null : part === 'studies' ? 'table' : ['table', 'compare'].includes(part) ? part : 'calc'; };
+const TOOL_AT = { calc: 'convert', graph: 'graph', table: 'convert/table', compare: 'convert/compare' };   // where a tour finds its tool
+// "Show me how" above a tool: the tours of the one that is open.
+const toursLine = () => document.querySelector(`[data-view="${location.hash.slice(1).split('/')[0]}"] .cv-tours`);
+function paintToolTours() {
+  const at = toolAt(), line = toursLine(); if (!at || !line) return;
+  const ids = toolTours(at), b = (id, label) => `<button class="linkish" type="button" data-tour="${id}">${esc(label)}</button>`;
+  line.innerHTML = ids.length === 1 ? b(ids[0], t('Show me how')) : ids.length ? `<span>${esc(t('Show me how:'))}</span> ${ids.map(id => b(id, t(TOURS[id].title))).join(' ')}` : '';
 }
-onLang.push(paintConvertTours); addEventListener('hashchange', paintConvertTours); paintConvertTours();
+onLang.push(paintToolTours, showNavLink); addEventListener('hashchange', paintToolTours); paintToolTours();
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({
   t, esc, selectTab: k => selectTab(k),
@@ -1510,7 +1525,7 @@ const tour = initTour({
   failed: T => (T.tool ? practice.failed() : engineState().phase === 'error'),
   // T: a tour from tours.js. The plots start from the default look, so a tour never shows what you have switched off.
   openExample: T => {
-    if (T.tool) { if (convertTab() !== T.at) location.hash = T.at === 'calc' ? 'convert' : `convert/${T.at}`; practice.open(T.tool); paintTabs(T.at); return; }
+    if (T.tool) { if (toolAt() !== T.at) location.hash = TOOL_AT[T.at]; toursLine().after($('practice')); practice.open(T.tool); paintTabs(T.at); return; }
     const k = T.scn, own = ['scn', 'tab', 'plot', 'figure', 'cloud', 'auto', 'customOpen', 'looCustomOpen', 'moreCustomOpen'];
     tourSaved = { ...Object.fromEntries(own.map(x => [x, st[x]])), k, data: st.data[k], model: st.model[k], pick: more.picked() };
     if (st.cloud?.[k]) { st.cloud = { ...st.cloud }; delete st.cloud[k]; }   // "Save changes" must not put the example over your saved analysis
@@ -1531,7 +1546,7 @@ const tour = initTour({
     st.figure.panels = n ? [p, bcg] : []; figure.reset();
   },
   restore: () => {
-    if (practice.on) { practice.close(); paintTabs(convertTab() === 'table' ? location.hash.split('/')[1] : convertTab()); }
+    if (practice.on) { practice.close(); paintTabs(toolAt() === 'table' ? location.hash.split('/')[1] : toolAt()); }
     if (!tourSaved) return;
     const { k, data, model, pick, ...own } = tourSaved; tourSaved = null;
     Object.assign(st, own); st.data[k] = data; st.model[k] = model;

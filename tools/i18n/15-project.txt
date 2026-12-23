@@ -137,9 +137,9 @@ en: This project is too large to save. The limit is 4 MB, without its pictures.
 tr: Bu proje kaydedilemeyecek kadar büyük. Sınır, resimler hariç 4 MB’dir.
 ar: هذا المشروع أكبر من أن يُحفظ. الحد الأقصى 4 ميغابايت من دون الصور.
 
-en: A project can hold up to 100 figures. Remove some under “From a graph”, then save again.
-tr: Bir projede en fazla 100 şekil olabilir. “Grafikten” sekmesinden bazılarını kaldırıp yeniden kaydedin.
-ar: يتسع المشروع لما يصل إلى 100 شكل. أزل بعضها من «من رسم بياني»، ثم احفظ مجددًا.
+en: A project can hold up to 100 figures. Remove some in Graph Reader, then save again.
+tr: Bir projede en fazla 100 şekil olabilir. Grafik Okuyucu sayfasından bazılarını kaldırıp yeniden kaydedin.
+ar: يتسع المشروع لما يصل إلى 100 شكل. أزل بعضها من صفحة قارئ الرسوم، ثم احفظ مجددًا.
 
 en: A picture is too large to save. Use a smaller screenshot of the figure.
 tr: Bir resim kaydedilemeyecek kadar büyük. Şeklin daha küçük bir ekran görüntüsünü kullanın.

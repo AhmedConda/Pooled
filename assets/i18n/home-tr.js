@@ -43,6 +43,7 @@ export default {
  "Get means and SDs from a plot, or a hazard ratio from survival curves.": "Grafikten ortalama ve SD, sağkalım eğrilerinden hazard oranı elde edin.",
  "Turn medians into means": "Medyanları ortalamaya çevirin",
  "Also SDs from standard errors, confidence intervals and ranges.": "Standart hata, güven aralığı ve aralıktan SD de hesaplanır.",
+ "Graph Reader": "Grafik Okuyucu",
  "Short tours of each tool": "Her aracın kısa turu",
  "On Analyze": "Analiz sayfasında",
  "On Convert": "Dönüştür sayfasında",

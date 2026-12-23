@@ -48,7 +48,7 @@ const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 export function initGraph({ host, t, note = () => '', toast, openTable, save, store, table, copy, own = ownStore() }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let f = null, id = null, image = null, pic = null;   // the open figure, its key in the store, its file, and the picture on a canvas
-  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, adding = false, kept = null, sent = false, past = [], timer = 0, unsaved = false, turn = 0, mag = glass(), looked = null, yours = null, alone = false;   // yours: your own curve, beside the open figure or, when alone, without one
+  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, kept = null, sent = false, past = [], timer = 0, unsaved = false, turn = 0, mag = glass(), looked = null, yours = null, alone = false;   // yours: your own curve, beside the open figure or, when alone, without one
   const groupName = g => ['Intervention', 'Control'].includes(g.name) ? t(g.name) : g.name;
 
   const me = host.graph = {}, here = () => host.graph === me && !!host.offsetParent;   // only the newest reader in this place listens to the whole page
@@ -69,7 +69,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   const stepOf = () => !f.kind || !wanted().every(answer) ? 'plot' : axisOK() ? 'points' : 'axis';
   async function use(blob, figure, key) {
     const mine = ++turn, c = await toCanvas(blob); if (mine !== turn) return;
-    await flush(); yours?.flush(); alone = false; [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, adding, looked] = [figure, key, blob, c, null, 1, {}, '', [], '', false, false, null]; unsaved = false; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
+    await flush(); yours?.flush(); alone = false; [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, looked] = [figure, key, blob, c, null, 1, {}, '', [], '', false, null]; unsaved = false; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
     try { kept = await table.read(); } catch { kept = null; } draw();
   }
   const fresh = () => crypto.randomUUID?.() || `f${Date.now()}`;
@@ -168,18 +168,20 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     for (const b of host.querySelectorAll('.gr-pick')) { const s = JSON.parse(b.dataset.at); b.disabled = spotOf(s)?.x === undefined; if (b.dataset.at === JSON.stringify(sel)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
     $('.gr-mag').hidden = step === 'plot'; lines(); ask(); tools(); points(); fill();
   }
+  const least = () => isKM() ? 2 : 1;   // a hazard ratio compares two groups
   // The list beside the figure: each group with its letter and its name, and the value of every point under it.
   function points() {
     const el = $('.gr-pts-l'); if (!el) return; const all = isKM() ? [] : G.readings(f);
     const spot = (r, s) => { const p = r.item.p[s.key], on = sel?.item === r.i && sel.key === s.key; return `<button type="button" data-act="pick" data-at="${esc(JSON.stringify({ item: r.i, key: s.key }))}"${on ? ' aria-current="true"' : ''}${p ? '' : ' disabled'}><small>${T(spotName(f, s.key))}</small><b dir="ltr">${s.value === null ? '–' : esc(s.value.replace('-', '−'))}</b></button>`; };
-    const html = f.groups.map((g, i) => `<div class="gr-ln"><div class="gr-ln-h"><b class="gr-let${isKM() ? ` l${i % 4}` : ''}">${G.letter(i)}</b><input type="text" dir="auto" data-gname="${i}" maxlength="80" autocomplete="off" aria-label="${T('Name of {letter}', { letter: G.letter(i) })}" aria-describedby="gr-gn${i}" value="${esc(groupName(g))}"></div><small class="cv-err" id="gr-gn${i}" role="status"></small>${
+    const html = f.groups.map((g, i) => `<div class="gr-ln"><div class="gr-ln-h"><b class="gr-let${isKM() ? ` l${i % 4}` : ''}">${G.letter(i)}</b><input type="text" dir="auto" data-gname="${i}" maxlength="80" autocomplete="off" aria-label="${T('Name of {letter}', { letter: G.letter(i) })}" aria-describedby="gr-gn${i}" value="${esc(groupName(g))}">${f.groups.length > least() ? `<button class="gr-x" type="button" data-act="drop-group" data-g="${i}" aria-label="${T('Remove {letter}', { letter: G.letter(i) })}" title="${T('Remove {letter}', { letter: G.letter(i) })}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>` : ''}</div><small class="cv-err" id="gr-gn${i}" role="status"></small>${
       all.filter(r => r.item.g === i).map(r => `<div class="gr-rd" role="group" aria-label="${esc(`${r.label}${r.item.time ? `, ${r.item.time}` : ''}`)}"><p><b dir="ltr">${r.label}</b>${r.item.time ? ` <bdi>${esc(r.item.time)}</bdi>` : ''}</p><div class="gr-vals">${r.spots.map(s => spot(r, s)).join('')}${f.xon ? `<span><small>${T('Other axis')}</small><b dir="ltr">${r.x === null ? '–' : esc(r.x.replace('-', '−'))}</b></span>` : ''}</div></div>`).join('')}</div>`).join('');
     if (el.was !== html) { const at = el.scrollTop; el.innerHTML = el.was = html; el.scrollTop = at; }
     const on = el.querySelector('[aria-current]')?.closest('.gr-rd'); if (on && el.scrollHeight > el.clientHeight) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.top < b.top) el.scrollTop += a.top - b.top; else if (a.bottom > b.bottom) el.scrollTop += a.bottom - b.bottom; }
   }
+  const same = (g, name) => [groupName(g), g.name].some(n => n.toLowerCase() === name.toLowerCase()), badName = (v, i) => !v ? 'Type a name.' : f.groups.some((g, j) => j !== i && same(g, v)) ? 'Another group has this name.' : '';
   // A new name shows everywhere at once. An empty one, or one another group has, is not kept.
   function rename(e) {
-    const i = +e.dataset.gname, v = e.value.replace(/\s+/g, ' ').trim(), low = v.toLowerCase(), bad = !v ? 'Type a name.' : f.groups.some((g, j) => j !== i && [groupName(g), g.name].some(n => n.toLowerCase() === low)) ? 'Another group has this name.' : '';
+    const i = +e.dataset.gname, v = e.value.replace(/\s+/g, ' ').trim(), bad = badName(v, i);
     $(`#gr-gn${i}`).textContent = bad ? t(bad) : ''; if (bad) { e.setAttribute('aria-invalid', 'true'); return; } e.removeAttribute('aria-invalid');
     change(() => { f.groups[i].name = ['Intervention', 'Control'].find(n => t(n) === v) || v; }, `name${i}`); const o = $(`#gr-g option[value="${i}"]`); if (o) o.textContent = option(f.groups[i], i); ask(); tools(); results(); fill();
   }
@@ -217,12 +219,11 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
       const set = (a, title, log) => `<fieldset class="gr-set"><legend>${T(title)}</legend>${row(a, 0)}${row(a, 1)}${a === 'x' && isKM() ? `<div class="f"><label for="gr-xu">${T('Unit of time')}</label>${unitBox('gr-xu')}</div>` : ''}<p class="cv-err gr-bad" data-bad="${a}" role="status"></p>${isKM() ? '' : tick(log, 'This is a log scale, such as 1, 10, 100')}</fieldset>`;
       el.innerHTML = `${set('y', 'Axis with the values', 'log')}${f.xon ? set('x', isKM() ? 'Time axis' : 'Other axis', 'xlog') : ''}<p class="cv-hint gr-keys">${T('To move a mark, press its coloured shape here. Then drag it on the figure, or use the arrows.')}</p><button class="btn primary" type="button" data-act="to-points">${T(isKM() ? 'Next: the curves' : 'Next: the points')}</button>`; axisErrors();
     } else {
-      el.innerHTML = `<div class="f"><label for="gr-g">${T('Group you are reading')}</label><select id="gr-g" data-now="g">${f.groups.map((g, i) => `<option value="${i}"${i === f.now.g && !adding ? ' selected' : ''}>${esc(option(g, i))}</option>`).join('')}<option value="+"${adding ? ' selected' : ''}>${T('Another group…')}</option></select></div>
-        ${adding ? `<div class="f"><label for="gr-new">${T('Name of the group')}</label><div class="gr-mark"><div><input id="gr-new" type="text" dir="auto" data-new maxlength="80" autocomplete="off"><button class="btn sm" type="button" data-act="add-group">${T('Add')}</button></div></div></div>` : ''}
+      el.innerHTML = `<div class="f"><label for="gr-g">${T('Group you are reading')}</label><select id="gr-g" data-now="g">${f.groups.map((g, i) => `<option value="${i}"${i === f.now.g ? ' selected' : ''}>${esc(option(g, i))}</option>`).join('')}</select></div>
         ${isKM() ? `<div class="f"><label for="gr-pick">${T('How to read the line')}</label><select id="gr-pick" data-pick>${[['auto', 'Follow it by its colour'], ['hand', 'Click each drop myself']].map(([v, l]) => `<option value="${v}"${f.km.pick === v ? ' selected' : ''}>${T(l)}</option>`).join('')}</select><small class="cv-hint">${T(f.km.pick === 'hand' ? 'Drag a point to move it, or use the arrow keys.' : 'If two lines have the same colour, check the places where they touch. To mend a line, choose “Click each drop myself”.')}</small></div>
         ${read1(f.now.g) ? `<button class="btn sm" type="button" data-act="curve-again">${T('Read this line again')}</button>` : ''}` : `<div class="gr-tp"><div class="f"><label for="gr-time">${T('Time point')}</label><input id="gr-time" type="text" dir="auto" data-now="time" maxlength="80" autocomplete="off" value="${esc(inBox(f.now.time))}" aria-describedby="gr-time-h"></div><div class="f"><label for="gr-tu">${T('Unit of time')}</label>${unitBox('gr-tu')}</div><small class="cv-hint" id="gr-time-h">${T('Such as 24. Leave it empty if there is only one time point.')}</small></div>
         <p class="cv-hint gr-keys">${T('A point in the wrong place? Drag it, or move it with the arrow keys.')}</p>`}
-        <section class="gr-pts" aria-labelledby="gr-pts-t"><h3 id="gr-pts-t">${T(isKM() ? 'Names of the curves' : 'Names and values')}</h3><p class="cv-hint">${T(isKM() ? 'Type over a name to change it.' : 'Type over a name to change it. Press a value to see its point.')}</p><div class="gr-pts-l"></div></section>`;
+        <section class="gr-pts" aria-labelledby="gr-pts-t"><h3 id="gr-pts-t">${T(isKM() ? 'Names of the curves' : 'Names and values')}</h3><p class="cv-hint">${T(isKM() ? 'Type over a name to change it.' : 'Type over a name to change it. Press a value to see its point.')}</p><div class="gr-pts-l"></div><div class="f gr-mark gr-add"><label for="gr-new">${T('Add another name')}</label><div><input id="gr-new" type="text" dir="auto" data-new maxlength="80" autocomplete="off" aria-describedby="gr-new-e"><button class="btn sm" type="button" data-act="add-group">${T('Add')}</button></div><small class="cv-err" id="gr-new-e" role="status"></small></div></section>`;
     }
   }
   function axisErrors() {
@@ -347,7 +348,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     if (n.axis && byHand && !matchMedia('(pointer:coarse)').matches) $(`[data-mark="${n.axis}${n.i}"]`)?.focus({ preventScroll: true });
   }
   function nudge(dx, dy) { if (!sel) return; change(() => { const p = spotOf(sel); p.x = Math.min(pic.width, Math.max(0, p.x + dx)); p.y = Math.min(pic.height, Math.max(0, p.y + dy)); }, `nudge ${JSON.stringify(sel)}`); const was = document.activeElement?.dataset?.act; marks(); axisErrors(); lens(spotOf(sel)); if (/^nudge/.test(was || '')) $(`[data-act="${was}"]`)?.focus(); }
-  const goStep = (s, focus) => { step = s; adding = false; host.querySelectorAll('[data-step]').forEach(b => { if (b.dataset.step === s) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); lens(null); side(); if (isKM()) results(); marks(); if (focus) $('.gr-ask').scrollIntoView({ block: 'nearest' }); };
+  const goStep = (s, focus) => { step = s; host.querySelectorAll('[data-step]').forEach(b => { if (b.dataset.step === s) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); lens(null); side(); if (isKM()) results(); marks(); if (focus) $('.gr-ask').scrollIntoView({ block: 'nearest' }); };
   // The step asked for, or the first one before it that still needs something.
   function toStep(s) {
     if (s !== 'plot' && wanted().some(k => !answer(k))) { tried.plot = true; goStep('plot'); return $('[aria-invalid]')?.focus(); }
@@ -377,7 +378,12 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     see(b) { const item = +b.closest('[data-item]').dataset.item, keys = G.parts(f, f.items[item]), at = sel?.item === item ? keys.indexOf(sel.key) : -1; sel = { item, key: keys[(at + 1) % keys.length] }; if (step !== 'points') goStep('points'); marks(); lens(spotOf(sel)); $('.gr-view').scrollIntoView({ block: 'nearest' }); $('.gr-stage').focus({ preventScroll: true }); },
     pick(b) { sel = JSON.parse(b.dataset.at); marks(); lens(spotOf(sel)); $('.gr-view').scrollIntoView({ block: 'nearest' }); $('.gr-stage').focus({ preventScroll: true }); },
     mag: b => setGlass({ times: +b.dataset.x }), centre: b => setGlass({ colour: b.dataset.c }),
-    'add-group'() { const name = $('[data-new]').value.replace(/\s+/g, ' ').trim(); if (!name) return $('[data-new]').focus(); let i = f.groups.findIndex(g => groupName(g).toLowerCase() === name.toLowerCase()); change(() => { if (i < 0) i = f.groups.push({ name, n: '' }) - 1; G.turn(f, i); }); adding = false; side(); results(); marks(); $('[data-now="g"]').focus(); },
+    // The new group is read next only when the one being read already has points.
+    'add-group'() {
+      const e = $('[data-new]'), name = e.value.replace(/\s+/g, ' ').trim(), bad = badName(name); if (bad) { $('#gr-new-e').textContent = t(bad); e.setAttribute('aria-invalid', 'true'); return e.focus(); }
+      change(() => { const i = f.groups.push({ name, n: '' }) - 1; if (isKM() ? read1(f.now.g) : f.items.some(x => x.g === f.now.g)) G.turn(f, i); }); side(); results(); marks(); $('[data-new]').focus();
+    },
+    'drop-group'(b) { const g = +b.dataset.g; change(() => G.drop(f, g)); sel = null; side(); results(); marks(); lens(null); (host.querySelectorAll('.gr-x')[Math.min(g, f.groups.length - 1)] || $('[data-new]')).focus(); toast(t('Name removed, with anything read for it. Undo brings it back.')); },
     'zoom-in': () => scale(1.5), 'zoom-out': () => scale(1 / 1.5), 'nudge-up': () => nudge(0, -.5), 'nudge-down': () => nudge(0, .5), 'nudge-left': () => nudge(-.5, 0), 'nudge-right': () => nudge(.5, 0),
   };
   function scale(k) { const s = $('.gr-stage'), cx = (s.scrollLeft + s.clientWidth / 2) / s.scrollWidth, cy = (s.scrollTop + s.clientHeight / 2) / s.scrollHeight, was = k > 1 ? 'zoom-in' : 'zoom-out'; zoom = Math.min(4, Math.max(1, zoom * k)); if (zoom < 1.1) zoom = 1; size(); s.scrollLeft = cx * s.scrollWidth - s.clientWidth / 2; s.scrollTop = cy * s.scrollHeight - s.clientHeight / 2; tools(); lens(null); ($(`[data-act="${was}"]:not([disabled])`) || s).focus(); }
@@ -420,9 +426,9 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     if (d.gname) { const n = groupName(f.groups[+d.gname]), why = $(`#gr-gn${d.gname}`); if (why.textContent) toast(why.textContent); why.textContent = ''; e.target.removeAttribute('aria-invalid'); e.target.value = n; return; }
     if ('pick' in d) { change(() => { f.km.pick = v; }); sel = null; side(); marks(); return $('[data-pick]').focus(); }
     if (d.pair) { change(() => { const i = +d.pair, was = f.km.pair[i]; f.km.pair[i] = +v; if (f.km.pair[1 - i] === +v) f.km.pair[1 - i] = was; }); results(); return $(`[data-pair="${d.pair}"]`).focus(); }
-    if (d.o) { change(() => { if (d.o === 'dir') { f.km.dir = v; return; } f[d.o] = d.o === 'ends' ? +v : v; if (d.o === 'kind') { tried.plot = false; f.ends = v === 'bar' ? 1 : 2; f.xon = v === 'km'; if (v === 'km') f.km ??= G.km(); } }); side(); results(); marks(); $(`[data-o="${d.o}"]`)?.focus(); }
+    if (d.o) { change(() => { if (d.o === 'dir') { f.km.dir = v; return; } f[d.o] = d.o === 'ends' ? +v : v; if (d.o === 'kind') { tried.plot = false; f.ends = v === 'bar' ? 1 : 2; f.xon = v === 'km'; if (v === 'km') { f.km ??= G.km(); if (f.groups.length < 2) { f.groups.push({ name: ['Control', 'Intervention'].find(n => !same(f.groups[0], n)), n: '' }); f.km.pair = [0, 1]; } } } }); side(); results(); marks(); $(`[data-o="${d.o}"]`)?.focus(); }
     else if (d.tick) { change(() => { f[d.tick] = e.target.checked; }); side(); results(); marks(); $(`[data-tick="${d.tick}"]`)?.focus(); }
-    else if (d.now === 'g') { if (v === '+') { adding = true; side(); return $('[data-new]').focus(); } adding = false; change(() => G.turn(f, +v)); side(); marks(); $('[data-now="g"]').focus(); }
+    else if (d.now === 'g') { change(() => G.turn(f, +v)); side(); marks(); $('[data-now="g"]').focus(); }
     else if (d.i === 'g') { const i = +e.target.closest('[data-item]').dataset.item; change(() => { f.items[i].g = +v; }); results(); marks(); $(`tr[data-item="${i}"] [data-i="g"]`).focus(); } else if (d.mark) axisErrors();
   };
   document.addEventListener('paste', e => { if (!here()) return; const x = [...(e.clipboardData?.files || [])].find(x => PICTURE.test(x.type)); if (x) { e.preventDefault(); read(x); } });

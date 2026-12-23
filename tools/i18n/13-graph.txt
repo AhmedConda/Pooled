@@ -352,13 +352,17 @@ en: Group you are reading
 tr: Okuduğunuz grup
 ar: المجموعة التي تقرؤها
 
-en: Another group…
-tr: Başka grup…
-ar: مجموعة أخرى…
+en: Add another name
+tr: Başka bir ad ekle
+ar: أضف اسمًا آخر
 
-en: Name of the group
-tr: Grubun adı
-ar: اسم المجموعة
+en: Remove {letter}
+tr: Kaldır: {letter}
+ar: إزالة {letter}
+
+en: Name removed, with anything read for it. Undo brings it back.
+tr: Ad, onun için okunan her şeyle birlikte kaldırıldı. Geri al ile geri gelir.
+ar: أُزيل الاسم مع كل ما قُرئ له. يعيده زر التراجع.
 
 en: Such as 24. Leave it empty if there is only one time point.
 tr: Örneğin 24. Yalnızca bir zaman noktası varsa boş bırakın.

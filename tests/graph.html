@@ -340,6 +340,10 @@ await step('survival at any time, with the patients', () => {
   for (const x of ['18 x', '-3']) { f.km.at = x; check(`not a time: ${x}`, G.lookup(f).bad.field, 'at'); } f.km.at = '18 18 500'; const p = G.lookup(f); check('once each, and past the end', [p.times, p.rows.slice(2).map(r => r.past)], [[18, 500], [true, true]]); f.km.at = ''; check('nothing asked', G.lookup(f).rows, []);
   const c = f.km.curves[1]; [40, 41, 42].forEach(i => { c[i] = { x: c[i].x, y: c[i].y + 150 }; }); check('neighbours are one entry', G.strays(f, 1).map(o => o.i), [[40, 41, 42]]);
 });
+await step('a group taken out', async () => {
+  const f = { ...G.empty(), kind: 'xy', groups: ['a', 'b', 'c'].map(name => ({ name, n: name })), items: [0, 1, 2, 1].map(g => ({ g, time: '', p: {} })), now: { g: 2, time: '' }, km: { ...G.km(), curves: [[at(1, 1)], null, [at(3, 3)]], r: ['ra', 'rb', 'rc'], e: ['ea'], pair: [1, 2] } };
+  G.drop(f, 1); check('the others keep what is theirs', [f.groups.map(g => g.n), f.items.map(i => i.g), f.now.g, f.km.curves, f.km.r, f.km.e, f.km.pair], [['a', 'c'], [0, 1], 1, [[at(1, 1)], [at(3, 3)]], ['ra', 'rc'], ['ea'], [0, 1]]); G.drop(f, 1); check('down to one', [f.groups.length, f.now.g, f.km.pair, !!G.valid(f)], [1, 0, [0, 0], true]);
+});
 // ---- survival curves on the page
 const both = (name, marks = FIG[name]) => { marks.x.forEach(click); marks.x.forEach((m, i) => set(`[data-mark="x${i}"]`, String(m.v))); };
 const main = () => $('.gr-main b')?.textContent.trim(), first = () => Number(main()?.match(/[\d.]+/)[0]), exact = name => G.survival(byHand(atRisk(kmFig(name), name), name));
@@ -387,7 +391,10 @@ await step('survival curves by hand', async () => {
 });
 await step('events going up, and three groups', async () => {
   await setup('km_up', { kind: 'km', dir: 'up' }); both('km_up'); act('to-points'); FIG.km_up.arms.forEach(a => click(a.on)); set('[data-k="t"]', '0 6 12 18 24 30 36'); FIG.km_up.arms.forEach((a, g) => set(`[data-k="r${g}"]`, a.risk.join(' '))); near('HR from a JPEG of events', first(), exact('km_up').main.hr, .02);
-  set('[data-now="g"]', '+'); set('[data-new]', 'Third arm'); act('add-group'); check('a third group can be chosen', $$('[data-pair]').length, 2); set('[data-pair="1"]', '2'); check('and is waited for', $('.gr-wait').textContent.includes('both groups'), true); set('[data-pair="1"]', '0'); check('the same group twice swaps them', $$('[data-pair]').map(e => e.value), ['2', '0']);
+  check('the list only selects', [...$('[data-now="g"]').options].map(o => o.value), ['0', '1']); check('two are needed for an HR', $$('.gr-x').length, 0);
+  set('[data-new]', 'Third arm'); act('add-group'); check('added, and read next', [$$('[data-gname]').length, $('[data-now="g"]').value, $$('.gr-x').length], [3, '2', 3]); set('[data-new]', 'third ARM'); act('add-group'); check('not twice', [$$('[data-gname]').length, $('#gr-new-e').textContent], [3, 'Another group has this name.']); check('a third group can be chosen', $$('[data-pair]').length, 2); set('[data-pair="1"]', '2'); check('and is waited for', $('.gr-wait').textContent.includes('both groups'), true); set('[data-pair="1"]', '0'); check('the same group twice swaps them', $$('[data-pair]').map(e => e.value), ['2', '0']);
+  act('drop-group', 2); check('removed: back to the two', [$$('[data-gname]').length, $$('[data-pair]').length, $('[data-now="g"]').value, $$('.gr-lines path:not(.re)').length], [2, 0, '1', 2]); check('says how to get it back', /Undo/.test(toasts.at(-1)), true); near('the other line takes its place, so the HR is turned round', first(), 1 / exact('km_up').main.hr, .1); act('undo'); check('undo brings it back', $$('[data-gname]').length, 3); act('drop-group', 0);
+  check('the first one goes with its line', [$$('[data-gname]').map(e => e.value), $$('.gr-lines path:not(.re)').length, !!main()], [['Control', 'Third arm'], 1, false]); await sleep(350); check('and it can be opened again', !!G.valid([...kept.m.values()][0].f), true);
 });
 await step('the survival example', async () => {
   await start(); act('example', 1); await until('opens', () => $('.gr-stage')); check('ready to click a line', say().includes('click the line'), true); check('nothing saved for just looking', kept.m.size, 0); const E = FIG.km_example;

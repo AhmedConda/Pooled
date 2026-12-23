@@ -317,6 +317,17 @@ function curvesCSV(f, t) {
   return out.join('\n') + '\n';
 }
 
+// Take a group out, with everything read for it. The groups after it move up one place.
+export function drop(f, g) {
+  const to = i => i > g ? i - 1 : i; f.groups.splice(g, 1); f.items = f.items.filter(i => i.g !== g); for (const i of f.items) i.g = to(i.g);
+  if (f.km) {
+    for (const k of ['curves', 'r', 'e', 'hid']) f.km[k]?.splice(g, 1);
+    // The two groups compared: another one takes the place of the one that went, first one with a line.
+    const pair = f.km.pair.map(i => i === g ? -1 : to(i)), rest = f.groups.map((_, i) => i).filter(i => !pair.includes(i)).sort((a, b) => !!f.km.curves[b]?.length - !!f.km.curves[a]?.length || a - b); f.km.pair = pair.map(i => i < 0 ? rest[0] ?? 0 : i);
+  }
+  turn(f, Math.min(to(f.now.g), f.groups.length - 1));
+}
+
 // A saved figure, or null if it is not one this version understands.
 export function valid(f) {
   const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), text = x => typeof x === 'string' && x.length < 2000, spot = p => obj(p) && Number.isFinite(p.x) && Number.isFinite(p.y);

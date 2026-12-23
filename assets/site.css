@@ -1361,6 +1361,10 @@ table.league td.up{color:var(--mute)}
 .gr-ln-h input{flex:1;min-width:0;width:100%}
 .gr-let{flex:none;display:grid;place-items:center;min-width:30px;height:30px;padding:0 5px;border:1px solid var(--rule);border-radius:4px;font:600 15px/1 var(--sans)}
 .gr-let.l0{border-bottom:4px solid #e5007d}.gr-let.l1{border-bottom:4px solid #009fe3}.gr-let.l2{border-bottom:4px solid #f29100}.gr-let.l3{border-bottom:4px solid #5fb233}
+.gr-x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-inline:-4px;padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--mute);cursor:pointer}
+.gr-x:hover{color:var(--acc);background:var(--acc-soft)}
+.gr-x svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+.gr-add{margin-top:6px;padding-top:12px;border-top:1px solid var(--rule-2)}
 .gr-ln .cv-err:not(:empty){display:block;margin-top:4px}
 .gr-rd{margin-top:10px}
 .gr-rd p{margin:0 0 2px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}

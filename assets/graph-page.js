@@ -31,6 +31,12 @@ const WAYS = {
   10: ['Curves and length of follow-up', 'Method 10 (Parmar 1998): people are taken to leave at a steady rate between the shortest and the longest follow-up.'],
 };
 const NEED = { n: 'Type n', err: 'Not known', order: 'Out of order: click again' };
+// What each place in a reading is, in the list of points.
+const SPOT = { m: 'Point', hi: 'Upper end', lo: 'Lower end', min: 'Minimum', q1: 'Q1', med: 'Median', q3: 'Q3', max: 'Maximum' };
+const spotName = (f, k) => k === 'm' && f.kind === 'bar' ? 'Bar' : k === 'm' && f.err === 'iqr' ? 'Median' : k === 'hi' && f.ends === 1 && f.err !== 'iqr' ? 'Error bar' : SPOT[k];
+// The magnifier: how many times larger than the figure on the screen, and the colour of its centre. Kept in this browser for every figure.
+const TIMES = [5, 10, 15, 20], CENTRES = [['#d1121b', 'Red'], ['#0a5aa8', 'Blue'], ['#0a8f3c', 'Green'], ['#f07c00', 'Orange'], ['#e5007d', 'Pink']], GLASS = 'pooled.magnifier';
+const glass = () => { let g = null; try { g = JSON.parse(localStorage.getItem(GLASS)); } catch { /* storage unavailable */ } return { times: TIMES.includes(g?.times) ? g.times : 5, colour: /^#[0-9a-f]{6}$/.test(g?.colour) ? g.colour : CENTRES[0][0] }; };
 const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 
 // host: the element to fill. t: translate. toast: a short message. go(tab): open another tab. save(name, data, type): download a file.
@@ -38,7 +44,7 @@ const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 export function initGraph({ host, t, note = () => '', toast, go, save, store, table, copy }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let f = null, id = null, image = null, pic = null;   // the open figure, its key in the store, its file, and the picture on a canvas
-  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, adding = false, kept = null, sent = false, past = [], timer = 0, turn = 0;
+  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, adding = false, kept = null, sent = false, past = [], timer = 0, turn = 0, mag = glass(), looked = null;
   const groupName = g => ['Intervention', 'Control'].includes(g.name) ? t(g.name) : g.name;
 
   const me = host.graph = {}, here = () => host.graph === me && !!host.offsetParent;   // only the newest reader in this place listens to the whole page
@@ -58,7 +64,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   const stepOf = () => !f.kind || !wanted().every(answer) ? 'plot' : axisOK() ? 'points' : 'axis';
   async function use(blob, figure, key) {
     const mine = ++turn, c = await toCanvas(blob); if (mine !== turn) return;
-    await flush(); [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, adding] = [figure, key, blob, c, null, 1, {}, '', [], '', false, false]; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
+    await flush(); [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, adding, looked] = [figure, key, blob, c, null, 1, {}, '', [], '', false, false, null]; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
     try { kept = await table.read(); } catch { kept = null; } draw();
   }
   const fresh = () => crypto.randomUUID?.() || `f${Date.now()}`;
@@ -98,7 +104,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
 
   // ---- the open figure
   const axisOK = () => { const s = G.scales(f); return !s.y.error && !s.x?.error; };
-  const complete = i => G.complete(f, i), done = () => f.items.map((it, i) => [it, i]).filter(([it]) => complete(it));
+  const complete = i => G.complete(f, i), done = () => G.readings(f).filter(r => complete(r.item)).map(r => [r.item, r.i, r.label]);
   const isKM = () => f.kind === 'km', read1 = g => !!f.km.curves[g]?.length, answer = k => k === 'dir' ? f.km?.dir : f[k];
   const placing = () => { if (step === 'plot') return null; const n = G.next(f); if ('curve' in n) return step === 'points' && (f.km.pick === 'hand' || !read1(n.curve)) ? n : null; return step === 'axis' ? (n.axis ? n : null) : n.axis ? null : n; };
   function draw() {
@@ -106,9 +112,9 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     host.innerHTML = `<section class="card gr"><div class="gr-top"><div class="f"><label for="gr-name">${T('Name of this figure')}</label><input id="gr-name" type="text" dir="auto" data-name maxlength="200" autocomplete="off" value="${esc(f.name)}"></div>
       <div class="tools"><button class="btn sm" type="button" data-act="back">${T('All figures')}</button><button class="btn sm" type="button" data-act="file">${T('Save to a file')}</button></div></div><p class="cv-err gr-save" role="status"></p>
       <ol class="gr-steps">${STEPS.map(([k, l], i) => `<li><button type="button" data-act="step" data-step="${k}"${k === step ? ' aria-current="step"' : ''}><i>${i + 1}</i><span>${T(l)}</span></button></li>`).join('')}</ol>
-      <div class="gr-work"><div class="gr-fig"><p class="gr-ask" role="status"></p><div class="gr-view"><div class="gr-stage" tabindex="0" role="application" aria-label="${T('The figure. Press Enter to place a point, then move it with the arrow keys.')}"><div class="gr-in"><svg class="gr-lines" aria-hidden="true" preserveAspectRatio="none"></svg><div class="gr-dots" aria-hidden="true"></div></div></div><canvas class="gr-lens" width="300" height="300" hidden aria-hidden="true"></canvas></div>
-        <div class="gr-tools"></div></div><div class="gr-side"></div></div><div class="gr-out"></div></section>`;
-    $('.gr-in').prepend(pic); size(); side(); results(); marks();
+      <div class="gr-work"><div class="gr-fig"><p class="gr-ask" role="status"></p><div class="gr-view"><div class="gr-stage" tabindex="0" role="application" aria-label="${T('The figure. Press Enter to place a point, then move it with the arrow keys.')}"><div class="gr-in"><svg class="gr-lines" aria-hidden="true" preserveAspectRatio="none"></svg><div class="gr-dots" aria-hidden="true"></div></div></div><canvas class="gr-lens" width="360" height="360" hidden aria-hidden="true"></canvas></div>
+        <div class="gr-tools"></div><div class="gr-mag" hidden></div></div><div class="gr-side"></div></div><div class="gr-out"></div></section>`;
+    $('.gr-in').prepend(pic); size(); glassTools(); side(); results(); marks();
   }
   function size() { const i = $('.gr-in'); i.style.width = `${zoom * 100}%`; i.style.maxWidth = `${pic.width * 2 * zoom}px`; }
   const ICON = { up: 'M8 13V3M3.5 7.5L8 3l4.5 4.5', down: 'M8 3v10M3.5 8.5L8 13l4.5-4.5', left: 'M13 8H3M7.5 3.5L3 8l4.5 4.5', right: 'M3 8h10M8.5 3.5L13 8l-4.5 4.5', minus: 'M3 8h10', plus: 'M3 8h10M8 3v10' };
@@ -119,6 +125,17 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     $('.gr-tools').innerHTML = `<span>${icon('zoom-out', 'minus', 'Make the figure smaller', zoom <= 1)}${icon('zoom-in', 'plus', 'Make the figure larger', zoom >= 4)}</span>${sel ? `<span>${['left', 'up', 'down', 'right'].map(d => icon(`nudge-${d}`, d, { left: 'Move the point left', up: 'Move the point up', down: 'Move the point down', right: 'Move the point right' }[d])).join('')}</span>` : ''}
       <button class="btn sm quiet" type="button" data-act="undo"${past.length ? '' : ' disabled'}>${T('Undo')}</button>${bar ? `<button class="btn sm" type="button" data-act="no-bar">${T('This one has no error bar')}</button>` : ''}${point ? `<button class="btn sm" type="button" data-act="drop-point">${T('Remove this point')}</button><button class="btn sm" type="button" data-act="drop-after">${T('Remove the points after it')}</button>` : ''}`;
   }
+  // The magnifier's settings. They stay the same from one figure to the next.
+  function glassTools() {
+    const own = !CENTRES.some(([c]) => c === mag.colour);
+    $('.gr-mag').innerHTML = `<div role="group" aria-labelledby="gr-mag-t"><span id="gr-mag-t">${T('Magnifier')}</span><div class="seg" dir="ltr">${TIMES.map(x => `<button type="button" data-act="mag" data-x="${x}" aria-pressed="${x === mag.times}">${x}×</button>`).join('')}</div></div>
+      <div role="group" aria-labelledby="gr-mag-c"><span id="gr-mag-c">${T('Colour of its centre')}</span><div class="gr-cols">${CENTRES.map(([c, l]) => `<button type="button" class="gr-col" data-act="centre" data-c="${c}" style="--c:${c}" aria-pressed="${c === mag.colour}" aria-label="${T(l)}" title="${T(l)}"></button>`).join('')}<label class="gr-col any${own ? ' on' : ''}" style="--c:${mag.colour}" title="${T('Another colour')}"><input type="color" data-centre value="${mag.colour}" aria-label="${T('Another colour')}"></label></div></div>`;
+  }
+  function setGlass(o) {
+    Object.assign(mag, o); try { localStorage.setItem(GLASS, JSON.stringify(mag)); } catch { /* fine */ }
+    const own = !CENTRES.some(([c]) => c === mag.colour); for (const b of host.querySelectorAll('[data-act="mag"]')) b.setAttribute('aria-pressed', +b.dataset.x === mag.times); for (const b of host.querySelectorAll('[data-act="centre"]')) b.setAttribute('aria-pressed', b.dataset.c === mag.colour);
+    const e = $('[data-centre]'); e.value = mag.colour; e.parentElement.classList.toggle('on', own); e.parentElement.style.setProperty('--c', mag.colour); lens(spotOf(sel) || looked || { x: pic.width / 2, y: pic.height / 2 });
+  }
   function ask() {
     const n = placing(), g = f.groups[n?.item !== undefined && f.items[n.item] ? f.items[n.item].g : f.now.g], time = f.items[n?.item]?.time || f.now.time; let s;
     if (step === 'plot') s = wanted().every(answer) ? ASK.next : ASK.plot; else if (step === 'axis') s = n ? ASK[n.axis + n.i] : axisOK() ? ASK.ready : ASK.typed; else if (isKM()) s = !axisOK() ? ASK.y0 : !n ? ASK.traced : f.km.pick === 'hand' ? ASK.drop : ASK.line; else s = n ? (n.key === 'm' && f.kind === 'bar' ? ASK.bar : n.key === 'hi' && f.ends === 1 && f.err !== 'iqr' ? ASK.one : ASK[n.key]) : ASK.y0;
@@ -127,12 +144,30 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   const spotOf = s => s && (s.axis ? f[s.axis][s.i] : 'curve' in s ? f.km?.curves[s.curve]?.[s.i] : f.items[s.item]?.p[s.key]);
   // The dots, the line of help and the numbers: everything a click or a nudge changes.
   function marks() {
-    const dot = (s, p, kind) => p?.x === undefined ? '' : `<i class="gr-dot ${kind}${sel && JSON.stringify(s) === JSON.stringify(sel) ? ' on' : ''}" data-at="${esc(JSON.stringify(s))}" style="left:${p.x / pic.width * 100}%;top:${p.y / pic.height * 100}%"></i>`;
+    const dot = (s, p, kind, tag = '') => p?.x === undefined ? '' : `<i class="gr-dot ${kind}${sel && JSON.stringify(s) === JSON.stringify(sel) ? ' on' : ''}" data-at="${esc(JSON.stringify(s))}" style="left:${p.x / pic.width * 100}%;top:${p.y / pic.height * 100}%">${tag}</i>`;
+    // The label stands on the left for one group and on the right for the next, so that two lines close together stay readable.
+    const wide = pic.getBoundingClientRect().width || pic.width, tag = (r, s, p, head) => { if (!p) return ''; const x = p.x / pic.width * wide, right = x < 84 || (r.item.g % 2 === 1 && x < wide - 84); return `<b class="gr-tag${right ? ' right' : ''}${head ? ' head' : ''}">${r.label}${s.value === null ? '' : `<span> ${esc(s.value.replace('-', '−'))}</span>`}</b>`; };
     if (!spotOf(sel)) sel = null;
     const by = isKM() && step === 'points';
-    $('.gr-dots').innerHTML = [...(f.xon ? ['y', 'x'] : ['y']).flatMap(a => f[a].map((m, i) => dot({ axis: a, i }, m, 'ax'))), ...(by && f.km.pick === 'hand' ? (f.km.curves[f.now.g] || []).map((p, i) => dot({ curve: f.now.g, i }, p, 'step')) : []), ...(isKM() ? [] : f.items).flatMap((it, item) => G.parts(f, it).map(key => dot({ item, key }, it.p[key], key === 'm' || key === 'med' ? 'mid' : 'end')))].join('');
-    lines(); ask(); tools(); fill();
+    $('.gr-dots').innerHTML = [...(f.xon ? ['y', 'x'] : ['y']).flatMap(a => f[a].map((m, i) => dot({ axis: a, i }, m, 'ax'))), ...(by && f.km.pick === 'hand' ? (f.km.curves[f.now.g] || []).map((p, i) => dot({ curve: f.now.g, i }, p, 'step')) : []), ...(isKM() ? [] : G.readings(f)).flatMap(r => { const mid = r.spots.find(s => ['m', 'med'].includes(s.key) && r.item.p[s.key]) || r.spots.find(s => r.item.p[s.key]); return r.spots.map(s => dot({ item: r.i, key: s.key }, r.item.p[s.key], s.key === 'm' || s.key === 'med' ? 'mid' : 'end', tag(r, s, r.item.p[s.key], s === mid))); })].join('');
+    $('.gr-mag').hidden = step === 'plot'; lines(); ask(); tools(); points(); fill();
   }
+  // The list beside the figure: each group with its letter and its name, and the value of every point under it.
+  function points() {
+    const el = $('.gr-pts-l'); if (!el) return; const all = isKM() ? [] : G.readings(f);
+    const spot = (r, s) => { const p = r.item.p[s.key], on = sel?.item === r.i && sel.key === s.key; return `<button type="button" data-act="pick" data-at="${esc(JSON.stringify({ item: r.i, key: s.key }))}"${on ? ' aria-current="true"' : ''}${p ? '' : ' disabled'}><small>${T(spotName(f, s.key))}</small><b dir="ltr">${s.value === null ? '–' : esc(s.value.replace('-', '−'))}</b></button>`; };
+    const html = f.groups.map((g, i) => `<div class="gr-ln"><div class="gr-ln-h"><b class="gr-let${isKM() ? ` l${i % 4}` : ''}">${G.letter(i)}</b><input type="text" dir="auto" data-gname="${i}" maxlength="80" autocomplete="off" aria-label="${T('Name of {letter}', { letter: G.letter(i) })}" aria-describedby="gr-gn${i}" value="${esc(groupName(g))}"></div><small class="cv-err" id="gr-gn${i}" role="status"></small>${
+      all.filter(r => r.item.g === i).map(r => `<div class="gr-rd" role="group" aria-label="${esc(`${r.label}${r.item.time ? `, ${r.item.time}` : ''}`)}"><p><b dir="ltr">${r.label}</b>${r.item.time ? ` <bdi>${esc(r.item.time)}</bdi>` : ''}</p><div class="gr-vals">${r.spots.map(s => spot(r, s)).join('')}${f.xon ? `<span><small>${T('Other axis')}</small><b dir="ltr">${r.x === null ? '–' : esc(r.x.replace('-', '−'))}</b></span>` : ''}</div></div>`).join('')}</div>`).join('');
+    if (el.was !== html) { const at = el.scrollTop; el.innerHTML = el.was = html; el.scrollTop = at; }
+    const on = el.querySelector('[aria-current]')?.closest('.gr-rd'); if (on && el.scrollHeight > el.clientHeight) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); if (a.top < b.top) el.scrollTop += a.top - b.top; else if (a.bottom > b.bottom) el.scrollTop += a.bottom - b.bottom; }
+  }
+  // A new name shows everywhere at once. An empty one, or one another group has, is not kept.
+  function rename(e) {
+    const i = +e.dataset.gname, v = e.value.replace(/\s+/g, ' ').trim(), low = v.toLowerCase(), bad = !v ? 'Type a name.' : f.groups.some((g, j) => j !== i && [groupName(g), g.name].some(n => n.toLowerCase() === low)) ? 'Another group has this name.' : '';
+    $(`#gr-gn${i}`).textContent = bad ? t(bad) : ''; if (bad) { e.setAttribute('aria-invalid', 'true'); return; } e.removeAttribute('aria-invalid');
+    change(() => { f.groups[i].name = ['Intervention', 'Control'].find(n => t(n) === v) || v; }, `name${i}`); const o = $(`#gr-g option[value="${i}"]`); if (o) o.textContent = option(f.groups[i], i); ask(); tools(); results(); fill();
+  }
+  const option = (g, i) => `${G.letter(i)}: \u2068${groupName(g)}\u2069`;
   function lines() {
     const by = isKM() && step === 'points', svg = $('.gr-lines'); svg.setAttribute('viewBox', `0 0 ${pic.width} ${pic.height}`); svg.innerHTML = by ? f.km.curves.map((c, g) => c?.length ? `<path class="l${g % 4}" d="${stairs(c)}"/>` : '').join('') + again() : '';
   }
@@ -152,11 +187,12 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
       const set = (a, title, log) => `<fieldset class="gr-set"><legend>${T(title)}</legend>${row(a, 0)}${row(a, 1)}<p class="cv-err gr-bad" data-bad="${a}" role="status"></p>${isKM() ? '' : tick(log, 'This is a log scale, such as 1, 10, 100')}</fieldset>`;
       el.innerHTML = `${set('y', 'Axis with the values', 'log')}${f.xon ? set('x', isKM() ? 'Time axis' : 'Other axis', 'xlog') : ''}<button class="btn primary" type="button" data-act="to-points">${T(isKM() ? 'Next: the curves' : 'Next: the points')}</button>`; axisErrors();
     } else {
-      el.innerHTML = `<div class="f"><label for="gr-g">${T('Group you are reading')}</label><select id="gr-g" data-now="g">${f.groups.map((g, i) => `<option value="${i}"${i === f.now.g && !adding ? ' selected' : ''}>${esc(groupName(g))}</option>`).join('')}<option value="+"${adding ? ' selected' : ''}>${T('Another group…')}</option></select></div>
+      el.innerHTML = `<div class="f"><label for="gr-g">${T('Group you are reading')}</label><select id="gr-g" data-now="g">${f.groups.map((g, i) => `<option value="${i}"${i === f.now.g && !adding ? ' selected' : ''}>${esc(option(g, i))}</option>`).join('')}<option value="+"${adding ? ' selected' : ''}>${T('Another group…')}</option></select></div>
         ${adding ? `<div class="f"><label for="gr-new">${T('Name of the group')}</label><div class="gr-mark"><div><input id="gr-new" type="text" dir="auto" data-new maxlength="80" autocomplete="off"><button class="btn sm" type="button" data-act="add-group">${T('Add')}</button></div></div></div>` : ''}
         ${isKM() ? `<div class="f"><label for="gr-pick">${T('How to read the line')}</label><select id="gr-pick" data-pick>${[['auto', 'Follow it by its colour'], ['hand', 'Click each drop myself']].map(([v, l]) => `<option value="${v}"${f.km.pick === v ? ' selected' : ''}>${T(l)}</option>`).join('')}</select><small class="cv-hint">${T(f.km.pick === 'hand' ? 'Drag a point to move it, or use the arrow keys.' : 'If two lines have the same colour, check the places where they touch. To mend a line, choose “Click each drop myself”.')}</small></div>
         ${read1(f.now.g) ? `<button class="btn sm" type="button" data-act="curve-again">${T('Read this line again')}</button>` : ''}` : `<div class="f"><label for="gr-time">${T('Time point')}</label><input id="gr-time" type="text" dir="auto" data-now="time" maxlength="80" autocomplete="off" value="${esc(f.now.time)}" aria-describedby="gr-time-h"><small class="cv-hint" id="gr-time-h">${T('Such as 24 h. Leave it empty if there is only one.')}</small></div>
-        <p class="cv-hint gr-keys">${T('A point in the wrong place? Drag it, or move it with the arrow keys.')}</p>`}`;
+        <p class="cv-hint gr-keys">${T('A point in the wrong place? Drag it, or move it with the arrow keys.')}</p>`}
+        <section class="gr-pts" aria-labelledby="gr-pts-t"><h3 id="gr-pts-t">${T(isKM() ? 'Names of the curves' : 'Names and values')}</h3><p class="cv-hint">${T(isKM() ? 'Type over a name to change it.' : 'Type over a name to change it. Press a value to see its point.')}</p><div class="gr-pts-l"></div></section>`;
     }
   }
   function axisErrors() {
@@ -172,8 +208,8 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   function results() {
     if (isKM()) return curves(); const l = done(), el = $('.gr-out'); if (!l.length) { el.innerHTML = ''; return; }
     const cell = (k, label, inner, cls = '') => `<td data-l="${T(label)}"${cls ? ` class="${cls}"` : ''}>${inner}</td>`, name = it => `${groupName(f.groups[it.g])}${it.time ? `, ${it.time}` : ''}`;
-    el.innerHTML = `<h3>${T('What the graph shows')}</h3><div class="table-wrap scroll"><table class="grid gr-table"><thead><tr><th scope="col">${T('Group')}</th><th scope="col">${T('Time point')}</th>${f.xon ? `<th scope="col">${T('Other axis')}</th>` : ''}<th scope="col">${T('Read from the graph')}</th><th scope="col">${T('n')}</th><th scope="col">${T('Mean')}</th><th scope="col">${T('SD')}</th><th><span class="sr">${T('Remove')}</span></th></tr></thead><tbody>${
-      l.map(([it, i]) => `<tr data-item="${i}">${cell('g', 'Group', `<select data-i="g" aria-label="${esc(`${t('Group')}: ${name(it)}`)}">${f.groups.map((g, j) => `<option value="${j}"${j === it.g ? ' selected' : ''}>${esc(groupName(g))}</option>`).join('')}</select>`)}${cell('t', 'Time point', `<input type="text" dir="auto" data-i="time" maxlength="80" autocomplete="off" aria-label="${esc(`${t('Time point')}: ${name(it)}`)}" value="${esc(it.time)}">`)}${f.xon ? cell('x', 'Other axis', '<span data-v="x" dir="ltr"></span>') : ''}${
+    el.innerHTML = `<h3>${T('What the graph shows')}</h3><div class="table-wrap scroll"><table class="grid gr-table"><thead><tr><th scope="col">${T('Point')}</th><th scope="col">${T('Group')}</th><th scope="col">${T('Time point')}</th>${f.xon ? `<th scope="col">${T('Other axis')}</th>` : ''}<th scope="col">${T('Read from the graph')}</th><th scope="col">${T('n')}</th><th scope="col">${T('Mean')}</th><th scope="col">${T('SD')}</th><th><span class="sr">${T('Remove')}</span></th></tr></thead><tbody>${
+      l.map(([it, i]) => `<tr data-item="${i}">${cell('p', 'Point', '<b class="gr-lab" dir="ltr"></b>')}${cell('g', 'Group', `<select data-i="g" aria-label="${esc(`${t('Group')}: ${name(it)}`)}">${f.groups.map((g, j) => `<option value="${j}"${j === it.g ? ' selected' : ''}>${esc(groupName(g))}</option>`).join('')}</select>`)}${cell('t', 'Time point', `<input type="text" dir="auto" data-i="time" maxlength="80" autocomplete="off" aria-label="${esc(`${t('Time point')}: ${name(it)}`)}" value="${esc(it.time)}">`)}${f.xon ? cell('x', 'Other axis', '<span data-v="x" dir="ltr"></span>') : ''}${
         cell('r', 'Read from the graph', `<button type="button" class="gr-see" data-act="see" title="${T('Show its points')}" aria-label="${esc(`${t('Show its points')}: ${name(it)}`)}"><bdi dir="ltr" data-read></bdi></button>`)}${cell('n', 'n', `<input type="text" data-i="n" dir="ltr" inputmode="numeric" autocomplete="off" aria-label="${esc(`${t('n')}: ${groupName(f.groups[it.g])}`)}" value="${esc(f.groups[it.g].n)}">`, 'gr-n')}${cell('m', 'Mean', '<span data-v="mean" dir="ltr"></span>')}${cell('s', 'SD', '<span data-v="sd" dir="ltr"></span><small class="gr-need"></small>')
       }<td class="x"><button type="button" data-act="del" aria-label="${esc(`${t('Remove this reading')}: ${name(it)}`)}" title="${T('Remove this reading')}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td></tr>`).join('')}</tbody></table></div><div class="gr-notes" role="status"></div>
       <section class="gr-send" aria-label="${T('Add to the extraction table')}"><h3>${T('Add to the extraction table')}</h3><div class="cv-row">${[['study', 'Study', 'gr-studies'], ['outcome', 'Outcome', 'gr-outcomes'], ['place', 'Table or figure'], ['page', 'Page']].map(([k, label, dl]) => `<div class="f"><label for="gr-s-${k}">${T(label)}</label><input id="gr-s-${k}" type="text" dir="auto" data-s="${k}" maxlength="200" autocomplete="off"${dl ? ` list="${dl}" aria-describedby="gr-s-${k}-e"` : ''} value="${esc(f.to[k])}">${dl ? `<small class="cv-err" id="gr-s-${k}-e"></small>` : ''}</div>`).join('')}</div>
@@ -223,12 +259,12 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     if (isKM()) return fillCurves();
     const l = done(), shown = [...host.querySelectorAll('tr[data-item]')]; if (shown.length !== l.length || shown.some((r, k) => +r.dataset.item !== l[k][1])) results(); if (!l.length) return;
     const twice = G.twice(f), notes = []; let per = 0;
-    for (const [it, i] of l) {
-      const r = G.measure(f, it), row = $(`tr[data-item="${i}"]`), s = r.show; per = Math.max(per, f.log ? 0 : r.per || 0);
+    for (const [it, i, label] of l) {
+      const r = G.measure(f, it), row = $(`tr[data-item="${i}"]`), s = r.show; row.querySelector('.gr-lab').textContent = label; per = Math.max(per, f.log ? 0 : r.per || 0);
       for (const e of row.querySelectorAll('[data-v]')) e.textContent = s[e.dataset.v] ?? '';
       row.querySelector('[data-read]').textContent = f.kind === 'box' ? G.BOX.map(k => s[k]).filter(x => x !== undefined).join(' | ') : `${s.m ?? ''}${s.hi === undefined ? '' : s.lo === undefined ? ` | ${s.hi}` : ` (${s.lo} – ${s.hi})`}`;
       const need = r.error === 'order' ? NEED.order : r.need ? NEED[r.need] : ''; row.querySelector('.gr-need').textContent = need ? t(need) : ''; row.classList.toggle('ck-on', !!r.flags.length || r.error === 'order' || twice.includes(i));
-      for (const x of r.flags) notes.push(`<p class="cv-note warn"><b><bdi>${esc(groupName(f.groups[it.g]))}</bdi>${it.time ? `, <bdi>${esc(it.time)}</bdi>` : ''}</b> ${T(...x.text)}</p>`);
+      for (const x of r.flags) notes.push(`<p class="cv-note warn"><b><span dir="ltr">${label}</span> <bdi>${esc(groupName(f.groups[it.g]))}</bdi>${it.time ? `, <bdi>${esc(it.time)}</bdi>` : ''}</b> ${T(...x.text)}</p>`);
     }
     if (twice.length) notes.push(`<p class="cv-note warn gr-twice">${T('Some readings have the same group and time point. Change one of them before you add these to the table.')}</p>`);
     if (f.err === 'unsure' && f.kind !== 'box') notes.push(`<p class="cv-note">${T('Without knowing what the error bars show, there is no SD. Look in the methods, or ask the authors.')}</p>`);
@@ -248,10 +284,13 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   // ---- the magnifier
   function lens(p) {
     const c = $('.gr-lens'); if (!c) return; if (!p || step === 'plot') { c.hidden = true; return; }
-    const r = pic.getBoundingClientRect(), v = $('.gr-view').getBoundingClientRect(), k = Math.max(3, 3.5 * r.width / pic.width) * 2, n = 300 / k, x = c.getContext('2d'); c.hidden = false;
-    x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 300); x.imageSmoothingEnabled = k < 12; x.drawImage(pic, p.x - n / 2, p.y - n / 2, n, n, 0, 0, 300, 300);
-    x.strokeStyle = '#8c1c24'; x.lineWidth = 2; x.beginPath(); x.moveTo(150, 0); x.lineTo(150, 135); x.moveTo(150, 165); x.lineTo(150, 300); x.moveTo(0, 150); x.lineTo(135, 150); x.moveTo(165, 150); x.lineTo(300, 150); x.stroke();
-    const px = r.left + p.x / pic.width * r.width - v.left, py = r.top + p.y / pic.height * r.height - v.top; c.classList.toggle('at-left', px > v.width / 2 || (px > v.width - 190 && py < 190));
+    const r = pic.getBoundingClientRect(), v = $('.gr-view').getBoundingClientRect(), S = c.width, h = S / 2, x = c.getContext('2d'); c.hidden = false; looked = { x: p.x, y: p.y };
+    const one = S / c.clientWidth, k = mag.times * r.width / pic.width * one, n = S / k;   // one: a screen pixel on this canvas
+    x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.imageSmoothingEnabled = k < 12; x.drawImage(pic, p.x - n / 2, p.y - n / 2, n, n, 0, 0, S, S);
+    // The cross and its centre, with a pale edge so that they show on dark lines too.
+    const gap = 10 * one, cross = new Path2D(`M${h} 0V${h - gap}M${h} ${h + gap}V${S}M0 ${h}H${h - gap}M${h + gap} ${h}H${S}`), centre = new Path2D(); centre.arc(h, h, 2.5 * one, 0, 7);
+    x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3 * one; x.stroke(cross); x.stroke(centre); x.strokeStyle = x.fillStyle = mag.colour; x.lineWidth = 1.25 * one; x.stroke(cross); x.fill(centre);
+    const px = r.left + p.x / pic.width * r.width - v.left, py = r.top + p.y / pic.height * r.height - v.top; c.classList.toggle('at-left', px > v.width / 2 || (px > v.width - c.clientWidth - 30 && py < c.clientHeight + 30));
   }
   const placeOf = e => { const r = pic.getBoundingClientRect(); return { x: Math.min(pic.width, Math.max(0, (e.clientX - r.left) / r.width * pic.width)), y: Math.min(pic.height, Math.max(0, (e.clientY - r.top) / r.height * pic.height)) }; };
   function put(p, byHand) {
@@ -283,6 +322,8 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     again(b) { const [a, i] = b.dataset.at; change(() => { f[a][i] = { v: f[a][i]?.v ?? '' }; }); marks(); axisErrors(); $('.gr-stage').focus(); }, 'no-bar'() { const n = G.next(f); change(() => { const it = f.items[n.item]; it.skip = true; delete it.p.hi; delete it.p.lo; }); marks(); },
     del(b) { const i = +b.closest('[data-item]').dataset.item; change(() => f.items.splice(i, 1)); sel = null; results(); marks(); ($(`tr[data-item] [data-act="del"]`) || $('.gr-stage')).focus(); },
     see(b) { const item = +b.closest('[data-item]').dataset.item, keys = G.parts(f, f.items[item]), at = sel?.item === item ? keys.indexOf(sel.key) : -1; sel = { item, key: keys[(at + 1) % keys.length] }; if (step !== 'points') goStep('points'); marks(); lens(spotOf(sel)); $('.gr-view').scrollIntoView({ block: 'nearest' }); $('.gr-stage').focus({ preventScroll: true }); },
+    pick(b) { sel = JSON.parse(b.dataset.at); marks(); lens(spotOf(sel)); $('.gr-view').scrollIntoView({ block: 'nearest' }); $('.gr-stage').focus({ preventScroll: true }); },
+    mag: b => setGlass({ times: +b.dataset.x }), centre: b => setGlass({ colour: b.dataset.c }),
     'add-group'() { const name = $('[data-new]').value.replace(/\s+/g, ' ').trim(); if (!name) return $('[data-new]').focus(); let i = f.groups.findIndex(g => groupName(g).toLowerCase() === name.toLowerCase()); change(() => { if (i < 0) i = f.groups.push({ name, n: '' }) - 1; G.turn(f, i); }); adding = false; side(); results(); marks(); $('[data-now="g"]').focus(); },
     'zoom-in': () => scale(1.5), 'zoom-out': () => scale(1 / 1.5), 'nudge-up': () => nudge(0, -.5), 'nudge-down': () => nudge(0, .5), 'nudge-left': () => nudge(-.5, 0), 'nudge-right': () => nudge(.5, 0),
   };
@@ -310,6 +351,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   };
   host.oninput = e => {
     const d = e.target.dataset, v = e.target.value; if (!f || e.target.tagName === 'SELECT' || e.target.type === 'checkbox' || e.target.type === 'file') return;
+    if ('centre' in d) return setGlass({ colour: v.toLowerCase() }); if (d.gname) return rename(e.target);
     if ('name' in d) change(() => { f.name = v; }, 'name'); else if (d.k) { change(() => { const [, row, g] = /^([re])(\d+)$/.exec(d.k) || []; if (row) (f.km[row] ??= [])[+g] = v; else f.km[d.k] = v; }, d.k); tried[d.k] = false; fill(); lines(); } else if (d.gn) { change(() => { f.groups[+d.gn].n = v; }, `n${d.gn}`); fill(); } else if (d.mark) { const [a, i] = d.mark; change(() => { (f[a][i] ??= { v: '' }).v = v; }, d.mark); ask(); fill(); if (axisOK()) axisErrors(); }
     else if (d.now === 'time') change(() => { f.now.time = v; const n = G.next(f), it = f.items[n.item]; if (it && it.g === f.now.g) it.time = v; }, 'time'), ask(); else if (d.s) { change(() => { f.to[d.s] = v; }, d.s); over(); }
     else if (d.i === 'time') { change(() => { f.items[+e.target.closest('[data-item]').dataset.item].time = v; }, 'item time'); fill(); }
@@ -318,6 +360,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   host.onchange = e => {
     const d = e.target.dataset, v = e.target.value; if ('file' in d) { const x = e.target.files[0]; e.target.value = ''; if (x) read(x); return; } if (!f) return;
     if (d.k) { tried[d.k] = true; return fill(); }
+    if (d.gname) { const n = groupName(f.groups[+d.gname]), why = $(`#gr-gn${d.gname}`); if (why.textContent) toast(why.textContent); why.textContent = ''; e.target.removeAttribute('aria-invalid'); e.target.value = n; return; }
     if ('pick' in d) { change(() => { f.km.pick = v; }); sel = null; side(); marks(); return $('[data-pick]').focus(); }
     if (d.pair) { change(() => { const i = +d.pair, was = f.km.pair[i]; f.km.pair[i] = +v; if (f.km.pair[1 - i] === +v) f.km.pair[1 - i] = was; }); results(); return $(`[data-pair="${d.pair}"]`).focus(); }
     if (d.o) { change(() => { if (d.o === 'dir') { f.km.dir = v; return; } f[d.o] = d.o === 'ends' ? +v : v; if (d.o === 'kind') { tried.plot = false; f.ends = v === 'bar' ? 1 : 2; f.xon = v === 'km'; if (v === 'km') f.km ??= G.km(); } }); side(); results(); marks(); $(`[data-o="${d.o}"]`)?.focus(); }

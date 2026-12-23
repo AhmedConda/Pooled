@@ -1,4 +1,4 @@
-// The "From a graph" tab of the Convert page: open a picture of a graph, mark its axis, click its points,
+// The Graph Reader page: open a picture of a graph, mark its axis, click its points,
 // and send the numbers to the extraction table. The sums are in graph.js; graph-store.js keeps the figures.
 import { initOwn, ownStore } from './own-page.js';
 import { median } from './patients.js';
@@ -40,10 +40,10 @@ const TIMES = [5, 10, 15, 20], CENTRES = [['#d1121b', 'Red'], ['#0a5aa8', 'Blue'
 const glass = () => { let g = null; try { g = JSON.parse(localStorage.getItem(GLASS)); } catch { /* storage unavailable */ } return { times: TIMES.includes(g?.times) ? g.times : 5, colour: /^#[0-9a-f]{6}$/.test(g?.colour) ? g.colour : CENTRES[0][0] }; };
 const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 
-// host: the element to fill. t: translate. toast: a short message. go(tab): open another tab. save(name, data, type): download a file.
+// host: the element to fill. t: translate. toast: a short message. openTable(): go to the extraction table. save(name, data, type): download a file.
 // copy(text): put text on the clipboard. store: { list, get, put, remove } keeps the figures. table: { read, take } is the extraction table (both async).
 // own: where the values of someone's own curves are kept (own-page.js).
-export function initGraph({ host, t, note = () => '', toast, go, save, store, table, copy, own = ownStore() }) {
+export function initGraph({ host, t, note = () => '', toast, openTable, save, store, table, copy, own = ownStore() }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let f = null, id = null, image = null, pic = null;   // the open figure, its key in the store, its file, and the picture on a canvas
   let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, adding = false, kept = null, sent = false, past = [], timer = 0, turn = 0, mag = glass(), looked = null, yours = null, alone = false;   // yours: your own curve, beside the open figure or, when alone, without one
@@ -102,7 +102,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   }
   function drawStart() {
     if (alone) return drawAlone();
-    host.innerHTML = `<section class="card gr gr-start"><h2>${T('Read numbers off a graph')}</h2><p class="hint">${T('For results a paper shows only in a figure. Open a picture of the graph, mark two numbers on its axis, then click the points. Survival curves can be followed by their colour.')}</p>
+    host.innerHTML = `<section class="card gr gr-start"><h2>${T('Open a figure')}</h2><p class="hint">${T('Open a picture of the graph, mark two numbers on its axis, then click the points. Survival curves can be followed by their colour.')}</p>
       <div class="gr-drop"><div class="tools">${file('Choose a picture', 1)}<button class="btn" type="button" data-act="example">${T('Example')}</button><button class="btn" type="button" data-act="example" data-eg="km">${T('Example: survival curves')}</button></div><p>${T('Or take a screenshot of the figure and paste it here with Ctrl+V. The picture stays in this browser.')}</p></div>
       <p class="gr-alone">${T('Do you have the values and not a picture?')} <button class="btn sm" type="button" data-act="alone">${T('Draw a Kaplan-Meier curve')}</button></p>
       <p class="cv-err gr-no" role="alert">${problem ? T(problem) : ''}</p>
@@ -240,7 +240,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     const box = (id, label, v, at, hint) => `<div class="f"><label for="gr-${id}">${label}</label><input id="gr-${id}" type="text" dir="ltr" ${at} maxlength="600" autocomplete="off" spellcheck="false" value="${esc(v)}" aria-describedby="${hint ? `gr-${id}-h ` : ''}gr-${id}-e">${hint ? `<small class="cv-hint" id="gr-${id}-h">${T(hint)}</small>` : ''}<small class="cv-err" id="gr-${id}-e" data-kerr="${id}"></small></div>`;
     const name = g => `<bdi>${esc(groupName(f.groups[g]))}</bdi>`, who = (i, label) => `<div class="f"><label for="gr-p${i}">${T(label)}</label><select id="gr-p${i}" data-pair="${i}">${f.groups.map((g, j) => `<option value="${j}"${j === k.pair[i] ? ' selected' : ''}>${esc(groupName(g))}</option>`).join('')}</select></div>`;
     el.innerHTML = `<div class="gr-odd" aria-live="polite"></div><section class="gr-when"><h3>${T(k.dir === 'up' ? 'Events by any time' : 'Survival at any time')}</h3>${box('at', T('Times to read'), k.at || '', 'data-k="at"', 'Type any time, also one with no mark on the axis, such as 18. For more than one, put a space between them.')}<div class="gr-seen" aria-live="polite"></div></section>
-      <h3>${T('Hazard ratio from the curves')}</h3>${f.groups.length > 2 ? `<div class="cv-row gr-pair">${who(0, 'Compare')}${who(1, 'Against')}</div>` : ''}
+      <h3>${T('Hazard ratio from the curves')}</h3>${f.groups.length > 2 ? `<div class="cv-row gr-pair">${who(0, 'Compare group')}${who(1, 'Against')}</div>` : ''}
       <fieldset class="cv-set gr-risk"><legend>${T('Numbers at risk')}</legend><p class="cv-hint">${T('Usually printed under the curves. Type or paste each row, with spaces between.')}</p>${box('t', T('Times'), k.t, 'data-k="t"')}${k.pair.map(g => box(`r${g}`, name(g), k.r[g] || '', `data-k="r${g}"`)).join('')}</fieldset>
       <details class="cv-why gr-more"${k.hr || k.e?.some(Boolean) ? ' open' : ''}><summary>${T('Does the paper give more? Total events, or its own HR')}</summary><div class="cv-row">${k.pair.map(g => box(`e${g}`, `${name(g)}: ${T('total events')}`, k.e?.[g] || '', `data-k="e${g}" inputmode="numeric"`)).join('')}${box('hr', T('HR in the paper'), k.hr || '', 'data-k="hr" inputmode="decimal"')}</div>
         <p class="cv-hint">${T('All optional. Total events make the rebuilt patients more exact after the last number at risk. The HR in the paper is only compared with the result.')}</p></details>
@@ -358,7 +358,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     async 'remove-yes'() { const k = asking; asking = null; try { await store.remove(k); own.put(k, null); } catch { problem = 'This figure could not be removed. Try again.'; } await start(); },
     async back() { await flush(); yours?.flush(); alone = false; f = null; problem = ''; await start(); $('[data-file]')?.focus(); },
     async file() { const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(image); }); save(`${(f.name || 'figure').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'figure'}.pooled.json`, JSON.stringify({ pooledFigure: 1, f, image: data }), 'application/json'); },
-    csv: () => save('pooled-graph.csv', `\ufeff${G.toCSV(f, t)}`, 'text/csv'), patients: () => save('pooled-patients.csv', `\ufeff${G.patientsCSV(f, t)}`, 'text/csv'), table: () => go('table'), send,
+    csv: () => save('pooled-graph.csv', `\ufeff${G.toCSV(f, t)}`, 'text/csv'), patients: () => save('pooled-patients.csv', `\ufeff${G.patientsCSV(f, t)}`, 'text/csv'), table: () => openTable(), send,
     again(b) { const [a, i] = b.dataset.at; change(() => { f[a][i] = { v: f[a][i]?.v ?? '' }; }); marks(); axisErrors(); $('.gr-stage').focus(); }, 'no-bar'() { const n = G.next(f); change(() => { const it = f.items[n.item]; it.skip = true; delete it.p.hi; delete it.p.lo; }); marks(); },
     del(b) { const i = +b.closest('[data-item]').dataset.item; change(() => f.items.splice(i, 1)); sel = null; results(); marks(); ($(`tr[data-item] [data-act="del"]`) || $('.gr-stage')).focus(); },
     see(b) { const item = +b.closest('[data-item]').dataset.item, keys = G.parts(f, f.items[item]), at = sel?.item === item ? keys.indexOf(sel.key) : -1; sel = { item, key: keys[(at + 1) % keys.length] }; if (step !== 'points') goStep('points'); marks(); lens(spotOf(sel)); $('.gr-view').scrollIntoView({ block: 'nearest' }); $('.gr-stage').focus({ preventScroll: true }); },

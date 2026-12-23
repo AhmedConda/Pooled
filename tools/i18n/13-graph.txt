@@ -1,16 +1,20 @@
 # The graph reader (assets/graph.js, assets/graph-page.js)
 
-en: From a graph
-tr: Grafikten
-ar: من رسم بياني
+en: Graph Reader
+tr: Grafik Okuyucu
+ar: قارئ الرسوم
 
-en: Read numbers off a graph
-tr: Grafikten sayı okuma
-ar: قراءة الأرقام من رسم بياني
+en: Some results are only in a figure. Open a picture of the graph and click its points to get means and SDs, or follow survival curves to get a hazard ratio.
+tr: Bazı sonuçlar yalnızca bir şekilde verilir. Grafiğin resmini açın; ortalama ve SD için noktalarına tıklayın veya hazard oranı için sağkalım eğrilerini izleyin.
+ar: بعض النتائج لا تظهر إلا في شكل. افتح صورة الرسم وانقر على نقاطه للحصول على المتوسطات والانحرافات المعيارية، أو تتبّع منحنيات البقاء للحصول على نسبة المخاطر.
 
-en: For results a paper shows only in a figure. Open a picture of the graph, mark two numbers on its axis, then click the points. Survival curves can be followed by their colour.
-tr: Makalenin yalnızca şekil olarak verdiği sonuçlar için. Grafiğin resmini açın, ekseninde iki sayıyı işaretleyin, sonra noktalara tıklayın. Sağkalım eğrileri rengine göre izlenebilir.
-ar: للنتائج التي يعرضها البحث في شكل فقط. افتح صورة الرسم، وحدّد رقمين على محوره، ثم انقر على النقاط. ويمكن تتبّع منحنيات البقاء حسب لونها.
+en: Open a figure
+tr: Bir şekil açın
+ar: افتح شكلًا
+
+en: Open a picture of the graph, mark two numbers on its axis, then click the points. Survival curves can be followed by their colour.
+tr: Grafiğin resmini açın, ekseninde iki sayıyı işaretleyin, sonra noktalara tıklayın. Sağkalım eğrileri rengine göre izlenebilir.
+ar: افتح صورة الرسم، وحدّد رقمين على محوره، ثم انقر على النقاط. ويمكن تتبّع منحنيات البقاء حسب لونها.
 
 en: Choose a picture
 tr: Resim seç
@@ -562,7 +566,7 @@ en: Hazard ratio from the curves
 tr: Eğrilerden hazard oranı
 ar: نسبة المخاطر من المنحنيات
 
-en: Compare
+en: Compare group
 tr: Karşılaştırılan
 ar: المقارَنة
 

@@ -196,7 +196,7 @@ let kept, table, toasts, files, went, copied = [], full = false, page;
 const memory = () => { const m = new Map(); return { list: async () => [...m.values()].map(({ id, name, changed }) => ({ id, name, changed })), get: async id => structuredClone(m.get(id)), put: async r => { if (full) throw new Error('full'); m.set(r.id, structuredClone(r)); }, remove: async id => { m.delete(id); }, m }; };
 const start = (keep = false) => {
   if (!keep) { kept = memory(); table = X.empty(); } toasts = []; files = []; went = []; host.innerHTML = '';
-  page = initGraph({ host, t, copy: s => copied.push(s), toast: s => toasts.push(s), go: x => went.push(x), save: (name, data) => files.push([name, data]), store: kept, table: { read: async () => table, take: async x => { const r = X.take(table, x); table = r.p; return r; } } }); return page.show();
+  page = initGraph({ host, t, copy: s => copied.push(s), toast: s => toasts.push(s), openTable: () => went.push('table'), save: (name, data) => files.push([name, data]), store: kept, table: { read: async () => table, take: async x => { const r = X.take(table, x); table = r.p; return r; } } }); return page.show();
 };
 const act = (a, i = 0) => { const b = $$(`[data-act="${a}"]`)[i]; if (!b) throw new Error(`no button ${a}`); b.click(); };
 const set = (sel, v) => { const e = $(sel); if (!e) throw new Error(`no box ${sel}`); if (e.type === 'checkbox') { if (e.checked !== v) e.click(); return; } e.focus(); e.value = v; if (e.tagName !== 'SELECT') e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };

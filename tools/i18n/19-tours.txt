@@ -398,9 +398,9 @@ en: The page and the table are written down for you. Show in the paper takes you
 tr: Sayfa ve tablo sizin için yazılır. “Makalede göster” sizi tam o yere geri götürür.
 ar: تُسجَّل الصفحة والجدول تلقائيًا. ويعيدك زر «أظهره في البحث» إلى الموضع نفسه.
 
-en: If the result is only in a figure, this button sends the page to the graph reader.
-tr: Sonuç yalnızca bir şekilde veriliyorsa bu düğme sayfayı grafik okuyucuya gönderir.
-ar: إذا كانت النتيجة في شكل فقط، فهذا الزر يرسل الصفحة إلى قارئ الرسوم البيانية.
+en: If the result is only in a figure, this button sends the page to Graph Reader.
+tr: Sonuç yalnızca bir şekilde veriliyorsa bu düğme sayfayı Grafik Okuyucu’ya gönderir.
+ar: إذا كانت النتيجة في شكل فقط، فهذا الزر يرسل الصفحة إلى قارئ الرسوم.
 
 en: Open a picture of the figure, or paste a screenshot. Then there are three steps: say what kind of plot it is, set the axis, and click the points.
 tr: Şeklin bir resmini açın ya da ekran görüntüsünü yapıştırın. Sonra üç adım vardır: grafiğin türünü seçin, ekseni ayarlayın ve noktalara tıklayın.

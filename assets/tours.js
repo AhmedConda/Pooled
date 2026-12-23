@@ -185,8 +185,8 @@ const TOOLS = {
   },
 };
 
-// ---- one tour per tool on Convert. Each shows a copy of the tool (practice.js) with an example in it.
-//   tool: what practice.js opens. at: the tab it is on. source: where the numbers come from, or [a line that says they are made up].
+// ---- one tour per tool on Convert and Graph Reader. Each shows a copy of the tool (practice.js) with an example in it.
+//   tool: what practice.js opens. at: the tool's place (TOOL_AT in app.js). source: where the numbers come from, or [a line that says they are made up].
 const $$ = s => [...document.querySelectorAll(`#practice ${s}`)], one = s => $$(s)[0];
 const part = s => () => $$(s).find(e => e.getClientRects().length);
 const press = s => one(s)?.click();
@@ -240,7 +240,7 @@ const CONVERT = {
       { el: part('.pd-aim'), wait: part('.pd-aim'), cap: 'This line names the box that is waiting for a number. The same box is marked in your table.' },
       { el: part('.ex-wrap'), wait: () => one('[data-go]')?.value === '2' && part('.pd-page')(), do: () => tapPaper(), cap: 'Click a number in the paper and it goes into that box, then the next box waits. Here one row of Table 2 was clicked from left to right.' },
       { el: part('.ex-wrap'), wait: part('.ex-src'), do: () => sourceForm(true), cap: 'The page and the table are written down for you. Show in the paper takes you back to the exact place.' },
-      { el: part('[data-pd="graph"]'), wait: part('[data-pd="graph"]'), do: () => sourceForm(false), cap: 'If the result is only in a figure, this button sends the page to the graph reader.' },
+      { el: part('[data-pd="graph"]'), wait: part('[data-pd="graph"]'), do: () => sourceForm(false), cap: 'If the result is only in a figure, this button sends the page to Graph Reader.' },
     ],
   },
   graph: {
@@ -280,5 +280,5 @@ export function tourFor(tab, scn, more) {
   if (SCENARIOS[scn].network) return { summary: scn, code: 'export', export: 'export' }[tab] || 'network';
   return { summary: scn, more: more || null, code: 'export' }[tab] ?? (tab === 'more' ? null : tab);
 }
-// The tours of a tool on Convert: calc, table, graph or compare.
-export const convertTours = at => ({ calc: ['calculator'], table: ['extract', 'paper'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);
+// The tours of a tool: calc, table, graph or compare.
+export const toolTours = at => ({ calc: ['calculator'], table: ['extract', 'paper'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);

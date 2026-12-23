@@ -8,7 +8,7 @@ export function initTour(h) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let T = null, steps = [], i = 0, timer = null, waitT = null, playing = false, active = false, from = null;
   let page = '';   // the address the tour is on: going elsewhere ends it
-  const DUR = 6500, HEAD = 76;   // HEAD: the site's header, and a little air
+  const DUR = 6500, head = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mast')) + 15;   // the part of the site's header that stays, and a little air
   const find = x => (typeof x === 'function' ? x() : typeof x === 'string' ? document.querySelector(x) : null);
   const partOf = s => { const el = find(s?.el); return el && el.getClientRects().length ? el : null; };
   // Is what this step points at on the page yet? R's own result, and then the plot or text it names.
@@ -53,7 +53,7 @@ export function initTour(h) {
     let y = bottom + gap, x = document.dir === 'rtl' ? right - cw : left;
     if (y + ch > innerHeight - 8) y = top - gap - ch;
     if (y < 8) {
-      y = Math.min(Math.max(top, HEAD), innerHeight - ch - 16);
+      y = Math.min(Math.max(top, head()), innerHeight - ch - 16);
       if (right + gap + cw < innerWidth - 8) x = right + gap;
       else if (left - gap - cw > 8) x = left - gap - cw;
       else { y = innerHeight - ch - 16; x = innerWidth - right >= left ? innerWidth - cw - 12 : 12; }
@@ -63,9 +63,9 @@ export function initTour(h) {
   // Bring the lit part into view: in the middle if it fits beside its caption, else from its top.
   function aim(jump = false) {
     const el = partOf(steps[i]); if (!el) return;
-    const fits = innerWidth >= 640 && el.offsetHeight + card.offsetHeight + HEAD + 40 < innerHeight;
+    const fits = innerWidth >= 640 && el.offsetHeight + card.offsetHeight + head() + 40 < innerHeight;
     const far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 1.5;   // a long glide is slow, and a plot arriving on the way stops it
-    el.style.scrollMargin = `${HEAD + 10}px 12px 12px`;
+    el.style.scrollMargin = `${head() + 10}px 12px 12px`;
     el.scrollIntoView({ block: fits ? 'center' : 'start', inline: 'nearest', behavior: reduce.matches || far || jump ? 'auto' : 'smooth' });
     requestAnimationFrame(() => { el.style.scrollMargin = ''; });
   }

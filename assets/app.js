@@ -6,6 +6,7 @@ import { initFigure } from './figure-page.js';
 import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
+import { TABLES, tourFor } from './tours.js';
 import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
@@ -215,7 +216,7 @@ let st = loadSaved() || S0;
 // While a guided tour shows its example, your own table is kept here, and it is what gets saved: a reload in the middle of
 // a tour must bring back your data, not the example.
 let tourSaved = null;
-const toKeep = () => { if (!tourSaved) return st; const { k, data, model, ...own } = tourSaved; return { ...st, ...own, data: { ...st.data, [k]: data }, model: { ...st.model, [k]: model } }; };
+const toKeep = () => { if (!tourSaved) return st; const { k, data, model, pick, ...own } = tourSaved; return { ...st, ...own, data: { ...st.data, [k]: data }, model: { ...st.model, [k]: model } }; };
 const persist = debounce(() => { try { localStorage.setItem(KEY, JSON.stringify(toKeep())); } catch { /* fine */ } }, 400);
 try { window.claude?.hot?.snapshot?.(() => ({ pooled: toKeep() })); } catch { /* not in claude.ai */ }
 
@@ -1447,7 +1448,7 @@ const more = initMore({
   fit: () => lastFit, cur, scn: () => st.scn,
   glyphs: Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), note: (...ids) => noteLink(...ids), downloadPlot: (...a) => downloadPlot(...a),
-  custom: kind => moreCustom(kind), customOpen: () => st.moreCustomOpen,
+  custom: kind => moreCustom(kind), customOpen: () => st.moreCustomOpen, picked: () => paintTourHere(),
 });
 
 // ---------------------------------------------------------------- learn page contents
@@ -1475,23 +1476,46 @@ onLang.push(() => learn.relabel());
 // ---------------------------------------------------------------- guided tours
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({
-  $, t, esc, isNet, name: k => SCENARIOS[k].name, selectTab: k => selectTab(k),
+  t, esc, selectTab: k => selectTab(k),
   ready: () => Boolean(lastFit && !lastFit.preview),
-  openExample: k => {
-    tourSaved = { scn: st.scn, k, data: clone(st.data[k]), model: clone(st.model[k]), tab: st.tab, plot: clone(st.plot), cloud: st.cloud };
+  failed: () => engineState().phase === 'error',
+  // T: a tour from tours.js. The plots start from the default look, so a tour never shows what you have switched off.
+  openExample: T => {
+    const k = T.scn, own = ['scn', 'tab', 'plot', 'figure', 'cloud', 'auto', 'customOpen', 'looCustomOpen', 'moreCustomOpen'];
+    tourSaved = { ...Object.fromEntries(own.map(x => [x, st[x]])), k, data: st.data[k], model: st.model[k], pick: more.picked() };
     if (st.cloud?.[k]) { st.cloud = { ...st.cloud }; delete st.cloud[k]; }   // "Save changes" must not put the example over your saved analysis
+    Object.assign(st, { tab: T.tab || 'summary', plot: { ...PLOT_DEFAULTS, plot_lang: st.plot.plot_lang }, figure: { ...st.figure, panels: [] }, auto: true });
     if (location.hash !== '#analyze') location.hash = 'analyze';
-    setScenario(k, true);
+    more.choose(T.more || null); more.reset(); figure.reset();
+    const m = st.model[k] = { ...defaultsFor(k), use_sub: Boolean(T.sub), use_cov: Boolean(T.cov) };
+    if (T.data) { st.data[k] = clone(TABLES[T.data].rows); Object.assign(m.labels, TABLES[T.data].labels); } else applyExample(k);
+    setScenario(k);
+  },
+  openPanel: () => { st.customOpen = st.looCustomOpen = st.moreCustomOpen = true; syncCustomToggles(); more.panel(); },
+  // The figure of a tour: none, or two published examples.
+  figure: want => {
+    const n = want === 'two' ? 2 : 0; if (st.figure.panels.length === n) return;
+    const p = figure.now(); if (n && !p) return;
+    const B = TABLES.bcg, bcg = { title: B.labels.xlab, scn: 'binary', rows: clone(B.rows), model: { ...defaultsFor('binary'), labels: { ...B.labels } }, axis: {} };
+    st.figure.panels = n ? [p, bcg] : []; figure.reset();
   },
   restore: () => {
-    const S = tourSaved; tourSaved = null; if (!S) return;
-    st.data[S.k] = S.data; st.model[S.k] = S.model; st.tab = S.tab; st.plot = S.plot; st.cloud = S.cloud;
-    setScenario(S.scn);
+    if (!tourSaved) return;
+    const { k, data, model, pick, ...own } = tourSaved; tourSaved = null;
+    Object.assign(st, own); st.data[k] = data; st.model[k] = model;
+    more.choose(pick); more.reset(); figure.reset(); setScenario(st.scn);
   },
 });
+// "Show me how", beside the tabs: the tour of the tab that is open.
+function paintTourHere() {
+  const id = tourFor(st.tab, st.scn, more.picked()), b = $('tour-here');
+  b.hidden = !id; b.dataset.tour = id || '';
+  b.textContent = t(id === st.scn ? 'Take the tour' : 'Show me how');
+}
+onLang.push(paintTourHere);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-tour]');
-  if (b) { e.preventDefault(); tour.start(b.dataset.tour); }
+  if (b) { e.preventDefault(); tour.start(b.dataset.tour, b); }
 });
 
 // ---------------------------------------------------------------- tabs
@@ -1515,7 +1539,7 @@ function selectTab(t) {
     const b = $(`t-${k}`), p = $(`p-${k}`), on = k === t;
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; p.hidden = !on;
   });
-  renderVisiblePlot();
+  paintTourHere(); renderVisiblePlot();
 }
 $('res-tabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) selectTab(b.id.slice(2)); });
 $('res-tabs').addEventListener('keydown', e => {

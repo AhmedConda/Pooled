@@ -131,13 +131,12 @@ export function ensurePackages(pkgs) {
   return extra.get(key);
 }
 
+// Measured and drawn in one go: a new analysis running in between would be cut to the size of the old one.
 export async function forestSVG(call) {
-  const size = await runJSON(`pooled_forest_size(${rq(call)})`);
-  if (!size.ok) return size;
-  const { w, h } = size.value;
-  const svg = await runJSON(`pooled_svg(${rq(call)}, ${w}, ${h})`);
-  if (svg.ok) svg.size = { w, h };
-  return svg;
+  const r = await runJSON(`{ s <- pooled_forest_size(${rq(call)}); list(w = s$w, h = s$h, svg = pooled_svg(${rq(call)}, s$w, s$h)) }`);
+  if (!r.ok) return r;
+  const { w, h, svg } = r.value;
+  return Object.assign(r, { value: svg, size: { w, h } });
 }
 
 // A plot from forest_panel() or forest_figure(), which know their own size. `call` in the result draws it again.

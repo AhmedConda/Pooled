@@ -28,7 +28,7 @@ export default {
  "Computed by meta": "meta ile hesaplandı",
  "Private by design": "Tasarımı gereği gizli",
  "Honest about loading": "Yükleme konusunda dürüst",
- "Your first results appear at once, as a preview computed in your browser. R and the meta package then load: about 45 seconds on the first visit in our tests, and about 15 seconds after that, because Pooled keeps them on your device. R’s exact numbers then replace the preview.": "İlk sonuçlarınız, tarayıcınızda hesaplanan bir önizleme olarak hemen görünür. Ardından R ve meta paketi yüklenir: testlerimizde ilk ziyarette yaklaşık 45 saniye, sonrasında yaklaşık 15 saniye sürer, çünkü Pooled onları cihazınızda saklar. Sonra R’ın kesin sayıları önizlemenin yerini alır.",
+ "Your first results appear at once, as a preview computed in your browser. R and the meta package then load: about 10 seconds on the first visit in our tests with a fast connection, and about 4 seconds after that, because Pooled keeps them on your device. R’s exact numbers then replace the preview.": "İlk sonuçlarınız, tarayıcınızda hesaplanan bir önizleme olarak hemen görünür. Ardından R ve meta paketi yüklenir: hızlı bir bağlantıyla yaptığımız testlerde ilk ziyarette yaklaşık 10 saniye, sonrasında yaklaşık 4 saniye sürer, çünkü Pooled onları cihazınızda saklar. Sonra R’ın kesin sayıları önizlemenin yerini alır.",
  "How it is checked": "Nasıl doğrulanıyor",
  "Privacy": "Gizlilik",
  "Statistics by the meta package for R. R in the browser by webR.": "İstatistikler R için meta paketiyle. Tarayıcıda R, webR ile.",

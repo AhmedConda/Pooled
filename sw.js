@@ -1,5 +1,5 @@
 // Pooled service worker: keeps R (webR) and its packages after the first visit,
-// so later visits skip the ~25 s download. The site's own files are always
+// so later visits skip the download. The site's other files are always
 // fetched fresh first, with the cached copy used only when offline.
 
 const R_CACHE = 'pooled-r-v1';      // webR runtime + R packages (versioned files)
@@ -9,6 +9,9 @@ const KEEP = [R_CACHE, SITE_CACHE];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (!KEEP.includes(k)) await caches.delete(k);
+  // Before December 2026 every package came from the webR project's server: those 68 MB are not used any more.
+  const c = await caches.open(R_CACHE);
+  for (const r of await c.keys()) if (new URL(r.url).host === 'repo.r-wasm.org') await c.delete(r);
   await self.clients.claim();
 })()));
 
@@ -19,6 +22,14 @@ async function cacheFirst(req, name) {
   const res = await fetch(req);
   if (res.status === 200) c.put(req, res.clone()).catch(() => {});
   return res;
+}
+
+// The packages in assets/r/ have a code in their name that changes with their content (netmeta-1a2b3c4d5e.data.gz), so a
+// kept file is never out of date. When a new one arrives, the one it replaces goes.
+async function packageFile(req) {
+  const c = await caches.open(R_CACHE), split = url => /^(.*\/assets\/r\/.+-)[0-9a-f]{10}(\..+)$/.exec(url), name = split(req.url);
+  if (!await c.match(req)) for (const r of await c.keys()) { const other = split(r.url); if (other && other[1] === name[1] && other[2] === name[2]) await c.delete(r); }
+  return cacheFirst(req, R_CACHE);
 }
 
 async function networkFirst(req, name) {
@@ -46,6 +57,8 @@ self.addEventListener('fetch', e => {
   } else if (u.host === 'repo.r-wasm.org') {
     // Package files carry their version in the name; the index can change.
     e.respondWith(/\/PACKAGES/.test(u.pathname) ? networkFirst(req, R_CACHE) : cacheFirst(req, R_CACHE));
+  } else if (u.origin === self.location.origin && /\/assets\/r\/.+-[0-9a-f]{10}\./.test(u.pathname)) {
+    e.respondWith(packageFile(req));
   } else if (u.origin === self.location.origin && !/\/(webr|repo)\//.test(u.pathname)) {
     e.respondWith(networkFirst(req, SITE_CACHE));
   }

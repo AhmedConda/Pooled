@@ -12,6 +12,7 @@ README.md says what each file is. Open only the section you need; it is long.
 ## Do not edit by hand (generated)
 - `assets/i18n/*.js`: edit `tools/i18n/*.txt`, then run `tools/build_i18n.py`
 - `assets/ggforest.js`: edit `tools/ggforest/ggforest.R`, then run `tools/ggforest/build.py`
+- `assets/r/*`: run `tools/rfiles/build.mjs` (it also moves to newer R packages, so run the full check after it)
 - `tests/convert/*.json`, `tests/graph/*`, `tests/pdf/*`
 
 ## Easy to miss

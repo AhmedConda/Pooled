@@ -234,6 +234,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     check('with the new default switched on, the pooled result stays the same', then.pooled_common, now.pooled_common);
   });
   await step('exported scripts run on their own', async () => {
+    await R('{ getOption("pooled.need")("ggplot2"); 1 }');   // a person's own R has it: it is installed with meta
     for (const [name, scn, rows, over] of [['OR, 13 trials', 'binary', BCG, { sm: 'OR', hk: true }], ['τ² zero, Hartung-Knapp ticked', 'binary', ALIKE, { hk: true }], ['SMD', 'continuous', MEANS, { sm: 'SMD' }], ['columns left out', 'binary', BCG, { plot: { ...S.PLOT_DEFAULTS, show_total: false, show_wcol: false, show_het: false } }], ['columns left out, ggplot2', 'binary', BCG, { plot: { ...S.applyTheme(S.PLOT_DEFAULTS, 'light'), show_total: false, show_wcol: false, show_het: false } }]]) {
       const f = await fit(scn, rows, over), code = S.fullScript(scn, table(scn, rows), setup(scn, over), null);
       const r = await R(`{ e <- new.env(); f <- tempfile(); grDevices::pdf(f); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = e)); grDevices::dev.off(); c(e$m$lower.random, e$m$upper.random) }`);

@@ -18,7 +18,7 @@ export function initMore(h) {
     ['gal', 'Galbraith plot', 'Which studies lie outside what chance explains?'],
     ['lab', 'L’Abbé plot', 'Does the effect change with the event rate?'],
   ];
-  const NOTE = { sub: 'subgroups', reg: 'metareg', tf: 'trimfill', cum: 'cumulative', tsa: 'tsa' };   // its note on the Learn page
+  const NOTE = { sub: 'subgroups', reg: 'metareg', tf: 'trimfill', cum: 'cumulative', tsa: 'tsa', bau: 'baujat', gal: 'galbraith', lab: 'labbe' };   // its note on the Learn page
   let pick = null;
   try { const p = localStorage.getItem('pooled.more'); if (KINDS.some(([k]) => k === p)) pick = p; } catch { /* storage unavailable */ }
 

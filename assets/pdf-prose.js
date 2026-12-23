@@ -4,6 +4,7 @@
 // findInText(pages, read, answers) → [{ text, page, section, inTable, name, arms: [{ arm, key, text, from, to, boxes, kind, cell | ask | needs | no }] }]
 //   read: what readResults (pdf-results.js) made of the tables. arm is '' when the sentence does not settle whose result it is.
 import { readPaper, toCell } from './paper.js';
+import { asPrinted } from './printed.js';
 import { armKey, isShare } from './pdf-results.js';
 
 const tidy = s => s.replace(/\s+/g, ' ').trim(), letters = s => (s.match(/\p{L}/gu) || []).length;
@@ -129,8 +130,9 @@ function readSpan(s, x, answers, n, after, known = n) {
 }
 function settle(r, event, n) {
   if (r.state !== 'ok') return r.state === 'ask' ? { kind: 'mean', ask: r } : { kind: event ? 'event' : 'mean', no: r.code };
-  const kind = ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', c = toCell(r, kind, n);
-  return c.cell ? { kind, cell: c.cell, how: c.how, by: c.by, notes: c.notes } : c.needs ? { kind, needs: 'n', about: c.about } : { kind, no: c.code };
+  const kind = ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', c = toCell(r, kind, n), y = asPrinted(r, kind, n), keep = y.cell?.raw ? { keep: { cell: y.cell, how: [], by: '', notes: y.notes } } : {};
+  if (y.code && c.needs) return { kind, no: y.code };
+  return c.cell ? { kind, cell: c.cell, how: c.how, by: c.by, notes: c.notes, ...keep } : c.needs ? { kind, needs: 'n', about: c.about, ...keep } : { kind, no: c.code };
 }
 
 // ---- 3. whose result it is

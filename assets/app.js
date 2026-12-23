@@ -300,6 +300,7 @@ let converter = null, extractor = null, grapher = null, comparer = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
   host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = to; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
+  auto: { read: () => localStorage.getItem('pooled.convert-auto') === 'on', write: on => localStorage.setItem('pooled.convert-auto', on ? 'on' : 'off') },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 // The Graph Reader page (graph-page.js). key: a saved figure to open. Its numbers go to the extraction table, wherever that is (TABLE_AT).
 const TABLE_AT = 'pdf';

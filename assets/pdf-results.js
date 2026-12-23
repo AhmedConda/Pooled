@@ -8,6 +8,7 @@
 //     with(n): the same, for another number of people
 //     cell: { mean, sd, n } or { event, n }, ready for the table · ask: what paper.js needs to know first · no: why it cannot be used
 import { readPaper, toCell } from './paper.js';
+import { asPrinted } from './printed.js';
 import { brackets } from './pdf-table.js';
 
 const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -97,7 +98,8 @@ export function isShare(text, n) {
 }
 const finish = ({ kind, r, how }, n) => {
   if (r.state === 'ask') return { kind, ask: r }; if (r.state !== 'ok') return { kind, no: r.code };
-  const x = r.type === 'event' && r.v.n === null ? (n ? { cell: { event: r.v.events, n }, how: [], notes: [], by: '' } : { needs: 'n' }) : toCell(r, kind, n); return x.cell ? { kind, cell: x.cell, how: [...(how || []), ...x.how], by: x.by, notes: x.notes } : x.needs ? { kind, needs: 'n', about: x.about, r } : { kind, no: x.code };
+  const x = r.type === 'event' && r.v.n === null ? (n ? { cell: { event: r.v.events, n }, how: [], notes: [], by: '' } : { needs: 'n' }) : toCell(r, kind, n), y = asPrinted(r, kind, n), keep = y.cell?.raw ? { keep: { cell: y.cell, how: how || [], by: '', notes: y.notes } } : {};
+  if (y.code && x.needs) return { kind, no: y.code }; return x.cell ? { kind, cell: x.cell, how: [...(how || []), ...x.how], by: x.by, notes: x.notes, ...keep } : x.needs ? { kind, needs: 'n', about: x.about, r, ...keep } : { kind, no: x.code };
 };
 
 // ---- a table

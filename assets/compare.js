@@ -6,15 +6,21 @@
 //     open: it looks like one of the options, and nobody has said yet. Such names are not matched until someone does.
 //     links holds the answers: { question id: option id, or '-' for "not in the other table" }
 //   units: every number: { id, type: 'num', outcome, study, time, arm, key, a, b, srcA, srcB, is: 'same' | 'differ' | 'a' | 'b' }, 'a' and 'b' being the table that has it
+//     key 'raw': a result still as the paper prints it, with a and b in words. When only one of the two has turned it into numbers, that is
+//     one question, printed or converted, so an agreed cell never holds numbers beside printed ones they did not come from.
 //   others: scales and study details of what both tables have, in the same form. counts: of numbers only.
 // agreed(a, b, links, choices, { titles, today, t, arm }) → a new table. choices: { unit id: { pick: 'a' | 'b' | 'own' | 'none', v, why } }
 import { KEYS, same as plainName, studyKey, filled, wrong, nextId, empty, refOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { runChecks } from './checks.js';
+import { waiting, partsOf, rawText, resultText } from './printed.js';
 
 const seen = new Map(), same = s => { let k = seen.get(s); if (k === undefined) { if (seen.size > 20000) seen.clear(); seen.set(s, k = plainName(s)); } return k; };   // names are compared many times
 const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim(), num = (raw, whole) => { const x = readNumber(String(raw), whole); return typeof x === 'number' && Number.isFinite(x) ? x : null; };
 const equal = (a, b, whole) => { const x = num(a, whole), y = num(b, whole); return x === null || y === null ? tidy(a) === tidy(b) : x === y; };
+const RESULT = ['mean', 'sd', 'event'], sameRaw = (x, y) => !!x && !!y && x.type === y.type && partsOf(x).join() === partsOf(y).join() && partsOf(x).every(k => equal(x[k], y[k]));
+// Whether the printed numbers are what is compared, and the words for each side.
+const printed = (ca, cb, kind) => { if (![ca, cb].some(waiting)) return null; const say = c => (c && (waiting(c) || RESULT.some(k => c[k])) ? resultText(c, kind) : ''); return { a: say(ca), b: say(cb), same: [ca, cb].every(waiting) && sameRaw(ca.raw, cb.raw) }; };
 const alike = (a, b) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
 
 // ---- does one name look like the other? Only to decide what to ask.
@@ -59,14 +65,14 @@ function match(a, b, links) {
   return { questions, arms, outcomes, studies, rows };
 }
 
-export function compare(a, b, links = {}) {
+export function compare(a, b, links = {}, { t } = {}) {
   const m = match(a, b, links), units = [], others = [];
   const state = (x, y, eq) => (x && y ? (eq(x, y) ? 'same' : 'differ') : x ? 'a' : 'b');
   for (const { oa, ob, sa, sb, x, y } of m.rows) for (const [xa, xb] of m.arms) {
-    const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], o = oa || ob, vs = refOf(oa ? a : b, o)?.name;
-    for (const key of KEYS[o.kind]) {
-      const va = tidy(ca?.[key]), vb = tidy(cb?.[key]); if (!va && !vb) continue;
-      units.push({ id: JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', key]), type: 'num', outcome: o.name, group: `${oa?.id || ''}/${ob?.id || ''}`, study: (sa || sb)?.name || '', time: tidy(x?.time) || tidy(y?.time), arm: (xa || xb).name, armOf: xa || xb, ...(o.sm ? { sm: o.sm } : {}), ...(vs ? { vs } : {}), key, a: va, b: vb, srcA: ca?.src, srcB: cb?.src, is: state(va, vb, (p, q) => equal(p, q, key === 'n' || key === 'event')) });
+    const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], o = oa || ob, vs = refOf(oa ? a : b, o)?.name, raw = printed(ca, cb, o.kind);
+    for (const key of raw ? ['raw', 'n'] : KEYS[o.kind]) {
+      const va = key === 'raw' ? raw.a : tidy(ca?.[key]), vb = key === 'raw' ? raw.b : tidy(cb?.[key]); if (!va && !vb) continue;
+      units.push({ id: JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', key]), type: 'num', outcome: o.name, group: `${oa?.id || ''}/${ob?.id || ''}`, study: (sa || sb)?.name || '', time: tidy(x?.time) || tidy(y?.time), arm: (xa || xb).name, armOf: xa || xb, ...(o.sm ? { sm: o.sm } : {}), ...(vs ? { vs } : {}), key, a: va, b: vb, srcA: ca?.src, srcB: cb?.src, is: state(va, vb, (p, q) => (key === 'raw' ? raw.same : equal(p, q, key === 'n' || key === 'event'))), ...(key === 'raw' && t ? { sayA: va && resultText(ca, o.kind, t), sayB: vb && resultText(cb, o.kind, t) } : {}) });
     }
   }
   for (const [oa, ob] of m.outcomes) if (oa && ob) for (const key of ['min', 'max']) if (oa[key] || ob[key]) others.push({ id: JSON.stringify(['scale', oa.id, ob.id, key]), type: 'scale', outcome: oa.name, study: '', time: '', arm: '', key, a: tidy(oa[key]), b: tidy(ob[key]), is: state(oa[key], ob[key], equal) });
@@ -80,11 +86,11 @@ const fieldsOf = (a, b) => { const free = [...b.fields], out = a.fields.map(f =>
 // ---- settling
 // What is wrong with a value of your own, in words, or null. An empty one is not wrong yet, only not there.
 export const ownWrong = (u, v) => (!tidy(v) || u.type !== 'num' && u.type !== 'scale' ? null : wrong(u.type === 'num' ? u.key : 'mean', tidy(v)));
-export const settled = (u, c) => u.is === 'same' || (c?.pick === 'a' ? !!u.a : c?.pick === 'b' ? !!u.b : c?.pick === 'none' ? true : c?.pick === 'own' ? !!tidy(c.v) && !ownWrong(u, c.v) : false);
+export const settled = (u, c) => u.is === 'same' || (c?.pick === 'a' ? !!u.a : c?.pick === 'b' ? !!u.b : c?.pick === 'none' ? true : c?.pick === 'own' ? u.key !== 'raw' && !!tidy(c.v) && !ownWrong(u, c.v) : false);
 export const unsettled = (r, choices) => [...r.units, ...r.others].filter(u => !settled(u, choices[u.id]));
 export const value = (u, c) => (u.is === 'same' ? u.a : c.pick === 'a' ? u.a : c.pick === 'b' ? u.b : c.pick === 'own' ? (u.type === 'num' || u.type === 'scale' ? tidy(c.v) : String(c.v).trim()) : '');
 
-const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI' };
+const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI', raw: 'As printed' };
 const WORDS = ['page', 'place', 'quote', 'how', 'agreed'], WORKED = ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra'];
 // Where a result came from: the words of every table a number was taken from. How it was worked out holds only while all its
 // numbers are still that table's.
@@ -107,13 +113,19 @@ export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) =>
     const o = oa || ob, row = { id: made('r', x, y), study: (sa || sb)?.name || '', outcome: oa ? ids[0][oa.id] : ids[1][ob.id], time: tidy(x?.time) || tidy(y?.time), cells: {} }; if (x?.use || y?.use) row.use = 'yes';
     m.arms.forEach(([xa, xb], i) => {
       const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], cell = {}, from = new Set(), notes = [], arm = p.arms[i].id;
-      for (const k of KEYS[o.kind]) {
+      for (const k of ['raw', ...KEYS[o.kind]]) {
         const u = all.get(JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', k])); if (!u) continue;
         const c = u.is === 'same' ? { pick: 'same' } : choices[u.id], v = value(u, c), why = tidy(c.why), sides = c.pick === 'a' || c.pick === 'b' ? [c.pick] : [u.a && 'a', u.b && 'b'].filter(Boolean);
         if (u.is === 'differ' || c.pick === 'own' || why) notes.push([`${k === 'est' ? o.sm : t(LABEL[k])}: ${titles[0]} ${u.a || '–'}, ${titles[1]} ${u.b || '–'}.`, v ? t('Agreed: {v}.', { v }) : t('Agreed: left out.'), why && t('Reason: {why}', { why })].filter(Boolean).join(' '));
-        if (!v) continue; cell[k] = v; sides.forEach(s => from.add(s));
+        if (!v) continue; sides.forEach(s => from.add(s));
+        if (k === 'raw') {   // the whole result of one side, printed or converted, with the days it was entered
+          const [q, rw, ar, one] = sides[0] === 'a' ? [a, x, xa, ca] : [b, y, xb, cb], id = `${rw.id}/${ar.id}`; if (one.raw) cell.raw = { ...one.raw }; for (const j of RESULT) if (one[j]) cell[j] = one[j];
+          for (const j of ['raw', ...RESULT]) { const e = q.dated?.[`${id}/${j}`], now = j === 'raw' ? one.raw && rawText(one.raw) : one[j]; if (now && e?.v === now) dated[`${row.id}/${arm}/${j}`] = { v: e.v, on: e.on }; } continue;
+        }
+        cell[k] = v;
         const days = sides.map(s => (s === 'a' ? [a, x, xa, u.a] : [b, y, xb, u.b])).map(([q, rw, ar, was]) => { const e = q.dated?.[`${rw.id}/${ar.id}/${k}`]; return e?.v === was ? e.on : null; }).filter(Boolean), on = c.pick === 'own' ? today : days[0]; if (on) dated[`${row.id}/${arm}/${k}`] = { v, on };
       }
+      const kept = !cell.raw && [['a', ca], ['b', cb]].find(([s, c]) => from.has(s) && c?.raw && !waiting(c) && KEYS[o.kind].every(k => equal(c[k] ?? '', cell[k] ?? '', k === 'n' || k === 'event'))); if (kept) cell.raw = { ...kept[1].raw };   // all its numbers are still that table's
       if (!filled(cell)) return; const src = sources(cell, KEYS[o.kind], from, ca, cb); if (notes.length) src.agreed = [src.agreed, ...notes].filter(Boolean).join(' '); if (Object.keys(src).length) cell.src = src; row.cells[arm] = cell;
     });
     if (Object.keys(row.cells).length) p.rows.push(row);

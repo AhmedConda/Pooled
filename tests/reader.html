@@ -114,7 +114,7 @@ const $ = s => document.querySelector(s), W = ms => new Promise(r => setTimeout(
 const until = async (fn, ms = 10000) => { const t0 = Date.now(); let x; while (!(x = fn()) && Date.now() - t0 < ms) await W(30); return x; };
 const t = (s, v) => { used.add(s); return s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)); }, toast = s => toasts.push(s);
 let store = null, paper = null, reader = null;
-const mine = initExtract({ host: $('#host'), t, toast, go: () => {}, save: () => {}, analyze: () => 0, store: { read: () => store, write: s => { store = JSON.parse(JSON.stringify(s)); } }, paper: { isOpen: () => !!paper?.isOpen(), refresh: () => paper?.refresh(), open: m => paper.open(m) } });
+const mine = initExtract({ host: $('#host'), t, toast, go: () => {}, save: () => {}, analyze: () => 0, store: { read: () => store, write: s => { store = JSON.parse(JSON.stringify(s)); } }, paper: { isOpen: () => !!paper?.isOpen(), refresh: () => { paper?.refresh(); reader?.refresh(); }, open: m => paper.open(m) } });
 reader = initReader({ host: $('#found'), t, toast, table: () => mine, show: (x, go) => paper.show(x, go) });
 paper = V.initPaper({ host: $('#paper'), split: $('#split'), t, toast, table: mine, reader, graph: () => {}, store: { list: async () => [...shelf.values()], get: async id => shelf.get(id), put: async r => { shelf.set(r.id, r); }, remove: async id => { shelf.delete(id); } } });
 const item = s => [...document.querySelectorAll('#found [data-key]')].find(e => e.textContent.includes(s)), press = el => el.click(), addOf = s => item(s).querySelector('[data-rd="add"]');
@@ -137,7 +137,22 @@ await step('adding a sentence', async () => {
   check('its numbers', data().at(-1)?.slice(3), ['6 42', '13 42']); check('the sentence is its source', JSON.stringify(kept().rows).includes('Nausea occurred in 6/42'), true); check('one study, two outcomes', [kept().studies.length, kept().outcomes.length], [1, 2]);
 });
 await step('a result that needs a look', async () => {
-  const n = kept().rows.length; press(addOf('median pain score')); check('a median opens the form first', [!!$('.rd-f'), kept().rows.length], [true, n]); check('and says how it was worked out', /Wan|Luo/.test($('.rd-f')?.textContent || ''), true); press($('[data-rd="no"]')); check('cancel adds nothing', [$('.rd-f'), kept().rows.length], [null, n]);
+  const n = kept().rows.length, sw = () => $('#found [data-auto]'), turn = () => sw().click();
+  check('converting is off at first, in both places', [sw().checked, $('#host [data-auto]').checked], [false, false]); turn(); check('one switch, shown twice', [sw().checked, $('#host [data-auto]').checked], [true, true]);
+  press(addOf('median pain score')); check('converted, a median opens the form first', [!!$('.rd-f'), kept().rows.length], [true, n]); check('and says how it was worked out', /Wan|Luo/.test($('.rd-f')?.textContent || ''), true);
+  $('#host [data-auto]').click(); check('turned off below, the open form follows', [sw().checked, /Wan|Luo/.test($('.rd-f').textContent), [...document.querySelectorAll('.rd-f .rd-arms li:first-child dt')].map(e => e.textContent)], [false, false, ['Median', 'Q1', 'Q3', 'n']]); press($('[data-rd="no"]')); check('cancel adds nothing', [$('.rd-f'), kept().rows.length], [null, n]);
+});
+await step('a result as the paper prints it', async () => {
+  press(addOf('median pain score')); if ($('.rd-f')) press($('[data-rd="ok"]')); const cells = () => Object.values(kept().rows.at(-1).cells), c = cells()[0];
+  check('is kept as printed', [c.raw?.type, !!(c.raw?.med && c.raw.q1 && c.raw.q3), c.mean, c.sd, !!c.n, c.src.by], ['iqr', true, undefined, undefined, true, undefined]); check('and is a table that opens', !!mine.read() && /Median .* \(IQR /.test($('#host').textContent), true);
+  press($('#host [data-act="conv-all"]')); check('converting fills in mean and SD', cells().map(c => [Number(c.mean) > 0, Number(c.sd) > 0, c.src.by, c.raw.type]), Array(cells().length).fill([true, true, 'Luo / Wan', 'iqr']));
+  press($('#host [data-act="undo"]')); check('undo brings the printed ones back', cells().map(c => [c.mean, c.raw.type]), Array(cells().length).fill([null, 'iqr'].map(x => x ?? undefined)));
+});
+await step('what is kept of each kind', () => {
+  const r = read(table('Table 2. Scores', HEADS, ['Stay, median (IQR)', '4 (2, 6)', '5 (3, 8)'], ['Pain, mean (SE)', '3.1 (0.2)', '4.2 (0.3)'], ['HbA1c, mean (95% CI)', '7.5 (7.2, 7.8)', '7.4 (7.0, 7.8)'], ['Age, median (range)', '61 (40, 80)', '60 (41, 79)'], ['Weight, mean (SD)', '80.5 (9.1)', '79.5 (8.8)'], ['Nausea, n (%)', '12 (20.0)', '9 (15.5)']));
+  check('median, SE, CI and range, with n', rows(r).map(x => x.arms[0].keep?.cell), [{ raw: { type: 'iqr', med: '4', q1: '2', q3: '6' }, n: '60' }, { raw: { type: 'meanse', mean: '3.1', se: '0.2' }, n: '60' }, { raw: { type: 'meanci', mean: '7.5', lower: '7.2', upper: '7.8', level: '95' }, n: '60' }, { raw: { type: 'range', med: '61', min: '40', max: '80' }, n: '60' }, null, null].map(x => x ?? undefined));
+  const w = rows(read(table('Table 2. Scores', ['New drug', 'Placebo'], ['Stay, median (IQR)', '4 (2, 6)', '5 (3, 8)'])))[0]?.arms[0]; check('without n it can still be kept', [w?.needs, w?.keep?.cell], ['n', { raw: { type: 'iqr', med: '4', q1: '2', q3: '6' } }]);
+  const bad = rows(read(table('Table 2. Scores', ['New drug', 'Placebo'], ['Stay, median (IQR)', '9 (2, 6)', '5 (3, 8)'])))[0]?.arms[0]; check('an impossible order is refused', [bad?.no, bad?.keep], ['order', undefined]);
 });
 await step('other numbers for the same place', async () => {
   const id = kept().arms[0].id, r = kept().rows[0]; const clash = mine.add({ study: 'Alder 2020', info: {}, name: kept().outcomes[0].name, kind: 'mean', time: r.time || '', cells: [{ to: id, cell: { mean: '9', sd: '1', n: '42' }, src: {}, mark: null }] });
@@ -152,7 +167,7 @@ await step('a row that was read only in part', async () => {
 });
 await step('every control has a name', () => check('names', [...document.querySelectorAll('#found button,#found input,#found select')].filter(e => !e.textContent.trim() && !e.labels?.length && !e.getAttribute('aria-label')).length, 0));
 const code = await (await fetch('../assets/reader-page.js')).text(); for (const m of code.matchAll(/'([A-Z][^'\\]* [^'\\]*)'/g)) if (/[a-z]{3}/.test(m[1]) && !/^Arm /.test(m[1])) used.add(m[1]);   // the messages no test met
-const SAME = new Set(['SD', 'n']);
+const SAME = new Set(['SD', 'n', 'Q1', 'Q3']);
 for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }
 document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
 document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');

@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -959,6 +959,7 @@ function renderModel() {
   $('s-plotlang').value = st.plot.plot_lang || 'en';
   // The leave-one-out panel depends on the model (prediction row, no-effect value).
   if ($('loo-custom').childElementCount) reopen(renderLooCustom);
+  refreshAxisNotes();
 }
 const bindSel = (id, key) => $(id).addEventListener('change', e => { cur()[key] = e.target.value; renderModel(); changed(); });
 bindSel('s-sm', 'sm'); bindSel('s-method', 'method'); bindSel('s-tau', 'method_tau'); bindSel('s-ref', 'ref'); bindSel('s-small', 'small');
@@ -1578,7 +1579,7 @@ async function drawForest(quiet = false) {
   const r = await (gg ? panelSVG(call) : forestSVG(call));
   host.closest('.plate').classList.remove('stale');
   if (!lastFit) return;   // the result went away while R was drawing
-  if (!r.ok) { plotPlaceholder(host, t('R could not draw the forest plot: {error}', { error: r.error })); plots.forest = null; return; }
+  if (!r.ok) { plotPlaceholder(host, t('R could not draw the forest plot: {error}', { error: r.error })); $('forest-meta').textContent = ''; plots.forest = null; return; }
   plots.forest = { svg: mountSVG(host, r.value, r.size, t('Forest plot')), size: r.size, call: r.call || call };
   $('forest-meta').textContent = t(gg ? '{w} × {h} in, drawn with ggplot2' : '{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
 }
@@ -1665,7 +1666,7 @@ async function drawLoo() {
   const call = looForestCode(cfg());
   const p = await forestSVG(call);
   if (!lastFit) return;
-  if (!p.ok) { plotPlaceholder($('loo-host'), t('R could not draw the plot: {error}', { error: p.error })); plots.loo = null; return; }
+  if (!p.ok) { plotPlaceholder($('loo-host'), t('R could not draw the plot: {error}', { error: p.error })); $('loo-meta').textContent = ''; plots.loo = null; return; }
   plots.loo = { svg: mountSVG($('loo-host'), p.value, p.size, t('Leave-one-out forest plot')), size: p.size, call: `${looCode(cfg())}\n${call}` };
   $('loo-meta').textContent = t('{w} × {h} in, sized by meta', { w: p.size.w.toFixed(1), h: p.size.h.toFixed(1) });
 }
@@ -1687,6 +1688,11 @@ const chk = (k, label) => `<label class="chk"><input type="checkbox" id="p-${k}"
 const txt = (k, label, ph = '') => `<label class="f"><span>${t(label)}</span><input type="text" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}" placeholder="${esc(t(ph))}" autocomplete="off"></label>`;
 const sel = (k, label, pairs) => `<label class="f"><span>${t(label)}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
 const hint = s => `<p class="hint" style="margin:0">${t(s)}</p>`;
+// Under the axis settings: says when some of them cannot be drawn and are left out.
+const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
+const axisNote = pre => { const u = axisOf(st.plot, cur().sm, pre).unused; return u ? t(AXIS_NOTE[u]) : ''; };
+const axisHint = pre => `<p class="hint" id="${pre}axis-note" style="margin:0"${axisNote(pre) ? '' : ' hidden'}>${axisNote(pre)}</p>`;
+function refreshAxisNotes() { for (const pre of ['', 'loo_', 'cum_']) { const e = $(`${pre}axis-note`); if (e) { e.textContent = axisNote(pre); e.hidden = !e.textContent; } } }
 const groupHTML = (g, i, body, reset = true) => `<details${i < 2 ? ' open' : ''} data-g="${g.id}"><summary>${t(g.title)}</summary><div class="grp">${body}${reset ? `<button type="button" class="reset" data-reset="${g.id}">${t('Reset {group}', { group: lower(t(g.title)) })}</button>` : ''}</div></details>`;
 const LOO_COLOURS = [['loo_col_bg', 'Marker fill'], ['loo_col_border', 'Marker border'], ['loo_col', 'Confidence interval lines'], ['loo_col_diamond', 'Overall diamond'], ['loo_col_diamond_lines', 'Diamond border'], ['loo_col_predict', 'Prediction interval']];
 const LOO_GROUPS = [
@@ -1731,7 +1737,7 @@ function resultsCustom(w, o) {
     colours: LOO_COLOURS.map(([x, l]) => col(x.replace('loo', w), l)).join('') +
       `<button class="btn sm" type="button" id="b-${w}-match">${t('Match the forest plot')}</button>${hint('Copies the forest plot’s colours, font, text size and decimals.')}`,
     shapes: rng(k('squaresize'), 'Marker size', 0.3, 1.5, 0.01) + rng(k('lwd'), 'Line width', 0.5, 3, 0.25) + rng(k('spacing'), 'Row spacing', 0.8, 2, 0.05) + rng(k('plotwidth'), 'Plot width', 4, 16, 0.5, ' cm'),
-    axis: `<div class="two">${txt(k('xlim_lo'), 'Axis from', 'auto')}${txt(k('xlim_hi'), 'Axis to', 'auto')}</div>` + txt(k('at'), 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt(k('ref'), 'No-effect line at', RATIO.has(m.sm) ? '1' : '0'),
+    axis: `<div class="two">${txt(k('xlim_lo'), 'Axis from', 'auto')}${txt(k('xlim_hi'), 'Axis to', 'auto')}</div>` + txt(k('at'), 'Tick marks', 'e.g. 0.5, 0.75, 1') + txt(k('ref'), 'No-effect line at', RATIO.has(m.sm) ? '1' : '0') + axisHint(k('')),
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-${k('extra')}" data-k="${k('extra')}" rows="3" dir="ltr" placeholder='${o.eg}'>${esc(p[k('extra')])}</textarea></label>${hint(o.added)}`,
   };
   return (w === 'cum' ? CUM_GROUPS : LOO_GROUPS).map((g, i) => groupHTML(g, i, body[g.id.slice(4)])).join('');
@@ -1770,7 +1776,7 @@ function renderCustom() {
       rng('fontsize', 'Text size', 7, 20, 0.5, ' pt') + (gg ? '' : rng('fs_heading', 'Heading size', 7, 20, 0.5, ' pt')),
     colours: COLOR_KEYS.filter(([k]) => !(gg && /_lines$/.test(k))).map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join(''),
     shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + (gg ? chk('plain', 'Plain style: thin lines, names not bold') : rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm')),
-    axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0'),
+    axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0') + axisHint(''),
     numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
   };
@@ -1778,7 +1784,7 @@ function renderCustom() {
   $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${esc(p.funnel_col)}"></label>${sel('funnel_pch', 'Point shape', SHAPES)}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
   renderLooCustom(); more.panel();
 }
-const replot = debounce(() => { markDirty(); renderCode(); persist(); if (st.tab === 'more' && $('more-custom')) { dirty.more = false; more.restyle(); } else renderVisiblePlot(); figure.restyle(); }, 350);
+const replot = debounce(() => { refreshAxisNotes(); markDirty(); renderCode(); persist(); if (st.tab === 'more' && $('more-custom')) { dirty.more = false; more.restyle(); } else renderVisiblePlot(); figure.restyle(); }, 350);
 // Several outcomes in one figure: a copy of the analysis on screen becomes a panel.
 const figure = initFigure({
   $, t, esc, toast, persist, smName, mountSVG, ensurePackages, panelSVG, saveFile, figure: () => st.figure, plot: () => st.plot,

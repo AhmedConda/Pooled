@@ -529,8 +529,21 @@ const csv = s => String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n
 
 // The same forest plot drawn with ggplot2, by forest_panel() in ggforest.js.
 const RATIO_AXIS = new Set(['OR', 'RR', 'HR', 'MLN', 'ROM']);
+// The axis settings of a plot (pre is '', loo_ or cum_) that R can draw. They stay when the data or the measure change,
+// and a ratio has a log axis: with limits or ticks at 0 or below, forest() stops with an error.
+const isNum = v => v !== '' && v != null && Number.isFinite(+v);
+export function axisOf(p, sm, pre = '') {
+  const lo = p[pre + 'xlim_lo'], hi = p[pre + 'xlim_hi'], ref = p[pre + 'ref'], at = csv(p[pre + 'at']), fits = v => !RATIO_AXIS.has(sm) || +v > 0;
+  const both = isNum(lo) && isNum(hi), given = [...(both ? [lo, hi] : []), ...at, ...(isNum(ref) ? [ref] : [])], ticks = at.filter(fits);
+  return {
+    xlim: both && +lo < +hi && fits(lo) ? [+lo, +hi] : null,
+    at: ticks.length > 1 ? ticks : null,
+    ref: isNum(ref) && fits(ref) ? +ref : null,
+    unused: !given.every(fits) ? 'ratio' : both && +lo >= +hi ? 'order' : '',
+  };
+}
 export function panelCode(st, title = st.labels?.xlab) {
-  const p = st.plot, a = ['m'], L = plotText(p), sm = st.sm, num = v => v !== '' && v != null && !Number.isNaN(+v), log = RATIO_AXIS.has(sm);
+  const p = st.plot, a = ['m'], L = plotText(p), sm = st.sm, ax = axisOf(p, sm);
   const set = (k, code) => { if (p[k] !== GG[k]) a.push(code); };
   if (title?.trim()) a.push(`title = ${rStr(title.trim())}`);
   const one = PROP.has(sm) ? L?.prop : ['MRAW', 'MLN'].includes(sm) ? L?.mean : '';
@@ -539,9 +552,9 @@ export function panelCode(st, title = st.labels?.xlab) {
   else if (L && !one) a.push(`xlab = ${rStr(`${L.sm[sm] || sm} (${L.ci})`)}`);
   const order = { effect: 'm$TE', weight: st.random ? '-m$w.random' : '-m$w.common', se: 'm$seTE', name: 'm$studlab' }[p.sort];
   if (order) a.push(`order = ${order}`);
-  if (num(p.xlim_lo) && num(p.xlim_hi) && +p.xlim_lo < +p.xlim_hi && (!log || +p.xlim_lo > 0)) a.push(`xlim = c(${+p.xlim_lo}, ${+p.xlim_hi})`);
-  const at = csv(p.at).filter(v => !log || v > 0); if (at.length > 1) a.push(`breaks = c(${at.join(', ')})`);
-  if (num(p.ref) && (!log || +p.ref > 0)) a.push(`ref = ${+p.ref}`);
+  if (ax.xlim) a.push(`xlim = c(${ax.xlim.join(', ')})`);
+  if (ax.at) a.push(`breaks = c(${ax.at.join(', ')})`);
+  if (ax.ref != null) a.push(`ref = ${ax.ref}`);
   if (p.font !== 'sans') a.push(`font = ${rStr(p.font)}`);
   set('fontsize', `base_size = ${p.fontsize}`);
   if (!isAuto(p, 'squaresize')) a.push(`square = ${+(p.squaresize * p.spacing / 0.8).toFixed(3)}`);
@@ -564,7 +577,7 @@ export function panelCode(st, title = st.labels?.xlab) {
 }
 export function forestCode(st, obj = 'm', scn = st.scn) {
   if (st.plot.layout === 'ggplot' && obj === 'm') return panelCode(st);
-  const p = st.plot, d = PLOT_DEFAULTS, a = [obj];
+  const p = st.plot, d = PLOT_DEFAULTS, a = [obj], ax = axisOf(p, st.sm);
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
   // Settings you typed under "Extra arguments" win over the ones added here.
@@ -578,12 +591,12 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   }
   const sorts = { effect: 'TE', weight: st.random ? '-w.random' : '-w.common', se: 'seTE', name: 'studlab' };
   if (obj === 'm' && sorts[p.sort]) a.push(`sortvar = ${sorts[p.sort]}`);
-  if (p.xlim_lo !== '' && p.xlim_hi !== '' && !Number.isNaN(+p.xlim_lo) && !Number.isNaN(+p.xlim_hi)) a.push(`xlim = c(${+p.xlim_lo}, ${+p.xlim_hi})`);
+  if (ax.xlim) a.push(`xlim = c(${ax.xlim.join(', ')})`);
   // JAMA's row lines run up to the plot, and forest() starts the plot at the widest interval: leave a margin between them.
   // (Not for ratios: with limits of its own, forest() prints them unrounded on a log axis.)
   else if (jama && ['MD', 'SMD', 'RD', 'ASD'].includes(st.sm)) add('xlim', `xlim = c(-1, 1) * 1.08 * max(abs(c(m$lower, m$upper${st.prediction && st.random ? ', m$lower.predict, m$upper.predict' : ''})), na.rm = TRUE)`);
-  const at = csv(p.at); if (at.length > 1) a.push(`at = c(${at.join(', ')})`);
-  if (p.ref !== '' && !Number.isNaN(+p.ref)) a.push(`ref = ${+p.ref}`);
+  if (ax.at) a.push(`at = c(${ax.at.join(', ')})`);
+  if (ax.ref != null) a.push(`ref = ${ax.ref}`);
   if (p.font !== 'sans') a.push(`fontfamily = ${rStr(p.font)}`);
   set('fontsize', `fontsize = ${p.fontsize}`);
   if (!isAuto(p, 'fs_heading')) a.push(`fs.heading = ${p.fs_heading}`);
@@ -646,7 +659,7 @@ export function looCode(st) {
 export const looHasP = st => !['proportion', 'mean'].includes(st.scn);
 // Leave-one-out and cumulative results are drawn by the same forest(), with settings of their own (loo_, cum_).
 function resultsForestCode(st, pre, obj, word, title) {
-  const p = st.plot, d = PLOT_DEFAULTS, a = [obj], v = k => p[pre + k];
+  const p = st.plot, d = PLOT_DEFAULTS, a = [obj], ax = axisOf(p, st.sm, pre), v = k => p[pre + k];
   const set = (k, code) => { if (v(k) !== d[pre + k] && v(k) !== '' && v(k) != null) a.push(code); };
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
   if (v('smlab') && v('smlab').trim()) a.push(`smlab = ${rStr(v('smlab').trim())}`);
@@ -656,9 +669,9 @@ function resultsForestCode(st, pre, obj, word, title) {
   if (extra.length < cols.length) a.push(`rightcols = c(${['effect', 'ci', ...extra].map(rStr).join(', ')})`);
   if (st.prediction && v('prediction') === false) a.push('prediction = FALSE');
   if (v('type') === 'diamond') a.push('type = "diamond"');
-  if (v('xlim_lo') !== '' && v('xlim_hi') !== '' && !Number.isNaN(+v('xlim_lo')) && !Number.isNaN(+v('xlim_hi'))) a.push(`xlim = c(${+v('xlim_lo')}, ${+v('xlim_hi')})`);
-  const at = csv(v('at')); if (at.length > 1) a.push(`at = c(${at.join(', ')})`);
-  if (v('ref') !== '' && !Number.isNaN(+v('ref'))) a.push(`ref = ${+v('ref')}`);
+  if (ax.xlim) a.push(`xlim = c(${ax.xlim.join(', ')})`);
+  if (ax.at) a.push(`at = c(${ax.at.join(', ')})`);
+  if (ax.ref != null) a.push(`ref = ${ax.ref}`);
   if (v('font') && v('font') !== 'sans') a.push(`fontfamily = ${rStr(v('font'))}`);
   set('fontsize', `fontsize = ${v('fontsize')}`);
   set('digits', `digits = ${v('digits')}`);
@@ -752,7 +765,7 @@ export function bubbleCode(st) {
   if (ylab) a.push(`ylab = ${rStr(ylab)}`);
   // A little room either side, so the outermost bubbles are not cut off.
   a.push(`xlim = ${range2(p, 'bub_xlim') || 'range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))'}`);
-  if (range2(p, 'bub_ylim')) a.push(`ylim = ${range2(p, 'bub_ylim')}`);
+  if (range2(p, 'bub_ylim') && !(RATIO_AXIS.has(st.sm) && +p.bub_ylim_lo <= 0)) a.push(`ylim = ${range2(p, 'bub_ylim')}`);
   a.push(`col = ${rStr(p.bub_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.bub_col, 0.33) : p.bub_col + '55')}`);
   if (+p.bub_max !== PLOT_DEFAULTS.bub_max) a.push(`max.cex = ${+p.bub_max}`);
   if (!p.bub_regline) a.push('regline = FALSE');

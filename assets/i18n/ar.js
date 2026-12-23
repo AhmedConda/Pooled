@@ -1088,6 +1088,8 @@ export default {
  "Plot width": "عرض المخطط",
  "Axis from": "المحور من",
  "Axis to": "المحور إلى",
+ "A ratio is always above 0, so axis values of 0 or less are not used.": "النسبة أكبر من الصفر دائمًا، لذلك لا تُستخدم قيم المحور التي تساوي الصفر أو تقل عنه.",
+ "Axis from must be smaller than Axis to, so R chooses the axis itself.": "يجب أن تكون بداية المحور أصغر من نهايته، لذلك يختار R المحور بنفسه.",
  "Tick marks": "علامات التدريج",
  "No-effect line at": "خط انعدام التأثير عند",
  "Extra forest() arguments": "وسائط forest() إضافية",

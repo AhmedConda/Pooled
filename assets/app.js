@@ -1432,7 +1432,7 @@ function renderSummary() {
       <div class="stat"><div class="t">${t('Prediction interval')}</div><div class="n">${piOk ? `${ltr(show(f.predict.lower))}<small>${t('to')}</small> ${ltr(show(f.predict.upper))}` : '—'}</div>
         <p>${t(piOk ? (single(f) ? 'A new study’s true value would likely fall in this range.' : piCross ? 'A new study’s true effect could fall on either side of no effect.' : 'A new study’s true effect would likely fall on the same side as the pooled result.') : (f.random ? (f.k < 3 ? 'Needs at least 3 studies.' : 'Turn on the prediction interval in Model.') : 'Shown with random effects only.'))}</p></div>
     </div>
-    ${noteLink('models', 'het', 'pi')}
+    ${noteLink(...(TYPE_NOTE[f.scn] ? [TYPE_NOTE[f.scn]] : []), 'models', 'het', 'pi')}
     ${f.subgroup ? subgroupHTML(f, show) : ''}
     ${interpretHTML(f, show, piOk, piCross)}
     <h3 class="h3">${t('Studies')}</h3>
@@ -1561,6 +1561,7 @@ const more = initMore({
 // ---------------------------------------------------------------- learn page contents
 const learn = initLearn({ $, t, esc, hero: HERO });
 // A link to a note, named after it: "Learn: Prediction intervals".
+const TYPE_NOTE = { cor: 'correlations', rate: 'rates', inc: 'rates' };   // data types with a Learn note of their own
 function noteLink(...ids) { return `<p class="note-links">${ids.map(id => `<a href="#learn/${id}">${esc(learn.name(id))}</a>`).join(' ')}</p>`; }
 // "Try it" under a note: the matching example, on the tab the note is about. Your own table is never replaced.
 function tryNote(id) {

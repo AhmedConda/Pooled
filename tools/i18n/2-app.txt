@@ -405,6 +405,10 @@ en: Fix the items marked in red to run the analysis.
 tr: Analizi çalıştırmak için kırmızıyla işaretli öğeleri düzeltin.
 ar: صحّح العناصر المعلَّمة بالأحمر لتشغيل التحليل.
 
+en: These results are from before your last change.
+tr: Bu sonuçlar son değişikliğinizden öncesine aittir.
+ar: هذه النتائج تعود إلى ما قبل آخر تغيير أجريته.
+
 en: Running in R…
 tr: R’da çalışıyor…
 ar: يجري التشغيل في R…
@@ -600,6 +604,10 @@ ar: فترة ثقة Hartung-Knapp
 en: Common effect: {est} {ci}, {p}
 tr: Ortak etki: {est} {ci}, {p}
 ar: التأثير المشترك: {est} {ci}، {p}
+
+en: Common effect: {est} {ci}
+tr: Ortak etki: {est} {ci}
+ar: التأثير المشترك: {est} {ci}
 
 en: 95% CI
 tr: %95 GA

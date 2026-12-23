@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Results panel checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}iframe{width:1200px;height:900px;border:1px solid #ddd}</style></head>
+<body><h1>Results panel checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// What the results panel shows when the data can no longer be run, and for one-group data. Needs no R: it uses the preview
+// that Pooled computes itself. Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
+let pass = 0; const fails = [];
+const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 15000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(50)) { const v = fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
+const kept = { ...localStorage }; localStorage.clear();
+const frame = document.createElement('iframe'); frame.src = `../index.html?lang=en&t=${Date.now()}#analyze`; document.getElementById('host').append(frame);
+await until(() => frame.contentDocument?.querySelector('#grid input')); const W = frame.contentWindow, D = frame.contentDocument, $ = id => D.getElementById(id); await wait(300);
+const example = async scn => { D.querySelector(`#scn-tabs [data-scn="${scn}"]`).click(); $('b-example').click(); await until(() => $('p-summary').querySelector('.big') && !$('p-summary').classList.contains('stale')); await wait(700); };
+const type = async (c, v) => { const x = D.querySelector(`#grid input[data-r="0"][data-c="${c}"]`), was = x.value; x.value = v; x.dispatchEvent(new W.Event('input', { bubbles: true })); await wait(900); return was; };
+const look = () => [$('p-summary').classList.contains('stale'), $('p-forest').classList.contains('stale'), !$('res-old').hidden];
+
+await step('an error in the data', async () => {
+  await example('binary'); const big = $('p-summary').querySelector('.big').textContent; check('a result that is up to date', look(), [false, false, false]);
+  const was = await type('n.e', 'abc'); check('the old result is faded, and says so', look(), [true, true, true]); check('it is still there to read', $('p-summary').querySelector('.big').textContent, big);
+  check('the words', $('res-old').textContent, 'These results are from before your last change.');
+  $('results').scrollIntoView(); W.scrollTo(0, 0); await wait(100); check('no floating result meanwhile', $('res-chip').hidden, true);
+  await type('n.e', was); await until(() => !$('p-summary').classList.contains('stale')); check('once it is put right, all is normal', look(), [false, false, false]);
+  await type('n.e', 'abc'); $('b-clear').click(); await wait(900); check('an empty table has nothing old', [$('res-old').hidden, $('p-summary').classList.contains('stale')], [true, false]);
+});
+await step('one group', async () => {
+  for (const scn of ['proportion', 'mean']) { await example(scn); if (!$('c-common').checked) { $('c-common').click(); await wait(900); } check(`${scn}: a common effect, and no p value that is not there`, [/Common effect: /.test($('p-summary').textContent), /\bNA\b|\bp [=<]/.test($('p-summary').querySelector('.key').textContent)], [true, false]); }
+  await example('binary'); if (!$('c-common').checked) { $('c-common').click(); await wait(900); } check('two groups keep theirs', /Common effect: .*, p [=<] [\d<.]/.test($('p-summary').textContent), true);
+});
+
+frame.remove(); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fail: fails.length, fails }; document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+</script></body></html>

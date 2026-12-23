@@ -1010,7 +1010,7 @@ function updateChip() {
   const r = $('results').getBoundingClientRect();
   const away = r.top > innerHeight - 140 || r.bottom < 140;
   const fits = matchMedia('(max-width: 1040px)').matches || st.layout === 'stack';
-  $('res-chip').hidden = !lastFit || !away || !fits;
+  $('res-chip').hidden = !lastFit || !away || !fits || !$('res-old').hidden;
 }
 let chipFrame = 0;
 const chipSoon = () => { if (!chipFrame) chipFrame = requestAnimationFrame(() => { chipFrame = 0; updateChip(); }); };
@@ -1120,7 +1120,8 @@ function setStatus(msg, busy = false) {
   const el = $('res-status'); el.textContent = statusFn(); el.classList.toggle('busy', busy);
 }
 onLang.push(() => setStatus(statusFn, statusBusy));
-function stale(on) { document.querySelectorAll('#results .panel').forEach(p => p.classList.toggle('stale', on)); }
+// old: the results stay, but belong to data from before an error.
+function stale(on, old = false) { document.querySelectorAll('#results .panel').forEach(p => p.classList.toggle('stale', on)); $('res-old').hidden = !old; updateChip(); }
 
 // An empty table: no results, just the invitation to add studies or load the example.
 function clearResults() {
@@ -1141,7 +1142,7 @@ async function run() {
   if (location.hash !== '#analyze') return;
   const v = validate();
   if (!v.ok && isBlank(rows(), COLS())) { clearResults(); return; }
-  if (!v.ok) { setStatus(() => t('Fix the items marked in red to run the analysis.')); if (!lastFit) renderEmpty(); return; }
+  if (!v.ok) { setStatus(() => t('Fix the items marked in red to run the analysis.')); runId++; stale(!!lastFit, !!lastFit); if (!lastFit) renderEmpty(); return; }
   const id = ++runId;
   const scn = st.scn, m = clone(cur());
   stale(true);
@@ -1290,7 +1291,7 @@ function renderSummary() {
   const methodLine = [modelName(f), f.random && !(f.scn === 'proportion' && f.method === 'GLMM') ? t('{m} estimate of τ²', { m: f.method_tau }) : null, f.random && f.method_random_ci === 'HK' ? t('Hartung-Knapp confidence interval') : null, `k = ${f.k}`].filter(Boolean).join(' · ');
   const isProp = SM_NAME[f.sm] === 'Proportion';
   const show = x => isProp ? fmt(x, Math.max(d, 2)) : fmt(x, d);
-  const other = f.random && f.common ? `<p class="p">${t('Common effect: {est} {ci}, {p}', { est: show(f.pooled_common.est), ci: `[${show(f.pooled_common.lower)}; ${show(f.pooled_common.upper)}]`, p: pText(f.pooled_common.p) })}</p>` : '';
+  const other = f.random && f.common ? `<p class="p">${t(Number.isFinite(f.pooled_common.p) ? 'Common effect: {est} {ci}, {p}' : 'Common effect: {est} {ci}', { est: show(f.pooled_common.est), ci: `[${show(f.pooled_common.lower)}; ${show(f.pooled_common.upper)}]`, p: pText(f.pooled_common.p) })}</p>` : '';
   const wKey = f.random ? 'w_random' : 'w_common';
   const S = f.studies; const n = S.studlab.length;
   const maxW = Math.max(...S[wKey].map(x => x || 0));
@@ -1666,10 +1667,10 @@ async function drawLoo() {
       ? (base ? 'Leaving out <b>{studies}</b> makes the pooled result no longer statistically significant, so the conclusion depends on that study.' : 'Leaving out <b>{studies}</b> makes the pooled result statistically significant, so the conclusion depends on that study.')
       : (base ? 'Leaving out any one of these studies on its own makes the pooled result no longer statistically significant: <b>{studies}</b>. The conclusion depends on each of them.' : 'Leaving out any one of these studies on its own makes the pooled result statistically significant: <b>{studies}</b>. The conclusion depends on each of them.'),
     { studies: new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(flips.map(esc)) }) : t('No single study changes whether the result is statistically significant.'));
-  const H = [t('Omitting'), smName(f.sm), t('95% CI'), 'p', 'I²', 'τ²'].map(esc);
+  const H = [t('Omitting'), smName(f.sm), t('95% CI'), 'p', 'I²', 'τ²'].map(esc), withP = looHasP(f);   // one group has no p value
   const td = (j, v) => `<td data-l="${H[j]}">${v}</td>`;
-  $('loo-table').innerHTML = `<thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
-    L.studlab.map((s, i) => `<tr${i === k ? ' class="pooled"' : ''}>${td(0, i === k ? esc(t('None (all studies)')) : ltr(esc(strip(s))))}${td(1, show(L.est[i]))}${td(2, ltr(`[${show(L.lower[i])}; ${show(L.upper[i])}]`))}${td(3, ltr(fmtP(L.p[i])))}${td(4, L.I2[i] == null ? '' : ltr(fmt(L.I2[i] * 100, 1) + '%'))}${td(5, L.tau2[i] == null ? '' : fmt(L.tau2[i], 4))}</tr>`).join('') + '</tbody>';
+  $('loo-table').innerHTML = `<thead><tr>${H.filter((_, j) => j !== 3 || withP).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    L.studlab.map((s, i) => `<tr${i === k ? ' class="pooled"' : ''}>${td(0, i === k ? esc(t('None (all studies)')) : ltr(esc(strip(s))))}${td(1, show(L.est[i]))}${td(2, ltr(`[${show(L.lower[i])}; ${show(L.upper[i])}]`))}${withP ? td(3, ltr(fmtP(L.p[i]))) : ''}${td(4, L.I2[i] == null ? '' : ltr(fmt(L.I2[i] * 100, 1) + '%'))}${td(5, L.tau2[i] == null ? '' : fmt(L.tau2[i], 4))}</tr>`).join('') + '</tbody>';
   const call = looForestCode(cfg());
   const p = await forestSVG(call);
   if (!lastFit) return;

@@ -238,7 +238,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     const PROP = [['A 2020', 2, 20], ['B 2020', 30, 300], ['C 2020', 1, 45], ['D 2020', 30, 90]], MEAN = [['A 2020', 30, 5.1, 1], ['B 2020', 40, 6.2, 1.1], ['C 2020', 35, 5.6, 0.9]], bad = /no effect|significant|(either|same) side/;
     for (const [scn, sm, rows] of [['proportion', 'PLOGIT', PROP], ['mean', 'MRAW', MEAN]]) {
       await tab('summary'); await choose(scn, sm); await show(rows); check(`${scn}: the summary does not speak of an effect`, $('p-summary').textContent.match(bad)?.[0], undefined);
-      await tab('loo'); await until(() => /pooled estimates from/.test($('loo-read').textContent)); check(`${scn}: nor leave-one-out`, $('loo-read').textContent.match(bad)?.[0], undefined);
+      await tab('loo'); await until(() => /pooled estimates from/.test($('loo-read').textContent)); check(`${scn}: nor leave-one-out`, $('loo-read').textContent.match(bad)?.[0], undefined); check(`${scn}: no empty p column there`, [[...D.querySelectorAll('#loo-table th')].some(x => x.textContent === 'p'), /\bNA\b/.test($('loo-table').textContent)], [false, false]);
       await tab('more'); D.querySelector('[data-pick="cum"]').click(); await until(() => /one at a time/.test($('more-cum-body')?.textContent)); check(`${scn}: nor the cumulative analysis`, $('more-cum-body').textContent.match(bad)?.[0], undefined);
     }
     await tab('summary');

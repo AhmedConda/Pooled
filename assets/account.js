@@ -20,7 +20,7 @@ let plan = 'free';
 let list = null;           // last loaded analyses (without their documents)
 let pending = null;        // what to do once the person has signed in
 let mode = 'signin';       // auth dialog: signin | signup | forgot | newpass | sent
-let sentTo = '';
+let sentTo = '', sentFor = 'signup';   // the address the last link went to, and what for: signup | forgot
 
 // ---------------------------------------------------------------- the Supabase client, loaded only when needed
 function client() {
@@ -95,6 +95,7 @@ function explain(err) {
   if (code === 'same_password') return t('That is your current password. Choose a different one.');
   if (/over_.*rate_limit/.test(code) || err?.status === 429) return t('Too many attempts. Wait a minute, then try again.');
   if (code === 'email_address_invalid' || code === 'validation_failed') return t('Enter a valid email address.');
+  if (code === 'email_address_not_authorized') return t(GOOGLE_SIGN_IN ? 'Pooled cannot send mail to this address at the moment. Continue with Google instead.' : 'Pooled cannot send mail to this address at the moment. Try again later.');
   if (code === 'signup_disabled') return t('New accounts are paused at the moment.');
   if (code === 'P0001' || /quota/.test(msg)) return t('You have reached the limit of saved analyses for your plan. Delete some in My analyses to save more.');
   return t('Something went wrong: {msg}', { msg: msg.slice(0, 160) || code || '?' });
@@ -187,7 +188,9 @@ function setMode(m) {
   $('auth-sent').hidden = !sent;
   $('auth-err').hidden = true;
   if (sent) {
-    $('auth-sent-p').innerHTML = t('We sent a link to {email}. Open it on this device to finish. It can take a minute to arrive; check your spam folder too.', { email: `<b dir="ltr">${esc(sentTo)}</b>` });
+    // An address that already has an account gets no mail, and Supabase does not say so, or anyone could look up who has one.
+    $('auth-sent-why').hidden = sentFor === 'forgot';
+    $('auth-sent-p').innerHTML = t(sentFor === 'forgot' ? 'If {email} has an account, we sent it a link. Open it on this device to choose a new password. It can take a minute to arrive; check your spam folder too.' : 'If {email} is new to Pooled, we sent it a link. Open it on this device to finish. It can take a minute to arrive; check your spam folder too.', { email: `<b dir="ltr">${esc(sentTo)}</b>` });
     requestAnimationFrame(() => $('auth-resend').focus());
     return;
   }
@@ -260,11 +263,11 @@ async function submit(e) {
     } else if (mode === 'signup') {
       const { data, error } = await c.auth.signUp({ email, password: pass, options: { emailRedirectTo: `${base()}#library`, data: { lang: getLang() } } });
       if (error) throw error;
-      if (!data.session) { sentTo = email; setMode('sent'); }
+      if (!data.session) { sentTo = email; sentFor = 'signup'; setMode('sent'); }
     } else if (mode === 'forgot') {
-      const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: `${base()}#library` });
+      const { error } = await sendReset(c, email);
       if (error) throw error;
-      sentTo = email; setMode('sent');
+      sentTo = email; sentFor = 'forgot'; setMode('sent');
     } else if (mode === 'newpass') {
       const { error } = await c.auth.updateUser({ password: pass });
       if (error) throw error;
@@ -275,13 +278,14 @@ async function submit(e) {
   finally { busy(false); }
 }
 
-async function resend(email) {
+const sendReset = (c, email) => c.auth.resetPasswordForEmail(email, { redirectTo: `${base()}#library` });
+async function resend(email, what = 'signup') {
   if (!email) return;
   try {
     const c = await client();
-    const { error } = await c.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${base()}#library` } });
+    const { error } = await (what === 'forgot' ? sendReset(c, email) : c.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${base()}#library` } }));
     if (error) throw error;
-    host.toast(t('We sent the link again to {email}.', { email }));
+    host.toast(t('If {email} is waiting for a link, we sent it again.', { email }));
   } catch (err) { host.toast(explain(err)); }
 }
 
@@ -307,7 +311,7 @@ function dialogSetup() {
   $('auth-forgot').addEventListener('click', () => setMode('forgot'));
   $('auth-back').addEventListener('click', () => setMode('signin'));
   $('auth-sent-back').addEventListener('click', () => setMode('signin'));
-  $('auth-resend').addEventListener('click', () => resend(sentTo));
+  $('auth-resend').addEventListener('click', () => resend(sentTo, sentFor));
   $('auth-google').addEventListener('click', google);
   $('auth-x').addEventListener('click', () => { pending = null; closeAuth(); });
   d.addEventListener('cancel', () => { pending = null; });

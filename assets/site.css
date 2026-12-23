@@ -326,6 +326,7 @@ table.data{border-collapse:collapse;width:100%;font-size:14px}
 .data .wbar{display:inline-block;height:8px;background:var(--ink);opacity:.75;border-radius:1px;vertical-align:middle;margin-inline-end:8px}
 .preview-note{margin:0 0 20px;padding:10px 14px;border-inline-start:2px solid var(--acc);background:var(--sheet);font-size:14px;line-height:1.5}
 .preview-note b{color:var(--acc);font-weight:600}
+.res-old{margin:0 0 18px;padding:10px 14px;border-inline-start:2px solid var(--warn);background:var(--sheet);font-size:14px;line-height:1.5}
 .notes{margin-top:22px;font-size:14px;color:var(--mute);border-inline-start:2px solid var(--rule);padding-inline-start:14px}
 .notes p{margin:0 0 6px}
 .readout{font:400 19px/1.45 var(--serif);margin:0 0 18px;max-width:70ch}
@@ -741,6 +742,7 @@ dialog.auth::backdrop{background:color-mix(in srgb,#14120f 52%,transparent);back
 .auth-sent[hidden]{display:none}
 .auth-env{width:56px;height:56px;margin:0 auto 18px;display:block;fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5;stroke-linejoin:round}
 .auth-sent p{margin:12px 0 24px;color:var(--mute);line-height:1.55}
+.auth-sent p:has(+ .auth-why-not:not([hidden])){margin-bottom:12px}
 .auth-sent b{color:var(--ink);font-weight:600;word-break:break-all}
 .fld input[type=text]{min-height:48px}
 

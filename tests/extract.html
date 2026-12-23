@@ -116,6 +116,45 @@ await step('values', () => {
   check('two studies cannot share a name', X.renameStudy(structuredClone(P), 'Alder 2020', 'birch 2021'), false);
 });
 
+await step('names that differ only by a mark', () => {
+  const read = s => X.readSheet(tsv(s)), H = [['Study', 'Drug', '', 'Placebo', ''], ['', 'Event', 'Total', 'Event', 'Total']], row = (n, e) => [n, e, '10', '2', '11'], names = p => p.studies.map(s => s.name);
+  const two = read([...H, row('Lee 2011*', '1'), row('Lee 2011#', '3')]), T = X.merge(X.empty(), two, { name: 'Itching' }).p;
+  check('two studies in the sheet', [two.studies.map(s => s.name), two.rows.map(r => r.study)], [['Lee 2011*', 'Lee 2011#'], ['Lee 2011*', 'Lee 2011#']]);
+  check('two studies in the table', [names(T), T.rows.map(r => [r.study, r.cells.a.event])], [['Lee 2011*', 'Lee 2011#'], [['Lee 2011*', '1'], ['Lee 2011#', '3']]]);
+  check('pasted again: nothing new', (m => [m.newStudies, m.replaced, m.p.rows.length])(X.merge(T, two, { name: 'Itching' })), [[], 0, 2]);
+  check('study details keep them apart', read([['Study', 'Country'], ['Lee 2011*', 'Spain'], ['Lee 2011†', 'Peru']]).studies, [{ name: 'Lee 2011*', info: { Country: 'Spain' } }, { name: 'Lee 2011†', info: { Country: 'Peru' } }]);
+  const arms = read([['Study', 'Arm', 'Mean', 'SD', 'N'], ['Lee 2011*', 'Drug', '5', '1', '20'], ['Lee 2011*', 'Placebo', '6', '1', '21'], ['Lee 2011#', 'Drug', '7', '1', '22'], ['Lee 2011#', 'Placebo', '8', '1', '23']]);
+  check('one row for each arm', arms.rows.map(r => [r.study, r.cells.map(c => c.mean)]), [['Lee 2011*', ['5', '6']], ['Lee 2011#', ['7', '8']]]);
+  // A mark that only one sheet has is a footnote, unless the sheet has both.
+  const plain = X.merge(X.empty(), read([...H, row('Lee 2011', '1')]), { name: 'Itching' }).p, star = read([['Study', 'Country'], ['Lee 2011*', 'Spain']]), both = read([['Study', 'Country'], ['Lee 2011', 'Peru'], ['Lee 2011*', 'Spain']]);
+  check('one mark against none is the same study', names(X.merge(plain, star).p), ['Lee 2011']);
+  check('the other way round too', names(X.merge(X.merge(X.empty(), star).p, read([...H, row('Lee 2011', '1')]), { name: 'Itching' }).p), ['Lee 2011*']);
+  check('not when the sheet has both', (p => p.studies.map(s => [s.name, s.info.Country]))(X.merge(plain, both).p), [['Lee 2011', 'Peru'], ['Lee 2011*', 'Spain']]);
+  check('not when both could be meant', names(X.merge(T, read([['Study', 'Country'], ['Lee 2011', 'Peru']])).p), ['Lee 2011*', 'Lee 2011#', 'Lee 2011']);
+  check('nor when the marks differ', names(X.merge(X.merge(X.empty(), star).p, read([['Study', 'Country'], ['Lee 2011#', 'Peru']])).p), ['Lee 2011*', 'Lee 2011#']);
+  check('a mark can be added to a name', (q => [X.renameStudy(q, 'Lee 2011*', 'Lee 2011'), X.renameStudy(q, 'Lee 2011', 'lee 2011#'), names(q)])(structuredClone(T)), [true, false, ['Lee 2011', 'Lee 2011#']]);
+});
+await step('one heading row', () => {
+  const read = (s, as) => X.readSheet(tsv(s), as), cells = r => r.rows.map(x => x.cells.map(c => Object.values(c).join(' ')));
+  let r = read([['Study', 'Events intervention', 'N intervention', 'Events control', 'N control'], ['Ash 2020', '1', '10', '2', '11'], ['Birch 2021', '3', '20', '4', '21']]);
+  check('events', [r.kind, r.outcomes, cells(r), r.skipped], ['outcomes', [{ name: '', kind: 'event' }], [['1 10', '2 11'], ['3 20', '4 21']], []]);
+  r = read([['Study', 'Mean drug', 'SD drug', 'N drug', 'Mean placebo', 'SD placebo', 'N placebo'], ['Ash 2020', '5', '1', '20', '6', '2', '21']]);
+  check('means, with arm names', [r.outcomes, r.arms, cells(r)], [[{ name: '', kind: 'mean' }], ['drug', 'placebo'], [['5 1 20', '6 2 21']]]);
+  r = read([['studlab', 'event.e', 'n.e', 'event.c', 'n.c'], ['Ash 2020', '1', '10', '2', '11']]); check("Pooled's own columns", [r.kind, r.arms, cells(r), r.studies[0].name], ['outcomes', [null, null], [['1 10', '2 11']], 'Ash 2020']);
+  r = read([['studlab', 'n.c', 'mean.c', 'sd.c', 'n.e', 'mean.e', 'sd.e'], ['Ash 2020', '11', '2', '3', '10', '1', '4']]); check('the control first', cells(r), [['1 4 10', '2 3 11']]);
+  r = read([['Study', 'Drug (events)', 'Placebo (events)', 'Drug (total)', 'Placebo (total)'], ['Ash', '1', '2', '10', '11']]); check('arm first, and events beside events', [r.arms, cells(r)], [['Drug', 'Placebo'], [['1 10', '2 11']]]);
+  r = read([['Study', 'Nausea events intervention', 'Nausea total intervention', 'Nausea events control', 'Nausea total control', 'Pain mean intervention', 'Pain SD intervention', 'Pain n intervention', 'Pain mean control', 'Pain SD control', 'Pain n control'], ['Ash', '1', '10', '2', '11', '5', '1', '10', '6', '1', '11']]);
+  check('two outcomes', [r.outcomes, cells(r)], [[{ name: 'Nausea', kind: 'event' }, { name: 'Pain', kind: 'mean' }], [['1 10', '2 11'], ['5 1 10', '6 1 11']]]);
+  r = read([['Study', 'Year', 'Country', 'Follow-up', 'Events A', 'N A', 'Events B', 'N B', 'Events C', 'N C', 'Notes'], ['Ash', '2020', 'Peru', '6 months', '1', '10', '2', '11', '3', '12', 'x']]);
+  check('three arms, a time and study details', [r.arms, cells(r), r.rows[0].time, r.studies], [['A', 'B', 'C'], [['1 10', '2 11', '3 12']], '6 months', [{ name: 'Ash 2020', info: { Country: '6 months: Peru', Notes: '6 months: x' } }]]);
+  r = read([['Study', 'Olay (müdahale)', 'Toplam (müdahale)', 'Olay (kontrol)', 'Toplam (kontrol)'], ['Ash', '1', '10', '2', '11']]); check('in Turkish', [r.kind, cells(r)], ['outcomes', [['1 10', '2 11']]]);
+  const B = [['Study', 'Mean age', 'SD age', 'Total N', 'Mean BMI', 'SD BMI'], ['Ash', '50', '5', '40', '27', '3']]; r = read(B); check('no pair of arms with a total: study details, and it says so', [r.kind, r.looks], ['studies', ['Mean age', 'SD age', 'Mean BMI', 'SD BMI']]);
+  check('plain study details say nothing', read([['Study', 'Country', 'Mean age', 'Sample size'], ['Ash', 'Peru', '50', '40']]).looks, undefined); check('nor when you chose study details', read(B, 'studies').looks, undefined);
+  const S = [['Study', 'Events drug', 'N drug', 'Events placebo', 'N placebo'], ['Ash', '1', '10', '2', '11']]; check('you can still take them as study details', [read(S, 'studies').kind, read(S, 'studies').fields], ['studies', S[0].slice(1)]);
+  r = read([['Study', 'Events drug (%)', 'Events drug', 'N drug', 'Events placebo (%)', 'Events placebo', 'N placebo'], ['Ash', '10', '1', '10', '18', '2', '11']]); check('a percentage is not a count', [cells(r), r.studies[0].info], [[['1 10', '2 11']], { 'Events drug (%)': '10', 'Events placebo (%)': '18' }]);
+  r = read([['Study', 'Mean drug', 'SE drug', 'N drug', 'Mean placebo', 'SE placebo', 'N placebo'], ['Ash', '5', '1', '20', '6', '2', '21']]); check('an SE is not an SD', [r.kind, r.fields.length], ['studies', 6]);
+});
+
 // ---- the page
 const used = new Set(), toasts = [], went = [], files = [], sent = []; let busy = 0; let saved = null, full = false;
 const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; };
@@ -143,6 +182,7 @@ await step('paste a sheet', () => {
   paste(EVENTS); check('names studies it has not seen', $('.ex-found').textContent.includes('Dogwood 2022') && !$('.ex-found').textContent.includes('alder'), true); act('paste-ok');
   check('goes to what was pasted', [$('[data-outcome]').selectedOptions[0].textContent, cell(0, 'a.event').value], ['Nausea', '4']);
   paste(STUDIES); act('paste-ok'); check('study details open their own tab', went.at(-1), 'studies'); page.show('table');
+  paste(tsv([['Study', 'Mean age', 'SD age', 'Mean BMI', 'SD BMI'], ['Alder 2020', '50', '5', '27', '3']])); check('results it could not read as results are pointed out', $('.ex-found .cv-note.warn')?.textContent.includes('Mean BMI'), true); act('paste-no');
   paste('hello'); check('an unreadable paste is explained', [!!$('.ex-found .cv-note.warn'), $('[data-act="paste-ok"]').disabled], [true, true]); act('paste-no');
   check('cancel closes it', $('[data-paste]'), null);
 });

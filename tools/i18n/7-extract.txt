@@ -48,9 +48,17 @@ en: Results for each arm
 tr: Her kolun sonuçları
 ar: نتائج كل ذراع
 
-en: No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total. Ratios need HR, OR or RR, then Lower and Upper.
-tr: Burada tablo bulunamadı. Sonuçlar için iki başlık satırı gerekir: üstte sonlanım ve kol, altında Mean, SD ve Total ya da Event ve Total. Oranlar için HR, OR veya RR, ardından Alt sınır ve Üst sınır gerekir.
-ar: لم يُعثر على جدول هنا. تحتاج النتائج إلى صفّي عناوين: النتيجة والذراع في الأعلى، ثم Mean وSD وTotal، أو Event وTotal. وتحتاج النسب إلى HR أو OR أو RR ثم الحد الأدنى والحد الأعلى.
+en: No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total. One row also works, such as Events drug, N drug, Events placebo, N placebo. Ratios need HR, OR or RR, then Lower and Upper.
+tr: Burada tablo bulunamadı. Sonuçlar için iki başlık satırı gerekir: üstte sonlanım ve kol, altında Mean, SD ve Total ya da Event ve Total. Tek satır da olur, örneğin Events drug, N drug, Events placebo, N placebo. Oranlar için HR, OR veya RR, ardından Alt sınır ve Üst sınır gerekir.
+ar: لم يُعثر على جدول هنا. تحتاج النتائج إلى صفّي عناوين: النتيجة والذراع في الأعلى، ثم Mean وSD وTotal، أو Event وTotal. ويصلح صف واحد أيضًا، مثل Events drug وN drug وEvents placebo وN placebo. وتحتاج النسب إلى HR أو OR أو RR ثم الحد الأدنى والحد الأعلى.
+
+en: These headings look like results, but Pooled could not match them to arms, so they go under Study details as text:
+tr: Bu başlıklar sonuç gibi görünüyor, ancak Pooled bunları kollarla eşleştiremedi. Bu yüzden Çalışma bilgileri altına metin olarak eklenecekler:
+ar: تبدو هذه العناوين كأنها نتائج، لكن Pooled لم يستطع ربطها بالأذرع، لذلك ستوضع ضمن تفاصيل الدراسات كنص:
+
+en: To add them as results, give each arm a count or mean, an SD if there is a mean, and an N, such as Events drug, N drug, Events placebo, N placebo.
+tr: Sonuç olarak eklemek için her kola bir olay sayısı veya ortalama, ortalama varsa bir SD ve bir N verin; örneğin Events drug, N drug, Events placebo, N placebo.
+ar: لإضافتها كنتائج، أعطِ كل ذراع عدد أحداث أو متوسطًا، مع SD إن وُجد المتوسط، وقيمة N، مثل Events drug وN drug وEvents placebo وN placebo.
 
 en: Outcomes
 tr: Sonlanımlar

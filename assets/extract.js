@@ -25,7 +25,9 @@ export const nextId = (p, letter) => letter + (++p.seq);
 const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 // Names match whatever their capitals, accents and spaces.
 export const same = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || tidy(s);
-export const findStudy = (p, name) => p.studies.find(s => same(s.name) === same(name));
+// Study names keep their footnote marks: "Lee 2011*" and "Lee 2011#" are two studies.
+export const studyKey = s => [same(s), ...(tidy(s).match(/[*#†‡§¶^~]/g) || [])].join(' ');
+export const findStudy = (p, name) => p.studies.find(s => studyKey(s.name) === studyKey(name));
 export const filled = c => !!c && NUMS.some(k => c[k]);
 // Two outcomes may share a name when they hold different things.
 export const outcomeLike = (p, { name, kind, sm }, not) => p.outcomes.find(x => x !== not && x.kind === kind && x.sm === sm && same(x.name) === same(name));
@@ -98,15 +100,16 @@ const letter = i => (i >= 26 ? letter(Math.floor(i / 26) - 1) : '') + String.fro
 const isStudy = s => /\b(study|studies|author|authors|trial|studlab|calisma|yazar)\b|الدراسة/.test(same(s));
 
 // → { kind: 'outcomes' | 'studies' | null, outcomes, rows, arms, studies, fields, skipped, byName, folded }
-// byName: the arms were named row by row, so they are matched by name. folded: how many arm names were sorted into fewer arms.
+// looks: headings of study details that look like results. byName: the arms were named row by row, so they are matched by name. folded: how many arm names were sorted into fewer arms.
 // as: 'outcomes' or 'studies' when the person says which it is.
 export function readSheet(text, as) {
   const none = { kind: null, outcomes: [], rows: [], arms: [], studies: [], fields: [], skipped: [] };
-  const table = splitRatios(parseTable(String(text ?? ''))); if (table.length < 2) return none;
+  let table = splitRatios(parseTable(String(text ?? ''))); if (table.length < 2) return none;
+  const flat = as === 'studies' ? {} : splitFlat(table); if (flat.table) table = flat.table;
   const width = Math.max(...table.map(r => r.length)), at = (r, c) => table[r]?.[c] ?? '';
   const cols = Array.from({ length: width }, (_, c) => c);
   // The Mean, SD, Total row. Below the first row it has no study name in front, or it would be a study described with those words.
-  const sub = [0, 1, 2, 3].find(r => table[r] && (!r || !at(r, 0) || isStudy(at(r, 0))) && table[r].filter(statOf).length >= 2) ?? -1;
+  const sub = statRow(table);
   const kind = as || (sub >= 0 && groupsOf().some(g => g.keys.n !== undefined || g.kind === 'ratio') ? 'outcomes' : 'studies');
   return kind === 'studies' ? readStudies() : readOutcomes();
 
@@ -160,15 +163,15 @@ export function readSheet(text, as) {
     }
     const mine = every.flatMap(g => g.cols), first = Math.min(...mine), heads = c => Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ');
     const before = cols.slice(0, first), who = before.find(c => isStudy(heads(c))) ?? 0, year = before.find(c => c !== who && ['year', 'yil', 'السنة'].includes(same(heads(c))));
-    // In a sheet of ratios with one heading row, only a column that says so is a time; the rest are study details.
-    const free = before.filter(c => c !== who && c !== year), plain = !groups.length && !sub, when = free.filter(c => !plain || (TIME_HEAD.test(` ${same(heads(c))} `) && !statOf(at(sub, c)))), other = cols.filter(c => (c > first && !mine.includes(c)) || (free.includes(c) && !when.includes(c)));
+    // In a sheet with one heading row, only a column that says so is a time; the rest are study details.
+    const free = before.filter(c => c !== who && c !== year), plain = !!flat.table || (!groups.length && !sub), when = free.filter(c => !plain || (TIME_HEAD.test(` ${same(heads(c))} `) && !statOf(at(sub, c)))), other = cols.filter(c => (c > first && !mine.includes(c)) || (free.includes(c) && !when.includes(c)));
     const rows = [], studies = [], fields = []; let cur = '';
     for (const r of table.slice(sub + 1)) {
       const v = c => (c === undefined ? '' : r[c] ?? '');
       if (/^(sub)?total\b|^toplam\b|^heterogeneity\b|^test for\b/.test(same(v(who)))) { cur = ''; continue; }
       if (v(who)) cur = tidy(`${v(who)} ${v(year)}`);
       if (!cur) { if (r.some(Boolean)) skipped.add(r.filter(Boolean).slice(0, 3).join(' · ')); continue; }
-      let st = studies.find(s => same(s.name) === same(cur)); if (!st) studies.push(st = { name: cur, info: {} });
+      let st = studies.find(s => studyKey(s.name) === studyKey(cur)); if (!st) studies.push(st = { name: cur, info: {} });
       const time = tidy(when.map(v).filter(Boolean).join(' · '));
       outcomes.forEach((o, i) => {
         const cells = []; for (const g of every) if (g.o === i) { const c = {}; for (const k of KEYS[o.kind]) if (v(g.keys[k])) c[k] = v(g.keys[k]); cells[g.arm] = c; }
@@ -182,7 +185,7 @@ export function readSheet(text, as) {
   function armColumn(groups) {
     if (groups.some(g => g.above || splitArm(g.label))) return null; const heads = c => same(Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ')), mine = groups.flatMap(g => g.cols), rest = cols.filter(c => !mine.includes(c));
     const who = rest.find(c => isStudy(heads(c)) && !ARM_HEADS.includes(heads(c))) ?? 0, arm = rest.find(c => c !== who && ARM_HEADS.includes(heads(c))); if (arm === undefined) return null;
-    const seen = {}; let cur = ''; for (const r of table.slice(sub + 1)) { if (r[who]) cur = same(r[who]); if (r[arm]) (seen[cur] ??= new Set()).add(same(r[arm])); }
+    const seen = {}; let cur = ''; for (const r of table.slice(sub + 1)) { if (r[who]) cur = studyKey(r[who]); if (r[arm]) (seen[cur] ??= new Set()).add(same(r[arm])); }
     return Object.values(seen).some(s => s.size > 1) ? { who, arm, rest, heads } : null;
   }
   function readLong(groups, { who, arm, rest, heads }) {
@@ -197,7 +200,7 @@ export function readSheet(text, as) {
       const v = c => (c === undefined ? '' : r[c] ?? ''); if (/^(sub)?total\b|^toplam\b|^heterogeneity\b|^test for\b/.test(same(v(who)))) { cur = ''; continue; }
       const now = tidy(when.map(v).filter(Boolean).join(' · ')); if (v(who)) { cur = tidy(`${v(who)} ${v(year)}`); time = now; } else if (now) time = now;
       const name = tidy(v(arm)); if (!cur || !name) { if (r.some(Boolean)) skipped.add(r.filter(Boolean).slice(0, 3).join(' · ')); continue; }
-      let st = studies.find(s => same(s.name) === same(cur)); if (!st) studies.push(st = { name: cur, info: {}, arms: [] });
+      let st = studies.find(s => studyKey(s.name) === studyKey(cur)); if (!st) studies.push(st = { name: cur, info: {}, arms: [] });
       const known = names.find(n => same(n) === same(name)) ?? (names.push(name), name); if (!st.arms.includes(known)) st.arms.push(known); lines.push({ st, time, name: known, r });
     }
     // Few names: an arm for each, the ones to compare with after the first. Many: each study's own two, sorted by what they are.
@@ -228,11 +231,35 @@ export function readSheet(text, as) {
     }
     const who = Math.max(0, cols.find(c => isStudy(names[c])) ?? 0), fields = names.filter((_, c) => c !== who && body.some(r => r[c])), studies = []; let st = null;
     for (const r of body) {
-      if (r[who]) { st = studies.find(s => same(s.name) === same(r[who])); if (!st) studies.push(st = { name: tidy(r[who]), info: {} }); }
+      if (r[who]) { st = studies.find(s => studyKey(s.name) === studyKey(r[who])); if (!st) studies.push(st = { name: tidy(r[who]), info: {} }); }
       if (st) cols.forEach(c => { if (c !== who && r[c]) st.info[names[c]] = st.info[names[c]] ? `${st.info[names[c]]}\n${r[c]}` : r[c]; });
     }
-    return studies.length ? { kind: 'studies', outcomes: [], rows: [], arms: [], studies, fields, skipped: [] } : none;
+    return studies.length ? { kind: 'studies', outcomes: [], rows: [], arms: [], studies, fields, skipped: [], ...(!as && flat.looks ? { looks: flat.looks } : {}) } : none;
   }
+}
+
+// One heading row that says both what and whose, "Events drug, N drug, Events placebo, N placebo", becomes two: the arm above, Events and N below.
+// → { table } when at least two arms have all their numbers, { looks } when the headings only look like it.
+const statRow = table => { const at0 = r => table[r][0] ?? ''; return [0, 1, 2, 3].find(r => table[r] && (!r || !at0(r) || isStudy(at0(r))) && table[r].filter(statOf).length >= 2) ?? -1; };
+const SHORT = [['e', 't', 'i', 'exp', 'trt', 'int'], ['c', 'ctrl', 'ctr', 'con', 'cont']];   // event.e and event.c, n_int and n_ctrl
+const FLAT = ['event', 'mean', 'sd', 'n'].map(k => [k, STATS[k].map(w => same(w).split(' ')).sort((a, b) => b.length - a.length)]);
+function flatHead(s) {
+  if (/[/%±]/.test(s)) return null;   // "Events/N", "Events (%)", "Mean ± SD"
+  const words = tidy(s).split(/[\s_,;:()[\]|]+|(?<!\d)\.|\.(?!\d)|[–—]/).filter(w => w && w !== '-'), low = words.map(same), hits = [];
+  for (const [k, phrases] of FLAT) for (const w of phrases) { const i = low.findIndex((_, i) => w.every((x, j) => low[i + j] === x)); if (i >= 0) { hits.push({ k, i, n: w.length }); break; } }
+  const hit = hits[0]; if (!hit || (hits.some(h => h.k === 'mean') && hits.some(h => h.k === 'sd' && h.i !== hit.i))) return null;
+  const label = words.filter((_, i) => i < hit.i || i >= hit.i + hit.n).join(' '); return label && { k: hit.k, label };
+}
+function splitFlat(table) {
+  if (statRow(table) >= 0) return {}; const heads = table[0].map((h, c) => (c ? flatHead(h) : null)), sets = new Map();
+  for (const h of heads) if (h) { const k = same(h.label); if (!sets.has(k)) sets.set(k, new Set()); sets.get(k).add(h.k); }
+  const whole = s => s.has('n') && (s.has('event') || (s.has('mean') && s.has('sd'))), full = [...sets.keys()].filter(k => whole(sets.get(k))), some = [...sets.keys()].filter(k => sets.get(k).size > 1);
+  if (full.length < 2) return some.length > 1 ? { looks: table[0].filter((_, c) => heads[c] && some.includes(same(heads[c].label))) } : {};
+  // Short names for the arms count only when both are there, or "Events C" could be drug C.
+  const last = k => k.split(' ').at(-1), side = k => SHORT.findIndex(l => l.includes(last(k))), short = full.every(k => side(k) >= 0) && new Set(full.map(side)).size === 2;
+  const label = h => (short ? [...h.label.split(' ').slice(0, -1), ['Intervention', 'Control'][side(same(h.label))]].join(' ') : h.label);
+  const mine = full.flatMap(k => heads.flatMap((h, c) => (h && same(h.label) === k ? [c] : []))), rest = table[0].map((_, c) => c).filter(c => !mine.includes(c)), order = [...rest, ...mine];
+  return { table: [order.map(c => (mine.includes(c) ? label(heads[c]) : table[0][c])), order.map(c => (mine.includes(c) ? STATS[heads[c].k][0] : '')), ...table.slice(1).map(r => order.map(c => r[c] ?? ''))] };
 }
 
 // "0.72 (0.55–0.94)" under one heading becomes three columns. What cannot be read stays whole, to be seen and corrected.
@@ -255,8 +282,11 @@ export function merge(old, read, { name = '' } = {}) {
   const known = n => p.arms.findIndex(a => same(a.name) === same(n)), byName = read.byName && !fresh && (read.arms.length !== 2 || p.arms.length !== 2 || read.arms.some(n => known(n) >= 0));
   const to = read.arms.map((n, i) => { if (!byName) return i; const k = known(n); return k < 0 ? p.arms.push({ id: nextId(p, 'a'), name: n }) - 1 : k; });
   if (!byName) read.arms.forEach((n, i) => { if (!p.arms[i]) p.arms[i] = { id: nextId(p, 'a'), name: n || `Arm ${i + 1}` }; else if (n && fresh) p.arms[i].name = n; });
+  // A mark that only the sheet or only the table has is a footnote, as long as one study alone can be meant.
+  const loose = s => { const l = [read, old].map(x => x.studies.filter(y => same(y.name) === same(s.name))), hit = l[1][0]; return l.every(x => x.length === 1) && [s, hit].some(x => studyKey(x.name) === same(x.name)) ? findStudy(p, hit.name) : undefined; };
+  const into = new Map(read.studies.map(s => [s.name, findStudy(p, s.name) || loose(s)]));
   for (const s of read.studies) {
-    let st = findStudy(p, s.name); if (!st) { p.studies.push(st = { name: s.name, info: {} }); out.newStudies.push(s.name); }
+    let st = into.get(s.name); if (!st) { p.studies.push(st = { name: s.name, info: {} }); into.set(s.name, st); out.newStudies.push(s.name); }
     for (const [f, text] of Object.entries(s.info)) {
       const was = st.info[f];
       if (!was) st.info[f] = text;
@@ -272,7 +302,7 @@ export function merge(old, read, { name = '' } = {}) {
   out.first = ids[0] ?? null;
   const seen = {};
   for (const r of read.rows) {
-    const study = findStudy(p, r.study).name, outcome = ids[r.outcome], key = JSON.stringify([study, outcome, same(r.time)]), nth = seen[key] = (seen[key] ?? -1) + 1;
+    const study = into.get(r.study).name, outcome = ids[r.outcome], key = JSON.stringify([study, outcome, same(r.time)]), nth = seen[key] = (seen[key] ?? -1) + 1;
     let row = p.rows.filter(x => x.study === study && x.outcome === outcome && same(x.time) === same(r.time))[nth];
     if (!row) {
       row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };

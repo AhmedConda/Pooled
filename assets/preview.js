@@ -148,7 +148,7 @@ export function previewFit(scn, rows, m) {
     const tp = qt975(k - 1), s = Math.sqrt(tau2 + seR * seR);
     piLo = bt(muR - tp * s); piHi = bt(muR + tp * s);
   }
-  const zC = muC / seC, zR = muR / seR;
+  const zC = muC / seC, zR = muR / seR, one = ['proportion', 'mean'].includes(scn);   // one group: nothing to test against, so no p value, as in R
   const idx = new Map(used.map((e, i) => [e, i]));
   const pct = (w, i) => i == null ? null : 100 * w[i] / sum(w);
   return {
@@ -165,8 +165,8 @@ export function previewFit(scn, rows, m) {
       w_common: eff.map(e => pct(wC, idx.get(e))),
       w_random: eff.map(e => pct(wR, idx.get(e))),
     },
-    pooled_common: { est: bt(muC), lower: bt(muC - Z * seC), upper: bt(muC + Z * seC), stat: zC, p: p2norm(zC) },
-    pooled_random: { est: bt(muR), lower: bt(muR - crit * seR), upper: bt(muR + crit * seR), stat: zR, p: hk ? p2t(zR, df) : p2norm(zR), df },
+    pooled_common: { est: bt(muC), lower: bt(muC - Z * seC), upper: bt(muC + Z * seC), stat: zC, p: one ? null : p2norm(zC) },
+    pooled_random: { est: bt(muR), lower: bt(muR - crit * seR), upper: bt(muR + crit * seR), stat: zR, p: one ? null : hk ? p2t(zR, df) : p2norm(zR), df },
     predict: { lower: piLo, upper: piHi },
     het: { Q, df_Q: dfQ, p_Q: pchisqUpper(Q, dfQ), tau2, tau2_lower: null, tau2_upper: null, tau: Math.sqrt(tau2), tau_lower: null, tau_upper: null, I2, I2_lower: null, I2_upper: null, H: Math.sqrt(Math.max(1, Q / dfQ)) },
   };

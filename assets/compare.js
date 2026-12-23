@@ -8,7 +8,7 @@
 //   units: every number: { id, type: 'num', outcome, study, time, arm, key, a, b, srcA, srcB, is: 'same' | 'differ' | 'a' | 'b' }, 'a' and 'b' being the table that has it
 //   others: scales and study details of what both tables have, in the same form. counts: of numbers only.
 // agreed(a, b, links, choices, { titles, today, t, arm }) → a new table. choices: { unit id: { pick: 'a' | 'b' | 'own' | 'none', v, why } }
-import { KEYS, same as plainName, filled, wrong, nextId, empty, refOf } from './extract.js';
+import { KEYS, same as plainName, studyKey, filled, wrong, nextId, empty, refOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { runChecks } from './checks.js';
 
@@ -28,8 +28,13 @@ const LIKE = {
 };
 // Pairs two lists by name. A name that is there twice is never paired by itself.
 function pair(kind, la, lb, name, links, questions, where = '', prefix = '', fits = () => true) {
-  const key = x => same(name(x)), once = (l, x) => l.filter(y => key(y) === key(x) && fits(x, y)).length === 1, pairs = [], idOf = x => x.id ?? x.name;
-  for (const x of la) if (once(la, x)) { const hit = lb.filter(y => key(y) === key(x) && fits(x, y)); if (hit.length === 1 && once(lb, hit[0])) pairs.push([x, hit[0]]); }
+  const key = x => same(name(x)), pairs = [], idOf = x => x.id ?? x.name;
+  const clash = (x, y) => kind === 'study' && [x, y].every(z => studyKey(name(z)) !== key(z)) && studyKey(name(x)) !== studyKey(name(y));   // two different marks
+  // Studies first with their footnote marks, so that "Lee 2011*" goes to "Lee 2011*" and not to "Lee 2011#".
+  for (const by of kind === 'study' ? [x => studyKey(name(x)), key] : [key]) {
+    const once = (l, x) => l.filter(y => by(y) === by(x) && fits(x, y)).length === 1;
+    for (const x of la) if (!pairs.some(p => p[0] === x) && once(la, x)) { const hit = lb.filter(y => by(y) === by(x) && fits(x, y)); if (hit.length === 1 && once(lb, hit[0]) && !clash(x, hit[0]) && !pairs.some(p => p[1] === hit[0])) pairs.push([x, hit[0]]); }
+  }
   const restA = la.filter(x => !pairs.some(p => p[0] === x)), restB = lb.filter(y => !pairs.some(p => p[1] === y)), qid = x => JSON.stringify([kind, prefix, idOf(x)]), taken = new Map();
   for (const x of restA) { const y = restB.find(y => idOf(y) === links[qid(x)] && fits(x, y)); if (y && ![...taken.values()].includes(y)) taken.set(x, y); }
   const nth = (l, x) => (l.filter(y => key(y) === key(x)).length > 1 ? l.indexOf(x) + 1 : 0);

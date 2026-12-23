@@ -287,6 +287,7 @@ translateHome();
         <button role="tab" type="button" id="t-export" aria-controls="p-export" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
       </div>
       <p class="res-status" id="res-status" aria-live="polite"></p>
+      <p class="res-old" id="res-old" hidden>These results are from before your last change.</p>
 
       <div class="boot" id="boot" hidden>
         <h2>Starting R in your browser</h2>
@@ -783,6 +784,7 @@ translateHome();
       <svg class="auth-env" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="3"/><path d="M7 13l17 13 17-13"/></svg>
       <h2>Check your email</h2>
       <p id="auth-sent-p" data-no-i18n></p>
+      <p class="auth-why-not" id="auth-sent-why">No mail? You may already have an account. Go back and sign in with your password or with Google.</p>
       <div class="dlg-row center">
         <button class="btn" type="button" id="auth-sent-back">Back to sign in</button>
         <button class="btn primary" type="button" id="auth-resend">Send again</button>

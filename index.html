@@ -212,13 +212,12 @@ translateHome();
           <h2 id="data-h">Data</h2>
           <div class="tools">
             <button class="btn sm" type="button" id="b-example">Example</button>
-            <button class="btn sm" type="button" id="b-paste">Paste</button>
             <label class="btn sm file">Upload CSV<input type="file" id="f-csv" accept=".csv,.tsv,.txt,text/csv"></label>
-            <button class="btn sm" type="button" id="b-template">Template</button>
+            <button class="btn sm" type="button" id="b-template" title="Download a CSV file with the right columns, filled with the example">Download</button>
             <button class="linkish" type="button" data-tour="data">Show me how</button>
           </div>
         </div>
-        <p class="hint">Paste straight from Excel into any cell; Pooled fills the table from there.</p>
+        <p class="hint">You can paste your data straight into the table: copy it from Excel or Google Sheets, click the first cell and paste.</p>
         <div class="table-wrap scroll"><table class="grid" id="grid"></table></div>
         <p class="hint example-src" id="example-src" data-no-i18n hidden></p>
         <div class="empty-hint" id="empty-hint" hidden>
@@ -713,7 +712,6 @@ translateHome();
   </div>
 </footer>
 
-<!-- paste dialog -->
 <!-- a plot at full size, with zoom (assets/viewer.js) -->
 <dialog id="plot-viewer" class="pv" aria-labelledby="pv-title">
   <div class="pv-head">
@@ -730,18 +728,6 @@ translateHome();
   <div class="pv-stage"><div class="pv-canvas plate"></div></div>
   <p class="pv-hint pv-hint-desk">Ctrl + scroll to zoom; drag to move around.</p>
   <p class="pv-hint pv-hint-phone">Turn your phone sideways for a larger view; use + to zoom and drag to move around.</p>
-</dialog>
-
-<dialog id="dlg-paste" aria-labelledby="dlg-paste-h">
-  <form method="dialog" class="dlg">
-    <h2 id="dlg-paste-h">Paste a table</h2>
-    <p>Copy the rows from Excel or Google Sheets, with or without the header row, and paste them here. Columns must be in this order: <span id="paste-cols"></span>.</p>
-    <textarea id="paste-area" rows="8" spellcheck="false" aria-label="Pasted table"></textarea>
-    <div class="dlg-row">
-      <button class="btn" value="cancel" type="submit">Cancel</button>
-      <button class="btn primary" id="paste-ok" value="ok" type="submit">Fill the table</button>
-    </div>
-  </form>
 </dialog>
 
 <!-- text fallback when a download is blocked -->

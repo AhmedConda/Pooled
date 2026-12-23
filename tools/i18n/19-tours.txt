@@ -24,9 +24,9 @@ en: One row per study. Type the numbers, or copy the cells in Excel, click the f
 tr: Her çalışma için bir satır. Sayıları yazın ya da Excel’de hücreleri kopyalayın, buradaki ilk hücreye tıklayıp yapıştırın.
 ar: صف واحد لكل دراسة. اكتب الأرقام، أو انسخ الخلايا من Excel ثم انقر الخلية الأولى هنا والصقها.
 
-en: Paste takes a whole table and Upload CSV reads a file. Template downloads a file with the right columns, filled with the example, for you to type over.
-tr: “Yapıştır” bütün bir tabloyu alır, “CSV yükle” bir dosyayı okur. “Şablon”, doğru sütunları olan ve örnekle doldurulmuş bir dosya indirir; üzerine kendi verilerinizi yazın.
-ar: يأخذ زر «لصق» جدولًا كاملًا، ويقرأ زر «رفع ملف CSV» ملفًا. وينزّل زر «قالب» ملفًا بالأعمدة الصحيحة مملوءًا بالمثال لتكتب بياناتك مكانه.
+en: Upload CSV reads your file. Download gives you a file with the right columns, filled with the example, for you to type over.
+tr: “CSV yükle” dosyanızı okur. “İndir”, doğru sütunları olan ve örnekle doldurulmuş bir dosya verir; üzerine kendi verilerinizi yazın.
+ar: يقرأ زر «رفع ملف CSV» ملفك. وينزّل زر «تنزيل» ملفًا بالأعمدة الصحيحة مملوءًا بالمثال لتكتب بياناتك مكانه.
 
 en: Undo takes back your last change, even a cleared table. The two column buttons add a column for subgroup analysis or meta-regression.
 tr: “Geri al” son değişikliğinizi, tablo temizlenmiş olsa bile geri alır. İki sütun düğmesi, alt grup analizi veya meta-regresyon için bir sütun ekler.

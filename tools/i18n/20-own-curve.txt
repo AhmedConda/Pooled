@@ -374,3 +374,15 @@ ar: إن كانت لديك قيم خاصة بك فاكتبها هنا. يرسم 
 en: Compared at the times you gave, up to where the study’s curve ends.
 tr: Verdiğiniz zamanlarda, çalışmanın eğrisinin bittiği yere kadar karşılaştırıldı.
 ar: المقارنة عند الأزمنة التي أدخلتها، حتى نهاية منحنى الدراسة.
+
+en: As in the figure
+tr: Şekildeki gibi
+ar: كما في الشكل
+
+en: Your times are in {a} and the figure’s are in {b}. Yours are turned into {b} here, so that the two can be compared.
+tr: Sizin zamanlarınızın birimi {a}, şekildekilerin birimi {b}. Karşılaştırılabilmeleri için sizinkiler burada şu birime çevrildi: {b}.
+ar: أزمنتك بوحدة {a} وأزمنة الشكل بوحدة {b}. حُوّلت أزمنتك هنا إلى {b} لتمكن المقارنة بينهما.
+
+en: The figure has no unit of time yet, so its times are taken to be in {a} too. You can choose its unit beside “Times to read”.
+tr: Şeklin henüz bir zaman birimi yok, bu yüzden zamanlarının birimi de {a} sayılıyor. Birimini “Okunacak zamanlar” yanından seçebilirsiniz.
+ar: لم تُحدَّد وحدة الزمن للشكل بعد، لذلك تُعدّ أزمنته بوحدة {a} أيضًا. يمكنك اختيار وحدته بجانب «الأزمنة المطلوبة».

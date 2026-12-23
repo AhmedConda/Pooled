@@ -3,7 +3,7 @@
 //
 // A figure f: { v, name, kind: 'xy' | 'bar' | 'box', err: what the error bars show, ends: 1 | 2 (ends of each bar to read),
 //   whisk: 'range' | 'other', log, xlog, xon (read the other axis too), tilt, y: marks, x: marks,
-//   groups: [{ name, n }], items: [{ g, time, p: { m, hi, lo } or { min, q1, med, q3, max }, skip }], now: { g, time } }
+//   unit: the figure's unit of time, a key of time-unit.js, '' or missing in older figures, groups: [{ name, n }], items: [{ g, time, p: { m, hi, lo } or { min, q1, med, q3, max }, skip }], now: { g, time } }
 // A mark: { x, y, v }, a place in the picture's own pixels and the value typed for it; no x and y until it is clicked. y is the axis with the values.
 import { readNumber } from './convert-page.js';
 // A survival curve (kind 'km') has km instead of items: { dir: 'down' | 'up', pick: 'auto' | 'hand', curves: places on each
@@ -11,6 +11,7 @@ import { readNumber } from './convert-page.js';
 import { fromMedian, sdFromSE, sdFromCI, curveFollow, curveAtRisk } from './convert.js';
 import { rebuild, cox, steps, survivalAt, misfits } from './patients.js';
 import { same } from './extract.js';
+import { UNITS, split, write, timeKey } from './time-unit.js';
 import { traceLine } from './trace.js';
 
 export const KINDS = ['xy', 'bar', 'box', 'km'];
@@ -58,21 +59,28 @@ export function next(f) {
   for (const [item, x] of f.items.entries()) { const key = parts(f, x).find(k => !x.p[k]); if (key) return { item, key }; }
   return { item: f.items.length, key: parts(f)[0] };
 }
-const times = f => f.items.map(i => i.time).filter((x, i, l) => x && l.findIndex(y => same(y) === same(x)) === i);
-const has = (f, g, time) => f.items.some(i => i.g === g && same(i.time) === same(time));
+const when = x => timeKey(x) || same(x);   // "24 h" and "24 hours" are one time point
+const times = f => f.items.map(i => i.time).filter((x, i, l) => x && l.findIndex(y => when(y) === when(x)) === i);
+const has = (f, g, time) => f.items.some(i => i.g === g && when(i.time) === when(time));
+// The figure's unit of time: the one chosen, else (in a figure saved before there was a choice) the one its first time point has.
+export const unit = f => f.unit ?? ([...f.items.map(i => i.time), f.now.time].map(x => split(x)?.unit).find(Boolean) || '');
+// A time point as typed, with the figure's unit after a plain number. A time already written for that number is used again as it is.
+export function stamp(f, text) { const s = split(text), u = unit(f); if (!s || s.unit || !u) return text; const time = write(s.n, u, f.items.map(i => i.time)); return f.items.find(i => when(i.time) === when(time))?.time || time; }
+// Another unit: it goes after every time point that had the old one, or none. Times in other words or units stay.
+export function setUnit(f, u) { const was = unit(f), to = x => { const s = split(x); return s && (!s.unit || s.unit === was) ? write(s.n, u) : x; }; for (const i of f.items) i.time = to(i.time); f.now.time = to(f.now.time); f.unit = u; }
 export function place(f, at) {
   const n = next(f), p = { x: at.x, y: at.y };
   if (n.axis) { f[n.axis][n.i] = { ...p, v: f[n.axis][n.i]?.v ?? '' }; return n; }
   if ('curve' in n) { (f.km.curves[n.curve] ??= []).push(p); return { ...n, i: f.km.curves[n.curve].length - 1 }; }
   const item = f.items[n.item] ??= { g: f.now.g, time: f.now.time, p: {} }; item.p[n.key] = p;
   // A finished reading: go on to the next time point this group does not have yet.
-  if (parts(f, item).every(k => item.p[k]) && item.g === f.now.g) { const l = times(f), at = l.findIndex(x => same(x) === same(item.time)); f.now.time = l.slice(at + 1).find(x => !has(f, item.g, x)) || ''; }
+  if (parts(f, item).every(k => item.p[k]) && item.g === f.now.g) { const l = times(f), at = l.findIndex(x => when(x) === when(item.time)); f.now.time = l.slice(at + 1).find(x => !has(f, item.g, x)) || ''; }
   return n;
 }
 export function turn(f, g) { f.now = { g, time: times(f).find(x => !has(f, g, x)) || '' }; }
 export const complete = (f, item) => parts(f, item).every(k => item.p[k]);
 // Finished readings that share a group and a time point: the table could not tell them apart.
-export function twice(f) { const key = i => `${i.g}/${same(i.time)}`, l = f.items.map((x, i) => [x, i]).filter(([x]) => complete(f, x)); return l.filter(([x, i]) => l.some(([y, j]) => j !== i && key(y) === key(x))).map(([, i]) => i); }
+export function twice(f) { const key = i => `${i.g}/${when(i.time)}`, l = f.items.map((x, i) => [x, i]).filter(([x]) => complete(f, x)); return l.filter(([x, i]) => l.some(([y, j]) => j !== i && key(y) === key(x))).map(([, i]) => i); }
 
 // ---- the order of the readings, and what each place is worth
 // A letter for each group and a number for each of its readings, counted along the graph: A1, A2, B1.
@@ -315,6 +323,7 @@ export function valid(f) {
   const marks = l => Array.isArray(l) && l.length <= 2 && l.every(m => obj(m) && text(m.v) && (m.x === undefined || spot(m))), flag = x => typeof x === 'boolean', at = g => Number.isInteger(g) && !!f.groups[g];
   const ok = obj(f) && f.v === 1 && text(f.name) && ['', ...KINDS].includes(f.kind) && ['', ...ERRS].includes(f.err) && [1, 2].includes(f.ends) && ['', 'range', 'other'].includes(f.whisk) && [f.log, f.xlog, f.xon, f.tilt].every(flag)
     && marks(f.y) && marks(f.x) && Array.isArray(f.groups) && f.groups.length > 0 && f.groups.every(g => obj(g) && text(g.name) && text(g.n)) && obj(f.now) && at(f.now.g) && text(f.now.time)
+    && (f.unit === undefined || f.unit === '' || UNITS.includes(f.unit))
     && (f.kind !== 'km' ? f.km === undefined || curveOK(f) : curveOK(f))
     && (f.to === undefined || (obj(f.to) && ['study', 'outcome', 'place', 'page'].every(k => text(f.to[k]))))
     && Array.isArray(f.items) && f.items.length < 2000 && f.items.every(i => obj(i) && at(i.g) && text(i.time) && obj(i.p) && Object.entries(i.p).every(([k, p]) => ['m', 'hi', 'lo', ...BOX].includes(k) && spot(p)));

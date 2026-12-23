@@ -48,6 +48,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/trace.js` | Follows one line of a survival curve through a picture by its colour. Written from scratch. |
 | `assets/own-curve.js` | Someone's own Kaplan-Meier curve: reads typed or pasted values, works out the curve, measures its distance from a study's, and draws both. No page code. |
 | `assets/own-page.js` | That curve on the page: beside a survival figure in the graph reader, or without a figure. |
+| `assets/time-unit.js` | Units of time (hours to years) in the graph reader: reads "24 h", "6 ay" or "3 أيام", writes them in the page's language, and turns one unit into another. |
 | `assets/graph-page.js` | The Graph Reader page (`#graph`; the old `#convert/graph` goes there): axis, points, magnifier, and sending the numbers to the extraction table. |
 | `assets/graph-store.js` | Keeps the figures in the browser's own database (`pooled-figures`). |
 | `assets/project.js`, `assets/project-page.js` | Saved projects: what is saved and how two copies are compared, and the line above the extraction table with the list under My analyses. |

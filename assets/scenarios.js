@@ -764,15 +764,23 @@ export function bubbleCode(st) {
   if (L.cov) a.push(`xlab = ${rStr(L.cov)}`);
   if (ylab) a.push(`ylab = ${rStr(ylab)}`);
   // A little room either side, so the outermost bubbles are not cut off.
-  a.push(`xlim = ${range2(p, 'bub_xlim') || 'range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))'}`);
+  const xlim = range2(p, 'bub_xlim') || 'range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))';
+  a.push(`xlim = ${p.bub_studlab ? 'x.axis' : xlim}`);
   if (range2(p, 'bub_ylim') && !(RATIO_AXIS.has(st.sm) && +p.bub_ylim_lo <= 0)) a.push(`ylim = ${range2(p, 'bub_ylim')}`);
   a.push(`col = ${rStr(p.bub_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.bub_col, 0.33) : p.bub_col + '55')}`);
   if (+p.bub_max !== PLOT_DEFAULTS.bub_max) a.push(`max.cex = ${+p.bub_max}`);
   if (!p.bub_regline) a.push('regline = FALSE');
   else { if (p.bub_col_line !== PLOT_DEFAULTS.bub_col_line) a.push(`col.line = ${rStr(p.bub_col_line)}`); if (+p.bub_lwd !== 1) a.push(`lwd = ${+p.bub_lwd}`); }
   if (!p.bub_ref) a.push('ref = NA'); else if (pg) a.push(`col.ref = ${rStr(pg.mute)}`);
-  a.push(...(p.bub_studlab ? ['studlab = TRUE', `cex.studlab = ${+p.bub_labsize}`, ...(+p.bub_pos !== 2 ? [`pos.studlab = ${+p.bub_pos}`] : [])] : []), ...axisText(p.bub_text));
-  return basePage(p, `bubble(${a.join(', ')})`);
+  a.push(...(p.bub_studlab ? ['studlab = TRUE', `cex.studlab = ${+p.bub_labsize}`, 'pos.studlab = side'] : []), ...axisText(p.bub_text));
+  // bubble() cuts a name off at the edge of the plot. One that does not fit on the side you chose goes on the other side.
+  const pos = +p.bub_pos, beside = pos === 2 || pos === 4;
+  const fit = p.bub_studlab ? `x.axis <- ${xlim}
+at <- (dat$cov - x.axis[1]) / diff(x.axis)                  # 0 at the left edge, 1 at the right
+name <- 0.04 + ${+(0.02 * p.bub_labsize).toFixed(4)} * nchar(m$studlab)${beside ? '' : ' / 2'}   # about the room a name needs
+side <- ${beside ? (pos === 2 ? 'ifelse(at > pmin(name, 0.5), 2, 4)' : 'ifelse(1 - at > pmin(name, 0.5), 4, 2)') : `ifelse(at < name, 4, ifelse(1 - at < name, 2, ${pos}))`}
+` : '';
+  return fit + basePage(p, `bubble(${a.join(', ')})`);
 }
 export function trimfillCode() { return 'tf <- trimfill(m)'; }
 const OPEN = { 21: 1, 22: 0, 23: 5, 24: 2 };   // the same shapes, not filled in, for the studies that were added
@@ -856,6 +864,14 @@ export function netsplitForestCode(st) { return onPage(st?.plot, `forest(${['net
 // Once a boundary is crossed, plot() heads the graph with the final estimate beside the interval of another one, the
 // median unbiased estimate from that moment (print() gives the pair). Without it, the heading keeps the final interval.
 const TSA_HEADING = 'tsa$results$seq_inf[c("median_unbiased", "median_unbiased_z")] <- NULL';
+// RTSA prints numbers under every look, also where they run into each other: those that do are left out. AIS (reached) and
+// HARIS (needed) always stay; if these two are close, the second goes under the first.
+const TSA_AXIS = x => `x.axis <- p.tsa$scales$get_scales("x"); at <- x.axis$breaks; words <- x.axis$labels
+near <- ${+(0.075 * x).toFixed(4)} * max(1.1, at); keep <- grepl("IS$", words)
+if (sum(keep) == 2 && diff(range(at[keep])) < near) words[keep][2] <- paste0("\\n\\n\\n", words[keep][2])
+for (i in which(!keep)) keep[i] <- all(abs(at[i] - at[keep]) >= near)
+x.axis$breaks <- at[keep]; x.axis$labels <- words[keep]   # numbers that would run into each other are left out
+`;
 // RTSA draws with ggplot2 and has no settings for its look, so they are changed on the finished plot.
 export function tsaPlotCode(st) {
   const d = PLOT_DEFAULTS, pg = pageOf(st.plot), p = onTheme(st.plot, pg), g = 'ggplot2::', x = +p.tsa_text || 1, add = [];
@@ -864,7 +880,7 @@ export function tsaPlotCode(st) {
   if (x !== 1) add.push(`${g}theme(${[['axis.title.x', 10], ['axis.title.y', 10], ['axis.text.x', 9], ['axis.text.y', 9], ['legend.text', 9], ['plot.tag', 9], ['plot.caption', 8]].map(([k, n]) => `${k} = ${g}element_text(size = ${+(n * x).toFixed(1)})`).join(', ')}, plot.margin = ${g}margin(${(1.4 * x - 0.4).toFixed(2)}, 0.1, 0.1, 0.1, "cm"))`);   // room above for the heading
   const off = [...(p.tsa_head ? [] : ['tag = NULL']), ...(p.tsa_note ? [] : ['caption = NULL'])]; if (off.length) add.push(`${g}labs(${off.join(', ')})`);
   const lwd = +p.tsa_lwd !== d.tsa_lwd ? `for (i in which(vapply(p.tsa$layers, function(l) inherits(l$geom, "GeomLine") && grepl("zline", deparse(l$mapping$colour)[1]), NA))) p.tsa$layers[[i]]$aes_params$linewidth <- ${+p.tsa_lwd}\n` : '';
-  return `${TSA_HEADING}\np.tsa <- plot(tsa)\ny.axis <- p.tsa$scales$get_scales("y"); y.axis$name <- "Cumulative Z-score"   # RTSA writes Cummulative\n${lwd}${add.length ? `p.tsa <- p.tsa + ${add.join(' +\n  ')}\n` : ''}` + onPage(p, 'print(p.tsa)', p.tsa_col_bound, cols.map(k => p[k]));
+  return `${TSA_HEADING}\np.tsa <- plot(tsa)\ny.axis <- p.tsa$scales$get_scales("y"); y.axis$name <- "Cumulative Z-score"   # RTSA writes Cummulative\n${TSA_AXIS(x)}${lwd}${add.length ? `p.tsa <- p.tsa + ${add.join(' +\n  ')}\n` : ''}` + onPage(p, 'print(p.tsa)', p.tsa_col_bound, cols.map(k => p[k]));
 }
 const NET_TXT = {
   en: ['Network meta-analysis script written by Pooled on {date}', '{name}: netmeta(){ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Arm-level data to one row per comparison, then the network model', 'Network graph: line width is the number of studies', 'Forest plot against the reference, best P-score first', 'League table of every pair of treatments', 'Ranking by P-score', 'Consistency: direct against indirect evidence, and the design-by-treatment decomposition'],

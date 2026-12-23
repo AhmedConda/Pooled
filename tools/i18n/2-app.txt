@@ -1265,9 +1265,9 @@ en: Waiting
 tr: Bekleniyor
 ar: في الانتظار
 
-en: Downloading the R runtime (about 20 MB, cached after the first visit)
-tr: R çalışma ortamı indiriliyor (yaklaşık 20 MB, ilk ziyaretten sonra önbelleğe alınır)
-ar: تنزيل بيئة تشغيل R (نحو 20 ميغابايت، تُحفظ مؤقتًا بعد الزيارة الأولى)
+en: Downloading the R runtime (about 25 MB, cached after the first visit)
+tr: R çalışma ortamı indiriliyor (yaklaşık 25 MB, ilk ziyaretten sonra önbelleğe alınır)
+ar: تنزيل بيئة تشغيل R (نحو 25 ميغابايت، تُحفظ مؤقتًا بعد الزيارة الأولى)
 
 en: Installing meta
 tr: meta kuruluyor

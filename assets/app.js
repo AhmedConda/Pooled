@@ -304,7 +304,7 @@ function showConvert(tab, key) {
   }
   if (tab !== 'calc') { extraction().then(x => { x?.show(tab); if (x) saved(y => y.show()); }); return; }   // extract-page.js
   converter ??= import('./convert-page.js').then(m => m.initConvert({
-    host: $('convert'), t, copy: copyText, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
+    host: $('convert'), t, copy: copyText, save: saveFile, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   if (key) { const eg = tryCard === key; tryCard = null; converter.then(c => c?.open(key, eg)); }   // #convert/calc/hr opens that calculator

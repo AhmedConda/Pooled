@@ -362,7 +362,7 @@ export function captureWords(p, { row, arm }, text, mark) {
 //   as: undefined adds nothing when the study already has other numbers there, and says so with clash; 'replace' or 'row' settles it.
 export function addResult(old, { study, info = {}, name, kind, time = '', cells, as }) {
   const p = structuredClone(old), st = findStudy(p, study) || (p.studies.push({ name: tidy(study), info: {} }), p.studies.at(-1)), o = outcomeLike(p, { name, kind }) || newOutcome(p, { name: tidy(name), kind }), when = tidy(time);
-  for (const [f, text] of Object.entries(info)) if (text) { const field = p.fields.find(x => same(x) === same(f)) || (p.fields.push(f), f); st.info[field] ||= text; }
+  for (const [f, text] of Object.entries(info)) { const has = p.fields.find(x => same(x) === same(f)); if (!text && !has && old.fields.length) continue; const field = has || (p.fields.push(f), f); st.info[field] ||= text; }
   const armFor = to => { if (!to.startsWith('new:')) return to; const n = to.slice(4), hit = p.arms.find(a => a.name === n) || (p.arms.push({ id: nextId(p, 'a'), name: n }), p.arms.at(-1)); return hit.id; };
   const list = cells.map(c => ({ ...c, arm: armFor(c.to) })), keys = KEYS[kind], ofStudy = p.rows.filter(r => r.outcome === o.id && r.study === st.name && same(r.time) === same(when));
   const differs = r => list.some(c => keys.some(k => r.cells[c.arm]?.[k] && c.cell[k] && r.cells[c.arm][k] !== c.cell[k])); let row = ofStudy.find(r => !differs(r)) || (as === 'replace' ? ofStudy[0] : null);

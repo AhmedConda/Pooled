@@ -79,8 +79,8 @@ const JUNK = /\b(?:sample size|powered?|alpha|type I|two-sided|significance leve
 const STATWORDS = /\b(?:SDs?|SEM?|IQR|CI|confidence|credible|intervals?|inter-?quartile|range|standard|deviations?|errors?|means?|medians?|min(?:imum)?|max(?:imum)?|from|to|and|of|out|n|no|patients|participants|people|women|men|years?|months?|weeks?|days?|hours?|min|points?|mm|cm|mg|kg|ml)\b/gi;
 // "a reduction of 27% (95% CI …)": how much something changed, or a survival estimate. Neither is a number of people.
 const CHANGE = /\b(?:reductions?|decreas\w+|increas\w+|declin\w+|improvements?|chang\w+|gain|loss)\b[^().;]{0,45}$/i;
-const notPeople = (s, p) => /%/.test(p.text) && !/±/.test(p.text) && (/^\s*[−–-]/.test(p.text) || BY.test(s.slice(Math.max(0, p.from - 70), p.from)) || CHANGE.test(s.slice(Math.max(0, p.from - 60), p.from)) || /\d\s?%?\s*(?:to|–)\s*$/.test(s.slice(0, p.from))
-  || /^\s*(?:\p{L}+ )?(?:reduction|decrease|increase|decline|improvement|change|higher|lower|more|less|greater|fewer)\b/iu.test(s.slice(p.to)) || /^\s*[([]\s*(?:\d+\s?%\s?CI|\d+ events?\b)/i.test(s.slice(p.to)));
+const notPeople = (s, p) => /%/.test(p.text) && !/±/.test(p.text) && (/^\s*[−–-]/.test(p.text) || /\bmargins?\b[^.;]{0,30}$/i.test(s.slice(0, p.from)) || BY.test(s.slice(Math.max(0, p.from - 70), p.from)) || CHANGE.test(s.slice(Math.max(0, p.from - 60), p.from)) || /\d\s?%?\s*(?:to|–)\s*$/.test(s.slice(0, p.from))
+  || /^\s*(?:\p{L}+ )?(?:reduction|decrease|increase|decline|improvement|change|higher|lower|more|less|greater|fewer|margin)\b/iu.test(s.slice(p.to)) || /^\s*[([]\s*(?:\d+\s?%\s?CI|\d+ events?\b)/i.test(s.slice(p.to)));
 const BY = /\b(?:by|less than|more than|greater than|at least|threshold of|reduction\b.{0,40}\bof|increase\b.{0,40}\bof)(?: (?:about|almost|nearly|around|approximately|up to|more than|at least|over))?\s*$/i;
 const cites = s => /\bet al\b|\[\d+(?:\s?[,–-]\s?\d+)*\]/.test(s);
 const VS = /\b(?:vs\.?|versus|compared (?:with|to)|than|as against|whereas|while|and|in contrast to|but|karşı)\b|[,;]/i;
@@ -103,11 +103,18 @@ function spansIn(s) {
 }
 // What stands before a result: is it a mean, a median, a comparison of two groups?
 const centreOf = before => { const l = [...before.matchAll(/\b(means?|averaged?|medians?)\b/gi)].at(-1); return l ? (/^med/i.test(l[1]) ? 'median' : 'mean') : ''; };
+const LIMITS = /^([−–-]?[\d.·]+)\s?%\s?[([]\s?([−–-]?[\d.·]+)\s?%?(?:\s?[,;–-]\s?|\s+to\s+)([−–-]?[\d.·]+)\s?%?\s?[)\]]$/;
 function readSpan(s, x, answers, n, after, known = n) {
-  const before = s.slice(0, x.from), centre = /\bmean|median/i.test(x.text) ? '' : centreOf(before), event = x.shape === 'of' || x.shape === 'pct' || (/%/.test(x.text) && !/±|\bCI\b|IQR|SD/.test(x.text));
-  const label = !event && !/\b(?:SD|SE|SEM|CI|IQR|range)\b/i.test(x.text) ? /[([]\s*(?:mean|median)?\s*(?:±|[(,/])?\s*(SD|SEM?|IQR|range|95% CI)\s*[)\]]/i.exec(s)?.[1] || (/±/.test(x.text) && /±\s*(SD|SEM?)\b/i.exec(after)?.[1]) : '';
-  const sure = isShare(x.text.replace(/%/g, ''), known), text = `${!event && centre ? `${centre}${label ? ` (${label})` : ''} ` : ''}${x.text.replace(/^(\S+)\s?[([]\s?([\d.·]+)\s?%\s?[)\]].* of (?:the )?(\d+)$/, '$1/$3 ($2%)').replace(/, ([\d.·]+\s?%)$/, ' ($1)')}`;
+  const before = s.slice(0, x.from), centre = /\bmean|median/i.test(x.text) ? '' : centreOf(before), limits = LIMITS.exec(x.text);
+  // "39.9% (39.2%, 40.6%)" is a mean or a median that is measured in percent, with its CI or IQR. Without either word it could be a rate from a model, so it is not turned into people.
+  if (limits) { if (!centre) return { kind: 'event', no: 'none' }; const level = /\b(9\d)\s?%\s?(?:CIs?\b|C\.I|confidence)/i.exec(s)?.[1]; return settle(readPaper(`${centre} ${limits[1]} (${centre === 'median' ? (/\brange\b/i.test(s) && !/inter-?quartile|IQR/i.test(s) ? '' : 'IQR ') : level ? `${level}% CI ` : ''}${limits[2]}, ${limits[3]})`, { answers: { comma: 'thousand', ...answers } }), false, n); }
+  const event = x.shape === 'of' || x.shape === 'pct' || (/%/.test(x.text) && !/±|\bCI\b|IQR|SD/.test(x.text));
+  const label = !event && !/\b(?:SD|SE|SEM|CI|IQR|range)\b/i.test(x.text) ? /[([]\s*(?:mean|median)?\s*(?:±|[(,/])?\s*(SD|SEM?|IQR|range|95% CI)\s*[)\]]/i.exec(s)?.[1] || (/±/.test(x.text) && (/±\s*(SD|SEM?)\b/i.exec(after) || /±\s*(SD|SEM?)\b/.exec(s))?.[1]) : '';
+  const sure = isShare(x.text.replace(/%/g, ''), known), text = `${!event && centre ? `${centre}${label ? ` (${label})` : ''} ` : ''}${(/±/.test(x.text) ? x.text.replace(/%/g, '') : x.text).replace(/^(\S+)\s?[([]\s?([\d.·]+)\s?%\s?[)\]].* of (?:the )?(\d+)$/, '$1/$3 ($2%)').replace(/, ([\d.·]+\s?%)$/, ' ($1)')}`;
   const r = readPaper(text, { answers: { comma: 'thousand', ...answers, ...(sure ? { par: 'pct' } : {}) } });
+  return settle(r, event, n);
+}
+function settle(r, event, n) {
   if (r.state !== 'ok') return r.state === 'ask' ? { kind: 'mean', ask: r } : { kind: event ? 'event' : 'mean', no: r.code };
   const kind = ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', c = toCell(r, kind, n);
   return c.cell ? { kind, cell: c.cell, how: c.how, by: c.by, notes: c.notes } : c.needs ? { kind, needs: 'n', about: c.about } : { kind, no: c.code };
@@ -131,10 +138,13 @@ function armFinder(arms) {
   };
 }
 // The results that belong together: "12% vs 5%", or as many as the groups the sentence names.
-function together(s, spans, hits, usual) {
+function together(s, spans, hits, usual, inner = false) {
   const kinds = new Set(hits.map(h => h.key)).size, out = []; let cur = [];
   const shape = x => (x.shape === 'pm' ? 'pm' : /%/.test(x.text) || x.shape === 'of' ? 'share' : 'bracket');
-  spans.forEach((x, i) => {
+  // "30.4 ± 13.8 U (0.38 ± 0.15 U/kg)": the same result again in another unit. Those in brackets belong together.
+  const again = spans.filter((x, i) => i && /^\s?[^\s()[\].,;]{0,12}(?: [^\s()[\].,;]{1,10})?\s?[([]\s*$/.test(s.slice(spans[i - 1].to, x.from)) && shape(spans[i - 1]) === shape(x));
+  if (again.length && !inner) return [...together(s, spans.filter(x => !again.includes(x)), hits, usual, true), ...together(s, again, hits, usual, true)].sort((a, b) => a[0].from - b[0].from);
+  spans.forEach(x => {
     const p = cur.at(-1), mid = p && s.slice(p.to, x.from), linked = p && shape(p) === shape(x) && mid.length < 170 && VS.test(mid) && cur.length < Math.max(2, kinds, usual) && !/;\s/.test(mid.replace(/;\s*p\s?[=<].*/i, '')); if (linked) cur.push(x); else { if (cur.length) out.push(cur); cur = [x]; }
   });
   if (cur.length) out.push(cur); return out;
@@ -152,7 +162,7 @@ function whose(s, group, hits, groups) {
 function nameFrom(s, from, hits) {
   const lead = s.slice(0, from).split(/[;:]\s|\)\s*,?\s*(?:and|while|whereas)\s/).at(-1).replace(/^(?:\s*(?:however|moreover|in addition|additionally|furthermore|overall|finally|similarly|also|and|results|at|after|in|on|during|among|by|for)\b[^,]{0,70},)+\s*/i, '');
   const m = /^\s*(?:there (?:was|were) (?:an? |no )?)?(?:the )?((?:[^\s,()]+ ){0,8}?[^\s,()]+)\s+(?:was|were|is|are|occurred|did|decreased|increased|improved|dropped|rose|fell|reduced|had been|differed|averaged)\b/i.exec(lead); if (!m) return '';
-  const x = tidy(m[1]).replace(/^(?:(?:mean|median|average|total|overall)\s(?!score))+/i, '').replace(/\s+(?:in|of) (?:the )?(?:patients|participants|both groups)$/i, ''); return x.length > 2 && x.length < 70 && letters(x) > 2 && !hits.some(h => armKey(x).includes(h.key)) && !/^(?:this|that|these|those|most|corresponding|all|both)\b|\b(?:who|which|that)$/i.test(x) && !/^(?:we|they|it|this|these|which|who|that|patients|participants|there|significant\w*)$/i.test(x) ? x[0].toUpperCase() + x.slice(1) : '';
+  const x = tidy(m[1]).replace(/^(?:(?:LS|least[- ]squares?|mean|median|average|total|overall)\s(?!score)|(?:±|\(?\s?SDs?\b\)?|\(?\s?SEM?\b\)?)\s?)+/i, '').replace(/^(?:means?|medians?)?\s?(?:at|after|in|for|of|on)\b.*/i, '').replace(/\s+(?:in|of) (?:the )?(?:patients|participants|both groups)$/i, ''); return x.length > 2 && x.length < 70 && letters(x) > 2 && !hits.some(h => armKey(x).includes(h.key)) && !/^(?:this|that|these|those|most|corresponding|all|both)\b|\b(?:who|which|that)$/i.test(x) && !/^(?:we|they|it|this|these|which|who|that|patients|participants|there|significant\w*)$/i.test(x) ? x[0].toUpperCase() + x.slice(1) : '';
 }
 
 // "at 3 months", nearest to the result.

@@ -70,7 +70,7 @@ export function initCompare({ host, t, toast, go, save, store, table, projects }
   const fail = (i, e, to) => { errors[i] = t(WHY[e?.why] || 'This could not be opened. Check your connection and try again.'); draw(`[data-side="${i}"] ${to}`); };
   const result = () => agreed(st.sides[0].table, st.sides[1].table, st.links, st.choices, { titles: [title(0), title(1)], today: today(), t });
   const full = p => p.rows.length || p.studies.length || p.outcomes.length;
-  const finish = async () => { const p = result(); (await table()).replace(p); asking = false; draw(null); go('convert/table'); toast(t('The agreed table is open. Undo brings back the one before.')); };
+  const finish = async () => { const p = result(); (await table()).replace(p); asking = false; draw(null); go('pdf'); toast(t('The agreed table is open. Undo brings back the one before.')); };
 
   const ACT = {
     async here(i) { const p = (await table()).read(); if (!full(p)) { errors[i] = t('The table open here is empty.'); return draw(); } try { use(i, t(HERE), p); } catch (e) { fail(i, e, '[data-act="here"]'); } },

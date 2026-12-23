@@ -1,5 +1,5 @@
-// The extraction table on the Convert page: one outcome at a time, a source for each arm's numbers,
-// study details on their own tab, and pasting from a spreadsheet. The data and the reader are in extract.js.
+// The extraction table on the PDF Reader page, "Your data": all studies at once with their details and results, or one outcome at
+// a time with a source for each arm's numbers, and pasting from a spreadsheet. The data and the reader are in extract.js.
 import * as X from './extract.js';
 import { readPaper, toCell } from './paper.js';
 import { paperBox } from './paper-box.js';
@@ -26,7 +26,7 @@ export const EXAMPLE = [
   'Study\tCountry\tDesign\nHeard 1999\tAustralia\tRCT\nLahdensuo 1996\tFinland\tRCT\nNeri 1996\tItaly\tRCT',
 ];
 
-// host: the element to fill. t: translate. toast: a short message. go('table' | 'studies'): open that tab.
+// host: the element to fill. t: translate. toast: a short message. go('graph/…'): open a figure in Graph Reader.
 // store: { read, write } keeps the table for the next visit. save(name, data, type): download a file.
 // paper: { open(mark), isOpen(), refresh() }, the PDF beside the table (pdf-page.js).
 // analyze(handOver, replace): fill the Analyze page; returns how many studies are in the way, or 0 when done.
@@ -37,8 +37,8 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   let kept = JSON.stringify(st?.p);   // the table in the browser's storage, as this tab last saw it
   let p = X.valid(st?.p) || X.empty();
   let was = X.numbersOf(p);   // the numbers at the last save, to see which are new (extract.js, stamp)
-  let at = { outcome: st?.at?.outcome ?? null, study: st?.at?.study ?? null, control: st?.at?.control ?? null, sub: st?.at?.sub ?? '' };
-  let tab = 'table', panel = null, open = null, sets = false, allFields = false, typing = false, saveFailed = false;   // panel: { paste, as, name } or { add }
+  let at = { outcome: st?.at?.outcome ?? null, control: st?.at?.control ?? null, sub: st?.at?.sub ?? '' };
+  let tab = 'studies', fresh = '', panel = null, open = null, sets = false, allFields = false, typing = false, saveFailed = false;   // tab: 'studies' shows all studies and outcomes, 'table' one outcome. fresh: the row just added from a paper. panel: { paste, as, name } or { add }
   const past = [];
   const box = paperBox(t); let ask = null, reading = null;   // ask: { answers, n, needN, on } for the open source form; reading: what its words come to
 
@@ -48,7 +48,6 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   let ck = { open: null, key: null };   // the check whose list is open, and the flag being given a reason
 
   const outcome = () => p.outcomes.find(o => o.id === at.outcome) || p.outcomes[0] || null;
-  const study = () => p.studies.find(s => s.name === at.study) || p.studies[0] || null;
   const rows = () => { const o = outcome(); return o ? p.rows.filter(r => r.outcome === o.id) : []; };
   const snap = () => { past.push(JSON.stringify({ p, at })); if (past.length > 50) past.shift(); const b = $('[data-act="undo"]'); if (b) b.disabled = false; };
   function save() {
@@ -184,7 +183,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     if (!a) { el.innerHTML = ''; return; }
     const used = a.rows.filter(r => r.use), left = a.rows.filter(r => r.why && r.why !== 'time'), multi = E.choices(a), open = runChecks(p, opts()).filter(f => !f.kept).length;
     const pick = (k, label, options, val, hint) => `<div class="f"><label for="xp-${k}">${T(label)}</label><select id="xp-${k}" data-xp="${k}">${options.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${hint ? `<small class="cv-hint">${T(hint)}</small>` : ''}</div>`;
-    const picks = [list.length > 1 && pick('cmp', 'Comparison', list.map((x, i) => [i, x.comparison]), xp.cmp), a.c && a.scn !== 'generic' && p.arms.length > 2 && pick('control', 'Compare with', p.arms.map(x => [x.id, armName(x)]), a.c.id),
+    const picks = [tab === 'studies' && p.outcomes.length > 1 && pick('out', 'Outcome', p.outcomes.map(x => [x.id, outName(x)]), outcome().id), list.length > 1 && pick('cmp', 'Comparison', list.map((x, i) => [i, x.comparison]), xp.cmp), a.c && a.scn !== 'generic' && p.arms.length > 2 && pick('control', 'Compare with', p.arms.map(x => [x.id, armName(x)]), a.c.id),
       groups.length && pick('sub', 'Subgroups', [['', t('No groups')], ...groups.map(g => [g, g])], sub), E.varies(a) && pick('r', 'Assumed correlation (r)', [['', t('As in the table')], ...E.RS.map(r => [r, `r = ${r}`])], xp.r, 'The files also hold the SDs at each of these.')].filter(Boolean).join('');
     const file = (act, name, about) => `<li><button class="btn sm" type="button" data-act="xp-${act}">${T(name)}</button><span>${T(about)}</span></li>`;
     el.innerHTML = `<section class="xp" aria-label="${T('Use these results')}"><p class="ck-n some" role="status">${used.length === 1 ? T('1 study is ready to analyze') : T('{n} studies are ready to analyze', { n: used.length })}</p>${a.comparison && list.length === 1 ? `<p class="xp-cmp"><bdi>${esc(a.comparison)}</bdi></p>` : ''}${picks ? `<div class="cv-row">${picks}</div>` : ''}${
@@ -234,10 +233,12 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
         SOURCE.map(([k, label, tag, said]) => { const hint = k === 'quote' && o.kind === 'ratio' ? RATIO_HINT : said, v = esc(r.cells[arm.id]?.src?.[k] ?? ''), id = `ex-s-${k}`, d = hint ? ` aria-describedby="${id}-h"` : ''; return `<div class="f ex-f-${k}"><label for="${id}">${T(label)}</label>${tag === 'input' ? `<input id="${id}" type="text" data-s="${k}" value="${v}" autocomplete="off"${d}>` : `<textarea id="${id}" data-s="${k}" rows="2"${d}>${v}</textarea>`}${hint ? `<small class="cv-hint" id="${id}-h">${T(hint)}</small>` : ''}</div>${k === 'quote' ? '<div class="pb" aria-live="polite"></div>' : ''}`; }).join('')
       }</div>${r.cells[arm.id]?.src?.agreed ? `<p class="cv-note ex-agreed"><b>${T('Agreed after comparing two tables')}</b> <bdi>${esc(r.cells[arm.id].src.agreed)}</bdi></p>` : ''}${o.kind === 'mean' ? chgHTML() : ''}<button class="btn sm" type="button" data-act="src-done">${T('Done')}</button>${r.cells[arm.id]?.src?.fig ? ` <button class="btn sm quiet" type="button" data-act="src-fig">${T('Open the figure')}</button>` : ''}${paper && placeOf(r.id, arm.id) ? ` <button class="btn sm quiet" type="button" data-act="src-pdf">${T('Show in the paper')}</button>` : ''}</div></td></tr>` : ''}`;
   }
+  // The line above both views: which outcome is shown, and one menu for what is needed less often.
+  const topHTML = o => `<div class="ex-top"><h2>${T('Your data')}</h2>${p.outcomes.length ? `<div class="f ex-pick"><label for="ex-out">${T('Show')}</label><select id="ex-out" data-outcome><option value="">${T('All outcomes and study details')}</option>${p.outcomes.map(x => `<option value="${x.id}"${x === o ? ' selected' : ''}>${esc(outName(x))}</option>`).join('')}</select></div>` : ''}
+      <div class="tools">${undoBtn()}<details class="ex-more"><summary class="btn sm">${T('More')}</summary><div><button type="button" data-act="add-outcome">${T('Add an outcome')}</button><button type="button" data-act="paste">${T('Paste from a sheet')}</button>${fileBtn('')}<button class="danger" type="button" data-act="clear-all">${T('Clear everything')}</button></div></details></div></div>`;
   function tableHTML() {
-    const o = outcome(), top = `<div class="ex-top">${o ? `<div class="f ex-pick"><label for="ex-out">${T('Outcome')}</label><select id="ex-out" data-outcome>${p.outcomes.map(x => `<option value="${x.id}"${x === o ? ' selected' : ''}>${esc(outName(x))}</option>`).join('')}</select></div>` : ''}
-      <div class="tools"><button class="btn sm" type="button" data-act="add-outcome">${T('Add an outcome')}</button><button class="btn sm" type="button" data-act="paste">${T('Paste from a sheet')}</button>${o && paper ? `<button class="btn sm" type="button" data-act="pdf">${T('Open a paper (PDF)')}</button>` : ''}${undoBtn()}</div></div>`;
-    if (!o) return `${top}<p class="hint">${T('Your studies are saved under Study details. Add an outcome to start on the numbers.')}</p>`;
+    const o = outcome(), top = topHTML(o);
+    if (!o) return `${top}<p class="hint">${T('Add an outcome to start on the numbers.')}</p>`;
     const keys = X.KEYS[o.kind], arms = X.armsOf(p, o), ref = X.refOf(p, o), can = o.kind === 'ratio' ? p.arms.filter(a => X.canCompare(p, o, a.id)) : [], typed = rows().some(r => arms.some(a => X.filled(r.cells[a.id])));
     return `${top}<div class="table-wrap scroll ex-wrap"><table class="grid ex-grid"><thead><tr><th rowspan="2" scope="col">${T('Study')}</th><th rowspan="2" scope="col">${T('Time point')}</th>${arms.map(a => `<th class="ex-ah" colspan="${keys.length + 1}" scope="colgroup" data-arm="${a.id}">${esc(sideName(o, a))}</th>`).join('')}<th rowspan="2"><span class="sr">${T('Remove')}</span></th></tr>
       <tr>${arms.map(() => `${keys.map(k => `<th scope="col">${esc(keyName(o, k))}</th>`).join('')}<th scope="col">${T('Source')}</th>`).join('')}</tr></thead><tbody>${rows().map(r => rowHTML(r, o)).join('')}</tbody></table></div>
@@ -250,17 +251,24 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
         o.kind === 'mean' ? [['min', 'Lowest possible score'], ['max', 'Highest possible score']].map(([k, l]) => `<div class="f"><label for="ex-${k}">${T(l)}</label><input id="ex-${k}" type="text" data-scale="${k}" dir="ltr" value="${esc(o[k] || '')}" autocomplete="off" aria-describedby="ex-sc-h">${k === 'min' ? `<small class="cv-hint" id="ex-sc-h">${T('Only for scores, such as 0 to 10.')}</small>` : ''}</div>`).join('') : ''}${
         o.kind === 'ratio' && p.arms.length > 1 ? `<div class="f"><label for="ex-ref">${T('Compare with')}</label><select id="ex-ref" data-ref aria-describedby="ex-ref-h">${ref ? '' : `<option value="">${T('Choose')}</option>`}${p.arms.map(a => `<option value="${a.id}"${a === ref ? ' selected' : ''}${can.includes(a) ? '' : ' disabled'}>${esc(armName(a))}</option>`).join('')}</select><small class="cv-hint" id="ex-ref-h">${!typed ? T('Below 1 means less of the outcome than in this arm.') : ref && can.length === 1 ? T('This cannot change while the outcome has numbers.') : T('The numbers stay as they are. Only the direction they are read in changes.')}</small></div>` : ''}${
         p.arms.map((a, i) => `<div class="f"><label for="ex-a${i}">${T('Arm {n}', { n: i + 1 })}</label><div class="ex-with"><input id="ex-a${i}" type="text" data-armname="${a.id}" value="${esc(armName(a))}" autocomplete="off">${p.arms.length > 1 ? `<button class="btn sm quiet" type="button" data-act="del-arm" data-arm="${a.id}" aria-label="${esc(`${t('Remove')}: ${armName(a)}`)}">${T('Remove')}</button>` : ''}</div></div>`).join('')
-      }</div><div class="tools"><button class="btn sm" type="button" data-act="add-arm"${p.arms.length >= 6 ? ' disabled' : ''}>${T('Add an arm')}</button>${fileBtn('btn sm')}<button class="btn sm danger" type="button" data-act="del-outcome">${T('Delete this outcome')}</button><button class="btn sm danger" type="button" data-act="clear-all">${T('Clear everything')}</button></div></details>`;
+      }</div><div class="tools"><button class="btn sm" type="button" data-act="add-arm"${p.arms.length >= 6 ? ' disabled' : ''}>${T('Add an arm')}</button><button class="btn sm danger" type="button" data-act="del-outcome">${T('Delete this outcome')}</button></div></details>`;
   }
+  // Every study in one row: its details, then its results for each outcome. A result opens its outcome, where it can be changed.
+  const cellText = (o, c) => (o.kind === 'mean' ? `${c.mean || '?'} (${c.sd || '?'})${c.n ? `, ${c.n}` : ''}` : o.kind === 'event' ? `${c.event || '?'} / ${c.n || '?'}` : `${c.est || '?'} (${c.lower || '?'}, ${c.upper || '?'})`);
+  const holds = { mean: 'Mean (SD), n', event: 'Events / n', ratio: '95% CI' };
   function studiesHTML() {
-    const s = study(), top = pick => `<div class="ex-top">${pick}<div class="tools"><button class="btn sm" type="button" data-act="paste">${T('Paste from a sheet')}</button>${undoBtn()}</div></div>`;
-    if (!s) return `${top('')}<p class="hint">${T('No studies yet. They appear here as you add them to the table.')}</p>`;
-    const shown = p.fields.filter(f => allFields || f in s.info), hidden = p.fields.length - shown.length;
-    return `${top(`<div class="f ex-pick"><label for="ex-study">${T('Study')} <span class="ex-of">${T('{k} of {n}', { k: p.studies.indexOf(s) + 1, n: p.studies.length })}</span></label><select id="ex-study" data-study>${p.studies.map(x => `<option${x === s ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`)}
-      <div class="ex-study"><div class="f"><label for="ex-sn">${T('Study name')}</label><input id="ex-sn" type="text" data-studyname value="${esc(s.name)}" autocomplete="off" aria-describedby="ex-sn-e"><small class="cv-err" id="ex-sn-e"></small></div>
-      <div class="ex-fields">${shown.map(f => { const v = s.info[f] || '', id = `ex-i${p.fields.indexOf(f)}`; return `<div class="f${v.length > 60 || v.includes('\n') ? ' wide' : ''}"><label for="${id}"><bdi>${esc(f)}</bdi></label><textarea id="${id}" data-field="${esc(f)}" rows="1" dir="auto">${esc(v)}</textarea></div>`; }).join('')}</div>
-      ${hidden || allFields ? `<button class="btn sm quiet" type="button" data-act="all-fields">${allFields ? T('Hide empty fields') : T('Show empty fields ({n})', { n: hidden })}</button>` : ''}
-      <div class="ex-foot"><div class="f"><label for="ex-nf">${T('Add a field, such as Funding')}</label><div class="ex-with"><input id="ex-nf" type="text" data-newfield autocomplete="off"><button class="btn sm" type="button" data-act="add-field">${T('Add')}</button></div></div><button class="btn sm danger" type="button" data-act="del-study">${T('Delete this study')}</button></div></div>`;
+    const top = topHTML(null), shown = p.fields.filter(f => allFields || p.studies.some(s => f in s.info)), hidden = p.fields.length - shown.length, outs = p.outcomes.map(o => [o, X.armsOf(p, o)]);
+    if (!p.studies.length) return `${top}<p class="hint">${T('No studies yet. They appear here as you add them.')}</p>${outs.length ? `<button class="btn sm" type="button" data-act="add-row">${T('Add a row')}</button>` : ''}`;
+    const cell = (s, o, a) => { const l = p.rows.filter(r => r.study === s.name && r.outcome === o.id), full = l.filter(r => X.filled(r.cells[a.id])); return `<td class="ex-r"><button type="button" data-act="all-go" data-out="${o.id}" data-id="${full[0]?.id || l[0]?.id || ''}" data-arm="${a.id}" aria-label="${esc(`${s.name}, ${outName(o)}, ${sideName(o, a)}: ${full.map(r => cellText(o, r.cells[a.id])).join('; ') || t('Empty')}`)}">${full.map(r => `<span${r.id === fresh ? ' class="new"' : ''}>${l.length > 1 && r.time ? `<small><bdi>${esc(r.time)}</bdi></small> ` : ''}<bdi dir="ltr">${esc(cellText(o, r.cells[a.id]))}</bdi></span>`).join('') || '<span class="no">–</span>'}</button></td>`; };
+    const todo = p.outcomes.map(x => [x, runChecks(p, { arm: armName, t }).filter(f => !f.kept && f.outcomes.includes(x.id)).length]).filter(x => x[1]);
+    return `${top}<div class="table-wrap scroll ex-wrap"><table class="grid ex-all"><thead><tr><th rowspan="2" scope="col">${T('Study')}</th>${shown.map(f => `<th rowspan="2" scope="col"><bdi>${esc(f)}</bdi> <button class="ex-x" type="button" data-act="del-field" data-name="${esc(f)}" aria-label="${esc(`${t('Remove this column')}: ${f}`)}" title="${T('Remove this column')}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></th>`).join('')}${
+      outs.map(([o, l]) => `<th class="ex-ah" colspan="${l.length}" scope="colgroup"><button class="linkish" type="button" data-act="all-out" data-out="${o.id}"><bdi>${esc(outName(o))}</bdi></button> <small>${T(holds[o.kind])}</small></th>`).join('')}<th rowspan="2"><span class="sr">${T('Delete this study')}</span></th></tr>
+      <tr>${outs.map(([o, l]) => l.map((a, i) => `<th scope="col"${i ? '' : ' class="ex-first"'}>${esc(sideName(o, a))}</th>`).join('')).join('')}</tr></thead><tbody>${p.studies.map((s, i) => `<tr data-i="${i}"><td class="ex-st"><input type="text" data-studyname aria-label="${T('Study name')}" value="${esc(s.name)}" autocomplete="off" spellcheck="false"></td>${
+        shown.map(f => `<td class="ex-fi"><textarea data-field="${esc(f)}" rows="1" dir="auto" aria-label="${esc(`${f}: ${s.name}`)}" placeholder="${T('Type it in')}">${esc(s.info[f] || '')}</textarea></td>`).join('')}${outs.map(([o, l]) => l.map(a => cell(s, o, a)).join('')).join('')}<td class="x"><button type="button" data-act="del-study" aria-label="${esc(`${t('Delete this study')}: ${s.name}`)}" title="${T('Delete this study')}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td></tr>`).join('')}</tbody></table></div>
+      <p class="cv-err ex-bad" id="ex-sn-e" role="status"></p>
+      <div class="ex-foot"><div class="f"><label for="ex-nf">${T('Add a column, such as Funding')}</label><div class="ex-with"><input id="ex-nf" type="text" data-newfield autocomplete="off"><button class="btn sm" type="button" data-act="add-field">${T('Add')}</button></div></div>${hidden || allFields ? `<button class="btn sm quiet" type="button" data-act="all-fields">${allFields ? T('Hide empty columns') : T('Show empty columns ({n})', { n: hidden })}</button>` : ''}</div>
+      ${todo.length ? `<p class="ck-other"><span>${T('Results to check:')}</span> ${todo.map(([x, n]) => `<button class="btn sm quiet" type="button" data-act="ck-go" data-out="${x.id}"><bdi>${esc(outName(x))}</bdi> (${n})</button>`).join('')}</p>` : ''}
+      <div class="xp-box"></div>`;
   }
   // Marks numbers that cannot be right and explains the first one under the table.
   function marks() {
@@ -274,6 +282,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   }
 
   // ---- events
+  const studyOf = el => p.studies[+el.closest('tr').dataset.i];
   const rowOf = el => p.rows.find(r => r.id === el.closest('tr')?.dataset.row);
   const srcCell = () => { const [rid, aid] = open.split('/'); return p.rows.find(r => r.id === rid).cells[aid] ??= {}; };
   const focus = s => { const el = $(s); el?.focus(); return el; };
@@ -286,19 +295,18 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     if (!(d.f || d.s || d.field)) return;
     if (!typing) { snap(); typing = true; }
     if (d.s) { const c = srcCell(); (c.src ??= {})[d.s] = el.value; if (d.s === 'quote') { ask = { id: open, answers: {}, n: '', on: true }; delete c.src.read; readQuote(); } }
-    else if (d.field) study().info[d.field] = el.value;
+    else if (d.field) studyOf(el).info[d.field] = el.value;
     else if (d.f === 'time') rowOf(el).time = el.title = el.value;
     else if (d.f !== 'study') { const [a, k] = d.f.split('.'); const c = rowOf(el).cells[a] ??= {}; c[k] = el.value.trim(); const by = c.src?.by; X.typedOver(c, k); if (by && !c.src.by) { host.querySelector(`[data-row="${rowOf(el).id}"] [data-arm="${a}"] em`)?.remove(); } marks(); }
     if (d.f !== 'study') { save(); drawChecks(); drawExport(); if (open) drawChange(); paper?.refresh(); }
   });
   host.addEventListener('change', e => {
     const el = e.target, d = el.dataset; const was = typing; typing = false;
-    if ('outcome' in d) { at.outcome = el.value; open = null; ck = { open: null, key: null }; xp.ask = xp.cmp = 0; save(); draw(); return focus('[data-outcome]'); }
-    if ('study' in d) { at.study = el.value; save(); draw(); return focus('[data-study]'); }
+    if ('outcome' in d) { tab = el.value ? 'table' : 'studies'; if (el.value) at.outcome = el.value; open = null; ck = { open: null, key: null }; xp.ask = xp.cmp = 0; save(); draw(); return focus('[data-outcome]'); }
     if ('as' in d) { panel.as = el.value; found(); return focus('[data-as]'); }
     if (d.f === 'study') { if (!was) snap(); const r = rowOf(el); setStudy(r, el.value); el.value = el.title = r.study; save(); drawChecks(); return drawExport(); }
     if ('use' in d) { const id = el.id; xp.times = true; change(() => E.choose(p, el.value)); return focus(`#${id}`); }
-    if (d.xp) { const id = el.id; xp.ask = 0; if (d.xp === 'cmp') xp.cmp = Number(el.value); else if (d.xp === 'r') xp.r = el.value; else { at[d.xp] = el.value; if (d.xp === 'control') xp.cmp = 0; save(); } drawExport(); return focus(`#${id}`); }
+    if (d.xp) { const id = el.id; xp.ask = 0; if (d.xp === 'out') { at.outcome = el.value; xp.cmp = 0; save(); } else if (d.xp === 'cmp') xp.cmp = Number(el.value); else if (d.xp === 'r') xp.r = el.value; else { at[d.xp] = el.value; if (d.xp === 'control') xp.cmp = 0; save(); } drawExport(); return focus(`#${id}`); }
     if (d.c) return;
     if (d.f || d.s) {
       const c = $('.ex-count'); if (c) c.textContent = countText();
@@ -311,9 +319,9 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     if ('outname' in d) { const o = outcome(); if (!name || name === o.name || X.outcomeLike(p, { ...o, name }, o)) { el.value = o.name; return; } change(() => { o.name = name; }); }
     if ('armname' in d) { const a = p.arms.find(x => x.id === d.armname); if (!name || name === armName(a) || p.arms.some(x => x !== a && X.same(armName(x)) === X.same(name))) { el.value = armName(a); return; } change(() => { a.name = name; }); }
     if ('studyname' in d) {
-      const s = study(); if (name === s.name) return;
+      const s = studyOf(el); if (name === s.name) return;
       const before = JSON.stringify({ p, at });
-      if (X.renameStudy(p, s.name, name)) { past.push(before); at.study = s.name; save(); draw(); } else { el.setAttribute('aria-invalid', 'true'); $('#ex-sn-e').textContent = name ? t('Another study already has this name.') : t('A study needs a name.'); }
+      if (X.renameStudy(p, s.name, name)) { past.push(before); save(); draw(); } else { el.setAttribute('aria-invalid', 'true'); $('#ex-sn-e').textContent = name ? t('Another study already has this name.') : t('A study needs a name.'); }
     }
   });
   host.addEventListener('focusin', e => { const f = e.target.dataset?.f; if (!f?.includes('.')) return; const [a, k] = f.split('.'); at.cell = { r: rowOf(e.target).id, a, k }; aimed(); });
@@ -321,12 +329,12 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   function setKey(key) { const old = p.key, set = q => { if (key) q.key = key; else delete q.key; }; for (let i = past.length - 1; i >= 0; i--) { const x = JSON.parse(past[i]); if (x.p.key !== old) break; set(x.p); past[i] = JSON.stringify(x); } set(p); save(); }
   const back = () => { const x = past.pop(); if (!x) return; ({ p, at } = JSON.parse(x)); was = X.numbersOf(p); open = null; typing = false; xp.ask = 0; chg = null; save(); draw(); };
   const ACT = {
-    pdf() { paper.open(); }, 'src-pdf'() { const [r, a] = open.split('/'); paper.open(placeOf(r, a)); },
+    'src-pdf'() { const [r, a] = open.split('/'); paper.open(placeOf(r, a)); },
     paste() { panel = { paste: '' }; draw(); focus('[data-paste]'); },
     'paste-no'() { panel = null; draw(); focus('[data-act="paste"]'); }, 'panel-no'() { panel = null; draw(); focus('[data-act="add-outcome"]'); },
     'paste-ok'() {
       if (!ready()) return; const m = X.merge(p, read, { name: panel.name || '' }), to = read.kind === 'studies' ? 'studies' : 'table';
-      snap(); p = m.p; if (m.first) at.outcome = m.first; panel = open = null; save(); draw(); if (tab !== to) go(to);
+      snap(); p = m.p; if (m.first) at.outcome = m.first; panel = open = null; tab = to; save(); draw();
       toast(read.kind === 'studies' ? t('Study details added. Undo takes them out again.') : t('Results added. Undo takes them out again.'));
     },
     'add-outcome'() { panel = { add: true }; draw(); focus('[data-new]'); },
@@ -334,9 +342,9 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
       const name = $('[data-new]').value.replace(/\s+/g, ' ').trim(), pick = $('[data-newkind]').value, sm = X.RATIOS[pick] ? pick : undefined, kind = sm ? 'ratio' : pick;
       const error = !name ? 'An outcome needs a name.' : X.outcomeLike(p, { name, kind, sm }) ? 'This outcome is already in your table.' : null;
       if (error) { panel = { add: true, name, kind: pick, error }; draw(); focus('[data-new]').setAttribute('aria-invalid', 'true'); return; }
-      snap(); at.outcome = X.newOutcome(p, { name, kind, sm }).id; panel = open = null; newRow(); save(); draw(); if (tab !== 'table') go('table'); focus('[data-f="study"]');
+      snap(); at.outcome = X.newOutcome(p, { name, kind, sm }).id; panel = open = null; tab = 'table'; newRow(); save(); draw(); focus('[data-f="study"]');
     },
-    'add-row'() { let r; change(() => { r = newRow(); }); focus(`[data-row="${r.id}"] [data-f="study"]`); },
+    'add-row'() { let r; tab = 'table'; change(() => { r = newRow(); }); focus(`[data-row="${r.id}"] [data-f="study"]`); },
     'del-row'(b) { const r = rowOf(b); change(() => { p.rows.splice(p.rows.indexOf(r), 1); prune(r.study); if (open?.startsWith(`${r.id}/`)) open = null; }); focus('[data-act="add-row"]'); toast(t('Row removed. Undo brings it back.')); },
     source(b) { const id = `${rowOf(b).id}/${b.dataset.arm}`, was = open === id; open = was ? null : id; draw(); if (was) focus(`[data-row="${id.split('/')[0]}"] [data-arm="${b.dataset.arm}"]`); else focus(X.filled(p.rows.find(r => r.id === id.split('/')[0]).cells[b.dataset.arm]) ? '[data-s="page"]' : '[data-s="quote"]'); },
     'paper-again'() { ask.answers = {}; readQuote(); focus('.pb [data-ask]'); },
@@ -355,7 +363,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
       ck.key = null; change(() => keep(p, keys, why)); (focus(`.ck[data-code="${f.code}"] [data-act="ck-keep"]`) || focus('.ck summary') || focus('.ck-kept summary')); toast(t('Kept, with your reason. Undo takes it back.'));
     },
     'ck-back'(b) { const k = b.dataset.key, c = flagOf(b).code; ck.open = c; ck.kept = true; change(() => unkeep(p, k)); [...host.querySelectorAll('[data-act="ck-keep"]')].find(x => x.dataset.key === k)?.focus(); },
-    'ck-go'(b) { at.outcome = b.dataset.out; open = null; ck = { open: null, key: null }; save(); draw(); focus('[data-outcome]'); $('.ck-box').scrollIntoView({ block: 'nearest' }); },
+    'ck-go'(b) { tab = 'table'; at.outcome = b.dataset.out; open = null; ck = { open: null, key: null }; save(); draw(); focus('[data-outcome]'); $('.ck-box').scrollIntoView({ block: 'nearest' }); },
     'ck-scale'() { sets = true; $('.ex-set').open = true; focus('[data-scale="min"]'); },
     'xp-files'() { xp.files = !xp.files; drawExport(); focus(xp.files ? '[data-act="xp-xlsx"]' : '[data-act="xp-files"]'); },
     'xp-csv'() { download(E.CSV_NAME, E.toCSV(p, fileOpts()), 'text/csv;charset=utf-8'); },
@@ -377,19 +385,22 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     'del-arm'(b) { sets = true; const id = b.dataset.arm; change(() => { p.arms = p.arms.filter(a => a.id !== id); p.rows.forEach(r => { delete r.cells[id]; }); p.outcomes.forEach(o => { if (o.ref === id) delete o.ref; }); open = null; }); focus('[data-act="add-arm"]'); toast(t('Arm removed from every outcome. Undo brings it back.')); },
     'del-outcome'() { const o = outcome(); change(() => { const names = rows().map(r => r.study); p.rows = p.rows.filter(r => r.outcome !== o.id); p.outcomes.splice(p.outcomes.indexOf(o), 1); names.forEach(prune); at.outcome = open = null; }); focus('[data-act="undo"]'); toast(t('Outcome deleted. Undo brings it back.')); },
     'table-file'() { $('[data-tablefile]').click(); },
-    'clear-all'() { leave(); change(() => { p = X.empty(); at = { outcome: null, study: null, control: null, sub: '' }; open = null; sets = false; }); focus('[data-act="undo"]'); toast(t('Table cleared. Undo brings it back.')); },
+    'clear-all'() { leave(); change(() => { p = X.empty(); at = { outcome: null, control: null, sub: '' }; open = null; sets = false; }); focus('[data-act="undo"]'); toast(t('Table cleared. Undo brings it back.')); },
     undo() { back(); focus('[data-act="undo"]:not([disabled])') || focus('[data-act="paste"]'); },
     example() {
-      change(() => { for (const s of EXAMPLE) p = X.merge(p, X.readSheet(s)).p; at.outcome = p.outcomes[0].id; const c = p.rows[0].cells; for (const a of p.arms) c[a.id].src = { page: '5', place: 'Table 2' }; });
+      tab = 'studies'; change(() => { for (const s of EXAMPLE) p = X.merge(p, X.readSheet(s)).p; at.outcome = p.outcomes[0].id; const c = p.rows[0].cells; for (const a of p.arms) c[a.id].src = { page: '5', place: 'Table 2' }; });
       toast(t('Example loaded: three trials from a Cochrane review of asthma education (Gibson 2002).'));
     },
     'all-fields'() { allFields = !allFields; draw(); focus('[data-act="all-fields"]'); },
     'add-field'() {
       const el = $('[data-newfield]'), name = el.value.replace(/\s+/g, ' ').trim(); if (!name) return el.focus();
-      const f = p.fields.find(x => X.same(x) === X.same(name)) || name; change(() => { if (!p.fields.includes(f)) p.fields.push(f); const s = study(); s.info[f] ??= ''; });
+      const f = p.fields.find(x => X.same(x) === X.same(name)) || name; change(() => { if (!p.fields.includes(f)) p.fields.push(f); for (const s of p.studies) s.info[f] ??= ''; });
       [...host.querySelectorAll('[data-field]')].find(x => x.dataset.field === f)?.focus();
     },
-    'del-study'() { const s = study(); change(() => { p.rows = p.rows.filter(r => r.study !== s.name); p.studies.splice(p.studies.indexOf(s), 1); at.study = open = null; }); focus('[data-act="undo"]'); toast(t('Study deleted, with its results. Undo brings it back.')); },
+    'del-field'(b) { const f = b.dataset.name; change(() => { p.fields = p.fields.filter(x => x !== f); for (const s of p.studies) delete s.info[f]; }); focus('[data-newfield]'); toast(t('Column removed. Undo brings it back.')); },
+    'all-out'(b) { tab = 'table'; at.outcome = b.dataset.out; save(); draw(); focus('[data-outcome]'); },
+    'all-go'(b) { const s = studyOf(b), o = b.dataset.out; tab = 'table'; at.outcome = o; let r = p.rows.find(x => x.id === b.dataset.id); if (!r) { snap(); r = newRow(s.name); } save(); draw(); const el = focus(`[data-row="${r.id}"] [data-f="${b.dataset.arm}.${X.KEYS[outcome().kind][0]}"]`); el?.select(); el?.scrollIntoView({ block: 'nearest' }); },
+    'del-study'(b) { const s = studyOf(b); change(() => { p.rows = p.rows.filter(r => r.study !== s.name); p.studies.splice(p.studies.indexOf(s), 1); open = null; }); focus('[data-act="undo"]'); toast(t('Study deleted, with its results. Undo brings it back.')); },
   };
   host.addEventListener('click', e => { const q = e.target.closest('[data-ask]'); if (!q) return; ask.answers[q.dataset.ask] = q.dataset.val; readQuote(); focus('.pb [data-ask], .pb [data-pn], .pb .primary') || focus('[data-s="quote"]'); });
   host.addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b && !b.disabled) ACT[b.dataset.act]?.(b); });
@@ -433,9 +444,9 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   });
 
   draw();
-  const api = { show(which) { tab = which === 'studies' ? 'studies' : 'table'; panel = null; open = null; xp.ask = 0; draw(); }, redraw: draw,
+  const api = { show(which) { if (which) tab = which; panel = null; open = null; xp.ask = 0; draw(); }, redraw: draw,
     // For the paper beside the table. aim(): the cell the next number goes to, or null. marks(doc): the numbers taken from that paper.
-    refresh: aimed, undo: back, focus: () => focus('[data-act="pdf"]'), aim: () => { const c = here(); return c && aboutCell(c); }, marks: doc => X.marksIn(p, doc).filter(m => p.arms.some(a => a.id === m.arm)).map(m => { const { study, arm, label } = aboutCell({ r: m.row, a: m.arm, k: m.key === 'quote' ? 'n' : m.key }); return { ...m, study, arm, label: m.key === 'quote' ? t('What the paper says') : label }; }),
+    refresh: aimed, undo: back, aim: () => { const c = here(); return c && aboutCell(c); }, marks: doc => X.marksIn(p, doc).filter(m => p.arms.some(a => a.id === m.arm)).map(m => { const { study, arm, label } = aboutCell({ r: m.row, a: m.arm, k: m.key === 'quote' ? 'n' : m.key }); return { ...m, study, arm, label: m.key === 'quote' ? t('What the paper says') : label }; }),
     first() { at.cell = cells().find(free) || null; aimed(); }, step(d) { const all = cells(), i = all.findIndex(isAt); at.cell = all[(i + d + all.length) % all.length] || null; aimed(); },
     // One number: { v, arm, label } when it went in, or { error: [text, vars] }.
     put(v, pct, mark) {
@@ -447,6 +458,8 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     words(text, mark) { const c = here(); if (!c) return; snap(); X.captureWords(p, { row: c.r, arm: c.a }, text, mark); open = `${c.r}/${c.a}`; ask = { id: open, answers: {}, n: '', on: true }; save(); draw(); (focus('.pb [data-ask], .pb [data-pn], .pb .primary') || focus('[data-s="quote"]')).scrollIntoView({ block: 'center' }); },
     // For the graph reader: the table as it is, and results to add to it (extract.js, take).
     // sync: another tab may have changed the table.
-    sync, read: () => p, setKey, replace, load(q) { change(() => { p = q; was = X.numbersOf(p); at = { outcome: null, study: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; }); return r; } };
+    sync, read: () => p, setKey, replace, load(q) { change(() => { p = q; was = X.numbersOf(p); at = { outcome: null, control: null, sub: '' }; open = panel = chg = null; xp.ask = xp.cmp = 0; }); }, take(x) { const r = X.take(p, x); change(() => { p = r.p; at.outcome = r.outcome; tab = 'table'; }); return r; },
+    // For the list of results beside a paper: one more result (extract.js, addResult). It says clash when other numbers are in the way.
+    add(x) { const r = X.addResult(p, x); if (r.clash) return r; const s = X.findStudy(p, x.study)?.name; change(() => { p = r.p; at.outcome = r.outcome; fresh = r.row; if (panel) panel = null; }); return { ...r, study: s }; } };
   return api;
 }

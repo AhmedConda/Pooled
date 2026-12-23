@@ -208,6 +208,18 @@ en: Value of the second mark
 tr: İkinci işaretin değeri
 ar: قيمة العلامة الثانية
 
+en: Pick the first mark on the figure
+tr: Şekildeki ilk işareti seç
+ar: اختر العلامة الأولى على الشكل
+
+en: Pick the second mark on the figure
+tr: Şekildeki ikinci işareti seç
+ar: اختر العلامة الثانية على الشكل
+
+en: To move a mark, press its coloured shape here. Then drag it on the figure, or use the arrows.
+tr: Bir işareti taşımak için buradaki renkli simgesine basın. Sonra şekil üzerinde sürükleyin veya okları kullanın.
+ar: لتحريك علامة، اضغط على رمزها الملوّن هنا، ثم اسحبها على الشكل أو استخدم الأسهم.
+
 en: Click again
 tr: Yeniden tıkla
 ar: انقر من جديد

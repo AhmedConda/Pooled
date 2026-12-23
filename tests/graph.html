@@ -343,6 +343,18 @@ await step('survival at any time, with the patients', () => {
 // ---- survival curves on the page
 const both = (name, marks = FIG[name]) => { marks.x.forEach(click); marks.x.forEach((m, i) => set(`[data-mark="x${i}"]`, String(m.v))); };
 const main = () => $('.gr-main b')?.textContent.trim(), first = () => Number(main()?.match(/[\d.]+/)[0]), exact = name => G.survival(byHand(atRisk(kmFig(name), name), name));
+// Both axes start at the same corner, so their marks lie on each other there.
+await step('axis marks picked beside the figure', async () => {
+  const F = FIG.km, corner = F.y[0]; await start(); await open(await png('km')); set('[data-o="kind"]', 'km'); set('[data-o="dir"]', 'down'); act('to-axis'); const pick = i => $$('.gr-pick')[i], place = i => ['left', 'top'].map(k => parseFloat($$('.gr-dot.ax')[i].style[k]));
+  check('nothing to pick yet', $$('.gr-pick').map(b => b.disabled), [true, true, true, true]); F.y.forEach(click); [corner, F.x[1]].forEach(click); check('then all four', $$('.gr-pick').map(b => b.disabled), [false, false, false, false]);
+  check('a colour and a shape for each axis', new Set(['.gr-dot.ax:not(.x)', '.gr-dot.ax.x'].map(q => getComputedStyle($(q)).borderTopColor)).size, 2); check('the same colour beside the figure', $$('.gr-pick i').map(e => e.className), ['y', 'y', 'x', 'x']);
+  for (const [i, other] of [[0, 2], [2, 0]]) {
+    pick(i).click(); check(`picked ${i}`, [$$('.gr-pick[aria-current]').length, pick(i).getAttribute('aria-current'), $$('.gr-dot.ax')[i].classList.contains('on'), document.activeElement === $('.gr-stage')], [1, 'true', true, true]);
+    const r = $$('.gr-dot.ax')[i].getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); check(`mark ${i} is on top, ready to drag`, top === $$('.gr-dot.ax')[i], true);
+    const was = [place(i), place(other)]; key('ArrowDown', { shiftKey: true }); check(`only mark ${i} moves`, [place(i)[1] > was[0][1], place(other)], [true, was[1]]);
+  }
+  act('again', 0); check('waiting for a new click', [pick(0).disabled, $$('.gr-dot.ax').length], [true, 3]); pick(1).click(); act('again', 1); key('ArrowUp'); check('an arrow does nothing to a mark with no place', [$$('.gr-dot.ax').length, $$('.gr-pick[aria-current]').length], [2, 0]);
+});
 await step('survival curves', async () => {
   const F = FIG.km; await start(); await open(await png('km')); set('[data-o="kind"]', 'km'); check('asks what the curve shows, and nothing about error bars', $$('[data-o]').map(e => e.dataset.o), ['kind', 'dir']);
   act('to-axis'); check('needs an answer first', $$('[aria-invalid]').map(e => e.dataset.o), ['dir']); set('[data-o="dir"]', 'down'); act('to-axis'); F.y.forEach(click); F.y.forEach((m, i) => set(`[data-mark="y${i}"]`, String(m.v))); check('asks for the time axis too', say().includes('other axis'), true); check('no log scale here', !!$('[data-tick="log"]'), false); both('km'); act('to-points');

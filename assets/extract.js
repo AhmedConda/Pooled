@@ -7,6 +7,7 @@
 //   sm, ref: for a ratio, which one it is (HR, OR, RR) and the arm it compares with. Its numbers are in the cell of the other arm,
 //     so the cell of ref stays empty, and three arms give two ratios a row.
 //   row: { id, study, outcome, time, use: 'yes' if it is the one to analyse, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
+//     raw: beside mean, sd and n, the result as the paper prints it, such as { type: 'iqr', med, q1, q3 }, see assets/printed.js
 //     by: the conversion that filled in the numbers, such as 'Luo / Wan'
 //     m0, s0, m1, s1, r, ra: means and SDs before and after, and their correlation, when the change was worked out here (ra: r was assumed)
 //     read, skew: 'yes' when the numbers came from the paper's words, and when those looked skewed
@@ -16,6 +17,7 @@
 import { parseTable } from './table.js';
 import { readNumber } from './convert-page.js';
 import { readPaper } from './paper.js';
+import { waiting, rawOf, rawText } from './printed.js';
 
 export const KEYS = { mean: ['mean', 'sd', 'n'], event: ['event', 'n'], ratio: ['est', 'lower', 'upper'] }, NUMS = ['mean', 'sd', 'n', 'event', 'est', 'lower', 'upper'];
 export const RATIOS = { HR: 'Hazard ratio (HR)', OR: 'Odds ratio (OR)', RR: 'Risk ratio (RR)' };
@@ -28,7 +30,7 @@ export const same = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowe
 // Study names keep their footnote marks: "Lee 2011*" and "Lee 2011#" are two studies.
 export const studyKey = s => [same(s), ...(tidy(s).match(/[*#†‡§¶^~]/g) || [])].join(' ');
 export const findStudy = (p, name) => p.studies.find(s => studyKey(s.name) === studyKey(name));
-export const filled = c => !!c && NUMS.some(k => c[k]);
+export const filled = c => !!c && (NUMS.some(k => c[k]) || !!c.raw);
 // Two outcomes may share a name when they hold different things.
 export const outcomeLike = (p, { name, kind, sm }, not) => p.outcomes.find(x => x !== not && x.kind === kind && x.sm === sm && same(x.name) === same(name));
 // The arm a ratio compares with, or null, and the arms an outcome has numbers for.
@@ -49,7 +51,7 @@ export function compareWith(p, o, id) {
 }
 // Once a number is changed, how the old one was worked out no longer holds.
 // The exception is another n under a change worked out from its two SDs, which does not depend on n.
-export const typedOver = (c, key) => { if (c?.src && !(key === 'n' && c.src.r)) for (const k of ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra']) delete c.src[k]; };
+export const typedOver = (c, key) => { if (c?.raw && key && key !== 'n') delete c.raw; if (c?.src && !(key === 'n' && c.src.r)) for (const k of ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra']) delete c.src[k]; };
 export const sourced = c => !!c?.src && ['page', 'place', 'quote'].some(k => c.src[k]);
 
 // What is wrong with a number, in words, or null.
@@ -309,7 +311,7 @@ export function merge(old, read, { name = '' } = {}) {
       const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
     }
     const o = p.outcomes.find(x => x.id === outcome), place = i => (o.kind === 'ratio' ? armsOf(p, o)[i] : p.arms[to[i] ?? i]).id;
-    r.cells.forEach((c, i) => { const cell = row.cells[place(i)] ??= {}; for (const k in c) { out.numbers++; if (cell[k] && cell[k] !== c[k]) { out.replaced++; typedOver(cell, k); } cell[k] = c[k]; } });
+    r.cells.forEach((c, i) => { const cell = row.cells[place(i)] ??= {}; for (const k in c) { out.numbers++; if ((cell[k] && cell[k] !== c[k]) || (cell.raw && k !== 'n' && cell[k] !== c[k])) { out.replaced++; typedOver(cell, k); } cell[k] = c[k]; } });
   }
   return out;
 }
@@ -327,7 +329,7 @@ export function take(old, { study, outcome, rows }) {
   for (const r of rows) {
     let row = p.rows.find(x => x.study === st.name && x.outcome === o.id && same(x.time) === same(r.time));
     if (!row) { row = { id: nextId(p, 'r'), study: st.name, outcome: o.id, time: r.time, cells: {} }; const last = p.rows.findLastIndex(x => x.study === st.name && x.outcome === o.id); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row); }
-    const c = row.cells[arm(r.arm).id] ??= {}; for (const k in r.cell) { out.numbers++; if (c[k] && c[k] !== r.cell[k]) out.replaced++; }
+    const c = row.cells[arm(r.arm).id] ??= {}; if (waiting(c)) out.replaced++; delete c.raw; for (const k in r.cell) { out.numbers++; if (c[k] && c[k] !== r.cell[k]) out.replaced++; }
     row.cells[arm(r.arm).id] = { ...c, ...r.cell, src: { ...r.src } };
   }
   return out;
@@ -365,12 +367,16 @@ export function addResult(old, { study, info = {}, name, kind, time = '', cells,
   for (const [f, text] of Object.entries(info)) { const has = p.fields.find(x => same(x) === same(f)); if (!text && !has && old.fields.length) continue; const field = has || (p.fields.push(f), f); st.info[field] ||= text; }
   const armFor = to => { if (!to.startsWith('new:')) return to; const n = to.slice(4), hit = p.arms.find(a => a.name === n) || (p.arms.push({ id: nextId(p, 'a'), name: n }), p.arms.at(-1)); return hit.id; };
   const list = cells.map(c => ({ ...c, arm: armFor(c.to) })), keys = KEYS[kind], ofStudy = p.rows.filter(r => r.outcome === o.id && r.study === st.name && same(r.time) === same(when));
-  const differs = r => list.some(c => keys.some(k => r.cells[c.arm]?.[k] && c.cell[k] && r.cells[c.arm][k] !== c.cell[k])); let row = ofStudy.find(r => !differs(r)) || (as === 'replace' ? ofStudy[0] : null);
+  // Printed numbers are other numbers than a mean and SD, unless those were worked out from the same ones.
+  const text = c => (c?.raw ? rawText(c.raw) : ''), result = c => ['mean', 'sd', 'event'].some(k => c?.[k]), sameRaw = (a, b) => !!text(a) && text(a) === text(b);
+  const differs = r => list.some(c => { const old = r.cells[c.arm]; return (waiting(old) || waiting(c.cell)) && !sameRaw(old, c.cell) && (old?.raw || result(old)) ? true : keys.some(k => old?.[k] && c.cell[k] && old[k] !== c.cell[k]); });
+  let row = ofStudy.find(r => !differs(r)) || (as === 'replace' ? ofStudy[0] : null);
   if (!row && ofStudy.length && as !== 'row') return { p: old, clash: true, was: ofStudy[0] };
   row ??= p.rows.find(r => r.outcome === o.id && !r.study && !Object.values(r.cells).some(filled));
   if (!row) { row = { id: nextId(p, 'r'), study: st.name, outcome: o.id, time: when, cells: {} }; const last = p.rows.findLastIndex(x => x.study === st.name && x.outcome === o.id); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row); }
   row.study = st.name; row.time ||= when; const marks = p.marks ??= {};
   for (const c of list) {
+    if (waiting(c.cell) && sameRaw(row.cells[c.arm], c.cell) && result(row.cells[c.arm])) { if (c.cell.n) row.cells[c.arm].n = c.cell.n; continue; }   // already converted: it stays so
     const src = Object.fromEntries(Object.entries(c.src).filter(([, v]) => v)), n = !c.cell.n && row.cells[c.arm]?.n;
     row.cells[c.arm] = { ...c.cell, ...(n ? { n } : {}), src }; for (const k of keys) delete marks[spot(row.id, c.arm, k)];
     marks[spot(row.id, c.arm, 'quote')] = { ...c.mark, v: src.quote }; marks[`${row.id}/${c.arm}`] = { page: src.page || '', place: src.place || '', quote: src.quote };
@@ -382,7 +388,7 @@ export function addResult(old, { study, info = {}, name, kind, time = '', cells,
 // p.dated: 'row/arm/key' → { v, on: 'YYYY-MM-DD' }. It counts only while the cell still holds its v.
 // A number saved before Pooled kept dates has none, and never gets one by itself.
 export const today = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
-export const numbersOf = p => Object.fromEntries(p.rows.flatMap(r => Object.entries(r.cells).flatMap(([a, c]) => NUMS.filter(k => c[k]).map(k => [spot(r.id, a, k), c[k]]))));
+export const numbersOf = p => Object.fromEntries(p.rows.flatMap(r => Object.entries(r.cells).flatMap(([a, c]) => [...NUMS.filter(k => c[k]).map(k => [spot(r.id, a, k), c[k]]), ...(c.raw ? [[spot(r.id, a, 'raw'), rawText(c.raw)]] : [])])));
 // was: the numbers before this change. Dates the ones that differ, drops the dates of those that went, and returns the numbers now.
 export function stamp(p, was, on) {
   const now = numbersOf(p), dated = {};
@@ -404,6 +410,6 @@ export function valid(p) {
   const text = x => typeof x === 'string', list = (l, ok) => Array.isArray(l) && l.every(x => x && ok(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && (p.key === undefined || text(p.key)) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max, o.ref].every(x => x === undefined || text(x)) && (o.kind === 'ratio' ? !!RATIOS[o.sm] : o.sm === undefined))
     && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text) && (p.kept === undefined || (obj(p.kept) && Object.values(p.kept).every(text)))
-    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && NUMS.every(k => c[k] === undefined || text(c[k])) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
+    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && NUMS.every(k => c[k] === undefined || text(c[k])) && (c.raw === undefined || (obj(c.raw) && !!rawOf(c.raw) && Object.values(c.raw).every(text))) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
   return ok ? p : null;
 }

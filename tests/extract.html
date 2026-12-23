@@ -160,7 +160,8 @@ const used = new Set(), toasts = [], went = [], files = [], sent = []; let busy 
 const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; };
 const host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)];
 let page;
-const start = (view = 'table') => { host.replaceChildren(); page = initExtract({ host: host.appendChild(document.createElement('div')), t, toast: x => toasts.push(x), go: v => { went.push(v); page.show(v); }, save: (name, data) => files.push({ name, data }), analyze: (h, force) => { if (busy && !force) return busy; sent.push(h); return 0; }, store: { read: () => structuredClone(saved), write: x => { if (full) throw new Error('full'); saved = structuredClone(x); } } }); page.show(view); };
+let turned = true;   // the switch “Convert into mean and SD automatically”: on for the checks of the conversions, off for those of printed numbers
+const start = (view = 'table') => { host.replaceChildren(); page = initExtract({ host: host.appendChild(document.createElement('div')), t, toast: x => toasts.push(x), go: v => { went.push(v); page.show(v); }, save: (name, data) => files.push({ name, data }), analyze: (h, force) => { if (busy && !force) return busy; sent.push(h); return 0; }, auto: { read: () => turned, write: x => { turned = x; } }, store: { read: () => structuredClone(saved), write: x => { if (full) throw new Error('full'); saved = structuredClone(x); } } }); page.show(view); };
 const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
 const act = a => $(`[data-act="${a}"]`).click();
 const cell = (row, f) => $$('tr[data-row]')[row].querySelector(`[data-f="${f}"]`);
@@ -320,6 +321,28 @@ await step('outcomes and arms', () => {
   $$('[data-act="del-arm"]').at(-1).click(); check('and gone again', $$('thead th[data-arm]').length, 2);
   type($('[data-outname]'), 'Blood lost'); check('outcomes can be renamed', $('[data-outcome]').selectedOptions[0].textContent, 'Blood lost');
   const n = $$('[data-outcome] option').length; act('del-outcome'); check('and deleted', $$('[data-outcome] option').length, n - 1); act('undo'); check('deleting can be undone', $$('[data-outcome] option').length, n);
+});
+await step('numbers as the paper prints them', async () => {
+  const R = await load('printed.js'), E = await load('export.js'), W = await load('report.js'), F = await load('table-file.js'), before = saved, printed = (raw, n) => ({ raw, ...(n ? { n } : {}), src: { page: '3', quote: 'as printed' } });
+  const IQR = [{ type: 'iqr', med: '80.5', q1: '73.3', q3: '86.0' }, { type: 'iqr', med: '79.5', q1: '73.3', q3: '86.0' }], add = (p, study, cells, more = {}) => X.addResult(p, { study, name: 'Weight', kind: 'mean', time: '', cells: cells.map((cell, i) => ({ to: p.arms[i].id, cell, src: { quote: 'q', page: '3' }, mark: null })), ...more });
+  let p = add(X.empty(), 'Ash 2020', [printed(IQR[0], '38'), printed(IQR[1], '34')]).p; p = add(p, 'Birch 2021', [{ mean: '81', sd: '9', n: '40' }, { mean: '80', sd: '8', n: '41' }]).p; const [a, b] = p.arms.map(x => x.id), get = () => saved.p.rows[0].cells;
+  check('the table opens again', [!!X.valid(JSON.parse(JSON.stringify(p))), F.readTable(F.tableFile(p)).rows[0].cells[a].raw], [true, IQR[0]]); check('unknown printed kinds are refused', X.valid({ ...p, rows: [{ ...p.rows[0], cells: { [a]: { raw: { type: 'constructor' } } } }] }), null);
+  check('the same printed numbers are no clash', !!add(p, 'Ash 2020', [printed(IQR[0], '38')]).clash, false); check('others are', !!add(p, 'Ash 2020', [printed({ ...IQR[0], q3: '87' }, '38')]).clash, true); check('a mean over them too', !!add(p, 'Ash 2020', [{ mean: '80', sd: '9', n: '38' }]).clash, true); check('and they over a mean', !!add(p, 'Birch 2021', [printed(IQR[0], '40')]).clash, true);
+  const an = E.analyses(p)[0]; check('Analyze gets only what is converted', [an.rows.map(r => r.why), E.handOver(p, an).rows.map(r => r.studlab)], [['convert', null], ['Birch 2021']]);
+  const csv = E.toCSV(p).split('\n'), at = csv[0].split(',').indexOf('as_printed'); check('the file says what was printed', [at > 0, csv[1].includes('Median 80.5 (IQR 73.3, 86.0)'), /,FALSE,/.test(csv[1])], [true, true, true]);
+  const rep = W.provenance(p); check('and so does the report', [rep.outcomes[0].rows[0].numbers, rep.summary.some(x => /not converted.*2 of 4/.test(x))], [[['As printed', 'Median 80.5 (IQR 73.3, 86.0)'], ['n', '38']], true]); check('the preview has n last', F.grid(p).cols.filter(c => c.arm === a).map(c => c.name), ['mean', 'sd', 'raw', 'n']);
+  turned = false; saved = { p, at: { outcome: p.outcomes[0].id } }; start(); check('shown in the table, with a button', [$('.ex-raw bdi')?.textContent, $$('.ex-raw').length, $$('[data-act="conv"]').length], ['Median 80.5 (IQR 73.3, 86.0)', 2, 2]); check('a study waits', [!!$('.xp-wait'), /1 study is ready/.test($('.xp').textContent)], [true, true]);
+  // Luo 2018 and Wan 2014 for 80.5 (73.3, 86.0), n = 38. By R: w <- .7 + .39/38; w*(73.3+86)/2 + (1-w)*80.5; 12.7/(2*qnorm((.75*38-.125)/(38+.25)))
+  $('.ex-raw [data-act="conv"]').click(); check('one is converted', [Math.abs(get()[a].mean - 79.8963) < 1e-3, Math.abs(get()[a].sd - 9.74674) < 1e-3, get()[a].src.by, get()[b].mean, get()[a].n], [true, true, 'Luo / Wan', undefined, '38']); check('the other still keeps the study out', !!$('.xp-wait'), true);
+  act('xp-conv'); check('then the rest, and it is ready', [!!get()[b].mean, !!$('.xp-wait'), /2 studies are ready/.test($('.xp').textContent)], [true, false, true]);
+  $$('[data-act="source"]')[0].click(); check('the source shows what was printed', /Median 80\.5/.test($('.ex-pr')?.textContent), true); act('raw-back'); check('and goes back to it', [get()[a].mean, get()[a].sd, get()[a].src.by, get()[a].src.how, get()[a].raw], [undefined, undefined, undefined, undefined, IQR[0]]);
+  type($('[data-raw="q3"]'), '88'); check('a printed number can be corrected', [get()[a].raw.q3, $('.ex-raw bdi').textContent], ['88', 'Median 80.5 (IQR 73.3, 88)']); act('raw-off'); check('or typed over', [get()[a].raw, !!$(`[data-f="${a}.mean"]`)], [undefined, true]);
+  type($(`[data-f="${b}.mean"]`), '70'); check('a typed mean is no longer theirs', get()[b].raw, undefined);
+  const q = structuredClone(p); delete q.rows[0].cells[a].n; saved = { p: q, at: { outcome: q.outcomes[0].id } }; start(); $('[data-act="conv-all"]').click(); check('without n one stays, and Pooled says so', [get()[a].mean, !!get()[b].mean, /Still missing: 1/.test(toasts.at(-1))], [undefined, true, true]);
+  // The formulas: SE × √n, the CI with the t distribution (Cochrane Handbook 6.5.2.2), % × n
+  const conv = (raw, n, kind = 'mean') => { const c = { raw, n }; const e = R.convertCell(c, kind, x => x, x => (x === '' ? null : Number(x))); return e || [c.mean, c.sd, c.event].map(x => (x === undefined ? null : Math.round(1000 * x) / 1000)); };
+  check('SE', conv({ type: 'meanse', mean: '3.1', se: '0.2' }, '64'), [3.1, 1.6, null]); check('CI', conv({ type: 'meanci', mean: '52.74', lower: '51.06', upper: '54.42', level: '95' }, '60'), [52.74, 6.503, null]); check('percentage', conv({ type: 'pct', pct: '20' }, '60', 'event'), [null, null, 12]);
+  turned = true; saved = before; start();
 });
 await step('study details', () => {
   const line = i => $$('.ex-all tbody tr')[i], field = (i, f) => line(i).querySelector(`[data-field="${f}"]`), heads = () => $$('.ex-all thead tr:first-child th > bdi').map(x => x.textContent); page.show('studies');

@@ -43,6 +43,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/checks.js` | The ten checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
 | `assets/export.js` | Turns the extraction table into analyses, and those into the CSV, the Excel file (written here, no library), the R script and rows for Analyze. |
 | `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the Convert page's calculator and in the extraction table's source form. |
+| `assets/printed.js` | A result kept as the paper prints it (median, SE, CI, percentage): what is stored, how it reads in words, converting it and going back. |
 | `assets/graph.js` | The graph reader's sums: from places in a picture to means and SDs. No page code. Written from scratch; no WebPlotDigitizer code. |
 | `assets/patients.js` | Rebuilds each group's patients from its survival curve and numbers at risk (Guyot 2012), and fits the Cox model. Written from the paper. |
 | `assets/trace.js` | Follows one line of a survival curve through a picture by its colour. Written from scratch. |
@@ -140,6 +141,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 - **The PDF Reader page (`#pdf`):** open a paper and Pooled lists every result it finds in the tables and in the sentences. *Not in a table* marks a result that only a sentence gives. *Add* puts it in *Your data* with its page and its words. The old links `#convert/table` and `#convert/studies` go there.
 - **One click or a question:** *Add* works at once only when the groups, the numbers and n are all printed. Otherwise a short form shows what is open and how a number was worked out (a median, a CI, a percentage).
+- **As printed, or converted:** a median, SE, CI or percentage goes in as the paper prints it, in `raw` of its cell (`printed.js`), with no mean and SD. *Convert* turns one result or all of them into a mean and SD (or events) with the calculator's formulas, and keeps the printed numbers, so there is a way back. The switch *Convert into mean and SD automatically* does it on adding; it is off at first and kept in this browser (`pooled.convert-auto`).
+- **What is not converted stays out of the analysis,** and Pooled says so beside a button that converts it. The downloads have the printed numbers under `as_printed`, the report lists them, and Extraction Comparison treats a printed and a converted result as one difference to settle.
 - **It reads by rules, not with AI,** and it never guesses. A number that compares the groups (a mean difference, an odds ratio, a p value) belongs to neither group and cannot be added. The limits of a CI are never results. When a rule changes, add a made-up case to `tests/reader.html`.
 - **A cell that goes on in the next line** is put back together by its open bracket (`grow` in `pdf-table.js`). A result with a part still missing is refused (`cut`), and its row is never added with one click. Every question about a number in brackets ends with *Something else*.
 - **IQR, SD or SE?** The row and the notes under the table decide; when they are silent, what the paper's text says of its numbers (`saidOfNumbers`), if that leaves one reading. The form shows that sentence.

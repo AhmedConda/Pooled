@@ -320,3 +320,119 @@ ar: لم يستطع Pooled قراءة «{x}» بأمان ({group}). تحقق م�
 en: The paper’s text says: “{x}”
 tr: Makalenin metninde şöyle yazıyor: “{x}”
 ar: يقول نص البحث: «{x}»
+
+en: Convert into mean and SD automatically
+tr: Ortalama ve SS’ye otomatik dönüştür
+ar: التحويل تلقائيًا إلى متوسط وانحراف معياري
+
+en: Results are added as the paper prints them. You can convert them later in your data.
+tr: Sonuçlar makalede yazdığı gibi eklenir. Daha sonra verilerinizde dönüştürebilirsiniz.
+ar: تُضاف النتائج كما وردت في البحث. ويمكنك تحويلها لاحقًا في بياناتك.
+
+en: A median, SE or CI is added as a mean and SD, and a percentage as a number of people. The printed numbers are kept too.
+tr: Medyan, SE veya güven aralığı ortalama ve SS olarak, yüzde ise kişi sayısı olarak eklenir. Makaledeki sayılar da saklanır.
+ar: يُضاف الوسيط أو الخطأ المعياري أو فترة الثقة على شكل متوسط وانحراف معياري، والنسبة المئوية على شكل عدد أشخاص. وتُحفظ الأرقام المطبوعة أيضًا.
+
+en: You can leave this empty now. Converting needs it.
+tr: Şimdilik boş bırakabilirsiniz. Dönüştürmek için gereklidir.
+ar: يمكنك تركه فارغًا الآن. لكنه لازم للتحويل.
+
+en: Median {med} (IQR {q1}, {q3})
+tr: Medyan {med} (IQR {q1}, {q3})
+ar: الوسيط {med} (المدى الربيعي {q1}، {q3})
+
+en: Median {med} (range {min}, {max})
+tr: Medyan {med} (aralık {min}, {max})
+ar: الوسيط {med} (المدى {min}، {max})
+
+en: Median {med} (IQR {q1}, {q3}; range {min}, {max})
+tr: Medyan {med} (IQR {q1}, {q3}; aralık {min}, {max})
+ar: الوسيط {med} (المدى الربيعي {q1}، {q3}؛ المدى {min}، {max})
+
+en: Mean {mean} (SE {se})
+tr: Ortalama {mean} (SE {se})
+ar: المتوسط {mean} (الخطأ المعياري {se})
+
+en: Mean {mean} (SD {sd})
+tr: Ortalama {mean} (SS {sd})
+ar: المتوسط {mean} (الانحراف المعياري {sd})
+
+en: Mean {mean} ({level}% CI {lower}, {upper})
+tr: Ortalama {mean} (%{level} GA {lower}, {upper})
+ar: المتوسط {mean} (فترة ثقة {level}%: {lower}، {upper})
+
+en: {level}% CI {lower}, {upper}
+tr: %{level} GA {lower}, {upper}
+ar: فترة ثقة {level}%: {lower}، {upper}
+
+en: {pct}%
+tr: %{pct}
+ar: {pct}%
+
+en: {k} events
+tr: {k} olay
+ar: عدد الأحداث {k}
+
+en: As printed
+tr: Makaledeki hâli
+ar: كما ورد في البحث
+
+en: As the paper prints it
+tr: Makalede yazdığı gibi
+ar: كما ورد في البحث
+
+en: Convert into mean and SD
+tr: Ortalama ve SS’ye dönüştür
+ar: حوّل إلى متوسط وانحراف معياري
+
+en: Convert into events
+tr: Olay sayısına dönüştür
+ar: حوّل إلى عدد أحداث
+
+en: Type the numbers myself
+tr: Sayıları kendim yazacağım
+ar: سأكتب الأرقام بنفسي
+
+en: The paper prints: {x}.
+tr: Makalede yazan: {x}.
+ar: ورد في البحث: {x}.
+
+en: Go back to the printed numbers
+tr: Makaledeki sayılara dön
+ar: العودة إلى الأرقام المطبوعة
+
+en: Convert 1 printed result
+tr: Makaledeki gibi duran 1 sonucu dönüştür
+ar: حوّل نتيجة واحدة لم تُحوّل بعد
+
+en: Convert {n} printed results
+tr: Makaledeki gibi duran {n} sonucu dönüştür
+ar: حوّل النتائج التي لم تُحوّل بعد ({n})
+
+en: 1 result converted. Undo brings back the printed numbers.
+tr: 1 sonuç dönüştürüldü. Geri al, makaledeki sayıları geri getirir.
+ar: حُوّلت نتيجة واحدة. زر التراجع يعيد الأرقام المطبوعة.
+
+en: {n} results converted. Undo brings back the printed numbers.
+tr: {n} sonuç dönüştürüldü. Geri al, makaledeki sayıları geri getirir.
+ar: عدد النتائج المحوّلة: {n}. زر التراجع يعيد الأرقام المطبوعة.
+
+en: Without n, the number of people, a result cannot be converted. Still missing: {n}.
+tr: Kişi sayısı (n) olmadan bir sonuç dönüştürülemez. Eksik olan: {n}.
+ar: لا يمكن تحويل نتيجة دون n، أي عدد الأشخاص. ما زال ناقصًا: {n}.
+
+en: These printed numbers do not fit together. Check them against the paper: {n}.
+tr: Bu sayılar birbiriyle uyuşmuyor. Makaleden kontrol edin: {n}.
+ar: هذه الأرقام لا يتوافق بعضها مع بعض. تحقق منها في البحث: {n}.
+
+en: 1 study is not in the analysis yet, because its numbers are still as the paper prints them.
+tr: 1 çalışma henüz analizde değil, çünkü sayıları hâlâ makalede yazdığı gibi.
+ar: توجد دراسة واحدة ليست في التحليل بعد، لأن أرقامها ما زالت كما وردت في البحث.
+
+en: {n} studies are not in the analysis yet, because their numbers are still as the paper prints them.
+tr: {n} çalışma henüz analizde değil, çünkü sayıları hâlâ makalede yazdığı gibi.
+ar: عدد الدراسات التي ليست في التحليل بعد: {n}، لأن أرقامها ما زالت كما وردت في البحث.
+
+en: Results kept as the paper prints them, not converted and not in an analysis: {k} of {n}.
+tr: Makalede yazdığı gibi tutulan, dönüştürülmemiş ve analizde olmayan sonuçlar: {n} sonuçtan {k}.
+ar: النتائج المحفوظة كما وردت في البحث، دون تحويل ودون دخول في التحليل: {k} من {n}.

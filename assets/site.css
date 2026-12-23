@@ -1447,6 +1447,20 @@ table.league td.up{color:var(--mute)}
 .rd-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 18px}
 .rd-only{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14.5px;color:var(--ink)}
 .rd-only input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--acc)}
+.rd-auto{margin:-4px 0 14px}
+.rd-auto .cv-hint{display:block;margin-inline-start:26px}
+.ex-auto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:-4px 0 12px}
+.ex .ex-auto input{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--acc)}
+.ex-grid .ex-raw{padding:6px 10px;font-size:14.5px}
+.ex-raw div{display:flex;align-items:center;justify-content:space-between;gap:6px 12px}
+.ex-raw bdi{white-space:nowrap}
+@media (max-width:760px){.ex-grid .ex-raw{grid-column:1/-1;padding:4px 0}.ex-raw div{flex-wrap:wrap}.ex-raw bdi{white-space:normal}}
+.ex-pr{margin:0 0 14px;padding:14px 16px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper)}
+.ex-pr legend{padding:0 6px;font-size:14px;color:var(--mute)}
+.ex-pr p{margin:0 0 10px}
+.ex-pn{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px 14px;margin-bottom:12px}
+.xp-wait{margin:0 0 14px}
+.xp-wait p{margin:0 0 8px}
 .rd-go{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;overflow-wrap:anywhere}
 .rd-go:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .rd-go small,.rd-grid thead small{color:var(--mute);font:400 13px/1.3 var(--sans);white-space:nowrap}

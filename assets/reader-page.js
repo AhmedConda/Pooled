@@ -6,6 +6,7 @@ import { armKey, readResults } from './pdf-results.js';
 import { findInText, saidOfNumbers } from './pdf-prose.js';
 import { aboutPaper } from './pdf-about.js';
 import { armOf, outcomeLike } from './extract.js';
+import { waiting } from './printed.js';
 import { paperBox } from './paper-box.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -16,6 +17,7 @@ const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' }, tidy = s => S
 export function initReader({ host, t, toast, table, show }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s), box = paperBox(t);
   let odd = new Set(), said = '';   // odd: the results whose number in brackets is something else. said: what the paper's text says of its numbers
+  let drawn = false;   // the switch as it was last drawn: it can also be turned in the table below
   let doc = null, step = 0, pages = null, labels = null, cut = false, about = null, raw = [], res = null, text = [];   // the open paper and what was read in it
   let tab = 'all', only = false, study = '', map = {}, ans = { tables: {}, text: {} }, form = null, last = '', at = null, setup = false;   // map: group → arm, 'new:name' or ''. form: { key, … } while an Add form is open
 
@@ -58,9 +60,13 @@ export function initReader({ host, t, toast, table, show }) {
   const taken = r => { const l = table().marks(doc.id); return l.length > 0 && usable(r).some(a => { const s = spotOf(r, [a]), b = s.boxes[0]; return b && l.some(m => m.page === s.page && near(m, b)); }); };
   const counts = () => { const a = res.tables.reduce((n, x) => n + x.results.filter(can).length, 0), b = text.length; return { all: a + b, tables: a, text: b }; };
 
+  // A result as it will be added: as the paper prints it, or converted when that is turned on (extract-page.js, auto).
+  const shown = a => (!a.keep ? a : !table().auto() ? { ...a, no: undefined, needs: undefined, about: undefined, ...a.keep } : a.cell ? { ...a, cell: { ...a.cell, raw: a.keep.cell.raw } } : a);
+  const numbersOf = c => (waiting(c) ? { ...c.raw, ...(c.n ? { n: c.n } : {}) } : c);
+
   // ---- drawing
   function draw() {
-    if (!doc) return; const y = $('.rd-list')?.scrollTop || 0;
+    if (!doc) return; const y = $('.rd-list')?.scrollTop || 0; drawn = table().auto();
     host.innerHTML = `<section class="card rd" aria-label="${T('What the paper reports')}">${pages ? listHTML() : `<p class="pd-busy" role="status">${T('Reading the paper: page {a} of {b}…', { a: Math.max(1, step), b: doc.pages })}</p>`}</section>`; const l = $('.rd-list'); if (l) l.scrollTop = y;
   }
   function listHTML() {
@@ -75,7 +81,7 @@ export function initReader({ host, t, toast, table, show }) {
   // The study this paper is, and which of its groups is which arm of the table.
   function setupHTML() {
     const l = groups(), arms = p().arms, more = Object.values(map).filter(x => x.startsWith('new:')), opts = v => `${arms.map(a => `<option value="${a.id}"${v === a.id ? ' selected' : ''}>${esc(armName(a))}</option>`).join('')}${[...new Set([...more, `new:Arm ${arms.length + 1}`])].map(x => `<option value="${esc(x)}"${v === x ? ' selected' : ''}>${esc(armName({ name: x.slice(4) }))}</option>`).join('')}<option value=""${v === '' ? ' selected' : ''}>${T('Leave out')}</option>`;
-    return `<div class="rd-set"><div class="f"><label for="rd-study">${T('Study name')}</label><input id="rd-study" type="text" data-study autocomplete="off" value="${esc(study)}" list="ex-studies"></div>${l.map((g, i) => `<div class="f"><label for="rd-g${i}"><bdi>${esc(g.name)}</bdi></label><select id="rd-g${i}" data-group="${esc(g.key)}">${opts(map[g.key] ?? '')}</select></div>`).join('')}</div>`;
+    return `<div class="rd-set"><div class="f"><label for="rd-study">${T('Study name')}</label><input id="rd-study" type="text" data-study autocomplete="off" value="${esc(study)}" list="ex-studies"></div>${l.map((g, i) => `<div class="f"><label for="rd-g${i}"><bdi>${esc(g.name)}</bdi></label><select id="rd-g${i}" data-group="${esc(g.key)}">${opts(map[g.key] ?? '')}</select></div>`).join('')}</div><div class="rd-auto"><label class="rd-only"><input type="checkbox" data-auto aria-describedby="rd-auto-h"${table().auto() ? ' checked' : ''}> ${T('Convert into mean and SD automatically')}</label><small class="cv-hint" id="rd-auto-h">${T(table().auto() ? 'A median, SE or CI is added as a mean and SD, and a percentage as a number of people. The printed numbers are kept too.' : 'Results are added as the paper prints them. You can convert them later in your data.')}</small></div>`;
   }
   const askHTML = (list, where) => list.map(a => `<div class="rd-ask" data-where="${where}">${box.ask(a)}</div>`).join('') + (Object.keys(where === 'text' ? ans.text : ans.tables[where] || {}).length || [...odd].some(k => (where === 'text' ? k[0] === 's' : k.startsWith(`t${where}.`))) ? `<p class="rd-again">${box.again({ x: 1 }).replace('<button', `<button data-where="${where}"`)}</p>` : '');
   const asksIn = arms => { const m = new Map(); for (const a of arms) if (a.ask && !m.has(a.ask.id)) m.set(a.ask.id, a.ask); return [...m.values()]; }, textAsks = () => asksIn(text.flatMap(f => f.arms));
@@ -99,7 +105,7 @@ export function initReader({ host, t, toast, table, show }) {
   // ---- adding
   const reread = (a, n) => ({ ...a.cell, ...(n ? { n } : {}) });
   // What the open form holds, worked out again each time from the result, so an answered question shows its numbers at once.
-  function lines(r) { return usable(r).map((a, i) => { const f = form.arms[i], to = f.to ?? map[a.key] ?? '', n = f.n ?? (a.cell?.n || a.n || ''); return { a, i, to, n, cell: a.cell ? { ...a.cell, ...(n ? { n } : {}) } : null }; }); }
+  function lines(r) { return usable(r).map(shown).map((a, i) => { const f = form.arms[i], to = f.to ?? map[a.key] ?? '', n = f.n ?? (a.cell?.n || a.n || ''); return { a, i, to, n, cell: a.cell ? { ...a.cell, ...(n ? { n } : {}) } : null }; }); }
   function open(r) {
     const same = p().outcomes.find(o => o.kind === r.kind && armKey(o.name) === armKey(r.name || '')); form = { key: key(r), arms: usable(r).map(() => ({})), outcome: same ? same.id : '', name: same ? same.name : r.name || '', time: r.time || '', clash: false, error: '' };
   }
@@ -109,13 +115,13 @@ export function initReader({ host, t, toast, table, show }) {
     return `<div class="cv-row"><div class="f"><label for="rd-out">${T('Outcome')}</label>${outs.length ? `<select id="rd-out" data-f="outcome">${outs.map(o => `<option value="${o.id}"${form.outcome === o.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}<option value=""${form.outcome ? '' : ' selected'}>${T('A new outcome')}</option></select>` : ''}${form.outcome ? '' : `<input id="rd-name" type="text" data-f="name" autocomplete="off" aria-label="${T('Outcome name')}" value="${esc(form.name)}">`}</div>
       <div class="f"><label for="rd-time">${T('Time point')}</label><input id="rd-time" type="text" data-f="time" autocomplete="off" value="${esc(form.time)}"></div></div>
       <ul class="rd-arms">${l.map(x => `<li><div class="f"><label for="rd-a${x.i}"><bdi>${x.a.arm ? esc(x.a.arm) : T('Which group is {x}?', { x: x.a.text })}</bdi></label><select id="rd-a${x.i}" data-arm="${x.i}"><option value="">${x.a.arm ? T('Leave out') : T('Choose')}</option>${ids.map(([v, s]) => `<option value="${esc(v)}"${x.to === v ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-        <div class="rd-v">${x.cell ? box.numbers(x.cell) : ''}${x.a.how?.length ? `<p class="cv-hint">${x.a.how.map(([s, v]) => T(s, v)).join(' ')}</p>` : ''}${x.a.notes?.length ? box.notes(x.a.notes) : ''}${x.a.needs || !(x.a.cell?.n || (x.a.cell && x.a.n)) || x.a.nFrom ? `<div class="f"><label for="rd-n${x.i}">${T('n, the people in this arm')}</label><input id="rd-n${x.i}" type="text" inputmode="numeric" dir="ltr" data-n="${x.i}" autocomplete="off" value="${esc(x.n)}">${x.a.about ? `<small class="cv-hint">${T('By the percentage, about {n}.', { n: x.a.about })}</small>` : x.a.nFrom ? `<small class="cv-hint">${T('From {table}. Check that nobody is missing here.', { table: x.a.nFrom })}</small>` : ''}</div>` : ''}</div></li>`).join('')}</ul>${unread(r).map(a => `<p class="cv-note warn">${T('Pooled could not read “{x}” safely ({group}). Check it in the paper and type it in yourself.', { x: a.pieces ? a.pieces.map(q => q.text).join(' · ') : a.text, group: a.arm || '?' })}</p>`).join('')}
+        <div class="rd-v">${x.cell ? box.numbers(numbersOf(x.cell)) : ''}${x.a.how?.length ? `<p class="cv-hint">${x.a.how.map(([s, v]) => T(s, v)).join(' ')}</p>` : ''}${x.a.notes?.length ? box.notes(x.a.notes) : ''}${x.a.needs || !(x.a.cell?.n || (x.a.cell && x.a.n)) || x.a.nFrom ? `<div class="f"><label for="rd-n${x.i}">${T('n, the people in this arm')}</label><input id="rd-n${x.i}" type="text" inputmode="numeric" dir="ltr" data-n="${x.i}" autocomplete="off" value="${esc(x.n)}">${x.a.about ? `<small class="cv-hint">${T('By the percentage, about {n}.', { n: x.a.about })}</small>` : waiting(x.cell) && !x.a.nFrom ? `<small class="cv-hint">${T('You can leave this empty now. Converting needs it.')}</small>` : x.a.nFrom ? `<small class="cv-hint">${T('From {table}. Check that nobody is missing here.', { table: x.a.nFrom })}</small>` : ''}</div>` : ''}</div></li>`).join('')}</ul>${unread(r).map(a => `<p class="cv-note warn">${T('Pooled could not read “{x}” safely ({group}). Check it in the paper and type it in yourself.', { x: a.pieces ? a.pieces.map(q => q.text).join(' · ') : a.text, group: a.arm || '?' })}</p>`).join('')}
       <p class="cv-err" role="alert">${form.error ? T(form.error) : ''}</p>
       ${form.clash ? `<p class="cv-note warn">${T('This study already has other numbers for this outcome and time point.')}</p><div class="tools"><button class="btn sm primary" type="button" data-rd="replace">${T('Replace them')}</button><button class="btn sm" type="button" data-rd="row">${T('Add as another row')}</button><button class="btn sm quiet" type="button" data-rd="no">${T('Cancel')}</button></div>`
         : `<div class="tools"><button class="btn sm primary" type="button" data-rd="ok">${T('Add to your data')}</button><button class="btn sm quiet" type="button" data-rd="no">${T('Cancel')}</button></div>`}`;
   }
   // The number of people can change how a cell is worked out (an SE, a CI, a percentage), so it is read again with it.
-  function numbers(x, r) { const n = tidy(x.n).replace(/[,\s]/g, ''); if (n && !(/^\d+$/.test(n) && +n > 0)) return { error: 'n has to be a whole number of people.' }; const c = x.a.with(n); return c.cell ? { cell: { ...c.cell, ...(n ? { n } : {}) }, how: c.how, by: c.by } : { error: c.needs ? 'Type how many people are in each group.' : 'These numbers do not fit this many people. Check them against the paper.' }; }
+  function numbers(x, r) { const n = tidy(x.n).replace(/[,\s]/g, ''); if (n && !(/^\d+$/.test(n) && +n > 0)) return { error: 'n has to be a whole number of people.' }; const c = shown(x.a.with(n)); return c.cell ? { cell: { ...c.cell, ...(n ? { n } : {}) }, how: c.how, by: c.by, skew: c.notes?.some(([k]) => k === 'skewed') ? 'yes' : '' } : { error: c.needs ? 'Type how many people are in each group.' : 'These numbers do not fit this many people. Check them against the paper.' }; }
   function add(r, as) {
     const l = lines(r).filter(x => x.to), name = tidy(form.outcome ? p().outcomes.find(o => o.id === form.outcome)?.name : form.name), fail = (error, s) => { form.error = error; draw(); $(s)?.focus(); return false; };
     if (!tidy(study)) return fail('Type the study’s name at the top of this list first.', '[data-study]'); if (!name) return fail('Give the outcome a name.', '[data-f="name"]');
@@ -123,7 +129,7 @@ export function initReader({ host, t, toast, table, show }) {
     const got = l.map(x => numbers(x, r)), bad = got.findIndex(x => x.error); if (bad >= 0) return fail(got[bad].error, `[data-n="${l[bad].i}"]`);
     const x = r.table === undefined ? null : res.tables[r.table], place = x ? tidy(`${x.name}, ${r.label}`) : '', line = x ? null : quote(r), names = Object.fromEntries(l.filter(y => y.a.arm && armKey(y.a.arm) !== armKey(armOfTable(y.to))).map(y => [armName({ name: armOfTable(y.to) }), y.a.arm])), info = { [t('Country')]: '', ...Object.fromEntries(Object.entries(about.info).map(([k, v]) => [t(k), k === 'Design' && v ? t(v) : v])) };
     const cells = l.map((y, i) => { const s = spotOf(r, [y.a]), b = s.boxes[0], q = line ?? `${tidy([r.section && r.section !== r.name ? r.section : '', r.label].filter(Boolean).join(', '))}: ${y.a.text.replace(/ \| /g, ' · ')}`, nf = y.a.nFrom && y.n === y.a.n ? t('n from {table}', { table: y.a.nFrom }) : '';
-      return { to: y.to, cell: got[i].cell, src: { quote: q, page: label(r.page), place, how: [...(got[i].how || []).map(([s, v]) => t(s, v)), nf].filter(Boolean).join(' '), by: got[i].by || '' }, mark: { doc: doc.id, name: doc.name, page: s.page, label: label(r.page), turn: s.turn || 0, x: b.x, y: b.y, w: b.w, h: b.h, place } }; });
+      return { to: y.to, cell: got[i].cell, src: { quote: q, page: label(r.page), place, how: [...(got[i].how || []).map(([s, v]) => t(s, v)), nf].filter(Boolean).join(' '), by: got[i].by || '', skew: got[i].skew || '' }, mark: { doc: doc.id, name: doc.name, page: s.page, label: label(r.page), turn: s.turn || 0, x: b.x, y: b.y, w: b.w, h: b.h, place } }; });
     const out = table().add({ study: tidy(study), info: { ...info, ...names }, name, kind: r.kind, time: form.time, cells, as }); if (out.clash) { form.clash = true; draw(); $('[data-rd="replace"]')?.focus(); return false; }
     last = key(r); form = null; draw(); host.querySelector(`[data-key="${last}"] [data-rd="add"]`)?.focus({ preventScroll: true }); toast(t('Added to your data as {name}.', { name })); return true;
   }
@@ -148,14 +154,14 @@ export function initReader({ host, t, toast, table, show }) {
     }
     const b = e.target.closest('[data-rd]'); if (b) ACT[b.dataset.rd](b);
   });
-  host.addEventListener('input', e => { const d = e.target.dataset, v = e.target.value; if ('study' in d) study = v; if (!form) return; if (d.f && d.f !== 'outcome') { form[d.f] = v; form.clash = false; } if (d.n) { form.arms[d.n].n = v; const r = get(form.key), x = lines(r)[d.n], el = e.target.closest('.rd-v').querySelector('.pb-n'), g = numbers(x, r); if (g.cell) { if (el) el.outerHTML = box.numbers(g.cell); else e.target.closest('.rd-v').insertAdjacentHTML('afterbegin', box.numbers(g.cell)); } } });
+  host.addEventListener('input', e => { const d = e.target.dataset, v = e.target.value; if ('study' in d) study = v; if (!form) return; if (d.f && d.f !== 'outcome') { form[d.f] = v; form.clash = false; } if (d.n) { form.arms[d.n].n = v; const r = get(form.key), x = lines(r)[d.n], el = e.target.closest('.rd-v').querySelector('.pb-n'), g = numbers(x, r); if (g.cell) { const now = box.numbers(numbersOf(g.cell)); if (el) el.outerHTML = now; else e.target.closest('.rd-v').insertAdjacentHTML('afterbegin', now); } } });
   host.addEventListener('change', e => {
-    const el = e.target, d = el.dataset; if ('only' in d) { only = el.checked; draw(); return $('[data-only]').focus(); } if (d.group) { map[d.group] = el.value; if (form) draw(); return; }
+    const el = e.target, d = el.dataset; if ('auto' in d) { table().setAuto(el.checked); draw(); return $('[data-auto]').focus(); } if ('only' in d) { only = el.checked; draw(); return $('[data-only]').focus(); } if (d.group) { map[d.group] = el.value; if (form) draw(); return; }
     if (d.f === 'outcome') { form.outcome = el.value; form.clash = false; draw(); return $('#rd-out').focus(); }
     // With two groups, choosing one settles the other.
     if (d.arm) { const i = +d.arm, r = get(form.key), arms = usable(r); form.arms[i].to = el.value; form.clash = false; const o = 1 - i; if (arms.length === 2 && p().arms.length === 2 && el.value && !arms[o].arm && !form.arms[o].to) form.arms[o].to = p().arms.find(a => a.id !== el.value).id; draw(); $(`[data-arm="${i}"]`).focus(); }
   });
   host.addEventListener('keydown', e => { if (e.key === 'Escape' && form) { e.preventDefault(); ACT.no(); } if (e.key === 'Enter' && form && e.target.matches('.rd-f input') && !e.isComposing) { e.preventDefault(); ACT.ok(); } });
 
-  return { start, step(n) { step = n; if (!pages) draw(); }, read, stop() { doc = pages = res = null; host.hidden = true; host.innerHTML = ''; }, redraw: draw, refresh() { if (doc && pages && !form) draw(); }, found: () => ({ res, text, study, map, about }) };
+  return { start, step(n) { step = n; if (!pages) draw(); }, read, stop() { doc = pages = res = null; host.hidden = true; host.innerHTML = ''; }, redraw: draw, refresh() { if (doc && pages && (!form || drawn !== table().auto())) draw(); }, found: () => ({ res, text, study, map, about }) };
 }

@@ -5,12 +5,13 @@
 //   One for each outcome and each arm compared with the control. c is null when there is one arm.
 //   use: whether the row goes into the analysis. A study counts once; when it has several rows, the one
 //   marked in the table (row.use) is taken, else the first.
-//   why: what keeps a row out: 'time' (another row of the study is used), 'missing', 'unread', 'sd0', 'small', 'events' or 'limits'
+//   why: what keeps a row out: 'time' (another row of the study is used), 'convert' (still as the paper prints it), 'missing', 'unread', 'sd0', 'small', 'events' or 'limits'
 // opts: { arm: an arm's name for the reader, t: translate, control: the arm to compare with, subgroup: a study detail }
 import { KEYS, same, armOf, filled, refOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { CHECKS, runChecks, rIn } from './checks.js';
 import { change } from './convert.js';
+import { waiting, rawText } from './printed.js';
 import { modelCode, defaultsFor, KEEP_META8 } from './scenarios.js';
 
 export const RS = [0.2, 0.5, 0.8];
@@ -21,6 +22,7 @@ const num = (raw, k) => { const x = readNumber(raw ?? '', k === 'n' || k === 'ev
 const opt = o => ({ arm: a => a.name, t: fill, control: null, subgroup: '', ...o });
 
 const problem = (c, kind) => {
+  if (waiting(c)) return 'convert';
   const v = {}; for (const k of KEYS[kind]) { const raw = String(c?.[k] ?? '').trim(); if (!raw) return 'missing'; v[k] = num(raw, k); if (v[k] === null) return 'unread'; }
   if (kind === 'ratio') return Object.values(v).some(x => x <= 0) ? 'unread' : v.lower >= v.upper || v.est < v.lower || v.est > v.upper ? 'limits' : null;
   if (!Number.isInteger(v.n) || v.n < 1 || v.sd < 0 || v.event < 0 || (kind === 'event' && !Number.isInteger(v.event))) return 'unread';
@@ -83,7 +85,7 @@ function record(p, a, r, flags, o) {
   const both = of => { const l = arms.map(of).map(plain); return l.length === 1 || l[0] === l[1] ? l[0] : arms.map((x, i) => l[i] && `${plain(arm(x))}: ${l[i]}`).filter(Boolean).join('; '); };
   const mine = flags.filter(f => f.cells.some(c => c[0] === r.row.id && (!c[1] || arms.some(x => x.id === c[1])))).map(f => `${t(CHECKS[f.code].title)}: ${t(...f.text)}${f.kept ? ` ${t('Kept: {reason}', { reason: f.kept })}` : ''}`);
   const odd = arms.flatMap(x => KEYS[a.outcome.kind].map(k => cell(x)[k]).filter((raw, i) => raw && num(raw, KEYS[a.outcome.kind][i]) === null)); if (odd.length) mine.push(t('Not read, left empty: {list}', { list: odd.join('; ') }));
-  const out = { outcome: a.label, timepoint: plain(r.time), comparison: a.comparison, studlab: plain(r.study), ...(a.outcome.sm ? { sm: a.outcome.sm } : {}), ...numbers(a, r.row), subgroup: group(p, r.study, o.subgroup, t), analysis: r.use,
+  const out = { outcome: a.label, timepoint: plain(r.time), comparison: a.comparison, studlab: plain(r.study), ...(a.outcome.sm ? { sm: a.outcome.sm } : {}), ...numbers(a, r.row), subgroup: group(p, r.study, o.subgroup, t), analysis: r.use, ...(arms.some(x => cell(x).raw) ? { as_printed: both(x => (cell(x).raw ? rawText(cell(x).raw, t) : '')) } : {}),
     method: both(x => src(x).how || src(x).by), r_used: both(x => (a.outcome.kind === 'mean' ? src(x).r || rIn(`${src(x).how || ''} ${src(x).quote || ''}`) || '' : '')), flags: mine.map(plain).join(' | '),
     source: both(x => [src(x).page && t('p. {n}', { n: src(x).page }), src(x).place, src(x).quote && `"${src(x).quote}"`].filter(Boolean).join(', ')) };
   if (varies(a)) for (const v of RS) { const n = numbers(a, r.row, v); for (const k of COLS[a.scn]) if (/^sd/.test(k)) out[`${k}_r${v}`] = n[k]; }
@@ -91,8 +93,9 @@ function record(p, a, r, flags, o) {
 }
 const records = (p, o) => { const flags = runChecks(p, o); return analyses(p, o).map(a => ({ a, list: a.rows.map(r => record(p, a, r, flags, o)) })); };
 const INFO = ['subgroup', 'analysis', 'method', 'r_used', 'flags', 'source'];
+const printed = all => (all.some(r => 'as_printed' in r) ? ['as_printed'] : []);
 const extras = all => [...new Set(all.flatMap(Object.keys))].filter(k => /_r0/.test(k));
-const columns = (all, scns) => ['outcome', 'timepoint', 'comparison', 'studlab', ...(scns.includes('generic') ? ['sm'] : []), ...ORDER.filter(k => scns.some(s => COLS[s].includes(k))), ...extras(all), ...INFO];
+const columns = (all, scns) => ['outcome', 'timepoint', 'comparison', 'studlab', ...(scns.includes('generic') ? ['sm'] : []), ...ORDER.filter(k => scns.some(s => COLS[s].includes(k))), ...extras(all), ...printed(all), ...INFO];
 
 // ---- CSV: one long table. Blank means no value.
 export function toCSV(p, opts) {
@@ -134,7 +137,7 @@ export function toXLSX(p, opts) {
   for (const { a, list } of l) {
     const rows = list.filter(r => r.analysis); if (!rows.length) continue;
     const many = l.filter(x => x.a.outcome === a.outcome).length > 1;
-    tabs.push([name(many ? `${a.comparison} ${a.label}` : a.label), grid(['studlab', ...(a.outcome.sm ? ['sm'] : []), ...COLS[a.scn], ...extras(rows), ...(o.subgroup ? ['subgroup'] : []), 'timepoint', 'method', 'r_used', 'flags', 'source'], rows)]);
+    tabs.push([name(many ? `${a.comparison} ${a.label}` : a.label), grid(['studlab', ...(a.outcome.sm ? ['sm'] : []), ...COLS[a.scn], ...extras(rows), ...printed(rows), ...(o.subgroup ? ['subgroup'] : []), 'timepoint', 'method', 'r_used', 'flags', 'source'], rows)]);
   }
   const all = l.flatMap(x => x.list);
   tabs.push([last[0], grid(columns(all, l.map(x => x.a.scn)), all)], [last[1], [['studlab', ...p.fields], ...p.studies.map(s => [s.name, ...p.fields.map(f => s.info[f] || null)])]]);

@@ -532,9 +532,9 @@ en: PDF Reader lists the results it finds in a paper’s tables and sentences, a
 tr: PDF Okuyucu, makalenin tablolarında ve cümlelerinde bulduğu sonuçları listeler ve hiçbir tabloda olmayanları işaretler. Hangilerini ekleyeceğinizi siz seçersiniz; her sonuç, kaynağı olarak sayfasını saklar. Sabit kurallarla okur ve yanılabilir: daha önce görmediği 52 makalede tablo hücrelerinin %81’ini doğru okudu. Taranmış sayfaları okuyamaz.
 ar: يعرض قارئ PDF النتائج التي يجدها في جداول الورقة وجملها، ويضع علامة على ما لا يرد في أي جدول. تختار أنت ما تضيفه، وتحتفظ كل نتيجة بصفحتها مصدرًا لها. وهو يقرأ بقواعد ثابتة وقد يخطئ: ففي 52 ورقة لم يرها من قبل، قرأ 81% من خلايا الجداول قراءة صحيحة. ولا يستطيع قراءة الصفحات الممسوحة ضوئيًا.
 
-en: What to do: before you add a result, check in the paper which group and time point it belongs to, whether ± means SD or SE, and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.
-tr: Ne yapmalı: bir sonucu eklemeden önce hangi gruba ve zaman noktasına ait olduğunu, ± işaretinin SS mi SH mi gösterdiğini ve kaç kişinin analiz edildiğini makaleden kontrol edin. Bu sayı, randomize edilenlerden az olabilir. Gereken bir sonuç yoksa yazarlara sorun.
-ar: ما العمل: قبل أن تضيف نتيجة، تحقق في الورقة من المجموعة والنقطة الزمنية اللتين تنتمي إليهما، وهل تعني ± الانحراف المعياري أم الخطأ المعياري، وكم شخصًا شمله التحليل. فقد يكون العدد أقل ممن وُزّعوا عشوائيًا. وإذا غابت نتيجة تحتاجها فاسأل المؤلفين.
+en: What to do: before you add a result, check in the paper which group and time point it belongs to, whether the number beside it is an SD, an SE or the quartiles (IQR), and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.
+tr: Ne yapmalı: bir sonucu eklemeden önce hangi gruba ve zaman noktasına ait olduğunu, yanındaki sayının SS mi, SH mi yoksa çeyrekler (IQR) mi olduğunu ve kaç kişinin analiz edildiğini makaleden kontrol edin. Bu sayı, randomize edilenlerden az olabilir. Gereken bir sonuç yoksa yazarlara sorun.
+ar: ما العمل: قبل أن تضيف نتيجة، تحقق في الورقة من المجموعة والنقطة الزمنية اللتين تنتمي إليهما، وهل الرقم المجاور لها هو الانحراف المعياري أم الخطأ المعياري أم الربيعان (IQR)، وكم شخصًا شمله التحليل. فقد يكون العدد أقل ممن وُزّعوا عشوائيًا. وإذا غابت نتيجة تحتاجها فاسأل المؤلفين.
 
 en: Reading numbers off a graph
 tr: Grafikten sayı okumak
@@ -763,3 +763,176 @@ ar: أيام التغيّب عن العمل مع التثقيف حول الرب�
 en: Median (IQR)
 tr: Medyan (IQR)
 ar: الوسيط (IQR)
+
+# Notes on correlations, event rates and the Baujat, Galbraith and L’Abbé plots (December 2026)
+en: Pooling correlations
+tr: Korelasyonları havuzlamak
+ar: تجميع الارتباطات
+
+en: How strongly two things go together, and why Fisher’s z.
+tr: İki şeyin ne kadar güçlü bir şekilde birlikte değiştiği ve neden Fisher z.
+ar: مدى قوة ارتباط شيئين، ولماذا فيشر z.
+
+en: A correlation (r) says how closely two measurements go together in the same people. It runs from −1 to 1, and 0 means that they do not rise or fall together in a straight line. Cohen’s rough guide calls 0.1 small, 0.3 medium and 0.5 large, but what counts as large depends on the question.
+tr: Korelasyon (r), aynı kişilerde iki ölçümün ne kadar birlikte değiştiğini söyler. −1 ile 1 arasındadır; 0, ikisinin bir doğru boyunca birlikte artıp azalmadığı anlamına gelir. Cohen’in kaba ölçütü 0,1’e küçük, 0,3’e orta, 0,5’e büyük der; ama neyin büyük sayılacağı soruya bağlıdır.
+ar: يبيّن الارتباط (r) مدى تلازم قياسين لدى الأشخاص أنفسهم. يتراوح بين −1 و1، ويعني الصفر أنهما لا يرتفعان أو ينخفضان معًا على خط مستقيم. ويصف دليل كوهين التقريبي 0.1 بأنه صغير و0.3 بأنه متوسط و0.5 بأنه كبير، لكن ما يُعد كبيرًا يعتمد على السؤال.
+
+en: Pooled turns each r into Fisher’s z, pools the z values and turns the result back into r. The reason is that the standard error of r depends on r itself: a strong correlation looks more precise than a weak one from the same number of people. The standard error of z depends only on the number of people. That is also why Pooled runs no funnel plot test on untransformed correlations.
+tr: Pooled her r değerini Fisher z’ye çevirir, z değerlerini havuzlar ve sonucu yeniden r’ye çevirir. Bunun nedeni, r’nin standart hatasının r’nin kendisine bağlı olmasıdır: aynı sayıda kişiyle güçlü bir korelasyon, zayıf olandan daha kesin görünür. z’nin standart hatası ise yalnızca kişi sayısına bağlıdır. Pooled’ın dönüştürülmemiş korelasyonlarda huni grafiği testi çalıştırmaması da bu yüzdendir.
+ar: يحوّل Pooled كل r إلى فيشر z، ويجمّع قيم z، ثم يعيد النتيجة إلى r. والسبب أن الخطأ المعياري للارتباط r يعتمد على r نفسه: فالارتباط القوي يبدو أدق من الضعيف مع العدد نفسه من الأشخاص. أما الخطأ المعياري لقيمة z فيعتمد على عدد الأشخاص فقط. ولهذا أيضًا لا يشغّل Pooled اختبار مخطط القمع على الارتباطات دون تحويل.
+
+en: What to do: enter r and the number of people for each study, and keep Fisher’s z unless your protocol says otherwise. Pool one kind of correlation, and leave out values that were adjusted for other factors. If a questionnaire scores in the opposite direction from the others, change the sign of its r. A correlation does not show that one thing causes the other.
+tr: Ne yapmalı: her çalışma için r’yi ve kişi sayısını girin; protokolünüz başka bir şey söylemiyorsa Fisher z’yi değiştirmeyin. Tek bir korelasyon türünü havuzlayın ve başka etkenlere göre düzeltilmiş değerleri dışarıda bırakın. Bir anket diğerlerinin tersi yönde puanlanıyorsa r’sinin işaretini değiştirin. Korelasyon, birinin diğerine neden olduğunu göstermez.
+ar: ما العمل: أدخل r وعدد الأشخاص لكل دراسة، وأبقِ على فيشر z ما لم ينص بروتوكولك على غيره. اجمع نوعًا واحدًا من الارتباط، واستبعد القيم المعدّلة وفق عوامل أخرى. وإذا كان أحد الاستبيانات يُحسب في اتجاه معاكس لغيره، فغيّر إشارة r الخاصة به. ولا يُثبت الارتباط أن أحد الأمرين يسبّب الآخر.
+
+en: This study has 771 people, so its interval is narrow.
+tr: Bu çalışmada 771 kişi var, bu yüzden aralığı dar.
+ar: تضم هذه الدراسة 771 شخصًا، لذا تكون فترتها ضيقة.
+
+en: This one has 55 people, so its interval is wide.
+tr: Bunda 55 kişi var, bu yüzden aralığı geniş.
+ar: وتضم هذه 55 شخصًا، لذا تكون فترتها واسعة.
+
+en: The pooled correlation is 0.15. It is small, but its interval, 0.09 to 0.21, leaves out 0, which means no correlation.
+tr: Havuzlanmış korelasyon 0,15. Küçük, ama 0,09 ile 0,21 arasındaki aralığı, korelasyon olmadığı anlamına gelen 0’ı dışarıda bırakıyor.
+ar: الارتباط المجمّع 0.15. وهو صغير، لكن فترته، من 0.09 إلى 0.21، لا تشمل الصفر الذي يعني عدم وجود ارتباط.
+
+en: How conscientious people are and whether they take their medication as prescribed, 16 studies (Molloy et al., Annals of Behavioral Medicine 2014).
+tr: İnsanların sorumluluk düzeyi ve ilaçlarını önerildiği gibi alıp almadıkları, 16 çalışma (Molloy ve ark., Annals of Behavioral Medicine 2014).
+ar: مدى يقظة الضمير لدى الأشخاص وتناولهم الدواء كما وُصف، 16 دراسة (Molloy وآخرون، Annals of Behavioral Medicine 2014).
+
+en: Event rates and time at risk
+tr: Olay hızları ve risk altındaki süre
+ar: معدلات الأحداث والزمن تحت الخطر
+
+en: When people are followed for different lengths of time.
+tr: Kişiler farklı sürelerle izlendiğinde.
+ar: عندما تختلف مدة متابعة الأشخاص.
+
+en: A risk counts the people who had an event. A rate counts the events and divides them by the time people were followed, such as 4 infections per 1,000 catheter days. Use a rate when follow-up differs between people or groups, or when the same person can have the event more than once.
+tr: Risk, olay yaşayan kişileri sayar. Hız ise olayları sayar ve kişilerin izlendiği süreye böler; örneğin 1.000 kateter gününde 4 enfeksiyon. İzlem süresi kişiler ya da gruplar arasında farklıysa veya aynı kişi olayı birden çok kez yaşayabiliyorsa hız kullanın.
+ar: يحسب الخطر عدد الأشخاص الذين وقع لهم الحدث. أما المعدل فيحسب عدد الأحداث ويقسمه على زمن متابعة الأشخاص، مثل 4 حالات عدوى لكل 1000 يوم قسطرة. استخدم المعدل عندما تختلف مدة المتابعة بين الأشخاص أو المجموعات، أو عندما يمكن أن يتكرر الحدث لدى الشخص نفسه.
+
+en: With two groups, Pooled pools the incidence rate ratio: the rate in one group divided by the rate in the other. The unit of time cancels out, so one study can count in days and another in years. A rate difference, or the rate of a single group, keeps its unit, so every study must use the same one.
+tr: İki grup varsa Pooled insidans hızı oranını havuzlar: bir gruptaki hızın diğer gruptaki hıza bölümü. Zaman birimi sadeleşir; bu yüzden bir çalışma gün, bir başkası yıl kullanabilir. Hız farkı ya da tek bir grubun hızı ise birimini korur, bu yüzden bütün çalışmalar aynı birimi kullanmalıdır.
+ar: مع مجموعتين يجمّع Pooled نسبة معدلات الحدوث: المعدل في إحدى المجموعتين مقسومًا على المعدل في الأخرى. تُختصر وحدة الزمن، لذا يمكن لدراسة أن تحسب بالأيام ولأخرى أن تحسب بالسنوات. أما فرق المعدلات أو معدل مجموعة واحدة فيحتفظ بوحدته، لذا يجب أن تستخدم كل الدراسات الوحدة نفسها.
+
+en: A rate treats 100 people followed for 1 year like 10 people followed for 10 years. That is fair only if the risk stays about the same over time. A study with no events in either group says nothing about a ratio, but the random-effects result still counts it, with half an event added to each group. Pooled warns you when your table has such a study.
+tr: Hız, 1 yıl izlenen 100 kişiyle 10 yıl izlenen 10 kişiyi aynı sayar. Bu ancak risk zaman içinde aşağı yukarı aynı kalıyorsa doğrudur. İki grubunda da olay olmayan bir çalışma oran hakkında bir şey söylemez; ama rastgele etkiler sonucu onu yine de her gruba yarım olay ekleyerek sayar. Tablonuzda böyle bir çalışma varsa Pooled sizi uyarır.
+ar: يساوي المعدل بين 100 شخص تمت متابعتهم سنة واحدة و10 أشخاص تمت متابعتهم 10 سنوات. ولا يكون هذا منصفًا إلا إذا بقي الخطر ثابتًا تقريبًا مع الزمن. والدراسة التي لا أحداث في أيٍّ من مجموعتيها لا تدل على شيء بشأن النسبة، لكن نتيجة التأثيرات العشوائية تحتسبها مع ذلك بإضافة نصف حدث إلى كل مجموعة. وينبهك Pooled إذا احتوى جدولك على دراسة كهذه.
+
+en: What to do: take the number of events and the total time at risk of each group from the paper. The number of people is not the time at risk. If people can have several events, do not enter the number of events as if it were the number of people who had one. Say in your methods which unit of time you used.
+tr: Ne yapmalı: her grubun olay sayısını ve risk altındaki toplam süresini makaleden alın. Kişi sayısı, risk altındaki süre değildir. Kişiler birden çok olay yaşayabiliyorsa olay sayısını, olay yaşayan kişi sayısıymış gibi girmeyin. Hangi zaman birimini kullandığınızı yöntemlerde belirtin.
+ar: ما العمل: خذ من الورقة عدد الأحداث وإجمالي الزمن تحت الخطر لكل مجموعة. فعدد الأشخاص ليس هو الزمن تحت الخطر. وإذا أمكن أن يقع للشخص أكثر من حدث، فلا تدخل عدد الأحداث كأنه عدد الأشخاص الذين وقع لهم حدث. واذكر في قسم الطرق وحدة الزمن التي استخدمتها.
+
+en: Each line is one person, for as long as they were followed. This one was followed for 2 years.
+tr: Her çizgi bir kişidir ve izlendiği süre kadar uzundur. Bu kişi 2 yıl izlendi.
+ar: كل خط شخص واحد، وطوله مدة متابعته. وقد تمت متابعة هذا الشخص سنتين.
+
+en: A dot is an event. This person had two, and both count.
+tr: Her nokta bir olaydır. Bu kişi iki olay yaşadı ve ikisi de sayılır.
+ar: كل نقطة حدث. وقع لهذا الشخص حدثان، وكلاهما محسوب.
+
+en: All together, 3 events in 15 years of follow-up: 20 per 100 person-years.
+tr: Toplamda 15 yıllık izlemde 3 olay: 100 kişi-yılı başına 20.
+ar: في المجموع 3 أحداث في 15 سنة من المتابعة: 20 لكل 100 سنة-شخص.
+
+en: Drawn to show the idea. A real result: in nine trials there were 4.3 bloodstream infections per 1,000 days with standard catheters, and the rate ratio for anti-infective catheters was 0.67, 95% CI 0.43 to 1.05 (Niel-Weise et al., Journal of Hospital Infection 2008).
+tr: Fikri göstermek için çizilmiştir. Gerçek bir sonuç: dokuz çalışmada standart kateterlerle 1.000 günde 4,3 kan dolaşımı enfeksiyonu görüldü; anti-enfektif kateterler için hız oranı 0,67 idi, %95 GA 0,43 – 1,05 (Niel-Weise ve ark., Journal of Hospital Infection 2008).
+ar: رُسم لتوضيح الفكرة. نتيجة حقيقية: في تسع تجارب بلغ المعدل 4.3 حالة عدوى في مجرى الدم لكل 1000 يوم مع القساطر القياسية، وكانت نسبة المعدلات للقساطر المضادة للعدوى 0.67، فترة الثقة 95% من 0.43 إلى 1.05 (Niel-Weise وآخرون، Journal of Hospital Infection 2008).
+
+en: When I² is high, the Baujat plot helps you find out where the heterogeneity comes from. Each dot is a study. The further right it is, the more it adds to the heterogeneity. The higher it is, the more the pooled result changes when you leave that study out.
+tr: I² yüksek olduğunda Baujat grafiği heterojenliğin nereden geldiğini bulmanıza yardım eder. Her nokta bir çalışmadır. Ne kadar sağdaysa heterojenliğe o kadar çok katkı yapar. Ne kadar yukarıdaysa, o çalışmayı çıkardığınızda havuzlanmış sonuç o kadar çok değişir.
+ar: عندما تكون I² مرتفعة، يساعدك مخطط بوجا على معرفة مصدر عدم التجانس. كل نقطة دراسة. وكلما اتجهت يمينًا زاد إسهامها في عدم التجانس، وكلما ارتفعت زاد تغيّر النتيجة المجمّعة عند استبعاد تلك الدراسة.
+
+en: A study can be far to the right for two reasons: its result is far from the pooled one, or it is so precise that even a modest difference counts. A study near the top right does both things, so look at it first. Some study is always the furthest out, so the plot alone does not show that anything is wrong with it.
+tr: Bir çalışma iki nedenle çok sağda olabilir: sonucu havuzlanmış sonuçtan uzaktır ya da o kadar kesindir ki orta büyüklükte bir fark bile önem kazanır. Sağ üste yakın bir çalışma ikisini birden yapar: hem heterojenliği artırır hem sonucu değiştirir; bu yüzden önce ona bakın. Her zaman en dışta kalan bir çalışma vardır; bu nedenle grafik tek başına o çalışmada bir sorun olduğunu göstermez.
+ar: قد تقع الدراسة في أقصى اليمين لسببين: أن نتيجتها بعيدة عن النتيجة المجمّعة، أو أنها دقيقة إلى حد أن الفرق المتوسط نفسه يصبح مؤثرًا. والدراسة القريبة من أعلى اليمين تفعل الأمرين معًا: تزيد عدم التجانس وتغيّر النتيجة، فابدأ بها. وهناك دائمًا دراسة هي الأبعد، لذا لا يُظهر المخطط وحده أن فيها خللًا.
+
+en: What to do: open the papers of the studies that stand out. Check the numbers you entered, then compare the patients, doses, follow-up and risk of bias with the other studies. Do not remove a study only because of this plot. If you have another reason to leave it out, show the result with and without it.
+tr: Ne yapmalı: öne çıkan çalışmaların makalelerini açın. Önce girdiğiniz sayıları kontrol edin, sonra hastaları, dozları, izlem süresini ve yanlılık riskini diğer çalışmalarla karşılaştırın. Bir çalışmayı yalnızca bu grafiğe bakarak çıkarmayın. Çıkarmak için başka bir nedeniniz varsa sonucu hem onunla hem onsuz gösterin.
+ar: ما العمل: افتح أوراق الدراسات البارزة. تحقق أولًا من الأرقام التي أدخلتها، ثم قارن المرضى والجرعات والمتابعة وخطر التحيّز بالدراسات الأخرى. ولا تستبعد دراسة بسبب هذا المخطط وحده. وإذا كان لديك سبب آخر لاستبعادها، فاعرض النتيجة معها ومن دونها.
+
+en: This study adds almost half of the heterogeneity, because it is very precise. Leaving it out changes little.
+tr: Bu çalışma çok kesin olduğu için heterojenliğin neredeyse yarısı ondan geliyor. Çıkarılması sonucu az değiştiriyor.
+ar: تسهم هذه الدراسة بنحو نصف عدم التجانس لأنها دقيقة جدًا. واستبعادها لا يغيّر إلا القليل.
+
+en: Leaving out this study changes the pooled result the most.
+tr: Havuzlanmış sonucu en çok bu çalışmanın çıkarılması değiştiriyor.
+ar: استبعاد هذه الدراسة هو أكثر ما يغيّر النتيجة المجمّعة.
+
+en: This study does both: it adds a lot to the heterogeneity and moves the result. Look at it first.
+tr: Bu çalışma ikisini birden yapıyor: heterojenliğe çok katkı veriyor ve sonucu değiştiriyor. Önce buna bakın.
+ar: هذه الدراسة تفعل الأمرين: تسهم كثيرًا في عدم التجانس وتغيّر النتيجة. ابدأ بها.
+
+en: Left to right: what the study adds to the heterogeneity. Bottom to top: how much the result changes without it. Days in hospital after a stroke, nine studies (Normand, Statistics in Medicine 1999).
+tr: Soldan sağa: çalışmanın heterojenliğe katkısı. Aşağıdan yukarıya: o olmadan sonucun ne kadar değiştiği. İnme sonrası hastanede geçen günler, dokuz çalışma (Normand, Statistics in Medicine 1999).
+ar: من اليسار إلى اليمين: إسهام الدراسة في عدم التجانس. ومن الأسفل إلى الأعلى: مقدار تغيّر النتيجة من دونها. أيام الإقامة في المستشفى بعد السكتة الدماغية، تسع دراسات (Normand، Statistics in Medicine 1999).
+
+en: The Galbraith plot, also called a radial plot, shows the studies of your forest plot in another way. Precise studies are on the right. The height is the study’s result divided by its standard error, and the slope of the middle line is the common-effect result. A study that agrees with that result lies close to the line, whatever its size.
+tr: Radyal grafik de denen Galbraith grafiği, orman grafiğinizdeki çalışmaları başka bir biçimde gösterir. Kesin çalışmalar sağdadır. Yükseklik, çalışmanın sonucunun standart hatasına bölümüdür; ortadaki çizginin eğimi ortak etki sonucudur. Bu sonuçla uyuşan bir çalışma, büyüklüğü ne olursa olsun çizgiye yakındır.
+ar: يعرض مخطط غالبريث، ويسمّى أيضًا المخطط الشعاعي، دراسات مخطط الغابة بطريقة أخرى. الدراسات الدقيقة على اليمين. والارتفاع هو نتيجة الدراسة مقسومة على خطئها المعياري، وميل الخط الأوسط هو نتيجة التأثير المشترك. والدراسة التي تتفق مع هذه النتيجة تقع قرب الخط مهما كان حجمها.
+
+en: The two dashed lines leave room for chance. If the studies differed only by chance, about 1 in 20 would lie outside them. When many more do, the studies really differ, and the plot shows you which ones.
+tr: İki kesikli çizgi şansa pay bırakır. Çalışmalar yalnızca şans nedeniyle farklı olsaydı yaklaşık 20’de 1’i bu çizgilerin dışında kalırdı. Çok daha fazlası dışarıdaysa çalışmalar gerçekten farklıdır ve grafik hangileri olduğunu gösterir.
+ar: يترك الخطان المتقطعان مجالًا للصدفة. فلو اختلفت الدراسات بالصدفة وحدها لوقعت دراسة واحدة تقريبًا من كل 20 خارجهما. وعندما يزيد العدد على ذلك كثيرًا، فالدراسات مختلفة حقًا، ويبيّن لك المخطط أيها.
+
+en: What to do: count the studies outside the lines and read those papers again, as with the Baujat plot. Being outside is not a mistake, and it is no reason to remove a study. Report I² and τ² as well, because the plot does not replace them.
+tr: Ne yapmalı: çizgilerin dışındaki çalışmaları sayın ve Baujat grafiğinde olduğu gibi makalelerini yeniden okuyun. Dışarıda olmak bir hata değildir ve bir çalışmayı çıkarmak için neden değildir. I² ve τ²’yi de bildirin, çünkü grafik onların yerini tutmaz.
+ar: ما العمل: عُدّ الدراسات الواقعة خارج الخطين وأعد قراءة أوراقها، كما في مخطط بوجا. فالوقوع في الخارج ليس خطأً، وليس سببًا لاستبعاد دراسة. واذكر I² وτ² أيضًا، لأن المخطط لا يحل محلهما.
+
+en: The middle line is the common-effect result.
+tr: Ortadaki çizgi ortak etki sonucudur.
+ar: الخط الأوسط هو نتيجة التأثير المشترك.
+
+en: If only chance made the studies differ, about 95 of 100 would lie between the dashed lines.
+tr: Çalışmaları yalnızca şans farklı kılsaydı 100 çalışmanın yaklaşık 95’i kesikli çizgilerin arasında kalırdı.
+ar: لو كانت الصدفة وحدها سبب اختلاف الدراسات لوقع نحو 95 من كل 100 بين الخطين المتقطعين.
+
+en: This study is far below the lines. With specialist care its patients went home 55 days earlier. The common-effect result is only 3 to 4 days.
+tr: Bu çalışma çizgilerin çok altında. Hastaları uzmanlaşmış bakımla 55 gün daha erken eve döndü. Ortak etki sonucu ise yalnızca 3–4 gün.
+ar: تقع هذه الدراسة أسفل الخطين بكثير. فقد عاد مرضاها إلى منازلهم قبل غيرهم بـ 55 يومًا مع الرعاية المتخصصة، بينما نتيجة التأثير المشترك 3 إلى 4 أيام فقط.
+
+en: The most precise study is furthest right. It is above the lines, because it found almost no difference.
+tr: En kesin çalışma en sağdadır. Neredeyse hiç fark bulmadığı için çizgilerin üstündedir.
+ar: أدق دراسة هي الأبعد إلى اليمين. وتقع فوق الخطين لأنها لم تجد فرقًا يُذكر.
+
+en: Six of the nine studies lie outside the lines, so chance alone does not explain the differences. Days in hospital after a stroke (Normand, Statistics in Medicine 1999).
+tr: Dokuz çalışmanın altısı çizgilerin dışında; demek ki farkları yalnızca şans açıklamıyor. İnme sonrası hastanede geçen günler (Normand, Statistics in Medicine 1999).
+ar: تقع ست من الدراسات التسع خارج الخطين، لذا لا تفسّر الصدفة وحدها الاختلافات. أيام الإقامة في المستشفى بعد السكتة الدماغية (Normand، Statistics in Medicine 1999).
+
+en: The L’Abbé plot is for two groups with events. Each circle is a study: read its event rate in the control group along the bottom, and in the treatment group up the side. Larger circles carry more weight. On the diagonal both groups did equally well. Below it, the event was less common with the treatment.
+tr: L’Abbé grafiği, olay sayıları olan iki grup içindir. Her daire bir çalışmadır: kontrol grubundaki olay oranını alt eksenden, tedavi grubundakini yan eksenden okuyun. Büyük dairelerin ağırlığı daha fazladır. Köşegen üzerinde iki grup aynı durumdadır. Altında, olay tedaviyle daha seyrek görülmüştür.
+ar: مخطط لابيه مخصص لمجموعتين مع أحداث. كل دائرة دراسة: اقرأ معدل الأحداث في المجموعة الضابطة على المحور السفلي، وفي مجموعة العلاج على المحور الجانبي. والدوائر الأكبر أثقل وزنًا. وعلى القطر تتساوى المجموعتان، وتحته كان الحدث أقل شيوعًا مع العلاج.
+
+en: The plot shows how much the studies differ in how common the event was, and whether the effect stays the same. If the circles follow the line of the pooled result from left to right, it does. The line is straight for a risk ratio and curved for an odds ratio.
+tr: Grafik, olayın sıklığının çalışmalar arasında ne kadar değiştiğini ve etkinin aynı kalıp kalmadığını gösterir. Daireler soldan sağa havuzlanmış sonucun çizgisini izliyorsa etki aynı kalıyordur. Bu çizgi risk oranında düz, odds oranında eğridir.
+ar: يبيّن المخطط مدى اختلاف الدراسات في شيوع الحدث، وهل يبقى التأثير نفسه. فإذا تبعت الدوائر خط النتيجة المجمّعة من اليسار إلى اليمين فهو كذلك. ويكون الخط مستقيمًا مع نسبة الخطر ومنحنيًا مع نسبة الأرجحية.
+
+en: What to do: use the plot to look, not to prove. Be careful when the benefit seems larger where the event is more common. Chance alone can produce that pattern, because the control group’s rate is part of both numbers. For the same reason, do not use the control group’s rate as the covariate in a meta-regression.
+tr: Ne yapmalı: grafiği kanıtlamak için değil, bakmak için kullanın. Olayın daha sık olduğu yerde yarar daha büyük görünüyorsa dikkatli olun. Bu örüntü yalnızca şansla da ortaya çıkabilir, çünkü kontrol grubunun oranı iki sayının da içindedir. Aynı nedenle kontrol grubunun oranını meta-regresyonda kovaryat olarak kullanmayın.
+ar: ما العمل: استخدم المخطط للنظر لا للإثبات. وكن حذرًا عندما تبدو الفائدة أكبر حيث يكون الحدث أكثر شيوعًا. فقد تُنتج الصدفة وحدها هذا النمط، لأن معدل المجموعة الضابطة جزء من الرقمين معًا. وللسبب نفسه لا تستخدم معدل المجموعة الضابطة متغيرًا مصاحبًا في الانحدار التلوي.
+
+en: On the dashed diagonal the death rate is the same in both groups.
+tr: Kesikli köşegen üzerinde ölüm oranı iki grupta aynıdır.
+ar: على القطر المتقطع يتساوى معدل الوفاة في المجموعتين.
+
+en: The line of the pooled result, a risk ratio of 0.81. It lies below the diagonal, so fewer patients died with steroids.
+tr: Havuzlanmış sonucun çizgisi: risk oranı 0,81. Köşegenin altındadır; yani steroidle daha az hasta öldü.
+ar: خط النتيجة المجمّعة، وهي نسبة خطر 0.81. يقع تحت القطر، أي إن الوفيات كانت أقل مع الستيرويدات.
+
+en: The largest trial, RECOVERY: 41% died without steroids and 29% with them.
+tr: En büyük çalışma olan RECOVERY: steroid verilmeyenlerin %41’i, verilenlerin %29’u öldü.
+ar: أكبر تجربة، RECOVERY: توفي 41% دون ستيرويدات و29% معها.
+
+en: A trial of only 29 patients. With so few, chance can move the circle a long way.
+tr: Yalnızca 29 hastalı bir çalışma. Bu kadar az hastayla şans, daireyi çok uzağa taşıyabilir.
+ar: تجربة من 29 مريضًا فقط. ومع هذا العدد القليل قد تُبعد الصدفة الدائرة كثيرًا.
+
+en: Left to right: deaths without steroids. Bottom to top: deaths with steroids. Critically ill COVID-19 patients, seven trials (WHO REACT, JAMA 2020).
+tr: Soldan sağa: steroid verilmeyenlerde ölüm. Aşağıdan yukarıya: steroid verilenlerde ölüm. Kritik durumdaki COVID-19 hastaları, yedi çalışma (WHO REACT, JAMA 2020).
+ar: من اليسار إلى اليمين: الوفيات دون ستيرويدات. ومن الأسفل إلى الأعلى: الوفيات مع الستيرويدات. مرضى كوفيد-19 ذوو الحالات الحرجة، سبع تجارب (WHO REACT، JAMA 2020).
+
+en: <b>Correlations and rates.</b> These have notes of their own, right after this one.
+tr: <b>Korelasyonlar ve hızlar.</b> Bunların kendi notları var; hemen bundan sonra geliyorlar.
+ar: <b>الارتباطات والمعدلات.</b> لكل منهما ملاحظة خاصة بعد هذه مباشرة.

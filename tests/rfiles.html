@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>R package file checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><h1>R package file checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table>
+<script type="module">
+// The R packages in assets/r/ (made by tools/rfiles/build.mjs) load most of what they need on first use. This checks that
+// each such name still leads to the very function the original package imports, that Matrix stays out until it is needed,
+// and that every package fetched later can be loaded. ?old checks the way back: all packages from the webR project's server.
+import * as N from '../assets/engine.js';
+import PACKAGES from '../assets/r/index.js';
+let pass = 0; const fails = [];
+const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const R = async code => { const r = await N.results(code); if (!r.ok) throw new Error(r.error); return r.value; };
+const list = x => [].concat(x ?? []);
+const loaded = async p => (await R(`isNamespaceLoaded("${p}")`));
+const FIT = 'm <<- meta::metabin(c(4, 6, 3, 62, 33), c(123, 306, 231, 13598, 5069), c(11, 29, 11, 248, 47), c(139, 303, 220, 12867, 5808), sm = "RR", method.tau = "REML", method.random.ci = "HK", prediction = TRUE)';
+
+if (new URLSearchParams(location.search).has('old')) {
+  // As if the site's own files could not be read.
+  const real = window.fetch; window.fetch = (u, ...a) => (/\/assets\/r\/.+(gz|metadata)$/.test(String(u.url || u)) ? Promise.resolve(new Response('', { status: 404 })) : real(u, ...a));
+  await step('the way back', async () => {
+    await N.startEngine(); check('meta comes from the usual library', /start/.test(await R('system.file(package = "meta")')), false);
+    check('and works', (await R(`{ ${FIT}; m$k }`)), 5); check('with its plots', (await N.forestSVG('forest(m)')).ok, true);
+    await N.ensurePackages(['RTSA']); check('and the extra packages', await loaded('RTSA'), true);
+  });
+} else {
+  await step('a normal analysis', async () => {
+    await N.startEngine();
+    check('meta comes from the file', await R('system.file(package = "meta")'), '/usr/lib/R/start/meta');
+    check('as the list says', await R('as.character(packageVersion("meta"))'), PACKAGES.versions.meta.replace('-', '.'));
+    await R(`{ ${FIT}; 1 }`); check('a forest plot', (await N.forestSVG('forest(m)')).ok, true);
+    const extra = []; for (const p of ['Matrix', ...Object.keys(PACKAGES.later)]) if (await loaded(p)) extra.push(p); check('nothing is loaded that it does not need', extra, []);
+    // Until Matrix is loaded, metafor has R's own functions, and Matrix's rankMatrix.
+    check('solve() and the like are R’s own', await R('{ ns <- asNamespace("metafor"); c(identical(get("solve", ns), base::solve), identical(get("diag", ns), base::diag), identical(get("cov2cor", ns), stats::cov2cor), identical(get("which", ns), base::which)) }'), [true, true, true, true]);
+    const ranks = f => R(`{ set.seed(1); f <- ${f}; vapply(list(diag(4), matrix(1, 3, 3), cbind(1, 1:6, 2 * (1:6)), matrix(rnorm(20), 5), matrix(0, 2, 2), matrix(1:6, 2), cbind(rep(1, 5), rnorm(5) * 1e-9)), function(x) as.numeric(f(x)), 0) }`);
+    const mine = await ranks('get("rankMatrix", asNamespace("metafor"))'); check('Matrix is still not loaded', await loaded('Matrix'), false);
+    check('the rank of a matrix', mine, await ranks('Matrix::rankMatrix'));
+  });
+  await step('every package fetched later', async () => { for (const p of Object.keys(PACKAGES.later)) { await R(`{ getOption("pooled.need")("${p}"); loadNamespace("${p}"); 1 }`); check(`${p}: from our file`, await R(`as.character(packageVersion("${p}"))`), PACKAGES.versions[p].replace(/-/g, '.')); } });
+  // NAMESPACE still says what the original imports. readr and xml2 read files Pooled never gives meta; they come from the webR server if asked for.
+  for (const pkg of ['meta', 'metafor', 'netmeta']) await step(pkg, async () => {
+    const bad = await R(`{ ns <- asNamespace("${pkg}"); e <- new.env(); lazyLoad(file.path(system.file(package = "${pkg}"), "R", "${pkg}"), e); n <- 0; seen <- character()
+      # last import first: when two packages export the same name, the later one counts
+      bad <- unlist(lapply(rev(parseNamespaceFile("${pkg}", dirname(system.file(package = "${pkg}")))$imports), function(i) { from <- i[[1]]; if (from %in% c("readr", "xml2")) return(NULL)
+        what <- if (is.list(i)) i[[2]] else { x <- getNamespaceExports(from); x[!startsWith(x, ".__")] }; as <- if (is.list(i) && length(names(what))) names(what) else what
+        unlist(Map(function(w, a) { if (a %in% seen || exists(a, e, inherits = FALSE)) return(NULL); seen <<- c(seen, a); n <<- n + 1; if (!identical(get(a, ns), getExportedValue(from, w))) paste(from, w) }, what, as)) }))
+      list(n = n, bad = as.list(as.character(bad))) }`);
+    check(`${pkg}: many names are looked at`, bad.n > 100, true); check(`${pkg}: each is the original’s`, list(bad.bad), []);
+  });
+}
+document.getElementById('t').innerHTML = ''; for (const f of fails) { const tr = document.createElement('tr'); for (const c of f) { const td = document.createElement('td'); td.textContent = c; tr.append(td); } document.getElementById('t').append(tr); }
+window.pageResult = { pass, fail: fails.length, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;
+</script></body></html>

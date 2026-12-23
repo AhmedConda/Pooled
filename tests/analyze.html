@@ -367,7 +367,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     $('p-show_events').click(); $('p-show_wcol').click(); $('p-show_het').click();
     check('what is not ticked is gone', await plot(left), left);
     for (const k of ['revman', 'jama', 'light', 'meta']) { theme(k); check(`and stays gone under ${k}`, [await plot(left), $('p-show_events').checked], [left, false]); }
-    await choose('continuous', 'MD'); check('the choices follow the data', boxes(), ['show_total', 'show_events', 'show_sd', 'show_effect', 'show_wcol', 'show_het', 'test_overall']);
+    await choose('continuous', 'MD'); check('the choices follow the data', boxes(), ['show_events', 'show_sd', 'show_total', 'show_effect', 'show_wcol', 'show_het', 'test_overall']);
     $('b-col-sub').click(); await wait(300); check('and the subgroups', boxes().includes('show_subtest'), true); $('b-col-sub').click(); await wait(300); check('which can go again', boxes().includes('show_subtest'), false);
     await choose('binary', 'RR'); await show(BCG); await tab('forest'); D.querySelector('[data-reset="data"]').click(); check('Reset shows all of it again', [await plot(all), $('p-show_events').checked], [[true, true, true, true, true], true]);
   });

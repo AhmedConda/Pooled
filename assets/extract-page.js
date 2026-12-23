@@ -20,7 +20,7 @@ const SOURCE = [
 const OUT = { missing: 'numbers are missing', unread: 'a number cannot be read', sd0: 'an SD is 0', small: 'an arm has only 1 person', events: 'more events than people', limits: 'the ratio is not inside its CI' };
 // Three trials from a Cochrane review of teaching adults to manage their asthma: Gibson et al. 2002, CD001117
 // (dat.gibson2002 in R's metadat package). One outcome as means, the other as the number of people.
-const EXAMPLE = [
+export const EXAMPLE = [
   'Study\t\tDays off work for intervention\t\t\tDays off work for control\t\t\n\t\tMean\tSD\tTotal\tMean\tSD\tTotal\nHeard 1999\tLast visit\t2.09\t5.93\t97\t2.66\t4.95\t94\nLahdensuo 1996\tLast visit\t2.8\t9\t56\t4.8\t7.2\t59\nNeri 1996\tLast visit\t2.1\t8\t32\t5.1\t14\t33',
   'Study\t\tAny day off work for intervention\t\tAny day off work for control\t\n\t\tEvent\tTotal\tEvent\tTotal\nHeard 1999\tLast visit\t34\t97\t36\t94\nLahdensuo 1996\tLast visit\t13\t56\t25\t59',
   'Study\tCountry\tDesign\nHeard 1999\tAustralia\tRCT\nLahdensuo 1996\tFinland\tRCT\nNeri 1996\tItaly\tRCT',

@@ -7,11 +7,12 @@ export function initTour(h) {
   const { t, esc } = h;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let T = null, steps = [], i = 0, timer = null, waitT = null, playing = false, active = false, from = null;
+  let page = '';   // the address the tour is on: going elsewhere ends it
   const DUR = 6500, HEAD = 76;   // HEAD: the site's header, and a little air
   const find = x => (typeof x === 'function' ? x() : typeof x === 'string' ? document.querySelector(x) : null);
   const partOf = s => { const el = find(s?.el); return el && el.getClientRects().length ? el : null; };
   // Is what this step points at on the page yet? R's own result, and then the plot or text it names.
-  const there = s => !s.wait || (h.ready() && (s.wait === true || Boolean(s.wait())));
+  const there = s => !s.wait || (h.ready(T) && (s.wait === true || Boolean(s.wait())));
 
   // ---- the overlay
   const root = document.createElement('div');
@@ -88,20 +89,20 @@ export function initTour(h) {
     root.querySelector('.tour-n').textContent = t('{n} of {k}', { n: i + 1, k: steps.length });
     const links = root.querySelector('.tour-more'), src = root.querySelector('.tour-src'), [ref, url] = sourceOf(T);
     links.hidden = !s.links; links.innerHTML = (s.links || []).map(id => `<button class="linkish" type="button" data-tour="${id}">${esc(t(TOURS[id].title))}</button>`).join(' ');
-    src.hidden = i > 0; src.innerHTML = `${esc(t('Published data from'))} <a href="${esc(url)}" target="_blank" rel="noopener"><bdi>${esc(ref)}</bdi></a>`;
+    src.hidden = i > 0; src.innerHTML = url ? `${esc(t('Published data from'))} <a href="${esc(url)}" target="_blank" rel="noopener"><bdi>${esc(ref)}</bdi></a>` : esc(t(ref));
     paintButtons();
     if (s.tab) h.selectTab(s.tab);
     if (s.open) { const d = s.open === true ? partOf(s) : find(s.open); if (d?.tagName === 'DETAILS') d.open = true; }
     if (s.openAll) { const d = find(s.el); h.openPanel(); if (d) d.open = true; }
-    if (!s.wait || h.ready()) s.do?.(h, back);
+    if (!s.wait || h.ready(T)) s.do?.(h, back);
     const settle = () => { aim(); place(); setTimeout(place, reduce.matches ? 0 : 380); setTimeout(() => { if (!active || i !== at) return; const top = partOf(s)?.getBoundingClientRect().top; if (top < 0 || top > innerHeight * .7) aim(true); place(); }, 900); };
     // Wait for R before pointing at its results; the caption says why while it waits.
-    let ready = there(s), did = !s.wait || h.ready();
-    caption(s, ready ? '' : t('(R is still working; the result appears here in a moment.)'));
+    let ready = there(s), did = !s.wait || h.ready(T);
+    caption(s, ready ? '' : t(T.tool ? '(The example is opening.)' : '(R is still working; the result appears here in a moment.)'));
     if (!ready) waitT = setInterval(() => {
       if (!active || i !== at) { clearInterval(waitT); return; }
-      if (h.failed()) { clearInterval(waitT); caption(s, t('(R could not start, so this part stays empty. Check your connection and reload.)')); place(); return; }
-      if (!did && h.ready()) { did = true; if (s.tab) h.selectTab(s.tab); s.do?.(h, back); }
+      if (h.failed(T)) { clearInterval(waitT); caption(s, t(T.tool ? '(The example could not open. Check your connection and reload.)' : '(R could not start, so this part stays empty. Check your connection and reload.)')); place(); return; }
+      if (!did && h.ready(T)) { did = true; if (s.tab) h.selectTab(s.tab); s.do?.(h, back); }
       if (!there(s)) return;
       clearInterval(waitT); ready = true; caption(s); settle(); restartBar(); if (playing) arm();
     }, 300);
@@ -123,8 +124,9 @@ export function initTour(h) {
     const chained = active && from; close(true);   // a tour already open first puts your data back
     T = TOURS[id]; if (!T) return;
     steps = T.steps; i = 0; active = true; playing = Boolean(T.auto) && !reduce.matches;
-    from = chained || (T.auto ? {} : { y: scrollY, id: opener?.dataset.tour });
-    h.openExample(T);
+    const was = location.hash, y = scrollY;
+    h.openExample(T); page = location.hash;
+    from = chained || (T.auto || was !== page ? {} : { y, id: opener?.dataset.tour });
     document.documentElement.classList.add('touring');
     const mine = T;
     setTimeout(() => { if (!active || T !== mine) return; root.hidden = false; show(0); card.querySelector('[data-t="next"]').focus({ preventScroll: true }); }, 350);
@@ -134,7 +136,7 @@ export function initTour(h) {
     active = false; playing = false; clearTimeout(timer); clearInterval(waitT);
     root.hidden = true; document.documentElement.classList.remove('touring');
     h.restore();
-    if (next || from?.y == null || location.hash !== '#analyze') return;
+    if (next || from?.y == null || location.hash !== page) return;
     const { y, id } = from; from = null;
     requestAnimationFrame(() => { scrollTo({ top: y }); [...document.querySelectorAll(`[data-tour="${id}"]`)].find(b => b.getClientRects().length)?.focus({ preventScroll: true }); });
   }
@@ -154,8 +156,8 @@ export function initTour(h) {
       if ((e.key === 'ArrowRight') !== (document.dir === 'rtl')) { if (i < steps.length - 1) show(i + 1); } else { pause(); show(i - 1); }
     }
   });
-  // Leaving the Analyze page ends the tour.
-  addEventListener('hashchange', () => { if (active && location.hash !== '#analyze') close(); });
+  // Leaving the page ends the tour.
+  addEventListener('hashchange', () => { if (active && location.hash !== page) close(); });
 
   return { start, close, get active() { return active; } };
 }

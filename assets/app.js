@@ -6,7 +6,8 @@ import { initFigure } from './figure-page.js';
 import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
 import { initTour } from './tour.js';
-import { TABLES, tourFor } from './tours.js';
+import { TOURS, TABLES, tourFor, convertTours } from './tours.js';
+import { initPractice } from './practice.js';
 import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
@@ -281,8 +282,9 @@ const extraction = () => extractor ??= import('./extract-page.js').then(m => m.i
   host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = `convert/${to}`; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+const paintTabs = tab => document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 function showConvert(tab, key) {
-  document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  paintTabs(tab);
   $('convert').hidden = tab !== 'calc'; $('extract').hidden = !['table', 'studies'].includes(tab); $('graph').hidden = tab !== 'graph'; $('compare').hidden = tab !== 'compare'; $('ex-split').classList.toggle('on', tab === 'table' && paper.isOpen()); $('paper').hidden = tab !== 'table' || !paper.isOpen();
   if (tab === 'graph') {   // graph-page.js
     $('project').classList.add('off');
@@ -429,6 +431,8 @@ function renderKinds() {
     return `<li>${GLYPH[k]}<a class="kn" href="#analyze" data-example="${k}" data-intent="kind">${esc(name)}</a><span class="kd">${esc(t(S.short))}</span><button type="button" class="kt" data-tour="${k}">${play}<span class="kt-l">${esc(t('Take the tour'))}</span><span class="kt-s">${esc(t('Tour'))}</span><span class="kt-n">: ${esc(name)}</span></button>${ICON.arrow}</li>`;
   }).join('');
   $('kind-more').innerHTML = ADVANCED.map(([, title, , art]) => `<a href="#learn/${art}">${esc(t(title))}</a>`).join(' ');
+  const list = conv => Object.entries(TOURS).filter(([id, T]) => !SCENARIOS[id] && Boolean(T.tool) === conv).map(([id, T]) => `<button class="linkish" type="button" data-tour="${id}">${esc(t(T.title))}</button>`).join(' ');
+  $('tours-an').innerHTML = list(false); $('tours-cv').innerHTML = list(true);
 }
 function highlightR(code) {
   return code.split('\n').map(line => {
@@ -1474,13 +1478,25 @@ function tryNote(id) {
 onLang.push(() => learn.relabel());
 
 // ---------------------------------------------------------------- guided tours
+// A tour of a Convert tool shows a copy of it (practice.js), so your own table, figures and papers are never touched.
+const practice = initPractice({ box: $('practice'), t, note: noteLink, toast, copy: copyText, save: saveFile, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)) });
+onLang.push(practice.redraw);
+// The part of Convert that is open, or null. Study details belong to the extraction table.
+const convertTab = () => { const [h, part] = location.hash.slice(1).split('/'); return h !== 'convert' ? null : part === 'studies' ? 'table' : ['table', 'graph', 'compare'].includes(part) ? part : 'calc'; };
+// "Show me how" under the Convert tabs: the tours of the tool that is open.
+function paintConvertTours() {
+  const ids = convertTours(convertTab()), b = (id, label) => `<button class="linkish" type="button" data-tour="${id}">${esc(label)}</button>`;
+  $('tours-convert').innerHTML = ids.length === 1 ? b(ids[0], t('Show me how')) : ids.length ? `<span>${esc(t('Show me how:'))}</span> ${ids.map(id => b(id, t(TOURS[id].title))).join(' ')}` : '';
+}
+onLang.push(paintConvertTours); addEventListener('hashchange', paintConvertTours); paintConvertTours();
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({
   t, esc, selectTab: k => selectTab(k),
-  ready: () => Boolean(lastFit && !lastFit.preview),
-  failed: () => engineState().phase === 'error',
+  ready: T => (T.tool ? practice.ready() : Boolean(lastFit && !lastFit.preview)),
+  failed: T => (T.tool ? practice.failed() : engineState().phase === 'error'),
   // T: a tour from tours.js. The plots start from the default look, so a tour never shows what you have switched off.
   openExample: T => {
+    if (T.tool) { if (convertTab() !== T.at) location.hash = T.at === 'calc' ? 'convert' : `convert/${T.at}`; practice.open(T.tool); paintTabs(T.at); return; }
     const k = T.scn, own = ['scn', 'tab', 'plot', 'figure', 'cloud', 'auto', 'customOpen', 'looCustomOpen', 'moreCustomOpen'];
     tourSaved = { ...Object.fromEntries(own.map(x => [x, st[x]])), k, data: st.data[k], model: st.model[k], pick: more.picked() };
     if (st.cloud?.[k]) { st.cloud = { ...st.cloud }; delete st.cloud[k]; }   // "Save changes" must not put the example over your saved analysis
@@ -1491,6 +1507,7 @@ const tour = initTour({
     if (T.data) { st.data[k] = clone(TABLES[T.data].rows); Object.assign(m.labels, TABLES[T.data].labels); } else applyExample(k);
     setScenario(k);
   },
+  part: to => { practice.part(to); paintTabs(to); },   // the extraction table or the study details, in a tour's copy
   openPanel: () => { st.customOpen = st.looCustomOpen = st.moreCustomOpen = true; syncCustomToggles(); more.panel(); },
   // The figure of a tour: none, or two published examples.
   figure: want => {
@@ -1500,6 +1517,7 @@ const tour = initTour({
     st.figure.panels = n ? [p, bcg] : []; figure.reset();
   },
   restore: () => {
+    if (practice.on) { practice.close(); paintTabs(convertTab() === 'table' ? location.hash.split('/')[1] : convertTab()); }
     if (!tourSaved) return;
     const { k, data, model, pick, ...own } = tourSaved; tourSaved = null;
     Object.assign(st, own); st.data[k] = data; st.model[k] = model;

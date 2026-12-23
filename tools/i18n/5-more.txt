@@ -703,17 +703,17 @@ en: One row per study: the events and the number of patients in each arm. Paste 
 tr: Her çalışma için bir satır: her koldaki olaylar ve hasta sayısı. Doğrudan Excel’den yapıştırın, bir CSV yükleyin veya yazın.
 ar: صف لكل دراسة: الأحداث وعدد المرضى في كل ذراع. الصق مباشرة من Excel، أو ارفع ملف CSV، أو اكتب.
 
-en: One row per study: the number of patients, mean and SD in each arm.
-tr: Her çalışma için bir satır: her koldaki hasta sayısı, ortalama ve SS.
-ar: صف لكل دراسة: عدد المرضى والمتوسط والانحراف المعياري في كل ذراع.
+en: One row per study: the mean, the SD and the number of patients (N) in each arm.
+tr: Her çalışma için bir satır: her koldaki ortalama, SS ve hasta sayısı (N).
+ar: صف لكل دراسة: المتوسط والانحراف المعياري وعدد المرضى (N) في كل ذراع.
 
 en: One row per study: the events and the total. Pooled works on the logit scale and shows proportions.
 tr: Her çalışma için bir satır: olaylar ve toplam. Pooled logit ölçeğinde çalışır ve oranları gösterir.
 ar: صف لكل دراسة: الأحداث والإجمالي. يعمل Pooled على مقياس اللوجيت ويعرض النسب.
 
-en: One row per study: the number of patients, the mean and the SD.
-tr: Her çalışma için bir satır: hasta sayısı, ortalama ve SS.
-ar: صف لكل دراسة: عدد المرضى والمتوسط والانحراف المعياري.
+en: One row per study: the mean, the SD and the number of patients (N).
+tr: Her çalışma için bir satır: ortalama, SS ve hasta sayısı (N).
+ar: صف لكل دراسة: المتوسط والانحراف المعياري وعدد المرضى (N).
 
 en: One row per study: the ratio and its 95% confidence interval, exactly as the paper reports them.
 tr: Her çalışma için bir satır: oran ve %95 güven aralığı, tam olarak makalede bildirildiği gibi.
@@ -723,9 +723,9 @@ en: One row per arm, not per study: each study has a row for every treatment it 
 tr: Çalışma başına değil, kol başına bir satır: her çalışmanın karşılaştırdığı her tedavi için olaylar ve toplamlarla bir satırı vardır.
 ar: صف لكل ذراع لا لكل دراسة: لكل دراسة صف لكل علاج قارنته، مع الأحداث والإجماليات.
 
-en: One row per arm, not per study: each study has a row for every treatment it compared, with N, mean and SD.
-tr: Çalışma başına değil, kol başına bir satır: her çalışmanın karşılaştırdığı her tedavi için N, ortalama ve SS ile bir satırı vardır.
-ar: صف لكل ذراع لا لكل دراسة: لكل دراسة صف لكل علاج قارنته، مع N والمتوسط والانحراف المعياري.
+en: One row per arm, not per study: each study has a row for every treatment it compared, with mean, SD and N.
+tr: Çalışma başına değil, kol başına bir satır: her çalışmanın karşılaştırdığı her tedavi için ortalama, SS ve N ile bir satırı vardır.
+ar: صف لكل ذراع لا لكل دراسة: لكل دراسة صف لكل علاج قارنته، مع المتوسط والانحراف المعياري وN.
 
 en: Pooled checks every number as you type and says exactly what to fix, row by row.
 tr: Pooled siz yazdıkça her sayıyı kontrol eder ve neyin düzeltilmesi gerektiğini satır satır söyler.
@@ -1224,3 +1224,7 @@ ar: يمين
 en: Below
 tr: Altta
 ar: أسفل
+
+en: The order in each group is mean, SD, N. These numbers look like N came first. Undo, add a row of column names above your data (Study, N, Mean, SD…) and paste again: Pooled then puts each column in its place.
+tr: Her grupta sıra ortalama, SS, N şeklindedir. Bu sayılarda N başta gibi görünüyor. Geri alın, verilerinizin üstüne sütun adlarını (Study, N, Mean, SD…) ekleyip yeniden yapıştırın: Pooled her sütunu yerine koyar.
+ar: الترتيب في كل مجموعة هو المتوسط ثم الانحراف المعياري ثم N. يبدو أن N جاء أولًا في هذه الأرقام. تراجع، ثم أضف فوق بياناتك صفًا بأسماء الأعمدة (Study, N, Mean, SD…) والصقها من جديد: يضع Pooled عندها كل عمود في مكانه.

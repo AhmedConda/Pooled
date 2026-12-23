@@ -80,6 +80,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 ## Using the Analyze page
 
 - **Examples:** every example is a published study or meta-analysis, never anyone's own upload, and its source is named beside it (`source` in `SCENARIOS`, the foot of each picture in `assets/learn-pictures.js`). `tests/analyze.html` checks that Pooled gets the result printed in the paper. Four Learn pictures (models, τ², medians, baseline) are drawings of an idea and say so; the example PDF on Convert is a made-up paper and says so.
+- **Order of the columns:** N (the total) comes last in its group everywhere: *mean, SD, N* and *events, total*, in the table, the forest plots, the Convert results you copy and the extraction download. A pasted or uploaded table with column names can have any order: `headerMap()` in `app.js` and `namedGroups()` in `table.js` match the names, and read N and Total as the same thing. Without names the order counts, and a note appears if N seems to come first.
 - **Starting out:** every table starts empty, with no extra columns. *Example* above the table (highlighted while the table is empty), or *Try an example* on the home page, fills it with that data type's example; Undo puts back what was there, labels and columns included. *Clear table* goes back to the clean start. The data types on the home page only switch the type. A browser that already has data saved keeps it; an empty table opens clean.
 - **Interpretation:** the Summary reads the result in plain words (consistency between studies, what a new study might show, a warning with few studies, what to check next) and gives a results paragraph to copy into a paper.
 
@@ -152,7 +153,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 ## Exporting from the extraction table
 
 - **Analyze this outcome** fills the matching data type on the Analyze page. If that table holds other studies, Pooled asks first; Undo there brings them back.
-- **Download:** an Excel file (a sheet for each outcome, then every result, then the study details), a CSV, or an R script that reads the CSV and runs every outcome. The numbers have the column names `meta` uses (`n.e`, `mean.e`, `sd.e`, `event.e` and so on).
+- **Download:** an Excel file (a sheet for each outcome, then every result, then the study details), a CSV, or an R script that reads the CSV and runs every outcome. The numbers have the column names `meta` uses (`mean.e`, `sd.e`, `event.e`, `n.e` and so on).
 - **One row for each study:** when a study has several time points, its first row is used unless you choose another. In the CSV and the *All results* sheet every row is there, and `analysis` is TRUE for the ones used.
 - **Three or more arms:** each arm is compared with the control, as its own analysis. The control group is then in more than one of them, so do not pool these together.
 - **Method, r, flags and source** go with every row, including your reasons for keeping a flagged number.

@@ -27,7 +27,7 @@ const BCG = [['Aronson 1948', 4, 123, 11, 139], ['Ferguson & Simes 1949', 6, 306
 const ASPIRIN = [['MRC-1', 49, 615, 67, 624], ['CDP', 44, 758, 64, 771], ['MRC-2', 102, 832, 126, 850], ['GASP', 32, 317, 38, 309], ['PARIS', 85, 810, 52, 406], ['AMIS', 246, 2267, 219, 2257], ['ISIS-2', 1570, 8587, 1720, 8600]];
 const ALIKE = [['A 2020', 10, 100, 20, 100], ['B 2020', 20, 200, 41, 200], ['C 2020', 15, 150, 30, 150]];   // τ² is zero
 const NONE = [['A 2020', 0, 50, 0, 50], ['B 2020', 0, 40, 0, 41], ['C 2020', 0, 60, 0, 62]];
-const MEANS = Array.from({ length: 10 }, (_, i) => [`T${i + 1} 2020`, 20 + 7 * i, 10 + (i * 3) % 7, 4, 21 + 7 * i, 12 + (i * 5) % 4, 4.5]);
+const MEANS = Array.from({ length: 10 }, (_, i) => [`T${i + 1} 2020`, 10 + (i * 3) % 7, 4, 20 + 7 * i, 12 + (i * 5) % 4, 4.5, 21 + 7 * i]);
 const table = (scn, rows) => rows.map(r => Object.fromEntries(S.colsOf(scn, {}).map((c, i) => [c.key, r[i]])));
 const setup = (scn, over = {}) => ({ ...S.defaultsFor(scn), scn, plot: { ...S.PLOT_DEFAULTS }, ...over });
 
@@ -101,17 +101,17 @@ const tsv = rows => rows.map(r => r.join('\t')).join('\n');
 const tick = (id, on) => { if ($(id).checked !== on) $(id).click(); };
 await step('pasting', async () => {
   await open(); await choose('continuous');
-  await paste('A 2020\t30\t12,5\t3,1\t30\t11,2\t3,3\nB 2020\t40\t13,5\t3,2\t41\t11,9\t3,1\nC 2020\t50\t12,9\t3,3\t52\t11,1\t3,0');
+  await paste('A 2020\t12,5\t3,1\t30\t11,2\t3,3\t30\nB 2020\t13,5\t3,2\t40\t11,9\t3,1\t41\nC 2020\t12,9\t3,3\t50\t11,1\t3,0\t52');
   check('decimal commas: every study is kept', grid().map(r => r[0]), ['A 2020', 'B 2020', 'C 2020']);
   check('and its commas are read as decimals', D.querySelectorAll('#grid input.bad').length, 0);
-  await paste('A 2020\t30\t12.5\tNR\t30\t11.2\t3.3\nB 2020\t40\t13.5\t3.2\t41\t11.9\t3.1');
+  await paste('A 2020\t12.5\tNR\t30\t11.2\t3.3\t30\nB 2020\t13.5\t3.2\t40\t11.9\t3.1\t41');
   check('a first study with a missing number is kept, and that cell is marked', [grid().map(r => r[0]), D.querySelectorAll('#grid input.bad').length], [['A 2020', 'B 2020'], 1]);
   await paste('Study;n1;m1;s1;n2;m2;s2\nA 2020;30;12.5;3.1;30;11.2;3.3\nB 2020;40;13.5;3.2;41;11.9;3.1');
-  check('a row of names is still left out', grid().map(r => r[0]), ['A 2020', 'B 2020']);
+  check('a row of names is left out, and puts N in its place', grid(), [['A 2020', '12.5', '3.1', '30', '11.2', '3.3', '30'], ['B 2020', '13.5', '3.2', '40', '11.9', '3.1', '41']]);
   const cell = D.querySelector('#grid input[data-r="0"][data-c="mean.e"]'), dt = new W.DataTransfer(); dt.setData('text/plain', '12,5\t3\n13,5\t4');
   cell.dispatchEvent(new W.ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(50);
-  check('pasting into later columns keeps the first row', grid().map(r => r[2]), ['12,5', '13,5']);
-  const TWO = 'Mine 1\t30\t12.5\t3.1\t30\t11.2\t3.3\nMine 2\t40\t13.5\t3.2\t41\t11.9\t3.1', names = () => grid().map(r => r[0]);
+  check('pasting into later columns keeps the first row', grid().map(r => r.slice(0, 3)), [['A 2020', '12,5', '3'], ['B 2020', '13,5', '4']]);
+  const TWO = 'Mine 1\t12.5\t3.1\t30\t11.2\t3.3\t30\nMine 2\t13.5\t3.2\t40\t11.9\t3.1\t41', names = () => grid().map(r => r[0]);
   $('b-example').click(); const example = names(); await pasteAt(TWO); check('pasted over the example, no example study stays', names(), ['Mine 1', 'Mine 2']);
   $('b-undo').click(); check('and Undo brings the example back', names(), example);
   await pasteAt(TWO, 1); check('lower down in the example, it fills from there', names(), [example[0], 'Mine 1', 'Mine 2', ...example.slice(3)]);
@@ -123,7 +123,7 @@ await step('Download', async () => {
   W.URL.createObjectURL = b => { got = { blob: b }; return make.call(W.URL, b); }; W.HTMLAnchorElement.prototype.click = function () { if (this.download) got.name = this.download; else click.call(this); };
   const save = async () => { got = null; $('b-template').click(); await until(() => got?.name); return got; };
   const upload = async blob => { const d = new W.DataTransfer(); d.items.add(new W.File([blob], 'x.csv')); $('f-csv').files = d.files; $('f-csv').dispatchEvent(new W.Event('change', { bubbles: true })); await wait(200); };
-  const FULL = [['Şahin, "A" 2020', '30', '12,5', '3.1', '30', '11.2', 'NR', 'Adults'], ['عمر 2021', '40', '13.5', '3.2', '41', '11.9', '3.1', 'Children']];
+  const FULL = [['Şahin, "A" 2020', '12,5', '3.1', '30', '11.2', 'NR', '30', 'Adults'], ['عمر 2021', '13.5', '3.2', '40', '11.9', '3.1', '41', 'Children']];
   await choose('continuous'); $('b-col-sub').click(); await pasteAt(tsv(FULL.map(r => ['x', ...r.slice(1)])));
   FULL.forEach((r, i) => { const x = D.querySelector(`#grid input[data-r="${i}"][data-c="studlab"]`); x.value = r[0]; x.dispatchEvent(new W.Event('input', { bubbles: true })); });
   $('b-add').click(); const mine = await save();
@@ -136,13 +136,34 @@ await step('Download', async () => {
   }
   W.URL.createObjectURL = make; W.HTMLAnchorElement.prototype.click = click;
 });
+await step('N, the total, comes last in each group', async () => {
+  const heads = () => [...D.querySelectorAll('#grid th')].map(x => x.textContent.trim()).filter(x => x && x !== 'Remove');
+  const want = { continuous: ['Study', 'Mean (exp.)', 'SD (exp.)', 'N (exp.)', 'Mean (ctrl)', 'SD (ctrl)', 'N (ctrl)'], mean: ['Study', 'Mean', 'SD', 'N'], netcont: ['Study', 'Treatment', 'Mean', 'SD', 'N'], binary: ['Study', 'Events (exp.)', 'Total (exp.)', 'Events (ctrl)', 'Total (ctrl)'], proportion: ['Study', 'Events', 'Total'], netbin: ['Study', 'Treatment', 'Events', 'Total'] };
+  for (const k of Object.keys(want)) { await choose(k); check(`${k}: the columns`, heads(), want[k]); }
+  // The names of the columns decide where the numbers go, in the old order (N first) too.
+  const ROW = [['A 2020', '12.5', '3.1', '30', '11.2', '3.3', '31'], ['B 2020', '13.5', '3.2', '40', '11.9', '3.1', '41']], by = o => ROW.map(r => o.map(i => r[i])), N1 = [0, 3, 1, 2, 6, 4, 5], CTRL = [0, 6, 4, 5, 3, 1, 2];
+  for (const [name, names, order] of [
+    ['a file from Pooled before', ['studlab', 'n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], N1], ['its own headings', ['Study', 'N (exp.)', 'Mean (exp.)', 'SD (exp.)', 'N (ctrl)', 'Mean (ctrl)', 'SD (ctrl)'], N1],
+    ['the same names twice', ['Study', 'N', 'Mean', 'SD', 'N', 'Mean', 'SD'], N1], ['Total in place of N', ['Study', 'Total', 'Mean', 'SD', 'Total', 'Mean', 'SD'], N1], ['N last', ['Study', 'Mean', 'SD', 'Total', 'Mean', 'SD', 'N'], [0, 1, 2, 3, 4, 5, 6]],
+    ['names of the arms', ['Trial name', 'N drug', 'Mean drug', 'SD drug', 'N placebo', 'Mean placebo', 'SD placebo'], N1], ['the control first', ['Study', 'Total control', 'Mean control', 'SD control', 'Total drug', 'Mean drug', 'SD drug'], CTRL],
+    ['in words', ['Author', 'Number of patients (A)', 'Mean (A)', 'Standard deviation (A)', 'Number of patients (B)', 'Mean (B)', 'Standard deviation (B)'], N1]]) { await choose('continuous'); await pasteAt(tsv([names, ...by(order)])); check(`means, ${name}`, grid(), ROW); }
+  await choose('continuous'); await pasteAt(tsv([['Study', 'Mean age', 'N', 'Mean', 'SD', 'N', 'Mean', 'SD'], ...by(N1).map(r => [r[0], '50', ...r.slice(1)])])); check('another mean is left out', grid(), ROW);
+  await choose('binary'); await pasteAt(tsv([['Study', 'N', 'Events', 'N', 'Events'], ['A 2020', '50', '4', '51', '6']])); check('events', grid(), [['A 2020', '4', '50', '6', '51']]);
+  await choose('binary'); await pasteAt(tsv([['Study', 'Total drug', 'Events drug', 'Total placebo', 'Events placebo'], ['A 2020', '50', '4', '51', '6']])); check('events, with the arms', grid(), [['A 2020', '4', '50', '6', '51']]);
+  await choose('mean'); await pasteAt(tsv([['Study', 'Total', 'Mean', 'SD'], ['A 2020', '30', '5.1', '1.2']])); check('one group', grid(), [['A 2020', '5.1', '1.2', '30']]);
+  await choose('netcont'); await pasteAt(tsv([['Study', 'Treatment', 'N', 'Mean', 'SD'], ['A 2020', 'Drug', '30', '5.1', '1.2']])); check('network', grid(), [['A 2020', 'Drug', '5.1', '1.2', '30']]);
+  // Without names the order counts. N first then shows as an N with decimals, and a note says so.
+  const warned = () => [...D.querySelectorAll('#checks li')].some(x => /look like N came first/.test(x.textContent));
+  await choose('continuous'); await pasteAt(tsv(by(N1))); check('no names, N first: a note', warned(), true); await paste(tsv(ROW)); check('no names, N last: none', [warned(), grid()], [false, ROW]);
+  await choose('continuous'); $('b-example').click(); check('nor for the example', warned(), false);
+});
 const notes = () => [...D.querySelectorAll('#checks li')].map(x => x.textContent);
 const note = re => notes().some(x => re.test(x));
 await step('decimal commas', async () => {
   await choose('continuous');
-  await paste('A 2020\t30\t0,125\t3,1\t30\t-0,250\t3,3\nB 2020\t40\t0,1375\t3,2\t41\t12,3456\t3,1');
+  await paste('A 2020\t0,125\t3,1\t30\t-0,250\t3,3\t30\nB 2020\t0,1375\t3,2\t40\t12,3456\t3,1\t41');
   check('0,125 and longer decimals are read', D.querySelectorAll('#grid input.bad').length, 0);
-  await paste('A 2020\t1,234\t12.5\t3\t30\t11\t3\nB 2020\t40\t13\t3\t41\t12\t3');
+  await paste('A 2020\t12.5\t3\t1,234\t11\t3\t30\nB 2020\t13\t3\t40\t12\t3\t41');
   check('1,234 is not guessed at', D.querySelectorAll('#grid input.bad').length, 1); check('and the note says why', note(/could mean 1234 or 1\.234/), true);
 });
 await step('notes on zero cells', async () => {
@@ -264,7 +285,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     await show(BCG); check('used: no such note', /was not used/.test($('p-summary').textContent), false); tick('c-hk', false);
   });
   await step('one-group data on the screen', async () => {
-    const PROP = [['A 2020', 2, 20], ['B 2020', 30, 300], ['C 2020', 1, 45], ['D 2020', 30, 90]], MEAN = [['A 2020', 30, 5.1, 1], ['B 2020', 40, 6.2, 1.1], ['C 2020', 35, 5.6, 0.9]], bad = /no effect|significant|(either|same) side/;
+    const PROP = [['A 2020', 2, 20], ['B 2020', 30, 300], ['C 2020', 1, 45], ['D 2020', 30, 90]], MEAN = [['A 2020', 5.1, 1, 30], ['B 2020', 6.2, 1.1, 40], ['C 2020', 5.6, 0.9, 35]], bad = /no effect|significant|(either|same) side/;
     for (const [scn, sm, rows] of [['proportion', 'PLOGIT', PROP], ['mean', 'MRAW', MEAN]]) {
       await tab('summary'); await choose(scn, sm); await show(rows); check(`${scn}: the summary does not speak of an effect`, $('p-summary').textContent.match(bad)?.[0], undefined);
       await tab('loo'); await until(() => /pooled estimates from/.test($('loo-read').textContent)); check(`${scn}: nor leave-one-out`, $('loo-read').textContent.match(bad)?.[0], undefined); check(`${scn}: no empty p column there`, [[...D.querySelectorAll('#loo-table th')].some(x => x.textContent === 'p'), /\bNA\b/.test($('loo-table').textContent)], [false, false]);

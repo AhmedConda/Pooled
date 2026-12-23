@@ -63,9 +63,9 @@ const cutRow = (X, y, [e, se], z, x0, x1) => {
   const a = X(e - 1.96 * se), b = X(e + 1.96 * se);
   return line('ci', Math.max(a, x0), y, Math.min(b, x1), y) + square(X(e), y, z) + (a < x0 ? `<path class="sq" d="M${x0 - 3} ${y}l7-4v8z"/>` : '') + (b > x1 ? `<path class="sq" d="M${x1 + 3} ${y}l-7-4v8z"/>` : '');
 };
-// [effect, SE] of a study: log odds ratio from events and totals, mean difference from n, mean and SD, log ratio from its interval.
+// [effect, SE] of a study: log odds ratio from events and totals, mean difference from mean, SD and n, log ratio from its interval.
 const logOR = ([, a, n, c, m]) => [Math.log(a * (m - c) / ((n - a) * c)), Math.sqrt(1 / a + 1 / (n - a) + 1 / c + 1 / (m - c))];
-const meanDiff = ([, n, m, s, k, c, d]) => [m - c, Math.sqrt(s * s / n + d * d / k)];
+const meanDiff = ([, m, s, n, c, d, k]) => [m - c, Math.sqrt(s * s / n + d * d / k)];
 const logRatio = ([, e, l, u]) => [Math.log(e), Math.log(u / l) / 3.92];
 // [ratio, lower, upper] on the log scale, as pooledRow and rowOf want it.
 const logs = ([e, l, u]) => ({ e: Math.log(e), lo: Math.log(l), hi: Math.log(u) });

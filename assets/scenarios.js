@@ -40,12 +40,12 @@ export const SCENARIOS = {
     fn: 'metacont',
     cols: [
       { key: 'studlab', label: 'Study', type: 'text' },
-      { key: 'n.e', label: 'N (exp.)', type: 'int' },
       { key: 'mean.e', label: 'Mean (exp.)', type: 'num' },
       { key: 'sd.e', label: 'SD (exp.)', type: 'num' },
-      { key: 'n.c', label: 'N (ctrl)', type: 'int' },
+      { key: 'n.e', label: 'N (exp.)', type: 'int' },
       { key: 'mean.c', label: 'Mean (ctrl)', type: 'num' },
       { key: 'sd.c', label: 'SD (ctrl)', type: 'num' },
+      { key: 'n.c', label: 'N (ctrl)', type: 'int' },
     ],
     sm: [['MD', 'Mean difference'], ['SMD', 'Standardised mean difference (Hedges’ g)']],
     smDefault: 'MD',
@@ -55,15 +55,15 @@ export const SCENARIOS = {
       labels: { e: 'Specialist care', c: 'Routine care', xlab: 'Length of stay (days)' },
       source: ['Normand, Statistics in Medicine 1999;18:321-359', 'https://doi.org/10.1002/(SICI)1097-0258(19990215)18:3%3C321::AID-SIM28%3E3.0.CO;2-P'],
       rows: [
-        ['Edinburgh', 155, 55, 47, 156, 75, 64],
-        ['Orpington-Mild', 31, 27, 7, 32, 29, 4],
-        ['Orpington-Moderate', 75, 64, 17, 71, 119, 29],
-        ['Orpington-Severe', 18, 66, 20, 18, 137, 48],
-        ['Montreal-Home', 8, 14, 8, 13, 18, 11],
-        ['Montreal-Transfer', 57, 19, 7, 52, 18, 4],
-        ['Newcastle', 34, 52, 45, 33, 41, 34],
-        ['Umea', 110, 21, 16, 183, 31, 27],
-        ['Uppsala', 60, 30, 27, 52, 23, 20],
+        ['Edinburgh', 55, 47, 155, 75, 64, 156],
+        ['Orpington-Mild', 27, 7, 31, 29, 4, 32],
+        ['Orpington-Moderate', 64, 17, 75, 119, 29, 71],
+        ['Orpington-Severe', 66, 20, 18, 137, 48, 18],
+        ['Montreal-Home', 14, 8, 8, 18, 11, 13],
+        ['Montreal-Transfer', 19, 7, 57, 18, 4, 52],
+        ['Newcastle', 52, 45, 34, 41, 34, 33],
+        ['Umea', 21, 16, 110, 31, 27, 183],
+        ['Uppsala', 30, 27, 60, 23, 20, 52],
       ],
     },
   },
@@ -97,9 +97,9 @@ export const SCENARIOS = {
     fn: 'metamean',
     cols: [
       { key: 'studlab', label: 'Study', type: 'text' },
-      { key: 'n', label: 'N', type: 'int' },
       { key: 'mean', label: 'Mean', type: 'num' },
       { key: 'sd', label: 'SD', type: 'num' },
+      { key: 'n', label: 'N', type: 'int' },
     ],
     sm: [['MRAW', 'Raw mean'], ['MLN', 'Log mean (skewed, positive data)']],
     smDefault: 'MRAW',
@@ -109,10 +109,10 @@ export const SCENARIOS = {
       source: ['Geneva et al., Open Forum Infectious Diseases 2019;6:ofz032', 'https://doi.org/10.1093/ofid/ofz032'],
       // Table 2 of the review gives each mean with a range of 2 SD on either side, so the SD here is a quarter of that range.
       rows: [
-        ['Castle 1993', 85, 36.33, 0.33], ['Collins 1977', 47, 36.28, 0.49], ['Collins 1981', 17, 36.6, 0.3],
-        ['Fox 1973a', 1020, 36.24, 0.62], ['Fox 1973b', 72, 36.1, 0.6], ['Gommolin 2005', 150, 36.4, 0.44],
-        ['Gommolin 2007', 167, 36.3, 0.49], ['Keilson 1985', 95, 36.41, 0.42], ['Lu 2009', 519, 36.79, 0.2],
-        ['Marion 1991', 93, 36.89, 0.25], ['Nakamura 1997', 57, 36.49, 0.47], ['Salvosa 1971', 40, 36.02, 0.61],
+        ['Castle 1993', 36.33, 0.33, 85], ['Collins 1977', 36.28, 0.49, 47], ['Collins 1981', 36.6, 0.3, 17],
+        ['Fox 1973a', 36.24, 0.62, 1020], ['Fox 1973b', 36.1, 0.6, 72], ['Gommolin 2005', 36.4, 0.44, 150],
+        ['Gommolin 2007', 36.3, 0.49, 167], ['Keilson 1985', 36.41, 0.42, 95], ['Lu 2009', 36.79, 0.2, 519],
+        ['Marion 1991', 36.89, 0.25, 93], ['Nakamura 1997', 36.49, 0.47, 57], ['Salvosa 1971', 36.02, 0.61, 40],
       ],
     },
   },
@@ -187,9 +187,9 @@ export const SCENARIOS = {
     cols: [
       { key: 'studlab', label: 'Study', type: 'text' },
       { key: 'treat', label: 'Treatment', type: 'text' },
-      { key: 'n', label: 'N', type: 'int' },
       { key: 'mean', label: 'Mean', type: 'num' },
       { key: 'sd', label: 'SD', type: 'num' },
+      { key: 'n', label: 'N', type: 'int' },
     ],
     sm: [['MD', 'Mean difference'], ['SMD', 'Standardised mean difference (Hedges’ g)']],
     smDefault: 'MD',
@@ -200,11 +200,11 @@ export const SCENARIOS = {
       source: ['Franchini et al., Research Synthesis Methods 2012;3:142-160', 'https://doi.org/10.1002/jrsm.1049'],
       // As distributed with the netmeta package (Franchini2012).
       rows: [
-        ["Lieberman 1998",  "Placebo",  54, -1.22, 3.7], ["Lieberman 1998",  "Ropinirole",  95, -1.53, 4.28], ["Lieberman 1997",  "Placebo",  172, -0.7, 3.7],
-        ["Lieberman 1997",  "Pramipexole",  173, -2.4, 3.4], ["Guttman 1997",  "Placebo",  76, -0.3, 4.4], ["Guttman 1997",  "Pramipexole",  71, -2.6, 4.3],
-        ["Guttman 1997",  "Bromocriptine",  81, -1.2, 4.3], ["Brunt 2002, Group A",  "Ropinirole",  128, -0.24, 3], ["Brunt 2002, Group A",  "Bromocriptine",  72, -0.59, 3],
-        ["Brunt 2002, Group B",  "Ropinirole",  80, -0.73, 3], ["Brunt 2002, Group B",  "Bromocriptine",  46, -0.18, 3], ["Gershanik 1994b",  "Bromocriptine",  137, -2.2, 2.31],
-        ["Gershanik 1994b",  "Cabergoline",  131, -2.5, 2.18], ["Gershanik 1994a",  "Bromocriptine",  154, -1.8, 2.48], ["Gershanik 1994a",  "Cabergoline",  143, -2.1, 2.99],
+        ["Lieberman 1998",  "Placebo",  -1.22, 3.7, 54], ["Lieberman 1998",  "Ropinirole",  -1.53, 4.28, 95], ["Lieberman 1997",  "Placebo",  -0.7, 3.7, 172],
+        ["Lieberman 1997",  "Pramipexole",  -2.4, 3.4, 173], ["Guttman 1997",  "Placebo",  -0.3, 4.4, 76], ["Guttman 1997",  "Pramipexole",  -2.6, 4.3, 71],
+        ["Guttman 1997",  "Bromocriptine",  -1.2, 4.3, 81], ["Brunt 2002, Group A",  "Ropinirole",  -0.24, 3, 128], ["Brunt 2002, Group A",  "Bromocriptine",  -0.59, 3, 72],
+        ["Brunt 2002, Group B",  "Ropinirole",  -0.73, 3, 80], ["Brunt 2002, Group B",  "Bromocriptine",  -0.18, 3, 46], ["Gershanik 1994b",  "Bromocriptine",  -2.2, 2.31, 137],
+        ["Gershanik 1994b",  "Cabergoline",  -2.5, 2.18, 131], ["Gershanik 1994a",  "Bromocriptine",  -1.8, 2.48, 154], ["Gershanik 1994a",  "Cabergoline",  -2.1, 2.99, 143],
       ],
     },
   },
@@ -429,7 +429,7 @@ const PROP = new Set(['PLOGIT', 'PFT', 'PAS', 'PLN', 'PRAW']);
 // Which data the forest plot can show: its columns and the lines under it, for the "Data shown" settings.
 const ONE_GROUP = ['proportion', 'mean'];
 export function dataChoices(scn, st) {
-  const means = [['show_total', 'Total'], ['show_events', 'Mean'], ['show_sd', 'SD']], counts = [['show_events', 'Events'], ['show_total', 'Total']];
+  const means = [['show_events', 'Mean'], ['show_sd', 'SD'], ['show_total', 'Total']], counts = [['show_events', 'Events'], ['show_total', 'Total']];
   const raw = { binary: counts, proportion: counts, continuous: means, mean: means, generic: [['show_events', 'Effect as entered'], ['show_sd', 'Standard error']] }[scn] || [];
   return {
     columns: [...raw, ['show_effect', 'Effect and confidence interval'], ...(scn === 'proportion' && st.method === 'GLMM' ? [] : [['show_wcol', 'Weight']])],
@@ -437,17 +437,18 @@ export function dataChoices(scn, st) {
   };
 }
 const COLUMN_OF = [['show_events', /^(event|mean|TE)/, 'events'], ['show_sd', /^(sd|seTE)/, 'sd'], ['show_total', /^n(\.|$)/, 'total'], ['show_effect', /^(effect|ci$)/, 'effect'], ['show_wcol', /^w\./, 'weight']];
+// The total comes last in its group, as in the data table. meta starts means with it, but for its RevMan layout.
+const TOTAL_FIRST = ['continuous', 'mean'];
 export function forestCols(scn, st) {
   const cols = everyCol(scn, st), stays = c => !COLUMN_OF.some(([k, re]) => st.plot?.[k] === false && re.test(c));
   return { left: cols.left.filter(stays), right: cols.right.filter(stays) };
 }
 function everyCol(scn, st) {
   const lay = st.plot?.layout || 'meta';
-  const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], proportion: ['event.e', 'n.e'], mean: ['n.e', 'mean.e', 'sd.e'], generic: ['TE', 'seTE'] }[scn];
-  const rev = { continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], mean: ['mean.e', 'sd.e', 'n.e'] }[scn] || data;
+  const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], proportion: ['event.e', 'n.e'], mean: ['mean.e', 'sd.e', 'n.e'], generic: ['TE', 'seTE'] }[scn];
   const w = scn === 'proportion' && st.method === 'GLMM' ? [] : [...(st.common ? ['w.common'] : []), ...(st.random ? ['w.random'] : [])];
   if (lay === 'JAMA') return { left: ['studlab', ...data, ...w, 'effect.ci'], right: [] };
-  if (lay === 'RevMan5') return { left: ['studlab', ...rev, ...w, 'effect.ci'], right: [] };
+  if (lay === 'RevMan5') return { left: ['studlab', ...data, ...w, 'effect.ci'], right: [] };
   return { left: ['studlab', ...data], right: ['effect', 'ci', ...w] };
 }
 const rVec = labs => (labs.some(x => x != null) ? `c(${labs.map(x => (x == null ? 'NA' : rStr(x))).join(', ')})` : null);
@@ -637,11 +638,12 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
   // Every layout shows the same data, but for the columns you leave out. JAMA's own has only the names and the results, no
   // tau2, and p values such as .17.
-  if (obj === 'm' && scn && (p.layout === 'JAMA' || COLUMN_OF.some(([k]) => p[k] === false)) && !ownCols(p)) {
+  const hidden = COLUMN_OF.some(([k]) => p[k] === false), moved = TOTAL_FIRST.includes(scn) && p.layout !== 'RevMan5';
+  if (obj === 'm' && scn && (p.layout === 'JAMA' || hidden || moved) && !ownCols(p)) {
     const { left, right } = forestCols(scn, st), name = c => (ONE_GROUP.includes(scn) ? c.replace(/\.e$/, '') : c);
-    a.push(`leftcols = ${rVec(left.map(name))}`); if (p.layout === 'meta') a.push(`rightcols = ${rVec(right) || 'FALSE'}`);
+    a.push(`leftcols = ${rVec(left.map(name))}`); if (p.layout === 'meta' && hidden) a.push(`rightcols = ${rVec(right) || 'FALSE'}`);
     // The group names stand over the last column each group still has.
-    for (const g of ['e', 'c']) { const on = left.filter(c => c.endsWith(`.${g}`)).pop(); if (on && !ONE_GROUP.includes(scn) && COLUMN_OF.some(([k]) => p[k] === false)) a.push(`label.${g}.attach = ${rStr(on)}`); }
+    for (const g of ['e', 'c']) { const on = left.filter(c => c.endsWith(`.${g}`)).pop(); if (on && !ONE_GROUP.includes(scn) && (hidden || moved)) a.push(`label.${g}.attach = ${rStr(on)}`); }
   }
   // Settings you typed under "Extra arguments" win over the ones added here.
   const jama = p.layout === 'JAMA' && obj === 'm', typed = k => new RegExp(`\\b${k.replace('.', '\\.')}\\s*=`).test(p.extra || '');

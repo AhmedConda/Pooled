@@ -74,8 +74,8 @@ function sdAt(c, r) {
 }
 
 // ---- one row, as named values
-const COLS = { continuous: ['n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], binary: ['event.e', 'n.e', 'event.c', 'n.c'], mean: ['n', 'mean', 'sd'], proportion: ['event', 'n'], generic: ['est', 'lower', 'upper'] };
-const ORDER = ['n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c', 'event.e', 'event.c', 'n', 'mean', 'sd', 'event', 'est', 'lower', 'upper'];
+const COLS = { continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], binary: ['event.e', 'n.e', 'event.c', 'n.c'], mean: ['mean', 'sd', 'n'], proportion: ['event', 'n'], generic: ['est', 'lower', 'upper'] };
+const ORDER = ['mean.e', 'sd.e', 'event.e', 'n.e', 'mean.c', 'sd.c', 'event.c', 'n.c', 'mean', 'sd', 'event', 'n', 'est', 'lower', 'upper'];
 const numbers = (a, row, r) => Object.fromEntries(COLS[a.scn].map(k => { const [f, side] = k.split('.'), c = row.cells[(side === 'c' ? a.c : a.e).id]; return [k, f === 'sd' ? sdAt(c, r) : num(c?.[f], f)]; }));
 const group = (p, study, field, t) => (field ? plain(p.studies.find(s => s.name === study)?.info[field]) || t('Not reported') : '');
 function record(p, a, r, flags, o) {
@@ -120,7 +120,7 @@ export function toR(p, opts) {
     out.push('', `# ---- ${n}. ${a.label}${a.comparison ? `: ${a.comparison}` : ''}`);
     if (k < 2) { out.push(note(k ? 'Left out: only one study, so there is nothing to pool.' : 'Left out: no study has all the numbers.')); return; }
     const model = { ...defaultsFor(a.scn), ...(a.outcome.sm ? { sm: a.outcome.sm } : {}), labels: { e: a.c ? plain(arm(a.e)) : '', c: a.c ? plain(arm(a.c)) : '', sub: o.subgroup }, use_sub: !!o.subgroup }, code = (name, data) => modelCode(a.scn, model).replace(/^m <- /, `${name} <- `).replace('data = dat', `data = ${data}`);
-    out.push(`d${n} <- subset(dat, outcome == ${str(safe(a.label))}${many ? ` & comparison == ${str(safe(a.comparison))}` : ''} & analysis)`, code(`m${n}`, `d${n}`), `summary(m${n})`, `forest(m${n}, xlab = ${str(a.label)})`);
+    out.push(`d${n} <- subset(dat, outcome == ${str(safe(a.label))}${many ? ` & comparison == ${str(safe(a.comparison))}` : ''} & analysis)`, code(`m${n}`, `d${n}`), `summary(m${n})`, `forest(m${n}, xlab = ${str(a.label)}${a.scn === 'continuous' || a.scn === 'mean' ? `, leftcols = c(${['studlab', ...COLS[a.scn]].map(str).join(', ')})${a.scn === 'mean' ? '' : ', label.e.attach = "n.e", label.c.attach = "n.c"'}` : ''})`);
     if (varies(a)) out.push('', note('Some r values were assumed. The same analysis with each of them at 0.2, 0.5 and 0.8:'), `for (r in c(${RS.join(', ')})) {`, `  s <- d${n}`, ...COLS[a.scn].filter(c => /^sd/.test(c)).map(c => `  s$${c} <- s[[paste0("${c}_r", r)]]`), `  ${code('v', 's').replace(/\n/g, '\n  ')}`, '  cat(sprintf("r = %.1f: %.2f (95%% CI %.2f to %.2f)\\n", r, v$TE.random, v$lower.random, v$upper.random))', '}');
   });
   return out.join('\n') + '\n';

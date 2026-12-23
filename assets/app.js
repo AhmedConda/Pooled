@@ -11,7 +11,7 @@ import { initPractice } from './practice.js';
 import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
-import { parseTable, isHeader, plainNumber, unclearComma, sameNames, linkedGroups } from './table.js';
+import { parseTable, isHeader, namedGroups, plainNumber, unclearComma, sameNames, linkedGroups } from './table.js';
 import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn, accountKit } from './account.js';
 
 {
@@ -612,6 +612,16 @@ function headerMap(hdr, cols) {
     const al = new Set([norm(c.key), norm(c.label), ...(ALIASES[c.key] || [])]);
     return nh.findIndex(h => al.has(h));
   });
+  // Names written in other ways, such as "N drug" or the same names once for each group.
+  const nums = cols.filter(c => !c.extra && c.type !== 'text');
+  if (nums.some(c => map[cols.indexOf(c)] < 0)) {
+    const two = nums.some(c => c.key.endsWith('.c')), kinds = [...new Set(nums.map(c => c.key.split('.')[0]))], found = namedGroups(hdr, kinds, two ? 2 : 1);
+    if (found) {
+      cols.forEach((c, j) => { if (nums.includes(c)) map[j] = found[c.key.endsWith('.c') ? 1 : 0][c.key.split('.')[0]]; });
+      const taken = found.flatMap(g => Object.values(g)); cols.forEach((c, j) => { if (!nums.includes(c) && taken.includes(map[j])) map[j] = -1; });
+      if (map[0] < 0 && !map.includes(0)) map[0] = 0;   // the first column holds the studies, whatever it is called
+    }
+  }
   return map.filter(i => i >= 0).length >= Math.min(2, cols.length) ? map : null;
 }
 function fillFrom(table, r0 = 0, c0 = 0) {
@@ -896,6 +906,9 @@ function validate() {
     }
     if (okRow) out.push(v);
   });
+  const last = cols.filter(c => /^n(\.|$)/.test(c.key)).map(c => [c.key, c.key.replace(/^n/, 'mean')]), whole = x => Number.isInteger(+plainNumber(x)) && +plainNumber(x) >= 2;
+  if (cols.some(c => /^mean/.test(c.key)) && rows().some(r => last.some(([n, m]) => isNum(plainNumber(r[n])) && !Number.isInteger(+plainNumber(r[n])) && whole(r[m]))))
+    msgs.unshift(['warn', t('The order in each group is mean, SD, N. These numbers look like N came first. Undo, add a row of column names above your data (Study, N, Mean, SD…) and paste again: Pooled then puts each column in its place.')]);
   if (net && blank) return paintChecks([], bad, out, 1);
   if (net) {
     // A network needs every study to compare at least two different treatments, and three treatments in all.

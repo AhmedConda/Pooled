@@ -13,9 +13,9 @@ function ref(scn, s) {
   const X = SCENARIOS[scn].example.rows, col = i => rv(X.map(r => r[i]));
   const common = `sm = "${s.sm}", method.tau = "${s.method_tau}", method.random.ci = "${s.hk ? 'HK' : 'classic'}", common = ${s.common ? 'TRUE' : 'FALSE'}, random = TRUE, prediction = TRUE`;
   if (scn === 'binary') return `metabin(${col(1)}, ${col(2)}, ${col(3)}, ${col(4)}, studlab = ${col(0)}, method = "${s.method}", ${common})`;
-  if (scn === 'continuous') return `metacont(${col(1)}, ${col(2)}, ${col(3)}, ${col(4)}, ${col(5)}, ${col(6)}, studlab = ${col(0)}, ${common}${s.sm === 'SMD' ? ', method.smd = "Hedges"' : ''})`;
+  if (scn === 'continuous') return `metacont(${col(3)}, ${col(1)}, ${col(2)}, ${col(6)}, ${col(4)}, ${col(5)}, studlab = ${col(0)}, ${common}${s.sm === 'SMD' ? ', method.smd = "Hedges"' : ''})`;
   if (scn === 'proportion') return `metaprop(${col(1)}, ${col(2)}, studlab = ${col(0)}, method = "${s.method}", sm = "${s.sm}", ${s.method === 'GLMM' ? '' : `method.tau = "${s.method_tau}", `}method.random.ci = "${s.hk ? 'HK' : 'classic'}", common = ${s.common ? 'TRUE' : 'FALSE'}, random = TRUE, prediction = TRUE)`;
-  if (scn === 'mean') return `metamean(${col(1)}, ${col(2)}, ${col(3)}, studlab = ${col(0)}, ${common})`;
+  if (scn === 'mean') return `metamean(${col(3)}, ${col(1)}, ${col(2)}, studlab = ${col(0)}, ${common})`;
   if (scn === 'generic') return `metagen(log(${col(1)}), lower = log(${col(2)}), upper = log(${col(3)}), studlab = ${col(0)}, ${common})`;
 }
 const cases = [];
@@ -36,7 +36,7 @@ for (const [scn, sms] of [['netbin', ['OR', 'RR', 'RD']], ['netcont', ['MD', 'SM
 }
 function netRefCall(scn, s) {
   const X = SCENARIOS[scn].example.rows, col = i => rv(X.map(r => r[i]));
-  const arm = scn === 'netbin' ? `event = ${col(2)}, n = ${col(3)}` : `n = ${col(2)}, mean = ${col(3)}, sd = ${col(4)}`;
+  const arm = scn === 'netbin' ? `event = ${col(2)}, n = ${col(3)}` : `mean = ${col(2)}, sd = ${col(3)}, n = ${col(4)}`;
   return `pr <- pairwise(treat = ${col(1)}, ${arm}, studlab = ${col(0)}, sm = "${s.sm}")
     r <- netmeta(pr, reference.group = "${s.ref}", common = TRUE, random = TRUE, method.tau = "${s.method_tau}", small.values = "${s.small}")`;
 }

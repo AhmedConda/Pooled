@@ -37,12 +37,12 @@ const click = s => $(s)?.click();
 // ---- one tour per kind of data
 const DATA = {
   binary: 'One row per study: the events and the number of patients in each arm. Paste straight from Excel, upload a CSV or type.',
-  continuous: 'One row per study: the number of patients, mean and SD in each arm.',
+  continuous: 'One row per study: the mean, the SD and the number of patients (N) in each arm.',
   proportion: 'One row per study: the events and the total. Pooled works on the logit scale and shows proportions.',
-  mean: 'One row per study: the number of patients, the mean and the SD.',
+  mean: 'One row per study: the mean, the SD and the number of patients (N).',
   generic: 'One row per study: the ratio and its 95% confidence interval, exactly as the paper reports them.',
   netbin: 'One row per arm, not per study: each study has a row for every treatment it compared, with events and totals.',
-  netcont: 'One row per arm, not per study: each study has a row for every treatment it compared, with N, mean and SD.',
+  netcont: 'One row per arm, not per study: each study has a row for every treatment it compared, with mean, SD and N.',
 };
 function kindTour(k) {
   const net = Boolean(SCENARIOS[k].network);

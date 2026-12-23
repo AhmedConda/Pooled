@@ -4,7 +4,7 @@
 <h1>A theme changes the look, not the data: tests</h1><p id="sum">Running…</p><table id="t"></table><div id="show"></div>
 <script type="module">
 // Draws every kind of data under every theme and compares the numbers and words with what meta default shows.
-//   ?only=binary  one kind of data ("figure": several outcomes in one figure; "other": leave-one-out, More analyses and the like; "settings": without R)
+//   ?only=binary  one kind of data ("figure": several outcomes in one figure; "other": leave-one-out, More analyses and the like; "settings": without R; "order-mean": the order of its columns)
 //   ?show         also puts the plots on this page
 //   ?net          network analyses too (needs the netmeta package; ?cdn on localhost)
 import * as S from '../assets/scenarios.js';
@@ -94,6 +94,20 @@ for (const scn of Object.keys(ROWS)) await step(`choose-${scn}`, async () => {
   }
 });
 
+// Means stand as in the data table: mean, SD, total, with the names of the groups over their own columns.
+for (const scn of ['continuous', 'mean']) await step(`order-${scn}`, async () => {
+  const st = { ...S.defaultsFor(scn), scn, common: false, random: true, plot: D }; st.labels = { ...st.labels, e: 'Active', c: 'Placebo' };
+  const f = await N.fitModel(S.dataFrameCode(scn, table(scn, ROWS[scn]), st), S.modelCode(scn, st)); check(`${scn}: the model`, f.ok ? '' : f.error, ''); if (!f.ok) return;
+  for (const lang of ['en', 'ar']) for (const k of KEYS) {
+    const r = await draw({ ...st, plot: S.applyTheme({ ...D, plot_lang: lang }, k) }, scn), label = `${scn}, ${k}, ${lang}: mean, SD, total`; check(`${label} is drawn`, r.ok ? '' : r.error, ''); if (!r.ok) continue; show(label, r);
+    const box = document.createElement('div'); box.innerHTML = r.value; document.body.append(box);
+    const all = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent.trim(), ...(({ x, y, width }) => ({ x: x + width / 2, y }))(e.getBBox()) })); box.remove();
+    // The numbers of the first study tell which column is which, in any language.
+    const [name, ...nums] = ROWS[scn][0], y = all.find(t => t.s === name)?.y, line = all.filter(t => Math.abs(t.y - y) < 3 && /^\d[\d.]*$/.test(t.s)).sort((a, b) => a.x - b.x).slice(0, nums.length);
+    check(label, line.map(t => +t.s), nums);
+    if (scn === 'continuous' && line.length === 6) check(`${label}: the groups over their columns`, ['Active', 'Placebo'].map((g, i) => { const t = all.find(t => t.s === g); return Boolean(t) && t.x > line[3 * i].x - 40 && t.x < line[3 * i + 2].x + 40; }), [true, true]);
+  }
+});
 // Group names longer than their columns push the columns apart instead of running into each other.
 for (const scn of ['binary', 'continuous']) await step(`names-${scn}`, async () => {
   for (const off of [[], ['show_total'], ['show_events', 'show_sd']]) for (const [e, c] of [['Steroids', 'Control'], ['Intensive treatment programme', 'Usual care or placebo']]) {

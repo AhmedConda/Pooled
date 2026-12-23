@@ -89,7 +89,7 @@ const medianCard = (id, title, lead, eg) => ({
   boxes: () => [{ f: [['n', 'n', 'n'], ...medians(id)] }], methods: () => methods(id, true), why: whyMedian,
   chains: () => [MEDIAN[id]],
   run: (v, raw) => { const m = C.fromMedian(v); return m.error ? m : { ...m, mean: m.mean[raw.mean_by], sd: m.sd[raw.sd_by], wan: m.sd.wan }; },
-  out: () => [['mean', 'Mean'], ['sd', 'SD']], copy: ['n', 'mean', 'sd'],
+  out: () => [['mean', 'Mean'], ['sd', 'SD']], copy: ['mean', 'sd', 'n'],
   notes: (r, v, raw) => {
     const inR = R_METHODS.includes(raw.mean_by), out = [];
     if (r.skew.skewed) out.push(['warn', inR ? 'These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. Consider repeating the analysis without this study.' : 'These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. Try a method for skewed data, or repeat the analysis without this study.']);
@@ -129,7 +129,7 @@ const CARDS = [
   {
     id: 'ci', group: 'One group', title: 'CI of a mean', to: 'mean and SD', lead: 'For the confidence interval of one group’s mean, not of a difference between groups.', eg: { n: '25', lower: '4.1', upper: '6.3' },
     boxes: () => [{ f: [['n', 'n', 'n'], ...LIMITS(), LEVEL] }], methods: () => [DIST], limits: () => [['lower', 'upper']],
-    run: v => C.sdFromCI({ ...v, level: level(v) }), out: () => [['mean', 'Mean'], ['sd', 'SD']], copy: ['n', 'mean', 'sd'],
+    run: v => C.sdFromCI({ ...v, level: level(v) }), out: () => [['mean', 'Mean'], ['sd', 'SD']], copy: ['mean', 'sd', 'n'],
     why: () => ['The t distribution is right at every sample size, and the same as z in large samples. Choose z only if the paper says it used 1.96.'],
     notes: () => [['info', 'The mean is the middle of the interval.']],
   },
@@ -154,7 +154,7 @@ const CARDS = [
       const b = one('_base'), f = one('_final'); if (b.error || f.error) return b.error ? b : f;
       const i = { mean_base: b.mean, sd_base: b.sd, mean_final: f.mean, sd_final: f.sd }; return { ...i, ...C.change({ ...i, r: v.r }) };
     },
-    out: () => [['mean', 'Mean change'], ['sd', 'SD of the change']], copy: ['n', 'mean', 'sd'],
+    out: () => [['mean', 'Mean change'], ['sd', 'SD of the change']], copy: ['mean', 'sd', 'n'],
     why: raw => [...(raw.gives === 'iqr' || raw.gives === 'range' ? whyMedian(raw) : []), 'The SD of a change depends on how strongly the two measurements go together (r): the higher r is, the smaller the SD. This is the Cochrane Handbook formula.'],
     notes: (r, v) => [['info', 'The change is final minus baseline.'], ['warn', 'Unless a study reported it, r = {r} is an assumption. State it in your methods and repeat the analysis with the SDs below.', { r: show(v.r) }]],
     extra: (r, v, tt) => `<table class="data cv-sens"><caption>${tt('If r were different')}</caption><thead><tr><th scope="col">r</th><th scope="col">${tt('SD of the change')}</th></tr></thead><tbody>${[0.2, 0.5, 0.8].map(x => `<tr><th scope="row">${x}</th><td data-r="${x}">${show(C.change({ ...r, r: x }).sd)}</td></tr>`).join('')}</tbody></table>`,
@@ -296,7 +296,7 @@ const CARDS = [
     boxes: raw => [{ f: [['gives', 'The paper gives', 'select', { options: [['means', 'Means and SDs', 1], ['events', 'Events and totals', 1]] }]] },
       ...Array.from({ length: rowsOf(raw) }, (_, j) => ({ legend: 'Group {n}', n: j + 1, row: j, f: raw.gives === 'events' ? [['events_' + j, 'Events', 'n0'], ['n_' + j, 'Total (n)', 'n1']] : [['n_' + j, 'n', 'n'], ['mean_' + j, 'Mean', 'num'], ['sd_' + j, 'SD', 'sd']] }))],
     run: (v, raw) => (raw.gives === 'events' ? C.combineEvents : C.combineGroups)(Array.from({ length: rowsOf(raw) }, (_, j) => ({ n: v['n_' + j], mean: v['mean_' + j], sd: v['sd_' + j], events: v['events_' + j] }))),
-    out: raw => raw.gives === 'events' ? [['events', 'Events'], ['n', 'n']] : [['n', 'n'], ['mean', 'Mean'], ['sd', 'SD']],
+    out: raw => raw.gives === 'events' ? [['events', 'Events'], ['n', 'n']] : [['mean', 'Mean'], ['sd', 'SD'], ['n', 'n']],
     why: raw => raw.gives === 'events' ? ['Events and totals are simply added up.'] : ['This is the Cochrane Handbook formula. It gives the same mean and SD as putting everyone in one group.', 'Mean = sum of n × mean / total n. SD = √((within + between) / (total n − 1)).'],
     wrong: (v, raw) => { const j = raw.gives === 'events' ? Array.from({ length: rowsOf(raw) }, (_, k) => k).find(k => v['n_' + k] !== null && v['events_' + k] > v['n_' + k]) : undefined; return j === undefined ? null : ['events_' + j, 'There cannot be more events than people.']; },
     notes: () => [['info', 'With several active arms and one control group, you can also keep the arms apart and split the control group: divide its n and events by the number of comparisons, and keep its mean and SD.']],
@@ -305,7 +305,7 @@ const CARDS = [
   {
     id: 'list', group: 'Other', title: 'Individual values', to: 'mean and SD', lead: 'For a table that lists every person’s value.', eg: { values: '3, 5, 4, 8, 6, 5, 7' },
     boxes: () => [{ f: [['values', 'Values', 'list', { hint: 'Paste a column, or type them with spaces or commas between.' }]] }],
-    run: v => C.summarise(v.values), out: () => [['n', 'n'], ['mean', 'Mean'], ['sd', 'SD']], copy: ['n', 'mean', 'sd'], why: () => ['This is the sample SD, which divides by n − 1.'],
+    run: v => C.summarise(v.values), out: () => [['mean', 'Mean'], ['sd', 'SD'], ['n', 'n']], copy: ['mean', 'sd', 'n'], why: () => ['This is the sample SD, which divides by n − 1.'],
   },
   {
     id: 'events', group: 'Other', title: 'Percentage of people', to: 'number of events', lead: 'For a paper that gives “30% of 40” instead of 12/40.', eg: { pct: '30', n: '40' },

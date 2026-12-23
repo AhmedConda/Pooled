@@ -172,13 +172,13 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
     # means with 2 decimals, SDs with your own number and ready-made results with 4, as forest() of the meta package has them
     dec <- function(x, k) ifelse(is.na(x), "", fixed(x, k))
     cols <- if (inherits(m, "metabin")) list(column(say$events, whole(m$event.e), label_e), n_col(m$n.e, label_e), column(say$events, whole(m$event.c), label_c), n_col(m$n.c, label_c))
-      else if (inherits(m, "metacont")) list(n_col(m$n.e, label_e), column(say$mean, dec(m$mean.e, 2), label_e), column(say$sd, dec(m$sd.e, digits), label_e),
-                                             n_col(m$n.c, label_c), column(say$mean, dec(m$mean.c, 2), label_c), column(say$sd, dec(m$sd.c, digits), label_c))
+      else if (inherits(m, "metacont")) list(column(say$mean, dec(m$mean.e, 2), label_e), column(say$sd, dec(m$sd.e, digits), label_e), n_col(m$n.e, label_e),
+                                             column(say$mean, dec(m$mean.c, 2), label_c), column(say$sd, dec(m$sd.c, digits), label_c), n_col(m$n.c, label_c))
       else if (inherits(m, "metaprop")) list(column(say$events, whole(m$event)), n_col(m$n))
-      else if (inherits(m, "metamean")) list(n_col(m$n), column(say$mean, dec(m$mean, 2)), column(say$sd, dec(m$sd, digits)))
+      else if (inherits(m, "metamean")) list(column(say$mean, dec(m$mean, 2)), column(say$sd, dec(m$sd, digits)), n_col(m$n))
       else { te <- if (ratio) paste0("ln", sm) else sm; list(column(te, dec(m$TE, 4)), column(paste0("SE(", te, ")"), dec(m$seTE, 4))) }
-    kind <- if (inherits(m, "metabin")) c("events", "total", "events", "total") else if (inherits(m, "metacont")) rep(c("total", "events", "sd"), 2)
-      else if (inherits(m, "metaprop")) c("events", "total") else if (inherits(m, "metamean")) c("total", "events", "sd") else c("events", "sd")
+    kind <- if (inherits(m, "metabin")) c("events", "total", "events", "total") else if (inherits(m, "metacont")) rep(c("events", "sd", "total"), 2)
+      else if (inherits(m, "metaprop")) c("events", "total") else if (inherits(m, "metamean")) c("events", "sd", "total") else c("events", "sd")
     cols <- cols[!kind %in% hide]
     n_left <- length(cols)
     shown <- !is.na(d$est); span <- is.finite(d$lower) & is.finite(d$upper)

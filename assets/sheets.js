@@ -59,6 +59,13 @@ export function layout(s) {
   const is = { top, body, cols, who: who?.id ?? null, year: year?.id ?? null, items }; read.set(s, { said: `${s.body}/${s.who}`, is }); return is;
 }
 
+// The table of an analysis as a sheet. cols: its columns as in scenarios.js, whose keys end in .e and .c for the two groups. rows: { key: value }.
+export function dataSheet(cols, rows, t) {
+  const arm = c => ({ e: 'Intervention', c: 'Control' })[c.key.split('.')[1]], leaf = c => t({ event: 'Events', n: 'Total', mean: 'Mean', sd: 'SD' }[c.key.split('.')[0]] || c.label), two = cols.some(arm);
+  const full = rows.map(r => cols.map(c => String(r[c.key] ?? '').trim())).filter(has), heads = two ? [cols.map(c => t(arm(c) || leaf(c))), cols.map(c => (arm(c) ? leaf(c) : ''))] : [cols.map(leaf)];
+  return { name: '', rows: [...heads, ...full], merges: [], hidden: false, blanks: 0 };
+}
+
 // ---- when two cells say the same
 const NOTHING = /^(?:nr|n\/r|na|n\/a|n\.a\.|not reported|not available|not applicable|none reported|unclear or nr|[-–—.])$/i;
 const plain = new Map(), text = s => { let k = plain.get(s); if (k === undefined) { if (plain.size > 50000) plain.clear(); k = NOTHING.test(s.trim()) ? '\0' : s.normalize('NFKC').toLowerCase().replace(/[‐-―−]/g, '-').replace(/[’‘`´]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').replace(/ ?([^\p{L}\p{N}\p{M} ]) ?/gu, '$1').trim(); plain.set(s, k); } return k; };

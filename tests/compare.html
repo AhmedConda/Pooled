@@ -39,6 +39,10 @@ await step('the table file', () => {
   check('too large', [why(' '.repeat(6e6)), (() => { const x = j(); x.table.studies[0].info.Country = 'a'.repeat(30000); return why(x); })()], ['size', 'size']);
   const x = j(); x.table.rows[0].evil = '<b>'; x.table.rows[0].cells[p.arms[0].id].more = 'x'; x.table.extra = 1; x.table.dated.bad = { v: 1, on: 'today' }; const q = F.readTable(JSON.stringify(x)); check('only what Pooled knows is taken in', [q.extra, q.rows[0].evil, q.rows[0].cells[p.arms[0].id].more, Object.keys(q.dated).length], [undefined, undefined, undefined, 1]);
 });
+await step('the table as rows and columns', () => {
+  const g = F.grid(table({ 'Nausea #': ['Ash 2020 | | 6 40 | 13 41'], Pain: ['Birch 2021 | 1 h | 3.1 1.2 40 | 4.2 1.4 41'] }, { info: { 'Ash 2020': { Country: 'India' } } })), names = g.cols.map(c => c.over ? `${c.over} ${c.name}` : c.name || c.kind);
+  check('n is the last of its group', names, ['study', 'outcome', 'time', ...['Intervention', 'Control'].flatMap(a => ['event', 'mean', 'sd', 'n'].map(k => `${a} ${k}`)), 'Country']); check('each number in its place', g.rows, [['Ash 2020', 'Nausea', '', '6', '', '', '40', '13', '', '', '41', 'India'], ['Birch 2021', 'Pain', '1 h', '', '3.1', '1.2', '40', '', '4.2', '1.4', '41', '']]);
+});
 await step('the same and different', () => {
   const a = table({ Pain: ['Ash 2020 | At 24 h | 3.10 1.2 40 | 4.2 1.4 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41'] }), b = table({ 'Nausea #': ['ASH 2020 | | 6 40 | 13 41'], pain: ['ASH 2020 | at 24 H | 3,1 1.3 40 | 4.2 1.4 -', 'Cedar 2022 | | 1 1 20 | 2 1 20'] });
   const was = JSON.stringify([a, b]), r = C.compare(a, b); check('neither table changes', JSON.stringify([a, b]), was); check('nothing to ask', open(r).length, 0);
@@ -95,9 +99,9 @@ await step('arms, outcomes and rows in one table only', () => {
 
 // ---- the page
 const used = new Set(), t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s; }, host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)];
-let kept = null, here = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.2 40 | 4.2 1.4 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60'] }, { src: { page: '5' } }), opened = [], files = [], went = '', toasts = [], mine = null, full = false, page;
+let kept = null, here = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.2 40 | 4.2 1.4 41', 'Birch 2021 | | 2.8 1.5 62 | 3.9 1.6 60'] }, { src: { page: '5' } }), opened = [], files = [], went = '', toasts = [], mine = null, saved = null, account = null, full = false, page;
 const theirs = table({ Pain: ['Ash 2020 | At 24 h | 3.1 1.3 40 | 4.2 1.4 41', 'Birche 2021 | | 2.8 1.5 62 | 3.9 1.6 60', 'Cedar <i>2022</i> | | 1 1 20 | 2 1 20'] }, { src: { page: '6', quote: '<b>x</b>' } });
-const start = () => { host.replaceChildren(); page = initCompare({ host: host.appendChild(document.createElement('div')), t, toast: m => toasts.push(m), go: x => { went = x; }, save: (name, data) => files.push({ name, data }), store: { read: () => copy(kept), write: s => { if (full) throw new Error('full'); kept = copy(s); } }, table: async () => ({ read: () => here, replace: p => { opened.push(p); here = p; } }), projects: async () => mine }); return page.show(); };
+const start = () => { host.replaceChildren(); page = initCompare({ host: host.appendChild(document.createElement('div')), t, toast: m => toasts.push(m), go: x => { went = x; }, save: (name, data) => files.push({ name, data }), store: { read: () => copy(kept), write: s => { if (full) throw new Error('full'); kept = copy(s); } }, table: async () => ({ read: () => here, replace: p => { opened.push(p); here = p; } }), projects: async () => mine, analyses: async () => saved, account }); return page.show(); };
 const act = async (a, scope = '') => { const b = $(`${scope} [data-act="${a}"]`); if (!b) throw new Error(`no button ${a}`); b.click(); await new Promise(r => setTimeout(r, 20)); };
 const give = async (side, text, name = 'ben.json') => { const i = $(`[data-side="${side}"] input[type="file"]`), d = new DataTransfer(); d.items.add(new File([text], name)); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 40)); };
 const set = async (el, v) => { el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await new Promise(r => setTimeout(r, 5)); }, text = () => host.textContent.replace(/\s+/g, ' ');
@@ -105,7 +109,9 @@ const nameless = () => $$('input,select,textarea').filter(e => !e.labels?.length
 
 await step('choosing two tables', async () => {
   await start(); check('two places', $$('[data-side]').length, 2); check('nothing to finish yet', $('[data-act="open"]'), null); check('no saved projects when signed out', $('[data-act="saved"]'), null);
-  await act('here', '[data-side="0"]'); check('the table open here', /2 studies|Studies: 2/.test($('[data-side="0"]').textContent), true);
+  await act('here', '[data-side="0"]'); check('the table open here can be looked at first', [$$('.cp-choose [data-tbl]').map(x => x.dataset.tbl), $('.cp-choose input:checked')?.dataset.tbl, $$('.cp-choose tbody tr').length, kept?.sides?.[0] ?? null], [['here'], 'here', 2, null]); check('no accounts, no word about them', /[Ss]ign in|account/.test($('.cp-choose').textContent), false); check('every box has a name', nameless(), 0);
+  check('its columns', $$('.cp-choose thead th').map(x => x.textContent), ['Study', 'Outcome', 'Time point', 'InterventionMean', 'InterventionSD', 'Interventionn', 'ControlMean', 'ControlSD', 'Controln']); await act('pick-no'); check('or not', [$('.cp-choose'), !!$('[data-side="0"] [data-act="here"]')], [null, true]);
+  await act('here', '[data-side="0"]'); await act('use-it'); check('once used, its rows are on the page', [$$('[data-side="0"] .cp-see tbody tr').length, $('[data-side="0"] [data-look]').open, /Studies: /.test($('[data-side="0"]').textContent)], [2, true, false]);
   await give(1, '{"pooled_analysis":1}'); check('the wrong kind of file is explained', /analysis/.test($('[data-side="1"] .cv-err').textContent), true); await give(1, 'x'); check('and a file that is something else', !!$('[data-side="1"] .cv-err').textContent, true); check('nothing went in', !!$('[data-side="1"] input[type="file"]'), true);
   await give(1, F.tableFile(theirs)); check('a file from someone else, by its name', $('[data-side="1"]').textContent.includes('ben'), true); check('every box has a name', nameless(), 0);
 });
@@ -124,11 +130,22 @@ await step('the result', async () => {
   await act('open'); check('asks before taking the place of the table there', [opened.length, !!$('[data-act="open-yes"]')], [0, true]); await act('keep-here'); check('which can be saved first', F.readTable(files[1].data).studies.length, 2); await act('open-no'); check('no', opened.length, 0); await act('open'); await act('open-yes'); check('yes', [opened.length, went, opened[0].rows.length, opened[0].key], [1, 'pdf', 3, undefined]);
   check('and why', Object.values(opened[0].rows[0].cells)[0].src.agreed, 'SD: My Pooled table 1.2, ben 1.3. Agreed: 1.3. Reason: Asked the authors');
   await start(); await act('restart'); check('start again', $$('[data-act="here"]').length, 2); check('nothing is kept', kept?.sides?.filter(Boolean).length || 0, 0);
-  full = true; await act('here', '[data-side="0"]'); check('says when the browser will not keep it', !!$('.cp-save').textContent, true); full = false;
+  full = true; await act('here', '[data-side="0"]'); await act('use-it'); check('says when the browser will not keep it', !!$('.cp-save').textContent, true); full = false;
 });
-await step('saved projects', async () => {
-  mine = { list: async () => [{ id: 'p1', title: 'Pain review' }, { id: 'p2', title: 'Other' }], table: async id => { if (id === 'p2') throw new Error('offline'); return theirs; } }; kept = null; await start(); const s = $('[data-side="1"] [data-saved]'); check('to choose from when signed in', [...s.options].slice(1).map(o => o.textContent), ['Pain review', 'Other']);
-  await set(s, 'p2'); await new Promise(r => setTimeout(r, 20)); check('one that does not open is explained', !!$('[data-side="1"] .cv-err').textContent, true); await set($('[data-side="1"] [data-saved]'), 'p1'); await new Promise(r => setTimeout(r, 20)); check('one that does', $('[data-side="1"]').textContent.includes('Pain review'), true);
+await step('a table with nothing but studies', async () => {
+  const was = here; here = X.empty(); here.studies = ['Ash 2020', 'Birch 2021'].map(name => ({ name, info: {} })); kept = null; await start(); await act('here', '[data-side="0"]'); check('its studies are shown, and what is missing is said', [$$('.cp-choose tbody th').map(x => x.textContent), $$('.cp-choose .cv-note').length], [['Ash 2020', 'Birch 2021'], 1]);
+  await act('use-it'); check('also once it is used', [$$('[data-side="0"] tbody tr').length, $('[data-side="0"] .cv-note a').getAttribute('href')], [2, '#pdf']); here = X.empty(); await start(); await act('restart'); await act('here', '[data-side="0"]'); check('an empty one is not offered', [$('[data-tbl]'), $('[data-act="use-it"]').disabled, /is empty/.test(text())], [null, true, true]); here = was;
+});
+await step('tables saved to the account', async () => {
+  const pause = () => new Promise(r => setTimeout(r, 30)), pickIt = async key => { $(`[data-tbl="${key}"]`).click(); await pause(); }; let asked = null;
+  account = { when: d => `on ${d}`, signIn: then => { asked = then; } }; kept = null; await start(); await act('here', '[data-side="1"]'); await pause(); check('signed out, it offers to sign in', [$$('[data-tbl]').length, !!$('[data-act="sign-in"]')], [1, true]); await act('sign-in');
+  mine = { list: async () => [{ id: 'p1', title: 'Pain <i>review</i>', studies: 3, updated_at: 'Monday' }, { id: 'p2', title: 'Other', studies: 1 }], table: async id => { if (id === 'p2') throw new Error('offline'); return theirs; } };
+  saved = { list: async () => [{ id: 'a1', title: 'BCG', k: 13 }, { id: 'a2', title: 'Nothing' }], sheet: async id => ({ name: '', rows: id === 'a2' ? [['Study', 'Events']] : [['Study', 'Events'], ['Ash 2020', '4']], merges: [], hidden: false, blanks: 0 }) }; asked(); await pause();
+  check('then lists projects and analyses', $$('[data-tbl]').map(x => x.dataset.tbl), ['here', 'p/p1', 'p/p2', 'a/a1', 'a/a2']); check('with their size and date', $('[data-tbl="p/p1"]').closest('li').textContent, 'Pain <i>review</i>3 studies · on Monday'); check('every box has a name', nameless(), 0);
+  await pickIt('p/p2'); check('one that does not open is explained', [!!$('.cp-choose .cv-err').textContent, $('[data-act="use-it"]').disabled], [true, true]); await pickIt('a/a2'); check('an analysis without studies too', /no studies/.test($('.cp-choose .cv-err').textContent), true);
+  await pickIt('p/p1'); check('a project can be looked at, and the choice keeps its place', [$$('.cp-choose tbody tr').length, document.activeElement.dataset.tbl], [3, 'p/p1']); await act('use-it'); check('and used', [$('[data-side="1"] [data-title]').value, $$('[data-side="1"] .cp-see tbody tr').length], ['Pain <i>review</i>', 3]);
+  await act('here', '[data-side="0"]'); await pause(); await pickIt('a/a1'); await act('use-it'); check('an analysis is used like a file', [kept.sides[0].sheet.rows.length, kept.sides[0].title], [2, 'BCG']);
+  mine = { list: async () => { throw new Error('offline'); } }; await act('restart'); await act('here', '[data-side="0"]'); await pause(); check('when the account cannot be reached, the table here still can be used', [!!$('[data-act="pick-again"]'), $('[data-act="use-it"]').disabled], [true, false]); mine = saved = account = null;
 });
 for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => /[a-z]{2}/i.test(s) && d[s] == null); check(`${l} translations`, none, [], !none.length && used.size > 30); }
 

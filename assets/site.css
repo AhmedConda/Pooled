@@ -1607,9 +1607,13 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .cp-who{color:var(--mute)}
 .cp-unit .cv-row{max-width:760px;margin:0}
 .cp-own[hidden]{display:none}
-.cp .cp-sides>section:has(.cp-card,.cp-drop){padding:0;border:0}
+.cp .cp-sides>section:has(.cp-card,.cp-drop,.cp-choose){padding:0;border:0}
 .cp-card{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px)}
 .cp-card>div{flex:1}
+.cp-choose{padding:18px 20px 6px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px)}
+.cp-choose h3{margin:12px 0 2px;font:500 14px/1.4 var(--sans);color:var(--mute)}
+.cp-tables{max-height:264px;overflow:auto;margin-bottom:12px}
+.cp-tables ul{list-style:none;margin:0;padding:0}
 .cp-card small{display:block;color:var(--mute);font-size:14px}
 .cp-name{font-weight:500;overflow-wrap:anywhere}
 .cp-tag{flex:none;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--ink);border-radius:50%;font:500 14px/1 var(--sans)}
@@ -1621,6 +1625,9 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .cp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:18px 0 12px}
 .cp-bar .tools{margin:0}
 .cp-wrap{max-height:min(72vh,760px);overflow:auto;overscroll-behavior-x:contain;margin-bottom:14px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px)}
+.cp-see{max-height:320px;overflow:auto;overscroll-behavior-x:contain;margin:10px 0 14px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px)}
+.cp-see .cp-grid{font-size:14px}.cp-see .cp-grid th,.cp-see .cp-grid td{padding:7px 12px}.cp-see .cp-first{max-width:200px}
+.cp-look{margin-bottom:8px}
 .cp-grid{border-collapse:separate;border-spacing:0;min-width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 .cp-grid th,.cp-grid td{max-width:260px;padding:9px 14px;border-top:1px solid var(--rule-2);text-align:start;font-weight:400;overflow-wrap:break-word}
 .cp-grid thead th{position:sticky;top:0;z-index:2;min-width:84px;border-top:0;border-bottom:1px solid var(--rule);background:var(--sheet);color:var(--mute);font-size:13.5px;font-weight:500;line-height:1.35;vertical-align:bottom;overflow-wrap:break-word}

@@ -126,9 +126,11 @@ const GENERIC = /^(?:study|treatment|treated|intervention|experimental|active|st
 function armFinder(arms) {
   const words = arms.map(a => {
     const short = tidy(a.name).split(' ').slice(0, 2).join(' '), alone = short !== a.name && short.length > 3 && !GENERIC.test(short) && arms.every(b => b === a || !armKey(b.name).startsWith(armKey(short)));
+    // "the drug group" is the group "New drug", when no other group has that word.
+    const tail = /\s(\p{L}{4,})$/u.exec(a.name)?.[1], own = tail && arms.every(b => b === a || !b.name.toLowerCase().includes(tail.toLowerCase())) ? [new RegExp(`(?<!\\p{L})${tail} (?:groups?|arms?)\\b`, 'giu')] : [];
     const base = tidy(a.name.replace(/\b(?:the|groups?|arm)\b/gi, ' ')), names = [a.name, base, ...(alone ? [short] : [])].filter(x => x.length > 1 || /^[A-Z\d]$/.test(x));
     // One letter or a number needs "group" beside it.
-    return { ...a, res: [...new Set(names)].map(x => (/^[A-Z\dIV]{1,3}$/.test(x) && x.length < 2 || /^\d+$/.test(x) ? new RegExp(`\\b(?:group|arm)s?\\s+${escape(x)}\\b`, 'gi') : GENERIC.test(x) ? new RegExp(`\\b${escape(x)}(?: (?:groups?|arms?)\\b|(?= and (?:the )?\\p{L}+ (?:groups|arms)\\b))`, 'giu') : new RegExp(`(?<![\\p{L}\\d])${escape(x).replace(/[-\s]+/g, '[-\\s]*')}(?![\\p{L}\\d])`, /^[A-Z\d+-]{2,6}$/.test(x) ? 'gu' : 'giu'))) };
+    return { ...a, res: [...[...new Set(names)].map(x => (/^[A-Z\dIV]{1,3}$/.test(x) && x.length < 2 || /^\d+$/.test(x) ? new RegExp(`\\b(?:group|arm)s?\\s+${escape(x)}\\b`, 'gi') : GENERIC.test(x) ? new RegExp(`\\b${escape(x)}(?: (?:groups?|arms?)\\b|(?= and (?:the )?\\p{L}+ (?:groups|arms)\\b))`, 'giu') : new RegExp(`(?<![\\p{L}\\d])${escape(x).replace(/[-\s]+/g, '[-\\s]*')}(?![\\p{L}\\d])`, /^[A-Z\d+-]{2,6}$/.test(x) ? 'gu' : 'giu'))), ...own] };
   });
   const plain = [['control', /\bcontrols?(?: (?:group|arm|participants|patients))?\b/gi], ['placebo', /\bplacebo(?: (?:group|arm))?\b/gi], ['intervention', /\b(?:intervention|experimental|treatment|study) (?:group|arm)\b/gi]].filter(([k]) => !arms.some(a => armKey(a.name) === k));
   return s => {

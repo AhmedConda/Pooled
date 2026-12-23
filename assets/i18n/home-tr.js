@@ -44,6 +44,8 @@ export default {
  "Turn medians into means": "Medyanları ortalamaya çevirin",
  "Also SDs from standard errors, confidence intervals and ranges.": "Standart hata, güven aralığı ve aralıktan SD de hesaplanır.",
  "Graph Reader": "Grafik Okuyucu",
+ "Extraction Comparison": "Veri Çıkarma Karşılaştırması",
+ "Compare": "Karşılaştır",
  "Short tours of each tool": "Her aracın kısa turu",
  "On Analyze": "Analiz sayfasında",
  "On Convert": "Dönüştür sayfasında",

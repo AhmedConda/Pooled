@@ -1,4 +1,4 @@
-// Pooled: the practice copy of the Convert tools that a guided tour shows (tours.js). The same tools as on the page, each with a
+// Pooled: the practice copy of the tools on Convert and the reader pages that a guided tour shows (tours.js). The same tools as on the page, each with a
 // store that lives only as long as the tour, so a tour never reads or changes the table, figures or papers you have open.
 // box: an empty element; app.js moves it to the page of the tool. A tour names what it opens in T.tool.
 const mem = v => ({ read: () => v, write: s => { v = structuredClone(s); } });
@@ -9,7 +9,7 @@ const shelf = () => {   // as figureStore in graph-store.js
 const BAD = 'This page could not load. Check your connection and reload.';
 
 export function initPractice({ box, t, note, toast, copy, save, runR }) {
-  let on = false, turn = 0, done = false, bad = false, tools = [], tab = 'table', go = () => {};   // tab: table or studies
+  let on = false, turn = 0, done = false, bad = false, tools = [], tab = 'studies', go = () => {};   // tab: 'studies', all of them, or 'table', one outcome
   const quiet = () => {}, $ = s => box.querySelector(s);
   const yours = () => toast(t('This is the tour’s own copy. Close the tour to work on your table.'));
 
@@ -24,25 +24,24 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
   const show = which => { for (const el of box.querySelectorAll('[data-part]')) if (el.dataset.part !== 'paper') el.hidden = el.dataset.part !== which; };
 
   async function table(p, extra = {}) {
-    const { initExtract } = await import('./extract-page.js'), split = document.createElement('div'), el = host('table'), side = host('paper');
-    split.className = 'ex-split'; side.hidden = true; split.append(el, side); box.append(split);
-    const x = initExtract({ host: el, t, note, toast: quiet, save, analyze: () => { yours(); return 0; }, project: null, store: mem({ p }), paper: { isOpen: () => false, refresh: quiet, open: yours }, go: to => { if (/^(table|studies)$/.test(to)) go(to); }, ...extra });
-    x.show('table'); go = to => { if (tab === to) return; tab = to; x.show(to); }; return { x, el, split, side };
+    const { initExtract } = await import('./extract-page.js'), el = host('table'); box.append(el);
+    const x = initExtract({ host: el, t, note, toast: quiet, save, analyze: () => { yours(); return 0; }, project: null, store: mem({ p }), paper: { isOpen: () => false, refresh: quiet, open: yours }, go: quiet, ...extra });
+    x.show('studies'); go = to => { if (tab === to) return; tab = to; x.show(to); }; return x;
   }
   const OPEN = {
     async calc() {
       const { initConvert } = await import('./convert-page.js'), el = host('calc'); box.append(el);
       return [initConvert({ host: el, t, copy, save, note, runR, store: mem({}) })];
     },
-    async table() { return [(await table((await example()).p)).x]; },
-    // One made-up study with empty boxes, and the made-up paper beside it.
+    async table() { return [await table((await example()).p)]; },
+    // The made-up paper, the list of its results and an empty table.
     async paper() {
-      const [X, { initPaper }] = await Promise.all([import('./extract.js'), import('./pdf-page.js')]);
-      const p = X.merge(X.empty(), X.readSheet('Study\t\tBlood pressure for intervention\t\t\tBlood pressure for control\t\t\n\t\tMean\tSD\tTotal\tMean\tSD\tTotal\nExample paper\t\t1\t1\t9\t1\t1\t9')).p;
-      p.outcomes[0].name = t('Change in blood pressure'); for (const c of Object.values(p.rows[0].cells)) for (const k of ['mean', 'sd', 'n']) c[k] = '';
-      let paper = null; const { x, split, side } = await table(p, { paper: { isOpen: () => !!paper?.isOpen(), refresh: () => paper?.refresh(), open: m => paper?.open(m) } });
-      paper = initPaper({ host: side, split, t, toast: quiet, store: shelf(), table: x, graph: yours });
-      paper.open(); side.querySelector('[data-pd="example"]').click(); return [x, paper];
+      const [{ empty }, { initPaper }, { initReader }] = await Promise.all([import('./extract.js'), import('./pdf-page.js'), import('./reader-page.js')]), split = document.createElement('div'), [side, list] = [host('paper'), host('found')];
+      split.className = 'ex-split'; list.hidden = true; split.append(side, list); box.append(split); let paper = null, reader = null;
+      const x = await table(empty(), { paper: { isOpen: () => !!paper?.isOpen(), refresh: () => { paper?.refresh(); reader?.refresh(); }, open: m => paper?.open(m) } });
+      reader = initReader({ host: list, t, toast: quiet, table: () => x, show: s => paper.show(s) });
+      paper = initPaper({ host: side, split, t, toast: quiet, store: shelf(), table: x, reader, graph: yours });
+      paper.open(); side.querySelector('[data-pd="example"]').click(); return [x, paper, reader];
     },
     async graph(eg = 'xy') {
       const { initGraph } = await import('./graph-page.js'), el = host('graph'); box.append(el); let p = (await example()).p;
@@ -50,13 +49,12 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
       await g.show(); el.querySelector(eg === 'km' ? '[data-eg="km"]' : '[data-act="example"]:not([data-eg="km"])').click(); return [g];
     },
     curves() { return OPEN.graph('km'); },
-    // The published table, and a copy in which two numbers are changed on purpose.
+    // Two people's sheets of the published trials. Two numbers in the second are changed on purpose.
     async compare() {
-      const [{ p }, { tableFile }, { initCompare }] = await Promise.all([example(), import('./table-file.js'), import('./compare-page.js')]), q = structuredClone(p), el = host('compare'); box.append(el);
-      const [a, b] = q.arms, of = (study, kind) => q.rows.find(r => r.study === study && q.outcomes.find(o => o.id === r.outcome).kind === kind).cells;
-      of('Neri 1996', 'mean')[b.id].sd = '1.4'; of('Lahdensuo 1996', 'event')[a.id].event = '31';
-      const c = initCompare({ host: el, t, toast: quiet, go: quiet, save, projects: async () => null, table: async () => ({ read: () => p, replace: yours }),
-        store: mem({ sides: [{ title: t('First person'), table: tableFile(p) }, { title: t('Second person'), table: tableFile(q) }] }) });
+      const [{ EXAMPLE }, { parseTable }, { initCompare }] = await Promise.all([import('./extract-page.js'), import('./table.js'), import('./compare-page.js')]), el = host('compare'); box.append(el);
+      const [a, b] = [0, 1].map(() => parseTable(EXAMPLE[0])), row = name => b.find(r => r[0] === name); a[0][1] = b[0][1] = 'Time'; row('Lahdensuo 1996')[4] = '65'; row('Neri 1996')[6] = '1.4';
+      const c = initCompare({ host: el, t, toast: quiet, go: quiet, save, projects: async () => null, table: async () => ({ read: () => ({ rows: [], studies: [], outcomes: [], arms: [], fields: [] }), replace: yours }),
+        store: mem({ sides: [['First person', a], ['Second person', b]].map(([who, rows]) => ({ title: t(who), sheet: { name: '', rows, merges: [], blanks: 0 } })) }) });
       await c.show(); return [c];
     },
   };
@@ -64,7 +62,7 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
   return {
     get on() { return on; }, ready: () => done, failed: () => bad, part: to => go(to), tab: () => tab,
     async open(tool) {
-      const mine = ++turn; box.replaceChildren(); box.hidden = false; on = true; done = bad = false; tools = []; tab = 'table'; go = quiet;
+      const mine = ++turn; box.replaceChildren(); box.hidden = false; on = true; done = bad = false; tools = []; tab = 'studies'; go = quiet;
       document.documentElement.classList.add('practising');
       try { const x = await OPEN[tool](); if (mine === turn) { tools = x; done = true; } } catch { if (mine === turn) { bad = true; const el = document.createElement('p'); el.className = 'ph'; el.textContent = t(BAD); box.replaceChildren(el); } }
     },

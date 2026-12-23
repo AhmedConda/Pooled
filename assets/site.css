@@ -869,7 +869,7 @@ table.league td.up{color:var(--mute)}
 .tour-src{margin:-6px 0 12px;font:13px/1.4 var(--sans);color:var(--mute)}
 .touring .res-chip{display:none!important}
 /* A tour on Convert shows its own copy of the tool (practice.js) in place of yours. */
-.practising :is(#convert,#project,#ex-split,#gr-host,#compare,.cv-tours){display:none!important}
+.practising :is(#extract,#convert,#project,#ex-split,#gr-host,#compare,.cv-tours){display:none!important}
 /* During a tour a plot is no taller than the window leaves room for, so all of it shows at once. */
 .touring .results .plot-host svg{max-height:max(320px,calc(100vh - 200px))}
 @media(max-width:639px){.touring body{padding-bottom:50vh}}
@@ -1594,6 +1594,44 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .cp-who{color:var(--mute)}
 .cp-unit .cv-row{max-width:760px;margin:0}
 .cp-own[hidden]{display:none}
+.cp .cp-sides>section:has(.cp-card,.cp-drop){padding:0;border:0}
+.cp-card{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px)}
+.cp-card>div{flex:1}
+.cp-card small{display:block;color:var(--mute);font-size:14px}
+.cp-name{font-weight:500;overflow-wrap:anywhere}
+.cp-tag{flex:none;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--ink);border-radius:50%;font:500 14px/1 var(--sans)}
+.cp-drop{padding:20px;border:1.5px dashed color-mix(in srgb,var(--mute) 55%,transparent);border-radius:calc(var(--r) + 2px);transition:border-color .15s,background .15s}
+.cp-drop.on{border-color:var(--acc);background:var(--acc-soft)}
+.cp-drop .hint{margin:10px 0 0}.cp-drop .f{margin:14px 0 0}
+.cp-side details .cv-row{margin:10px 0 0}
+.cp-sum{font-size:17px;max-width:80ch}.cp-sum b{font-weight:500}
+.cp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:18px 0 12px}
+.cp-bar .tools{margin:0}
+.cp-wrap{max-height:min(72vh,760px);overflow:auto;overscroll-behavior-x:contain;margin-bottom:14px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px)}
+.cp-grid{border-collapse:separate;border-spacing:0;min-width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.cp-grid th,.cp-grid td{max-width:260px;padding:9px 14px;border-top:1px solid var(--rule-2);text-align:start;font-weight:400;overflow-wrap:break-word}
+.cp-grid thead th{position:sticky;top:0;z-index:2;min-width:84px;border-top:0;border-bottom:1px solid var(--rule);background:var(--sheet);color:var(--mute);font-size:13.5px;font-weight:500;line-height:1.35;vertical-align:bottom;overflow-wrap:break-word}
+.cp-grid thead small{display:block;font-size:12.5px;font-weight:400}
+.cp-grid tbody tr:first-child>*{border-top:0}
+.cp-grid .cp-first{position:sticky;inset-inline-start:0;z-index:1;min-width:150px;background:var(--paper);font-weight:500}
+.cp-grid thead .cp-first{z-index:3;background:var(--sheet)}
+.cp-grid tbody small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.cp-grid .cp-one,.cp-lone td{color:var(--mute)}
+.cp-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cp-grid .cp-d{padding:0;height:1px}
+.cp-cell{display:grid;align-content:center;gap:2px;min-width:100%;height:100%;min-height:44px;padding:7px 14px;border:0;border-radius:0;background:var(--acc-soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.cp-cell>span:not(.cp-t){display:flex;gap:8px}.cp-cell>span>.cp-t{min-width:min-content}
+.cp-cell i{flex:none;width:12px;color:var(--acc);font-style:normal;font-weight:500;font-size:13px;line-height:1.75}
+.cp-cell em{color:var(--mute);font-style:normal}
+.cp-cell:hover,.cp-cell.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.cp-cell:focus-visible{outline-offset:-3px}
+.cp-cell.ok{grid-auto-flow:column;justify-content:start;gap:8px;background:none}
+.cp-cell.ok::after{content:"\2713";color:var(--ok);font-size:14px}
+.cp-first .cp-cell{min-width:0;height:auto;min-height:36px;margin-top:6px;padding:6px 10px;border-radius:var(--r);font-size:14px}
+.cp-settle{position:sticky;bottom:0;z-index:4;margin:0 0 20px;padding:0 18px;border:1px solid var(--rule);border-radius:calc(var(--r) + 2px);background:var(--paper);box-shadow:0 -6px 20px -12px rgba(0,0,0,.35)}
+.cp-settle .cp-picks{max-height:30vh;overflow:auto}
+.cp-settle .tools{margin:12px 0 0}
+@media(max-width:720px){.cp-grid .cp-first{min-width:112px;max-width:132px}.cp-grid th,.cp-grid td{padding:8px 10px}.cp-settle{padding:0 12px}.cp-end .tools .btn{width:100%}}
 .cp-done{font-weight:500}
 .ex-agreed{white-space:pre-line}
 .cp .cv-err{color:var(--acc)}
@@ -1601,7 +1639,7 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 /* The menu on narrower screens: a line of its own under the name, which stays in sight while the name scrolls away.
    --mast is the height of the part that stays. Another link in the menu may need a larger max-width here; tests/pages.html measures it. */
 @media(max-width:1240px){.lang-code,.lang-chev,.acct-in-t{display:none}}
-@media(max-width:1110px){
+@media(max-width:1200px){
   html{--mast:45px}
   .mast{top:-52px}
   .mast-in{flex-wrap:wrap;row-gap:0;min-height:0}

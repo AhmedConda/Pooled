@@ -322,9 +322,9 @@ en: Survival curves
 tr: Sağkalım eğrileri
 ar: منحنيات البقاء
 
-en: Comparing two tables
-tr: İki tabloyu karşılaştırma
-ar: المقارنة بين جدولين
+en: Comparing two files
+tr: İki dosyayı karşılaştırma
+ar: المقارنة بين ملفين
 
 en: The numbers here are samples, not from a study.
 tr: Buradaki sayılar örnektir, bir çalışmadan alınmamıştır.
@@ -446,21 +446,21 @@ en: Here is every method that fits these numbers. When they agree, you can trust
 tr: Bu sayılara uyan tüm yöntemler burada. Sonuçları birbirine yakınsa tahmine daha çok güvenebilirsiniz.
 ar: هذه كل الطرق المناسبة لهذه الأرقام. وكلما تقاربت نتائجها زادت ثقتك بالتقدير.
 
-en: Two people extract the same studies, each in a table of their own. Open both here. In this example, two numbers in the second table were changed on purpose.
-tr: İki kişi aynı çalışmaların verilerini ayrı tablolara çıkarır. İkisini de burada açın. Bu örnekte ikinci tablodaki iki sayı bilerek değiştirildi.
-ar: يستخرج شخصان بيانات الدراسات نفسها، كلٌّ في جدوله. افتح الجدولين هنا. في هذا المثال غُيّر رقمان في الجدول الثاني عمدًا.
+en: Two people extract the same studies, each in their own Excel, Google Sheets or CSV file. Open both here. Here, two numbers in the second file were changed on purpose.
+tr: İki kişi aynı çalışmaların verilerini ayrı dosyalara çıkarır. Excel, Google E-Tablolar veya CSV’den ikisini de burada açın. Bu örnekte ikinci dosyadaki iki sayı bilerek değiştirildi.
+ar: يستخرج شخصان بيانات الدراسات نفسها، كلٌّ في ملفه. افتح الملفين هنا، من Excel أو جداول بيانات Google أو CSV. في هذا المثال غُيّر رقمان في الملف الثاني عمدًا.
 
-en: This is how often the two tables agree, counted over the numbers that both have.
-tr: Bu, iki tablonun ne sıklıkla uyuştuğunu gösterir; yalnızca ikisinde de bulunan sayılar sayılır.
-ar: هذا مدى اتفاق الجدولين، محسوبًا على الأرقام الموجودة في كليهما.
+en: This is how often the two files agree, counted over the values that both have.
+tr: Bu, iki dosyanın ne sıklıkla uyuştuğunu gösterir; yalnızca ikisinde de bulunan değerler sayılır.
+ar: هذا مدى اتفاق الملفين، محسوبًا على القيم الموجودة في كليهما.
 
-en: Each difference is shown side by side. Look at the paper together and choose the right value. Here a decimal point is in the wrong place.
-tr: Her fark yan yana gösterilir. Makaleye birlikte bakın ve doğru değeri seçin. Burada ondalık noktası yanlış yerde.
-ar: يُعرض كل اختلاف جنبًا إلى جنب. راجعا البحث معًا واختارا القيمة الصحيحة. هنا الفاصلة العشرية في غير مكانها.
+en: Every value that differs is marked. Press one, look at the paper together, and choose the right value below the table. Here a decimal point is in the wrong place.
+tr: Farklı olan her değer işaretlenir. Birine basın, makaleye birlikte bakın ve tablonun altında doğru değeri seçin. Burada ondalık noktası yanlış yerde.
+ar: تُعلَّم كل قيمة مختلفة. اضغط على إحداها، وراجعا البحث معًا، واختارا القيمة الصحيحة أسفل الجدول. هنا الفاصلة العشرية في غير مكانها.
 
-en: When every difference is settled, open the agreed table or save it as a file. It keeps a note of what was decided.
-tr: Her fark karara bağlandığında üzerinde anlaşılan tabloyu açın ya da dosya olarak kaydedin. Tablo, verilen kararları da not olarak saklar.
-ar: بعد حسم كل الاختلافات، افتح الجدول المتفق عليه أو احفظه ملفًا. ويحتفظ الجدول بملاحظة عن كل قرار.
+en: When every difference is settled, download the agreed file. It also lists what was decided, and why.
+tr: Her fark karara bağlandığında üzerinde anlaşılan dosyayı indirin. Dosya, neye neden karar verildiğini de listeler.
+ar: بعد حسم كل الاختلافات، نزّل الملف المتفق عليه. وفيه أيضًا قائمة بما تقرر وسببه.
 
 # The list of tours on the home page.
 

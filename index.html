@@ -62,6 +62,7 @@ translateHome();
       <a href="#convert" data-nav="convert">Convert</a>
       <a href="#pdf" data-nav="pdf">PDF Reader</a>
       <a href="#graph" data-nav="graph">Graph Reader</a>
+      <a href="#compare" data-nav="compare">Compare</a>
       <a href="#learn" data-nav="learn">Learn</a>
       <a href="#about" data-nav="about">About</a>
     </nav>
@@ -388,11 +389,9 @@ translateHome();
   <div class="band cv-band">
     <h1 id="conv-h">Convert</h1>
     <p class="lede">Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.</p>
-    <nav class="cv-tabs" aria-label="Convert"><a href="#convert" data-ctab="calc">Calculator</a><a href="#convert/compare" data-ctab="compare">Compare two tables</a></nav>
     <p class="cv-tours" id="tours-convert" data-no-i18n></p>
     <div id="practice" data-no-i18n hidden></div>
     <div id="convert"></div>
-    <div id="compare" hidden></div>
   </div>
 </section>
 
@@ -413,6 +412,15 @@ translateHome();
     <p class="lede">Some results are only in a figure. Open a picture of the graph and click its points to get means and SDs, or follow survival curves to get a hazard ratio.</p>
     <p class="cv-tours" id="tours-graph" data-no-i18n></p>
     <div id="gr-host"></div>
+  </div>
+</section>
+
+<section class="view" data-view="compare" aria-labelledby="cmp-h" hidden>
+  <div class="band cv-band">
+    <h1 id="cmp-h">Extraction Comparison</h1>
+    <p class="lede">Two people extract the same studies, each in their own file. Open both files, and Pooled shows every value that differs.</p>
+    <p class="cv-tours" id="tours-compare" data-no-i18n></p>
+    <div id="cp-host"></div>
   </div>
 </section>
 
@@ -727,7 +735,7 @@ translateHome();
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#pdf">PDF Reader</a><a href="#graph">Graph Reader</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#pdf">PDF Reader</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
   </div>
 </footer>
 

@@ -226,8 +226,8 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'convert', 'pdf', 'graph', 'learn', 'about', 'library', 'profile', 'privacy'];
-const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ pdf: 'PDF Reader', graph: 'Graph Reader', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+const VIEWS = ['home', 'analyze', 'convert', 'pdf', 'graph', 'compare', 'learn', 'about', 'library', 'profile', 'privacy'];
+const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ pdf: 'PDF Reader', graph: 'Graph Reader', compare: 'Extraction Comparison', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 // A Learn note has its own address, #learn/funnel, and its own title.
 const noteAt = () => { const [h, id] = location.hash.slice(1).split('/'); return h === 'learn' && id ? document.querySelector(`.doc article[id="${CSS.escape(id)}"]`) : null; };
 function pageTitle() {
@@ -235,7 +235,7 @@ function pageTitle() {
   return h2 ? `${h2.textContent} · Pooled` : viewTitle(VIEWS.includes(v) ? v : 'home');
 }
 // Tools that used to be tabs of Convert: their old addresses, in people's bookmarks, go to the new page.
-const MOVED = [['#convert/graph', '#graph'], ['#convert/table', '#pdf'], ['#convert/studies', '#pdf']];
+const MOVED = [['#convert/graph', '#graph'], ['#convert/table', '#pdf'], ['#convert/studies', '#pdf'], ['#convert/compare', '#compare']];
 function route() {
   for (const [was, now] of MOVED) if (location.hash === was || location.hash.startsWith(`${was}/`)) history.replaceState(history.state, '', now + location.hash.slice(was.length));
   const stay = !document.querySelector('[data-view=learn]').hidden;   // moving between notes glides; arriving jumps
@@ -243,13 +243,14 @@ function route() {
   const view = VIEWS.includes(h) ? h : 'home';
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  showNavLink();
+  showNavLink(); paintToolTours();
   document.title = pageTitle();
   if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
   if (view === 'profile') renderProfile();
-  if (view === 'convert') showConvert(part === 'compare' ? part : 'calc', key);
+  if (view === 'convert') showConvert(key);
   if (view === 'pdf') showPdf();
   if (view === 'graph') showGraph(part);
+  if (view === 'compare') showCompare();
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   const note = noteAt();
   if (note) { showNote(note, stay && view === 'learn'); return; }
@@ -295,7 +296,6 @@ const extraction = () => extractor ??= import('./extract-page.js').then(m => m.i
   host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = to; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
-const paintTabs = tab => document.querySelectorAll('[data-ctab]').forEach(a => { if (a.dataset.ctab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 // The Graph Reader page (graph-page.js). key: a saved figure to open. Its numbers go to the extraction table, wherever that is (TABLE_AT).
 const TABLE_AT = 'pdf';
 function showGraph(key) {
@@ -307,16 +307,15 @@ function showGraph(key) {
 }
 // The PDF Reader page: the paper, what was found in it, and the extraction table under them.
 function showPdf() { extraction().then(x => { x?.show(); if (x) saved(y => y.show()); }); if (!reader) paper.open(); }
-function showConvert(tab, key) {
-  paintTabs(tab);
-  $('convert').hidden = tab !== 'calc'; $('compare').hidden = tab !== 'compare';
-  if (tab === 'compare') {   // compare-page.js
-    comparer ??= import('./compare-page.js').then(m => m.initCompare({
-      host: $('compare'), t, toast, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null,
-      store: { read: () => JSON.parse(localStorage.getItem('pooled.compare')), write: s => localStorage.setItem('pooled.compare', JSON.stringify(s)) },
-    })).catch(() => { comparer = null; $('compare').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
-    comparer.then(x => x?.show()); return;
-  }
+// The Extraction Comparison page (compare-page.js). The agreed table can take the place of the extraction table.
+function showCompare() {
+  comparer ??= import('./compare-page.js').then(m => m.initCompare({
+    host: $('cp-host'), t, toast, at: TABLE_AT, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null,
+    store: { read: () => JSON.parse(localStorage.getItem('pooled.compare')), write: s => localStorage.setItem('pooled.compare', JSON.stringify(s)) },
+  })).catch(() => { comparer = null; $('cp-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+  comparer.then(x => x?.show());
+}
+function showConvert(key) {
   converter ??= import('./convert-page.js').then(m => m.initConvert({
     host: $('convert'), t, copy: copyText, save: saveFile, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
     store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
@@ -1509,9 +1508,9 @@ onLang.push(() => learn.relabel());
 // A tour of a Convert tool shows a copy of it (practice.js), so your own table, figures and papers are never touched.
 const practice = initPractice({ box: $('practice'), t, note: noteLink, toast, copy: copyText, save: saveFile, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)) });
 onLang.push(practice.redraw);
-// The tool that is open, on Convert or on its own page, or null.
-const toolAt = () => { const [h, part] = location.hash.slice(1).split('/'); return ['pdf', 'graph'].includes(h) ? h : h !== 'convert' ? null : part === 'compare' ? part : 'calc'; };
-const TOOL_AT = { calc: 'convert', graph: 'graph', pdf: 'pdf', compare: 'convert/compare' };   // where a tour finds its tool
+// The tool that is open, or null.
+const toolAt = () => { const h = location.hash.slice(1).split('/')[0]; return ['pdf', 'graph', 'compare'].includes(h) ? h : h === 'convert' ? 'calc' : null; };
+const TOOL_AT = { calc: 'convert', pdf: 'pdf', graph: 'graph', compare: 'compare' };   // where a tour finds its tool
 // "Show me how" above a tool: the tours of the one that is open.
 const toursLine = () => document.querySelector(`[data-view="${location.hash.slice(1).split('/')[0]}"] .cv-tours`);
 function paintToolTours() {
@@ -1519,7 +1518,7 @@ function paintToolTours() {
   const ids = toolTours(at), b = (id, label) => `<button class="linkish" type="button" data-tour="${id}">${esc(label)}</button>`;
   line.innerHTML = ids.length === 1 ? b(ids[0], t('Show me how')) : ids.length ? `<span>${esc(t('Show me how:'))}</span> ${ids.map(id => b(id, t(TOURS[id].title))).join(' ')}` : '';
 }
-onLang.push(paintToolTours, showNavLink); addEventListener('hashchange', paintToolTours); paintToolTours();
+onLang.push(paintToolTours, showNavLink);   // route() paints it on every page change
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({
   t, esc, selectTab: k => selectTab(k),
@@ -1527,7 +1526,7 @@ const tour = initTour({
   failed: T => (T.tool ? practice.failed() : engineState().phase === 'error'),
   // T: a tour from tours.js. The plots start from the default look, so a tour never shows what you have switched off.
   openExample: T => {
-    if (T.tool) { if (toolAt() !== T.at) location.hash = TOOL_AT[T.at]; toursLine().after($('practice')); practice.open(T.tool); paintTabs(T.at); return; }
+    if (T.tool) { if (toolAt() !== T.at) location.hash = TOOL_AT[T.at]; toursLine().after($('practice')); practice.open(T.tool); return; }
     const k = T.scn, own = ['scn', 'tab', 'plot', 'figure', 'cloud', 'auto', 'customOpen', 'looCustomOpen', 'moreCustomOpen'];
     tourSaved = { ...Object.fromEntries(own.map(x => [x, st[x]])), k, data: st.data[k], model: st.model[k], pick: more.picked() };
     if (st.cloud?.[k]) { st.cloud = { ...st.cloud }; delete st.cloud[k]; }   // "Save changes" must not put the example over your saved analysis
@@ -1548,7 +1547,7 @@ const tour = initTour({
     st.figure.panels = n ? [p, bcg] : []; figure.reset();
   },
   restore: () => {
-    if (practice.on) { practice.close(); paintTabs(toolAt()); }
+    if (practice.on) { practice.close(); }
     if (!tourSaved) return;
     const { k, data, model, pick, ...own } = tourSaved; tourSaved = null;
     Object.assign(st, own); st.data[k] = data; st.model[k] = model;

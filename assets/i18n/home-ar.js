@@ -44,6 +44,8 @@ export default {
  "Turn medians into means": "حوّل الوسيط إلى متوسط",
  "Also SDs from standard errors, confidence intervals and ranges.": "وكذلك الانحراف المعياري من الخطأ المعياري وفترات الثقة والمدى.",
  "Graph Reader": "قارئ الرسوم",
+ "Extraction Comparison": "مقارنة استخراج البيانات",
+ "Compare": "المقارنة",
  "Short tours of each tool": "جولات قصيرة لكل أداة",
  "On Analyze": "في صفحة التحليل",
  "On Convert": "في صفحة التحويل",

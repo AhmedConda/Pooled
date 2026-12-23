@@ -1519,7 +1519,7 @@ function paintToolTours() {
   const ids = toolTours(at), b = (id, label) => `<button class="linkish" type="button" data-tour="${id}">${esc(label)}</button>`;
   line.innerHTML = ids.length === 1 ? b(ids[0], t('Show me how')) : ids.length ? `<span>${esc(t('Show me how:'))}</span> ${ids.map(id => b(id, t(TOURS[id].title))).join(' ')}` : '';
 }
-onLang.push(paintToolTours, showNavLink);   // route() paints it on every page change
+onLang.push(paintToolTours, showNavLink);   // and route(), whenever another page opens
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({
   t, esc, selectTab: k => selectTab(k),

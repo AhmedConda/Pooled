@@ -168,7 +168,7 @@ const TOOLS = {
   network: {
     title: 'Network results', scn: 'netbin', tab: 'netgraph', steps: [
       { el: '#p-netgraph .plate', tab: 'netgraph', wait: drawn('netgraph-host'), cap: 'Each dot is a treatment. A line joins two that were compared directly, and the number on it counts the studies.' },
-      { el: '#p-summary', tab: 'summary', wait: true, cap: 'Treatments are ranked by P-score, from 0 to 1, and higher is better. Look at the intervals too: a high rank can still be uncertain.' },
+      { el: '#p-summary .h3 + *', tab: 'summary', wait: () => $('#p-summary .h3 + *'), cap: 'Treatments are ranked by P-score, from 0 to 1, and higher is better. Look at the intervals too: a high rank can still be uncertain.' },
       { el: '#league-table', tab: 'league', wait: () => $('#league-table td'), cap: 'The league table compares every pair. Results from the whole network are below the diagonal, and those from direct studies only are above it.' },
       { el: '#split-read', tab: 'split', wait: () => $('#split-read')?.textContent.trim(), cap: 'Consistency compares direct with indirect evidence. If they disagree, look for the reason before you trust the ranking.' },
       { el: '#split-table', tab: 'split', wait: () => $('#split-table td'), cap: 'Each row is one pair of treatments. These tests have little power, so a high p value does not prove that the two agree.' },

@@ -18,10 +18,6 @@ en: Name of this table
 tr: Bu tablonun adı
 ar: اسم هذا الجدول
 
-en: Or one of your saved projects
-tr: Ya da kayıtlı projelerinizden biri
-ar: أو أحد مشاريعك المحفوظة
-
 en: Match the names
 tr: Adları eşleştirin
 ar: طابِق الأسماء
@@ -210,10 +206,6 @@ en: Sheet
 tr: Sayfa
 ar: الورقة
 
-en: Rows
-tr: Satırlar
-ar: الصفوف
-
 en: Change
 tr: Değiştir
 ar: تغيير
@@ -257,10 +249,6 @@ ar: استخدام جدولي في Pooled
 en: My Pooled table
 tr: Pooled tablom
 ar: جدولي في Pooled
-
-en: Your Pooled table is empty.
-tr: Pooled tablonuz boş.
-ar: جدولك في Pooled فارغ.
 
 en: Excel or CSV. You can also drop the file here.
 tr: Excel veya CSV. Dosyayı buraya da bırakabilirsiniz.
@@ -489,3 +477,63 @@ ar: هذا المتصفح أقدم من أن يقرأ ملفات Excel. احفظ
 en: Open a table file
 tr: Tablo dosyası aç
 ar: افتح ملف جدول
+
+en: Choose a Pooled table
+tr: Bir Pooled tablosu seçin
+ar: اختر جدولًا من Pooled
+
+en: The table in this browser
+tr: Bu tarayıcıdaki tablo
+ar: الجدول الموجود في هذا المتصفح
+
+en: Projects in your account
+tr: Hesabınızdaki projeler
+ar: المشاريع في حسابك
+
+en: Analyses in your account
+tr: Hesabınızdaki analizler
+ar: التحليلات في حسابك
+
+en: Loading your saved tables…
+tr: Kayıtlı tablolarınız yükleniyor…
+ar: جارٍ تحميل جداولك المحفوظة…
+
+en: Your saved tables could not be loaded. Check your connection and try again.
+tr: Kayıtlı tablolarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.
+ar: تعذّر تحميل جداولك المحفوظة. تحقق من اتصالك وحاول مرة أخرى.
+
+en: Sign in to choose from the tables saved to your account.
+tr: Hesabınıza kaydettiğiniz tablolardan seçmek için giriş yapın.
+ar: سجّل الدخول لتختار من الجداول المحفوظة في حسابك.
+
+en: Nothing is saved to your account yet.
+tr: Hesabınızda henüz kayıtlı bir şey yok.
+ar: لا يوجد شيء محفوظ في حسابك بعد.
+
+en: The table in this browser is empty.
+tr: Bu tarayıcıdaki tablo boş.
+ar: الجدول الموجود في هذا المتصفح فارغ.
+
+en: Use this table
+tr: Bu tabloyu kullan
+ar: استخدم هذا الجدول
+
+en: The table
+tr: Tablo
+ar: الجدول
+
+en: Rows of {name}
+tr: {name} satırları
+ar: صفوف {name}
+
+en: The first {k} of {n} rows are shown.
+tr: {n} satırın ilk {k} tanesi gösteriliyor.
+ar: تظهر أول {k} من {n} صفًا.
+
+en: This analysis has no studies in its table.
+tr: Bu analizin tablosunda çalışma yok.
+ar: لا توجد دراسات في جدول هذا التحليل.
+
+en: This table has no results yet, only its studies. Add results to it, or choose another table.
+tr: Bu tabloda henüz sonuç yok, yalnızca çalışmalar var. Sonuç ekleyin ya da başka bir tablo seçin.
+ar: لا توجد نتائج في هذا الجدول بعد، بل الدراسات فقط. أضف إليه النتائج، أو اختر جدولًا آخر.

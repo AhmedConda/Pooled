@@ -1,7 +1,7 @@
 // An extraction table as a file, to give to someone else or to keep. No page code here.
 // A file holds the numbers, their sources, study details, reasons and dates. It does not hold the papers, the pictures of graphs,
 // or which saved project the table is. A file can come from anyone, so only what Pooled knows is taken from it, piece by piece.
-import { valid, KEYS, NUMS, refOf, filled } from './extract.js';
+import { valid, KEYS, NUMS, refOf, filled, studyKey } from './extract.js';
 
 const SRC = ['page', 'place', 'quote', 'how', 'by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra', 'agreed'], LONG = 20000, WHOLE = 5e6, ROWS = 5000;
 const stop = why => Object.assign(new Error(why), { why });   // the page turns why into words
@@ -26,4 +26,15 @@ export function readTable(text) {
   p.seq = Math.max(p.seq, ...all.map(x => Number(/\d+$/.exec(x)?.[0] || 0)).filter(Number.isSafeInteger)); return p;
 }
 // How much a table holds.
+// The table as rows and columns, to look at. cols: [{ kind: 'study' | 'outcome' | 'time' | 'num' | 'info', over: arm, name }], where name is a key of
+// KEYS for a number (est: sm says which ratios). A study with no results has a row of its own, and a column nothing is in is left out.
+// n comes last in its group.
+export function grid(p) {
+  const info = new Map(p.studies.map(s => [studyKey(s.name), s.info])), of = new Map(p.outcomes.map(o => [o.id, o])), has = new Set(p.rows.map(r => studyKey(r.study)));
+  const lines = [...p.rows.map(r => ({ study: r.study, r })), ...p.studies.filter(s => !has.has(studyKey(s.name))).map(s => ({ study: s.name, r: null }))];
+  const nums = p.arms.flatMap(a => ['event', 'mean', 'sd', 'n', 'est', 'lower', 'upper'].filter(k => p.rows.some(r => r.cells[a.id]?.[k] && KEYS[of.get(r.outcome).kind].includes(k))).map(k => ({ kind: 'num', over: a.name, name: k, arm: a.id })));
+  const cols = [{ kind: 'study' }, ...(p.rows.length ? [{ kind: 'outcome' }] : []), ...(p.rows.some(r => r.time) ? [{ kind: 'time' }] : []), ...nums, ...p.fields.filter(f => p.studies.some(s => s.info[f])).map(name => ({ kind: 'info', name }))];
+  const cell = (c, { study, r }) => (c.kind === 'study' ? study : c.kind === 'info' ? info.get(studyKey(study))?.[c.name] : !r ? '' : c.kind === 'outcome' ? of.get(r.outcome).name : c.kind === 'time' ? r.time : KEYS[of.get(r.outcome).kind].includes(c.name) ? r.cells[c.arm]?.[c.name] : '') || '';
+  return { cols, sm: [...new Set(p.outcomes.map(o => o.sm).filter(Boolean))].join(' / '), rows: lines.map(l => cols.map(c => cell(c, l))) };
+}
 export const sizeOf = p => ({ studies: p.studies.length, outcomes: p.outcomes.length, numbers: p.rows.reduce((n, r) => { const o = p.outcomes.find(o => o.id === r.outcome); return n + Object.values(r.cells).reduce((k, c) => k + KEYS[o.kind].filter(x => c[x]).length, 0); }, 0) });

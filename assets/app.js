@@ -304,10 +304,20 @@ function showGraph(key) {
   })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   grapher.then(x => x?.show(key));
 }
+// The analyses saved to the account, and the table of one as a sheet, without opening it.
+async function savedAnalyses() {
+  if (!accountsOn() || !accountKit.user()) return null;
+  const rows = async f => { const { data, error } = await f((await accountKit.client()).from('analyses')); if (error) throw error; return data; };
+  return {
+    list: () => rows(q => q.select('id,title,type,k,updated_at').order('updated_at', { ascending: false })),
+    sheet: async id => { const A = readAnalysis((await rows(q => q.select('doc').eq('id', id).single())).doc); return (await import('./sheets.js')).dataSheet(colsOf(A.type, A.model), A.studies, t); },
+  };
+}
 // The Extraction Comparison page (compare-page.js). The agreed table can take the place of the extraction table.
 function showCompare() {
   comparer ??= import('./compare-page.js').then(m => m.initCompare({
-    host: $('cp-host'), t, toast, at: TABLE_AT, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null,
+    host: $('cp-host'), t, toast, at: TABLE_AT, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null, analyses: savedAnalyses,
+    account: accountsOn() ? { when: accountKit.when, signIn: then => accountKit.needUser(t('Sign in to choose from the tables saved to your account.'), then).then(ok => { if (ok) then(); }) } : null,
     store: { read: () => JSON.parse(localStorage.getItem('pooled.compare')), write: s => localStorage.setItem('pooled.compare', JSON.stringify(s)) },
   })).catch(() => { comparer = null; $('cp-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   comparer.then(x => x?.show());

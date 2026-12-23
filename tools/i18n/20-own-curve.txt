@@ -1,0 +1,376 @@
+# Survival at any time, points that do not fit, and your own Kaplan-Meier curve (graph-page.js, own-page.js)
+en: Survival at any time
+tr: Herhangi bir zamanda sağkalım
+ar: البقاء عند أي زمن
+
+en: Events by any time
+tr: Herhangi bir zamana kadar olaylar
+ar: الأحداث حتى أي زمن
+
+en: Times to read
+tr: Okunacak zamanlar
+ar: الأزمنة المطلوبة
+
+en: Type any time, also one with no mark on the axis, such as 18. For more than one, put a space between them.
+tr: Eksende işareti olmasa da istediğiniz zamanı yazın, örneğin 18. Birden fazlaysa aralarına boşluk koyun.
+ar: اكتب أي زمن، حتى لو لم تكن له علامة على المحور، مثل 18. وإن كانت عدة أزمنة، فضع مسافة بينها.
+
+en: Such as 18. For more than one, put a space between them.
+tr: Örneğin 18. Birden fazlaysa aralarına boşluk koyun.
+ar: مثل 18. وإن كانت عدة أزمنة، فضع مسافة بينها.
+
+en: Type the times as numbers, such as 18 or 6 18 30.
+tr: Zamanları sayı olarak yazın, örneğin 18 veya 6 18 30.
+ar: اكتب الأزمنة أرقامًا، مثل 18 أو 6 18 30.
+
+en: Survival, %
+tr: Sağkalım, %
+ar: البقاء، %
+
+en: With the event, %
+tr: Olayı yaşayanlar, %
+ar: من وقع لهم الحدث، %
+
+en: Still followed
+tr: Hâlâ takipte
+ar: ما زالوا قيد المتابعة
+
+en: This line ends at {a}.
+tr: Bu çizgi {a} zamanında bitiyor.
+ar: ينتهي هذا الخط عند {a}.
+
+en: Copy the table
+tr: Tabloyu kopyala
+ar: نسخ الجدول
+
+en: One pixel of this picture is worth {x} percentage points.
+tr: Bu resimde bir piksel {x} yüzde puanına karşılık gelir.
+ar: كل بكسل في هذه الصورة يساوي {x} نقطة مئوية.
+
+en: The interval and the number still followed come from the rebuilt patients, so they are estimates.
+tr: Güven aralığı ve hâlâ takipte olanların sayısı yeniden oluşturulan hastalardan gelir; bu yüzden tahmindir.
+ar: فترة الثقة وعدد من ما زالوا قيد المتابعة مأخوذان من المرضى المُعاد بناؤهم، لذا فهما تقديران.
+
+en: With the numbers at risk, Pooled also gives a 95% CI and how many people are still followed.
+tr: Risk altındaki sayıları girerseniz Pooled %95 GA’yı ve kaç kişinin hâlâ takipte olduğunu da verir.
+ar: عند إدخال أعداد المعرّضين للخطر، يعطي Pooled أيضًا فترة ثقة 95% وعدد من ما زالوا قيد المتابعة.
+
+en: Fewer than one in ten people are still followed at: {a}. Survival there rests on few people.
+tr: Şu noktalarda on kişiden birinden azı hâlâ takipte: {a}. Oradaki sağkalım az sayıda kişiye dayanır.
+ar: أقل من واحد من كل عشرة أشخاص ما زالوا قيد المتابعة عند: {a}. والبقاء هناك مبني على عدد قليل من الأشخاص.
+
+en: Points that do not fit
+tr: Uymayan noktalar
+ar: نقاط لا تتوافق
+
+en: {group}: {n} points between {a} and {b} do not fit with the rest of the line.
+tr: {group}: {a} ile {b} arasındaki {n} nokta çizginin geri kalanına uymuyor.
+ar: ‏{group}: نقاط عددها {n} بين {a} و{b} لا تتوافق مع بقية الخط.
+
+en: {group} at {a}: this point is at {s}, but the line before it is at {before}.
+tr: {group}, {a} zamanı: bu nokta {s} düzeyinde, oysa çizgi ondan önce {before} düzeyinde.
+ar: ‏{group} عند {a}: هذه النقطة عند {s}، لكن الخط قبلها عند {before}.
+
+en: {group} at {a}: this point is at {s}, but the line is at {before} before it and {after} after it.
+tr: {group}, {a} zamanı: bu nokta {s} düzeyinde, oysa çizgi ondan önce {before}, ondan sonra {after} düzeyinde.
+ar: ‏{group} عند {a}: هذه النقطة عند {s}، لكن الخط عند {before} قبلها و{after} بعدها.
+
+en: Without it, the HR is {x} instead of {y}.
+tr: O olmadan HR {y} yerine {x} olur.
+ar: من دونها تصبح HR ‏{x} بدلًا من {y}.
+
+en: Show
+tr: Göster
+ar: عرض
+
+en: Put back
+tr: Geri koy
+ar: إعادة
+
+en: {group}: points left out: {n}.
+tr: {group}: dışarıda bırakılan nokta sayısı: {n}.
+ar: ‏{group}: عدد النقاط المستبعدة: {n}.
+
+en: One wrong point can hold the rest of its curve down. Look at each on the figure: leave it out, or drag it to its place. Until then it counts.
+tr: Tek bir yanlış nokta eğrinin geri kalanını aşağı çekebilir. Her birine şekil üzerinde bakın: dışarıda bırakın veya yerine sürükleyin. O zamana kadar hesaba katılır.
+ar: قد تُنزل نقطة خاطئة واحدة بقية المنحنى. انظر إلى كل نقطة على الشكل: استبعدها أو اسحبها إلى مكانها. وحتى ذلك الحين تبقى محسوبة.
+
+en: Do you have the values and not a picture?
+tr: Resim değil de değerler mi var elinizde?
+ar: لديك القيم وليست لديك صورة؟
+
+en: Draw a Kaplan-Meier curve
+tr: Kaplan-Meier eğrisi çiz
+ar: رسم منحنى Kaplan-Meier
+
+en: Compare with your own curve
+tr: Kendi eğrinizle karşılaştırın
+ar: المقارنة بمنحناك
+
+en: Type or paste your values to see their curve. To compare it with a study’s curve, open the picture of that figure and read its lines first.
+tr: Eğrisini görmek için değerlerinizi yazın veya yapıştırın. Bir çalışmanın eğrisiyle karşılaştırmak için önce o şeklin resmini açıp çizgilerini okuyun.
+ar: اكتب قيمك أو الصقها لترى منحناها. ولمقارنته بمنحنى دراسة، افتح أولًا صورة ذلك الشكل واقرأ خطوطه.
+
+en: Type or paste your own values. Pooled draws their curve over the one it read from this figure, and shows how far apart they are.
+tr: Kendi değerlerinizi yazın veya yapıştırın. Pooled bunların eğrisini bu şekilden okuduğu eğrinin üzerine çizer ve aralarındaki farkı gösterir.
+ar: اكتب قيمك أو الصقها. يرسم Pooled منحناها فوق المنحنى الذي قرأه من هذا الشكل، ويبيّن مقدار الفرق بينهما.
+
+en: What do you have?
+tr: Elinizde ne var?
+ar: ماذا لديك؟
+
+en: Each patient
+tr: Her hasta
+ar: كل مريض
+
+en: Survival at certain times
+tr: Belirli zamanlarda sağkalım
+ar: البقاء عند أزمنة محددة
+
+en: One line for each patient: group, time, and 1 for the event or 0 for leaving without it. You can paste from Excel, or leave out the group.
+tr: Her hasta için bir satır: grup, zaman ve olay için 1, olay olmadan ayrılma için 0. Excel’den yapıştırabilir veya grubu yazmayabilirsiniz.
+ar: سطر لكل مريض: المجموعة، ثم الزمن، ثم 1 إذا وقع الحدث أو 0 إذا غادر من دونه. يمكنك اللصق من Excel، أو ترك المجموعة.
+
+en: One line for each time: the time, then the survival of each group in %. Put the names of the groups in a first line if you like.
+tr: Her zaman için bir satır: zaman, sonra her grubun % olarak sağkalımı. İsterseniz ilk satıra grupların adlarını yazın.
+ar: سطر لكل زمن: الزمن، ثم بقاء كل مجموعة بالنسبة المئوية. ويمكنك كتابة أسماء المجموعات في السطر الأول.
+
+en: Your values
+tr: Değerleriniz
+ar: قيمك
+
+en: Open a CSV file
+tr: CSV dosyası aç
+ar: فتح ملف CSV
+
+en: Use the values I typed without a figure
+tr: Şekil olmadan yazdığım değerleri kullan
+ar: استخدام القيم التي كتبتها من دون شكل
+
+en: Unit of time
+tr: Zaman birimi
+ar: وحدة الزمن
+
+en: months
+tr: ay
+ar: أشهر
+
+en: weeks
+tr: hafta
+ar: أسابيع
+
+en: Weeks in remission in a trial of 42 patients with leukaemia.
+tr: Lösemili 42 hastayla yapılan bir çalışmada remisyonda geçen haftalar.
+ar: عدد أسابيع الهدأة في تجربة شملت 42 مريضًا بابيضاض الدم.
+
+en: Group {letter}
+tr: Grup {letter}
+ar: المجموعة {letter}
+
+en: This browser could not keep these values. They are gone when you close the page.
+tr: Bu tarayıcı bu değerleri saklayamadı. Sayfayı kapattığınızda silinirler.
+ar: لم يتمكن هذا المتصفح من حفظ هذه القيم. ستختفي عند إغلاق الصفحة.
+
+en: This is too long. Use at most 400,000 characters.
+tr: Bu çok uzun. En fazla 400.000 karakter kullanın.
+ar: هذا طويل جدًا. استخدم 400,000 حرف على الأكثر.
+
+en: There are more than three columns. Add a first line that names them: group, time, event.
+tr: Üçten fazla sütun var. Sütunları adlandıran bir ilk satır ekleyin: group, time, event.
+ar: يوجد أكثر من ثلاثة أعمدة. أضف سطرًا أول يسمّيها: group, time, event.
+
+en: Each line needs a time, and 1 or 0 for the event.
+tr: Her satırda bir zaman ve olay için 1 veya 0 olmalıdır.
+ar: يحتاج كل سطر إلى زمن، وإلى 1 أو 0 للحدث.
+
+en: There are more than 8 groups. Is the first column a patient number? Leave it out, or add a first line that names the columns: group, time, event.
+tr: 8’den fazla grup var. İlk sütun hasta numarası mı? Onu çıkarın veya sütunları adlandıran bir ilk satır ekleyin: group, time, event.
+ar: يوجد أكثر من 8 مجموعات. هل العمود الأول رقم المريض؟ احذفه، أو أضف سطرًا أول يسمّي الأعمدة: group, time, event.
+
+en: Each line needs a time and at least one survival.
+tr: Her satırda bir zaman ve en az bir sağkalım değeri olmalıdır.
+ar: يحتاج كل سطر إلى زمن وقيمة بقاء واحدة على الأقل.
+
+en: None of these lines can be used.
+tr: Bu satırların hiçbiri kullanılamıyor.
+ar: لا يمكن استخدام أي من هذه الأسطر.
+
+en: These lines are not used: {n}.
+tr: Kullanılmayan satır sayısı: {n}.
+ar: عدد الأسطر غير المستخدمة: {n}.
+
+en: Line {n}: {why}.
+tr: Satır {n}: {why}.
+ar: السطر {n}: {why}.
+
+en: the time is not a number of 0 or more
+tr: zaman, 0 veya daha büyük bir sayı değil
+ar: الزمن ليس رقمًا يساوي 0 أو أكثر
+
+en: the event has to be 1 or 0
+tr: olay 1 veya 0 olmalıdır
+ar: يجب أن يكون الحدث 1 أو 0
+
+en: survival has to be between 0 and 100%
+tr: sağkalım %0 ile %100 arasında olmalıdır
+ar: يجب أن يكون البقاء بين 0 و100%
+
+en: Values that may not fit
+tr: Uymayabilecek değerler
+ar: قيم قد لا تتوافق
+
+en: Line {n}, {group}: the time {t} is far beyond the next one, {next}. Is it a slip?
+tr: Satır {n}, {group}: {t} zamanı, ondan sonraki en uzun süre olan {next} değerinin çok ötesinde. Yazım hatası olabilir mi?
+ar: السطر {n}، {group}: الزمن {t} أبعد بكثير من أقرب زمن إليه، {next}. هل هو خطأ في الكتابة؟
+
+en: Line {n}, {group}: the survival at {t} does not fit with the lines around it, because survival cannot rise.
+tr: Satır {n}, {group}: {t} zamanındaki sağkalım çevresindeki satırlara uymuyor, çünkü sağkalım artamaz.
+ar: السطر {n}، {group}: البقاء عند {t} لا يتوافق مع الأسطر المحيطة به، لأن البقاء لا يمكن أن يرتفع.
+
+en: Line {n} is left out.
+tr: Satır {n} dışarıda bırakıldı.
+ar: السطر {n} مستبعد.
+
+en: Line {n}, {group}: left out.
+tr: Satır {n}, {group}: dışarıda bırakıldı.
+ar: السطر {n}، {group}: مستبعد.
+
+en: Put it back
+tr: Geri koy
+ar: إعادته
+
+en: They are used until you leave them out. Check them against your source first.
+tr: Siz dışarıda bırakana kadar kullanılırlar. Önce kaynağınızla karşılaştırın.
+ar: تبقى مستخدمة حتى تستبعدها. قارنها بمصدرك أولًا.
+
+en: The event is written as 1 and 2, so 2 is read as the event and 1 as leaving without it, as in R.
+tr: Olay 1 ve 2 olarak yazılmış; bu yüzden R’de olduğu gibi 2 olay, 1 olay olmadan ayrılma olarak okundu.
+ar: الحدث مكتوب بالرقمين 1 و2، لذا قُرئ 2 على أنه الحدث و1 على أنه المغادرة من دونه، كما في R.
+
+en: These numbers go up, so they are read as the share with the event.
+tr: Bu sayılar artıyor; bu yüzden olayı yaşayanların oranı olarak okundu.
+ar: هذه الأرقام تتزايد، لذا قُرئت على أنها نسبة من وقع لهم الحدث.
+
+en: Compare {group} with
+tr: {group} şununla karşılaştırılsın
+ar: مقارنة {group} مع
+
+en: None
+tr: Hiçbiri
+ar: لا شيء
+
+en: {group}, your values
+tr: {group}, sizin değerleriniz
+ar: ‏{group}، قيمك
+
+en: {group}, read from the figure
+tr: {group}, şekilden okunan
+ar: ‏{group}، المقروء من الشكل
+
+en: Survival (%)
+tr: Sağkalım (%)
+ar: البقاء (%)
+
+en: With the event (%)
+tr: Olayı yaşayanlar (%)
+ar: من وقع لهم الحدث (%)
+
+en: Time ({unit})
+tr: Zaman ({unit})
+ar: الزمن ({unit})
+
+en: Number at risk
+tr: Risk altındaki kişi sayısı
+ar: عدد المعرّضين للخطر
+
+en: Your curve and the study’s on the same axes
+tr: Sizin eğriniz ve çalışmanın eğrisi aynı eksenlerde
+ar: منحناك ومنحنى الدراسة على المحورين نفسيهما
+
+en: Your Kaplan-Meier curve
+tr: Kaplan-Meier eğriniz
+ar: منحنى Kaplan-Meier الخاص بك
+
+en: The dots are your values. Between them survival is not known, so the line only joins them.
+tr: Noktalar sizin değerlerinizdir. Aralarında sağkalım bilinmez; çizgi yalnızca onları birleştirir.
+ar: النقاط هي قيمك. أما البقاء بينها فغير معروف، والخط يصل بينها فقط.
+
+en: Download the picture (PNG)
+tr: Resmi indir (PNG)
+ar: تنزيل الصورة (PNG)
+
+en: Download SVG
+tr: SVG indir
+ar: تنزيل SVG
+
+en: The picture could not be made. Download the SVG instead.
+tr: Resim oluşturulamadı. Bunun yerine SVG’yi indirin.
+ar: تعذّر إنشاء الصورة. نزّل ملف SVG بدلًا منها.
+
+en: The two curves at the same times
+tr: Aynı zamanlarda iki eğri
+ar: المنحنيان عند الأزمنة نفسها
+
+en: Your curve at these times
+tr: Bu zamanlarda eğriniz
+ar: منحناك عند هذه الأزمنة
+
+en: Your curve
+tr: Sizin eğriniz
+ar: منحناك
+
+en: The study’s curve
+tr: Çalışmanın eğrisi
+ar: منحنى الدراسة
+
+en: Difference
+tr: Fark
+ar: الفرق
+
+en: Fits
+tr: Uyuyor
+ar: متوافق
+
+en: In %, and the difference in percentage points. A plus means your curve is higher.
+tr: % olarak; fark ise yüzde puanı olarak. Artı işareti sizin eğrinizin daha yüksek olduğunu gösterir.
+ar: بالنسبة المئوية، والفرق بالنقاط المئوية. علامة الزائد تعني أن منحناك أعلى.
+
+en: To choose the times, type them under “Survival at any time”.
+tr: Zamanları seçmek için onları “Herhangi bir zamanda sağkalım” bölümüne yazın.
+ar: لاختيار الأزمنة، اكتبها تحت «البقاء عند أي زمن».
+
+en: To choose the times, type them under “Events by any time”.
+tr: Zamanları seçmek için onları “Herhangi bir zamana kadar olaylar” bölümüne yazın.
+ar: لاختيار الأزمنة، اكتبها تحت «الأحداث حتى أي زمن».
+
+en: Furthest apart: {d} points, at {t}. On average: {m} points.
+tr: En büyük fark: {t} zamanında {d} puan. Ortalama: {m} puan.
+ar: أكبر فرق: {d} نقطة عند {t}. وفي المتوسط: {m} نقطة.
+
+en: Compared up to where the shorter curve ends. A drop that is early or late by less than 1% of that time is not counted as a gap.
+tr: Kısa olan eğrinin bittiği yere kadar karşılaştırıldı. Bu sürenin %1’inden az erken veya geç olan bir düşüş fark sayılmaz.
+ar: المقارنة حتى نهاية المنحنى الأقصر. ولا يُحسب فرقًا أي هبوط يسبق أو يتأخر بأقل من 1% من تلك المدة.
+
+en: HR of {a} against {b}, from your patients:
+tr: Sizin hastalarınızdan, {b} grubuna karşı {a} grubunun HR’si:
+ar: قيمة HR للمجموعة {a} مقابل {b}، من مرضاك:
+
+en: From the study’s figure:
+tr: Çalışmanın şeklinden:
+ar: من شكل الدراسة:
+
+en: {group}: from {t} on, fewer than one in ten patients are still followed. The end of this curve rests on few people.
+tr: {group}: {t} zamanından sonra on hastadan birinden azı hâlâ takipte. Bu eğrinin sonu az sayıda kişiye dayanır.
+ar: ‏{group}: ابتداءً من {t}، أقل من واحد من كل عشرة مرضى ما زالوا قيد المتابعة. ونهاية هذا المنحنى مبنية على عدد قليل من الأشخاص.
+
+en: Type any time here, such as 18 months. Pooled reads each curve there, even where the axis has no mark, and shows the place on the figure.
+tr: Buraya istediğiniz zamanı yazın, örneğin 18 ay. Pooled, eksende işaret olmasa da her eğriyi o noktada okur ve yerini şekilde gösterir.
+ar: اكتب هنا أي زمن، مثل 18 شهرًا. يقرأ Pooled كل منحنى عنده، حتى لو لم تكن له علامة على المحور، ويبيّن موضعه على الشكل.
+
+en: If you have values of your own, type them here. Pooled draws their Kaplan-Meier curve over the study’s and shows how far apart they are.
+tr: Kendi değerleriniz varsa buraya yazın. Pooled bunların Kaplan-Meier eğrisini çalışmanın eğrisinin üzerine çizer ve aralarındaki farkı gösterir.
+ar: إن كانت لديك قيم خاصة بك فاكتبها هنا. يرسم Pooled منحنى Kaplan-Meier لها فوق منحنى الدراسة ويبيّن مقدار الفرق بينهما.
+
+en: Compared at the times you gave, up to where the study’s curve ends.
+tr: Verdiğiniz zamanlarda, çalışmanın eğrisinin bittiği yere kadar karşılaştırıldı.
+ar: المقارنة عند الأزمنة التي أدخلتها، حتى نهاية منحنى الدراسة.

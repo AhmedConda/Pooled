@@ -183,7 +183,7 @@ await step('sending', () => {
 await step('saved figures', () => {
   const f = items(plot('line'), FIG.line.points); check('a figure can be saved and read', G.valid(JSON.parse(JSON.stringify(f)))?.items.length, 8);
   for (const [l, bad] of [['nothing', null], ['text', 'x'], ['no points', { ...f, items: 3 }], ['a point without a place', { ...f, items: [{ g: 0, time: '', p: { m: { x: 'a', y: 1 } } }] }], ['a group that is not there', { ...f, items: [{ g: 7, time: '', p: {} }] }], ['an odd kind', { ...f, kind: '<b>' }], ['odd marks', { ...f, y: [1] }]]) check(`damaged: ${l}`, G.valid(bad), null);
-  const csv = G.toCSV(f, x => x).split('\n'); check('CSV', [csv.length, csv[0].split(',').length, csv[1].split(',').length], [10, 12, 12]); f.groups[0].name = '=1+1, "x"'; check('CSV keeps formulas harmless', G.toCSV(f, x => x).includes(`"'=1+1, ""x"""`), true);
+  const csv = G.toCSV(f, x => x).split('\n'); check('CSV', [csv.length, csv[0].split(',').length, csv[1].split(',').length], [10, 13, 13]); f.groups[0].name = '=1+1, "x"'; check('CSV keeps formulas harmless', G.toCSV(f, x => x).includes(`"'=1+1, ""x"""`), true);
 });
 
 // ---- the page
@@ -206,7 +206,7 @@ const open = async file => { const d = new DataTransfer(); d.items.add(file); co
 const spot = p => { const r = $('.gr-pic').getBoundingClientRect(), c = $('.gr-pic'); return { bubbles: true, cancelable: true, clientX: Math.round(r.left + p.x / c.width * r.width), clientY: Math.round(r.top + p.y / c.height * r.height) }; };
 const click = p => $('.gr-stage').dispatchEvent(new MouseEvent('click', spot(p)));
 const key = (k, o = {}) => $('.gr-stage').dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...o }));
-const say = () => $('.gr-ask').textContent.trim(), cells = i => $$('tr[data-item]')[i], num = (i, k) => Number(cells(i).querySelector(`[data-v="${k}"]`).textContent);
+const say = () => $('.gr-ask').textContent.trim(), cells = i => $(`tr[data-item="${i}"]`), num = (i, k) => Number(cells(i).querySelector(`[data-v="${k}"]`).textContent);
 const setup = async (name, o, marks = FIG[name]) => { await start(); await open(FILE[name] ? new File([await (await fetch(`graph/${FILE[name]}`)).blob()], 'Figure 3.png', { type: name === 'km_up' ? 'image/jpeg' : 'image/png' }) : await png(name)); for (const [k, v] of Object.entries(o)) set(`[data-o="${k}"]`, v); act('to-axis'); marks.y.forEach(click); marks.y.forEach((m, i) => set(`[data-mark="y${i}"]`, String(m.v))); };
 
 await step('first visit', async () => {
@@ -250,6 +250,40 @@ await step('bars, boxes, a log axis and a flat axis', async () => {
   await setup('box', { kind: 'box', whisk: 'range' }); act('to-points'); for (const k of ['min', 'q1', 'med', 'q3', 'max']) click(FIG.box.points[0].at[k]); set('tr[data-item="0"] [data-i="n"]', '40'); const c = C.fromMedian({ min: -4.2, q1: 1.5, med: 4.8, q3: 8.1, max: 14.6, n: 40 }); near('box mean', num(0, 'mean'), c.mean.luo, .1); near('box SD', num(0, 'sd'), c.sd.shi, .1);
   await setup('log', { kind: 'xy', err: 'ci' }); set('[data-tick="log"]', true); act('to-points'); for (const p of FIG.log.points) { for (const k of ['m', 'hi', 'lo']) click(p.at[k]); } FIG.log.points.forEach((p, i) => near(`log ${i}`, num(i, 'mean'), p.m, p.m / 100));
   await setup('flat', { kind: 'bar', err: 'sd' }); act('to-points'); FIG.flat.points.forEach(p => { click(p.at.m); click(p.at.hi); }); FIG.flat.points.forEach((p, i) => near(`flat ${i}`, num(i, 'mean'), p.m, p.m / 100));
+});
+await step('labels, values and names', async () => {
+  check('letters', [0, 1, 25, 26, 52].map(G.letter), ['A', 'B', 'Z', 'AA', 'BA']);
+  const vals = () => $$('.gr-vals b').map(e => Number(e.textContent.replace('−', '-'))), heads = () => $$('.gr-tag.head').map(e => e.firstChild.textContent), P = FIG.line.points, name = i => $(`[data-gname="${i}"]`);
+  await setup('line', { kind: 'xy', err: 'sd' }); check('no list before the points', $('.gr-pts'), null); act('to-points'); check('a name for each group, before any point', $$('[data-gname]').map(e => e.value), ['Intervention', 'Control']);
+  click(P[2].at.m); near('one click already has a value', vals()[0], P[2].m, P[2].m / 100); check('the rest still wait', [$$('[data-act="pick"]:disabled').length, $$('tr[data-item]').length, $('.gr-dot.on .gr-tag').textContent], [2, 0, `A1 ${$('.gr-vals b').textContent}`]);
+  click(P[2].at.hi); click(P[2].at.lo); near('the upper end', vals()[1], P[2].m + P[2].err, .2); near('the lower end', vals()[2], P[2].m - P[2].err, .2);
+  for (const k of ['m', 'hi', 'lo']) click(P[0].at[k]); check('labels run along the graph, not in the order of the clicks', [$$('.gr-rd p b').map(e => e.textContent), $$('.gr-lab').map(e => e.textContent), $$('tr[data-item]').map(e => e.dataset.item)], [['A1', 'A2'], ['A1', 'A2'], ['1', '0']]);
+  near('A1 is the first point', vals()[0], P[0].m, P[0].m / 100); check('the table says the same', num(1, 'mean'), vals()[0]);
+  set('[data-now="g"]', '1'); for (const k of ['m', 'hi', 'lo']) click(P[4].at[k]); check('the next group has the next letter', [heads(), $('[data-now="g"]').selectedOptions[0].textContent], [['A1', 'A2', 'B1'], 'B: \u2068Control\u2069']);
+  $$('[data-act="pick"]')[4].click(); check('a value shows its point', [$('.gr-dot.on').dataset.at, $('.gr-vals [aria-current]') === $$('[data-act="pick"]')[4], $('.gr-lens').hidden], ['{"item":0,"key":"hi"}', true, false]);
+  const was = vals()[4]; key('ArrowUp', { shiftKey: true }); check('moving it changes the value', vals()[4] > was, true); act('undo'); check('and back', vals()[4], was);
+  set('tr[data-item="0"] [data-i="time"]', '12 h');
+  set('[data-gname="1"]', 'Usual care'); check('a new name shows everywhere', [name(1).value, $('[data-now="g"]').options[1].textContent, $('tr[data-item="2"] [data-i="g"]').selectedOptions[0].textContent, say().includes('Usual care')], ['Usual care', 'B: \u2068Usual care\u2069', 'Usual care', true]);
+  toasts.length = 0; set('[data-gname="0"]', 'usual CARE'); set('[data-gname="0"]', '  '); check('a name twice, or none, is not kept', [name(0).value, toasts], ['Intervention', ['Another group has this name.', 'Type a name.']]);
+  set('[data-s="study"]', 'A'); set('[data-s="outcome"]', 'B'); act('send'); await until('sent', () => table.rows.length); check('the table gets the new name', table.arms.map(a => a.name).includes('Usual care'), true);
+  act('undo'); act('undo'); act('undo'); check('undo gives the old name back', name(1).value, 'Control'); act('csv'); check('the file has the labels', files.at(-1)[1].split('\n').slice(1, 4).map(l => l.split(',')[0]), ['A1', 'A2', 'B1']);
+  await setup('box', { kind: 'box', whisk: 'range' }); act('to-points'); click(FIG.box.points[0].at.min); near('a box plot, after one click', vals()[0], -4.2, .2); check('has five places', $$('.gr-vals small').map(e => e.textContent), ['Minimum', 'Q1', 'Median', 'Q3', 'Maximum']);
+  await setup('flat', { kind: 'bar', err: 'sd' }); act('to-points'); FIG.flat.points.forEach(p => { click(p.at.m); click(p.at.hi); }); const top = [...FIG.flat.points].sort((a, b) => a.at.m.y - b.at.m.y); near('level bars are counted from the top', vals()[0], top[0].m, .25); check('and called bars', $('.gr-vals small').textContent, 'Bar');
+});
+await step('the magnifier', async () => {
+  localStorage.removeItem('pooled.magnifier'); await setup('line', { kind: 'xy', err: 'sd' }); const c = $('.gr-lens'), x = c.getContext('2d'), on = () => $$('[data-act="mag"][aria-pressed="true"]').map(e => +e.dataset.x);
+  check('four sizes, from 5', [$$('[data-act="mag"]').map(e => +e.dataset.x), on()], [[5, 10, 15, 20], [5]]);
+  const pic = $('.gr-pic'), one = pic.getBoundingClientRect().width / pic.width, m = FIG.line.y[0];
+  for (const times of [5, 10, 15, 20]) {
+    act('mag', [5, 10, 15, 20].indexOf(times)); check(`${times}× is chosen`, [on(), c.hidden], [[times], false]);
+    // A copy of what the lens should hold, drawn here from the figure itself, compared away from the cross.
+    const at = { x: m.x, y: m.y }; click(at); const r = pic.getBoundingClientRect(), q = spot(at), px = (q.clientX - r.left) / r.width * pic.width, py = (q.clientY - r.top) / r.height * pic.height, k = times * one * c.width / c.clientWidth, n = c.width / k;
+    const o = new OffscreenCanvas(c.width, c.height), y = o.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, c.width, c.height); y.imageSmoothingEnabled = k < 12; y.drawImage(pic, px - n / 2, py - n / 2, n, n, 0, 0, c.width, c.height);
+    const a = x.getImageData(0, 0, 150, 150).data, b = y.getImageData(0, 0, 150, 150).data; let off = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 12) off++; check(`${times}× is ${times} times the figure on the screen`, off < 60, true); act('again', 0);
+  }
+  click(m); const centre = () => [...x.getImageData(c.width / 2, c.height / 2, 1, 1).data.slice(0, 3)]; act('centre', 2); check('the centre takes the colour chosen', centre(), [10, 143, 60]);
+  const own = $('[data-centre]'); own.value = '#123456'; own.dispatchEvent(new Event('input', { bubbles: true })); check('or any other', [centre(), $$('[data-act="centre"][aria-pressed="true"]').length], [[18, 52, 86], 0]); check('without touching the readings', $$('.gr-dot').length, 2);
+  await setup('bar', { kind: 'bar', err: 'sd' }); check('kept for the next figure', [on(), $('[data-centre]').value], [[20], '#123456']); act('step', 0); check('not shown before the axis', $('.gr-mag').hidden, true); localStorage.setItem('pooled.magnifier', '{"times":7,"colour":"red"}'); await setup('bar', { kind: 'bar', err: 'sd' }); check('damaged settings are left out', [on(), $('[data-centre]').value], [[5], '#d1121b']); localStorage.removeItem('pooled.magnifier');
 });
 await step('keeping figures', async () => {
   await setup('line', { kind: 'xy', err: 'sd' }); act('to-points'); for (const k of ['m', 'hi', 'lo']) click(FIG.line.points[0].at[k]); set('[data-name]', 'Alder 2020, Figure 2'); const mean = num(0, 'mean'); await until('saved', () => [...kept.m.values()][0]?.name === 'Alder 2020, Figure 2' && [...kept.m.values()][0].f.items.length === 1);

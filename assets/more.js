@@ -204,7 +204,7 @@ export function initMore(h) {
       if (pick === c.dataset.pick) return;
       pick = c.dataset.pick;
       try { localStorage.setItem('pooled.more', pick); } catch { /* fine */ }
-      frame();
+      h.picked(); frame();
       $('more').querySelector(`[data-pick="${pick}"]`)?.focus();
       await run();
       return;
@@ -226,6 +226,6 @@ export function initMore(h) {
     finally { b.disabled = false; }
   });
 
-  const choose = k => { pick = k; try { localStorage.setItem('pooled.more', k); } catch { /* fine */ } };   // the next render shows it
-  return { render, restyle, panel, choose, reset: () => { tsaOn = false; } };
+  const choose = k => { pick = k; try { if (k) localStorage.setItem('pooled.more', k); else localStorage.removeItem('pooled.more'); } catch { /* fine */ } };   // the next render shows it
+  return { render, restyle, panel, choose, picked: () => pick, reset: () => { tsaOn = false; } };
 }

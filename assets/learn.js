@@ -11,6 +11,8 @@ export const TRY = {
   nma: ['netbin', 'netgraph'],
   medians: ['convert', 'iqr'], baseline: ['convert', 'change'], hazard: ['convert', 'hr'], several: ['convert', 'combine'],
 };
+// The tour (tours.js) that shows the tool a note is about.
+const TOUR = { reading: 'forest', models: 'model', funnel: 'funnel', loo: 'loo', subgroups: 'sub', metareg: 'reg', trimfill: 'tf', cumulative: 'cum', tsa: 'tsa', nma: 'network', medians: 'calculator', hazard: 'curves' };
 // Sources: a chapter and section of the Cochrane Handbook, or a paper or package with its address.
 const HB = 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-';
 const SOURCES = {
@@ -49,7 +51,7 @@ export function initLearn({ $, t, esc, hero }) {
   }
   function extras(art) {
     const id = art.id, src = SOURCES[id] || [];
-    if (TRY[id]) part(art, 'p', 'try').innerHTML = `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with published data'))}</button>`;
+    if (TRY[id]) part(art, 'p', 'try').innerHTML = `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with published data'))}</button>${TOUR[id] ? ` <button class="linkish" type="button" data-tour="${TOUR[id]}">${esc(t('Take the tour'))}</button>` : ''}`;
     if (src.length) part(art, 'p', 'src').innerHTML = `<b>${esc(t('Sources'))}</b> ${src.map(([a, b]) => b.startsWith('http') ? `<a href="${b}" target="_blank" rel="noopener"><bdi>${esc(a)}</bdi></a>` : `<a href="${HB}${a}" target="_blank" rel="noopener">${esc(t('Cochrane Handbook, {x}', { x: b }))}</a>`).join(' ')}`;
   }
 

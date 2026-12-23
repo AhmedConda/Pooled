@@ -1,0 +1,477 @@
+# The guided tours (assets/tours.js). The names of buttons and tabs are the ones used on the page.
+
+en: Show me how
+tr: Nasıl yapılır?
+ar: أرني كيف
+
+en: (R is still working; the result appears here in a moment.)
+tr: (R hâlâ çalışıyor; sonuç birazdan burada görünecek.)
+ar: (لا يزال R يعمل؛ ستظهر النتيجة هنا بعد لحظات.)
+
+en: (R could not start, so this part stays empty. Check your connection and reload.)
+tr: (R başlatılamadı, bu yüzden bu bölüm boş kalıyor. Bağlantınızı kontrol edip sayfayı yenileyin.)
+ar: (تعذّر تشغيل R، لذلك يبقى هذا الجزء فارغًا. تحقّق من اتصالك وأعد تحميل الصفحة.)
+
+en: Five more analyses run on the same table. Each has its own short tour:
+tr: Aynı tabloyla beş analiz daha yapılabilir. Her birinin kendi kısa turu var:
+ar: يمكن إجراء خمسة تحليلات أخرى على الجدول نفسه، ولكل منها جولة قصيرة:
+
+en: Entering your data
+tr: Verilerinizi girme
+ar: إدخال بياناتك
+
+en: One row per study. Type the numbers, or copy the cells in Excel, click the first cell here and paste.
+tr: Her çalışma için bir satır. Sayıları yazın ya da Excel’de hücreleri kopyalayın, buradaki ilk hücreye tıklayıp yapıştırın.
+ar: صف واحد لكل دراسة. اكتب الأرقام، أو انسخ الخلايا من Excel ثم انقر الخلية الأولى هنا والصقها.
+
+en: Paste takes a whole table and Upload CSV reads a file. Template downloads a file with the right columns, filled with the example, for you to type over.
+tr: “Yapıştır” bütün bir tabloyu alır, “CSV yükle” bir dosyayı okur. “Şablon”, doğru sütunları olan ve örnekle doldurulmuş bir dosya indirir; üzerine kendi verilerinizi yazın.
+ar: يأخذ زر «لصق» جدولًا كاملًا، ويقرأ زر «رفع ملف CSV» ملفًا. وينزّل زر «قالب» ملفًا بالأعمدة الصحيحة مملوءًا بالمثال لتكتب بياناتك مكانه.
+
+en: Undo takes back your last change, even a cleared table. The two column buttons add a column for subgroup analysis or meta-regression.
+tr: “Geri al” son değişikliğinizi, tablo temizlenmiş olsa bile geri alır. İki sütun düğmesi, alt grup analizi veya meta-regresyon için bir sütun ekler.
+ar: يلغي زر «تراجع» آخر تغيير، حتى لو كان مسح الجدول. ويضيف زرّا الأعمدة عمودًا لتحليل المجموعات الفرعية أو للانحدار التلوي.
+
+en: Pooled checks the numbers as you type. If something is wrong, it names the study here and marks the cell.
+tr: Pooled siz yazarken sayıları denetler. Bir sorun varsa burada çalışmanın adını verir ve hücreyi işaretler.
+ar: يفحص Pooled الأرقام أثناء الكتابة. وإذا وُجد خطأ، يذكر اسم الدراسة هنا ويعلّم الخلية.
+
+en: Name the two groups and the outcome. Pooled uses these words in the plots and in its explanations.
+tr: İki gruba ve sonlanıma ad verin. Pooled bu sözcükleri grafiklerde ve açıklamalarında kullanır.
+ar: سمِّ المجموعتين والنتيجة المدروسة. يستخدم Pooled هذه الكلمات في الرسوم وفي شروحه.
+
+en: Choosing the model
+tr: Modeli seçme
+ar: اختيار النموذج
+
+en: Start with the effect measure. Use the one your protocol names; for events, risk ratios and odds ratios are the usual choice.
+tr: Etki ölçüsüyle başlayın. Protokolünüzde yazanı kullanın; olay verilerinde genellikle risk oranı veya odds oranı seçilir.
+ar: ابدأ بمقياس التأثير. استخدم المقياس المذكور في بروتوكولك؛ وفي بيانات الأحداث يُختار عادةً نسبة الخطر أو نسبة الأرجحية.
+
+en: Random effects lets the true effect differ between studies. Common effect assumes it is the same in all of them. Choose before you see the result, not because of it.
+tr: “Rastgele etkiler”, gerçek etkinin çalışmalar arasında farklı olmasına izin verir. “Ortak etki”, hepsinde aynı olduğunu varsayar. Seçiminizi sonucu görmeden yapın, sonuca göre değil.
+ar: يسمح نموذج «التأثيرات العشوائية» باختلاف التأثير الحقيقي بين الدراسات، ويفترض نموذج «التأثير المشترك» أنه واحد فيها جميعًا. اختر قبل أن ترى النتيجة، لا بناءً عليها.
+
+en: This is how R estimates the spread of the true effects between studies (τ²). REML is the default here and in meta.
+tr: R, gerçek etkilerin çalışmalar arasındaki yayılımını (τ²) bu yöntemle tahmin eder. Burada ve meta paketinde varsayılan REML’dir.
+ar: بهذه الطريقة يقدّر R تباين التأثيرات الحقيقية بين الدراسات (τ²). وREML هو الخيار الافتراضي هنا وفي حزمة meta.
+
+en: Hartung-Knapp allows for the uncertainty in that spread. It often widens the interval, most of all with few studies.
+tr: Hartung-Knapp, bu yayılımdaki belirsizliği hesaba katar. Çoğu zaman aralığı genişletir, en çok da çalışma sayısı azken.
+ar: يأخذ تعديل Hartung-Knapp في الحسبان عدم اليقين في هذا التباين. وغالبًا ما يوسّع الفترة، خصوصًا عندما تكون الدراسات قليلة.
+
+en: The prediction interval shows where the true effect of a new, similar study is likely to lie. Read it with caution when there are fewer than about five studies.
+tr: Tahmin aralığı, benzer yeni bir çalışmanın gerçek etkisinin nerede olabileceğini gösterir. Yaklaşık beşten az çalışma varsa dikkatle yorumlayın.
+ar: تبيّن فترة التنبؤ أين يُرجَّح أن يقع التأثير الحقيقي لدراسة جديدة مشابهة. اقرأها بحذر إذا كان عدد الدراسات أقل من خمس تقريبًا.
+
+en: Pooled runs the analysis again after every change, and explains the new result here.
+tr: Pooled her değişiklikten sonra analizi yeniden çalıştırır ve yeni sonucu burada açıklar.
+ar: يعيد Pooled التحليل بعد كل تغيير، ويشرح النتيجة الجديدة هنا.
+
+en: Each square is one study and its line is the confidence interval. A larger square carries more weight. The diamond is the pooled result, as wide as its interval.
+tr: Her kare bir çalışmadır, çizgisi de güven aralığıdır. Büyük karenin ağırlığı daha fazladır. Elmas, havuzlanmış sonuçtur; genişliği güven aralığı kadardır.
+ar: كل مربع هو دراسة، وخطّه هو فترة الثقة. والمربع الأكبر وزنه أكبر. أما المعيّن فهو النتيجة المجمّعة، وعرضه هو فترة ثقتها.
+
+en: The upright line at 1 means no effect. When an interval crosses it, that result is compatible with no difference between the groups.
+tr: 1’deki dikey çizgi etki olmadığı anlamına gelir. Bir aralık bu çizgiyi kesiyorsa, o sonuç gruplar arasında fark olmamasıyla uyumludur.
+ar: الخط العمودي عند 1 يعني عدم وجود تأثير. وإذا قطعته فترةٌ ما، فإن تلك النتيجة تتوافق مع عدم وجود فرق بين المجموعتين.
+
+en: Pick a theme here. It changes how the plot looks, never its numbers. Save theme keeps your settings for the next plot.
+tr: Buradan bir tema seçin. Tema grafiğin görünümünü değiştirir, sayılarını asla. “Temayı kaydet”, ayarlarınızı bir sonraki grafik için saklar.
+ar: اختر سمة من هنا. فهي تغيّر شكل الرسم ولا تغيّر أرقامه أبدًا. ويحفظ زر «احفظ السمة» إعداداتك للرسم التالي.
+
+en: Under Data shown, tick the columns you want, and the lines under the plot.
+tr: “Gösterilen veriler” altında, istediğiniz sütunları ve grafiğin altındaki satırları işaretleyin.
+ar: تحت «البيانات المعروضة»، حدّد الأعمدة التي تريدها والأسطر التي تظهر أسفل الرسم.
+
+en: The other groups set the layout, text, colours, sizes and axis. Each has its own Reset.
+tr: Diğer gruplar düzeni, metni, renkleri, boyutları ve ekseni ayarlar. Her birinin kendi “Sıfırla” düğmesi vardır.
+ar: تضبط المجموعات الأخرى التخطيط والنص والألوان والأحجام والمحور، ولكل منها زر «إعادة ضبط» خاص بها.
+
+en: When the plot is ready, download it under Export.
+tr: Grafik hazır olduğunda “Dışa aktar” sekmesinden indirin.
+ar: عندما يصبح الرسم جاهزًا، نزّله من «التصدير».
+
+en: This part joins the forest plots of several outcomes in one figure. Run your first outcome, then press Add this plot.
+tr: Bu bölüm, birkaç sonlanımın orman grafiklerini tek şekilde birleştirir. İlk sonlanımınızı çalıştırın, sonra “Bu grafiği ekle” düğmesine basın.
+ar: يجمع هذا الجزء مخططات الغابة لعدة نتائج في شكل واحد. حلّل النتيجة الأولى، ثم اضغط «إضافة هذا الرسم».
+
+en: Next, run your second outcome above and add it too. Here the tour has added two published examples, so you can see the list. Change the title or the order of each panel here.
+tr: Ardından yukarıda ikinci sonlanımınızı çalıştırıp onu da ekleyin. Listeyi görebilmeniz için tur burada yayımlanmış iki örnek ekledi. Her panelin başlığını veya sırasını buradan değiştirin.
+ar: بعد ذلك، حلّل النتيجة الثانية أعلاه وأضفها أيضًا. أضافت الجولة هنا مثالين منشورين لترى القائمة. غيّر عنوان كل لوحة أو ترتيبها من هنا.
+
+en: Place the panels one under another or side by side, add letters, and give them the same axis.
+tr: Panelleri alt alta veya yan yana yerleştirin, harf ekleyin ve hepsine aynı ekseni verin.
+ar: رتّب اللوحات بعضها تحت بعض أو جنبًا إلى جنب، وأضف حروفًا، ووحّد المحور بينها.
+
+en: Draw the figure makes one picture of them all. Its download buttons are under it.
+tr: “Şekli çiz”, hepsinden tek bir görsel oluşturur. İndirme düğmeleri şeklin altındadır.
+ar: يجمعها زر «رسم الشكل» في صورة واحدة، وأزرار التنزيل أسفلها.
+
+en: Each dot is one study. Precise studies sit at the top. Smaller ones sit lower down, where chance spreads them out.
+tr: Her nokta bir çalışmadır. Kesinliği yüksek çalışmalar üsttedir. Küçük olanlar aşağıdadır ve şansın etkisiyle daha çok dağılır.
+ar: كل نقطة هي دراسة. تقع الدراسات الدقيقة في الأعلى، وتقع الأصغر في الأسفل حيث تتباعد بفعل الصدفة.
+
+en: Without bias, the dots spread evenly around the middle. If one lower corner is empty, small studies may be missing, or may differ from the large ones.
+tr: Yanlılık yoksa noktalar ortanın iki yanına dengeli dağılır. Alt köşelerden biri boşsa küçük çalışmalar eksik olabilir ya da büyüklerden farklı olabilir.
+ar: عند غياب التحيز تتوزع النقاط بالتساوي حول الوسط. وإذا كانت إحدى الزاويتين السفليتين فارغة، فقد تكون دراسات صغيرة مفقودة أو مختلفة عن الكبيرة.
+
+en: With ten studies or more, Pooled tests whether the funnel is lopsided and explains the answer here. With fewer, it tells you why it does not.
+tr: On veya daha fazla çalışma varsa Pooled huninin asimetrik olup olmadığını test eder ve yanıtı burada açıklar. Daha azsa neden test etmediğini söyler.
+ar: إذا كانت الدراسات عشرًا أو أكثر، يختبر Pooled عدم تماثل القمع ويشرح الجواب هنا. وإذا كانت أقل، يخبرك لماذا لا يُجري الاختبار.
+
+en: Contour-enhanced shades the plot by p value. If the gaps are where results would not be significant, unpublished studies are a likelier reason.
+tr: “Kontur ile güçlendirilmiş” seçeneği grafiği p değerine göre gölgelendirir. Boşluklar sonuçların anlamlı olmayacağı yerdeyse, yayımlanmamış çalışmalar daha olası bir nedendir.
+ar: يظلّل خيار «معزَّز بالكفاف» الرسم بحسب قيمة p. وإذا كانت الفجوات حيث لا تكون النتائج ذات دلالة إحصائية، فإن وجود دراسات غير منشورة سبب أرجح.
+
+en: Pooled takes out one study at a time and pools the rest. This sentence says whether your conclusion depends on a single study.
+tr: Pooled her seferinde bir çalışmayı çıkarıp kalanları birleştirir. Bu cümle, vardığınız sonucun tek bir çalışmaya bağlı olup olmadığını söyler.
+ar: يحذف Pooled دراسة واحدة في كل مرة ويجمع الباقي. وتبيّن هذه الجملة هل يعتمد استنتاجك على دراسة واحدة.
+
+en: Each row is the pooled result without the study it names. A row that stands apart shows a study that moves the result.
+tr: Her satır, adı yazılı çalışma olmadan elde edilen havuzlanmış sonuçtur. Diğerlerinden ayrı duran bir satır, sonucu değiştiren bir çalışmayı gösterir.
+ar: كل صف هو النتيجة المجمّعة من دون الدراسة المذكورة فيه. والصف البعيد عن غيره يدل على دراسة تغيّر النتيجة.
+
+en: If I² falls a lot when one study is out, that study differs from the others. Look for the reason; do not drop it for that alone.
+tr: Bir çalışma çıkarıldığında I² çok düşüyorsa o çalışma diğerlerinden farklıdır. Nedenini araştırın; yalnızca bu yüzden çıkarmayın.
+ar: إذا انخفض I² كثيرًا عند حذف دراسة، فهذه الدراسة تختلف عن غيرها. ابحث عن السبب، ولا تستبعدها لهذا وحده.
+
+en: Subgroup column adds a column to the table. The tour has already pressed it, so the button now removes the column.
+tr: “Alt grup sütunu” tabloya bir sütun ekler. Tur bu düğmeye zaten bastı, bu yüzden düğme şimdi sütunu kaldırır.
+ar: يضيف زر «عمود المجموعة الفرعية» عمودًا إلى الجدول. وقد ضغطته الجولة مسبقًا، لذلك أصبح الزر الآن يحذف العمود.
+
+en: Write the group of each study. Here it is how the trial divided people: at random, in turn or by a system.
+tr: Her çalışmanın grubunu yazın. Burada grup, katılımcıların nasıl ayrıldığıdır: rastgele (Random), sırayla (Alternate) veya bir sisteme göre (Systematic).
+ar: اكتب مجموعة كل دراسة. وهي هنا طريقة توزيع المشاركين: عشوائيًا (Random) أو بالتناوب (Alternate) أو وفق نظام محدد (Systematic).
+
+en: Then open More analyses and choose Subgroup analysis.
+tr: Sonra “Diğer analizler” sekmesini açıp “Alt grup analizi”ni seçin.
+ar: ثم افتح «تحليلات إضافية» واختر «تحليل المجموعات الفرعية».
+
+en: This test asks whether the effect differs between the groups by more than chance. Judge by this test, not by comparing the groups’ own p values.
+tr: Bu test, etkinin gruplar arasında şansla açıklanabilecekten daha fazla farklı olup olmadığını sorar. Grupların kendi p değerlerini karşılaştırarak değil, bu teste göre karar verin.
+ar: يسأل هذا الاختبار هل يختلف التأثير بين المجموعات أكثر مما تفسّره الصدفة. احكم بناءً عليه، لا بمقارنة قيم p الخاصة بكل مجموعة.
+
+en: The forest plot now shows each group with its own pooled result.
+tr: Orman grafiği artık her grubu kendi havuzlanmış sonucuyla gösterir.
+ar: يعرض مخطط الغابة الآن كل مجموعة مع نتيجتها المجمّعة.
+
+en: Covariate column adds a column of numbers to the table. The tour has already pressed it, so the button now removes the column.
+tr: “Ortak değişken sütunu” tabloya bir sayı sütunu ekler. Tur bu düğmeye zaten bastı, bu yüzden düğme şimdi sütunu kaldırır.
+ar: يضيف زر «عمود المتغيّر المصاحب» عمود أرقام إلى الجدول. وقد ضغطته الجولة مسبقًا، لذلك أصبح الزر الآن يحذف العمود.
+
+en: Write one number for each study, such as its year or the mean age. Here it is the latitude of the trial: how far from the equator it took place.
+tr: Her çalışma için yıl veya ortalama yaş gibi bir sayı yazın. Burada sayı, çalışmanın yapıldığı yerin enlemidir: ekvatordan ne kadar uzakta olduğu.
+ar: اكتب رقمًا واحدًا لكل دراسة، مثل سنتها أو متوسط العمر. وهو هنا خط عرض مكان التجربة، أي بُعده عن خط الاستواء.
+
+en: Then open More analyses and choose Meta-regression.
+tr: Sonra “Diğer analizler” sekmesini açıp “Meta-regresyon”u seçin.
+ar: ثم افتح «تحليلات إضافية» واختر «الانحدار التلوي».
+
+en: The first sentence says how the effect changes with each unit of your number, with its interval and p value.
+tr: İlk cümle, sayınızdaki her bir birimlik artışla etkinin nasıl değiştiğini, güven aralığı ve p değeriyle birlikte söyler.
+ar: تبيّن الجملة الأولى كيف يتغير التأثير مع كل زيادة بمقدار وحدة في رقمك، مع فترة الثقة وقيمة p.
+
+en: Each bubble is a study, and larger ones weigh more. The line is the trend across the studies.
+tr: Her baloncuk bir çalışmadır; büyük olanların ağırlığı daha fazladır. Çizgi, çalışmalar boyunca görülen eğilimdir.
+ar: كل فقاعة هي دراسة، والأكبر وزنها أكبر. والخط هو الاتجاه العام عبر الدراسات.
+
+en: Have about ten studies for each number you test. A trend between studies does not prove a cause.
+tr: Test ettiğiniz her sayı için yaklaşık on çalışma bulunsun. Çalışmalar arasındaki bir eğilim neden-sonuç ilişkisini kanıtlamaz.
+ar: ينبغي أن يتوفر نحو عشر دراسات لكل رقم تختبره. والاتجاه بين الدراسات لا يثبت علاقة سببية.
+
+en: Open More analyses and choose Trim-and-fill. It asks what would happen if some small studies were missing.
+tr: “Diğer analizler” sekmesini açıp “Kırp-ve-doldur”u seçin. Bazı küçük çalışmalar eksik olsaydı ne olurdu diye sorar.
+ar: افتح «تحليلات إضافية» واختر «التشذيب والملء». وهو يسأل ماذا يحدث لو كانت بعض الدراسات الصغيرة مفقودة.
+
+en: Filled circles are your studies. Open circles are made-up ones, added until both sides of the funnel match.
+tr: Dolu daireler sizin çalışmalarınızdır. Boş daireler gerçek değildir; huninin iki yanı eşleşene kadar eklenmiştir.
+ar: الدوائر الممتلئة هي دراساتك. أما الدوائر المفرغة فهي افتراضية، أُضيفت حتى يتطابق جانبا القمع.
+
+en: Compare the adjusted result with yours. Report it as a check beside your main result, never in its place.
+tr: Düzeltilmiş sonucu kendi sonucunuzla karşılaştırın. Onu ana sonucunuzun yanında bir kontrol olarak raporlayın, asla onun yerine değil.
+ar: قارن النتيجة المعدّلة بنتيجتك. واذكرها كاختبار إلى جانب نتيجتك الرئيسية، لا بديلًا عنها أبدًا.
+
+en: Open More analyses and choose Cumulative meta-analysis. It shows how the evidence built up.
+tr: “Diğer analizler” sekmesini açıp “Kümülatif meta-analiz”i seçin. Kanıtın zamanla nasıl biriktiğini gösterir.
+ar: افتح «تحليلات إضافية» واختر «التحليل التلوي التراكمي». وهو يبيّن كيف تراكمت الأدلة.
+
+en: Studies are added one at a time. Each row is the pooled result of that study and all those above it.
+tr: Çalışmalar teker teker eklenir. Her satır, o çalışmanın ve üstündeki tüm çalışmaların havuzlanmış sonucudur.
+ar: تُضاف الدراسات واحدة تلو الأخرى. وكل صف هو النتيجة المجمّعة لتلك الدراسة وكل ما فوقها.
+
+en: This sentence says after which study the interval stopped including no effect, and stayed that way.
+tr: Bu cümle, hangi çalışmadan sonra güven aralığının etkisizlik değerini artık içermediğini ve öyle kaldığını söyler.
+ar: تبيّن هذه الجملة بعد أي دراسة لم تعد فترة الثقة تشمل انعدام التأثير وبقيت كذلك.
+
+en: Choose the order here. For a timeline, put your table in order of year, as in this example, or use the year as a covariate.
+tr: Sırayı buradan seçin. Zaman çizelgesi için tablonuzu bu örnekteki gibi yıla göre sıralayın ya da yılı ortak değişken olarak kullanın.
+ar: اختر الترتيب من هنا. وللحصول على تسلسل زمني، رتّب جدولك حسب السنة كما في هذا المثال، أو استخدم السنة متغيّرًا مصاحبًا.
+
+en: Open More analyses and choose Trial sequential analysis. It asks whether there is enough evidence yet.
+tr: “Diğer analizler” sekmesini açıp “Ardışık deneme analizi”ni seçin. Şimdiye kadar yeterli kanıt olup olmadığını sorar.
+ar: افتح «تحليلات إضافية» واختر «تحليل التجارب المتتابعة». وهو يسأل هل أصبحت الأدلة كافية.
+
+en: Give the smallest effect that would matter to patients. Decide it from clinical knowledge, not from your result.
+tr: Hastalar için önem taşıyacak en küçük etkiyi girin. Buna sonucunuza göre değil, klinik bilgiye göre karar verin.
+ar: أدخل أصغر تأثير يهم المرضى. حدّده بناءً على المعرفة السريرية، لا على نتيجتك.
+
+en: Then set the error rates you accept and how to allow for differences between the studies. The values shown are a common choice.
+tr: Sonra kabul ettiğiniz hata oranlarını ve çalışmalar arasındaki farkların nasıl hesaba katılacağını belirleyin. Gösterilen değerler yaygın bir seçimdir.
+ar: ثم حدّد معدلات الخطأ التي تقبلها وكيفية مراعاة الاختلافات بين الدراسات. والقيم المعروضة اختيار شائع.
+
+en: The tour has pressed Run. Pooled compares the people you have with the number you would need, and says what follows.
+tr: Tur, çalıştırma düğmesine bastı. Pooled elinizdeki kişi sayısını gereken sayıyla karşılaştırır ve bunun ne anlama geldiğini söyler.
+ar: ضغطت الجولة زر التشغيل. يقارن Pooled عدد المشاركين لديك بالعدد المطلوب، ويبيّن ما يعنيه ذلك.
+
+en: The line follows the evidence as trials were added. If it crosses an outer boundary, the result holds even after repeated testing.
+tr: Çizgi, denemeler eklendikçe kanıtı izler. Dış sınırlardan birini geçerse sonuç, tekrarlanan testler hesaba katıldığında da geçerlidir.
+ar: يتتبع الخط الأدلة مع إضافة التجارب. وإذا تجاوز أحد الحدود الخارجية، فإن النتيجة تصمد حتى بعد مراعاة تكرار الاختبار.
+
+en: Cochrane advises against basing main conclusions on this analysis. Use it as extra information.
+tr: Cochrane, ana sonuçların bu analize dayandırılmamasını önerir. Onu ek bilgi olarak kullanın.
+ar: تنصح Cochrane بعدم بناء الاستنتاجات الرئيسية على هذا التحليل. استخدمه كمعلومة إضافية.
+
+en: Network results
+tr: Ağ sonuçları
+ar: نتائج الشبكة
+
+en: Each dot is a treatment. A line joins two that were compared directly, and the number on it counts the studies.
+tr: Her nokta bir tedavidir. Çizgi, doğrudan karşılaştırılmış iki tedaviyi birleştirir; üzerindeki sayı çalışma sayısıdır.
+ar: كل نقطة هي علاج. ويصل الخط بين علاجين قورنا مباشرة، والرقم عليه هو عدد الدراسات.
+
+en: Treatments are ranked by P-score, from 0 to 1, and higher is better. Look at the intervals too: a high rank can still be uncertain.
+tr: Tedaviler 0 ile 1 arasındaki P-skoruna göre sıralanır; yüksek olan daha iyidir. Aralıklara da bakın: üst sıradaki bir sonuç yine de belirsiz olabilir.
+ar: تُرتَّب العلاجات حسب درجة P من 0 إلى 1، والأعلى أفضل. وانظر إلى الفترات أيضًا، فقد تكون المرتبة العالية غير مؤكدة.
+
+en: The league table compares every pair. Results from the whole network are below the diagonal, and those from direct studies only are above it.
+tr: Lig tablosu her tedavi çiftini karşılaştırır. Köşegenin altında tüm ağdan gelen sonuçlar, üstünde ise yalnızca doğrudan çalışmalardan gelenler yer alır.
+ar: يقارن جدول الدوري كل زوج من العلاجات. تقع نتائج الشبكة كلها أسفل القطر، ونتائج الدراسات المباشرة وحدها فوقه.
+
+en: Consistency compares direct with indirect evidence. If they disagree, look for the reason before you trust the ranking.
+tr: “Tutarlılık”, doğrudan kanıtı dolaylı kanıtla karşılaştırır. Uyuşmuyorlarsa sıralamaya güvenmeden önce nedenini araştırın.
+ar: يقارن «الاتساق» الأدلة المباشرة بغير المباشرة. وإذا اختلفت، فابحث عن السبب قبل أن تثق بالترتيب.
+
+en: Each row is one pair of treatments. These tests have little power, so a high p value does not prove that the two agree.
+tr: Her satır bir tedavi çiftidir. Bu testlerin gücü düşüktür; yüksek bir p değeri ikisinin uyuştuğunu kanıtlamaz.
+ar: كل صف هو زوج من العلاجات. قدرة هذه الاختبارات محدودة، لذلك لا تثبت قيمة p المرتفعة أن الدليلين متفقان.
+
+en: Saving and exporting
+tr: Kaydetme ve dışa aktarma
+ar: الحفظ والتصدير
+
+en: Choose the resolution first. Most journals ask for 300 dpi.
+tr: Önce çözünürlüğü seçin. Çoğu dergi 300 dpi ister.
+ar: اختر الدقة أولًا. تطلب معظم المجلات 300 dpi.
+
+en: PNG and TIFF are pictures. SVG and PDF stay sharp at any size.
+tr: PNG ve TIFF resim dosyalarıdır. SVG ve PDF her boyutta net kalır.
+ar: ملفات PNG وTIFF صور عادية. أما SVG وPDF فتبقى واضحة بأي حجم.
+
+en: Here you get the numbers as CSV, and the R script. Anyone can run the script in R and get the same results.
+tr: Sayıları CSV olarak ve R betiğini buradan alırsınız. Herkes betiği R’de çalıştırıp aynı sonuçları elde edebilir.
+ar: من هنا تحصل على الأرقام بصيغة CSV وعلى نص R. ويمكن لأي شخص تشغيل النص في R والحصول على النتائج نفسها.
+
+en: This is the script. The R script tab always shows exactly what Pooled ran.
+tr: Betik budur. “R betiği” sekmesi her zaman Pooled’un tam olarak ne çalıştırdığını gösterir.
+ar: هذا هو النص. وتعرض علامة التبويب «نص R» دائمًا ما شغّله Pooled بالضبط.
+
+en: Download analysis keeps your data and settings in one file, and Import analysis opens it again on any computer. With a free account you can also save it online.
+tr: “Analizi indir”, verilerinizi ve ayarlarınızı tek dosyada saklar; “Analizi içe aktar” onu herhangi bir bilgisayarda yeniden açar. Ücretsiz bir hesapla çevrimiçi de kaydedebilirsiniz.
+ar: يحفظ زر «نزّل التحليل» بياناتك وإعداداتك في ملف واحد، ويفتحه زر «استورد تحليلًا» من جديد على أي حاسوب. وبحساب مجاني يمكنك أيضًا حفظه على الإنترنت.
+
+# The tours of the Convert tools.
+
+en: Show me how:
+tr: Nasıl yapılır:
+ar: أرني كيف:
+
+en: (The example is opening.)
+tr: (Örnek açılıyor.)
+ar: (يجري فتح المثال.)
+
+en: (The example could not open. Check your connection and reload.)
+tr: (Örnek açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin.)
+ar: (تعذّر فتح المثال. تحقّق من اتصالك وأعد تحميل الصفحة.)
+
+en: This is the tour’s own copy. Close the tour to work on your table.
+tr: Bu, turun kendi kopyasıdır. Kendi tablonuzda çalışmak için turu kapatın.
+ar: هذه نسخة خاصة بالجولة. أغلق الجولة لتعمل على جدولك.
+
+en: Change in blood pressure
+tr: Kan basıncındaki değişim
+ar: التغير في ضغط الدم
+
+en: First person
+tr: Birinci kişi
+ar: الشخص الأول
+
+en: Second person
+tr: İkinci kişi
+ar: الشخص الثاني
+
+en: Numbers from a PDF
+tr: PDF’den sayı alma
+ar: أخذ الأرقام من ملف PDF
+
+en: Numbers from a graph
+tr: Grafikten sayı okuma
+ar: قراءة الأرقام من رسم بياني
+
+en: Survival curves
+tr: Sağkalım eğrileri
+ar: منحنيات البقاء
+
+en: Comparing two tables
+tr: İki tabloyu karşılaştırma
+ar: المقارنة بين جدولين
+
+en: The numbers here are samples, not from a study.
+tr: Buradaki sayılar örnektir, bir çalışmadan alınmamıştır.
+ar: الأرقام هنا للتجربة فقط، وليست من دراسة.
+
+en: Type or paste a result as the paper prints it, such as 4 (2–6). Pooled reads it, and asks when it could mean two things.
+tr: Bir sonucu makalede yazdığı gibi yazın veya yapıştırın, örneğin 4 (2–6). Pooled onu okur; iki anlama gelebiliyorsa size sorar.
+ar: اكتب النتيجة أو الصقها كما وردت في البحث، مثل 4 (2–6). يقرؤها Pooled ويسألك إذا احتملت أكثر من معنى.
+
+en: Or choose a calculator yourself. Each one says what the paper gives and what you get.
+tr: Ya da hesaplayıcıyı kendiniz seçin. Her biri, makalede ne olduğunu ve sizin ne elde edeceğinizi söyler.
+ar: أو اختر الحاسبة بنفسك. توضّح كل حاسبة ما يذكره البحث وما ستحصل عليه.
+
+en: Fill in what the paper gives. Here the Example button has filled in sample numbers.
+tr: Makalede verilenleri doldurun. Burada Örnek düğmesi örnek sayıları doldurdu.
+ar: املأ ما يذكره البحث. هنا ملأ زر «مثال» أرقامًا للتجربة.
+
+en: The result changes as you type. Copy takes it to your table, and a note appears when the numbers do not fit together.
+tr: Siz yazdıkça sonuç değişir. Kopyala ile sonucu tablonuza taşıyabilirsiniz; sayılar birbirine uymuyorsa bir not görünür.
+ar: تتغير النتيجة أثناء الكتابة. استخدم «نسخ» لنقلها إلى جدولك، وتظهر ملاحظة إذا كانت الأرقام غير متوافقة.
+
+en: Open this to see how the result is worked out and which paper the method comes from. You can cite it in your methods.
+tr: Sonucun nasıl hesaplandığını ve yöntemin hangi makaleden geldiğini görmek için burayı açın. Yöntem bölümünüzde o makaleye atıf yapabilirsiniz.
+ar: افتح هذا القسم لترى كيف حُسبت النتيجة ومن أي بحث جاءت الطريقة. يمكنك الاستشهاد به في قسم الطرق.
+
+en: One row per study and time point, with boxes for each arm. Type the numbers, or paste them from Excel.
+tr: Her çalışma ve zaman noktası için bir satır, her kol için ayrı kutular vardır. Sayıları yazın ya da Excel’den yapıştırın.
+ar: صف واحد لكل دراسة ونقطة زمنية، مع خانات لكل ذراع. اكتب الأرقام أو الصقها من Excel.
+
+en: Each outcome has its own table, and you switch between them here. Paste from a sheet takes a whole sheet and reads its headings.
+tr: Her sonlanımın kendi tablosu vardır; aralarında buradan geçiş yaparsınız. “Tablodan yapıştır” bütün bir sayfayı alır ve başlıklarını okur.
+ar: لكل نتيجة جدولها، ويمكنك التنقل بينها هنا. يأخذ زر «لصق من جدول» ورقة كاملة ويقرأ عناوينها.
+
+en: Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.
+tr: Kaynak, bir sayının nereden geldiğini saklar: sayfayı, tabloyu ve makaledeki ifadeyi. Çalışmanızı kontrol eden kişi onu hemen bulur.
+ar: يحفظ «المصدر» مكان كل رقم: الصفحة والجدول ونص البحث، فيجده من يراجع عملك فورًا.
+
+en: Pooled checks the numbers while you work, for example for an SE entered as an SD. If something looks wrong, it is listed here with the reason.
+tr: Siz çalışırken Pooled sayıları kontrol eder, örneğin SS yerine SH girilmiş mi diye bakar. Yanlış görünen bir şey varsa nedeniyle birlikte burada listelenir.
+ar: يراجع Pooled الأرقام أثناء عملك، مثل إدخال الخطأ المعياري على أنه انحراف معياري. وإذا بدا شيء غير صحيح فسيظهر هنا مع السبب.
+
+en: Study details holds everything else, such as the country and the design. You can add a field of your own.
+tr: Ülke ve araştırma tasarımı gibi geri kalan her şey “Çalışma bilgileri”nde durur. Kendi alanınızı da ekleyebilirsiniz.
+ar: يضم قسم «تفاصيل الدراسات» كل ما تبقى، مثل البلد والتصميم. ويمكنك إضافة حقل خاص بك.
+
+en: When an outcome is ready, one click sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.
+tr: Bir sonlanım hazır olduğunda tek tıkla Analiz sayfasına gider. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız.
+ar: عندما تكتمل نتيجة ما، تنقلها نقرة واحدة إلى صفحة التحليل. ويمنحك زر «تنزيل» جدول بيانات أو نص R أو تقريرًا بصيغة Word.
+
+en: The paper here is made up, to try this with.
+tr: Buradaki makale denemeniz için uydurulmuştur.
+ar: البحث هنا غير حقيقي، وقد أُعدّ للتجربة.
+
+en: Open a paper beside your table. The PDF stays in this browser and is not uploaded.
+tr: Makaleyi tablonuzun yanında açın. PDF bu tarayıcıda kalır ve hiçbir yere yüklenmez.
+ar: افتح البحث بجانب جدولك. يبقى ملف PDF في هذا المتصفح ولا يُرفع إلى أي مكان.
+
+en: Pooled finds the tables in the paper. Click one to go to its page.
+tr: Pooled makaledeki tabloları bulur. Sayfasına gitmek için birine tıklayın.
+ar: يعثر Pooled على الجداول في البحث. انقر أحدها للانتقال إلى صفحته.
+
+en: This line names the box that is waiting for a number. The same box is marked in your table.
+tr: Bu satır, sayı bekleyen kutuyu gösterir. Aynı kutu tablonuzda da işaretlidir.
+ar: يوضّح هذا السطر الخانة التي تنتظر رقمًا. والخانة نفسها محددة في جدولك.
+
+en: Click a number in the paper and it goes into that box, then the next box waits. Here one row of Table 2 was clicked from left to right.
+tr: Makaledeki bir sayıya tıkladığınızda o kutuya yazılır, sonra sıradaki kutu bekler. Burada Table 2’nin bir satırındaki sayılara soldan sağa tıklandı.
+ar: انقر رقمًا في البحث فينتقل إلى تلك الخانة، ثم تنتظر الخانة التالية. هنا نُقرت أرقام صف من Table 2 من اليسار إلى اليمين.
+
+en: The page and the table are written down for you. Show in the paper takes you back to the exact place.
+tr: Sayfa ve tablo sizin için yazılır. “Makalede göster” sizi tam o yere geri götürür.
+ar: تُسجَّل الصفحة والجدول تلقائيًا. ويعيدك زر «أظهره في البحث» إلى الموضع نفسه.
+
+en: If the result is only in a figure, this button sends the page to the graph reader.
+tr: Sonuç yalnızca bir şekilde veriliyorsa bu düğme sayfayı grafik okuyucuya gönderir.
+ar: إذا كانت النتيجة في شكل فقط، فهذا الزر يرسل الصفحة إلى قارئ الرسوم البيانية.
+
+en: Open a picture of the figure, or paste a screenshot. Then there are three steps: say what kind of plot it is, set the axis, and click the points.
+tr: Şeklin bir resmini açın ya da ekran görüntüsünü yapıştırın. Sonra üç adım vardır: grafiğin türünü seçin, ekseni ayarlayın ve noktalara tıklayın.
+ar: افتح صورة الشكل أو الصق لقطة شاشة. بعد ذلك ثلاث خطوات: حدّد نوع الرسم، واضبط المحور، وانقر النقاط.
+
+en: For the axis, click two marks on it and type their values. Here they are 0 and 30.
+tr: Eksen için üzerindeki iki işarete tıklayın ve değerlerini yazın. Burada 0 ve 30.
+ar: لضبط المحور، انقر علامتين عليه واكتب قيمتيهما. هنا القيمتان 0 و30.
+
+en: Now click a point and then the ends of its error bar. The line above the picture always says what to click next.
+tr: Şimdi bir noktaya, sonra hata çubuğunun uçlarına tıklayın. Resmin üstündeki satır her zaman sırada neye tıklayacağınızı söyler.
+ar: انقر الآن نقطة ثم طرفي شريط الخطأ. ويخبرك السطر فوق الصورة دائمًا بما تنقره بعد ذلك.
+
+en: Choose the group and the time point here. If a click was not exact, drag the point or move it with the arrow keys.
+tr: Grubu ve zaman noktasını buradan seçin. Bir tıklama tam yerinde değilse noktayı sürükleyin ya da ok tuşlarıyla kaydırın.
+ar: اختر المجموعة والنقطة الزمنية هنا. وإذا لم تكن النقرة دقيقة فاسحب النقطة أو حرّكها بمفاتيح الأسهم.
+
+en: The clicks become a mean and an SD. The error bars in this figure are standard errors, so Pooled turns them into SDs with the n of each group.
+tr: Tıklamalar bir ortalamaya ve SS’ye dönüşür. Bu şekildeki hata çubukları standart hatadır; Pooled bunları her grubun n sayısıyla SS’ye çevirir.
+ar: تتحول النقرات إلى متوسط وانحراف معياري. أشرطة الخطأ في هذا الشكل هي أخطاء معيارية، فيحوّلها Pooled إلى انحرافات معيارية باستخدام n لكل مجموعة.
+
+en: Name the study and the outcome, and add the numbers to your extraction table. The figure is kept as their source.
+tr: Çalışmanın ve sonlanımın adını yazın, sayıları veri çıkarma tablonuza ekleyin. Şekil, bu sayıların kaynağı olarak saklanır.
+ar: اكتب اسم الدراسة والنتيجة، ثم أضف الأرقام إلى جدول الاستخراج. ويُحفظ الشكل مصدرًا لها.
+
+en: Set both axes, then click each curve once. Pooled follows the line by its colour and draws over it, so you can check it.
+tr: İki ekseni de ayarlayın, sonra her eğriye bir kez tıklayın. Pooled çizgiyi renginden izler ve kontrol edebilmeniz için üzerine çizer.
+ar: اضبط المحورين، ثم انقر كل منحنى مرة واحدة. يتتبع Pooled الخط بلونه ويرسم فوقه لتتمكن من مراجعته.
+
+en: If two lines have the same colour or run together, choose “Click each drop myself” here.
+tr: İki çizginin rengi aynıysa ya da çizgiler üst üste geliyorsa buradan “Her düşüşe kendim tıklayacağım”ı seçin.
+ar: إذا كان للخطين اللون نفسه أو كانا متلاصقين، فاختر هنا «سأنقر على كل هبوط بنفسي».
+
+en: Type the numbers at risk printed under the figure. They show how many people were still followed at each time.
+tr: Şeklin altında yazan risk altındaki kişi sayılarını girin. Bunlar, her zamanda kaç kişinin hâlâ izlendiğini gösterir.
+ar: اكتب أعداد المعرّضين للخطر المطبوعة أسفل الشكل. فهي تبيّن عدد من بقوا تحت المتابعة عند كل زمن.
+
+en: This is the hazard ratio with its interval, by the best method your numbers allow. It is an estimate, so use the paper’s own hazard ratio if it gives one.
+tr: Bu, sayılarınızın izin verdiği en iyi yöntemle bulunan hazard oranı ve güven aralığıdır. Bu bir tahmindir; makale kendi hazard oranını veriyorsa onu kullanın.
+ar: هذه نسبة المخاطر مع فترة الثقة، بأفضل طريقة تسمح بها أرقامك. وهي تقدير، فإذا ذكر البحث نسبة المخاطر فاستخدم نسبته.
+
+en: Here is every method that fits these numbers. When they agree, you can trust the estimate more.
+tr: Bu sayılara uyan tüm yöntemler burada. Sonuçları birbirine yakınsa tahmine daha çok güvenebilirsiniz.
+ar: هذه كل الطرق المناسبة لهذه الأرقام. وكلما تقاربت نتائجها زادت ثقتك بالتقدير.
+
+en: Two people extract the same studies, each in a table of their own. Open both here. In this example, two numbers in the second table were changed on purpose.
+tr: İki kişi aynı çalışmaların verilerini ayrı tablolara çıkarır. İkisini de burada açın. Bu örnekte ikinci tablodaki iki sayı bilerek değiştirildi.
+ar: يستخرج شخصان بيانات الدراسات نفسها، كلٌّ في جدوله. افتح الجدولين هنا. في هذا المثال غُيّر رقمان في الجدول الثاني عمدًا.
+
+en: This is how often the two tables agree, counted over the numbers that both have.
+tr: Bu, iki tablonun ne sıklıkla uyuştuğunu gösterir; yalnızca ikisinde de bulunan sayılar sayılır.
+ar: هذا مدى اتفاق الجدولين، محسوبًا على الأرقام الموجودة في كليهما.
+
+en: Each difference is shown side by side. Look at the paper together and choose the right value. Here a decimal point is in the wrong place.
+tr: Her fark yan yana gösterilir. Makaleye birlikte bakın ve doğru değeri seçin. Burada ondalık noktası yanlış yerde.
+ar: يُعرض كل اختلاف جنبًا إلى جنب. راجعا البحث معًا واختارا القيمة الصحيحة. هنا الفاصلة العشرية في غير مكانها.
+
+en: When every difference is settled, open the agreed table or save it as a file. It keeps a note of what was decided.
+tr: Her fark karara bağlandığında üzerinde anlaşılan tabloyu açın ya da dosya olarak kaydedin. Tablo, verilen kararları da not olarak saklar.
+ar: بعد حسم كل الاختلافات، افتح الجدول المتفق عليه أو احفظه ملفًا. ويحتفظ الجدول بملاحظة عن كل قرار.
+
+# The list of tours on the home page.
+
+en: Short tours of each tool
+tr: Her aracın kısa turu
+ar: جولات قصيرة لكل أداة
+
+en: On Analyze
+tr: Analiz sayfasında
+ar: في صفحة التحليل
+
+en: On Convert
+tr: Dönüştür sayfasında
+ar: في صفحة التحويل

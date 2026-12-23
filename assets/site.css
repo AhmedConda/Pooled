@@ -150,7 +150,10 @@ fieldset.f{border:0;padding:0;margin:0}
 [dir=rtl] .kt svg{transform:scaleX(-1)}
 .nb{white-space:nowrap}
 .kind-more{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 22px;margin:22px 8px 0;font-size:15px;color:var(--mute)}
-.kind-more #kind-more{display:flex;flex-wrap:wrap;gap:4px 22px}
+.kind-more>span+span{display:flex;flex-wrap:wrap;gap:4px 22px}
+.tool-tours{margin:26px 8px 0;padding-top:20px;border-top:1px solid var(--rule)}.tool-tours h3{margin:0;font:500 20px/1.2 var(--serif)}
+.tool-tours .kind-more{display:grid;grid-template-columns:150px minmax(0,1fr);margin:10px 0 0}.tool-tours .linkish{padding:4px 0;color:var(--ink);text-decoration-color:var(--rule)}
+@media(max-width:639px){.tool-tours .kind-more{grid-template-columns:minmax(0,1fr)}.tool-tours .linkish{padding:8px 0}}
 .kind-more a{display:inline-block;padding:4px 0;color:var(--ink)}
 .kind-list svg.glyph{width:64px;height:36px;stroke:var(--ink);fill:var(--ink)}
 .kind-list .kn{font:500 clamp(20px,2vw,26px)/1.1 var(--serif)}
@@ -272,6 +275,12 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 .res-tabs button[aria-selected=true]{color:var(--acc-ink);background:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .res-tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .res-status{font-size:13px;color:var(--mute);margin:10px 0 18px;min-height:1.4em}
+.res-line{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.cv-tours{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:-12px 0 20px;font-size:14px;color:var(--mute)}.cv-tours:empty{display:none}
+.try .linkish{margin-inline-start:16px}
+.res-line .linkish{flex:none;margin-top:6px;font-size:14px}
+.card-h .linkish,.hint .linkish{font-size:14px}
+.hint .linkish{margin-inline-start:14px}
 .res-status.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-inline-end:8px;border:2px solid var(--rule);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
 @keyframes spin{to{transform:rotate(1turn)}}
 .panel{animation:fade .2s ease both}
@@ -855,6 +864,14 @@ table.league td.up{color:var(--mute)}
 .tour-x:hover{background:var(--paper)}.tour-x:focus-visible{outline:2px solid var(--acc)}
 .tour-x svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none}
 .tour-cap{font:400 18px/1.45 var(--serif);margin:6px 0 12px;min-height:3em}
+.tour-more{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 12px;font-size:14.5px}.tour-more[hidden],.tour-btns [hidden]{display:none}
+.tour-src{margin:-6px 0 12px;font:13px/1.4 var(--sans);color:var(--mute)}
+.touring .res-chip{display:none!important}
+/* A tour on Convert shows its own copy of the tool (practice.js) in place of yours. */
+.practising :is(#convert,#project,#ex-split,#graph,#compare,#tours-convert){display:none!important}
+/* During a tour a plot is no taller than the window leaves room for, so all of it shows at once. */
+.touring .results .plot-host svg{max-height:max(320px,calc(100vh - 200px))}
+@media(max-width:639px){.touring body{padding-bottom:50vh}}
 .tour-bar{height:3px;background:var(--rule-2);border-radius:2px;overflow:hidden;margin-bottom:10px}
 .tour-bar i{display:block;height:100%;width:0;background:var(--acc)}
 .tour-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1264,7 +1281,7 @@ table.league td.up{color:var(--mute)}
 @media (min-width:1080px){
   .cv-band:has(.ex-split.on){max-width:1760px}
   .ex-split.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .ex-split.on #paper{position:sticky;top:72px}
+  .ex-split.on>:last-child{position:sticky;top:72px}
   .ex-split.on .pd-stage{max-height:max(320px,calc(100vh - 372px))}
 }
 .ex-grid input.pd-at{box-shadow:inset 0 0 0 2px var(--acc);background:var(--acc-soft)}

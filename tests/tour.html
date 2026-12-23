@@ -5,8 +5,11 @@
 <table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
 <script type="module">
 // A tour shows an example in place of your table. These checks make sure your own table, and its link to a saved analysis,
-// come back whether the tour is finished, left with Escape, restarted, or cut off by a reload. Needs no R (about 20 seconds).
+// come back whether the tour is finished, left with Escape, restarted, or cut off by a reload, and that every tour points at
+// parts that are on the page, in words that have Turkish and Arabic. The Convert tours are played in full, on a copy. Needs no R (about 60 seconds).
 // Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
+import { TOURS, TABLES, tourFor } from '../assets/tours.js';
+import { SCENARIOS, colsOf } from '../assets/scenarios.js';
 let pass = 0; const fails = [];
 const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
 const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
@@ -45,6 +48,68 @@ await step('a saved analysis', async () => {
   await begin(); await open(); check('its link survives a reload', saved().cloud, { binary: link });
   await begin();
   $('[data-t="close"]').click(); await wait(600); check('and after the tour', saved().cloud, { binary: link });
+});
+await step('the words', async () => {
+  const said = new Set(['Show me how', 'Take the tour']); for (const T of Object.values(TOURS)) { said.add(T.title); T.steps.forEach(x => said.add(x.cap)); if (T.source?.length === 1) said.add(T.source[0]); }
+  for (const f of ['tour', 'practice']) for (const m of (await (await fetch(`../assets/${f}.js`, { cache: 'no-store' })).text()).matchAll(/\bt\((?:T\.tool \? '([^']*)' : )?'((?:[^'\\]|\\.)*)'/g)) m.slice(1).forEach(x => x && said.add(x));
+  for (const l of ['tr', 'ar']) { const dict = (await import(`../assets/i18n/${l}.js`)).default; check(`${l}: every caption`, [...said].filter(x => !(x in dict)), []); }
+  check('no caption is long', [...said].filter(x => x.length > 175), []);
+});
+await step('the tours', async () => {
+  const cols = new Set(colsOf('binary', { use_sub: true, use_cov: true }).map(c => c.key));
+  check('the BCG table has 13 whole trials', [TABLES.bcg.rows.length, TABLES.bcg.rows.every(r => Object.keys(r).length === cols.size && Object.keys(r).every(k => cols.has(k)) && r['event.e'] < r['n.e'] && r['event.c'] < r['n.c'])], [13, true]);
+  check('its totals are those of metadat::dat.bcg', ['event.e', 'n.e', 'event.c', 'n.c'].map(k => TABLES.bcg.rows.reduce((n, r) => n + r[k], 0)), [1065, 191064, 1510, 166283]);
+  check('every link is a tour', Object.values(TOURS).flatMap(T => T.steps.flatMap(x => x.links || [])).filter(id => !TOURS[id]), []);
+  const tabs = ['summary', 'forest', 'funnel', 'loo', 'code', 'export', 'netgraph', 'league', 'split'], kinds = Object.keys(SCENARIOS);
+  check('every tab has a tour', kinds.flatMap(k => tabs.filter(x => SCENARIOS[k].network ? !['funnel', 'loo'].includes(x) : !['netgraph', 'league', 'split'].includes(x)).map(x => tourFor(x, k, null))).filter(id => !TOURS[id]), []);
+  check('More analyses has one for each analysis, and none before you choose', ['sub', 'reg', 'tf', 'cum', 'tsa', null].map(x => tourFor('more', 'binary', x)), ['sub', 'reg', 'tf', 'cum', 'tsa', null]);
+});
+await step('each tour, before R is there', async () => {
+  const W = frame.contentWindow, lost = [], changed = [];
+  for (const [id, T] of Object.entries(TOURS).filter(([, T]) => !T.tool)) {
+    const before = localStorage.getItem('pooled.v1'), b = D.createElement('button'); b.dataset.tour = id; D.body.append(b); b.click(); b.remove();
+    await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 ')); $('[data-t="play"]').hidden || /Pause/.test($('[data-t="play"]').textContent) && $('[data-t="play"]').click();
+    for (let n = 0; n < T.steps.length; n++) { const x = T.steps[n]; await wait(30); if (!x.wait && !x.do && !(T.more && x.tab === 'more') && $('.tour-spot').style.opacity !== '1') lost.push(`${id} ${n + 1}`); if (n < T.steps.length - 1) $('[data-t="next"]').click(); }
+    await wait(450); $('[data-t="next"]').click(); await wait(450); if (localStorage.getItem('pooled.v1') !== before) changed.push(id);
+    if (!$('.tour').hidden) lost.push(`${id} does not finish`);
+  }
+  check('every step on Analyze that needs no R lights something up', lost, []); check('nothing you saved is changed by any of them', changed, []); void W;
+});
+await step('beside a tool', async () => {
+  $('#t-funnel').click(); const b = $('#tour-here'); check('the button follows the open tab', [b.dataset.tour, b.textContent, b.hidden], ['funnel', 'Show me how', false]);
+  frame.contentWindow.scrollTo(0, 400); await wait(100); const y = frame.contentWindow.scrollY; b.click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 ')); await wait(300);
+  check('a short tour does not play by itself', $('[data-t="play"]').hidden, true); check('and names its data', $('.tour-src').textContent, 'Published data from Colditz et al., JAMA 1994;271:698-702');
+  $('[data-t="close"]').click(); await wait(200); check('it leaves you where you were, on the same tab', [Math.abs(frame.contentWindow.scrollY - y) < 3, $('#t-funnel').getAttribute('aria-selected'), D.activeElement?.id], [true, 'true', 'tour-here']);
+});
+// Convert: your own table is open, and each tour is played to its end on its own copy.
+await step('the Convert tours', async () => {
+  const W = frame.contentWindow, mine = JSON.stringify({ p: { ...(await import('../assets/extract.js')).empty(), studies: [{ name: 'Mine 2020', info: {} }], fields: ['Country'] }, at: {} }), lost = [], got = {};
+  localStorage.setItem('pooled.extract', mine); const figures = async () => { const m = await import('../assets/graph-store.js'); return [(await m.figureStore().list()).length, (await m.figureStore('pooled-papers').list()).length]; }, stored = await figures();
+  const all = s => [...D.querySelectorAll(`#practice ${s}`)].filter(e => e.getClientRects().length), text = s => all(s).map(e => e.textContent.trim());
+  const LOOK = {
+    calculator: () => text('.cv-out').some(x => x.includes('3.09598')), extract: () => all('.xp').length,
+    paper: () => all('.ex-grid tr[data-row] .ex-n input').map(x => x.value).join(' '), compare: () => text('.cp-done').join(),
+    graph: () => all('.gr-out tbody tr').map(r => [r.querySelector('select').selectedOptions[0].textContent, ...['mean', 'sd'].map(k => Math.round(+r.querySelector(`[data-v="${k}"]`).textContent))].join(' ')), curves: () => text('.gr-main b').join(),
+  };
+  for (const [id, T] of Object.entries(TOURS).filter(([, T]) => T.tool)) {
+    W.location.hash = T.at === 'calc' ? 'convert' : `convert/${T.at}`; await until(() => $(`#tours-convert [data-tour="${id}"]`)); await wait(300);
+    $(`#tours-convert [data-tour="${id}"]`).click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 '));
+    for (let n = 0; n < T.steps.length; n++) {
+      await until(() => $('.tour-n').textContent.startsWith(`${n + 1} `) && !$('.tour-cap').textContent.includes('(')  || $('.tour-cap').textContent === T.steps[n].cap).catch(() => lost.push(`${id} ${n + 1} keeps waiting`)); await wait(60);
+      if ($('.tour-spot').style.opacity !== '1' || $('.tour-spot').offsetWidth < 20) lost.push(`${id} ${n + 1}`); if (n < T.steps.length - 1) $('[data-t="next"]').click();
+    }
+    got[id] = LOOK[id](); $('[data-t="prev"]').click(); await wait(100); $('[data-t="next"]').click(); await wait(100); if (JSON.stringify(LOOK[id]()) !== JSON.stringify(got[id])) lost.push(`${id} changes when you go back`);
+    $('[data-t="next"]').click(); await wait(150); if (!$('.tour').hidden || !$('#practice').hidden || D.documentElement.classList.contains('practising')) lost.push(`${id} does not finish`); if (D.activeElement?.dataset.tour !== id) lost.push(`${id} loses your place`);
+  }
+  check('every step lights something up', lost, []); check('the calculator shows its sample', got.calculator, true); check('the paper fills one row', got.paper, '-8.4 6.25 42 -2.1 5.90 41');
+  check('the graph gives the two groups', got.graph, ['Beat the Blues 22 11', 'Usual care 24 8']); check('the curves give the hazard ratio', /^HR 0\.(69|70)/.test(got.curves), true); check('both differences are settled', got.compare, '2 of 2 settled');
+  await wait(500); check('your table is untouched', JSON.parse(localStorage.getItem('pooled.extract')).p.studies.map(s => s.name), ['Mine 2020']); check('and so are your figures and papers', await figures(), stored);
+  check('nothing else is saved', Object.keys(localStorage).filter(k => /convert|compare/.test(k)), []);
+  W.location.hash = 'convert/table'; await wait(300); $('#tours-convert [data-tour="extract"]').click(); await wait(600); W.location.hash = 'learn'; await wait(200); check('leaving the page ends it', [$('.tour').hidden, $('#practice').hidden], [true, true]);
+});
+await step('lists of tours', async () => {
+  const on = [...D.querySelectorAll('.tool-tours [data-tour]')].map(b => b.dataset.tour), short = Object.keys(TOURS).filter(id => !SCENARIOS[id]);
+  check('the home page names every short tour once', on, short); check('Learn links only to tours', [...D.querySelectorAll('.doc [data-tour]')].filter(b => !TOURS[b.dataset.tour]).length, 0);
 });
 frame.remove(); await wait(600); localStorage.clear(); for (const k in kept) localStorage.setItem(k, kept[k]);
 window.pageResult = { pass, fail: fails.length, fails };

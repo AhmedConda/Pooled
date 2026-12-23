@@ -16,7 +16,9 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/figure.js`, `assets/figure-page.js` | Several outcomes in one figure: what is in it and the R that draws it, and its section on the page. |
 | `assets/scenarios.js` | The seven data types (five pairwise, two network), example data, plot themes and the R code builders. |
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
-| `assets/tour.js` | The guided tours, one per data type, started from the data types on the home page. |
+| `assets/tour.js` | What runs a guided tour: the card, the highlight, the steps, waiting for R. |
+| `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze and Convert, with their example data and its source. |
+| `assets/practice.js` | The copy of a Convert tool that a tour shows, with a store of its own, so a tour never touches your table, figures or papers. |
 | `assets/viewer.js` | The full-size plot viewer (zoom and pan). |
 | `assets/learn.js` | The Learn page contents: numbered notes, *Next* links, and the side index (a *Contents* pill on narrow screens) that follows your reading. |
 | `assets/engine.js` | Starts webR, installs meta, runs R; installs netmeta and RTSA the first time they are needed. |
@@ -52,7 +54,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/analyze.html` | Uses the Analyze page as a person would: pasting, nothing to pool, when Hartung-Knapp is used, which funnel plot test runs, exported scripts, and two published meta-analyses (BCG vaccine, aspirin). `?quick` runs the part without R. |
 | `tests/results.html` | Checks that an old result is faded and marked when the data get an error, that one-group data show no p value, and that the side list on Learn stops above the footer. Needs no R. |
 | `tests/account.html` | Checks what the sign-in window says when a mail was sent, may not come, or cannot be sent. It answers in place of the account service; the Supabase library comes from the network. |
-| `tests/tour.html` | Checks that your own table and its link to a saved analysis come back after a guided tour, also when a reload cuts the tour off. Needs no R. |
+| `tests/tour.html` | Checks that your own table and its link to a saved analysis come back after a guided tour, also when a reload cuts the tour off, that every tour's words are translated, and that every tour runs to its end. Needs no R. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up; the Example it loads is a published one. |
@@ -91,7 +93,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Subgroups and meta-regression:** *Subgroup column* and *Covariate column* under the data table add an optional column. With a subgroup column, every result shows each subgroup and the test for subgroup differences (`subgroup =` in the meta call). With a covariate column, *More analyses* runs `metareg()` and draws a bubble plot. On the example data, the extra columns fill in values taken from the studies themselves (the year in each study's name, or study size).
 - **More analyses:** five cards at the top of the tab (subgroups, meta-regression, trim-and-fill, cumulative, trial sequential analysis); only the one picked is shown and run in R, and the browser remembers the pick. Trim-and-fill and the cumulative meta-analysis run as soon as they are picked. Trial sequential analysis runs on request (two-group data with RR, OR, RD or MD); it needs the smallest effect worth detecting, which has a conventional default for ratios (0.8) and risk differences (-0.05) and must be entered for mean differences. It appears in the R script once it has run.
 - **Network meta-analysis:** the *Network, events* and *Network, means* data types take one row per arm. Pooled runs `pairwise()` then `netmeta()`, and shows the P-score ranking, heterogeneity and inconsistency, the network graph, a forest plot against the reference, the league table (network estimates below the diagonal, direct estimates above) and node-splitting.
-- **Tours:** *Take the tour* beside each data type on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends.
+- **Tours:** *Take the tour* beside each data type on the home page opens the Analyze page on that data type's example and walks through it. It plays by itself (Pause, Back, Next, arrow keys, Escape to close), waits for R where results are needed, and puts back the user's own data for that type when it ends. *Show me how* beside a tool, beside the results for the open tab, and under the tabs on Convert starts a shorter tour of that tool; the home page lists them all, and Learn notes link to theirs. On Convert a tour shows a practice copy of the tool. These wait for Next and never start by themselves. To add one, write it in `assets/tours.js` and its words in `tools/i18n/19-tours.txt`.
 
 ## The ggplot2 style and several outcomes in one figure
 

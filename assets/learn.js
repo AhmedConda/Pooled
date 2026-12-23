@@ -30,7 +30,7 @@ export function initLearn({ $, t, esc, hero }) {
   const links = [...toc.querySelectorAll('a[data-to]')];
   const ids = links.map(a => a.dataset.to);
   const arts = ids.map(id => $(id)).filter(Boolean);
-  const view = toc.closest('.view');
+  const view = toc.closest('.view'), foot = document.querySelector('.foot');
 
   const name = id => links[ids.indexOf(id)]?.querySelector('.tt').textContent || '';
   const linkText = id => t('Learn: {note}', { note: name(id) });
@@ -85,6 +85,8 @@ export function initLearn({ $, t, esc, hero }) {
     const tocBottom = toc.getBoundingClientRect().bottom;
     const past = tocBottom < 0;
     rail.classList.toggle('on', past);
+    // The side index is fixed to the window, so it ends where the footer begins.
+    if (foot) rail.style.setProperty('--end', `${Math.round(foot.getBoundingClientRect().top)}px`);
     pill?.classList.toggle('on', past);
     rail.querySelectorAll('a').forEach((a, i) => { if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     if (pill && cur >= 0) $('learn-pill-n').textContent = links[cur].querySelector('.tn').textContent;

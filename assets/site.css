@@ -460,7 +460,7 @@ dialog.pv[open]{display:grid}
 .doc .next .tn{font-size:15px;margin-inline-end:4px}
 @media (hover:hover){.doc .next:hover{border-color:var(--acc);background:var(--sheet)}}
 /* the side index on wide screens, and a pill that returns to the contents on narrow ones */
-.rail{position:fixed;top:104px;inset-inline-start:max(20px,calc(50% - 380px - 256px));width:220px;max-height:calc(100vh - 136px);overflow:auto;scrollbar-width:none;z-index:4;display:none;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s var(--ease),transform .35s var(--ease)}
+.rail{position:fixed;top:104px;inset-inline-start:max(20px,calc(50% - 380px - 256px));width:220px;max-height:calc(min(100vh,var(--end,100vh)) - 136px);overflow:auto;scrollbar-width:none;z-index:4;display:none;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s var(--ease),transform .35s var(--ease)}
 .rail::-webkit-scrollbar{display:none}
 @media (min-width:1280px){.rail{display:block}}
 .rail.on{opacity:1;transform:none;pointer-events:auto}

@@ -8,7 +8,7 @@
 //   units: every number: { id, type: 'num', outcome, study, time, arm, key, a, b, srcA, srcB, is: 'same' | 'differ' | 'a' | 'b' }, 'a' and 'b' being the table that has it
 //   others: scales and study details of what both tables have, in the same form. counts: of numbers only.
 // agreed(a, b, links, choices, { titles, today, t, arm }) → a new table. choices: { unit id: { pick: 'a' | 'b' | 'own' | 'none', v, why } }
-import { KEYS, same as plainName, filled, wrong, nextId, empty } from './extract.js';
+import { KEYS, same as plainName, filled, wrong, nextId, empty, refOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { runChecks } from './checks.js';
 
@@ -42,7 +42,10 @@ function pair(kind, la, lb, name, links, questions, where = '', prefix = '', fit
 }
 
 function match(a, b, links) {
-  const questions = [], name = x => x.name, arms = pair('arm', a.arms, b.arms, name, links, questions), outcomes = pair('outcome', a.outcomes, b.outcomes, name, links, questions, '', '', (x, y) => x.kind === y.kind), studies = pair('study', a.studies, b.studies, name, links, questions), rows = [];
+  const questions = [], name = x => x.name, arms = pair('arm', a.arms, b.arms, name, links, questions);
+  // Outcomes can only be the same when they hold the same thing. For ratios: the same ratio, against the same arm.
+  const holds = new Map([a, b].flatMap((p, i) => p.outcomes.map(o => { const ref = refOf(p, o); return [o, JSON.stringify([o.kind, o.sm || '', ref ? arms.findIndex(x => x[i] === ref) : -1])]; })));
+  const outcomes = pair('outcome', a.outcomes, b.outcomes, name, links, questions, '', '', (x, y) => holds.get(x) === holds.get(y)), studies = pair('study', a.studies, b.studies, name, links, questions), rows = [];
   // Rows go in the order of the first table, then those only the second has.
   for (const [oa, ob] of outcomes) for (const [sa, sb] of [...studies, [{ name: '' }, null], [null, { name: '' }]]) {
     const ra = oa && sa ? a.rows.filter(r => r.outcome === oa.id && r.study === sa.name) : [], rb = ob && sb ? b.rows.filter(r => r.outcome === ob.id && r.study === sb.name) : []; if (!ra.length && !rb.length) continue;
@@ -55,10 +58,10 @@ export function compare(a, b, links = {}) {
   const m = match(a, b, links), units = [], others = [];
   const state = (x, y, eq) => (x && y ? (eq(x, y) ? 'same' : 'differ') : x ? 'a' : 'b');
   for (const { oa, ob, sa, sb, x, y } of m.rows) for (const [xa, xb] of m.arms) {
-    const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], o = oa || ob;
+    const ca = xa && x?.cells[xa.id], cb = xb && y?.cells[xb.id], o = oa || ob, vs = refOf(oa ? a : b, o)?.name;
     for (const key of KEYS[o.kind]) {
       const va = tidy(ca?.[key]), vb = tidy(cb?.[key]); if (!va && !vb) continue;
-      units.push({ id: JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', key]), type: 'num', outcome: o.name, group: `${oa?.id || ''}/${ob?.id || ''}`, study: (sa || sb)?.name || '', time: tidy(x?.time) || tidy(y?.time), arm: (xa || xb).name, armOf: xa || xb, key, a: va, b: vb, srcA: ca?.src, srcB: cb?.src, is: state(va, vb, (p, q) => equal(p, q, key === 'n' || key === 'event')) });
+      units.push({ id: JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', key]), type: 'num', outcome: o.name, group: `${oa?.id || ''}/${ob?.id || ''}`, study: (sa || sb)?.name || '', time: tidy(x?.time) || tidy(y?.time), arm: (xa || xb).name, armOf: xa || xb, ...(o.sm ? { sm: o.sm } : {}), ...(vs ? { vs } : {}), key, a: va, b: vb, srcA: ca?.src, srcB: cb?.src, is: state(va, vb, (p, q) => equal(p, q, key === 'n' || key === 'event')) });
     }
   }
   for (const [oa, ob] of m.outcomes) if (oa && ob) for (const key of ['min', 'max']) if (oa[key] || ob[key]) others.push({ id: JSON.stringify(['scale', oa.id, ob.id, key]), type: 'scale', outcome: oa.name, study: '', time: '', arm: '', key, a: tidy(oa[key]), b: tidy(ob[key]), is: state(oa[key], ob[key], equal) });
@@ -76,7 +79,7 @@ export const settled = (u, c) => u.is === 'same' || (c?.pick === 'a' ? !!u.a : c
 export const unsettled = (r, choices) => [...r.units, ...r.others].filter(u => !settled(u, choices[u.id]));
 const value = (u, c) => (u.is === 'same' ? u.a : c.pick === 'a' ? u.a : c.pick === 'b' ? u.b : c.pick === 'own' ? (u.type === 'info' ? String(c.v).trim() : tidy(c.v)) : '');
 
-const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' };
+const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI' };
 const WORDS = ['page', 'place', 'quote', 'how', 'agreed'], WORKED = ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra'];
 // Where a result came from: the words of every table a number was taken from. How it was worked out holds only while all its
 // numbers are still that table's.
@@ -91,8 +94,9 @@ export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) =>
   const r = compare(a, b, links); if (r.questions.some(q => q.open) || unsettled(r, choices).length) throw Object.assign(new Error('unsettled'), { why: 'unsettled' });
   const m = match(a, b, links), all = new Map([...r.units, ...r.others].map(u => [u.id, u])), get = (...id) => { const u = all.get(JSON.stringify(id)); return u ? value(u, choices[u.id]) : ''; };
   const p = { ...empty(), seq: 0 }, ids = [{}, {}], dated = {}, made = (letter, x, y) => { const id = nextId(p, letter); if (x) ids[0][x.id] = id; if (y) ids[1][y.id] = id; return id; };
-  p.outcomes = m.outcomes.map(([x, y]) => { const o = { id: made('o', x, y), name: (x || y).name, kind: (x || y).kind }; for (const k of ['min', 'max']) { const v = x && y ? get('scale', x.id, y.id, k) : (x || y)[k]; if (v) o[k] = v; } return o; });
+  p.outcomes = m.outcomes.map(([x, y]) => { const o = { id: made('o', x, y), name: (x || y).name, kind: (x || y).kind, ...((x || y).sm ? { sm: (x || y).sm } : {}) }; for (const k of ['min', 'max']) { const v = x && y ? get('scale', x.id, y.id, k) : (x || y)[k]; if (v) o[k] = v; } return o; });
   p.arms = m.arms.map(([x, y]) => ({ id: made('a', x, y), name: (x || y).name }));
+  m.outcomes.forEach(([x, y], i) => { const ref = x?.ref ? ids[0][x.ref] : y?.ref ? ids[1][y.ref] : null; if (ref) p.outcomes[i].ref = ref; });
 
   for (const { oa, ob, sa, sb, x, y } of m.rows) {
     const o = oa || ob, row = { id: made('r', x, y), study: (sa || sb)?.name || '', outcome: oa ? ids[0][oa.id] : ids[1][ob.id], time: tidy(x?.time) || tidy(y?.time), cells: {} }; if (x?.use || y?.use) row.use = 'yes';
@@ -101,7 +105,7 @@ export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) =>
       for (const k of KEYS[o.kind]) {
         const u = all.get(JSON.stringify([x?.id || '', y?.id || '', xa?.id || '', xb?.id || '', k])); if (!u) continue;
         const c = u.is === 'same' ? { pick: 'same' } : choices[u.id], v = value(u, c), why = tidy(c.why), sides = c.pick === 'a' || c.pick === 'b' ? [c.pick] : [u.a && 'a', u.b && 'b'].filter(Boolean);
-        if (u.is === 'differ' || c.pick === 'own' || why) notes.push([`${t(LABEL[k])}: ${titles[0]} ${u.a || '–'}, ${titles[1]} ${u.b || '–'}.`, v ? t('Agreed: {v}.', { v }) : t('Agreed: left out.'), why && t('Reason: {why}', { why })].filter(Boolean).join(' '));
+        if (u.is === 'differ' || c.pick === 'own' || why) notes.push([`${k === 'est' ? o.sm : t(LABEL[k])}: ${titles[0]} ${u.a || '–'}, ${titles[1]} ${u.b || '–'}.`, v ? t('Agreed: {v}.', { v }) : t('Agreed: left out.'), why && t('Reason: {why}', { why })].filter(Boolean).join(' '));
         if (!v) continue; cell[k] = v; sides.forEach(s => from.add(s));
         const days = sides.map(s => (s === 'a' ? [a, x, xa, u.a] : [b, y, xb, u.b])).map(([q, rw, ar, was]) => { const e = q.dated?.[`${rw.id}/${ar.id}/${k}`]; return e?.v === was ? e.on : null; }).filter(Boolean), on = c.pick === 'own' ? today : days[0]; if (on) dated[`${row.id}/${arm}/${k}`] = { v, on };
       }
@@ -116,7 +120,7 @@ export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) =>
     const info = {}; for (const [fa, fb] of fields) { const v = sa && sb ? get('info', sa.name, sb.name, fa || fb) : (sa || sb).info[sa ? fa : fb]; if (v) info[fa || fb] = v; } p.studies.push({ name, info });
   }
   p.outcomes = p.outcomes.filter((o, i) => { const [x, y] = m.outcomes[i]; return (x && y) || p.rows.some(q => q.outcome === o.id) || !r.units.some(u => u.group === `${x?.id || ''}/${y?.id || ''}`); });
-  p.arms = p.arms.filter((x, i) => m.arms[i][0] || p.rows.some(q => q.cells[x.id])); if (Object.keys(dated).length) p.dated = dated;
+  p.arms = p.arms.filter((x, i) => m.arms[i][0] || p.rows.some(q => q.cells[x.id]) || p.outcomes.some(o => o.ref === x.id)); if (Object.keys(dated).length) p.dated = dated;
 
   // Reasons for keeping a flagged number go along while the same flag is still there.
   const flags = new Set(runChecks(p).map(f => f.key)), names = [{}, Object.fromEntries(m.studies.filter(([x, y]) => x && y).map(([x, y]) => [y.name, x.name]))], kept = {};

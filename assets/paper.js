@@ -2,11 +2,11 @@
 // Plain rules, no network and no page code. When the words do not settle what a number is, it asks;
 // it never guesses. assets/paper-box.js shows the questions; tests/paper.html holds the examples.
 //
-// readPaper(text, { answers, want }) → { state: 'empty' }
+// readPaper(text, { answers, want, sm }) → { state: 'empty' }
 //   | { state: 'no', code, vars }            it cannot be used, and why (texts in paper-box.js)
 //   | { state: 'ask', id, options, vars }    answers[id] settles it, and the next call goes on
 //   | { state: 'ok', type, v }               the numbers, as strings with a decimal point
-// want: 'mean' or 'event', the kind of cell being filled, which settles some questions.
+// want: 'mean', 'event' or 'ratio', the kind of cell being filled, which settles some questions. sm: the ratio wanted, for "0.72 (0.55–0.94)".
 // types: meansd, meanse, meanci, iqr, range, five · event (k/n), count (k and a %), pct · ratio, diffci, diffp, p
 import * as C from './convert.js';
 
@@ -167,7 +167,7 @@ const short = r => r.frac ? `${r.frac.join('/')}${r.pct !== undefined ? ` (${r.p
   : `${r.c}${r.sp ? ` ± ${r.sp.x}` : r.pct !== undefined ? ` (${r.pct}%)` : r.iv.length ? ` (${r.iv.map(v => `${v.lo}–${v.hi}`).join(', ')})` : r.par !== undefined ? ` (${r.par})` : ''}`;
 
 // ---- 5. what it is
-export function readPaper(text, { answers = {}, want } = {}) {
+export function readPaper(text, { answers = {}, want, sm } = {}) {
   if (!String(text ?? '').trim()) return { state: 'empty' };
   const no = (code, vars) => ({ state: 'no', code, ...(vars ? { vars } : {}) });
   if (/\d\s*\ufffd|\ufffd\s*\d/.test(text)) return no('lost');
@@ -189,6 +189,7 @@ export function readPaper(text, { answers = {}, want } = {}) {
   if (has('V') || (has('D') && r.pct !== undefined && r.c === undefined)) return no('rd');
   if (has('X')) return no('median_diff');
   if (f.geo && !f.sm) return no('geometric');
+  if (want === 'ratio' && sm && !r.k && r.c !== undefined && !r.frac && r.pct === undefined && !r.sp && r.iv.length === 1 && (!r.iv[0].k || r.iv[0].k === 'C')) f.sm ??= sm;
   if (f.sm) {
     const v = r.iv[0]; if (!v || r.c === undefined) return no('ratio_ci');
     if (!['90', '95', '99'].includes(level)) return no('level', { x: level });
@@ -246,10 +247,18 @@ const decimals = s => (String(s).split('.')[1] || '').length;
 // Papers round, and some just cut: 3 of 34 is printed as 9% and as 8%.
 const agrees = (k, n, pct) => Math.abs(100 * k / n - num(pct)) < 10 ** -decimals(pct);
 
-// A cell of the extraction table → { cell, by, how, notes } | { needs: 'n', about } | { code }. n: what the cell already has.
-export function toCell(r, kind, n) {
+const Z = { 90: 1.6448536269514722, 95: 1.959963984540054, 99: 2.5758293035489004 };
+// A cell of the extraction table → { cell, by, how, notes } | { needs: 'n', about } | { code }. n: what the cell already has. sm: the ratio the outcome holds.
+export function toCell(r, kind, n, sm) {
   if (r.state !== 'ok') return { code: 'none' };
   const { type, v } = r, events = ['event', 'count', 'pct'].includes(type), notes = [];
+  if (kind === 'ratio') {
+    if (type !== 'ratio') return { code: 'is_ratio' }; if (v.sm !== sm) return { code: 'other_ratio', vars: { a: v.sm, b: sm } };
+    if (v.level === '95') return { cell: { est: v.est, lower: v.lower, upper: v.upper }, by: '', how: [], notes };
+    const half = (Math.log(num(v.upper)) - Math.log(num(v.lower))) / 2 * Z[95] / Z[v.level], at = Math.log(num(v.est));   // the same SE of the log ratio, with 95% limits
+    return { cell: { est: v.est, lower: show(Math.exp(at - half)), upper: show(Math.exp(at + half)) }, by: `${v.level}% CI`, how: [['The paper gives a {l}% CI, {a} to {b}. It was turned into a 95% CI on the log scale.', { l: v.level, a: v.lower, b: v.upper }]], notes };
+  }
+  if (type === 'ratio' && ['HR', 'OR', 'RR'].includes(v.sm)) return { code: 'effect_ratio', vars: { sm: v.sm } };
   if (['ratio', 'diffci', 'diffp', 'p'].includes(type)) return { code: 'effect' };
   if (kind === 'mean' && events) return { code: 'is_event' }; if (kind === 'event' && !events) return { code: 'is_mean' };
   const typed = /^\d+$/.test(String(n ?? '').trim()) ? String(n).trim() : null, N = num(v.n ?? typed), size = v.n ?? typed;

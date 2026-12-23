@@ -61,6 +61,10 @@ await step('what the report says of a number', () => {
   const noStudy = sample(); noStudy.rows[1].study = ''; check('a row with no study name is still listed', all(R.provenance(noStudy, opts)).filter(x => x.study === 'No study name').length, 2);
   const twin = sample(); twin.outcomes[1].name = 'pain'; check('one name for two kinds of data', R.provenance(twin, opts).outcomes.map(o => o.label), ['Pain', 'pain (events)']);
 });
+await step('a ratio between two arms', () => {
+  const p = X.merge(X.empty(), X.readSheet('Study\tHR\tLower\tUpper\nAsh 2020\t0.84\t0.655907\t1.07576'), { name: 'Survival' }).p; p.rows[0].cells.a.src = { page: '4', by: '90% CI', how: 'x' }; const d = R.provenance(p, opts), r = d.outcomes[0].rows[0];
+  check('says what is compared and which ratio', [r.arm, r.numbers], ['Intervention vs Control', [['HR', '0.84'], ['Lower 95% CI', '0.655907'], ['Upper 95% CI', '1.07576']]]); check('and what a result is here', d.summary.some(s => s.includes('one ratio between two arms') && s.includes('90% CI (1)')), true); check('the file is made', R.toDOCX(p, opts).length > 5000, true);
+});
 await step('checks and reasons', () => {
   const p = sample(), text = () => row(R.provenance(p, opts), 'Cedar 2022', 'Intervention').checks;
   check('an open check', text(), ['More events than people: Intervention: 45 events in 40 people. Still open.']);

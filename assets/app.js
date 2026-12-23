@@ -558,11 +558,11 @@ $('b-clear').addEventListener('click', () => {
 // Load the example into the current table. Undo puts back what was there.
 // Rows sent here by the extraction table. Returns the number of studies already in that table, if they
 // are your own and replace is not set; then nothing changes.
-function fromExtraction({ scn, labels, sub, rows: list }, replace) {
+function fromExtraction({ scn, sm, labels, sub, rows: list }, replace) {
   const was = st.data[scn] || [], cols = colsOf(scn, st.model[scn]), full = r => !isBlank([r], cols), text = l => JSON.stringify(l.map(r => SCENARIOS[scn].cols.map(c => String(r[c.key] ?? ''))));
   const mine = was.filter(full); if (mine.length && !replace && text(mine) !== text(list) && text(mine) !== text(exampleRows(scn))) return mine.length;
   setScenario(scn); pushHistory(); unlinkType(scn);
-  const m = cur(); m.use_sub = !!sub; m.use_cov = false; Object.assign(m.labels, { left: '', right: '', smlab: '', cov: '' }, labels);
+  const m = cur(); if (sm) m.sm = sm; m.use_sub = !!sub; m.use_cov = false; Object.assign(m.labels, { left: '', right: '', smlab: '', cov: '' }, labels);
   st.data[scn] = list.map(r => Object.fromEntries(colsOf(scn, m).map(c => [c.key, String(r[c.key] ?? '')])));
   renderGrid(); renderModel(); changed(); location.hash = 'analyze';
   toast(t(list.length === 1 ? '1 study added from your extraction table' : '{n} studies added from your extraction table', { n: list.length })); return 0;

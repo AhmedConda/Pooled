@@ -5,13 +5,13 @@
 // provenance(p, opts) → { summary: [sentences], unsourced: [rows], outcomes: [{ label, rows }] }
 //   A row is one arm at one time point: { outcome, study, time, arm, numbers: [[name, value]], page, place, quote, sourced, method, assumptions, checks, dates }
 // opts: { arm: an arm's name for the reader, t: translate, lang, today: 'YYYY-MM-DD' }
-import { KEYS, filled, sourced, same, today } from './extract.js';
+import { KEYS, filled, sourced, refOf, today } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { CHECKS, runChecks } from './checks.js';
-import { zip, xmlText as x } from './export.js';
+import { zip, xmlText as x, labelOf } from './export.js';
 
 export const REPORT_NAME = 'pooled-extraction-report.docx';
-const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' };
+const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI' };
 const plain = s => String(s ?? '').replace(/[\u2066-\u2069\u200e\u200f]/g, '').trim();
 const opt = o => { const t = o?.t || ((s, v = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m))); return { arm: a => a.name, lang: 'en', today: today(), ...o, sep: o?.lang === 'ar' ? '، ' : ', ', t: (s, v) => plain(t(s, v)) }; };
 
@@ -20,12 +20,12 @@ export function provenance(p, opts) {
   const entry = (r, a, k) => { const e = p.dated?.[`${r.id}/${a.id}/${k}`]; return e && e.v === r.cells[a.id][k] ? e : null; };
   const day = e => (/^\d{4}-\d\d-\d\d$/.test(e?.on) ? e.on : null);
   for (const o of p.outcomes) {
-    const label = o.kind === 'event' && p.outcomes.some(y => y !== o && same(y.name) === same(o.name)) ? t('{name} (events)', { name: o.name }) : plain(o.name), rows = [];
+    const label = plain(labelOf(p, o, t)), ref = refOf(p, o), rows = [];
     for (const r of p.rows.filter(r => r.outcome === o.id)) for (const a of p.arms.filter(a => filled(r.cells[a.id]))) {
       const c = r.cells[a.id], s = c.src || {}, keys = KEYS[o.kind].filter(k => c[k]); if (!keys.length) continue;
-      const name = k => t(LABEL[k]), days = keys.map(k => day(entry(r, a, k))), odd = keys.filter(k => typeof readNumber(c[k], k === 'n' || k === 'event') !== 'number' || !Number.isFinite(readNumber(c[k], k === 'n' || k === 'event')));
+      const name = k => (k === 'est' ? o.sm : t(LABEL[k])), days = keys.map(k => day(entry(r, a, k))), odd = keys.filter(k => typeof readNumber(c[k], k === 'n' || k === 'event') !== 'number' || !Number.isFinite(readNumber(c[k], k === 'n' || k === 'event')));
       rows.push({
-        outcome: label, study: plain(r.study) || t('No study name'), time: plain(r.time), arm: plain(arm(a)), numbers: keys.map(k => [name(k), plain(c[k])]),
+        outcome: label, study: plain(r.study) || t('No study name'), time: plain(r.time), arm: ref ? t('{e} vs {c}', { e: plain(arm(a)), c: plain(arm(ref)) }) : plain(arm(a)), ratio: o.kind === 'ratio', numbers: keys.map(k => [name(k), plain(c[k])]),
         page: plain(s.page), place: plain(s.place), quote: plain(s.quote), sourced: sourced(c), by: plain(s.by), graph: !!s.fig, r: s.ra ? plain(s.r) : null, days,
         method: [plain(s.how) || (s.by ? plain(s.by) : ''), s.r && s.s0 && s.s1 ? t('Baseline: mean {m0}, SD {s0}. Final: mean {m1}, SD {s1}. r = {r}.', { m0: s.m0, s0: s.s0, m1: s.m1, s1: s.s1, r: s.r }) : '', plain(s.agreed)].filter(Boolean),
         assumptions: [s.ra && t('r = {r} was assumed, not taken from a study.', { r: s.r }), /^Luo/.test(s.by || '') && t('These formulas assume data that are close to a normal distribution.'), s.skew && t('The median and its limits looked skewed (Shi 2023 test).'), s.by === '% × n' && t('The number of events was rounded to a whole number.')].filter(Boolean),
@@ -45,7 +45,7 @@ function summary(p, all, outcomes, flags, t, sep) {
   out.push(t('Outcome data were recorded in the Pooled extraction table (studies: {s}; outcomes: {o}; numbers: {n}).', { s: studies, o: outcomes.length, n }), t('A source (page, table, figure or quoted text) was recorded for {k} of {n} numbers.', { k: count(all.filter(r => r.sourced)), n }));
   for (const r of all) if (r.by) { const k = /^r = /.test(r.by) ? t('change from baseline and final values') : r.by; by.set(k, (by.get(k) || 0) + 1); }
   const worked = all.filter(r => r.by).length, graphs = all.filter(r => r.graph).length, assumed = all.filter(r => r.r !== null), days = all.flatMap(r => r.days).filter(Boolean).sort(), kept = flags.filter(f => f.kept).length;
-  if (worked) out.push(t('A result here is the data of one arm at one time point. Pooled worked out {k} of {n} results from other statistics: {list}.', { k: worked, n: of, list: [...by].map(([m, k]) => `${m} (${k})`).join(sep) }));
+  if (worked) out.push(t(all.some(r => r.ratio) ? 'A result here is the data of one arm, or one ratio between two arms, at one time point. Pooled worked out {k} of {n} results from other statistics: {list}.' : 'A result here is the data of one arm at one time point. Pooled worked out {k} of {n} results from other statistics: {list}.', { k: worked, n: of, list: [...by].map(([m, k]) => `${m} (${k})`).join(sep) }));
   if (graphs) out.push(t('Results read from a graph: {k} of {n}.', { k: graphs, n: of }));
   if (assumed.length) out.push(t('The correlation between baseline and final values was assumed for {k} of {n} results ({list}).', { k: assumed.length, n: of, list: [...new Set(assumed.map(r => `r = ${r.r}`))].join(sep) }));
   out.push(flags.length ? t('Warnings from the automatic checks in Pooled: {n} (kept with a written reason: {k}; still open: {o}).', { n: flags.length, k: kept, o: flags.length - kept }) : t('The automatic checks in Pooled gave no warnings.'));

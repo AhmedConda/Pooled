@@ -48,9 +48,9 @@ en: Results for each arm
 tr: Her kolun sonuçları
 ar: نتائج كل ذراع
 
-en: No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total.
-tr: Burada tablo bulunamadı. Sonuçlar için iki başlık satırı gerekir: üstte sonlanım ve kol, altında Mean, SD ve Total ya da Event ve Total.
-ar: لم يُعثر على جدول هنا. تحتاج النتائج إلى صفّي عناوين: النتيجة والذراع في الأعلى، ثم Mean وSD وTotal، أو Event وTotal.
+en: No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total. Ratios need HR, OR or RR, then Lower and Upper.
+tr: Burada tablo bulunamadı. Sonuçlar için iki başlık satırı gerekir: üstte sonlanım ve kol, altında Mean, SD ve Total ya da Event ve Total. Oranlar için HR, OR veya RR, ardından Alt sınır ve Üst sınır gerekir.
+ar: لم يُعثر على جدول هنا. تحتاج النتائج إلى صفّي عناوين: النتيجة والذراع في الأعلى، ثم Mean وSD وTotal، أو Event وTotal. وتحتاج النسب إلى HR أو OR أو RR ثم الحد الأدنى والحد الأعلى.
 
 en: Outcomes
 tr: Sonlanımlar
@@ -271,3 +271,35 @@ ar: اكتب عددًا صحيحًا، 0 أو أكثر.
 en: This sheet names {n} different arms. In each study, placebo, waiting list or usual care goes under Control and the other arm under Intervention. Check them: each arm’s own name is under Study details.
 tr: Bu tabloda {n} farklı kol adı var. Her çalışmada plasebo, bekleme listesi veya olağan bakım Kontrol altına, diğer kol Müdahale altına konur. Kontrol edin: her kolun kendi adı “Çalışma bilgileri” altındadır.
 ar: في هذا الجدول {n} من أسماء المجموعات المختلفة. في كل دراسة، يوضع الدواء الوهمي أو قائمة الانتظار أو الرعاية المعتادة تحت الضابطة، والمجموعة الأخرى تحت التدخل. تحقق منها: الاسم الأصلي لكل مجموعة موجود في تفاصيل الدراسات.
+
+en: Odds ratio (OR)
+tr: Odds oranı (OR)
+ar: نسبة الأرجحية (OR)
+
+en: Risk ratio (RR)
+tr: Risk oranı (RR)
+ar: نسبة الخطر (RR)
+
+en: Type a ratio, above 0, not its logarithm.
+tr: Oranın kendisini yazın: 0’dan büyük olmalı, logaritması değil.
+ar: اكتب النسبة نفسها، أكبر من 0، لا لوغاريتمها.
+
+en: Paste the result as printed, such as HR 0.72 (95% CI 0.55–0.94). Pooled reads the numbers and keeps your words.
+tr: Sonucu basıldığı gibi yapıştırın, örneğin HR 0.72 (95% CI 0.55–0.94). Pooled sayıları okur ve yazdıklarınızı saklar.
+ar: الصق النتيجة كما وردت، مثل ⁦HR 0.72 (95% CI 0.55–0.94)⁩. يقرأ Pooled الأرقام ويحتفظ بكلماتك.
+
+en: the ratio is not inside its CI
+tr: oran, güven aralığının içinde değil
+ar: النسبة ليست داخل فترة ثقتها
+
+en: Below 1 means less of the outcome than in this arm.
+tr: 1’in altı, sonlanımın bu koldakinden daha az olduğunu gösterir.
+ar: ما دون 1 يعني أن النتيجة أقل منها في هذه الذراع.
+
+en: This cannot change while the outcome has numbers.
+tr: Bu sonlanımda sayılar varken değiştirilemez.
+ar: لا يمكن تغيير هذا ما دامت لهذه النتيجة أرقام.
+
+en: The numbers stay as they are. Only the direction they are read in changes.
+tr: Sayılar olduğu gibi kalır. Yalnızca okunma yönleri değişir.
+ar: تبقى الأرقام كما هي، ويتغير فقط الاتجاه الذي تُقرأ به.

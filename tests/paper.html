@@ -280,7 +280,12 @@ cell('percentage that fits no whole number', '30%', 'event', '7', 'event=2 n=7 b
 cell('percentage needs n', '30%', 'event', '', 'needs n');
 cell('a count is not a mean', '12/40', 'mean', '', 'no is_event');
 cell('a mean is not a count', '5.2 ± 1.1 SD', 'event', '', 'no is_mean');
-cell('an effect belongs to no arm', 'HR 0.72 (0.55–0.94)', 'mean', '', 'no effect');
+cell('an effect belongs to no arm', 'HR 0.72 (0.55–0.94)', 'mean', '', 'no effect_ratio');
+cell('nor does one no outcome holds', 'MD 1.4 (95% CI 0.2 to 2.6)', 'mean', '', 'no effect');
+const ratio = (label, text, want) => { const c = P.toCell(P.readPaper(text, { want: 'ratio', sm: 'HR' }), 'ratio', '', 'HR'); check(`ratio cell: ${label}`, c.cell ? [c.cell.est, c.cell.lower, c.cell.upper, c.by].join(' ').trim() : c.code, want); };
+ratio('as printed', 'HR 0.72 (95% CI 0.55–0.94)', '0.72 0.55 0.94'); ratio('without its name', '0.72 (0.55–0.94)', '0.72 0.55 0.94'); ratio('decimal commas', '0,72 (0,55-0,94)', '0.72 0.55 0.94');
+// ln(1.03 / 0.68) / (2 × 1.644854) = 0.126216, and 0.84 × exp(±1.959964 × 0.126216)
+ratio('a 90% CI becomes a 95% one', 'HR 0.84 (90% CI 0.68-1.03)', '0.84 0.655907 1.07576 90% CI'); ratio('another ratio', 'OR 1.2 (1.0-1.5)', 'other_ratio'); ratio('events', '12/40', 'is_ratio'); check('a plain interval still asks elsewhere', P.readPaper('0.72 (0.55–0.94)', { want: 'mean' }).state, 'ask');
 cell('an n that is not one', '5.2 ± 0.4 SE', 'mean', 'abc', 'needs n');
 cell('one person has no SD', '5.2 ± 0.4 SE', 'mean', '1', 'needs n');
 cell('an SD of 0', '0 ± 0 SD', 'mean', '29', 'mean=0 sd=0 sd_zero');

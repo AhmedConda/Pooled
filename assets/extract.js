@@ -3,7 +3,9 @@
 //
 // A table is { v, seq, arms: [{ id, name }], outcomes: [{ id, name, kind, min, max }], rows, studies, fields, kept, key, marks, dated }.
 //   key: which project this is, once it has been saved to an account (project-page.js)
-//   kind: 'mean' (mean, sd, n) or 'event' (event, n)
+//   kind: 'mean' (mean, sd, n), 'event' (event, n) or 'ratio' (est, lower, upper: a ratio with its 95% CI)
+//   sm, ref: for a ratio, which one it is (HR, OR, RR) and the arm it compares with. Its numbers are in the cell of the other arm,
+//     so the cell of ref stays empty, and three arms give two ratios a row.
 //   row: { id, study, outcome, time, use: 'yes' if it is the one to analyse, cells: { armId: { mean, sd, n, src: { page, place, quote, how, by } } } }
 //     by: the conversion that filled in the numbers, such as 'Luo / Wan'
 //     m0, s0, m1, s1, r, ra: means and SDs before and after, and their correlation, when the change was worked out here (ra: r was assumed)
@@ -13,8 +15,10 @@
 // Numbers are kept as typed, so nothing is lost and a mistake can be shown where it is.
 import { parseTable } from './table.js';
 import { readNumber } from './convert-page.js';
+import { readPaper } from './paper.js';
 
-export const KEYS = { mean: ['mean', 'sd', 'n'], event: ['event', 'n'] };
+export const KEYS = { mean: ['mean', 'sd', 'n'], event: ['event', 'n'], ratio: ['est', 'lower', 'upper'] }, NUMS = ['mean', 'sd', 'n', 'event', 'est', 'lower', 'upper'];
+export const RATIOS = { HR: 'Hazard ratio (HR)', OR: 'Odds ratio (OR)', RR: 'Risk ratio (RR)' };
 export const empty = () => ({ v: 1, seq: 2, arms: [{ id: 'a', name: 'Intervention' }, { id: 'b', name: 'Control' }], outcomes: [], rows: [], studies: [], fields: [] });
 export const nextId = (p, letter) => letter + (++p.seq);
 
@@ -22,7 +26,25 @@ const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 // Names match whatever their capitals, accents and spaces.
 export const same = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || tidy(s);
 export const findStudy = (p, name) => p.studies.find(s => same(s.name) === same(name));
-export const filled = c => !!c && ['mean', 'sd', 'n', 'event'].some(k => c[k]);
+export const filled = c => !!c && NUMS.some(k => c[k]);
+// Two outcomes may share a name when they hold different things.
+export const outcomeLike = (p, { name, kind, sm }, not) => p.outcomes.find(x => x !== not && x.kind === kind && x.sm === sm && same(x.name) === same(name));
+// The arm a ratio compares with, or null, and the arms an outcome has numbers for.
+export const refOf = (p, o) => (o?.kind === 'ratio' && p.arms.length > 1 && p.arms.find(a => a.id === o.ref)) || null;
+export const armsOf = (p, o) => { const r = refOf(p, o); return p.arms.filter(a => a !== r); };
+const firstRef = p => (p.arms.length > 1 ? (p.arms.find(a => armOf(a.name) === 1) || p.arms[1]).id : undefined);
+export function newOutcome(p, { name, kind, sm }) { const o = { id: nextId(p, 'o'), name, kind, ...(kind === 'ratio' ? { sm, ...(firstRef(p) ? { ref: firstRef(p) } : {}) } : {}) }; p.outcomes.push(o); return o; }
+// Another arm to compare with. With two arms the numbers stay as typed and are read the other way round. With more, what they
+// compare would no longer be known, so it can only be set while there are none.
+export function canCompare(p, o, id) { const has = a => p.rows.some(r => r.outcome === o.id && filled(r.cells[a.id])), old = refOf(p, o); return old?.id === id || (old && p.arms.length === 2) || !(old ? p.arms.some(has) : has({ id })); }
+export function compareWith(p, o, id) {
+  if (!canCompare(p, o, id)) return false; const old = refOf(p, o); o.ref = id; if (!old || old.id === id) return true;
+  for (const r of p.rows) if (r.outcome === o.id && r.cells[id]) {
+    r.cells[old.id] = r.cells[id]; delete r.cells[id];
+    for (const l of [p.marks, p.dated]) for (const k of Object.keys(l || {})) if (k === `${r.id}/${id}` || k.startsWith(`${r.id}/${id}/`)) { l[k.replace(`${r.id}/${id}`, `${r.id}/${old.id}`)] = l[k]; delete l[k]; }
+  }
+  return true;
+}
 // Once a number is changed, how the old one was worked out no longer holds.
 // The exception is another n under a change worked out from its two SDs, which does not depend on n.
 export const typedOver = (c, key) => { if (c?.src && !(key === 'n' && c.src.r)) for (const k of ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra']) delete c.src[k]; };
@@ -34,6 +56,7 @@ export function wrong(key, raw) {
   if (x === null) return null;
   if (x === 'ambiguous') return ['Is this a decimal or a thousand? Type {a} or {b}.', { a: raw.trim().replace(',', '.'), b: raw.trim().replace(',', '') }];
   if (!Number.isFinite(x)) return ['Type a number, such as 4.2.'];
+  if (KEYS.ratio.includes(key) && x <= 0) return ['Type a ratio, above 0, not its logarithm.'];
   if (key === 'sd' && x < 0) return ['This cannot be negative.'];
   if (key === 'n' && !(Number.isInteger(x) && x >= 1)) return ['Type a whole number, 1 or more.'];
   if (key === 'event' && !(Number.isInteger(x) && x >= 0)) return ['Type a whole number, 0 or more.'];
@@ -44,8 +67,17 @@ export function wrong(key, raw) {
 const STATS = {
   mean: ['mean', 'average', 'ortalama', 'المتوسط'], sd: ['sd', 'std dev', 'standard deviation', 'ss', 'standart sapma', 'الانحراف المعياري'],
   n: ['n', 'total', 'total n', 'sample size', 'toplam', 'العدد', 'المجموع'], event: ['event', 'events', 'no of events', 'number of events', 'olay', 'olay sayisi', 'الاحداث', 'عدد الاحداث'],
+  lower: ['lower', 'lower limit', 'lower bound', 'lower ci', 'lower cl', 'lower 95 ci', 'lower 95', 'lower limit 95 ci', '95 ci lower', '95 lower', 'ci lower', 'ci low', 'lcl', 'lci', 'll', 'alt sınır', 'الحد الأدنى'],
+  upper: ['upper', 'upper limit', 'upper bound', 'upper ci', 'upper cl', 'upper 95 ci', 'upper 95', 'upper limit 95 ci', '95 ci upper', '95 upper', 'ci upper', 'ci high', 'ucl', 'uci', 'ul', 'üst sınır', 'الحد الأعلى'],
 };
-const statOf = s => { const x = same(s); return Object.keys(STATS).find(k => STATS[k].some(w => same(w) === x)) || null; };
+// Headings of a ratio: "HR", "Adjusted odds ratio", and "HR (95% CI)" for all three numbers in one cell.
+const RATIO_WORDS = { HR: ['hr', 'ahr', 'hazard ratio', 'hazards ratio', 'hazard oranı', 'نسبة المخاطر'], OR: ['or', 'aor', 'odds ratio', 'odds oranı', 'نسبة الأرجحية'], RR: ['rr', 'risk ratio', 'relative risk', 'risk oranı', 'göreli risk', 'نسبة الخطر'] };
+function ratioHead(s) {
+  const x = same(s).replace(/^(?:adjusted|unadjusted|crude|multivariable|multivariate) /, ''), bare = x.replace(/ (?:with )?(?:95 (?:ci|confidence interval)|(?:ci|confidence interval) 95)$/, ''), word = bare.replace(/^(.+) a?(?:hr|or|rr)$/, '$1');
+  const sm = Object.keys(RATIO_WORDS).find(k => RATIO_WORDS[k].some(w => [bare, word].includes(same(w)))); return sm ? { sm, all: bare !== x } : null;
+}
+const ONLY_RATIO = ['est', 'lower', 'upper'];
+const statOf = s => { const x = same(s); return Object.keys(STATS).find(k => STATS[k].some(w => same(w) === x)) || (ratioHead(s) ? 'est' : null); };
 // Words that say which arm a column is for. Headings get cut off in narrow cells ("for contro"), so a start will do.
 const ARM_WORDS = [['intervention', 'treatment', 'experimental', 'müdahale', 'التدخل'], ['control', 'comparator', 'comparison', 'kontrol', 'الضابطة']];
 // A column that names the arm of its row, and the arms people compare with. "Drug + usual care" is not one of those, "usual care" is.
@@ -70,12 +102,12 @@ const isStudy = s => /\b(study|studies|author|authors|trial|studlab|calisma|yaza
 // as: 'outcomes' or 'studies' when the person says which it is.
 export function readSheet(text, as) {
   const none = { kind: null, outcomes: [], rows: [], arms: [], studies: [], fields: [], skipped: [] };
-  const table = parseTable(String(text ?? '')); if (table.length < 2) return none;
+  const table = splitRatios(parseTable(String(text ?? ''))); if (table.length < 2) return none;
   const width = Math.max(...table.map(r => r.length)), at = (r, c) => table[r]?.[c] ?? '';
   const cols = Array.from({ length: width }, (_, c) => c);
   // The Mean, SD, Total row. Below the first row it has no study name in front, or it would be a study described with those words.
   const sub = [0, 1, 2, 3].find(r => table[r] && (!r || !at(r, 0) || isStudy(at(r, 0))) && table[r].filter(statOf).length >= 2) ?? -1;
-  const kind = as || (sub >= 0 && groupsOf().some(g => g.keys.n !== undefined) ? 'outcomes' : 'studies');
+  const kind = as || (sub >= 0 && groupsOf().some(g => g.keys.n !== undefined || g.kind === 'ratio') ? 'outcomes' : 'studies');
   return kind === 'studies' ? readStudies() : readOutcomes();
 
   // One group is one outcome in one arm: the columns under one merged heading.
@@ -85,15 +117,18 @@ export function readSheet(text, as) {
       if (at(sub - 1, c)) label = tidy(at(sub - 1, c));
       if (at(sub - 2, c)) above = tidy(at(sub - 2, c));
       const s = statOf(at(sub, c));
-      if (!g || g.label !== label || g.above !== above || (s && g.keys[s] !== undefined)) { g = null; if (!s && !(label && at(sub, c))) continue; g = { label, above, keys: {}, extra: [], cols: [] }; out.push(g); }
+      const ratio = g && ONLY_RATIO.some(k => g.keys[k] !== undefined); if (ratio && g.label === label && g.above === above && !label && at(sub, c) && !s) continue;   // under one heading row, other columns are study details
+      if (!g || g.label !== label || g.above !== above || (s && (g.keys[s] !== undefined || (Object.keys(g.keys).length && ONLY_RATIO.includes(s) !== ratio)))) { g = null; if (!s && !(label && at(sub, c))) continue; g = { label, above, keys: {}, extra: [], cols: [] }; out.push(g); }
       if (!at(sub, c)) continue;
       g.cols.push(c); if (s) g.keys[s] = c; else g.extra.push(c);
     }
-    return out.filter(x => x.keys.mean !== undefined || x.keys.event !== undefined).map(x => ({ ...x, kind: x.keys.event !== undefined ? 'event' : 'mean' }));
+    return out.filter(x => x.keys.mean !== undefined || x.keys.event !== undefined || ONLY_RATIO.every(k => x.keys[k] !== undefined)).map(x => ({ ...x, kind: x.keys.event !== undefined ? 'event' : x.keys.mean !== undefined ? 'mean' : 'ratio' })).map(x => (x.kind === 'ratio' ? { ...x, sm: ratioHead(at(sub, x.keys.est)).sm } : x));
   }
   function readOutcomes() {
-    const groups = sub < 0 ? [] : groupsOf(); if (!groups.length) return none;
-    const long = armColumn(groups); if (long) return readLong(groups, long);
+    const every = sub < 0 ? [] : groupsOf(); if (!every.length) return none;
+    // A ratio belongs to a pair of arms, so its heading holds only the outcome.
+    const ratios = every.filter(g => g.kind === 'ratio'), groups = every.filter(g => g.kind !== 'ratio'); for (const g of ratios) Object.assign(g, { outcome: tidy([g.above, g.label].filter(Boolean).join(' ')), arm: 0 });
+    const long = !ratios.length && armColumn(groups); if (long) return readLong(groups, long);
     // Which outcome and arm each group is.
     const three = groups.some(g => g.above);
     for (const g of groups) Object.assign(g, three ? { outcome: g.above, arm: armOf(g.label), armName: armOf(g.label) === null || PLACEBO.includes(same(g.label)) ? g.label : null } : splitArm(g.label) || { arm: null });
@@ -111,21 +146,22 @@ export function readSheet(text, as) {
       for (let j = i; j < groups.length && open(groups[j]) && groups[j].kind === groups[i].kind && same(groups[j].label).startsWith(`${head} `); j++) run.push(groups[j]);
       if (run.length > 1) run.forEach((g, k) => Object.assign(g, { outcome: unlink(words(g).slice(0, n).join(' ')), arm: k, armName: words(g).slice(n).join(' ') }));
     }
-    if (groups.every(g => !g.outcome) && groups.some(open)) groups.forEach((g, i) => Object.assign(g, { outcome: '', arm: i, armName: g.armName || g.label || null }));
+    if (groups.length && groups.every(g => !g.outcome) && groups.some(open)) groups.forEach((g, i) => Object.assign(g, { outcome: '', arm: i, armName: g.armName || g.label || null }));
 
-    const outcomes = [], arms = [], skipped = new Set(), used = new Set(), find = (name, k) => outcomes.findIndex(o => o.kind === k && same(o.name) === same(name));
-    const name = c => [tidy(at(sub - 1, c)) || groups.find(g => g.cols.includes(c))?.label, tidy(at(sub, c))].filter(Boolean).join(' · ') || `Column ${letter(c)}`;
+    const outcomes = [], arms = [], skipped = new Set(), used = new Set(), find = (name, k, sm) => outcomes.findIndex(o => o.kind === k && o.sm === sm && same(o.name) === same(name));
+    const name = c => [tidy(at(sub - 1, c)) || every.find(g => g.cols.includes(c))?.label, tidy(at(sub, c))].filter(Boolean).join(' · ') || `Column ${letter(c)}`;
     const holds = c => table.slice(sub + 1).some(r => r[c]);
-    for (const g of groups) {
-      if (g.arm !== null && find(g.outcome, g.kind) < 0) outcomes.push({ name: g.outcome, kind: g.kind });
-      g.o = g.arm === null ? -1 : find(g.outcome, g.kind);
+    for (const g of every) {
+      if (g.arm !== null && find(g.outcome, g.kind, g.sm) < 0) outcomes.push({ name: g.outcome, kind: g.kind, ...(g.sm ? { sm: g.sm } : {}) });
+      g.o = g.arm === null ? -1 : find(g.outcome, g.kind, g.sm);
       if (g.o < 0 || used.has(`${g.o}/${g.arm}`)) { g.o = -1; g.cols.filter(holds).forEach(c => skipped.add(name(c))); continue; }
-      used.add(`${g.o}/${g.arm}`); arms[g.arm] ??= g.armName;
+      used.add(`${g.o}/${g.arm}`); arms[g.arm] ??= g.armName ?? null;
       const read = KEYS[g.kind].map(k => g.keys[k]); g.cols.filter(c => !read.includes(c) && holds(c)).forEach(c => skipped.add(name(c)));
     }
-    const mine = groups.flatMap(g => g.cols), first = Math.min(...mine), heads = c => Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ');
+    const mine = every.flatMap(g => g.cols), first = Math.min(...mine), heads = c => Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ');
     const before = cols.slice(0, first), who = before.find(c => isStudy(heads(c))) ?? 0, year = before.find(c => c !== who && ['year', 'yil', 'السنة'].includes(same(heads(c))));
-    const when = before.filter(c => c !== who && c !== year), other = cols.filter(c => c > first && !mine.includes(c));
+    // In a sheet of ratios with one heading row, only a column that says so is a time; the rest are study details.
+    const free = before.filter(c => c !== who && c !== year), plain = !groups.length && !sub, when = free.filter(c => !plain || (TIME_HEAD.test(` ${same(heads(c))} `) && !statOf(at(sub, c)))), other = cols.filter(c => (c > first && !mine.includes(c)) || (free.includes(c) && !when.includes(c)));
     const rows = [], studies = [], fields = []; let cur = '';
     for (const r of table.slice(sub + 1)) {
       const v = c => (c === undefined ? '' : r[c] ?? '');
@@ -135,7 +171,7 @@ export function readSheet(text, as) {
       let st = studies.find(s => same(s.name) === same(cur)); if (!st) studies.push(st = { name: cur, info: {} });
       const time = tidy(when.map(v).filter(Boolean).join(' · '));
       outcomes.forEach((o, i) => {
-        const cells = []; for (const g of groups) if (g.o === i) { const c = {}; for (const k of KEYS[o.kind]) if (v(g.keys[k])) c[k] = v(g.keys[k]); cells[g.arm] = c; }
+        const cells = []; for (const g of every) if (g.o === i) { const c = {}; for (const k of KEYS[o.kind]) if (v(g.keys[k])) c[k] = v(g.keys[k]); cells[g.arm] = c; }
         if (cells.some(filled)) rows.push({ study: st.name, time, outcome: i, cells: Array.from(cells, c => c || {}) });
       });
       for (const c of other) if (v(c)) { const f = tidy(heads(c)) || 'Notes', text = time ? `${time}: ${v(c)}` : v(c); if (!fields.includes(f)) fields.push(f); st.info[f] = st.info[f] ? `${st.info[f]}\n${text}` : text; }
@@ -199,6 +235,17 @@ export function readSheet(text, as) {
   }
 }
 
+// "0.72 (0.55–0.94)" under one heading becomes three columns. What cannot be read stays whole, to be seen and corrected.
+function splitRatios(table) {
+  for (let c = Math.max(0, ...table.map(r => r.length)) - 1; c > 0; c--) {
+    const row = [0, 1, 2, 3].find(r => ratioHead(table[r]?.[c])), h = row === undefined ? null : ratioHead(table[row][c]); if (!h) continue;
+    const cells = table.slice(row + 1).map(r => r[c] || ''), read = cells.map(x => { const q = x && readPaper(x, { want: 'ratio', sm: h.sm }); return q?.type === 'ratio' && q.v.sm === h.sm && q.v.level === '95' ? [q.v.est, q.v.lower, q.v.upper] : null; });
+    if (!h.all && !(read.some(Boolean) && read.filter(Boolean).length * 2 >= cells.filter(Boolean).length)) continue; if (!read.some(Boolean)) continue;
+    table = table.map((r, i) => { const l = Array.from({ length: Math.max(r.length, c + 1) }, (_, j) => r[j] ?? ''); l.splice(c, 1, ...(i === row ? [h.sm, 'Lower', 'Upper'] : i > row && read[i - row - 1] ? read[i - row - 1] : [l[c], '', ''])); return l; });
+  }
+  return table;
+}
+
 // ---- adding what was read to a table. Pasted numbers fill in and replace; blanks never wipe.
 // → { p, numbers, replaced, newOutcomes, newStudies, first }. name: for an outcome the sheet does not name.
 export function merge(old, read, { name = '' } = {}) {
@@ -219,8 +266,8 @@ export function merge(old, read, { name = '' } = {}) {
   }
   for (const f of read.fields) if (!p.fields.includes(f)) p.fields.push(f);
   const ids = read.outcomes.map(o => {
-    const label = o.name || tidy(name); let hit = p.outcomes.find(x => x.kind === o.kind && same(x.name) === same(label));
-    if (!hit) { p.outcomes.push(hit = { id: nextId(p, 'o'), name: label, kind: o.kind }); out.newOutcomes++; } return hit.id;
+    const label = o.name || tidy(name); let hit = outcomeLike(p, { ...o, name: label });
+    if (!hit) { hit = newOutcome(p, { ...o, name: label }); out.newOutcomes++; } return hit.id;
   });
   out.first = ids[0] ?? null;
   const seen = {};
@@ -231,7 +278,8 @@ export function merge(old, read, { name = '' } = {}) {
       row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };
       const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
     }
-    r.cells.forEach((c, i) => { const cell = row.cells[p.arms[to[i] ?? i].id] ??= {}; for (const k in c) { out.numbers++; if (cell[k] && cell[k] !== c[k]) { out.replaced++; typedOver(cell, k); } cell[k] = c[k]; } });
+    const o = p.outcomes.find(x => x.id === outcome), place = i => (o.kind === 'ratio' ? armsOf(p, o)[i] : p.arms[to[i] ?? i]).id;
+    r.cells.forEach((c, i) => { const cell = row.cells[place(i)] ??= {}; for (const k in c) { out.numbers++; if (cell[k] && cell[k] !== c[k]) { out.replaced++; typedOver(cell, k); } cell[k] = c[k]; } });
   }
   return out;
 }
@@ -267,7 +315,7 @@ export function markOf(p, row, arm, key) {
 export const marksIn = (p, doc) => Object.keys(p.marks || {}).flatMap(id => { const [row, arm, key] = id.split('/'), m = key && markOf(p, row, arm, key); return m && (doc === undefined || m.doc === doc) ? [{ row, arm, key, ...m }] : []; });
 export function capture(p, { row, arm, key }, v, mark) {
   const r = p.rows.find(x => x.id === row), c = r.cells[arm] ??= {}, marks = p.marks ??= {}; c[key] = v; typedOver(c, key); marks[spot(row, arm, key)] = { ...mark, v };
-  const list = ['mean', 'sd', 'event', 'n'].map(k => markOf(p, row, arm, k)).filter(Boolean), byPage = [...list].sort((a, b) => a.page - b.page), one = l => [...new Set(l.filter(Boolean))];
+  const list = ['mean', 'sd', 'event', 'n', ...KEYS.ratio].map(k => markOf(p, row, arm, k)).filter(Boolean), byPage = [...list].sort((a, b) => a.page - b.page), one = l => [...new Set(l.filter(Boolean))];
   const auto = marks[`${row}/${arm}`] || {}, now = { page: one(byPage.map(m => m.label)).join(', '), place: one(byPage.map(m => m.place)).join(', '), quote: one(list.map(m => m.line)).join(' … ') }, src = c.src ??= {};
   for (const k in now) if (!src[k] || src[k] === auto[k]) { if (now[k]) src[k] = now[k]; else delete src[k]; } marks[`${row}/${arm}`] = now;
 }
@@ -282,7 +330,7 @@ export function captureWords(p, { row, arm }, text, mark) {
 // p.dated: 'row/arm/key' → { v, on: 'YYYY-MM-DD' }. It counts only while the cell still holds its v.
 // A number saved before Pooled kept dates has none, and never gets one by itself.
 export const today = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
-export const numbersOf = p => Object.fromEntries(p.rows.flatMap(r => Object.entries(r.cells).flatMap(([a, c]) => ['mean', 'sd', 'n', 'event'].filter(k => c[k]).map(k => [spot(r.id, a, k), c[k]]))));
+export const numbersOf = p => Object.fromEntries(p.rows.flatMap(r => Object.entries(r.cells).flatMap(([a, c]) => NUMS.filter(k => c[k]).map(k => [spot(r.id, a, k), c[k]]))));
 // was: the numbers before this change. Dates the ones that differ, drops the dates of those that went, and returns the numbers now.
 export function stamp(p, was, on) {
   const now = numbersOf(p), dated = {};
@@ -302,8 +350,8 @@ export function renameStudy(p, from, to) {
 // What was saved, or null if it is not a table this version understands.
 export function valid(p) {
   const text = x => typeof x === 'string', list = (l, ok) => Array.isArray(l) && l.every(x => x && ok(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && (p.key === undefined || text(p.key)) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max].every(x => x === undefined || text(x)))
+  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && (p.key === undefined || text(p.key)) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max, o.ref].every(x => x === undefined || text(x)) && (o.kind === 'ratio' ? !!RATIOS[o.sm] : o.sm === undefined))
     && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text) && (p.kept === undefined || (obj(p.kept) && Object.values(p.kept).every(text)))
-    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && ['mean', 'sd', 'n', 'event'].every(k => c[k] === undefined || text(c[k])) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
+    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && NUMS.every(k => c[k] === undefined || text(c[k])) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
   return ok ? p : null;
 }

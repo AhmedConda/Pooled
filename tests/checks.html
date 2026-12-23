@@ -3,7 +3,7 @@
 <style>body{font:15px/1.5 system-ui;margin:24px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}</style>
 <h1>Extraction checks: tests</h1><p id="sum">Running…</p><table id="bad"></table>
 <script type="module">
-// Tests the nine checks in assets/checks.js on made-up tables, each check with cases that must be
+// Tests the ten checks in assets/checks.js on made-up tables, each check with cases that must be
 // flagged and near misses that must not. Open it in a browser; window.pageResult holds the outcome.
 let pass = 0; const fails = [];
 const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
@@ -34,7 +34,16 @@ await step('nothing wrong', () => {
   check('a clean table raises nothing', says(table({ Pain: [N, M, 'Cedar 2022 | | 3.4 1.1 35 | 3.8 1.3 36'], 'Nausea #': ['Ash 2020 | | 6 40 | 13 41', 'Birch 2021 | | 9 62 | 17 60'] })), []);
   check('nor does an empty one', run(X.empty()), []);
   check('nor half-typed or unreadable numbers', run(table({ Pain: ['Ash 2020 | | 3.1 | 4.2 abc 41', '| | - - -', 'Birch 2021 | | - 1,234 5'], 'Nausea #': ['Ash 2020 | | 6 | - 41'] })), []);
-  check('there are nine checks', Object.keys(C.CHECKS).length, 9);
+  check('there are ten checks', Object.keys(C.CHECKS).length, 10);
+});
+await step('a ratio and its CI', () => {
+  const ratios = (...rows) => X.merge(X.empty(), X.readSheet([['Study', 'HR', 'Lower', 'Upper'], ...rows].map(r => r.join('\t')).join('\n')), { name: 'Survival' }).p;
+  const one = (...v) => says(ratios(['Ash 2020', ...v]), 'ci');
+  check('ones that fit, rounded as papers round', [one('0.72', '0.55', '0.94'), one('1.0', '0.9', '1.1'), one('0.03', '0.01', '0.1'), one('12', '3.1', '46')], [[], [], [], []]);
+  check('outside its CI', one('0.27', '0.55', '0.94'), ['Ash 2020: Intervention vs Control: 0.27 is not inside its CI, 0.55 to 0.94.']); check('limits the wrong way round', one('0.72', '0.94', '0.55'), ['Ash 2020: Intervention vs Control: the lower limit, 0.94, is not below the upper limit, 0.55.']);
+  check('far from the middle', one('0.57', '0.55', '0.94'), ['Ash 2020: Intervention vs Control: 0.57 is not near the middle of its CI, 0.55 to 0.94, on the log scale.']); check('half typed', [one('0.72', '', ''), one('', '0.5', '0.9'), one('0.72', 'x', '0.9')], [[], [], []]);
+  const p = ratios(['Ash 2020', '0.72', '0.55', '0.94']); X.newOutcome(p, { name: 'Relapse', kind: 'ratio', sm: 'HR' }); p.rows.push({ ...structuredClone(p.rows[0]), id: 'z1', outcome: p.outcomes[1].id }); check('the same ratio in two outcomes', says(p, 'same'), ['Ash 2020: HR 0.72 (0.55–0.94) under both Survival and Relapse.']); p.outcomes[1].sm = 'OR'; check('not when they are different measures', says(p, 'same'), []);
+  p.arms.push({ id: 'c', name: 'High dose' }); p.rows[0].cells.c = { est: '0.6', lower: '0.4', upper: '0.9' }; check('two ratios against one control', says(p, 'shared'), ['Ash 2020: 3 arms in one row.']);
 });
 await step('SD far from the other studies', () => {
   const low = table({ Pain: [N, M, 'Cedar 2022 | | 3.4 0.19 36 | 3.8 1.3 36'] });

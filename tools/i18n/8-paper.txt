@@ -237,3 +237,19 @@ ar: هذا متوسط هندسي، ففاصل الثقة والانحراف ال
 en: This is a difference in risks or percentages between two groups, so it has no SD. Type the events and people of each group instead, or pool it with its CI in the “Ratios from papers” data type.
 tr: Bu, iki grup arasındaki risk veya yüzde farkıdır; bu yüzden SS’si yoktur. Bunun yerine her grubun olay ve kişi sayısını yazın ya da farkı GA’sıyla birlikte “Makalelerden oranlar” veri türünde birleştirin.
 ar: هذا فرق في الخطر أو النسبة المئوية بين مجموعتين، فليس له انحراف معياري. اكتب بدلًا منه عدد الأحداث والأشخاص في كل مجموعة، أو ادمجه مع فاصل الثقة في نوع البيانات «نسب من الأبحاث».
+
+en: This outcome needs a ratio with its CI, such as HR 0.72 (95% CI 0.55–0.94).
+tr: Bu sonlanım, güven aralığıyla birlikte bir oran ister, örneğin HR 0.72 (95% CI 0.55–0.94).
+ar: تحتاج هذه النتيجة إلى نسبة مع فترة ثقتها، مثل ⁦HR 0.72 (95% CI 0.55–0.94)⁩.
+
+en: The paper gives the {a}, but this outcome holds the {b}. They are different measures, so keep them in separate outcomes.
+tr: Makale {a} veriyor, ama bu sonlanım {b} içeriyor. Bunlar farklı ölçülerdir; ayrı sonlanımlarda tutun.
+ar: يذكر البحث {a}، لكن هذه النتيجة تحمل {b}. هما مقياسان مختلفان، فاجعل كلًا منهما في نتيجة منفصلة.
+
+en: This compares two groups, so it does not belong to one arm. To keep it, add an outcome that holds the {sm} with its 95% CI.
+tr: Bu iki grubu karşılaştırır, bu yüzden tek bir kola ait değildir. Saklamak için, %95 GA’sıyla {sm} içeren bir sonlanım ekleyin.
+ar: هذا يقارن بين مجموعتين، فلا يخص ذراعًا واحدة. للاحتفاظ به، أضف نتيجة تحمل {sm} مع فترة ثقة 95%.
+
+en: The paper gives a {l}% CI, {a} to {b}. It was turned into a 95% CI on the log scale.
+tr: Makale %{l} GA veriyor: {a} ile {b} arası. Logaritmik ölçekte %95 GA’ya çevrildi.
+ar: يذكر البحث فترة ثقة {l}%، من {a} إلى {b}. حُوّلت إلى فترة ثقة 95% على المقياس اللوغاريتمي.

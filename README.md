@@ -37,7 +37,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
 | `assets/extract-page.js` | The *Extraction table* and *Study details* tabs of the Convert page. Saved in the browser as `pooled.extract`. |
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
-| `assets/checks.js` | The nine checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
+| `assets/checks.js` | The ten checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
 | `assets/export.js` | Turns the extraction table into analyses, and those into the CSV, the Excel file (written here, no library), the R script and rows for Analyze. |
 | `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the Convert page's calculator and in the extraction table's source form. |
 | `assets/graph.js` | The graph reader's sums: from places in a picture to means and SDs. No page code. Written from scratch; no WebPlotDigitizer code. |
@@ -56,7 +56,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/compare.html` | Checks comparing two people's tables: the table file, which names and numbers match, the agreed table with its sources, and the page. |
 | `tests/report.html` | Checks the extraction report: the day kept for each number, what the report says of it, and the Word file, read back as XML, in three languages. |
 | `tests/paper.html` | Checks the reader on about 240 made-up examples and some 2,900 generated ways of writing a result. |
-| `tests/checks.html` | Checks each of the nine checks with made-up tables: ones it must flag, and near misses it must not. |
+| `tests/checks.html` | Checks each of the ten checks with made-up tables: ones it must flag, and near misses it must not. |
 | `tests/export.html` | Checks the exported files on made-up tables. Add `?r` to run the exported script in R and compare it with `meta` called by hand. |
 | `tests/ggforest.html` | Checks the ggplot2 style and the several-outcome figure. Add `?r` to compare every number it draws with what `meta` reports (about two minutes; the figure needs the network for `patchwork`), and `?r&show` to see the plots. |
 | `tests/plots.html` | Draws the forest plot in every layout and data type, in Turkish and Arabic too, and checks that nothing overlaps, runs off the page or loses its axis numbers. Run it with `?cdn` as well: that loads R from the public server, as the live site does, and the local copy can hide faults there (it hid cut-short fonts once). `?show` keeps the plots on the page. |
@@ -138,6 +138,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 ## Pasting into the extraction table
 
 - **One row for each arm** (a column headed *Arm*, *Group* or *Treatment*): the arms are put side by side, whatever their order in the sheet. With more than six different names, the arms are sorted within each study into Intervention, Control and Arm 3, and the real names are kept under *Study details*.
+- **Ratios** (HR, OR or RR with its 95% CI) are an outcome of their own kind. A ratio belongs to two arms: its numbers sit in the cell of the treated arm, and `ref` on the outcome is the arm it compares with, whose cell stays empty. A 90% or 99% CI read from a paper's words is turned into a 95% one on the log scale. *Analyze this outcome* opens *Ratios from papers*.
+- **Sheets of ratios** need one heading row (*Study, HR, Lower, Upper*, or *HR (95% CI)* in one column), or two with the outcomes on top.
 - **The site open in two tabs:** each tab takes over what the other saved. Undo in that tab starts again from there.
 
 ## Exporting from the extraction table

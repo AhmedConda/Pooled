@@ -11,13 +11,13 @@ import { REPORT_NAME, toDOCX } from './report.js';
 import { change as changeOf, correlation } from './convert.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' };
+const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI' }, RATIO_HINT = 'Paste the result as printed, such as HR 0.72 (95% CI 0.55–0.94). Pooled reads the numbers and keeps your words.';
 const SOURCE = [
   ['quote', 'What the paper says', 'textarea', 'Paste the result as printed, such as 4 (2–6) or 12/40 (30%). Pooled reads the numbers and keeps your words.'],
   ['page', 'Page', 'input'], ['place', 'Table or figure', 'input'], ['how', 'How you got these numbers', 'textarea', 'Such as “from median and IQR, Luo and Wan” or “r = 0.5 assumed”.'],
 ];
 // Why a row stays out of the analysis.
-const OUT = { missing: 'numbers are missing', unread: 'a number cannot be read', sd0: 'an SD is 0', small: 'an arm has only 1 person', events: 'more events than people' };
+const OUT = { missing: 'numbers are missing', unread: 'a number cannot be read', sd0: 'an SD is 0', small: 'an arm has only 1 person', events: 'more events than people', limits: 'the ratio is not inside its CI' };
 // Three trials from a Cochrane review of teaching adults to manage their asthma: Gibson et al. 2002, CD001117
 // (dat.gibson2002 in R's metadat package). One outcome as means, the other as the number of people.
 const EXAMPLE = [
@@ -75,13 +75,16 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   // The arm names Pooled gives are translated; the ones you type are not.
   const armName = a => (a.name === 'Intervention' || a.name === 'Control' ? t(a.name) : /^Arm \d+$/.test(a.name) ? t('Arm {n}', { n: a.name.slice(4) }) : a.name);
 
+  // What a column holds, and for a ratio the two arms it compares.
+  const keyName = (o, k) => (k === 'est' ? o.sm : t(LABEL[k])), sideName = (o, a) => { const ref = X.refOf(p, o); return ref ? t('{e} vs {c}', { e: armName(a), c: armName(ref) }) : armName(a); }, outName = o => (o.kind === 'ratio' ? `${o.name} (${o.sm})` : o.name);
+
   // ---- the cell a click in the paper fills: at.cell = { r, a, k }
-  const cells = () => { const o = outcome(); return o ? rows().flatMap(r => p.arms.flatMap(a => X.KEYS[o.kind].map(k => ({ r: r.id, a: a.id, k })))) : []; };
+  const cells = () => { const o = outcome(); return o ? rows().flatMap(r => X.armsOf(p, o).flatMap(a => X.KEYS[o.kind].map(k => ({ r: r.id, a: a.id, k })))) : []; };
   const isAt = c => at.cell && c.r === at.cell.r && c.a === at.cell.a && c.k === at.cell.k, here = () => (tab === 'table' && !panel && cells().find(isAt)) || null;
   const free = c => !p.rows.find(r => r.id === c.r).cells[c.a]?.[c.k];
   // After a number: the next empty cell of this row, then of the study's other rows.
   const nextFree = c => { const all = cells(), i = all.findIndex(x => x.r === c.r && x.a === c.a && x.k === c.k), name = p.rows.find(r => r.id === c.r).study, l = [...all.slice(i + 1), ...all.slice(0, i)].filter(free); return l.find(x => x.r === c.r) || (name && l.find(x => p.rows.find(r => r.id === x.r).study === name)) || null; };
-  const aboutCell = c => { const r = p.rows.find(x => x.id === c.r); return { study: r.study, time: r.time, arm: armName(p.arms.find(a => a.id === c.a)), label: t(LABEL[c.k]) }; };
+  const aboutCell = c => { const r = p.rows.find(x => x.id === c.r), o = p.outcomes.find(x => x.id === r.outcome); return { study: r.study, time: r.time, arm: sideName(o, p.arms.find(a => a.id === c.a)), label: keyName(o, c.k) }; };
   function aimed() {
     for (const el of host.querySelectorAll('.pd-at')) el.classList.remove('pd-at'); if (!paper?.isOpen()) return; const c = here(), el = c && $(`[data-row="${c.r}"] [data-f="${c.a}.${c.k}"]`);
     if (el) { el.classList.add('pd-at'); const w = $('.ex-wrap'), b = el.getBoundingClientRect(), v = w.getBoundingClientRect(), left = v.left + 180; if (w.scrollWidth > w.clientWidth + 4 && document.dir !== 'rtl') { if (b.right > v.right) w.scrollLeft += b.right - v.right + 20; else if (b.left < left) w.scrollLeft -= left - b.left + 10; } }
@@ -114,7 +117,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
       kinds.map(c => { const l = todo.filter(f => f.code === c); return `<details class="ck" data-code="${c}"${ck.open === c ? ' open' : ''}><summary>${T(CHECKS[c].title)} <b>${l.length}</b></summary><p>${T(CHECKS[c].why)}</p>${c === 'shared' ? note('several') : ''}<ul>${l.map(one).join('')}</ul></details>`; }).join('')
     }${done.length ? `<details class="ck-kept"${ck.kept ? ' open' : ''}><summary>${T('Kept with a reason ({n})', { n: done.length })}</summary><ul>${done.map(f => `<li>${words(f)}<q><bdi>${esc(f.kept)}</bdi></q><div class="tools"><button class="btn sm quiet" type="button" data-act="ck-back" data-key="${esc(f.key)}" aria-label="${esc(`${t('Check again')}: ${f.study}`)}">${T('Check again')}</button></div></li>`).join('')}</ul></details>` : ''}${
       score ? `<p class="ck-hint">${T('Is this a score, such as 0 to 10? Set its lowest and highest value, and Pooled checks that the numbers fit.')} <button class="btn sm quiet" type="button" data-act="ck-scale">${T('Set the scale')}</button></p>` : ''}${
-      other.length ? `<p class="ck-other"><span>${T('Other outcomes to check:')}</span> ${other.map(([x, n]) => `<button class="btn sm quiet" type="button" data-act="ck-go" data-out="${x.id}"><bdi>${esc(x.name)}</bdi> (${n})</button>`).join('')}</p>` : ''}`;
+      other.length ? `<p class="ck-other"><span>${T('Other outcomes to check:')}</span> ${other.map(([x, n]) => `<button class="btn sm quiet" type="button" data-act="ck-go" data-out="${x.id}"><bdi>${esc(outName(x))}</bdi> (${n})</button>`).join('')}</p>` : ''}`;
     if (html !== shown || !el.firstChild) {   // redrawn only when something changed, so a click on it is never lost
       const why = $('[data-why]')?.value, all = $('[data-all]')?.checked; el.innerHTML = shown = html;
       if (why && $('[data-why]')) { $('[data-why]').value = why; if (all && $('[data-all]')) $('[data-all]').checked = true; }
@@ -128,13 +131,13 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     const el = $('.pb'); if (!el) return;
     const [rid, aid] = open.split('/'), row = p.rows.find(r => r.id === rid), c = row?.cells[aid] || {}, o = outcome();
     reading = null; if (ask?.id !== open) ask = { id: open, answers: {}, n: '', on: !X.filled(c) };
-    const r = ask.on ? readPaper(c.src?.quote, { answers: ask.answers, want: o.kind }) : { state: 'empty' }; if (r.state === 'empty') { el.innerHTML = ''; return; }
+    const r = ask.on ? readPaper(c.src?.quote, { answers: ask.answers, want: o.kind, sm: o.sm }) : { state: 'empty' }; if (r.state === 'empty') { el.innerHTML = ''; return; }
     if (r.state !== 'ok') { el.innerHTML = (r.state === 'ask' ? box.ask(r) : box.no(r.code, r.vars)) + box.again(ask.answers); return; }
-    const x = toCell(r, o.kind, ask.needN ? ask.n : c.n); if (x.needs) ask.needN = true; if (x.about) ask.about = x.about;
+    const x = toCell(r, o.kind, ask.needN ? ask.n : c.n, o.sm); if (x.needs) ask.needN = true; if (x.about) ask.about = x.about;
     const keys = X.KEYS[o.kind], old = x.cell && keys.filter(k => c[k] && x.cell[k] && c[k] !== x.cell[k]);
     const nBox = ask.needN ? `<div class="f pb-pn"><label for="pb-n">${T('n, the people in this arm')}</label><input id="pb-n" type="text" inputmode="numeric" dir="ltr" data-pn autocomplete="off" value="${esc(ask.n)}">${ask.about ? `<small class="cv-hint">${T('By the percentage, about {n}.', { n: ask.about })}</small>` : ''}</div>` : '';
     if (x.cell) reading = x;
-    el.innerHTML = `${box.numbers(r.v, r.v.sm)}${nBox}${x.code ? box.no(x.code, x.vars) : ''}${x.cell ? `<div class="pb-to">${x.how.length ? `<p>${x.how.map(([s, v]) => T(s, v)).join(' ')}</p>${box.numbers(x.cell)}` : ''}${box.notes(x.notes)}${old.length ? `<p class="cv-note">${T('Replaces: {list}.', { list: box.list(Object.fromEntries(old.map(k => [k, c[k]]))) })}</p>` : ''}</div>` : ''}<div class="tools">${x.cell ? `<button class="btn primary sm" type="button" data-act="paper-use">${T('Use these numbers')}</button>` : ''}${box.again(ask.answers)}</div>`;
+    el.innerHTML = `${box.numbers(r.v, r.v.sm)}${nBox}${x.code ? box.no(x.code, x.vars) : ''}${x.cell ? `<div class="pb-to">${x.how.length ? `<p>${x.how.map(([s, v]) => T(s, v)).join(' ')}</p>${box.numbers(x.cell, o.sm)}` : ''}${box.notes(x.notes)}${old.length ? `<p class="cv-note">${T('Replaces: {list}.', { list: box.list(Object.fromEntries(old.map(k => [k, c[k]])), o.sm) })}</p>` : ''}</div>` : ''}<div class="tools">${x.cell ? `<button class="btn primary sm" type="button" data-act="paper-use">${T('Use these numbers')}</button>` : ''}${box.again(ask.answers)}</div>`;
   }
   const undoBtn = () => `<button class="btn sm quiet" type="button" data-act="undo"${past.length ? '' : ' disabled'}>${T('Undo')}</button>`;
   const fileBtn = cls => `<button class="${cls}" type="button" data-act="table-file">${T('Open a table file')}</button><input type="file" data-tablefile accept=".json,application/json" aria-label="${T('Open a table file')}" hidden>`;
@@ -144,7 +147,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   function panelHTML() {
     if (panel.add) return `<div class="ex-panel ex-add"><h2>${T('Add an outcome')}</h2><div class="cv-row">
       <div class="f"><label for="ex-new">${T('Outcome name')}</label><input id="ex-new" type="text" data-new autocomplete="off" aria-describedby="ex-new-e" value="${esc(panel.name || '')}"><small class="cv-err" id="ex-new-e">${panel.error ? T(panel.error) : ''}</small></div>
-      <div class="f"><label for="ex-kind">${T('What the papers give')}</label><select id="ex-kind" data-newkind><option value="mean">${T('Mean and SD')}</option><option value="event"${panel.kind === 'event' ? ' selected' : ''}>${T('Number of events')}</option></select></div></div>
+      <div class="f"><label for="ex-kind">${T('What the papers give')}</label><select id="ex-kind" data-newkind><option value="mean">${T('Mean and SD')}</option><option value="event"${panel.kind === 'event' ? ' selected' : ''}>${T('Number of events')}</option>${Object.entries(X.RATIOS).map(([k, l]) => `<option value="${k}"${panel.kind === k ? ' selected' : ''}>${T(l)}</option>`).join('')}</select></div></div>
       <div class="tools"><button class="btn primary sm" type="button" data-act="add-ok">${T('Add')}</button><button class="btn sm quiet" type="button" data-act="panel-no">${T('Cancel')}</button></div></div>`;
     return `<div class="ex-panel"><h2>${T('Paste from a sheet')}</h2><p class="hint">${T('In Excel or Google Sheets, select one whole tab with its headings, copy it, and paste it below. Do one tab at a time.')}</p>
       <div class="f"><label for="ex-paste">${T('Copied cells')}</label><textarea id="ex-paste" data-paste rows="6" dir="ltr" spellcheck="false">${esc(panel.paste)}</textarea></div>
@@ -158,11 +161,11 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     const box = $('.ex-found'), ok = $('[data-act="paste-ok"]'); read = panel.paste.trim() ? X.readSheet(panel.paste, panel.as) : null; ok.disabled = !ready();
     if (!read) { box.innerHTML = ''; return; }
     const pick = `<div class="f ex-as"><label for="ex-as">${T('Read this as')}</label><select id="ex-as" data-as><option value="outcomes"${(panel.as || read.kind) === 'outcomes' ? ' selected' : ''}>${T('Results for each arm')}</option><option value="studies"${(panel.as || read.kind) === 'studies' ? ' selected' : ''}>${T('Study details')}</option></select></div>`;
-    if (!read.kind) { box.innerHTML = `${panel.as ? pick : ''}<p class="cv-note warn">${T('No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total.')}</p>`; return; }
+    if (!read.kind) { box.innerHTML = `${panel.as ? pick : ''}<p class="cv-note warn">${T('No table found here. Results need two heading rows: the outcome and arm on top, then Mean, SD and Total, or Event and Total. Ratios need HR, OR or RR, then Lower and Upper.')}</p>`; return; }
     const m = X.merge(p, read, { name: panel.name || '' }), names = l => l.map(x => `<bdi>${esc(x)}</bdi>`).join(' · ');
     const line = (label, html) => `<div><dt>${T(label)}</dt><dd>${html}</dd></div>`, unnamed = read.outcomes.some(o => !o.name);
     box.innerHTML = `${pick}${unnamed ? `<div class="f"><label for="ex-name">${T('Outcome name')}</label><input id="ex-name" type="text" data-name autocomplete="off" value="${esc(panel.name || '')}"></div>` : ''}<dl class="ex-dl">${
-      read.kind === 'outcomes' ? line('Outcomes', `${read.outcomes.length}${read.outcomes.length && !unnamed ? `: ${names(read.outcomes.map(o => o.name))}` : ''}`) + line('Arms', names(read.byName ? m.p.arms.filter(a => m.p.rows.some(r => read.studies.some(s => X.same(s.name) === X.same(r.study)) && X.filled(r.cells[a.id]))).map(a => armName(a)) : m.p.arms.slice(0, read.arms.length).map(a => armName(a)))) + line('Numbers', m.numbers) : line('Details', `${read.fields.length}: ${names(read.fields)}`)
+      read.kind === 'outcomes' ? line('Outcomes', `${read.outcomes.length}${read.outcomes.length && !unnamed ? `: ${names(read.outcomes.map(outName))}` : ''}`) + line(...(read.outcomes.every(o => o.kind === 'ratio') ? ['Comparison', names([...new Set(read.outcomes.map(o => { const q = X.outcomeLike(m.p, { ...o, name: o.name || panel.name || '' }), ref = X.refOf(m.p, q), e = armName(X.armsOf(m.p, q)[0]); return ref ? t('{e} vs {c}', { e, c: armName(ref) }) : e; }))])] : ['Arms', names(read.byName ? m.p.arms.filter(a => m.p.rows.some(r => read.studies.some(s => X.same(s.name) === X.same(r.study)) && X.filled(r.cells[a.id]))).map(a => armName(a)) : m.p.arms.slice(0, read.arms.length).map(a => armName(a)))])) + line('Numbers', m.numbers) : line('Details', `${read.fields.length}: ${names(read.fields)}`)
     }${line('Studies', read.studies.length)}${p.studies.length && m.newStudies.length ? line('Studies not in your table yet', names(m.newStudies)) : ''}${m.replaced ? line('Values that will be replaced', m.replaced) : ''}</dl>${
       p.studies.length && m.newStudies.length ? `<p class="cv-note">${T('If one of the new studies is already in your table under another spelling, cancel and make the names match first.')}</p>` : ''}${
       read.folded ? `<p class="cv-note warn">${T('This sheet names {n} different arms. In each study, placebo, waiting list or usual care goes under Control and the other arm under Intervention. Check them: each arm’s own name is under Study details.', { n: read.folded })}</p>` : ''}${
@@ -180,7 +183,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     if (!a) { el.innerHTML = ''; return; }
     const used = a.rows.filter(r => r.use), left = a.rows.filter(r => r.why && r.why !== 'time'), multi = E.choices(a), open = runChecks(p, opts()).filter(f => !f.kept).length;
     const pick = (k, label, options, val, hint) => `<div class="f"><label for="xp-${k}">${T(label)}</label><select id="xp-${k}" data-xp="${k}">${options.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${hint ? `<small class="cv-hint">${T(hint)}</small>` : ''}</div>`;
-    const picks = [list.length > 1 && pick('cmp', 'Comparison', list.map((x, i) => [i, x.comparison]), xp.cmp), a.c && p.arms.length > 2 && pick('control', 'Compare with', p.arms.map(x => [x.id, armName(x)]), a.c.id),
+    const picks = [list.length > 1 && pick('cmp', 'Comparison', list.map((x, i) => [i, x.comparison]), xp.cmp), a.c && a.scn !== 'generic' && p.arms.length > 2 && pick('control', 'Compare with', p.arms.map(x => [x.id, armName(x)]), a.c.id),
       groups.length && pick('sub', 'Subgroups', [['', t('No groups')], ...groups.map(g => [g, g])], sub), E.varies(a) && pick('r', 'Assumed correlation (r)', [['', t('As in the table')], ...E.RS.map(r => [r, `r = ${r}`])], xp.r, 'The files also hold the SDs at each of these.')].filter(Boolean).join('');
     const file = (act, name, about) => `<li><button class="btn sm" type="button" data-act="xp-${act}">${T(name)}</button><span>${T(about)}</span></li>`;
     el.innerHTML = `<section class="xp" aria-label="${T('Use these results')}"><p class="ck-n some" role="status">${used.length === 1 ? T('1 study is ready to analyze') : T('{n} studies are ready to analyze', { n: used.length })}</p>${a.comparison && list.length === 1 ? `<p class="xp-cmp"><bdi>${esc(a.comparison)}</bdi></p>` : ''}${picks ? `<div class="cv-row">${picks}</div>` : ''}${
@@ -215,28 +218,28 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   }
   const chgStart = () => { const c = p.rows.find(r => r.id === open?.split('/')[0])?.cells[open.split('/')[1]], s = c?.src || {}; chg = { m0: s.m0 || '', s0: s.s0 || '', m1: s.m1 || '', s1: s.s1 || '', r: s.r || '0.5', ra: s.r ? !!s.ra : true, from: '', open: false, id: open }; };
 
-  const placeOf = (r, a) => ['mean', 'event', 'sd', 'n', 'quote'].map(k => X.markOf(p, r, a, k)).find(Boolean);
+  const placeOf = (r, a) => ['mean', 'event', 'sd', 'n', ...X.KEYS.ratio, 'quote'].map(k => X.markOf(p, r, a, k)).find(Boolean);
   const srcText = c => { const s = c?.src || {}; return [s.page && t('p. {n}', { n: s.page }), s.place].filter(Boolean).join(', ') || s.quote || ''; };
-  const srcBtn = (r, a) => { const c = r.cells[a.id], has = X.sourced(c); return `<button class="ex-sb${has ? ' has' : ''}" type="button" data-act="source" data-arm="${a.id}" aria-expanded="${open === `${r.id}/${a.id}`}" aria-label="${esc(`${t('Source')}, ${armName(a)}, ${r.study}: ${has ? srcText(c) : t('none yet')}`)}"><span>${has ? esc(srcText(c)) : T(X.filled(c) ? 'Add source' : 'From the paper')}</span>${c?.src?.by && X.filled(c) ? `<em>${esc(c.src.by)}</em>` : ''}</button>`; };
-  const countText = () => { const all = rows().flatMap(r => p.arms.map(a => r.cells[a.id])).filter(X.filled); return all.length ? t('{k} of {n} results have a source.', { k: all.filter(X.sourced).length, n: all.length }) : ''; };
+  const srcBtn = (r, a) => { const c = r.cells[a.id], has = X.sourced(c); return `<button class="ex-sb${has ? ' has' : ''}" type="button" data-act="source" data-arm="${a.id}" aria-expanded="${open === `${r.id}/${a.id}`}" aria-label="${esc(`${t('Source')}, ${sideName(outcome(), a)}, ${r.study}: ${has ? srcText(c) : t('none yet')}`)}"><span>${has ? esc(srcText(c)) : T(X.filled(c) ? 'Add source' : 'From the paper')}</span>${c?.src?.by && X.filled(c) ? `<em>${esc(c.src.by)}</em>` : ''}</button>`; };
+  const countText = () => { const all = rows().flatMap(r => X.armsOf(p, outcome()).map(a => r.cells[a.id])).filter(X.filled); return all.length ? t('{k} of {n} results have a source.', { k: all.filter(X.sourced).length, n: all.length }) : ''; };
   function rowHTML(r, o) {
     if (open?.startsWith(`${r.id}/`) && chg?.id !== open) chgStart();
-    const keys = X.KEYS[o.kind], box = (f, label, val, num) => `<input type="text" data-f="${f}"${num ? ' dir="ltr" inputmode="text"' : ''} aria-label="${esc(label)}" value="${esc(val)}" autocomplete="off" spellcheck="false"${f === 'study' ? ' list="ex-studies"' : ''}${num ? '' : ` title="${esc(val)}"`}>`;
-    const [rid, aid] = (open || '').split('/'), arm = rid === r.id && p.arms.find(a => a.id === aid);
+    const keys = X.KEYS[o.kind], arms = X.armsOf(p, o), box = (f, label, val, num) => `<input type="text" data-f="${f}"${num ? ' dir="ltr" inputmode="text"' : ''} aria-label="${esc(label)}" value="${esc(val)}" autocomplete="off" spellcheck="false"${f === 'study' ? ' list="ex-studies"' : ''}${num ? '' : ` title="${esc(val)}"`}>`;
+    const [rid, aid] = (open || '').split('/'), arm = rid === r.id && arms.find(a => a.id === aid);
     return `<tr data-row="${r.id}"><td class="t ex-st" data-l="${T('Study')}">${box('study', t('Study'), r.study)}</td><td class="t" data-l="${T('Time point')}">${box('time', t('Time point'), r.time)}</td>${
-      p.arms.map(a => `<th class="ex-arm" scope="rowgroup" aria-hidden="true">${esc(armName(a))}</th>${keys.map(k => `<td class="ex-n${k === 'n' ? ' ex-c' : ''}" data-l="${T(LABEL[k])}">${box(`${a.id}.${k}`, `${t(LABEL[k])}, ${armName(a)}`, r.cells[a.id]?.[k] ?? '', 1)}</td>`).join('')}<td class="ex-s">${srcBtn(r, a)}</td>`).join('')
+      arms.map(a => `<th class="ex-arm" scope="rowgroup" aria-hidden="true">${esc(sideName(o, a))}</th>${keys.map(k => `<td class="ex-n${k === 'n' ? ' ex-c' : ''}" data-l="${esc(keyName(o, k))}">${box(`${a.id}.${k}`, `${keyName(o, k)}, ${sideName(o, a)}`, r.cells[a.id]?.[k] ?? '', 1)}</td>`).join('')}<td class="ex-s">${srcBtn(r, a)}</td>`).join('')
     }<td class="x"><button type="button" data-act="del-row" aria-label="${esc(`${t('Remove this row')}: ${r.study}`)}" title="${T('Remove this row')}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></td></tr>${
-      arm ? `<tr class="ex-srow"><td colspan="${3 + p.arms.length * (keys.length + 1)}"><div class="ex-src"><h3>${T('Source')}: <bdi>${esc(r.study || '–')}</bdi>${r.time ? ` · <bdi>${esc(r.time)}</bdi>` : ''} · <bdi>${esc(armName(arm))}</bdi></h3><div class="cv-row">${
-        SOURCE.map(([k, label, tag, hint]) => { const v = esc(r.cells[arm.id]?.src?.[k] ?? ''), id = `ex-s-${k}`, d = hint ? ` aria-describedby="${id}-h"` : ''; return `<div class="f ex-f-${k}"><label for="${id}">${T(label)}</label>${tag === 'input' ? `<input id="${id}" type="text" data-s="${k}" value="${v}" autocomplete="off"${d}>` : `<textarea id="${id}" data-s="${k}" rows="2"${d}>${v}</textarea>`}${hint ? `<small class="cv-hint" id="${id}-h">${T(hint)}</small>` : ''}</div>${k === 'quote' ? '<div class="pb" aria-live="polite"></div>' : ''}`; }).join('')
+      arm ? `<tr class="ex-srow"><td colspan="${3 + arms.length * (keys.length + 1)}"><div class="ex-src"><h3>${T('Source')}: <bdi>${esc(r.study || '–')}</bdi>${r.time ? ` · <bdi>${esc(r.time)}</bdi>` : ''} · <bdi>${esc(sideName(o, arm))}</bdi></h3><div class="cv-row">${
+        SOURCE.map(([k, label, tag, said]) => { const hint = k === 'quote' && o.kind === 'ratio' ? RATIO_HINT : said, v = esc(r.cells[arm.id]?.src?.[k] ?? ''), id = `ex-s-${k}`, d = hint ? ` aria-describedby="${id}-h"` : ''; return `<div class="f ex-f-${k}"><label for="${id}">${T(label)}</label>${tag === 'input' ? `<input id="${id}" type="text" data-s="${k}" value="${v}" autocomplete="off"${d}>` : `<textarea id="${id}" data-s="${k}" rows="2"${d}>${v}</textarea>`}${hint ? `<small class="cv-hint" id="${id}-h">${T(hint)}</small>` : ''}</div>${k === 'quote' ? '<div class="pb" aria-live="polite"></div>' : ''}`; }).join('')
       }</div>${r.cells[arm.id]?.src?.agreed ? `<p class="cv-note ex-agreed"><b>${T('Agreed after comparing two tables')}</b> <bdi>${esc(r.cells[arm.id].src.agreed)}</bdi></p>` : ''}${o.kind === 'mean' ? chgHTML() : ''}<button class="btn sm" type="button" data-act="src-done">${T('Done')}</button>${r.cells[arm.id]?.src?.fig ? ` <button class="btn sm quiet" type="button" data-act="src-fig">${T('Open the figure')}</button>` : ''}${paper && placeOf(r.id, arm.id) ? ` <button class="btn sm quiet" type="button" data-act="src-pdf">${T('Show in the paper')}</button>` : ''}</div></td></tr>` : ''}`;
   }
   function tableHTML() {
-    const o = outcome(), top = `<div class="ex-top">${o ? `<div class="f ex-pick"><label for="ex-out">${T('Outcome')}</label><select id="ex-out" data-outcome>${p.outcomes.map(x => `<option value="${x.id}"${x === o ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
+    const o = outcome(), top = `<div class="ex-top">${o ? `<div class="f ex-pick"><label for="ex-out">${T('Outcome')}</label><select id="ex-out" data-outcome>${p.outcomes.map(x => `<option value="${x.id}"${x === o ? ' selected' : ''}>${esc(outName(x))}</option>`).join('')}</select></div>` : ''}
       <div class="tools"><button class="btn sm" type="button" data-act="add-outcome">${T('Add an outcome')}</button><button class="btn sm" type="button" data-act="paste">${T('Paste from a sheet')}</button>${o && paper ? `<button class="btn sm" type="button" data-act="pdf">${T('Open a paper (PDF)')}</button>` : ''}${undoBtn()}</div></div>`;
     if (!o) return `${top}<p class="hint">${T('Your studies are saved under Study details. Add an outcome to start on the numbers.')}</p>`;
-    const keys = X.KEYS[o.kind];
-    return `${top}<div class="table-wrap scroll ex-wrap"><table class="grid ex-grid"><thead><tr><th rowspan="2" scope="col">${T('Study')}</th><th rowspan="2" scope="col">${T('Time point')}</th>${p.arms.map(a => `<th class="ex-ah" colspan="${keys.length + 1}" scope="colgroup" data-arm="${a.id}">${esc(armName(a))}</th>`).join('')}<th rowspan="2"><span class="sr">${T('Remove')}</span></th></tr>
-      <tr>${p.arms.map(() => `${keys.map(k => `<th scope="col">${T(LABEL[k])}</th>`).join('')}<th scope="col">${T('Source')}</th>`).join('')}</tr></thead><tbody>${rows().map(r => rowHTML(r, o)).join('')}</tbody></table></div>
+    const keys = X.KEYS[o.kind], arms = X.armsOf(p, o), ref = X.refOf(p, o), can = o.kind === 'ratio' ? p.arms.filter(a => X.canCompare(p, o, a.id)) : [], typed = rows().some(r => arms.some(a => X.filled(r.cells[a.id])));
+    return `${top}<div class="table-wrap scroll ex-wrap"><table class="grid ex-grid"><thead><tr><th rowspan="2" scope="col">${T('Study')}</th><th rowspan="2" scope="col">${T('Time point')}</th>${arms.map(a => `<th class="ex-ah" colspan="${keys.length + 1}" scope="colgroup" data-arm="${a.id}">${esc(sideName(o, a))}</th>`).join('')}<th rowspan="2"><span class="sr">${T('Remove')}</span></th></tr>
+      <tr>${arms.map(() => `${keys.map(k => `<th scope="col">${esc(keyName(o, k))}</th>`).join('')}<th scope="col">${T('Source')}</th>`).join('')}</tr></thead><tbody>${rows().map(r => rowHTML(r, o)).join('')}</tbody></table></div>
       <datalist id="ex-studies">${p.studies.map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist>
       <p class="cv-err ex-bad" role="status"></p>
       <div class="ex-foot"><button class="btn sm" type="button" data-act="add-row">${T('Add a row')}</button><span class="ex-count">${esc(countText())}</span></div>
@@ -244,6 +247,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
       <div class="xp-box"></div>
       <details class="cv-why ex-set"${sets ? ' open' : ''}><summary>${T('Names and scale')}</summary><div class="cv-row"><div class="f"><label for="ex-on">${T('Outcome name')}</label><input id="ex-on" type="text" data-outname value="${esc(o.name)}" autocomplete="off"></div>${
         o.kind === 'mean' ? [['min', 'Lowest possible score'], ['max', 'Highest possible score']].map(([k, l]) => `<div class="f"><label for="ex-${k}">${T(l)}</label><input id="ex-${k}" type="text" data-scale="${k}" dir="ltr" value="${esc(o[k] || '')}" autocomplete="off" aria-describedby="ex-sc-h">${k === 'min' ? `<small class="cv-hint" id="ex-sc-h">${T('Only for scores, such as 0 to 10.')}</small>` : ''}</div>`).join('') : ''}${
+        o.kind === 'ratio' && p.arms.length > 1 ? `<div class="f"><label for="ex-ref">${T('Compare with')}</label><select id="ex-ref" data-ref aria-describedby="ex-ref-h">${ref ? '' : `<option value="">${T('Choose')}</option>`}${p.arms.map(a => `<option value="${a.id}"${a === ref ? ' selected' : ''}${can.includes(a) ? '' : ' disabled'}>${esc(armName(a))}</option>`).join('')}</select><small class="cv-hint" id="ex-ref-h">${!typed ? T('Below 1 means less of the outcome than in this arm.') : ref && can.length === 1 ? T('This cannot change while the outcome has numbers.') : T('The numbers stay as they are. Only the direction they are read in changes.')}</small></div>` : ''}${
         p.arms.map((a, i) => `<div class="f"><label for="ex-a${i}">${T('Arm {n}', { n: i + 1 })}</label><div class="ex-with"><input id="ex-a${i}" type="text" data-armname="${a.id}" value="${esc(armName(a))}" autocomplete="off">${p.arms.length > 1 ? `<button class="btn sm quiet" type="button" data-act="del-arm" data-arm="${a.id}" aria-label="${esc(`${t('Remove')}: ${armName(a)}`)}">${T('Remove')}</button>` : ''}</div></div>`).join('')
       }</div><div class="tools"><button class="btn sm" type="button" data-act="add-arm"${p.arms.length >= 6 ? ' disabled' : ''}>${T('Add an arm')}</button>${fileBtn('btn sm')}<button class="btn sm danger" type="button" data-act="del-outcome">${T('Delete this outcome')}</button><button class="btn sm danger" type="button" data-act="clear-all">${T('Clear everything')}</button></div></details>`;
   }
@@ -263,7 +267,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     for (const el of host.querySelectorAll('[data-f*="."]')) {
       const [aid, k] = el.dataset.f.split('.'), bad = X.wrong(k, el.value);
       el.classList.toggle('bad', !!bad); if (bad) { el.setAttribute('aria-invalid', 'true'); el.title = t(...bad); } else { el.removeAttribute('aria-invalid'); el.removeAttribute('title'); }
-      if (bad && !first) first = `${rowOf(el)?.study || '–'}, ${armName(p.arms.find(a => a.id === aid))}, ${t(LABEL[k])}: ${t(...bad)}`;
+      if (bad && !first) first = `${rowOf(el)?.study || '–'}, ${sideName(outcome(), p.arms.find(a => a.id === aid))}, ${keyName(outcome(), k)}: ${t(...bad)}`;
     }
     if (out.textContent !== first) out.textContent = first;
   }
@@ -302,7 +306,8 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     }
     const name = el.value.replace(/\s+/g, ' ').trim();
     if (d.scale) { const x = readNumber(name); if (x !== null && !Number.isFinite(x)) return el.setAttribute('aria-invalid', 'true'); return change(() => { const o = outcome(); if (name) o[d.scale] = name; else delete o[d.scale]; }); }
-    if ('outname' in d) { const o = outcome(); if (!name || name === o.name || p.outcomes.some(x => x !== o && x.kind === o.kind && X.same(x.name) === X.same(name))) { el.value = o.name; return; } change(() => { o.name = name; }); }
+    if ('ref' in d) { sets = true; change(() => X.compareWith(p, outcome(), el.value)); open = null; draw(); return focus('[data-ref]'); }
+    if ('outname' in d) { const o = outcome(); if (!name || name === o.name || X.outcomeLike(p, { ...o, name }, o)) { el.value = o.name; return; } change(() => { o.name = name; }); }
     if ('armname' in d) { const a = p.arms.find(x => x.id === d.armname); if (!name || name === armName(a) || p.arms.some(x => x !== a && X.same(armName(x)) === X.same(name))) { el.value = armName(a); return; } change(() => { a.name = name; }); }
     if ('studyname' in d) {
       const s = study(); if (name === s.name) return;
@@ -325,10 +330,10 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     },
     'add-outcome'() { panel = { add: true }; draw(); focus('[data-new]'); },
     'add-ok'() {
-      const name = $('[data-new]').value.replace(/\s+/g, ' ').trim(), kind = $('[data-newkind]').value;
-      const error = !name ? 'An outcome needs a name.' : p.outcomes.some(o => o.kind === kind && X.same(o.name) === X.same(name)) ? 'This outcome is already in your table.' : null;
-      if (error) { panel = { add: true, name, kind, error }; draw(); focus('[data-new]').setAttribute('aria-invalid', 'true'); return; }
-      snap(); const id = X.nextId(p, 'o'); p.outcomes.push({ id, name, kind }); at.outcome = id; panel = open = null; newRow(); save(); draw(); if (tab !== 'table') go('table'); focus('[data-f="study"]');
+      const name = $('[data-new]').value.replace(/\s+/g, ' ').trim(), pick = $('[data-newkind]').value, sm = X.RATIOS[pick] ? pick : undefined, kind = sm ? 'ratio' : pick;
+      const error = !name ? 'An outcome needs a name.' : X.outcomeLike(p, { name, kind, sm }) ? 'This outcome is already in your table.' : null;
+      if (error) { panel = { add: true, name, kind: pick, error }; draw(); focus('[data-new]').setAttribute('aria-invalid', 'true'); return; }
+      snap(); at.outcome = X.newOutcome(p, { name, kind, sm }).id; panel = open = null; newRow(); save(); draw(); if (tab !== 'table') go('table'); focus('[data-f="study"]');
     },
     'add-row'() { let r; change(() => { r = newRow(); }); focus(`[data-row="${r.id}"] [data-f="study"]`); },
     'del-row'(b) { const r = rowOf(b); change(() => { p.rows.splice(p.rows.indexOf(r), 1); prune(r.study); if (open?.startsWith(`${r.id}/`)) open = null; }); focus('[data-act="add-row"]'); toast(t('Row removed. Undo brings it back.')); },
@@ -336,7 +341,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     'paper-again'() { ask.answers = {}; readQuote(); focus('.pb [data-ask]'); },
     'paper-use'() {
       if (!reading) return; const x = reading;
-      change(() => { const c = srcCell(); Object.assign(c, x.cell); if (x.how.length) c.src.how = x.how.map(([s, v]) => t(s, v)).join(' '); else if (c.src.by) delete c.src.how; X.typedOver(c); X.renew(p, was, ...open.split('/'), Object.keys(x.cell)); if (x.by) c.src.by = x.by; if (outcome().kind === 'mean') c.src.read = 'yes'; if (x.notes.some(([k]) => k === 'skewed')) c.src.skew = 'yes'; ask = { id: open, answers: {}, n: '', on: false }; if (paper?.isOpen()) { const [r, a] = open.split('/'); at.cell = nextFree({ r, a, k: 'n' }); } });
+      change(() => { const c = srcCell(); Object.assign(c, x.cell); if (x.how.length) c.src.how = x.how.map(([s, v]) => t(s, v)).join(' '); else if (c.src.by) delete c.src.how; X.typedOver(c); X.renew(p, was, ...open.split('/'), Object.keys(x.cell)); if (x.by) c.src.by = x.by; if (outcome().kind === 'mean') c.src.read = 'yes'; if (x.notes.some(([k]) => k === 'skewed')) c.src.skew = 'yes'; ask = { id: open, answers: {}, n: '', on: false }; if (paper?.isOpen()) { const [r, a] = open.split('/'); at.cell = nextFree({ r, a, k: X.KEYS[outcome().kind].at(-1) }); } });
       focus('[data-s="page"]'); toast(t('Numbers filled in. Undo takes them out again.'));
     },
     'ck-show'(b) { const f = flagOf(b), [r, a, k] = f.cells.find(c => rows().some(x => x.id === c[0])), el = $(`[data-row="${r}"] [data-f="${a ? `${a}.` : ''}${k}"]`); el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); el.select?.(); },
@@ -368,7 +373,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     'src-fig'() { go(`graph/${srcCell().src.fig}`); },
     'src-done'() { const [r, a] = open.split('/'); open = null; draw(); focus(`[data-row="${r}"] [data-arm="${a}"]`); },
     'add-arm'() { sets = true; change(() => { const id = X.nextId(p, 'a'); let n = p.arms.length + 1; while (p.arms.some(a => a.name === `Arm ${n}`)) n++; p.arms.push({ id, name: `Arm ${n}` }); }); focus(`[data-armname="${p.arms.at(-1).id}"]`); },
-    'del-arm'(b) { sets = true; const id = b.dataset.arm; change(() => { p.arms = p.arms.filter(a => a.id !== id); p.rows.forEach(r => { delete r.cells[id]; }); open = null; }); focus('[data-act="add-arm"]'); toast(t('Arm removed from every outcome. Undo brings it back.')); },
+    'del-arm'(b) { sets = true; const id = b.dataset.arm; change(() => { p.arms = p.arms.filter(a => a.id !== id); p.rows.forEach(r => { delete r.cells[id]; }); p.outcomes.forEach(o => { if (o.ref === id) delete o.ref; }); open = null; }); focus('[data-act="add-arm"]'); toast(t('Arm removed from every outcome. Undo brings it back.')); },
     'del-outcome'() { const o = outcome(); change(() => { const names = rows().map(r => r.study); p.rows = p.rows.filter(r => r.outcome !== o.id); p.outcomes.splice(p.outcomes.indexOf(o), 1); names.forEach(prune); at.outcome = open = null; }); focus('[data-act="undo"]'); toast(t('Outcome deleted. Undo brings it back.')); },
     'table-file'() { $('[data-tablefile]').click(); },
     'clear-all'() { leave(); change(() => { p = X.empty(); at = { outcome: null, study: null, control: null, sub: '' }; open = null; sets = false; }); focus('[data-act="undo"]'); toast(t('Table cleared. Undo brings it back.')); },
@@ -408,7 +413,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
     const text = e.clipboardData?.getData('text/plain') || ''; if (!/[\t\n]/.test(text.trim())) return;
     e.preventDefault();
     if (X.readSheet(text).kind === 'outcomes') { panel = { paste: text }; draw(); return $('[data-act="paste-ok"]').focus(); }
-    const o = outcome(), cols = ['study', 'time', ...p.arms.flatMap(a => X.KEYS[o.kind].map(k => `${a.id}.${k}`))], c0 = cols.indexOf(el.dataset.f), list = rows(), r0 = list.indexOf(rowOf(el));
+    const o = outcome(), cols = ['study', 'time', ...X.armsOf(p, o).flatMap(a => X.KEYS[o.kind].map(k => `${a.id}.${k}`))], c0 = cols.indexOf(el.dataset.f), list = rows(), r0 = list.indexOf(rowOf(el));
     const lines = text.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n').map(l => l.split('\t').map(x => x.trim()));
     change(() => lines.forEach((cells, i) => {
       const r = list[r0 + i] || (list[r0 + i] = newRow());
@@ -429,7 +434,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   draw();
   const api = { show(which) { tab = which === 'studies' ? 'studies' : 'table'; panel = null; open = null; xp.ask = 0; draw(); }, redraw: draw,
     // For the paper beside the table. aim(): the cell the next number goes to, or null. marks(doc): the numbers taken from that paper.
-    refresh: aimed, undo: back, focus: () => focus('[data-act="pdf"]'), aim: () => { const c = here(); return c && aboutCell(c); }, marks: doc => X.marksIn(p, doc).filter(m => p.arms.some(a => a.id === m.arm)).map(m => ({ ...m, ...(({ study, arm }) => ({ study, arm }))(aboutCell({ r: m.row, a: m.arm, k: 'n' })), label: m.key === 'quote' ? t('What the paper says') : t(LABEL[m.key]) })),
+    refresh: aimed, undo: back, focus: () => focus('[data-act="pdf"]'), aim: () => { const c = here(); return c && aboutCell(c); }, marks: doc => X.marksIn(p, doc).filter(m => p.arms.some(a => a.id === m.arm)).map(m => { const { study, arm, label } = aboutCell({ r: m.row, a: m.arm, k: m.key === 'quote' ? 'n' : m.key }); return { ...m, study, arm, label: m.key === 'quote' ? t('What the paper says') : label }; }),
     first() { at.cell = cells().find(free) || null; aimed(); }, step(d) { const all = cells(), i = all.findIndex(isAt); at.cell = all[(i + d + all.length) % all.length] || null; aimed(); },
     // One number: { v, arm, label } when it went in, or { error: [text, vars] }.
     put(v, pct, mark) {

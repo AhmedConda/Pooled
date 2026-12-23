@@ -370,3 +370,6 @@ en: No date was recorded for {k} of {n} numbers.
 tr: Tarihi kaydedilmeyen sayılar: {k} / {n}.
 ar: الأرقام التي لم يُسجَّل لها تاريخ: {k} من {n}.
 
+en: A result here is the data of one arm, or one ratio between two arms, at one time point. Pooled worked out {k} of {n} results from other statistics: {list}.
+tr: Burada bir sonuç, bir kolun ya da iki kol arasındaki bir oranın bir zaman noktasındaki verisidir. Pooled'un başka istatistiklerden hesapladığı sonuçlar: {k} / {n} ({list}).
+ar: النتيجة هنا هي بيانات ذراع واحدة، أو نسبة واحدة بين ذراعين، في نقطة زمنية واحدة. النتائج التي حسبها Pooled من إحصاءات أخرى: {k} من {n}، وهي: {list}.

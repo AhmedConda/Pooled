@@ -6,12 +6,13 @@
 //   arm: an arm's name for the reader. t: translates the few words that go inside a list.
 //   key holds the numbers it is about, so a reason stops counting when they change.
 //   kept: the reason, or null while the flag is open. Reasons live in p.kept, by key.
-import { KEYS, same, armOf, filled } from './extract.js';
+import { KEYS, NUMS, same, armOf, filled, refOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { readPaper } from './paper.js';
 
 export const CHECKS = {
   events: { title: 'More events than people', why: 'This cannot be, so one of the numbers was misread or mistyped.' },
+  ci: { title: 'Ratio that does not fit its CI', why: 'A ratio lies inside its CI, and close to the middle of it on the log scale. If not, a number was misread, or the CI belongs to another result.' },
   zero: { title: 'SD or mean of 0', why: 'A meta-analysis cannot use an SD of 0, and a mean of 0 made from a median can flip the direction of the effect. The data are probably skewed.' },
   sd_far: { title: 'SD far from the other studies', why: 'The usual cause is an SE entered as an SD, or another scale or unit. Check what the paper calls it.' },
   scale: { title: 'Does not fit the scale', why: 'These numbers do not go with the lowest and highest score you set. Check the scale the paper used, and whether the SD is really an SD.' },
@@ -50,7 +51,7 @@ function randomised(p, study) {
 }
 
 export function runChecks(p, { arm = a => a.name, t = s => s } = {}) {
-  const flags = new Map(), arms = p.arms, nameOf = id => arm(arms.find(a => a.id === id));
+  const flags = new Map(), arms = p.arms, nameOf = (id, o) => { const e = arm(arms.find(a => a.id === id)), ref = refOf(p, o); return ref ? t('{e} vs {c}', { e, c: arm(ref) }).replace('{e}', () => e).replace('{c}', () => arm(ref)) : e; };
   const add = (code, study, id, outcomes, cells, words, vars = {}) => {
     const key = JSON.stringify([code, study, ...id]), old = flags.get(key);
     if (old) { old.cells.push(...cells); for (const o of outcomes) if (!old.outcomes.includes(o)) old.outcomes.push(o); return; }
@@ -58,15 +59,25 @@ export function runChecks(p, { arm = a => a.name, t = s => s } = {}) {
   };
   // Every row with numbers in it, its cells read once.
   const kinds = Object.fromEntries(p.outcomes.map(o => [o.id, o])), rows = p.rows.filter(r => r.study && kinds[r.outcome]).map(r => {
-    const c = {}; for (const a of arms) if (filled(r.cells[a.id])) c[a.id] = Object.fromEntries(['mean', 'sd', 'n', 'event'].map(k => [k, num(r.cells[a.id][k], k === 'n' || k === 'event')]));
+    const c = {}; for (const a of arms) if (filled(r.cells[a.id])) c[a.id] = Object.fromEntries(NUMS.map(k => [k, num(r.cells[a.id][k], k === 'n' || k === 'event')]));
     return { r, id: r.id, study: r.study, time: same(r.time), o: kinds[r.outcome], c, on: Object.keys(c) };
   }).filter(x => x.on.length);
   const of = o => rows.filter(x => x.o === o), sameTime = (x, y) => x.time === y.time || !x.time || !y.time;
-  const alike = (a, b, kind) => (kind === 'event' ? ['event', 'n'] : ['mean', 'sd']).every(k => a?.[k] != null && a[k] === b?.[k]) && a.n === b.n;
+  const alike = (a, b, kind) => (kind === 'mean' ? ['mean', 'sd'] : KEYS[kind]).every(k => a?.[k] != null && a[k] === b?.[k]) && a.n === b.n;
 
   for (const x of rows) for (const a of x.on) {
-    const c = x.c[a], raw = x.r.cells[a], src = raw.src || {}, at = k => [[x.id, a, k]], one = (code, id, k, words, vars) => add(code, x.study, [x.id, a, ...id], [x.o.id], at(k), words, { arm: nameOf(a), ...vars });
+    const c = x.c[a], raw = x.r.cells[a], src = raw.src || {}, at = k => [[x.id, a, k]], one = (code, id, k, words, vars) => add(code, x.study, [x.id, a, ...id], [x.o.id], at(k), words, { arm: nameOf(a, x.o), ...vars });
     if (x.o.kind === 'event') { if (c.event !== null && c.n !== null && c.event > c.n) one('events', [c.event, c.n], 'event', '{arm}: {k} events in {n} people.', { k: raw.event, n: raw.n }); continue; }
+    if (x.o.kind === 'ratio') {
+      const { est, lower: lo, upper: hi } = c; if (!(lo > 0 && hi > 0)) continue; const v = { x: raw.est, a: raw.lower, b: raw.upper }, id = [est, lo, hi];
+      if (lo >= hi) one('ci', id, 'lower', '{arm}: the lower limit, {a}, is not below the upper limit, {b}.', v); else if (!(est > 0)) continue;
+      else if (est < lo || est > hi) one('ci', id, 'est', '{arm}: {x} is not inside its CI, {a} to {b}.', v);
+      else {   // how far from the middle, after what rounding may have hidden
+        const ends = (y, s) => { const h = half(s); return [Math.log(Math.max(y - h, y / 2)), Math.log(y + h)]; }, [e, l, u] = [ends(est, raw.est), ends(lo, raw.lower), ends(hi, raw.upper)], far = Math.max(0, e[0] - (l[1] + u[1]) / 2, (l[0] + u[0]) / 2 - e[1]);
+        if (far > 0.1 * Math.log(hi / lo)) one('ci', id, 'est', '{arm}: {x} is not near the middle of its CI, {a} to {b}, on the log scale.', v);
+      }
+      continue;
+    }
     // An SD of 0, or a mean of 0 or skewed numbers that came from a median.
     if (c.sd === 0) one('zero', ['sd'], 'sd', '{arm}: the SD is 0.');
     else if (c.mean === 0 && (/^Luo/.test(src.by || '') || MEDIAN.test(`${src.how || ''} ${src.quote || ''}`))) one('zero', ['mean'], 'mean', '{arm}: the mean of 0 comes from a median.');
@@ -120,9 +131,9 @@ export function runChecks(p, { arm = a => a.name, t = s => s } = {}) {
     }
     // The same results under two outcomes. Nobody having either event is no sign of it.
     mine.forEach((x, k) => mine.slice(k + 1).forEach(y => {
-      if (x.o === y.o || x.o.kind !== y.o.kind || x.on.length < 2 || x.on.join() !== y.on.join() || !sameTime(x, y) || !x.on.every(i => alike(x.c[i], y.c[i], x.o.kind))) return;
-      const ev = x.o.kind === 'event'; if (ev && x.on.every(i => !x.c[i].event)) return;
-      const list = x.on.map(i => (ev ? `${x.c[i].event}/${x.c[i].n}` : `${x.c[i].mean} (${x.c[i].sd})`));
+      if (x.o === y.o || x.o.kind !== y.o.kind || x.o.sm !== y.o.sm || x.on.length < (x.o.kind === 'ratio' ? 1 : 2) || x.on.join() !== y.on.join() || !sameTime(x, y) || !x.on.every(i => alike(x.c[i], y.c[i], x.o.kind))) return;
+      const ev = x.o.kind === 'event', ra = x.o.kind === 'ratio'; if (ra && refOf(p, x.o) !== refOf(p, y.o)) return; if (ev && x.on.every(i => !x.c[i].event)) return;
+      const list = x.on.map(i => (ev ? `${x.c[i].event}/${x.c[i].n}` : ra ? `${x.o.sm} ${x.c[i].est} (${x.c[i].lower}–${x.c[i].upper})` : `${x.c[i].mean} (${x.c[i].sd})`));
       add('same', study, [x.id, y.id, ...list], [x.o.id, y.o.id], [x, y].flatMap(z => z.on.map(i => [z.id, i, KEYS[z.o.kind][0]])), '{list} under both {a} and {b}.', { list: list.join(', '), a: x.o.name, b: y.o.name });
     }));
     for (const o of p.outcomes) {
@@ -131,7 +142,7 @@ export function runChecks(p, { arm = a => a.name, t = s => s } = {}) {
     }
     // One control group, two comparisons: more than two arms in a row, or one trial entered under two names.
     for (const x of mine) {
-      if (x.on.length > 2) add('shared', study, x.on, [x.o.id], x.on.map(i => [x.id, i, 'n']), '{n} arms in one row.', { n: x.on.length });
+      const ra = x.o.kind === 'ratio', all = x.on.length + (refOf(p, x.o) ? 1 : 0); if (all > 2) add('shared', study, x.on, [x.o.id], x.on.map(i => [x.id, i, ra ? 'est' : 'n']), '{n} arms in one row.', { n: all }); if (ra) continue;
       const who = s => [same(s).split(' ')[0], s.match(/(?:19|20)\d\d/)?.[0]].join();
       for (const y of of(x.o)) if (rows.indexOf(y) > rows.indexOf(x) && y.study !== study && who(y.study) === who(study) && sameTime(x, y))
         for (const i of x.on) if (alike(x.c[i], y.c[i], x.o.kind)) add('shared', study, [y.study, i, x.o.id, x.c[i].event ?? x.c[i].mean, x.c[i].n], [x.o.id], [x, y].map(z => [z.id, i, KEYS[z.o.kind][0]]), '{arm} has the same numbers in {b}.', { arm: nameOf(i), b: y.study });

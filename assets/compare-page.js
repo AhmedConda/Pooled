@@ -5,7 +5,7 @@ import { tableFile, readTable, sizeOf, WHY } from './table-file.js';
 import { today } from './extract.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', min: 'Lowest possible score', max: 'Highest possible score' }, STEP = 200, HERE = 'The table open here';
+const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI', min: 'Lowest possible score', max: 'Highest possible score' }, STEP = 200, HERE = 'The table open here';
 const ASKS = { arm: 'Arm', outcome: 'Outcome', study: 'Study', row: 'Time point' }, fresh = () => ({ sides: [null, null], links: {}, choices: {} });
 
 // save(name, text): download a file. table(): { read(), replace(p) }, the extraction table. projects(): { list(), table(id) } when signed in, else null.
@@ -36,9 +36,9 @@ export function initCompare({ host, t, toast, go, save, store, table, projects }
 
   // ---- the differences
   const from = s => { const at = s && [s.page && t('p. {n}', { n: s.page }), s.place].filter(Boolean).join(', '); return s && (at || s.quote || s.how) ? `<small>${[at && B(at), s.quote && `“${B(s.quote)}”`, s.how && B(s.how)].filter(Boolean).join('<br>')}</small>` : `<small>${T('No source recorded')}</small>`; };
-  const nameOf = u => (LABEL[u.key] && u.type !== 'info' ? t(LABEL[u.key]) : u.key);
+  const nameOf = u => (u.type === 'num' && u.key === 'est' ? u.sm : LABEL[u.key] && u.type !== 'info' ? t(LABEL[u.key]) : u.key);
   const unitHTML = (u, i) => {
-    const c = st.choices[u.id] || {}, about = [u.study || (u.type === 'num' ? t('No study name') : ''), u.outcome, u.time, u.arm].filter(Boolean), bad = c.pick === 'own' && ownWrong(u, c.v);
+    const c = st.choices[u.id] || {}, about = [u.study || (u.type === 'num' ? t('No study name') : ''), u.outcome, u.time, u.vs ? t('{e} vs {c}', { e: u.arm, c: u.vs }) : u.arm].filter(Boolean), bad = c.pick === 'own' && ownWrong(u, c.v);
     const pick = (v, label, more = '') => `<label class="cp-pick"><input type="radio" name="cp-u${i}" value="${v}"${c.pick === v ? ' checked' : ''}><span>${label}${more}</span></label>`;
     const side = (k, n) => (u[k] ? pick(k, `<b>${B(u[k])}</b> <span class="cp-who">${B(title(n))}</span>`, u.type === 'num' ? from(k === 'a' ? u.srcA : u.srcB) : '') : '');
     return `<li><fieldset class="cp-unit${settled(u, c) ? ' ok' : ''}" data-unit="${esc(u.id)}"><legend><b>${B(nameOf(u))}</b> ${about.map(B).join(' · ')}</legend><div class="cp-picks">${side('a', 0)}${side('b', 1)}${pick('own', T('Another value'))}${pick('none', T('Leave it out'))}</div><div class="cv-row"><div class="f cp-own"${c.pick === 'own' ? '' : ' hidden'}><label for="cp-v${i}">${T('Agreed value')}</label><input id="cp-v${i}" type="text" data-own autocomplete="off"${u.type === 'info' ? '' : ' dir="ltr"'} value="${esc(c.v)}"><span class="cv-err" role="status">${bad ? T(...bad) : ''}</span></div>${

@@ -38,6 +38,9 @@ const NO = {
   pct_high: 'A percentage of people cannot be above 100%.',
   is_event: 'This is a number of events, but this outcome needs a mean and SD.',
   is_mean: 'This is a mean or median, but this outcome needs a number of events.',
+  is_ratio: 'This outcome needs a ratio with its CI, such as HR 0.72 (95% CI 0.55–0.94).',
+  other_ratio: 'The paper gives the {a}, but this outcome holds the {b}. They are different measures, so keep them in separate outcomes.',
+  effect_ratio: 'This compares two groups, so it does not belong to one arm. To keep it, add an outcome that holds the {sm} with its 95% CI.',
   effect: 'This compares two groups, so it does not belong to one arm. Use the Calculator for it.',
 };
 const NOTES = {
@@ -52,7 +55,7 @@ export function paperBox(t) {
   const box = {
     // The numbers, each under its name.
     numbers: (v, sm) => `<dl class="pb-n">${ORDER.filter(k => v[k] !== undefined && v[k] !== null).map(k => `<div><dt>${k === 'est' ? esc(sm) : T(LABEL[k])}</dt><dd><bdi dir="ltr">${k === 'p' && v.p_op !== '=' && v.p_op ? `${esc(v.p_op)} ` : ''}${esc(v[k])}${k === 'pct' || k === 'level' ? '%' : ''}</bdi></dd></div>`).join('')}</dl>`,
-    list: v => ORDER.filter(k => v[k]).map(k => `${t(LABEL[k])} ${v[k]}`).join(', '),
+    list: (v, sm) => ORDER.filter(k => v[k]).map(k => `${k === 'est' ? sm : t(LABEL[k])} ${v[k]}`).join(', '),
     no: (code, vars) => `<p class="cv-note warn">${T(NO[code], vars)}</p>`,
     notes: l => l.map(([code, vars]) => `<p class="cv-note warn">${T(NOTES[code], vars)}</p>`).join(''),
     ask(r) {

@@ -94,6 +94,13 @@ await step('Analyze', () => {
 const unzip = b => { const d = new DataView(b.buffer, b.byteOffset), out = {}; let i = 0; while (d.getUint32(i, true) === 0x04034b50) { const n = d.getUint32(i + 18, true), l = d.getUint16(i + 26, true), x = d.getUint16(i + 28, true), name = new TextDecoder().decode(b.slice(i + 30, i + 30 + l)); out[name] = new TextDecoder().decode(b.slice(i + 30 + l + x, i + 30 + l + x + n)); i += 30 + l + x + n; } return out; };
 const xml = s => { const d = new DOMParser().parseFromString(s, 'application/xml'); if (d.querySelector('parsererror')) throw new Error('bad XML'); return d; };
 const sheets = files => [...xml(files['xl/workbook.xml']).querySelectorAll('sheet')].map((s, i) => ({ name: s.getAttribute('name'), rows: [...xml(files[`xl/worksheets/sheet${i + 1}.xml`]).querySelectorAll('row')].map(r => [...r.querySelectorAll('c')].map(c => c.querySelector('v')?.textContent ?? c.querySelector('t')?.textContent)) }));
+await step('ratios', () => {
+  const ratios = (...rows) => X.merge(X.empty(), X.readSheet([['Study', 'HR', 'Lower', 'Upper'], ...rows].map(r => r.join('\t')).join('\n')), { name: 'Survival' }).p;
+  const p = ratios(['Ash 2020', '0.72', '0.55', '0.94'], ['Birch 2021', '0.9', '0.7', '1.16'], ['Cedar 2022', '2', '0.7', '1.16'], ['Elm 2024', '0.8', '', '1.2']), [a] = E.analyses(p); check('one analysis, of ratios', [a.scn, a.comparison, used(a), out(a)], ['generic', 'Intervention vs Control', ['Ash 2020', 'Birch 2021'], ['Cedar 2022: limits', 'Elm 2024: missing']]);
+  check('CSV', [E.toCSV(p).split('\n')[0], grid(p)[0].sm, grid(p)[0].lower], ['outcome,timepoint,comparison,studlab,sm,est,lower,upper,subgroup,analysis,method,r_used,flags,source', 'HR', '0.55']); check('Analyze gets which ratio it is', [E.handOver(p, a).sm, E.handOver(p, a).rows[0]], ['HR', { studlab: 'Ash 2020', est: 0.72, lower: 0.55, upper: 0.94 }]);
+  const r = E.toR(p); check('R works on the log scale', [r.includes('metagen(TE = log(est), lower = log(lower), upper = log(upper)'), r.includes('sm = "HR"')], [true, true]);
+  const o = X.newOutcome(p, { name: 'survival', kind: 'ratio', sm: 'OR' }); p.rows.push({ ...structuredClone(p.rows[0]), id: 'z1', outcome: o.id }, { ...structuredClone(p.rows[1]), id: 'z2', outcome: o.id }); check('two ratios under one name stay apart', E.analyses(p).map(x => x.label), ['Survival (HR)', 'survival (OR)']); check('and Excel holds both', new TextDecoder().decode(E.toXLSX(p)).includes('survival (OR)'), true);
+});
 await step('Excel', () => {
   const p = table({ Pain: ['Ash 2020 | 1 h | 3.1 1.2 40 | 4.2 1.4 41', 'Ash 2020 | 2 h | 3 1 40 | 4 1 41', 'Birch & Co <2021> | | 2.8 1.5 62 | 3.9 1.6 60'], 'Nausea: any [0/1] in the first twenty-four hours #': ['Ash 2020 | | 6 40 | 13 41'], 'Nausea: any [0/1] in the first twenty-four days #': ['Ash 2020 | | 7 40 | 13 41'] }, { info: { 'Ash 2020': { Country: 'Türkiye', Notes: 'two\nlines' } } });
   const s = sheets(unzip(E.toXLSX(p))); check('a tab for each outcome, then everything, then the studies', s.map(x => x.name), ['Pain', 'Nausea any 01 in the first tw', 'Nausea any 01 in the first (2)', 'All results', 'Study details'].map((n, i) => (i === 1 ? s[1].name : i === 2 ? s[2].name : n)));
@@ -123,6 +130,16 @@ if (new URLSearchParams(location.search).has('r')) await step('in R', async () =
     list(lab = as.character(m1$studlab), d1 = abs(m1$TE.random - a1$TE.random) + abs(m1$seTE.random - a1$seTE.random), k2 = m2$k, d2 = abs(m2$TE.random - a2$TE.random), k3 = m3$k, k4 = m4$k, cls = class(m4)[1], names = names(dat)[1]) })`);
   const got = res.value || {}; check("the script runs", res.error, undefined);
   check('the script runs and matches meta called by hand', [got.lab, got.d1 < 1e-9, +got.k2, got.d2 < 1e-9, +got.k3, +got.k4, String(got.cls), String(got.names)], [['Ash 2020', 'Birch "B" 2021', 'Çelik 2022'], true, 2, true, 2, 2, 'metaprop', 'outcome']);
+});
+if (new URLSearchParams(location.search).has('r')) await step('ratios in R', async () => {
+  const { startEngine, results } = await import('../assets/engine.js'); await startEngine();
+  const p = X.merge(X.empty(), X.readSheet([['Study', 'HR', 'Lower', 'Upper'], ['Ash 2020', '0.72', '0.55', '0.94'], ['Birch 2021', '0.9', '0.7', '1.16'], ['Cedar 2022', '2', '0.7', '1.16']].map(r => r.join('\t')).join('\n')), { name: 'Survival' }).p;
+  const code = E.toR(p).replace(/^forest\(.*$/gm, ''), J = JSON.stringify;
+  const res = await results(`local({ writeLines(enc2utf8(${J(E.toCSV(p))}), "pooled-extraction.csv", useBytes = TRUE)\n${code}\n
+    lo <- log(c(0.55, 0.7)); hi <- log(c(0.94, 1.16)); a <- metagen(TE = log(c(0.72, 0.9)), seTE = (hi - lo) / (2 * qnorm(0.975)), sm = "HR")
+    list(k = m1$k, sm = m1$sm, d = abs(m1$TE.random - a$TE.random) + abs(m1$seTE.random - a$seTE.random), hr = exp(m1$TE.random)) })`);
+  const got = res.value || {}; check('the ratio script runs', res.error, undefined);
+  check('and matches meta called by hand, the misprint left out', [+got.k, String(got.sm), got.d < 1e-9, (+got.hr).toFixed(2)], [2, 'HR', true, '0.81']);
 });
 
 document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;

@@ -229,3 +229,23 @@ ar: عدد الصفوف {n}: {list}.
 en: no time given
 tr: zaman belirtilmemiş
 ar: الوقت غير مذكور
+
+en: Ratio that does not fit its CI
+tr: Güven aralığına uymayan oran
+ar: نسبة لا تتوافق مع فترة ثقتها
+
+en: A ratio lies inside its CI, and close to the middle of it on the log scale. If not, a number was misread, or the CI belongs to another result.
+tr: Bir oran, güven aralığının içinde ve logaritmik ölçekte ortasına yakındır. Değilse bir sayı yanlış okunmuştur ya da güven aralığı başka bir sonuca aittir.
+ar: تقع النسبة داخل فترة ثقتها، وقريبًا من منتصفها على المقياس اللوغاريتمي. وإلا فقد قُرئ رقم خطأً، أو أن فترة الثقة تخص نتيجة أخرى.
+
+en: {arm}: the lower limit, {a}, is not below the upper limit, {b}.
+tr: {arm}: alt sınır ({a}) üst sınırdan ({b}) küçük değil.
+ar: {arm}: الحد الأدنى، {a}، ليس أصغر من الحد الأعلى، {b}.
+
+en: {arm}: {x} is not inside its CI, {a} to {b}.
+tr: {arm}: {x}, güven aralığının ({a} ile {b}) içinde değil.
+ar: {arm}: {x} ليست داخل فترة ثقتها، من {a} إلى {b}.
+
+en: {arm}: {x} is not near the middle of its CI, {a} to {b}, on the log scale.
+tr: {arm}: {x}, logaritmik ölçekte güven aralığının ({a} ile {b}) ortasına yakın değil.
+ar: {arm}: {x} ليست قريبة من منتصف فترة ثقتها، من {a} إلى {b}، على المقياس اللوغاريتمي.

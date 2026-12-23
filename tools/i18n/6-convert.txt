@@ -8,10 +8,6 @@ en: Conversions
 tr: Dönüşümler
 ar: التحويلات
 
-en: Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result. The extraction table keeps every number for your review, with its source.
-tr: Makaleler çoğu zaman medyan, standart hata veya p değeri verir. Bunları meta-analizin gerektirdiği ortalama ve SS değerlerine çevirin: makalenin verdiğini seçin, sayıları yazın ve sonucu kopyalayın. Veri çıkarma tablosu, derlemenizdeki her sayıyı kaynağıyla birlikte tutar.
-ar: كثيرًا ما تذكر الأبحاث الوسيط أو الخطأ المعياري أو قيمة p. حوّلها إلى المتوسط والانحراف المعياري اللذين يحتاجهما التحليل التلوي: اختر ما يذكره البحث، واكتب الأرقام، وانسخ النتيجة. ويحفظ جدول الاستخراج كل رقم في مراجعتك مع مصدره.
-
 en: This page could not load. Check your connection and reload.
 tr: Bu sayfa yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.
 ar: تعذّر تحميل هذه الصفحة. تحقق من اتصالك وأعد التحميل.

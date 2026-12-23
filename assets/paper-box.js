@@ -14,6 +14,7 @@ const ASK = {
   ci_of: ['What is this CI for?', { mean: 'One group’s mean', diff: 'A difference between two groups' }],
   n_is: ['What is n = {n}?', { events: 'People with the event', total: 'Everyone in the group' }],
   comma: ['Is {x} a decimal or a thousand?', { decimal: v => v.a, thousand: v => v.b }],
+  count: ['What is {x}?', { people: 'A number of people', other: 'Something else' }],
   pair: ['Is {x} one number or two?', { decimal: v => v.a, two: v => v.b }],
   which: ['There is more than one result here. Which one do you want?'],
 };

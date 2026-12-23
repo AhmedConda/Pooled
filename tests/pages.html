@@ -32,8 +32,16 @@ await step('Graph Reader', async () => {
   check('its tours are on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['graph', 'curves']);
   check('Convert has no tab for it', $$('[data-ctab]').some(a => a.dataset.ctab === 'graph'), false);
   check('no link uses the old address', $$('a[href^="#convert/graph"]').length, 0);
-  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#graph"]`)?.textContent), ['Graph Reader', 'Graph Reader']);
+  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#graph"]`)?.innerText), ['Graph Reader', 'Graph Reader']);
   W.location.hash = 'convert'; await until(() => $('#convert .card')); check('Convert is still there', [shown(), marked(), $('#tours-convert [data-tour]').dataset.tour], [['convert'], ['convert'], 'calculator']);
+});
+await step('PDF Reader', async () => {
+  await open('#pdf'); await until(() => $('#paper .pd') && $('#extract .ex'));
+  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['pdf'], ['pdf'], 'PDF Reader', 'PDF Reader · Pooled']);
+  check('its tours are on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['paper', 'extract']);
+  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#pdf"]`)?.innerText), ['PDF Reader', 'PDF Reader']);
+  check('no link uses the old addresses', $$('a[href^="#convert/table"], a[href^="#convert/studies"]').length, 0);
+  for (const a of ['table', 'studies']) { await open(`#convert/${a}`); await until(() => $('#paper .pd')); check(`#convert/${a} goes there`, [W.location.hash, shown()], ['#pdf', ['pdf']]); }
 });
 await step('Extraction Comparison', async () => {
   await open('#compare'); await until(() => $('#cp-host .cp-sides'));
@@ -67,7 +75,7 @@ await step('the menu', async () => {
   const bad = [];
   for (const lang of ['en', 'tr', 'ar']) {
     await open('#graph', lang);
-    for (const w of [320, 360, 390, 430, 600, 768, 861, 1024, 1100, 1111, 1180, 1240, 1280, 1440, 1700]) {
+    for (const w of [320, 360, 390, 430, 600, 601, 768, 861, 1024, 1111, 1200, 1201, 1240, 1241, 1280, 1440, 1700]) {
       frame.style.width = `${w}px`; await wait(60);
       const box = e => e.getBoundingClientRect(), nav = $('.mast nav'), links = [...nav.children].filter(a => a.offsetWidth), at = `${lang} ${w}`, V = D.documentElement;
       if (V.scrollWidth > w) bad.push(`${at}: the page is ${V.scrollWidth} wide`);

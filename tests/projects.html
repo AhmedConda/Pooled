@@ -53,7 +53,7 @@ async function computer(name, uid) {
   const db = `pooled-test-${name}-${Date.now()}`, pc = { el, uid, kept: null, links: null, toasts: [], title: '', went: '', db }; pc.figures = S.figureStore(db); pc.sb = server.client(uid);
   const $ = s => el.querySelector(s), toast = (m, a) => pc.toasts.push([m, a]); let projects;
   pc.table = initExtract({ host: $('.host'), t, toast, go: x => { pc.went = x; }, store: { read: () => pc.kept, write: s => { pc.kept = JSON.parse(JSON.stringify(s)); } }, save() {}, analyze: () => 0, project: { changed: () => projects?.changed(), leaving: k => projects?.leaving(k) } });
-  pc.graph = initGraph({ host: $('.graph'), t, toast, go() {}, save() {}, copy() {}, store: pc.figures, table: { read: async () => pc.table.read(), take: async x => pc.table.take(x) } });
+  pc.table.show('table'); pc.graph = initGraph({ host: $('.graph'), t, toast, go() {}, save() {}, copy() {}, store: pc.figures, table: { read: async () => pc.table.read(), take: async x => pc.table.take(x) } });
   pc.projects = projects = initProjects({ bar: $('.bar'), list: $('.list'), t, toast, grace: 400, go: h => { pc.went = h; }, table: async () => pc.table, figures: pc.figures, graph: async () => pc.graph, links: { read: () => pc.links, write: l => { pc.links = JSON.parse(JSON.stringify(l)); } },
     account: { user: () => pc.uid && { id: pc.uid }, client: async () => pc.sb, needUser: (why, then) => { if (pc.uid) return true; pc.waiting = then; return false; }, askName: async (h, l, d) => { names++; pc.offered = d; return pc.title || null; }, explain: e => `Error: ${e.message}`, when: () => 'now' } });
   pc.$ = $; pc.bar = () => $('.bar').textContent; pc.act = async (a, scope = '.bar') => { (await until(() => $(`${scope} [data-pj="${a}"]:not([disabled])`))).click(); }; pc.last = () => pc.toasts.at(-1)?.[0] || '';
@@ -82,7 +82,7 @@ await step('another tab of the same browser', async () => {
 });
 await step('another computer', async () => {
   await B.projects.renderList(); check('listed', /Pain review/.test(B.$('.list').textContent), true); await B.open(0); await until(() => B.table.read().rows.length === 2); await B.settled();
-  check('the same table', await P.mark(P.clean(strip(B.table.read()))), await P.mark(P.clean(strip(A.table.read())))); check('goes to it', B.went, 'convert/table'); check('nothing left to save', /All changes saved/.test(B.bar()), true);
+  check('the same table', await P.mark(P.clean(strip(B.table.read()))), await P.mark(P.clean(strip(A.table.read())))); check('goes to it', B.went, 'pdf'); check('nothing left to save', /All changes saved/.test(B.bar()), true);
   const [a, b] = [await A.figures.get('fig-km'), await B.figures.get('fig-km')]; check('the figure and its clicks', await P.mark(b.f), await P.mark(a.f)); check('and its picture', [b.image.size, b.image.type], [a.image.size, 'image/png']);
   const [ra, rb] = [G.survival(a.f), G.survival(b.f)]; check('there are rebuilt patients', ra.patients?.map(x => x.time.length), [100, 100]); check('the same ones, person by person', G.patientsCSV(b.f, t), G.patientsCSV(a.f, t)); check('and the same HR', [rb.main.id, rb.main.hr, rb.main.se], ['km', ra.main.hr, ra.main.se]);
   check('the place in the paper', X.marksIn(B.table.read(), 'abc123').map(m => [m.page, m.v]), [[4, '3.1']]);

@@ -108,7 +108,7 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
       if (v === 'save') { await save(); if (!linkOf(x.read()) || await P.state(x.read(), await everything()) !== linkOf(x.read()).mark) return; }
     }
     await run(() => working('Opening…', async () => {
-      const row = await (await cloud()).row(id); if (!row) throw Object.assign(new Error('gone'), { why: 'gone' }); const { lost } = await put(x, row); go('convert/table');
+      const row = await (await cloud()).row(id); if (!row) throw Object.assign(new Error('gone'), { why: 'gone' }); const { lost } = await put(x, row); go('pdf');
       toast(lost ? t('Opened “{title}”. Some pictures could not be found, so those figures show only their numbers.', { title: row.title }) : t('Opened “{title}”', { title: row.title }), { label: t('Undo'), fn: () => { x.undo(); changed(); } });
     }));
   }

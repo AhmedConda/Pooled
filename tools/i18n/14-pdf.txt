@@ -1,24 +1,8 @@
 # A paper beside the extraction table (assets/pdf-page.js)
 
-en: Open a paper (PDF)
-tr: Makale aç (PDF)
-ar: افتح بحثًا (PDF)
-
 en: Paper
 tr: Makale
 ar: البحث
-
-en: Open a paper
-tr: Makale açma
-ar: فتح بحث
-
-en: Close the paper
-tr: Makaleyi kapat
-ar: أغلق البحث
-
-en: Click a number in the paper and it goes into the table, with its page. Or select a whole result, such as 4 (IQR 2–6), and Pooled reads it.
-tr: Makaledeki bir sayıya tıklayın; sayfasıyla birlikte tabloya girer. Ya da 4 (IQR 2–6) gibi bir sonucun tamamını seçin, Pooled onu okusun.
-ar: انقر رقمًا في البحث فيدخل الجدول مع صفحته. أو حدّد نتيجة كاملة، مثل 4 (IQR 2–6)، فيقرؤها Pooled.
 
 en: Choose a PDF
 tr: PDF seç

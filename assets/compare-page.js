@@ -13,7 +13,7 @@ const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 9
 const NO_ROOM = 'This browser has no room to keep the comparison. Finish it before you close the page.', ASKS = { arm: 'Arm', outcome: 'Outcome', study: 'Study', row: 'Time point', column: 'Column' }, fresh = () => ({ sides: [null, null], links: {}, choices: {} });
 
 // save(name, data, type): download a file. at: the address of the extraction table. lang(): the language of the page. table(): { read(), replace(p) }, the extraction table. projects(): { list(), table(id) } when signed in, else null.
-export function initCompare({ host, t, toast, go, save, store, table, projects, at: home = 'convert/table', lang = () => document.documentElement.lang }) {
+export function initCompare({ host, t, toast, go, save, store, table, projects, at: home = 'pdf', lang = () => document.documentElement.lang }) {
   const T = (s, v) => esc(t(s, v)), B = s => `<bdi${/\p{L}/u.test(s) ? '' : ' dir="ltr"'}>${esc(s)}</bdi>`, $ = s => host.querySelector(s);
   let st = fresh(), errors = ['', ''], mine = null, shown = STEP, asking = false, all = false, r = null, room = true, books = [null, null], view = 'all', rows = ROWS, sel = null, note = '';
   try { const old = store.read(); if (Array.isArray(old?.sides)) { st = { ...fresh(), ...old }; st.sides = [0, 1].map(i => { const s = old.sides[i]; return !s ? null : s.sheet ? { title: String(s.title), sheet: { ...s.sheet, rows: s.sheet.rows.map(r => r.map(String)) } } : { title: String(s.title), table: readTable(s.table) }; }); } } catch { st = fresh(); }

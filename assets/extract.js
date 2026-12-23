@@ -356,6 +356,28 @@ export function captureWords(p, { row, arm }, text, mark) {
   marks[spot(row, arm, 'quote')] = { ...mark, v: text }; marks[`${row}/${arm}`] = { page: src.page, place: src.place || '', quote: text };
 }
 
+// ---- a result the PDF reader found (reader-page.js), one row with the cells of its groups
+// add: { study, info, name, kind, time, cells: [{ to, cell, src, mark }], as } → { p, row, outcome, clash }
+//   to: an arm's id, or 'new:Its name'. src: { quote, page, place, how, by }. mark: where it is printed, as for captureWords.
+//   as: undefined adds nothing when the study already has other numbers there, and says so with clash; 'replace' or 'row' settles it.
+export function addResult(old, { study, info = {}, name, kind, time = '', cells, as }) {
+  const p = structuredClone(old), st = findStudy(p, study) || (p.studies.push({ name: tidy(study), info: {} }), p.studies.at(-1)), o = outcomeLike(p, { name, kind }) || newOutcome(p, { name: tidy(name), kind }), when = tidy(time);
+  for (const [f, text] of Object.entries(info)) { const has = p.fields.find(x => same(x) === same(f)); if (!text && !has && old.fields.length) continue; const field = has || (p.fields.push(f), f); st.info[field] ||= text; }
+  const armFor = to => { if (!to.startsWith('new:')) return to; const n = to.slice(4), hit = p.arms.find(a => a.name === n) || (p.arms.push({ id: nextId(p, 'a'), name: n }), p.arms.at(-1)); return hit.id; };
+  const list = cells.map(c => ({ ...c, arm: armFor(c.to) })), keys = KEYS[kind], ofStudy = p.rows.filter(r => r.outcome === o.id && r.study === st.name && same(r.time) === same(when));
+  const differs = r => list.some(c => keys.some(k => r.cells[c.arm]?.[k] && c.cell[k] && r.cells[c.arm][k] !== c.cell[k])); let row = ofStudy.find(r => !differs(r)) || (as === 'replace' ? ofStudy[0] : null);
+  if (!row && ofStudy.length && as !== 'row') return { p: old, clash: true, was: ofStudy[0] };
+  row ??= p.rows.find(r => r.outcome === o.id && !r.study && !Object.values(r.cells).some(filled));
+  if (!row) { row = { id: nextId(p, 'r'), study: st.name, outcome: o.id, time: when, cells: {} }; const last = p.rows.findLastIndex(x => x.study === st.name && x.outcome === o.id); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row); }
+  row.study = st.name; row.time ||= when; const marks = p.marks ??= {};
+  for (const c of list) {
+    const src = Object.fromEntries(Object.entries(c.src).filter(([, v]) => v)), n = !c.cell.n && row.cells[c.arm]?.n;
+    row.cells[c.arm] = { ...c.cell, ...(n ? { n } : {}), src }; for (const k of keys) delete marks[spot(row.id, c.arm, k)];
+    marks[spot(row.id, c.arm, 'quote')] = { ...c.mark, v: src.quote }; marks[`${row.id}/${c.arm}`] = { page: src.page || '', place: src.place || '', quote: src.quote };
+  }
+  return { p, row: row.id, outcome: o.id, clash: false };
+}
+
 // ---- the day each number was entered or last changed, for the extraction report (report.js)
 // p.dated: 'row/arm/key' → { v, on: 'YYYY-MM-DD' }. It counts only while the cell still holds its v.
 // A number saved before Pooled kept dates has none, and never gets one by itself.

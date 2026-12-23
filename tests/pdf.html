@@ -100,26 +100,25 @@ const tap = (x, y, o = {}) => { const el = $p('.pd-page'), b = el.getBoundingCli
 const num = (v, file = 'example', p = 2, i = 0) => answers.filter(a => a.file === file && a.page === p && a.v === v && (p !== 2 || file !== 'example' || a.place === 'Table 2'))[i], hit = (...a) => { const n = num(...a); tap(n.x, n.y); };
 await step('opening a paper', async () => {
   act('add-outcome'); type($('[data-new]'), 'Pain'); act('add-ok'); type(cell(0, 'study'), 'Alder 2020');
-  act('pdf'); await until(() => $p('[data-file]')); check('asks for a file', [/PDF/.test(side.textContent), !!$p('[data-pd="example"]')], [true, true]); check('says it stays here', /stays in this browser/.test(side.textContent), true);
+  reader.open(); await until(() => $p('[data-file]')); check('asks for a file', [/PDF/.test(side.textContent), !!$p('[data-pd="example"]')], [true, true]); check('says it stays here', /stays in this browser/.test(side.textContent), true);
   const dt = new DataTransfer(); dt.items.add(new File(['hello'], 'notes.pdf', { type: 'application/pdf' })); const i = $p('[data-file]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); await until(() => $p('[role=alert]')?.textContent); check('not a PDF', /could not be opened as a PDF/.test($p('[role=alert]').textContent), true); check('and is not kept', shelf.size, 0); await give('locked.pdf', FILE.locked); await until(() => /password/.test($p('[role=alert]')?.textContent)); check('a locked PDF says so', /locked with a password/.test($p('[role=alert]').textContent), true);
   await give('Alder 2020 <b>.pdf', FILE.example); await ready(1); check('opens on page 1', !!$p('.pd-page'), true); check('its name is shown as text', [side.textContent.includes('Alder 2020 <b>'), !!$p('.pd-name b')], [true, false]); check('kept for next time', shelf.size, 1);
-  check('aims at the first empty cell', aim().includes('Alder 2020') && aim().includes('Intervention') && aim().includes('Mean'), true); check('and shows it in the table', $('.pd-at')?.dataset.f, 'a.mean');
-  await until(() => $p('[data-pd="table"]')); check('goes to the tables', [...side.querySelectorAll('[data-pd="table"]')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), ['Table 1 p. 2', 'Table 2 p. 2']);
+  check('waits for a box in the table', [$('.pd-at'), aim()], [null, '']); go(cell(0, 'a.mean')); check('then says which one', aim().includes('Alder 2020') && aim().includes('Intervention') && aim().includes('Mean'), true); check('and shows it in the table', $('.pd-at')?.dataset.f, 'a.mean');
 });
 await step('clicking numbers', async () => {
   const painted = await Promise.race([new Promise(r => requestAnimationFrame(() => r(true))), W(1500)]);   // a tab in the background is never drawn
   if (painted) check('clear once it is drawn', await until(() => $p('.pd-page') && !$p('.pd-page.drawing')), true);
-  side.querySelectorAll('[data-pd="table"]')[1].click(); await ready(2); hit('3.1'); check('fills the cell', row(), ['3.1', '', '', '', '', '']); check('and moves on', $('.pd-at')?.dataset.f, 'a.sd'); check('says so', /3\.1/.test(say()) && /Mean/.test(say()), true);
-  hit('1.2'); hit('42'); hit('4.2'); hit('1.4'); hit('41'); check('the whole row', row(), ['3.1', '1.2', '42', '4.2', '1.4', '41']); check('then asks for another cell', [/Choose a cell/.test(aim()), $('.pd-at')], [true, null]);
+  pact('next'); await ready(2); hit('3.1'); check('fills the cell', row(), ['3.1', '', '', '', '', '']); check('and moves on', $('.pd-at')?.dataset.f, 'a.sd'); check('says so', /3\.1/.test(say()) && /Mean/.test(say()), true);
+  hit('1.2'); hit('42'); hit('4.2'); hit('1.4'); hit('41'); check('the whole row', row(), ['3.1', '1.2', '42', '4.2', '1.4', '41']); check('then waits for another cell', [aim(), $('.pd-at')], ['', null]);
   hit('3.1'); check('nothing goes in without a cell', row(), ['3.1', '1.2', '42', '4.2', '1.4', '41']); const src = saved.p.rows[0].cells.a.src; check('with the source', [src.page, src.place, src.quote], ['2', 'Table 2', 'Pain score at 24 h | 3.1 | 1.2 | 42 | 4.2 | 1.4 | 41']);
   check('marked on the page', side.querySelectorAll('.pd-mark').length, 6);
   pact('undo'); check('undo', [row()[5], $('.pd-at')?.dataset.f, side.querySelectorAll('.pd-mark').length], ['', 'b.n', 5]); hit('41'); check('again', row()[5], '41');
-  go(cell(0, 'a.sd')); check('choose a cell in the table', aim().includes('SD'), true); hit('6.25'); check('replaces it', row()[1], '6.25'); check('goes on to what is empty, which is nothing', /Choose a cell/.test(aim()), true); act('undo'); check('undo from the table', row()[1], '1.2');
+  go(cell(0, 'a.sd')); check('choose a cell in the table', aim().includes('SD'), true); hit('6.25'); check('replaces it', row()[1], '6.25'); check('goes on to what is empty, which is nothing', aim(), ''); act('undo'); check('undo from the table', row()[1], '1.2');
 });
 await step('what cannot go in', async () => {
   go(cell(0, 'a.n')); hit('3.1'); check('a decimal is not a number of people', [row()[2], /whole number/.test(say())], ['42', true]); tap(20, 20); check('a click on nothing does nothing', row()[2], '42');
   tap(num('42').x, num('42').y, { detail: 2 }); check('the second half of a double click does nothing', [row(), aim().includes('n')], [['3.1', '1.2', '42', '4.2', '1.4', '41'], true]);
-  act('add-outcome'); type($('[data-new]'), 'Nausea'); $('[data-newkind]').value = 'event'; act('add-ok'); type(cell(0, 'study'), 'Alder 2020'); check('another outcome, another aim', /Choose a cell/.test(aim()) || aim().includes('Events'), true); go(cell(0, 'a.event'));
+  act('add-outcome'); type($('[data-new]'), 'Nausea'); $('[data-newkind]').value = 'event'; act('add-ok'); type(cell(0, 'study'), 'Alder 2020'); check('another outcome, another aim', !aim() || aim().includes('Events'), true); go(cell(0, 'a.event'));
   $p('[data-pd="prev"]').click(); await ready(1); hit('14.3', 'example', 1); check('a percentage is not a number of people', [cell(0, 'a.event').value, /percentage/.test(say())], ['', true]);
 });
 await step('words you select', async () => {
@@ -130,7 +129,7 @@ await step('words you select', async () => {
 });
 await step('back to where a number was', async () => {
   $('[data-outcome]').value = saved.p.outcomes[0].id; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true })); host.querySelector('[data-act="source"][data-arm="b"]').click(); act('src-pdf'); await ready(2); check('opens its page, marked', !!$p('.pd-mark.on'), true); act('src-done');
-  pact('close'); check('closes', [side.hidden, $('.pd-at')], [true, null]); host.querySelector('[data-act="source"][data-arm="a"]').click(); act('src-pdf'); await until(() => !side.hidden); await ready(2); check('and opens again', !!$p('.pd-mark.on'), true);
+  pact('shelf'); check('closes', [!!$p('.pd-page'), $('.pd-at')], [false, null]); host.querySelector('[data-act="source"][data-arm="a"]').click(); act('src-pdf'); await ready(2); check('and opens again', !!$p('.pd-mark.on'), true);
   type(cell(0, 'a.mean'), '9'); check('a number typed over is not marked', [...side.querySelectorAll('.pd-mark')].length, 5); act('undo');
 });
 await step('a paper with trouble', async () => {

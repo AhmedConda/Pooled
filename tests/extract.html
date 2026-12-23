@@ -177,11 +177,11 @@ await step('paste a sheet', () => {
   check('shows the first outcome', [$('[data-outcome]').selectedOptions[0].textContent, $$('tr[data-row]').length], ['Pain score', 3]);
   check('numbers in their boxes', ['study', 'time', 'a.mean', 'a.sd', 'a.n', 'b.mean', 'b.sd', 'b.n'].map(f => cell(1, f).value), ['Alder 2020', 'At 24 h', '0.62', '1.115', '29', '0.79', '1.497', '28']);
   check('arms are named', $$('thead th[data-arm]').map(x => x.textContent), ['Intervention', 'Control']);
-  $('[data-outcome]').value = $('[data-outcome]').options[1].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
+  $('[data-outcome]').value = $('[data-outcome]').options[2].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
   check('another outcome', [$$('tr[data-row]').length, cell(0, 'a.mean').value], [1, '-35']);
   paste(EVENTS); check('names studies it has not seen', $('.ex-found').textContent.includes('Dogwood 2022') && !$('.ex-found').textContent.includes('alder'), true); act('paste-ok');
   check('goes to what was pasted', [$('[data-outcome]').selectedOptions[0].textContent, cell(0, 'a.event').value], ['Nausea', '4']);
-  paste(STUDIES); act('paste-ok'); check('study details open their own tab', went.at(-1), 'studies'); page.show('table');
+  paste(STUDIES); act('paste-ok'); check('study details open with all studies', [!!$('.ex-all'), $('[data-outcome]').selectedOptions[0].textContent], [true, 'All outcomes and study details']); page.show('table');
   paste(tsv([['Study', 'Mean age', 'SD age', 'Mean BMI', 'SD BMI'], ['Alder 2020', '50', '5', '27', '3']])); check('results it could not read as results are pointed out', $('.ex-found .cv-note.warn')?.textContent.includes('Mean BMI'), true); act('paste-no');
   paste('hello'); check('an unreadable paste is explained', [!!$('.ex-found .cv-note.warn'), $('[data-act="paste-ok"]').disabled], [true, true]); act('paste-no');
   check('cancel closes it', $('[data-paste]'), null);
@@ -226,7 +226,7 @@ await step('ratios on the page', () => {
   type(cell(1, 'a.est'), '9'); check('a misprint is flagged and left out', [!!$('.ck[data-code="ci"]'), $('.xp-left').textContent.includes('not inside its CI')], [true, true]); act('undo');
   type($('[data-ref]'), 'a'); check('the other way round', [$('thead th[data-arm]').textContent, cell(1, 'b.est').value], ['Control vs Intervention', '0.9']); act('undo'); check('and back', cell(1, 'a.est').value, '0.9');
   act('add-arm'); check('a third arm has its own ratio', $$('thead th[data-arm]').map(x => x.textContent), ['Intervention vs Control', 'Arm 3 vs Control']); check('and the control stays what it is', [...$('[data-ref]').options].map(o => o.disabled), [true, false, true]);
-  act('add-outcome'); type($('[data-new]'), 'death'); type($('[data-newkind]'), 'OR'); act('add-ok'); check('another ratio under the same name', [...$('[data-outcome]').options].map(o => o.textContent), ['Death (HR)', 'death (OR)']); act('add-outcome'); type($('[data-new]'), 'Death'); type($('[data-newkind]'), 'HR'); act('add-ok'); check('but not the same one twice', !!$('#ex-new-e').textContent, true); act('panel-no');
+  act('add-outcome'); type($('[data-new]'), 'death'); type($('[data-newkind]'), 'OR'); act('add-ok'); check('another ratio under the same name', [...$('[data-outcome]').options].map(o => o.textContent).slice(1), ['Death (HR)', 'death (OR)']); act('add-outcome'); type($('[data-new]'), 'Death'); type($('[data-newkind]'), 'HR'); act('add-ok'); check('but not the same one twice', !!$('#ex-new-e').textContent, true); act('panel-no');
   check('it can still say who is compared', [...$('[data-ref]').options].some(o => o.disabled), false); paste(tsv([['Study', 'RR (95% CI)'], ['Ash 2020', '0.72 (0.55–0.94)']])); type($('[data-name]'), 'Relapse'); check('the paste says what is compared', $('.ex-found').textContent.includes('Intervention vs Control'), true); act('paste-ok'); check('and adds it', cell(0, 'a.lower').value, '0.55');
   saved = kept; sent.length = 0; start();
 });
@@ -322,18 +322,18 @@ await step('outcomes and arms', () => {
   const n = $$('[data-outcome] option').length; act('del-outcome'); check('and deleted', $$('[data-outcome] option').length, n - 1); act('undo'); check('deleting can be undone', $$('[data-outcome] option').length, n);
 });
 await step('study details', () => {
-  page.show('studies');
-  check('every study is listed', $$('[data-study] option').map(o => o.value), ['Alder 2020', 'Birch 2021', 'Cedar 2019', 'Dogwood 2022', 'Ash']);
-  check('its details', [$('[data-field="Country"]').value, $('[data-field="Notes"]').value], ['India', 'Two "arms"\nof 29']);
-  type($('[data-field="Country"]'), 'Nepal'); type($('[data-studyname]'), 'birch 2021'); check('a name already used is refused and explained', !!$('.ex-study .cv-err').textContent, true);
-  type($('[data-studyname]'), 'Alder 2020a'); check('renamed in the list', $('[data-study]').value, 'Alder 2020a');
-  type($('[data-newfield]'), 'Funding'); act('add-field'); check('a field of your own', !!$('[data-field="Funding"]'), true);
-  $('[data-study]').value = 'Cedar 2019'; $('[data-study]').dispatchEvent(new Event('change', { bubbles: true }));
-  check('empty fields are folded away', [!!$('[data-field="Notes"]'), !!$('[data-field="Country"]')], [true, false]); act('all-fields'); check('and can be shown', !!$('[data-field="Country"]'), true);
-  page.show('table'); $('[data-outcome]').value = $('[data-outcome]').options[0].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true })); check('renamed in the table too', cell(0, 'study').value, 'Alder 2020a');
+  const line = i => $$('.ex-all tbody tr')[i], field = (i, f) => line(i).querySelector(`[data-field="${f}"]`), heads = () => $$('.ex-all thead tr:first-child th > bdi').map(x => x.textContent); page.show('studies');
+  check('every study is listed', $$('[data-studyname]').map(o => o.value), ['Alder 2020', 'Birch 2021', 'Cedar 2019', 'Dogwood 2022', 'Ash']);
+  check('its details', [field(0, 'Country').value, field(0, 'Notes').value], ['India', 'Two "arms"\nof 29']);
+  type(field(0, 'Country'), 'Nepal'); type($$('[data-studyname]')[0], 'birch 2021'); check('a name already used is refused and explained', !!$('#ex-sn-e').textContent, true);
+  type($$('[data-studyname]')[0], 'Alder 2020a'); check('renamed', $$('[data-studyname]')[0].value, 'Alder 2020a');
+  type($('[data-newfield]'), 'Funding'); act('add-field'); check('a column of your own', !!field(0, 'Funding'), true);
+  $$('[data-act="del-field"]').find(x => x.dataset.name === 'Funding').click(); check('and gone again', heads().includes('Funding'), false);
+  type(field(0, 'Country'), 'Nepal'); $$('.ex-all [data-act="all-go"]')[0].click(); check('a result opens its outcome', [!!$('.ex-grid'), cell(0, 'study').value, document.activeElement?.closest('.ex-grid') !== null], [true, 'Alder 2020a', true]);
+  page.show('studies'); const n = $$('[data-studyname]').length; $$('[data-act="del-study"]').at(-1).click(); check('a study can be taken out', $$('[data-studyname]').length, n - 1); act('undo'); check('and brought back', $$('[data-studyname]').length, n); page.show('table');
 });
 await step('downloads and Analyze', () => {
-  const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('.xp'), null); act('example');
+  const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('.xp'), null); act('example'); page.show('table');
   const xp = () => $('.xp').textContent.replace(/\s+/g, ' ');
   check('says what is ready', /3 studies.*Intervention vs Control/.test(xp()), true); check('files are folded away', $('[data-act="xp-csv"]'), null);
   act('xp-files'); check('five files', ['xp-xlsx', 'xp-csv', 'xp-r', 'xp-docx', 'xp-table'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
@@ -364,7 +364,7 @@ await step('a table file', async () => {
   saved = kept; start();
 });
 await step('a change from baseline and final values', () => {
-  const kept = structuredClone(saved); saved = null; start(); act('example'); $$('[data-act="source"]')[0].click(); const box = k => $(`[data-c="${k}"]`), note = () => $('.ex-chg').textContent.replace(/\s+/g, ' ');
+  const kept = structuredClone(saved); saved = null; start(); act('example'); page.show('table'); $$('[data-act="source"]')[0].click(); const box = k => $(`[data-c="${k}"]`), note = () => $('.ex-chg').textContent.replace(/\s+/g, ' ');
   $('.ex-chg').open = true; act('chg-use'); check('needs all its boxes', !!$('.ex-chg .cv-err').textContent, true);
   // Heard 1999 already gives an SD, 5.93: were it an SD of the change, with 6 and 5 before and after, r = (6² + 5² − 5.93²) / (2 × 6 × 5)
   type(box('s0'), '6'); type(box('s1'), '5'); const r = ((6 ** 2 + 5 ** 2 - 5.93 ** 2) / (2 * 6 * 5)).toFixed(2); check('a study with all three SDs has its own r', note().includes(`r = ${r}`), true); act('chg-keep'); check('kept for the others', [saved.p.rows[0].cells.a.src.s0, saved.p.rows[0].cells.a.src.r], ['6', undefined]);
@@ -386,9 +386,9 @@ await step('the day each number was entered', () => {
 });
 await step('saving', () => {
   full = true; type(cell(0, 'a.mean'), '9'); check('says when the browser will not save', !!$('.ex-save').textContent, true); full = false; type(cell(0, 'a.mean'), '8'); check('and when it does again', $('.ex-save').textContent, '');
-  act('clear-all'); check('clear everything', !!$('.ex-empty'), true); act('undo'); check('undo brings it back', !!$('tr[data-row]'), true);
+  act('clear-all'); check('clear everything', !!$('.ex-empty'), true); act('undo'); check('undo brings it back', !!$('.ex-top'), true);
   saved = { p: { rows: 'x' } }; start(); check('damaged storage starts empty', !!$('.ex-empty'), true);
-  act('example'); check('the example fills the table', $$('tr[data-row]').length > 1 && $$('.ex-src').length === 0, true); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
+  act('example'); check('the example fills the table', $$('.ex-all tbody tr').length, 3); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
   check('every box has a name', (() => { act('example'); const bare = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; page.show('studies'); const a = bare(); page.show('table'); act('add-outcome'); const b = bare(); act('panel-no'); paste(MEANS); const c = bare(); act('paste-no'); $$('[data-act="source"]')[0].click(); return [a, b, c, bare()]; })(), [0, 0, 0, 0]);
 });
 const SAME = new Set(['SD', 'n', 'IQR', 'Q1', 'Q3']);

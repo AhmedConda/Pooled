@@ -1,7 +1,7 @@
 // Pooled: the "More analyses" tab for two-group and one-group data. Each analysis runs in R
 // on the model the page has just fitted (m, dat), and every number comes from meta,
 // metafor (meta-regression) or RTSA (trial sequential analysis).
-import { metaregCode, bubbleCode, trimfillCode, trimfillFunnelCode, cumCode, cumForestCode, tsaCode, tsaPlotCode, tsaMC, tsaAvailable, cumSort, TSA_DEFAULTS } from './scenarios.js';
+import { ONE_GROUP, metaregCode, bubbleCode, trimfillCode, trimfillFunnelCode, cumCode, cumForestCode, tsaCode, tsaPlotCode, tsaMC, tsaAvailable, cumSort, baujatCode, galbraithCode, labbeCode, pooledBy, TSA_DEFAULTS } from './scenarios.js';
 
 export function initMore(h) {
   const { $, t, esc, fmt, fmtP, pText, ltr, smName } = h;
@@ -14,13 +14,16 @@ export function initMore(h) {
     ['tf', 'Trim-and-fill', 'What if small studies are missing?'],
     ['cum', 'Cumulative meta-analysis', 'How did the evidence build up, study by study?'],
     ['tsa', 'Trial sequential analysis', 'Is there enough evidence to be conclusive?'],
+    ['bau', 'Baujat plot', 'Which studies cause the differences?'],
+    ['gal', 'Galbraith plot', 'Which studies lie outside what chance explains?'],
+    ['lab', 'L’Abbé plot', 'Does the effect change with the event rate?'],
   ];
   const NOTE = { sub: 'subgroups', reg: 'metareg', tf: 'trimfill', cum: 'cumulative', tsa: 'tsa' };   // its note on the Learn page
   let pick = null;
   try { const p = localStorage.getItem('pooled.more'); if (KINDS.some(([k]) => k === p)) pick = p; } catch { /* storage unavailable */ }
 
   const dl = key => `<div class="tools dl" data-plot="${key}">${['PNG', 'SVG', 'PDF'].map(f => `<button class="btn sm" type="button" data-fmt="${f.toLowerCase()}">${f}</button>`).join('')}</div>`;
-  const sec = (id, title, body) => `<section class="more-sec" id="more-${id}" aria-labelledby="more-${id}-h"><h3 id="more-${id}-h">${esc(t(title))}</h3>${body}${h.note(NOTE[id])}</section>`;
+  const sec = (id, title, body) => `<section class="more-sec" id="more-${id}" aria-labelledby="more-${id}-h"><h3 id="more-${id}-h">${esc(t(title))}</h3>${body}${NOTE[id] ? h.note(NOTE[id]) : ''}</section>`;
   // The plot, with its settings beside it. The panel belongs to app.js, which owns the plot settings.
   const plate = key => `<div class="plot-bench"><div class="plot-col"><div class="plot-bar"><span class="plot-meta"></span><button class="btn sm" type="button" id="b-more-custom" aria-controls="more-custom">${esc(t('Customise'))}</button></div>
       <figure class="plate result-plate"><div class="plot-host" id="more-${key}-host"><p class="ph">${esc(t('Drawing…'))}</p></div></figure>${dl(key)}</div>
@@ -58,6 +61,10 @@ export function initMore(h) {
         <button class="btn primary" type="button" data-act="tsa">${esc(t(tsaOn ? 'Run again' : 'Run trial sequential analysis'))}</button>
         <div id="more-tsa-body"></div><div id="more-tsa-plot" hidden>${plate('tsa')}</div>` :
         `<p>${t('Trial sequential analysis needs two-group data with a risk ratio, odds ratio, risk difference or mean difference.')}</p>`),
+      bau: () => sec('bau', 'Baujat plot', `<div id="more-bau-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('bau')}`),
+      gal: () => sec('gal', 'Galbraith plot', `<div id="more-gal-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('gal')}`),
+      lab: () => sec('lab', 'L’Abbé plot', scn === 'binary' ? `<div id="more-lab-body"><p class="ph">${esc(t('Running in R…'))}</p></div>${plate('lab')}` :
+        `<p>${t('The L’Abbé plot compares the event rates of two groups, so it needs two-group data with events.')}</p>`),
     };
     $('more').innerHTML = `
       <p class="readout">${t('Choose an analysis. It runs in R on the same studies and model.')}</p>
@@ -77,6 +84,9 @@ export function initMore(h) {
   const drawBubble = () => draw('bubble', bubbleCode(h.cfg()), 7, 5.6, t('Bubble plot'));
   const drawFilled = () => draw('tf', trimfillFunnelCode(h.cfg()), 7, 5.6, t('Funnel plot with filled studies'));
   const drawTsa = () => draw('tsa', tsaPlotCode(h.cfg()), 9, 5.5, t('Trial sequential analysis plot'));
+  const drawBaujat = () => draw('bau', baujatCode(h.cfg()), 6.4, 6.4, t('Baujat plot'));
+  const drawGalbraith = () => draw('gal', galbraithCode(h.cfg()), 7, 5.6, t('Galbraith plot'));
+  const drawLabbe = () => draw('lab', labbeCode(h.cfg()), 6.4, 6.4, t('L’Abbé plot'));
   // A setting of the plot has changed: draw it again and leave the rest of the tab, and the slider in your hand, alone.
   async function restyle() {
     if (!h.fit() || h.fit().net || h.fit().preview) return;
@@ -84,6 +94,9 @@ export function initMore(h) {
     else if (pick === 'reg' && plots.bubble) await drawBubble();
     else if (pick === 'tf' && plots.tf) await drawFilled();
     else if (pick === 'tsa' && plots.tsa) await drawTsa();
+    else if (pick === 'bau' && plots.bau) await drawBaujat();
+    else if (pick === 'gal' && plots.gal) await drawGalbraith();
+    else if (pick === 'lab' && plots.lab) await drawLabbe();
   }
 
   // ---- each analysis
@@ -102,14 +115,14 @@ export function initMore(h) {
     const R = r.value, name = m.labels.cov || t('the covariate');
     const i = R.term.findIndex(x => x !== 'intrcpt');
     const b = R.est[i], lo = R.lower[i], hi = R.upper[i];
-    const rel = R.log_scale;
-    const eff = rel ? t('Each 1-unit increase in {cov} multiplies the {measure} by <b>{x}</b> (95% CI {lo} to {hi}), {p}.', { cov: esc(name), measure: esc(smName(m.sm).toLocaleLowerCase()), x: fmt(Math.exp(b), 3), lo: fmt(Math.exp(lo), 3), hi: fmt(Math.exp(hi), 3), p: pText(R.p[i]) })
+    const rel = R.log_scale, other = ['ZCOR', 'IRS'].includes(m.sm);   // pooled on a scale of its own, that has no units to speak of
+    const eff = other ? t('Each 1-unit increase in {cov} changes the {measure} by <b>{x}</b> (95% CI {lo} to {hi}) on the {scale} scale, {p}.', { cov: esc(name), measure: esc(smName(m.sm).toLocaleLowerCase()), scale: t(m.sm === 'ZCOR' ? 'Fisher’s z' : 'square root'), x: fmt(b, 3), lo: fmt(lo, 3), hi: fmt(hi, 3), p: pText(R.p[i]) }) : rel ? t('Each 1-unit increase in {cov} multiplies the {measure} by <b>{x}</b> (95% CI {lo} to {hi}), {p}.', { cov: esc(name), measure: esc(smName(m.sm).toLocaleLowerCase()), x: fmt(Math.exp(b), 3), lo: fmt(Math.exp(lo), 3), hi: fmt(Math.exp(hi), 3), p: pText(R.p[i]) })
       : t('Each 1-unit increase in {cov} changes the {measure} by <b>{x}</b> (95% CI {lo} to {hi}), {p}.', { cov: esc(name), measure: esc(smName(m.sm).toLocaleLowerCase()), x: fmt(b, 3), lo: fmt(lo, 3), hi: fmt(hi, 3), p: pText(R.p[i]) });
     const H = [t('Term'), t('Estimate'), t('SE'), t('95% CI'), 'p'].map(esc);
     const rows = R.term.map((term, j) => `<tr><td data-l="${H[0]}">${ltr(esc(term === 'intrcpt' ? t('Intercept') : name))}</td><td data-l="${H[1]}">${ltr(fmt(R.est[j], 4))}</td><td data-l="${H[2]}">${ltr(fmt(R.se[j], 4))}</td><td data-l="${H[3]}">${ltr(`[${fmt(R.lower[j], 4)}; ${fmt(R.upper[j], 4)}]`)}</td><td data-l="${H[4]}">${ltr(fmtP(R.p[j]))}</td></tr>`).join('');
     box.innerHTML = `<p class="readout">${eff} ${R.R2 != null ? t('The covariate explains about {r2}% of the between-study variance (R²); τ² left over is {tau2}.', { r2: fmt(R.R2, 0), tau2: fmt(R.tau2, 4) }) : ''} ${R.k < 10 ? t('With {k} studies, meta-regression has little power; the Cochrane Handbook suggests at least 10 per covariate.', { k: R.k }) : ''}</p>
       <div class="scroll"><table class="data stack"><thead><tr>${H.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="plot-meta">${esc(t(rel ? 'Coefficients are on the log scale.' : 'Coefficients are in the units of the effect measure.'))} ${esc(t('Test of the covariate: {test} = {v}, {p}.', { test: R.test === 't' ? 'F' : 'QM', v: fmt(R.QM, 2), p: pText(R.QMp) }))}</p>`;
+      <p class="plot-meta">${esc(t(rel ? 'Coefficients are on the log scale.' : other ? 'Coefficients are on the scale the studies are pooled on, not in the units of the effect measure.' : 'Coefficients are in the units of the effect measure.'))} ${esc(t('Test of the covariate: {test} = {v}, {p}.', { test: R.test === 't' ? 'F' : 'QM', v: fmt(R.QM, 2), p: pText(R.QMp) }))}</p>`;
     await drawBubble();
     void f;
   }
@@ -136,7 +149,7 @@ export function initMore(h) {
     const C = r.value, nv = f.null_effect;
     const sig = C.est.map((_, i) => C.lower[i] > nv || C.upper[i] < nv);
     const first = sig.findIndex((x, i) => x && sig.slice(i).every(Boolean));
-    box.innerHTML = `<p class="readout">${t({ seTE: 'Studies are added one at a time, the most precise first.', 'dat$cov': 'Studies are added one at a time in the order of {covariate}, lowest first.' }[cumSort(h.cfg())] || 'Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.', { covariate: esc(m.labels.cov || t('the covariate')) })} ${['proportion', 'mean'].includes(h.scn()) ? '' : first >= 0
+    box.innerHTML = `<p class="readout">${t({ seTE: 'Studies are added one at a time, the most precise first.', 'dat$cov': 'Studies are added one at a time in the order of {covariate}, lowest first.' }[cumSort(h.cfg())] || 'Studies are added one at a time in the order of your table, so sort the table by year first for a timeline.', { covariate: esc(m.labels.cov || t('the covariate')) })} ${ONE_GROUP.includes(h.scn()) ? '' : first >= 0
       ? t('The pooled result has excluded no effect since <b>{study}</b> was added ({n} of {k} studies).', { study: esc(C.studlab[first]), n: first + 1, k: C.studlab.length })
       : t('The pooled result does not yet clearly exclude no effect.')}</p>`;
     await draw('cum', cumForestCode(h.cfg()), 0, 0, t('Cumulative forest plot'), true);
@@ -176,6 +189,35 @@ export function initMore(h) {
     const again = $('more').querySelector('[data-act="tsa"]'); if (again) again.textContent = t('Run again');   // gone if another analysis was picked meanwhile
   }
 
+  // The three plots of single studies: what R read from them in words, then the plot.
+  async function studies(key, code, words, paint) {
+    const box = $(`more-${key}-body`); if (!box) return;
+    if (h.fit().k < 3 && key !== 'lab') {
+      box.innerHTML = `<p class="readout">${t('This plot needs at least 3 studies that can be pooled, and there are {k}.', { k: h.fit().k })}</p>`;
+      box.parentElement.querySelector('.plot-bench').hidden = true; plots[key] = null; return;
+    }
+    const r = await h.runR(code);
+    if (!box.isConnected) return;
+    box.innerHTML = r.ok ? `<p class="readout">${words(r.value)}</p>` : `<p class="err-box">${esc(t('R could not draw the plot: {error}', { error: r.error }))}</p>`;
+    await paint();
+  }
+  const list = x => (Array.isArray(x) ? x : [x]), bold = x => `<b>${ltr(esc(x))}</b>`;
+  const baujat = () => studies('bau', `pooled_baujat(m, "${pooledBy(h.cfg())}")`, B => {
+    const top = v => v.reduce((best, x, i) => (x != null && (best < 0 || x > v[best]) ? i : best), -1);
+    const a = top(B.x), b = top(B.y), sum = B.x.reduce((s, x) => s + (x || 0), 0);
+    return `${sum > 0 ? t('{study} adds the most to the heterogeneity: {pct}% of the total.', { study: bold(B.studlab[a]), pct: fmt(100 * B.x[a] / sum, 0) }) : ''} ${a === b
+      ? t('Leaving it out also changes the pooled result the most.') : t('Leaving out {study} changes the pooled result the most.', { study: bold(B.studlab[b]) })} ${t('Studies further right differ more from the pooled result, and studies higher up move it more. Look first at the methods and the data of a study at the top right, before you think of leaving it out.')}`;
+  }, drawBaujat);
+  const galbraith = () => studies('gal', 'pooled_galbraith(m)', G => {
+    const out = list(G.studlab).filter((_, i) => list(G.outside)[i]), some = out.slice(0, 8).map(bold).join(t(', ')) + (out.length > 8 ? '…' : '');
+    return `${out.length ? t('Outside the 95% lines: {n} of {k} studies ({names}).', { n: out.length, k: G.k, names: some }) : t('All {k} studies lie inside the 95% lines.', { k: G.k })} ${t('If the studies differed only by chance, about 1 in 20 would lie outside. The middle line is the common effect, and larger studies are further right.')}`;
+  }, drawGalbraith);
+  const labbe = () => studies('lab', 'pooled_labbe(m)', V => {
+    const m = h.cur(), e = esc(m.labels.e || t('the experimental group')), both = m.common && m.random;
+    return `${t('The event rate was lower with {e} in {a} of {k} studies, and higher in {b}.', { e, a: V.lower, b: V.higher, k: V.k })} ${t('Studies below the diagonal had fewer events with {e}, and larger circles weigh more.', { e })} ${both
+      ? t('The solid line is the random effects result and the dashed line the common effect result.') : t('The line is the pooled result.')} ${t('If the studies follow it from left to right, the effect is much the same at low and high event rates.')}`;
+  }, drawLabbe);
+
   async function render() {
     if (!h.fit() || h.fit().net) return;
     frame();
@@ -187,6 +229,9 @@ export function initMore(h) {
     else if (pick === 'tf') await trimfill();
     else if (pick === 'cum') await cumulative();
     else if (pick === 'tsa') await tsa(false);
+    else if (pick === 'bau') await baujat();
+    else if (pick === 'gal') await galbraith();
+    else if (pick === 'lab' && h.scn() === 'binary') await labbe();
   }
 
   // ---- events
@@ -222,7 +267,7 @@ export function initMore(h) {
     const key = b.closest('[data-plot]').dataset.plot, P = plots[key];
     if (!P) { h.toast(t('That plot is not available.')); return; }
     b.disabled = true;
-    try { await h.downloadPlot(P, `pooled-${{ bubble: 'meta-regression', tf: 'trim-and-fill', cum: 'cumulative', tsa: 'trial-sequential-analysis' }[key]}`, b.dataset.fmt); }
+    try { await h.downloadPlot(P, `pooled-${{ bubble: 'meta-regression', tf: 'trim-and-fill', cum: 'cumulative', tsa: 'trial-sequential-analysis', bau: 'baujat', gal: 'galbraith', lab: 'labbe' }[key]}`, b.dataset.fmt); }
     finally { b.disabled = false; }
   });
 

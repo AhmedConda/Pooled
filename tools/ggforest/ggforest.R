@@ -17,7 +17,7 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
   tone <- function(given, usual) if (is.null(given)) usual else given
   say <- utils::modifyList(list(random = "Random effects model", common = "Common effect model", predict = "Prediction interval",
                                 ci = "95% CI", p = if (table) "p" else "P", subgroups = "Test for subgroup differences",
-                                study = "Study", events = "Events", total = "Total", mean = "Mean", sd = "SD", weight = "Weight",
+                                study = "Study", events = "Events", total = "Total", time = "Time", mean = "Mean", sd = "SD", weight = "Weight",
                                 weight_common = "Weight\n(common)", weight_random = "Weight\n(random)", exp = "Experimental", ctrl = "Control",
                                 het = "Heterogeneity: ", none = "not applicable", overall = "Test for overall effect: ",
                                 overall_common = "Test for overall effect (common effect): ", overall_random = "Test for overall effect (random effects): "), words)
@@ -26,19 +26,21 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
   rtl <- function(x) { code <- utf8ToInt(enc2utf8(x)); any(code >= 0x590 & code <= 0x8ff) }
   sm <- m$sm
   ratio <- sm %in% c("OR", "RR", "HR", "IRR", "ROM", "DOR", "MLN")
-  one_group <- sm %in% c("MRAW", "MLN", "PLOGIT", "PFT", "PAS", "PLN", "PRAW")   # nothing to test against
+  rate <- sm %in% c("IR", "IRLN", "IRS"); cor <- sm %in% c("ZCOR", "COR")
+  one_group <- rate || sm %in% c("MRAW", "MLN", "PLOGIT", "PFT", "PAS", "PLN", "PRAW")   # nothing to test against
   prop <- sm %in% c("PLOGIT", "PFT", "PAS", "PLN", "PRAW")
-  if (is.null(measure)) measure <- if (prop) "Proportion" else if (sm %in% c("MRAW", "MLN")) "Mean" else sm
+  if (is.null(measure)) measure <- if (prop) "Proportion" else if (sm %in% c("MRAW", "MLN")) "Mean" else if (rate) "Rate" else if (cor) "Correlation" else sm
   if (is.null(xlab)) {
     long <- c(OR = "Odds Ratio", RR = "Risk Ratio", HR = "Hazard Ratio", RD = "Risk Difference", MD = "Mean Difference",
-              SMD = "Standardised Mean Difference", IRR = "Incidence Rate Ratio", ROM = "Ratio of Means")
+              SMD = "Standardised Mean Difference", IRR = "Incidence Rate Ratio", IRD = "Incidence Rate Difference", ROM = "Ratio of Means")
     xlab <- paste0(if (sm %in% names(long) && measure == sm) long[[sm]] else measure, " (", say$ci, ")")
   }
-  if (is.null(ref)) ref <- if (prop || sm %in% c("MRAW", "MLN")) NA else if (ratio) 1 else 0
+  if (is.null(ref)) ref <- if (one_group) NA else if (ratio) 1 else 0
   # Freeman-Tukey proportions go back with each study's size; pooled ones with the harmonic mean, as in meta.
   harmonic <- function(n) if (is.null(n)) NULL else 1 / mean(1 / n, na.rm = TRUE)
   n_pool <- harmonic(m$n)
-  back <- function(x, n = n_pool) as.numeric(utils::getFromNamespace("backtransf", "meta")(x, sm, n = if (is.null(n)) NULL else rep_len(n, length(x))))
+  per <- if ((rate || sm == "IRD") && isTRUE(m$irscale > 0)) m$irscale else 1   # rates for a round amount of time
+  back <- function(x, n = n_pool) per * as.numeric(utils::getFromNamespace("backtransf", "meta")(x, sm, n = if (is.null(n)) NULL else rep_len(n, length(x))))
   # i: which study; who: which model; g: which subgroup (0 is all of them)
   row <- function(label, est, lower, upper, weight = NA, type = "pooled", n = n_pool, i = NA_integer_, who = "", g = 0)
     data.frame(label = label, est = back(est, n), lower = back(lower, n), upper = back(upper, n), weight = weight, type = type, i = i, who = who, g = g)
@@ -92,7 +94,7 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
     r <- c(max(min(lo), min(e) - 1.5 * span), min(max(up), max(e) + 1.5 * span))
     if (!is.na(ref)) r <- range(r, scale(ref))
     r <- r + c(-0.04, 0.04) * diff(r)
-    if (prop) r <- pmin(pmax(r, 0), 1)
+    if (prop) r <- pmin(pmax(r, 0), 1) else if (rate) r <- pmax(r, 0) else if (cor) r <- pmin(pmax(r, -1), 1)
     xlim <- unscale(r)
   }
   if (is.null(breaks)) {
@@ -166,7 +168,7 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
       if (!identical(sum, FALSE)) for (r in which(d$type %in% c("pooled", "group") & d$who == first)) out[r] <- whole(base::sum(sum[studies_in(d$g[r])], na.rm = TRUE))
       list(name = name, text = out, group = group)
     }
-    n_col <- function(n, group = "") column(say$total, whole(n), group, n)
+    n_col <- function(n, group = "", name = say$total) column(name, whole(n), group, n)
     given <- function(x, usual, word) if (isTRUE(nzchar(x[1])) && x[1] != usual) x[1] else word   # the names meta fills in by itself are translated
     label_e <- given(m$label.e, "Experimental", say$exp); label_c <- given(m$label.c, "Control", say$ctrl)
     # means with 2 decimals, SDs with your own number and ready-made results with 4, as forest() of the meta package has them
@@ -174,11 +176,14 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
     cols <- if (inherits(m, "metabin")) list(column(say$events, whole(m$event.e), label_e), n_col(m$n.e, label_e), column(say$events, whole(m$event.c), label_c), n_col(m$n.c, label_c))
       else if (inherits(m, "metacont")) list(column(say$mean, dec(m$mean.e, 2), label_e), column(say$sd, dec(m$sd.e, digits), label_e), n_col(m$n.e, label_e),
                                              column(say$mean, dec(m$mean.c, 2), label_c), column(say$sd, dec(m$sd.c, digits), label_c), n_col(m$n.c, label_c))
+      else if (inherits(m, "metainc")) list(column(say$events, whole(m$event.e), label_e), n_col(m$time.e, label_e, say$time), column(say$events, whole(m$event.c), label_c), n_col(m$time.c, label_c, say$time))
+      else if (inherits(m, "metarate")) list(column(say$events, whole(m$event)), n_col(m$time, name = say$time))
+      else if (inherits(m, "metacor")) list(n_col(m$n))
       else if (inherits(m, "metaprop")) list(column(say$events, whole(m$event)), n_col(m$n))
       else if (inherits(m, "metamean")) list(column(say$mean, dec(m$mean, 2)), column(say$sd, dec(m$sd, digits)), n_col(m$n))
       else { te <- if (ratio) paste0("ln", sm) else sm; list(column(te, dec(m$TE, 4)), column(paste0("SE(", te, ")"), dec(m$seTE, 4))) }
-    kind <- if (inherits(m, "metabin")) c("events", "total", "events", "total") else if (inherits(m, "metacont")) rep(c("events", "sd", "total"), 2)
-      else if (inherits(m, "metaprop")) c("events", "total") else if (inherits(m, "metamean")) c("events", "sd", "total") else c("events", "sd")
+    kind <- if (inherits(m, "metabin") || inherits(m, "metainc")) c("events", "total", "events", "total") else if (inherits(m, "metacont")) rep(c("events", "sd", "total"), 2)
+      else if (inherits(m, "metaprop") || inherits(m, "metarate")) c("events", "total") else if (inherits(m, "metacor")) "total" else if (inherits(m, "metamean")) c("events", "sd", "total") else c("events", "sd")
     cols <- cols[!kind %in% hide]
     n_left <- length(cols)
     shown <- !is.na(d$est); span <- is.finite(d$lower) & is.finite(d$upper)

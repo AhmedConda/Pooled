@@ -639,9 +639,9 @@ ar: مخطط تحليل التجارب المتتابعة
 
 # ---- home page and tours
 
-en: Seven kinds of data, from two-arm trials to whole networks
-tr: Yedi tür veri, iki kollu denemelerden tüm ağlara kadar
-ar: سبعة أنواع من البيانات، من التجارب ذات الذراعين إلى الشبكات الكاملة
+en: Ten kinds of data, from two-arm trials to whole networks
+tr: On tür veri, iki kollu denemelerden tüm ağlara kadar
+ar: عشرة أنواع من البيانات، من التجارب ذات الذراعين إلى الشبكات الكاملة
 
 en: Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis
 tr: Alt gruplar, meta-regresyon, kırp-ve-doldur, kümülatif ve ardışık deneme analizi
@@ -699,9 +699,9 @@ en: Choose the kind of data your studies report. This tour uses the example for 
 tr: Çalışmalarınızın bildirdiği veri türünü seçin. Bu tur {name} örneğini kullanır.
 ar: اختر نوع البيانات التي تقدمها دراساتك. تستخدم هذه الجولة مثال «{name}».
 
-en: One row per study: the events and the number of patients in each arm. Paste straight from Excel, upload a CSV or type.
-tr: Her çalışma için bir satır: her koldaki olaylar ve hasta sayısı. Doğrudan Excel’den yapıştırın, bir CSV yükleyin veya yazın.
-ar: صف لكل دراسة: الأحداث وعدد المرضى في كل ذراع. الصق مباشرة من Excel، أو ارفع ملف CSV، أو اكتب.
+en: One row per study: the events and the number of patients in each arm. Paste straight from Excel, upload an Excel or CSV file, or type.
+tr: Her çalışma için bir satır: her koldaki olaylar ve hasta sayısı. Doğrudan Excel’den yapıştırın, bir Excel veya CSV dosyası yükleyin ya da yazın.
+ar: صف لكل دراسة: الأحداث وعدد المرضى في كل ذراع. الصق مباشرة من Excel، أو ارفع ملف Excel أو CSV، أو اكتب.
 
 en: One row per study: the mean, the SD and the number of patients (N) in each arm.
 tr: Her çalışma için bir satır: her koldaki ortalama, SS ve hasta sayısı (N).
@@ -823,9 +823,9 @@ en: Advanced analyses
 tr: İleri analizler
 ar: تحليلات متقدمة
 
-en: Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, press Example to fill the table with a published meta-analysis.
-tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir CSV yükleyin. Önce Pooled’un nasıl çalıştığını görmek için Örnek düğmesine basın; tablo yayımlanmış bir meta-analizle dolar.
-ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف CSV. ولترى كيف يعمل Pooled أولًا، اضغط «مثال» لملء الجدول بتحليل تلوي منشور.
+en: Type your studies into the table, paste them straight from Excel, or upload an Excel or CSV file. To see how Pooled works first, press Example to fill the table with a published meta-analysis.
+tr: Çalışmalarınızı tabloya yazın, doğrudan Excel’den yapıştırın veya bir Excel ya da CSV dosyası yükleyin. Önce Pooled’un nasıl çalıştığını görmek için Örnek düğmesine basın; tablo yayımlanmış bir meta-analizle dolar.
+ar: اكتب دراساتك في الجدول، أو الصقها مباشرة من Excel، أو ارفع ملف Excel أو CSV. ولترى كيف يعمل Pooled أولًا، اضغط «مثال» لملء الجدول بتحليل تلوي منشور.
 
 en: Waiting for your studies.
 tr: Çalışmalarınız bekleniyor.

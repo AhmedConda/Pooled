@@ -191,6 +191,10 @@ en: Upload CSV
 tr: CSV yükle
 ar: رفع ملف CSV
 
+en: Upload Excel or CSV
+tr: Excel veya CSV yükle
+ar: رفع ملف Excel أو CSV
+
 en: Download the studies in the table as a CSV file. If the table is empty, the file holds the example.
 tr: Tablodaki çalışmaları CSV dosyası olarak indir. Tablo boşsa dosyada örnek bulunur.
 ar: نزّل الدراسات الموجودة في الجدول كملف CSV. إذا كان الجدول فارغًا، يحتوي الملف على المثال.
@@ -663,9 +667,9 @@ en: Drop to open
 tr: Açmak için bırakın
 ar: أفلت الملف لفتحه
 
-en: A saved Pooled analysis, or a CSV of your studies
-tr: Kayıtlı bir Pooled analizi veya çalışmalarınızın CSV dosyası
-ar: تحليل Pooled محفوظ، أو ملف CSV لدراساتك
+en: A saved Pooled analysis, or an Excel or CSV file of your studies
+tr: Kayıtlı bir Pooled analizi veya çalışmalarınızın Excel ya da CSV dosyası
+ar: تحليل Pooled محفوظ، أو ملف Excel أو CSV لدراساتك
 
 en: Meta-analysis in your browser, computed by R’s meta package. Paste your studies; get the pooled estimate, heterogeneity, forest and funnel plots, leave-one-out analysis and the R script that reproduces them.
 tr: Tarayıcınızda, R’ın meta paketiyle hesaplanan meta-analiz. Çalışmalarınızı yapıştırın; havuzlanmış tahmini, heterojenliği, orman ve huni grafiklerini, birini dışarıda bırakma analizini ve bunları yeniden üreten R betiğini alın.

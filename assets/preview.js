@@ -3,7 +3,9 @@
 // The numbers are approximate (for example, meta uses Mantel-Haenszel weights for
 // binary data and a GLMM for proportions by default); R's result replaces them.
 
-const REL = new Set(['OR', 'RR', 'HR']);
+import { ONE_GROUP, perOf } from './scenarios.js';
+
+const REL = new Set(['OR', 'RR', 'HR', 'IRR']);
 
 // ---- distributions
 function lgamma(x) {
@@ -76,6 +78,18 @@ function effects(scn, rows, sm) {
     } else if (scn === 'mean') {
       if (sm === 'MLN') { te = Math.log(r.mean); v = (r.sd * r.sd) / (r.n * r.mean * r.mean); }
       else { te = r.mean; v = (r.sd * r.sd) / r.n; }
+    } else if (scn === 'cor') {
+      if (sm === 'ZCOR') { te = Math.atanh(r.cor); v = 1 / (r.n - 3); }
+      else { te = r.cor; v = (1 - r.cor * r.cor) ** 2 / (r.n - 1); }
+    } else if (scn === 'rate') {
+      const x = r.event, t = r.time;
+      if (sm === 'IRS') { te = Math.sqrt(x / t); v = 1 / (4 * t); }
+      else { const y = x || 0.5; te = sm === 'IR' ? y / t : Math.log(y / t); v = sm === 'IR' ? y / (t * t) : 1 / y; }
+    } else if (scn === 'inc') {
+      let a = r['event.e'], c = r['event.c']; const t1 = r['time.e'], t2 = r['time.c'], raw = a / t1 - c / t2;
+      if (a === 0 || c === 0) { a += 0.5; c += 0.5; }
+      if (sm === 'IRR') { te = Math.log((a / t1) / (c / t2)); v = 1 / a + 1 / c; }
+      else { te = raw; v = a / (t1 * t1) + c / (t2 * t2); }
     } else {
       if (REL.has(sm)) { te = Math.log(r.est); const se = (Math.log(r.upper) - Math.log(r.lower)) / (2 * Z); v = se * se; }
       else { te = r.est; const se = (r.upper - r.lower) / (2 * Z); v = se * se; }
@@ -119,6 +133,9 @@ export function previewFit(scn, rows, m) {
   const used = eff.filter(e => !e.skip && Number.isFinite(e.te) && Number.isFinite(e.v) && e.v > 0);
   const k = used.length;
   if (k < 2) return null;
+  // Rates pooled as they are: for the time they are shown for, so that the numbers are not tiny.
+  const f = sm === 'IRS' ? Math.sqrt(perOf(m)) : sm === 'IR' || sm === 'IRD' ? perOf(m) : 1;
+  for (const e of eff) if (!e.skip) { e.te *= f; e.v *= f * f; }
   const y = used.map(e => e.te), v = used.map(e => e.v);
   const glmm = scn === 'proportion' && m.method === 'GLMM';
   const tau2 = tau2Of(y, v, glmm ? 'ML' : m.method_tau);
@@ -138,6 +155,9 @@ export function previewFit(scn, rows, m) {
   const bt = x => {
     if (x == null || !Number.isFinite(x)) return null;
     if (REL.has(sm) || sm === 'MLN') return Math.exp(x);
+    if (sm === 'ZCOR') return Math.tanh(x);
+    if (sm === 'IRLN') return perOf(m) * Math.exp(x);
+    if (sm === 'IRS') return Math.max(0, x) ** 2;
     if (isProp && sm !== 'PRAW') return expit(x);
     return x;
   };
@@ -148,7 +168,7 @@ export function previewFit(scn, rows, m) {
     const tp = qt975(k - 1), s = Math.sqrt(tau2 + seR * seR);
     piLo = bt(muR - tp * s); piHi = bt(muR + tp * s);
   }
-  const zC = muC / seC, zR = muR / seR, one = ['proportion', 'mean'].includes(scn);   // one group: nothing to test against, so no p value, as in R
+  const zC = muC / seC, zR = muR / seR, one = ONE_GROUP.includes(scn);   // one group: nothing to test against, so no p value, as in R
   const idx = new Map(used.map((e, i) => [e, i]));
   const pct = (w, i) => i == null ? null : 100 * w[i] / sum(w);
   return {

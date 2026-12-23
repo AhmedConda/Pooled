@@ -8,10 +8,29 @@
   # callers pass each study's own n, or each leave-one-out row's harmonic mean.
   if (is.null(n)) n <- if (!is.null(m$n)) 1 / mean(1 / m$n, na.rm = TRUE) else NA
   if (length(n) == 1 && length(x) > 1) n <- rep(n, length(x))
-  suppressWarnings(as.numeric(meta:::backtransf(x, m$sm, n = n)))
+  suppressWarnings(as.numeric(meta:::backtransf(x, m$sm, n = n))) * .pooled_per(m)
 }
 
+# Rates are shown for a round amount of time (irscale), such as events per 1,000 days.
+.pooled_per <- function(m) if (m$sm %in% c("IR", "IRLN", "IRS", "IRD") && isTRUE(m$irscale > 0)) m$irscale else 1
+
 .pooled_num <- function(x) if (is.null(x) || length(x) == 0) NA_real_ else as.numeric(x[1])
+
+# The variance between rates that are pooled as they are, for the amount of time they are shown for: per day it would read
+# 0.0000. The interval is worked out on that scale too, because on tiny numbers metafor stops too early to find it.
+.pooled_tau_scale <- function(m) { p <- .pooled_per(m); if (m$sm %in% c("IR", "IRD")) p else if (identical(m$sm, "IRS")) sqrt(p) else 1 }
+.pooled_raw_tau <- function(m, h) {
+  if (!m$sm %in% c("IR", "IRS", "IRD")) return(h)
+  f <- .pooled_tau_scale(m)
+  h$tau2 <- h$tau2 * f^2; h$tau <- h$tau * f
+  if (!is.na(h$tau2_lower)) {
+    ok <- is.finite(m$TE) & is.finite(m$seTE)
+    ci <- try(suppressWarnings(stats::confint(metafor::rma.uni(yi = m$TE[ok] * f, sei = m$seTE[ok] * f, method = "DL"), type = "QP")$random), silent = TRUE)
+    b <- if (inherits(ci, "try-error")) rep(NA_real_, 2) else as.numeric(ci["tau^2", c("ci.lb", "ci.ub")])
+    h$tau2_lower <- b[1]; h$tau2_upper <- b[2]; h$tau_lower <- sqrt(b[1]); h$tau_upper <- sqrt(b[2])
+  }
+  h
+}
 
 pooled_results <- function(m) {
   bt <- function(x) .pooled_bt(m, x)
@@ -44,13 +63,13 @@ pooled_results <- function(m) {
       df = .pooled_num(m$df.random)
     ),
     predict = list(lower = bt(m$lower.predict), upper = bt(m$upper.predict)),
-    het = list(
+    het = .pooled_raw_tau(m, list(
       Q = .pooled_num(m$Q), df_Q = .pooled_num(m$df.Q), p_Q = .pooled_num(m$pval.Q),
       tau2 = .pooled_num(m$tau2), tau2_lower = .pooled_num(m$lower.tau2), tau2_upper = .pooled_num(m$upper.tau2),
       tau = .pooled_num(m$tau), tau_lower = .pooled_num(m$lower.tau), tau_upper = .pooled_num(m$upper.tau),
       I2 = .pooled_num(m$I2), I2_lower = .pooled_num(m$lower.I2), I2_upper = .pooled_num(m$upper.I2),
       H = .pooled_num(m$H)
-    )
+    ))
   )
   if (!is.null(m$subgroup)) out$subgroup <- .pooled_subgroup(m)
   out
@@ -66,7 +85,7 @@ pooled_results <- function(m) {
     est = bt(if (rnd) m$TE.random.w else m$TE.common.w),
     lower = bt(if (rnd) m$lower.random.w else m$lower.common.w),
     upper = bt(if (rnd) m$upper.random.w else m$upper.common.w),
-    I2 = as.numeric(m$I2.w), tau2 = as.numeric(m$tau2.w),
+    I2 = as.numeric(m$I2.w), tau2 = as.numeric(m$tau2.w) * .pooled_tau_scale(m)^2,
     Q_b = .pooled_num(if (rnd) m$Q.b.random else m$Q.b.common),
     df_b = .pooled_num(if (rnd) m$df.Q.b.random else m$df.Q.b.common),
     p_b = .pooled_num(if (rnd) m$pval.Q.b.random else m$pval.Q.b.common)
@@ -88,7 +107,7 @@ pooled_loo <- function(mi, m) {
   bt <- function(x) .pooled_bt(m, x, nh)
   list(
     studlab = lab, est = bt(te), lower = bt(lo), upper = bt(up),
-    p = as.numeric(p), I2 = as.numeric(i2), tau2 = as.numeric(t2)
+    p = as.numeric(p), I2 = as.numeric(i2), tau2 = as.numeric(t2) * .pooled_tau_scale(m)^2
   )
 }
 
@@ -183,14 +202,15 @@ pooled_pdf <- function(call_text, w, h, path) {
 
 # Meta-regression on one covariate (metafor through meta::metareg).
 pooled_metareg <- function(mr, m) {
-  b <- as.numeric(mr$beta)
+  per <- if (m$sm %in% c("IR", "IRD")) .pooled_per(m) else 1   # rates as they are pooled go with the time they are shown for
+  b <- as.numeric(mr$beta) * per
   list(
     k = mr$k, test = mr$test,
-    term = rownames(mr$beta), est = b, se = as.numeric(mr$se),
-    lower = as.numeric(mr$ci.lb), upper = as.numeric(mr$ci.ub), p = as.numeric(mr$pval),
+    term = rownames(mr$beta), est = b, se = as.numeric(mr$se) * per,
+    lower = as.numeric(mr$ci.lb) * per, upper = as.numeric(mr$ci.ub) * per, p = as.numeric(mr$pval),
     QM = .pooled_num(mr$QM), QMdf = .pooled_num(mr$QMdf[1]), QMp = .pooled_num(mr$QMp),
     tau2 = .pooled_num(mr$tau2), I2 = .pooled_num(mr$I2), R2 = .pooled_num(mr$R2),
-    log_scale = meta:::is_relative_effect(m$sm)
+    log_scale = meta:::is_relative_effect(m$sm) || m$sm == "IRLN"
   )
 }
 
@@ -213,6 +233,30 @@ pooled_cum <- function(mc, m) {
   bt <- function(x) .pooled_bt(m, x, if (length(nh) >= n) nh[seq_len(n)] else NULL)
   list(studlab = m$studlab, est = bt(te), lower = bt(lo), upper = bt(up),
        p = as.numeric(mc$pval[seq_len(n)]), I2 = as.numeric(mc$I2[seq_len(n)]))
+}
+
+# What the Baujat plot shows, worked out as baujat() does: how far each study is from the pooled result (its share of the
+# heterogeneity) and how much the result moves without it.
+pooled_baujat <- function(m, pooled) {
+  all <- if (pooled == "random") m$TE.random else m$TE.common
+  inf <- metainf(m, pooled = pooled)
+  n <- seq_along(m$TE)
+  x <- (m$TE - all)^2 / m$seTE^2
+  y <- (inf$TE[n] - all)^2 / inf$seTE[n]^2
+  list(studlab = as.character(m$studlab), x = as.numeric(x), y = as.numeric(y))
+}
+
+# The Galbraith (radial) plot: which studies lie outside its 95% lines around the common effect.
+pooled_galbraith <- function(m) {
+  x <- 1 / m$seTE; z <- m$TE / m$seTE; ok <- is.finite(x) & is.finite(z)
+  slope <- sum(x[ok] * z[ok]) / sum(x[ok]^2)
+  list(k = sum(ok), studlab = as.character(m$studlab), outside = ok & abs(z - slope * x) > qnorm(0.975))
+}
+
+# The L'Abbe plot: in how many studies the first group had the lower event rate, the higher one, or the same.
+pooled_labbe <- function(m) {
+  d <- m$event.e / m$n.e - m$event.c / m$n.c; d <- d[!is.na(d)]
+  list(k = length(d), lower = sum(d < 0), higher = sum(d > 0))
 }
 
 # Trial sequential analysis (RTSA). Reads the numbers the page explains.

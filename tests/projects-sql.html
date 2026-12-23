@@ -83,10 +83,10 @@ await step('pictures', async () => {
   check('visitors cannot call it', (await as(null, 'select public.figure_room()')).error, '42501');
 });
 await step('the types of a saved analysis', async () => {
-  const save = type => as(B, "insert into public.analyses (title, type, doc) values ('One', $1, '{}')", [type]), all = async () => { const out = []; for (const x of ['binary', 'netbin', 'netcont', 'unknown']) { const r = await save(x); out.push(r.error || r); } return out; };
-  check('network analyses can be saved, an unknown type cannot', await all(), [1, 1, 1, '23514']);
+  const save = type => as(B, "insert into public.analyses (title, type, doc) values ('One', $1, '{}')", [type]), all = async () => { const out = []; for (const x of ['binary', 'netbin', 'netcont', 'cor', 'rate', 'inc', 'unknown']) { const r = await save(x); out.push(r.error || r); } return out; };
+  check('every type of analysis can be saved, an unknown type cannot', await all(), [1, 1, 1, 1, 1, 1, '23514']);
   await db.exec("delete from public.analyses; alter table public.analyses drop constraint analyses_type_check, add constraint analyses_type_check check (type in ('binary', 'continuous', 'proportion', 'mean', 'generic'))");
-  await db.exec(await file('../supabase/schema.sql')); check('also in a database made earlier, once the script is run again', await all(), [1, 1, 1, '23514']);
+  await db.exec(await file('../supabase/schema.sql')); check('also in a database made earlier, once the script is run again', await all(), [1, 1, 1, 1, 1, 1, '23514']);
 });
 await step('deleting an account', async () => {
   await as(A, 'select public.delete_my_account()'); check('takes the projects with it', (await db.query('select count(*)::int n from public.projects where user_id = $1', [A])).rows[0].n, 0); check('and only those', (await db.query('select count(*)::int n from public.projects')).rows[0].n, 50);

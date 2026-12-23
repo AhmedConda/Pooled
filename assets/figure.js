@@ -1,7 +1,7 @@
 // Pooled: several outcomes in one figure. Each panel is a copy of an analysis (its table, model and axis);
 // the look is shared. The figure is drawn in R by forest_figure() (ggforest.js), with the patchwork package.
 import GGFOREST from './ggforest.js';
-import { SCENARIOS, THEMES, PLOT_DEFAULTS, withAuto, dataOf, dataFrameCode, modelCode, panelCode, panelScript, pageOf, KEEP_META8 } from './scenarios.js';
+import { SCENARIOS, THEMES, PLOT_DEFAULTS, withAuto, dataOf, dataFrameCode, modelCode, panelCode, panelScript, pageOf, perText, scaled, KEEP_META8 } from './scenarios.js';
 
 export const MAX = 8;
 export const AXIS = ['xlim_lo', 'xlim_hi', 'at', 'ref', 'sort'];
@@ -19,7 +19,7 @@ export function move(f, i, by) {
   [f.panels[i], f.panels[j]] = [f.panels[j], f.panels[i]]; return true;
 }
 // One x-axis only makes sense for results of the same nature: ratios with ratios, and otherwise the same measure.
-const kind = p => { const sm = p.model.sm; return ['OR', 'RR', 'HR', 'ROM'].includes(sm) ? 'ratio' : p.scn === 'proportion' ? 'proportion' : sm; };
+const kind = p => { const sm = p.model.sm; return ['OR', 'RR', 'HR', 'IRR', 'ROM'].includes(sm) ? 'ratio' : ['proportion', 'cor'].includes(p.scn) ? p.scn : scaled(sm) ? perText(p.scn, p.model, null) : sm; };
 export const canShare = panels => panels.length > 1 && new Set(panels.map(kind)).size === 1 && new Set(panels.map(p => String(p.axis?.ref ?? ''))).size === 1;
 
 // Under another theme on the page, the figure takes the ggplot2 look. The data shown, the decimals and the language stay as

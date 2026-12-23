@@ -16,6 +16,10 @@ function ref(scn, s) {
   if (scn === 'continuous') return `metacont(${col(3)}, ${col(1)}, ${col(2)}, ${col(6)}, ${col(4)}, ${col(5)}, studlab = ${col(0)}, ${common}${s.sm === 'SMD' ? ', method.smd = "Hedges"' : ''})`;
   if (scn === 'proportion') return `metaprop(${col(1)}, ${col(2)}, studlab = ${col(0)}, method = "${s.method}", sm = "${s.sm}", ${s.method === 'GLMM' ? '' : `method.tau = "${s.method_tau}", `}method.random.ci = "${s.hk ? 'HK' : 'classic'}", common = ${s.common ? 'TRUE' : 'FALSE'}, random = TRUE, prediction = TRUE)`;
   if (scn === 'mean') return `metamean(${col(3)}, ${col(1)}, ${col(2)}, studlab = ${col(0)}, ${common})`;
+  if (scn === 'cor') return `metacor(${col(1)}, ${col(2)}, studlab = ${col(0)}, ${common})`;
+  const fine = (s.hk ? ', adhoc.hakn.ci = "ci"' : '') + (['IR', 'IRS', 'IRD'].includes(s.sm) ? ', control = list(threshold = 1e-15, maxiter = 1000)' : '');   // rates per day are tiny numbers
+  if (scn === 'rate') return `metarate(${col(1)}, ${col(2)}, studlab = ${col(0)}, method = "Inverse", ${common}${fine})`;
+  if (scn === 'inc') return `metainc(${col(1)}, ${col(2)}, ${col(3)}, ${col(4)}, studlab = ${col(0)}, method = "${s.method}", ${common}${fine})${s.hk ? '\n    if (r$tau2 == 0) r <- update(r, method.random.ci = "classic")' : ''}`;   // Pooled's rule: no Hartung-Knapp when τ² is zero
   if (scn === 'generic') return `metagen(log(${col(1)}), lower = log(${col(2)}), upper = log(${col(3)}), studlab = ${col(0)}, ${common})`;
 }
 const cases = [];
@@ -26,6 +30,8 @@ for (const sm of ['MD', 'SMD']) for (const tau of ['REML', 'DL', 'PM']) for (con
 for (const [sm, method] of [['PLOGIT', 'GLMM'], ['PLOGIT', 'Inverse'], ['PFT', 'Inverse'], ['PRAW', 'Inverse']]) for (const hk of [false, true]) cases.push(['proportion', { ...base('proportion'), sm, method, hk }]);
 for (const sm of ['MRAW', 'MLN']) for (const tau of ['REML', 'DL']) cases.push(['mean', { ...base('mean'), sm, method_tau: tau }]);
 for (const tau of ['REML', 'DL', 'SJ']) for (const hk of [false, true]) cases.push(['generic', { ...base('generic'), method_tau: tau, hk }]);
+for (const [scn, sm, methods] of [['cor', 'ZCOR', ['']], ['cor', 'COR', ['']], ['rate', 'IRLN', ['']], ['rate', 'IRS', ['']], ['rate', 'IR', ['']], ['inc', 'IRR', ['MH', 'Inverse']], ['inc', 'IRD', ['MH', 'Inverse']]])
+  for (const method of methods) for (const tau of ['REML', 'DL']) for (const hk of [false, true]) cases.push([scn, { ...base(scn), sm, method, method_tau: tau, hk }]);
 // one common-only case per pairwise type (networks are checked separately below)
 for (const scn of Object.keys(SCENARIOS).filter(k => !SCENARIOS[k].network)) cases.push([scn, { ...base(scn), random: false }]);
 // Network meta-analysis: Pooled's netmeta call and its exported script, against pairwise() + netmeta() written by hand.

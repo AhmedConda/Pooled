@@ -115,7 +115,8 @@ await step('a sheet against a Pooled table', async () => {
 await step('the table of an analysis', async () => {
   const { colsOf, SCENARIOS } = await load('scenarios.js'), of = k => SCENARIOS[k].example.rows.map(r => Object.fromEntries(SCENARIOS[k].cols.map((c, i) => [c.key, r[i]]))), id = s => s, dict = d => s => d[s] ?? s;
   const s = S.dataSheet(colsOf('binary', {}), [...of('binary'), { studlab: '', 'event.e': '' }], id); check('as a sheet, without its empty rows', [s.rows.slice(0, 2), s.rows.length, S.layout(s).cols[1].name], [[['Study', 'Intervention', 'Intervention', 'Control', 'Control'], ['', 'Events', 'Total', 'Events', 'Total']], of('binary').length + 2, 'Intervention · Events']);
-  const two = Object.keys(SCENARIOS).filter(k => SCENARIOS[k].cols.some(c => c.key.endsWith('.e'))); check('both kinds with two groups are tried', two.length, 2);
+  const two = Object.keys(SCENARIOS).filter(k => SCENARIOS[k].cols.some(c => c.key.endsWith('.e')) && k !== 'inc');   // the extraction table has no rates
+  check('both kinds with two groups are tried', two.length, 2);
   for (const [l, f] of [['English', id], ['Turkish', dict(tr)], ['Arabic', dict(ar)]]) check(`read as a Pooled table too, in ${l}`, two.map(k => { const r = readSheet(S.asText(S.dataSheet(colsOf(k, {}), of(k), f))); return [k, r.kind, r.rows?.length, Object.keys(r.rows?.[0]?.cells[1] || {}).length]; }), two.map(k => [k, 'outcomes', of(k).length, SCENARIOS[k].cols.filter(c => c.key.endsWith('.c')).length]));
   check('every kind keeps all its studies', Object.keys(SCENARIOS).filter(k => S.layout(S.dataSheet(colsOf(k, {}), of(k), id)).items.length !== of(k).length), []);
 });

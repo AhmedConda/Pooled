@@ -67,6 +67,34 @@ export const SCENARIOS = {
       ],
     },
   },
+  inc: {
+    name: 'Two groups, rates',
+    short: 'Events and time at risk in two arms',
+    fn: 'metainc',
+    cols: [
+      { key: 'studlab', label: 'Study', type: 'text' },
+      { key: 'event.e', label: 'Events (exp.)', type: 'int' },
+      { key: 'time.e', label: 'Time (exp.)', type: 'num' },
+      { key: 'event.c', label: 'Events (ctrl)', type: 'int' },
+      { key: 'time.c', label: 'Time (ctrl)', type: 'num' },
+    ],
+    sm: [['IRR', 'Incidence rate ratio'], ['IRD', 'Incidence rate difference']],
+    smDefault: 'IRR',
+    methods: [['MH', 'Mantel-Haenszel'], ['Inverse', 'Inverse variance']],
+    methodDefault: 'MH',
+    arms: true,
+    example: {
+      title: 'Bloodstream infections: anti-infective vs standard central venous catheters',
+      labels: { e: 'Anti-infective catheter', c: 'Standard catheter', xlab: 'Catheter-related bloodstream infection', unit: 'catheter days' }, per: 1000,
+      source: ['Niel-Weise et al., Journal of Hospital Infection 2008;69:114-123', 'https://doi.org/10.1016/j.jhin.2008.02.020'],
+      // As distributed with the metadat package (dat.nielweise2008).
+      rows: [
+        ['Bong 2003', 7, 1344, 11, 1988], ['Ciresi 1996', 8, 1600, 8, 1461], ['Hanna 2004', 3, 12012, 14, 10962],
+        ['Harter 2002', 6, 1536, 10, 1503], ['Jaeger 2001', 1, 370, 1, 483], ['Jaeger 2005', 1, 729, 8, 913],
+        ['Logghe 1997', 17, 6760, 15, 6840], ['Ostendorf 2005', 3, 1107, 7, 1015], ['Pemberton 1996', 2, 320, 3, 440],
+      ],
+    },
+  },
   proportion: {
     name: 'One group, proportions',
     short: 'Events / total in one arm',
@@ -113,6 +141,52 @@ export const SCENARIOS = {
         ['Fox 1973a', 36.24, 0.62, 1020], ['Fox 1973b', 36.1, 0.6, 72], ['Gommolin 2005', 36.4, 0.44, 150],
         ['Gommolin 2007', 36.3, 0.49, 167], ['Keilson 1985', 36.41, 0.42, 95], ['Lu 2009', 36.79, 0.2, 519],
         ['Marion 1991', 36.89, 0.25, 93], ['Nakamura 1997', 36.49, 0.47, 57], ['Salvosa 1971', 36.02, 0.61, 40],
+      ],
+    },
+  },
+  rate: {
+    name: 'One group, rates',
+    short: 'Events and time at risk in one arm',
+    fn: 'metarate',
+    cols: [
+      { key: 'studlab', label: 'Study', type: 'text' },
+      { key: 'event', label: 'Events', type: 'int' },
+      { key: 'time', label: 'Time at risk', type: 'num' },
+    ],
+    sm: [['IRLN', 'Log (default)'], ['IRS', 'Square root'], ['IR', 'Raw rates']],
+    smDefault: 'IRLN',
+    example: {
+      title: 'Bloodstream infections with standard central venous catheters',
+      labels: { xlab: 'Catheter-related bloodstream infection', unit: 'catheter days' }, per: 1000,
+      source: ['Niel-Weise et al., Journal of Hospital Infection 2008;69:114-123', 'https://doi.org/10.1016/j.jhin.2008.02.020'],
+      // The control groups of the trials below.
+      rows: [
+        ['Bong 2003', 11, 1988], ['Ciresi 1996', 8, 1461], ['Hanna 2004', 14, 10962], ['Harter 2002', 10, 1503], ['Jaeger 2001', 1, 483],
+        ['Jaeger 2005', 8, 913], ['Logghe 1997', 15, 6840], ['Ostendorf 2005', 7, 1015], ['Pemberton 1996', 3, 440],
+      ],
+    },
+  },
+  cor: {
+    name: 'Correlations',
+    short: 'A correlation (r) and N in each study',
+    fn: 'metacor',
+    cols: [
+      { key: 'studlab', label: 'Study', type: 'text' },
+      { key: 'cor', label: 'Correlation (r)', type: 'num' },
+      { key: 'n', label: 'N', type: 'int' },
+    ],
+    sm: [['ZCOR', 'Fisher’s z (default)'], ['COR', 'Untransformed correlations']],
+    smDefault: 'ZCOR',
+    example: {
+      title: 'Conscientiousness and taking medication as prescribed',
+      labels: { xlab: 'Conscientiousness and medication adherence' },
+      source: ['Molloy et al., Annals of Behavioral Medicine 2014;47:92-101', 'https://doi.org/10.1007/s12160-013-9524-4'],
+      // As distributed with the metadat package (dat.molloy2014).
+      rows: [
+        ['Axelsson 2009', 0.187, 109], ['Axelsson 2011', 0.162, 749], ['Bruce 2010', 0.34, 55], ['Christensen 1999', 0.32, 107],
+        ['Christensen & Smith 1995', 0.27, 72], ['Cohen 2004', 0, 65], ['Dobbels 2005', 0.175, 174], ['Ediger 2007', 0.05, 326],
+        ['Insel 2006', 0.26, 58], ['Jerant 2011', 0.01, 771], ['Moran 1997', -0.09, 56], ['O’Cleirigh 2007', 0.37, 91],
+        ['Penedo 2003', 0, 116], ['Quine 2012', 0.15, 537], ['Stilley 2004', 0.24, 158], ['Wiebe & Christensen 1997', 0.04, 65],
       ],
     },
   },
@@ -225,7 +299,17 @@ export const EXTRA_EXAMPLE = {
   proportion: { subgroup: ['Europe', 'Asia', 'Asia', 'Europe', 'Europe', 'Europe', 'Europe'], cov: [2, 4, 12, 30, 44, 73, 138], sub: 'Region', covName: 'People infected' },
   mean: { subgroup: ['1990 onward', 'Before 1990', 'Before 1990', 'Before 1990', 'Before 1990', '1990 onward', '1990 onward', 'Before 1990', '1990 onward', '1990 onward', '1990 onward', 'Before 1990'], cov: [1993, 1977, 1981, 1973, 1973, 2005, 2007, 1985, 2009, 1991, 1997, 1971], sub: 'Publication period', covName: 'Publication year' },
   generic: { subgroup: ['Exendin-4', 'Human GLP-1', 'Human GLP-1', 'Exendin-4', 'Human GLP-1', 'Human GLP-1', 'Human GLP-1', 'Exendin-4'], cov: [2015, 2016, 2016, 2017, 2018, 2019, 2019, 2021], sub: 'Drug structure', covName: 'Publication year' },
+  cor: { subgroup: ['Cross-sectional', 'Cross-sectional', 'Prospective', 'Cross-sectional', 'Prospective', 'Prospective', 'Cross-sectional', 'Prospective', 'Prospective', 'Prospective', 'Prospective', 'Prospective', 'Cross-sectional', 'Prospective', 'Prospective', 'Prospective'], cov: [22, 53.59, 43.36, 41.7, 46.39, 41.2, 52.3, 41, 77, 78.6, 57.2, 37.9, 39.2, 69, 46.2, 56], sub: 'Study design', covName: 'Mean age (years)' },
+  rate: { subgroup: ['2000 onward', 'Before 2000', '2000 onward', '2000 onward', '2000 onward', '2000 onward', 'Before 2000', '2000 onward', 'Before 2000'], cov: [2003, 1996, 2004, 2002, 2001, 2005, 1997, 2005, 1996], sub: 'Publication period', covName: 'Publication year' },
+  inc: { subgroup: ['2000 onward', 'Before 2000', '2000 onward', '2000 onward', '2000 onward', '2000 onward', 'Before 2000', '2000 onward', 'Before 2000'], cov: [2003, 1996, 2004, 2002, 2001, 2005, 1997, 2005, 1996], sub: 'Publication period', covName: 'Publication year' },
 };
+// Rates are shown for a round amount of time, such as 4.3 per 1,000 catheter days, instead of 0.0043 per day.
+export const PER = [1, 100, 1000, 10000, 100000];
+export const RATES = new Set(['IRLN', 'IRS', 'IR']);
+export const CORS = new Set(['ZCOR', 'COR']);
+export const scaled = sm => RATES.has(sm) || sm === 'IRD';
+export const perOf = st => (scaled(st.sm) && PER.includes(+st.per) ? +st.per : 1);
+const unitOf = (st, usual = 'person-years') => (st.labels?.unit || '').trim() || usual;
 // The columns of a data type's table, with the extra ones its model has switched on.
 export function colsOf(scn, m) {
   const S = SCENARIOS[scn];
@@ -233,7 +317,7 @@ export function colsOf(scn, m) {
   return [...S.cols, ...(m?.use_sub ? [EXTRA_COLS.subgroup] : []), ...(m?.use_cov ? [EXTRA_COLS.cov] : [])];
 }
 
-export const RATIO = new Set(['OR', 'RR', 'HR', 'PLN', 'MLN', 'ROM']);
+export const RATIO = new Set(['OR', 'RR', 'HR', 'IRR', 'PLN', 'MLN', 'ROM']);
 
 // netmeta offers these three τ² estimators.
 export const NET_TAU = [
@@ -303,6 +387,9 @@ export const PLOT_DEFAULTS = {
   tf_contour: false, tf_studlab: false, tf_col: '#1b1d22', tf_col_fill: '#1b1d22', tf_pch: 21, tf_cex: 1.2, tf_text: 1,
   bub_col: '#8c1c24', bub_max: 5, bub_studlab: true, bub_labsize: 0.7, bub_pos: 2, bub_regline: true, bub_col_line: '#000000', bub_lwd: 1, bub_ref: true,
   bub_ylab: '', bub_text: 1, bub_xlim_lo: '', bub_xlim_hi: '', bub_ylim_lo: '', bub_ylim_hi: '',
+  bau_col: '#8c1c24', bau_pch: 21, bau_cex: 1.2, bau_names: 'most', bau_labsize: 0.8, bau_grid: true, bau_text: 1,
+  gal_col: '#8c1c24', gal_pch: 21, gal_cex: 1.2, gal_names: 'outside', gal_labsize: 0.8, gal_band: true, gal_text: 1,
+  lab_col: '#8c1c24', lab_cex: 1, lab_studlab: false, lab_labsize: 0.8, lab_col_line: '#000000', lab_lwd: 1.5, lab_ref: true, lab_text: 1,
   tsa_col_z: '#000000', tsa_col_bound: '#ff0000', tsa_col_naive: '#006400', tsa_lwd: 0.25, tsa_text: 1, tsa_head: true, tsa_note: true,
 };
 
@@ -331,7 +418,7 @@ export function relayout(p, layout) {
   return out;
 }
 // What a theme never touches: the data in the plots, your axis and your own R code. It changes only how they look.
-const DATA_KEYS = /^(funnel_|export_|loo_|cum_|tf_|bub_|tsa_|plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/;
+const DATA_KEYS = /^(funnel_|export_|loo_|cum_|tf_|bub_|bau_|gal_|lab_|tsa_|plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/;
 export const dataOf = p => Object.fromEntries(Object.entries(p).filter(([k]) => /^(plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/.test(k)));
 export function applyTheme(p, key) {
   const keep = Object.fromEntries(Object.entries(p).filter(([k]) => DATA_KEYS.test(k))), look = THEMES[key].plot || {};
@@ -382,12 +469,13 @@ export function moreLook(p) {
   return {
     ...Object.fromEntries(Object.entries(CUM_FROM_FOREST).map(([c, f]) => [c, p[f]])), tf_col: p.funnel_col, tf_col_fill: p.funnel_col,
     bub_col: pg ? p.col_diamond : d.bub_col, bub_col_line: pg ? pg.ink : d.bub_col_line,
+    ...Object.fromEntries(['bau_col', 'gal_col', 'lab_col'].map(k => [k, pg ? p.col_diamond : d[k]])), lab_col_line: pg ? pg.ink : d.lab_col_line,
     tsa_col_z: pg ? pg.ink : d.tsa_col_z, tsa_col_bound: pg ? p.col_diamond : d.tsa_col_bound, tsa_col_naive: pg ? pg.mute : d.tsa_col_naive,
   };
 }
 
 // A colour still at its start, chosen for a white page, takes the theme's on another one.
-const onTheme = (p, pg) => (pg ? { ...p, ...Object.fromEntries(Object.entries(moreLook(p)).filter(([k]) => /^(bub|tsa)_/.test(k) && p[k] === PLOT_DEFAULTS[k])) } : p);
+const onTheme = (p, pg) => (pg ? { ...p, ...Object.fromEntries(Object.entries(moreLook(p)).filter(([k]) => /^(bub|bau|gal|lab|tsa)_/.test(k) && p[k] === PLOT_DEFAULTS[k])) } : p);
 
 // --- Plot language ----------------------------------------------------------
 // The words meta draws in the plots, for the plot language the user picks.
@@ -395,7 +483,7 @@ const onTheme = (p, pg) => (pg ? { ...p, ...Object.fromEntries(Object.entries(mo
 export const PLOT_LANGS = [['en', 'English'], ['tr', 'Türkçe'], ['ar', 'العربية']];
 const PT = {
   tr: {
-    study: 'Çalışma', source: 'Kaynak', events: 'Olay', total: 'Toplam', mean: 'Ortalama', sd: 'SS',
+    study: 'Çalışma', source: 'Kaynak', events: 'Olay', total: 'Toplam', time: 'Süre', cor: 'Korelasyon', rate: 'Hız', per: '{n} {unit} başına {what}', unit: 'kişi-yılı', mean: 'Ortalama', sd: 'SS',
     ci: '%95 GA', cipi: '%95 GA/TA', weight: 'Ağırlık', wC: 'Ağırlık\n(ortak)', wR: 'Ağırlık\n(rastgele)',
     exp: 'Deney', ctrl: 'Kontrol', common: 'Ortak etki modeli', random: 'Rastgele etkiler modeli', subgroups: 'Alt gruplar arasındaki fark testi', predict: 'Tahmin aralığı',
     het: 'Heterojenite: ', none: 'uygulanamaz', overall: 'Genel etki testi: ', overallC: 'Genel etki testi (ortak etki): ', overallR: 'Genel etki testi (rastgele etkiler): ',
@@ -403,13 +491,13 @@ const PT = {
     totCI: 'Toplam (%95 GA)', totCCI: 'Toplam (ortak etki, %95 GA)', totRCI: 'Toplam (rastgele etkiler, %95 GA)',
     pval: 'P değeri', se: 'Standart hata', omitting: 'Hariç: ', loo: 'Birini dışarıda bırakma', adding: 'Eklenen: ', cum: 'Kümülatif meta-analiz', prop: 'Oran',
     fixed: 'Sabit', rnd: 'Rastgele', fixrnd: 'Sabit + Rastgele',
-    sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı' },
-    funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama' },
-    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi testi ({test})', 'Huni grafiği asimetrisi testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik', 'Huni grafiği asimetrisi testi yok: odds oranları için geliştirilen testler her gruptaki olay sayısını gerektirir.', 'Orman grafiği (kaydetmek için önce pdf("forest.pdf", width = 11, height = 7) açın, ardından dev.off() çalıştırın)'],
-    names: { binary: 'İki grup, olaylar', continuous: 'İki grup, ortalamalar', proportion: 'Tek grup, oranlar', mean: 'Tek grup, ortalamalar', generic: 'Makalelerden oranlar' },
+    sm: { OR: 'Odds oranı', RR: 'Risk oranı', RD: 'Risk farkı', MD: 'Ortalama fark', SMD: 'Standartlaştırılmış ortalama fark', HR: 'Hazard oranı', IRR: 'İnsidans hızı oranı', IRD: 'İnsidans hızı farkı' },
+    funnel: { PLOGIT: 'Logit dönüşümlü oran', PFT: 'Freeman-Tukey dönüşümlü oran', PAS: 'Arksinüs dönüşümlü oran', PLN: 'Log dönüşümlü oran', PRAW: 'Oran', MRAW: 'Ortalama', MLN: 'Log dönüşümlü ortalama', ZCOR: 'Fisher z dönüşümlü korelasyon', COR: 'Korelasyon', IRLN: 'Log dönüşümlü hız', IRS: 'Karekök dönüşümlü hız', IR: 'Hız' },
+    script: ['Pooled tarafından {date} tarihinde yazılan meta-analiz betiği', '{name}: meta paketinden {fn}(){ver}', 'Aynı sonuçları ve grafikleri almak için R veya RStudio’da çalıştırın.', 'bir kez', 'Orman grafiği (dosyaya kaydetmek için filename = "forest.pdf" ekleyin)', 'Huni grafiği', 'Huni grafiği asimetrisi testi ({test})', 'Huni grafiği asimetrisi testi en az 10 çalışma gerektirir (sizde {k} var), bu yüzden çalıştırılmadı.', 'Birini dışarıda bırakma duyarlılık analizi', 'ggplot2 ile orman grafiği: önce fonksiyon, sonra grafik', 'Huni grafiği asimetrisi testi yok: odds oranları için geliştirilen testler her gruptaki olay sayısını gerektirir.', 'Orman grafiği (kaydetmek için önce pdf("forest.pdf", width = 11, height = 7) açın, ardından dev.off() çalıştırın)', 'Huni grafiği asimetrisi testi yok: dönüştürülmemiş bir korelasyonun standart hatası korelasyonun kendisine bağlıdır.'],
+    names: { binary: 'İki grup, olaylar', continuous: 'İki grup, ortalamalar', proportion: 'Tek grup, oranlar', mean: 'Tek grup, ortalamalar', generic: 'Makalelerden oranlar', cor: 'Korelasyonlar', rate: 'Tek grup, hızlar', inc: 'İki grup, hızlar' },
   },
   ar: {
-    study: 'الدراسة', source: 'المصدر', events: 'الأحداث', total: 'المجموع', mean: 'المتوسط', sd: 'الانحراف المعياري',
+    study: 'الدراسة', source: 'المصدر', events: 'الأحداث', total: 'المجموع', time: 'الزمن', cor: 'الارتباط', rate: 'المعدل', per: '{what} لكل {n} {unit}', unit: 'سنة-شخص', mean: 'المتوسط', sd: 'الانحراف المعياري',
     ci: 'فترة الثقة 95%', cipi: 'فترة الثقة/التنبؤ 95%', weight: 'الوزن', wC: 'الوزن\n(المشترك)', wR: 'الوزن\n(العشوائي)',
     exp: 'التجريبية', ctrl: 'الضابطة', common: 'نموذج التأثير المشترك', random: 'نموذج التأثيرات العشوائية', subgroups: 'اختبار الفرق بين المجموعات الفرعية', predict: 'فترة التنبؤ',
     het: 'عدم التجانس: ', none: 'لا ينطبق', overall: 'اختبار التأثير الكلي: ', overallC: 'اختبار التأثير الكلي (المشترك): ', overallR: 'اختبار التأثير الكلي (العشوائي): ',
@@ -417,26 +505,35 @@ const PT = {
     totCI: 'المجموع (فترة الثقة 95%)', totCCI: 'المجموع (المشترك، فترة الثقة 95%)', totRCI: 'المجموع (العشوائي، فترة الثقة 95%)',
     pval: 'القيمة الاحتمالية', se: 'الخطأ المعياري', omitting: 'باستثناء ', loo: 'حذف دراسة في كل مرة', adding: 'بإضافة ', cum: 'التحليل التلوي التراكمي', prop: 'النسبة',
     fixed: 'ثابت', rnd: 'عشوائي', fixrnd: 'ثابت + عشوائي',
-    sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر' },
-    funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي' },
-    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار عدم تماثل مخطط القمع ({test})', 'يحتاج اختبار عدم تماثل مخطط القمع إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم', 'لا يوجد اختبار لعدم تماثل مخطط القمع: الاختبارات المصمَّمة لنسب الأرجحية تحتاج إلى عدد الأحداث في كل مجموعة.', 'مخطط الغابة (لحفظه افتح أولًا pdf("forest.pdf", width = 11, height = 7) ثم شغّل dev.off() بعده)'],
-    names: { binary: 'مجموعتان، أحداث', continuous: 'مجموعتان، متوسطات', proportion: 'مجموعة واحدة، نسب', mean: 'مجموعة واحدة، متوسطات', generic: 'نسب من الأبحاث' },
+    sm: { OR: 'نسبة الأرجحية', RR: 'نسبة الخطر', RD: 'فرق الخطر', MD: 'فرق المتوسطات', SMD: 'الفرق المعياري بين المتوسطات', HR: 'نسبة المخاطر', IRR: 'نسبة معدلات الحدوث', IRD: 'فرق معدلات الحدوث' },
+    funnel: { PLOGIT: 'النسبة بتحويل اللوجيت', PFT: 'النسبة بتحويل فريمان-توكي', PAS: 'النسبة بتحويل الجيب العكسي', PLN: 'النسبة بالتحويل اللوغاريتمي', PRAW: 'النسبة', MRAW: 'المتوسط', MLN: 'المتوسط بالتحويل اللوغاريتمي', ZCOR: 'الارتباط بتحويل فيشر z', COR: 'الارتباط', IRLN: 'المعدل بالتحويل اللوغاريتمي', IRS: 'المعدل بتحويل الجذر التربيعي', IR: 'المعدل' },
+    script: ['نص تحليل تلوي كتبه Pooled بتاريخ {date}', '{name}: الدالة {fn}() من حزمة meta{ver}', 'شغّله في R أو RStudio للحصول على النتائج والرسوم نفسها.', 'مرة واحدة', 'مخطط الغابة (أضف filename = "forest.pdf" لحفظه في ملف)', 'مخطط القمع', 'اختبار عدم تماثل مخطط القمع ({test})', 'يحتاج اختبار عدم تماثل مخطط القمع إلى 10 دراسات على الأقل (لديك {k})، لذا لم يُشغَّل.', 'تحليل الحساسية بحذف دراسة في كل مرة', 'مخطط الغابة باستخدام ggplot2: الدالة أولًا ثم الرسم', 'لا يوجد اختبار لعدم تماثل مخطط القمع: الاختبارات المصمَّمة لنسب الأرجحية تحتاج إلى عدد الأحداث في كل مجموعة.', 'مخطط الغابة (لحفظه افتح أولًا pdf("forest.pdf", width = 11, height = 7) ثم شغّل dev.off() بعده)', 'لا يوجد اختبار لعدم تماثل مخطط القمع: الخطأ المعياري للارتباط غير المحوَّل يعتمد على الارتباط نفسه.'],
+    names: { binary: 'مجموعتان، أحداث', continuous: 'مجموعتان، متوسطات', proportion: 'مجموعة واحدة، نسب', mean: 'مجموعة واحدة، متوسطات', generic: 'نسب من الأبحاث', cor: 'الارتباطات', rate: 'مجموعة واحدة، معدلات', inc: 'مجموعتان، معدلات' },
   },
 };
 const plotText = p => PT[p?.plot_lang] || null;
 const PROP = new Set(['PLOGIT', 'PFT', 'PAS', 'PLN', 'PRAW']);
+// What one group or one correlation gives, named in the plots instead of the code of its transformation. Null for the rest.
+const plainName = (sm, L) => (PROP.has(sm) ? L?.prop || 'Proportion' : ['MRAW', 'MLN'].includes(sm) ? L?.mean || 'Mean' : CORS.has(sm) ? L?.cor || 'Correlation' : RATES.has(sm) ? L?.rate || 'Rate' : null);
+// "Rate per 1,000 catheter days". English writes the thousands with a comma; in Turkish and Arabic that would be a decimal.
+export function perText(what, st, L = plotText(st.plot)) {
+  const n = perOf(st), unit = unitOf(st, L?.unit);
+  return (L?.per || '{what} per {n} {unit}').replace(/\{(\w+)\}/g, (m, k) => ({ what, unit, n: L ? String(n) : n.toLocaleString('en') })[k]);
+}
 // The columns forest() draws for each data type and layout (checked against meta in tests).
+// The name of a rate, or of a difference between rates, with the time it is for.
+const rateName = (st, L = plotText(st.plot)) => perText(L?.sm[st.sm] || (st.sm === 'IRD' ? 'Rate difference' : plainName(st.sm, L)), st, L);
 // Which data the forest plot can show: its columns and the lines under it, for the "Data shown" settings.
-const ONE_GROUP = ['proportion', 'mean'];
+export const ONE_GROUP = ['proportion', 'mean', 'rate'];
 export function dataChoices(scn, st) {
-  const means = [['show_events', 'Mean'], ['show_sd', 'SD'], ['show_total', 'Total']], counts = [['show_events', 'Events'], ['show_total', 'Total']];
-  const raw = { binary: counts, proportion: counts, continuous: means, mean: means, generic: [['show_events', 'Effect as entered'], ['show_sd', 'Standard error']] }[scn] || [];
+  const means = [['show_events', 'Mean'], ['show_sd', 'SD'], ['show_total', 'Total']], counts = [['show_events', 'Events'], ['show_total', 'Total']], timed = [['show_events', 'Events'], ['show_total', 'Time']];
+  const raw = { binary: counts, proportion: counts, continuous: means, mean: means, generic: [['show_events', 'Effect as entered'], ['show_sd', 'Standard error']], cor: [['show_total', 'Total']], rate: timed, inc: timed }[scn] || [];
   return {
     columns: [...raw, ['show_effect', 'Effect and confidence interval'], ...(scn === 'proportion' && st.method === 'GLMM' ? [] : [['show_wcol', 'Weight']])],
     lines: [['show_het', 'Heterogeneity line'], ...(ONE_GROUP.includes(scn) ? [] : [['test_overall', 'Test for overall effect']]), ...(st.use_sub ? [['show_subtest', 'Test for subgroup differences']] : [])],
   };
 }
-const COLUMN_OF = [['show_events', /^(event|mean|TE)/, 'events'], ['show_sd', /^(sd|seTE)/, 'sd'], ['show_total', /^n(\.|$)/, 'total'], ['show_effect', /^(effect|ci$)/, 'effect'], ['show_wcol', /^w\./, 'weight']];
+const COLUMN_OF = [['show_events', /^(event|mean|TE)/, 'events'], ['show_sd', /^(sd|seTE)/, 'sd'], ['show_total', /^(n|time)(\.|$)/, 'total'], ['show_effect', /^(effect|ci$)/, 'effect'], ['show_wcol', /^w\./, 'weight']];
 // The total comes last in its group, as in the data table. meta starts means with it, but for its RevMan layout.
 const TOTAL_FIRST = ['continuous', 'mean'];
 export function forestCols(scn, st) {
@@ -445,7 +542,7 @@ export function forestCols(scn, st) {
 }
 function everyCol(scn, st) {
   const lay = st.plot?.layout || 'meta';
-  const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], proportion: ['event.e', 'n.e'], mean: ['mean.e', 'sd.e', 'n.e'], generic: ['TE', 'seTE'] }[scn];
+  const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], proportion: ['event.e', 'n.e'], mean: ['mean.e', 'sd.e', 'n.e'], generic: ['TE', 'seTE'], cor: ['n.e'], rate: ['event.e', 'time.e'], inc: ['event.e', 'time.e', 'event.c', 'time.c'] }[scn];
   const w = scn === 'proportion' && st.method === 'GLMM' ? [] : [...(st.common ? ['w.common'] : []), ...(st.random ? ['w.random'] : [])];
   if (lay === 'JAMA') return { left: ['studlab', ...data, ...w, 'effect.ci'], right: [] };
   if (lay === 'RevMan5') return { left: ['studlab', ...data, ...w, 'effect.ci'], right: [] };
@@ -453,7 +550,7 @@ function everyCol(scn, st) {
 }
 const rVec = labs => (labs.some(x => x != null) ? `c(${labs.map(x => (x == null ? 'NA' : rStr(x))).join(', ')})` : null);
 // The effect in JAMA's words, such as "MD (95% CI)".
-const jamaEffect = st => { const L = plotText(st.plot), sm = st.sm; return `${PROP.has(sm) ? L?.prop || 'Proportion' : ['MRAW', 'MLN'].includes(sm) ? L?.mean || 'Mean' : sm} (${L?.ci || '95% CI'})`; };
+const jamaEffect = st => { const L = plotText(st.plot), sm = st.sm; const name = plainName(sm, L) || sm; return `${scaled(sm) ? perText(name, st) : name} (${L?.ci || '95% CI'})`; };
 // forest() does not make room for a group name longer than its columns: it runs into the next name. Spaces before the first
 // heading under it do. (Widths in ems.) Gives each column whose heading changes its new one.
 function roomForNames(scn, st, cols, lab) {
@@ -461,7 +558,7 @@ function roomForNames(scn, st, cols, lab) {
   if (!SCENARIOS[scn].arms) return out;
   for (const g of ['e', 'c']) {
     const own = cols.filter(c => c.endsWith(`.${g}`)); if (!own.length) continue;
-    const name = st.labels?.[g] || L?.[g === 'e' ? 'exp' : 'ctrl'] || (g === 'e' ? 'Experimental' : 'Control'), head = c => lab(c) || { event: 'Events', n: 'Total', mean: 'Mean', sd: 'SD' }[c.split('.')[0]];
+    const name = st.labels?.[g] || L?.[g === 'e' ? 'exp' : 'ctrl'] || (g === 'e' ? 'Experimental' : 'Control'), head = c => lab(c) || { event: 'Events', n: 'Total', time: 'Time', mean: 'Mean', sd: 'SD' }[c.split('.')[0]];
     const short = em(name) + 0.7 - own.reduce((n, c) => n + em(head(c)), 0) - 0.45 * (own.length - 1);
     if (short > 0) out[own[0]] = ' '.repeat(Math.ceil(short / 0.25)) + head(own[0]);
   }
@@ -470,26 +567,31 @@ function roomForNames(scn, st, cols, lab) {
 const ownCols = p => /\b(left|right)(cols|labs)\b/.test(p.extra || '');
 function forestLangArgs(scn, st) {
   const p = st.plot, L = plotText(p);
-  if (!L) {   // English: meta's own words, but room for long group names, and "Mean" for its code MRAW
-    if (ownCols(p)) return [];
-    const { left, right } = forestCols(scn, st), room = roomForNames(scn, st, left, () => null), named = c => room[c] ?? (scn !== 'mean' ? null : c === 'effect' ? 'Mean' : c === 'effect.ci' && p.layout === 'JAMA' ? jamaEffect(st) : null);
-    return [['left', left], ['right', right]].map(([side, cols]) => [side, rVec(cols.map(named))]).filter(x => x[1]).map(([side, v]) => `${side}labs = ${v}`);
+  const both = st.common && st.random, method = { MH: 'MH', Peto: 'Peto', GLMM: 'GLMM' }[st.method] || 'IV';
+  // For rates, how much time they are for. meta breaks this over too many lines for some words, and then stops.
+  const rate = scaled(st.sm) ? rateName(st) : null, head = rate && `${rate}\n${method}, ${both ? 'Fixed + Random' : st.random ? 'Random' : 'Fixed'}, 95% CI`;
+  if (!L) {   // English: meta's own words, but room for long group names, and "Mean" and the like for its codes
+    const own = [];
+    if (rate && !st.labels?.smlab && p.layout !== 'JAMA') own.push(`smlab = ${rStr(p.layout === 'RevMan5' ? head : rate)}`);
+    if (ownCols(p)) return own;
+    const name = ['mean', 'cor', 'rate'].includes(scn) ? plainName(st.sm) : null;
+    const { left, right } = forestCols(scn, st), room = roomForNames(scn, st, left, () => null), named = c => room[c] ?? (c === 'effect' ? name : c !== 'effect.ci' ? null : p.layout === 'JAMA' ? (name || rate ? jamaEffect(st) : null) : head);
+    return [...[['left', left], ['right', right]].map(([side, cols]) => [side, rVec(cols.map(named))]).filter(x => x[1]).map(([side, v]) => `${side}labs = ${v}`), ...own];
   }
-  const a = [], lay = p.layout, both = st.common && st.random, sm = st.sm;
-  const smName = PROP.has(sm) ? L.prop : L.sm[sm];
-  const abbr = PROP.has(sm) ? L.prop : (['MRAW', 'MLN'].includes(sm) ? L.mean : sm);
-  const method = { MH: 'MH', Peto: 'Peto', GLMM: 'GLMM' }[st.method] || 'IV';
+  const a = [], lay = p.layout, sm = st.sm;
+  const smName = rate || (PROP.has(sm) ? L.prop : CORS.has(sm) ? L.cor : L.sm[sm]);
   const revHead = smName ? `${smName}\n${method}, ${both ? L.fixrnd : st.random ? L.rnd : L.fixed}, ${L.ci}` : null;
   const lab = c => {
     if (c === 'studlab') return lay === 'JAMA' ? L.source : L.study;
     if (/^event/.test(c)) return L.events;
     if (/^n(\.|$)/.test(c)) return L.total;
+    if (/^time/.test(c)) return L.time;
     if (/^mean/.test(c)) return L.mean;
     if (/^sd/.test(c)) return L.sd;
     if (c === 'ci') return L.ci;
     if (c === 'w.common') return both ? L.wC : L.weight;
     if (c === 'w.random') return both ? L.wR : L.weight;
-    if (c === 'effect') return PROP.has(sm) ? L.prop : null;
+    if (c === 'effect') return PROP.has(sm) || CORS.has(sm) || RATES.has(sm) ? plainName(sm, L) : null;
     if (c === 'effect.ci') return lay === 'JAMA' ? jamaEffect(st) : revHead;
     return null;
   };
@@ -539,9 +641,17 @@ export const KEEP_META8 = 'if (packageVersion("meta") >= "9.0") settings.meta("m
 // standard error (Cochrane Handbook 13.3.4.4). Harbord's needs event counts, so ready-made odds ratios get no test.
 export function biasMethod(scn, sm) {
   if (sm === 'OR') return scn === 'binary' ? 'Harbord' : null;
+  if (sm === 'COR') return null;   // the standard error of a correlation depends on the correlation, unless it is transformed
   return sm === 'SMD' ? 'Pustejovsky' : 'Egger';
 }
 
+// Events per day are numbers such as 0.004, and their variance between studies is far smaller than the 0.00001 at which R
+// stops looking for it. Rates that are pooled as they are therefore need a finer search, or the result would depend on the unit of time.
+export const RAW_RATES = new Set(['IR', 'IRS', 'IRD']);
+const tinyCode = (scn, sm) => {
+  const rate = scn === 'inc' ? 'c((dat$event.e + 0.5) / dat$time.e, (dat$event.c + 0.5) / dat$time.c)' : '(dat$event + 0.5) / dat$time';
+  return `tiny <- 1e-8 * max(${rate})${sm === 'IRS' ? '' : '^2'}\n`;
+};
 export function modelCode(scn, st) {
   const S = SCENARIOS[scn];
   const a = [];
@@ -550,6 +660,9 @@ export function modelCode(scn, st) {
   if (scn === 'continuous') a.push('n.e, mean.e, sd.e, n.c, mean.c, sd.c');
   if (scn === 'proportion') a.push('event, n');
   if (scn === 'mean') a.push('n, mean, sd');
+  if (scn === 'cor') a.push('cor, n');
+  if (scn === 'rate') a.push('event, time');
+  if (scn === 'inc') a.push('event.e, time.e, event.c, time.c');
   if (scn === 'generic') a.push(rel ? 'TE = log(est), lower = log(lower), upper = log(upper)' : 'TE = est, lower = lower, upper = upper');
   a.push('studlab = studlab', 'data = dat', `sm = ${rStr(st.sm)}`);
   if (S.methods && st.method && st.method !== S.methodDefault) a.push(`method = ${rStr(st.method)}`);
@@ -563,6 +676,9 @@ export function modelCode(scn, st) {
     if (st.hk && !glmm) a.push('adhoc.hakn.ci = "ci"');   // never narrower than the classic interval, in subgroups too
   }
   if (scn === 'continuous' && st.sm === 'SMD') a.push('method.smd = "Hedges"');
+  const raw = st.random && RAW_RATES.has(st.sm);
+  if (raw) a.push('control = list(threshold = tiny, tol = tiny, maxiter = 1000)');
+  if (perOf(st) !== 1) a.push(`irscale = ${perOf(st).toFixed(0)}`, `irunit = ${rStr(unitOf(st))}`);
   const L = st.labels || {};
   if (S.arms) {
     if (L.e) a.push(`label.e = ${rStr(L.e)}`);
@@ -572,27 +688,27 @@ export function modelCode(scn, st) {
   if (L.right) a.push(`label.right = ${rStr(L.right)}`);
   if (st.use_sub) { a.push('subgroup = subgroup'); if (L.sub) a.push(`subgroup.name = ${rStr(L.sub)}`); }
   // Hartung-Knapp only with more than two studies and τ² above zero (Cochrane); otherwise the classic interval.
-  const hk = st.random && st.hk ? '\nif (m$k < 3 || m$tau2 < 1e-10) m <- update(m, method.random.ci = "classic")' : '';
-  return `m <- ${S.fn}(${a.join(',\n' + ' '.repeat(S.fn.length + 6))})${hk}`;
+  const hk = st.random && st.hk ? '\nif (m$k < 3 || m$tau2 < ' + (raw ? 'tiny' : '1e-10') + ') m <- update(m, method.random.ci = "classic")' : '';
+  return `${raw ? tinyCode(scn, st.sm) : ''}m <- ${S.fn}(${a.join(',\n' + ' '.repeat(S.fn.length + 6))})${hk}`;
 }
 
 const csv = s => String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
 
-const TABLE_WORDS = { study: 'study', events: 'events', total: 'total', mean: 'mean', sd: 'sd', weight: 'weight', weight_common: 'wC', weight_random: 'wR', exp: 'exp', ctrl: 'ctrl', het: 'het', none: 'none', overall: 'overall', overall_common: 'overallC', overall_random: 'overallR' };
+const TABLE_WORDS = { study: 'study', events: 'events', total: 'total', time: 'time', mean: 'mean', sd: 'sd', weight: 'weight', weight_common: 'wC', weight_random: 'wR', exp: 'exp', ctrl: 'ctrl', het: 'het', none: 'none', overall: 'overall', overall_common: 'overallC', overall_random: 'overallR' };
 // The same forest plot drawn with ggplot2, by forest_panel() in ggforest.js.
-const RATIO_AXIS = new Set(['OR', 'RR', 'HR', 'MLN', 'ROM']);
+const RATIO_AXIS = new Set(['OR', 'RR', 'HR', 'IRR', 'MLN', 'ROM']);
 // The axis settings of a plot (pre is '', loo_ or cum_) that R can draw. They stay when the data or the measure change,
 // and a ratio has a log axis: with limits or ticks at 0 or below, forest() stops with an error. A proportion lies between 0 and 1,
-// so limits beyond that were typed for something else.
+// a correlation between -1 and 1, and a rate is not below 0, so limits beyond that were typed for something else.
 const isNum = v => v !== '' && v != null && Number.isFinite(+v);
 export function axisOf(p, sm, pre = '') {
-  const lo = p[pre + 'xlim_lo'], hi = p[pre + 'xlim_hi'], ref = p[pre + 'ref'], at = csv(p[pre + 'at']), ratio = RATIO_AXIS.has(sm), fits = v => (ratio ? +v > 0 : !PROP.has(sm) || (+v >= 0 && +v <= 1));
+  const lo = p[pre + 'xlim_lo'], hi = p[pre + 'xlim_hi'], ref = p[pre + 'ref'], at = csv(p[pre + 'at']), ratio = RATIO_AXIS.has(sm), fits = v => (ratio ? +v > 0 : PROP.has(sm) ? +v >= 0 && +v <= 1 : CORS.has(sm) ? Math.abs(+v) <= 1 : !RATES.has(sm) || +v >= 0);
   const both = isNum(lo) && isNum(hi), given = [...(both ? [lo, hi] : []), ...at, ...(isNum(ref) ? [ref] : [])], ticks = at.filter(fits);
   return {
     xlim: both && +lo < +hi && fits(lo) && fits(hi) ? [+lo, +hi] : null,
     at: ticks.length > 1 ? ticks : null,
     ref: isNum(ref) && fits(ref) ? +ref : null,
-    unused: !given.every(fits) ? (ratio ? 'ratio' : 'proportion') : both && +lo >= +hi ? 'order' : '',
+    unused: !given.every(fits) ? (ratio ? 'ratio' : CORS.has(sm) ? 'correlation' : RATES.has(sm) ? 'rate' : 'proportion') : both && +lo >= +hi ? 'order' : '',
   };
 }
 export function panelCode(st, title = st.labels?.xlab, table = false) {
@@ -600,9 +716,10 @@ export function panelCode(st, title = st.labels?.xlab, table = false) {
   const set = (k, code) => { if (p[k] !== (GG[k] ?? PLOT_DEFAULTS[k])) a.push(code); };
   if (table) a.push('table = TRUE');
   if (title?.trim()) a.push(`title = ${rStr(title.trim())}`);
-  const one = PROP.has(sm) ? L?.prop : ['MRAW', 'MLN'].includes(sm) ? L?.mean : '';
+  const one = L && plainName(sm, L);
   if (one) a.push(`measure = ${rStr(one)}`);
   if (st.labels?.smlab) a.push(`xlab = ${rStr(st.labels.smlab)}`);
+  else if (scaled(sm)) a.push(`xlab = ${rStr(`${rateName(st)} (${L?.ci || '95% CI'})`)}`);
   else if (L && !one) a.push(`xlab = ${rStr(`${L.sm[sm] || sm} (${L.ci})`)}`);
   const order = { effect: 'm$TE', weight: st.random ? '-m$w.random' : '-m$w.common', se: 'm$seTE', name: 'm$studlab' }[p.sort];
   if (order) a.push(`order = ${order}`);
@@ -634,6 +751,7 @@ export function panelCode(st, title = st.labels?.xlab, table = false) {
 export function forestCode(st, obj = 'm', scn = st.scn) {
   if (st.plot.layout === 'ggplot' && obj === 'm') return panelCode(st, undefined, true);
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj], ax = axisOf(p, st.sm);
+  let first = '';   // sums that forest() writes for other data, but does not find in these models
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
   // Every layout shows the same data, but for the columns you leave out. JAMA's own has only the names and the results, no
@@ -641,9 +759,10 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   const hidden = COLUMN_OF.some(([k]) => p[k] === false), moved = TOTAL_FIRST.includes(scn) && p.layout !== 'RevMan5';
   if (obj === 'm' && scn && (p.layout === 'JAMA' || hidden || moved) && !ownCols(p)) {
     const { left, right } = forestCols(scn, st), name = c => (ONE_GROUP.includes(scn) ? c.replace(/\.e$/, '') : c);
+    if (scn === 'cor' && left.includes('n.e')) first = 'm$n.e <- m$n\n';
     a.push(`leftcols = ${rVec(left.map(name))}`); if (p.layout === 'meta' && hidden) a.push(`rightcols = ${rVec(right) || 'FALSE'}`);
     // The group names stand over the last column each group still has.
-    for (const g of ['e', 'c']) { const on = left.filter(c => c.endsWith(`.${g}`)).pop(); if (on && !ONE_GROUP.includes(scn) && (hidden || moved)) a.push(`label.${g}.attach = ${rStr(on)}`); }
+    for (const g of ['e', 'c']) { const on = left.filter(c => c.endsWith(`.${g}`)).pop(); if (on && SCENARIOS[scn].arms && (hidden || moved)) a.push(`label.${g}.attach = ${rStr(on)}`); }
   }
   // Settings you typed under "Extra arguments" win over the ones added here.
   const jama = p.layout === 'JAMA' && obj === 'm', typed = k => new RegExp(`\\b${k.replace('.', '\\.')}\\s*=`).test(p.extra || '');
@@ -659,7 +778,7 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (ax.xlim) a.push(`xlim = c(${ax.xlim.join(', ')})`);
   // JAMA's row lines run up to the plot, and forest() starts the plot at the widest interval: leave a margin between them.
   // (Not for ratios: with limits of its own, forest() prints them unrounded on a log axis.)
-  else if (jama && ['MD', 'SMD', 'RD', 'ASD'].includes(st.sm)) add('xlim', `xlim = c(-1, 1) * 1.08 * max(abs(c(m$lower, m$upper${st.prediction && st.random ? ', m$lower.predict, m$upper.predict' : ''})), na.rm = TRUE)`);
+  else if (jama && ['MD', 'SMD', 'RD', 'ASD', 'IRD'].includes(st.sm)) add('xlim', `xlim = c(-1, 1) * ${st.sm === 'IRD' ? perOf(st) * 1.08 : 1.08} * max(abs(c(m$lower, m$upper${st.prediction && st.random ? ', m$lower.predict, m$upper.predict' : ''})), na.rm = TRUE)`);
   if (ax.at) a.push(`at = c(${ax.at.join(', ')})`);
   if (ax.ref != null) a.push(`ref = ${ax.ref}`);
   if (p.font !== 'sans') a.push(`fontfamily = ${rStr(p.font)}`);
@@ -678,6 +797,8 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (st.prediction) set('col_predict', `col.predict = ${rStr(p.col_predict)}`);
   set('digits', `digits = ${p.digits}`);
   set('digits_pval', `digits.pval = ${p.digits_pval}`);
+  if (['rate', 'inc'].includes(scn)) add('pooled.times', 'pooled.times = TRUE');   // the sum under Time, as under Total for the other data
+  if (scn === 'rate' && st.use_sub && obj === 'm') first = 'm$time.e.w <- tapply(m$time, m$subgroup, sum)[m$subgroup.levels]\n';
   if (['continuous', 'mean'].includes(scn)) add('digits.sd', `digits.sd = ${p.digits}`);
   // With meta's small gap, a square or an interval at the edge of the plot touches the table.
   add('colgap.forest', `colgap.forest = "${+(+p.colgap + 0.4).toFixed(2)}cm"`);
@@ -685,7 +806,7 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (jama && st.prediction && st.random) add('calcwidth.predict', 'calcwidth.predict = TRUE');
   // With few columns, such as after leaving some out, the table is narrower than these lines: they go below the axis.
   // With a line under each subgroup too, the names get the room it needs. (Widths in letters, a little on the safe side.)
-  const WIDE = { event: 7, n: 6, mean: 7, sd: 6, TE: 8, seTE: 9, effect: 20, w: 8 };
+  const WIDE = { event: 7, n: 6, time: 6, mean: 7, sd: 6, TE: 8, seTE: 9, effect: 20, w: 8 };
   const narrow = obj === 'm' && scn && 20 + forestCols(scn, st).left.slice(1).reduce((n, c) => n + (WIDE[c.split('.')[0]] || 7), 0) < ({ RevMan5: 74, JAMA: 54 }[p.layout] || 44);
   if (narrow && st.use_sub && p.show_het) add('calcwidth.hetstat', 'calcwidth.hetstat = TRUE');
   if (narrow && !jama && (p.show_het || p.test_overall || (st.use_sub && p.show_subtest !== false))) add('addrows.below.overall', `addrows.below.overall = ${st.labels?.xlab ? 3 : 2}`);
@@ -695,13 +816,14 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (p.show_subtest === false && st.use_sub && obj === 'm') a.push('test.subgroup = FALSE');
   if (obj === 'm' && scn) a.push(...forestLangArgs(scn, st));
   if (p.extra && p.extra.trim()) a.push(p.extra.trim().replace(/^,|,$/g, ''));
-  return onPage(p, `forest(${a.join(',\n       ')})`);
+  return first + onPage(p, `forest(${a.join(',\n       ')})`);
 }
 
 const funnelLines = pg => [`col.common = ${rStr(pg.mute)}`, `col.random = ${rStr(pg.mute)}`, `col.ref = ${rStr(pg.mute)}`];
 const contours = pg => ['contour = c(0.9, 0.95, 0.99)', `col.contour = ${pg ? rVec([0.24, 0.15, 0.07].map(x => over(pg.paper, pg.mute, x))) : 'c("#d9d3c7", "#e7e2d8", "#f3f0ea")'}`];
 function funnelWords(st) {
-  const L = plotText(st.plot), x = st.labels?.xlab || (L && (L.funnel[st.sm] || L.sm[st.sm]));
+  const L = plotText(st.plot), scale = RATES.has(st.sm) || CORS.has(st.sm) || st.sm === 'IRD' ? L?.funnel[st.sm] || L?.sm[st.sm] || { ZCOR: 'Fisher’s z', COR: 'Correlation', IRLN: 'Log rate', IRS: 'Square root of the rate', IR: 'Rate', IRD: 'Rate difference' }[st.sm] : '';
+  const x = st.labels?.xlab ? st.labels.xlab + (scale && ` (${scale})`) : scale || (L && (L.funnel[st.sm] || L.sm[st.sm]));
   return [...(x ? [`xlab = ${rStr(x)}`] : []), ...(L ? [`ylab = ${rStr(L.se)}`] : [])];
 }
 export function funnelCode(st) {
@@ -727,18 +849,20 @@ export function looCode(st) {
   return `m.inf <- metainf(m, pooled = "${pooled}"${sv ? `, sortvar = ${sv}` : ''})`;
 }
 
-export const looHasP = st => !['proportion', 'mean'].includes(st.scn);
+export const looHasP = st => !ONE_GROUP.includes(st.scn);
 // Leave-one-out and cumulative results are drawn by the same forest(), with settings of their own (loo_, cum_).
 function resultsForestCode(st, pre, obj, word, title) {
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj], ax = axisOf(p, st.sm, pre), v = k => p[pre + k];
   const set = (k, code) => { if (v(k) !== d[pre + k] && v(k) !== '' && v(k) != null) a.push(code); };
-  if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
+  const under = [st.labels?.xlab, scaled(st.sm) ? rateName(st) : ''].filter(Boolean).join('\n');   // the title over the plot does not say what the rates are for
+  if (under) a.push(`xlab = ${rStr(under)}`);
   if (v('smlab') && v('smlab').trim()) a.push(`smlab = ${rStr(v('smlab').trim())}`);
   // metainf() and metacum() have no p value column for one-group data (no null hypothesis to test).
   const cols = looHasP(st) ? ['pval', 'tau2', 'tau', 'I2'] : ['tau2', 'tau', 'I2'];
   const extra = cols.filter(c => v('show_' + c) !== false);
   if (extra.length < cols.length) a.push(`rightcols = c(${['effect', 'ci', ...extra].map(rStr).join(', ')})`);
   if (st.prediction && v('prediction') === false) a.push('prediction = FALSE');
+  if (perOf(st) !== 1) a.push(`irscale = ${perOf(st).toFixed(0)}`);   // it is not taken over from the model
   if (v('type') === 'diamond') a.push('type = "diamond"');
   if (ax.xlim) a.push(`xlim = c(${ax.xlim.join(', ')})`);
   if (ax.at) a.push(`at = c(${ax.at.join(', ')})`);
@@ -750,20 +874,22 @@ function resultsForestCode(st, pre, obj, word, title) {
   set('lwd', `lwd = ${v('lwd')}`);
   set('spacing', `spacing = ${v('spacing')}`);
   set('plotwidth', `plotwidth = "${v('plotwidth')}cm"`);
+  if (CORS.has(st.sm)) a.push('colgap.forest.right = "0.8cm"');   // the heading Correlation is longer than its numbers
   set('col_bg', `col.bg = ${rStr(v('col_bg'))}`);
   set('col_border', `col.border = ${rStr(v('col_border'))}`);
   set('col', `col = ${rStr(v('col'))}`);
   set('col_diamond', `col.diamond = ${rStr(v('col_diamond'))}`);
   set('col_diamond_lines', `col.diamond.lines = ${rStr(v('col_diamond_lines'))}`);
   if (v('col_predict') !== d[pre + 'col_predict']) a.push(`col.predict = ${rStr(v('col_predict'))}`, `col.predict.lines = ${rStr(v('col_predict'))}`, `col.bg.predict = ${rStr(v('col_predict'))}`, `col.border.predict = ${rStr(v('col_predict'))}`);
-  const L = plotText(p);
+  const L = plotText(p), named = CORS.has(st.sm) || RATES.has(st.sm) || PROP.has(st.sm) ? plainName(st.sm, L) : null, own = /\b(left|right)(cols|labs)\b/.test(v('extra') || '');
   let words = '';
+  if (!L && !PROP.has(st.sm) && named && !own) a.push(`rightlabs = ${rVec(['effect', 'ci', ...extra].map(c => (c === 'effect' ? named : null)))}`);
   if (L) {
     // metainf() names each row "Omitting <study>" and metacum() "Adding <study>"; say it in the plot language.
     words = `${obj}$studlab <- sub("^${word} ", ${rStr(L[word === 'Adding' ? 'adding' : 'omitting'])}, ${obj}$studlab)\n`;
-    if (!/\b(left|right)(cols|labs)\b/.test(v('extra') || '')) {
+    if (!own) {
       a.push(`leftlabs = ${rStr(L.study)}`);
-      a.push(`rightlabs = ${rVec(['effect', 'ci', ...extra].map(c => (c === 'ci' ? L.cipi : c === 'pval' ? L.pval : null)))}`);
+      a.push(`rightlabs = ${rVec(['effect', 'ci', ...extra].map(c => (c === 'effect' ? named : c === 'ci' ? L.cipi : c === 'pval' ? L.pval : null)))}`);
     }
     if (!(v('smlab') && v('smlab').trim())) a.push(`smlab = ${rStr(L[title])}`);
     a.push(st.random ? `text.random = ${rStr(L.random)}` : `text.common = ${rStr(L.common)}`);
@@ -778,9 +904,10 @@ export const looForestCode = st => resultsForestCode(st, 'loo_', 'm.inf', 'Omitt
 export const panelScript = (code, name, paper = 'white') => [`figure <- ${code}`, 'print(figure)', 'size <- attr(figure, "forest")',
   `# ggplot2::ggsave("${name}.png", figure, width = size$width, height = size$height, dpi = 300, bg = "${paper}")`,
   `# ggplot2::ggsave("${name}.pdf", figure, width = size$width, height = size$height, device = cairo_pdf${paper === 'white' ? '' : `, bg = "${paper}"`})`];
-const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Test for funnel plot asymmetry ({test})', 'The test for funnel plot asymmetry needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot', 'No test for funnel plot asymmetry: the ones made for odds ratios need the number of events in each group.', 'Forest plot (to save it, open pdf("forest.pdf", width = 11, height = 7) first and run dev.off() after it)'];
+const SCRIPT_EN = ['Meta-analysis script written by Pooled on {date}', '{name}: {fn}() from the meta package{ver}', 'Run it in R or RStudio to get the same results and plots.', 'once', 'Forest plot (add filename = "forest.pdf" to save it to a file)', 'Funnel plot', 'Test for funnel plot asymmetry ({test})', 'The test for funnel plot asymmetry needs at least 10 studies (you have {k}), so it is not run.', 'Leave-one-out sensitivity analysis', 'Forest plot in ggplot2: the function first, then the plot', 'No test for funnel plot asymmetry: the ones made for odds ratios need the number of events in each group.', 'Forest plot (to save it, open pdf("forest.pdf", width = 11, height = 7) first and run dev.off() after it)', 'No test for funnel plot asymmetry: the standard error of an untransformed correlation depends on the correlation itself.'];
 export function fullScript(scn, rows, st, versions) {
   if (SCENARIOS[scn].network) return netScript(scn, rows, st, versions);
+  st = { ...st, scn };
   const S = SCENARIOS[scn], L = plotText(st.plot);
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -799,6 +926,7 @@ export function fullScript(scn, rows, st, versions) {
     ...(pageOf(st.plot) ? [ON_PAGE, ''] : []),
     dataFrameCode(scn, rows, st),
     '',
+    ...(st.random && RAW_RATES.has(st.sm) ? ['# ' + (FINE_TXT[st.plot?.plot_lang] || FINE_TXT.en)] : []),
     modelCode(scn, st),
     'summary(m)',
     '',
@@ -807,7 +935,7 @@ export function fullScript(scn, rows, st, versions) {
     c(5),
     funnelCode(st),
     '',
-    !bias ? c(10) : k >= 10 ? `${c(6, { test: bias })}\nmetabias(m, method.bias = "${bias}")` :
+    !bias ? c(st.sm === 'COR' ? 12 : 10) : k >= 10 ? `${c(6, { test: bias })}\nmetabias(m, method.bias = "${bias}")` :
       `${c(7, { k })}\n# metabias(m, method.bias = "${bias}")`,
     '',
     c(8),
@@ -826,12 +954,27 @@ const MORE_TXT = {
   tr: ['Alt grup analizi: yukarıdaki model her alt grubu birleştirir ve farkı test eder', 'Ortak değişken üzerinde meta-regresyon', 'Meta-regresyonun kabarcık grafiği', 'Kırp-ve-doldur: eksik çalışmaları ekleyerek huni grafiği asimetrisini düzeltir', 'Kümülatif meta-analiz, çalışmalar tablo sırasıyla eklenir', 'Ardışık deneme analizi (RTSA paketi gerekir)', 'Grafik başlığı: son tahmin kendi aralığıyla verilir, sınırın geçildiği andaki tahminin aralığıyla değil'],
   ar: ['تحليل المجموعات الفرعية: يجمع النموذج أعلاه كل مجموعة فرعية ويختبر الفرق بينها', 'الانحدار التلوي على المتغيّر المصاحب', 'مخطط الفقاعات للانحدار التلوي', 'التشذيب والملء: يصحّح عدم تماثل مخطط القمع بإضافة الدراسات المفقودة', 'التحليل التلوي التراكمي، بإضافة الدراسات بترتيب الجدول', 'تحليل التجارب المتتابعة (يتطلب حزمة RTSA)', 'عنوان المخطط: التقدير النهائي مع فترته الخاصة، لا فترة التقدير وقت تجاوز الحد'],
 };
+const FINE_TXT = {
+  en: 'Rates per unit of time are tiny numbers, so the variance between studies (tau2) is searched for in finer steps',
+  tr: 'Birim zaman başına hızlar çok küçük sayılardır; bu yüzden çalışmalar arası varyans (tau2) daha ince adımlarla aranır',
+  ar: 'المعدلات لكل وحدة زمن أرقام صغيرة جدًا، لذا يُبحث عن التباين بين الدراسات (tau2) بخطوات أدق',
+};
+const LOOK_TXT = {
+  en: ['Baujat plot: which studies add most to the heterogeneity, and which move the pooled result most', 'Galbraith (radial) plot: studies outside the dashed lines are further from the common effect than chance explains', 'Names of the studies', 'L’Abbé plot: the event rate in one group against the other'],
+  tr: ['Baujat grafiği: heterojeniteye en çok katkı yapan ve birleşik sonucu en çok değiştiren çalışmalar', 'Galbraith (radyal) grafiği: kesikli çizgilerin dışındaki çalışmalar ortak etkiden şansla açıklanamayacak kadar uzaktır', 'Çalışmaların adları', 'L’Abbé grafiği: bir gruptaki olay oranına karşı diğer gruptaki olay oranı'],
+  ar: ['مخطط بوجا: الدراسات الأكثر إسهامًا في عدم التجانس والأكثر تأثيرًا في النتيجة المجمّعة', 'مخطط غالبريث (الشعاعي): الدراسات خارج الخطوط المتقطعة أبعد عن التأثير المشترك مما تفسّره الصدفة', 'أسماء الدراسات', 'مخطط لابيه: معدل الأحداث في مجموعة مقابل الأخرى'],
+};
+// The words on their axes. In English meta's own words stay, but for the radial plot's, which are long.
+const LOOK_AXES = {
+  tr: { bauX: 'Toplam heterojeniteye katkı', bauY: 'Genel sonuca etki', galX: '1 / standart hata', galY: 'Etki / standart hata (z)', rate: 'Olay oranı ({g})' },
+  ar: { bauX: 'الإسهام في عدم التجانس الكلي', bauY: 'التأثير في النتيجة الكلية', galX: 'مقلوب الخطأ المعياري', galY: 'التأثير / الخطأ المعياري (z)', rate: 'معدل الأحداث ({g})' },
+};
 export function metaregCode(st) { return `mr <- metareg(m, ~ cov)`; }
 // Base R plots: larger or smaller words on the axes.
 const axisText = x => (+x && +x !== 1 ? [`cex.axis = ${+x}`, `cex.lab = ${+x}`] : []);
 const range2 = (p, k) => { const lo = p[k + '_lo'], hi = p[k + '_hi']; return lo !== '' && hi !== '' && Number.isFinite(+lo) && Number.isFinite(+hi) && +lo < +hi ? `c(${+lo}, ${+hi})` : null; };
 export function bubbleCode(st) {
-  const L = st.labels || {}, pg = pageOf(st.plot), p = onTheme(st.plot, pg), a = ['mr'], T = plotText(p), ylab = p.bub_ylab.trim() || T?.sm[st.sm] || T?.funnel[st.sm];
+  const L = st.labels || {}, pg = pageOf(st.plot), p = onTheme(st.plot, pg), a = ['mr'], T = plotText(p), ylab = p.bub_ylab.trim() || (scaled(st.sm) ? rateName(st) : CORS.has(st.sm) ? T?.cor : T?.sm[st.sm] || T?.funnel[st.sm]);
   if (L.cov) a.push(`xlab = ${rStr(L.cov)}`);
   if (ylab) a.push(`ylab = ${rStr(ylab)}`);
   // A little room either side, so the outermost bubbles are not cut off.
@@ -863,6 +1006,46 @@ export function trimfillFunnelCode(st) {
   a.push(`pch = ifelse(tf$trimfill, ${OPEN[p.tf_pch] ?? 1}, ${+p.tf_pch})`, `bg = ${rStr(p.tf_col)}`, `col = ${p.tf_col_fill === p.tf_col ? rStr(p.tf_col) : `ifelse(tf$trimfill, ${rStr(p.tf_col_fill)}, ${rStr(p.tf_col)})`}`, `cex = ${+p.tf_cex}`, ...axisText(p.tf_text));
   if (pg) a.push(...funnelLines(pg));
   return basePage(p, `funnel(${a.join(', ')})`);
+}
+// The model a plot of single studies compares them with: the one the page reports.
+export const pooledBy = st => (st.random ? 'random' : 'common');
+export function baujatCode(st) {
+  const pg = pageOf(st.plot), p = onTheme(st.plot, pg), W = LOOK_AXES[p.plot_lang], a = ['m', `pooled = "${pooledBy(st)}"`];
+  if (W) a.push(`xlab = ${rStr(W.bauX)}`, `ylab = ${rStr(W.bauY)}`);
+  a.push(`pch = ${+p.bau_pch}`, `cex = ${+p.bau_cex}`, `col = ${rStr(p.bau_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.bau_col, 0.33) : p.bau_col + '55')}`);
+  a.push('studlab = FALSE');
+  if (!p.bau_grid) a.push('grid = FALSE'); else if (pg) a.push(`col.grid = ${rStr(over(pg.paper, pg.mute, 0.4))}`);
+  // Most studies are crowded in the corner, so by default only those that stand out have their names on them.
+  const names = p.bau_names === 'none' ? '' : `
+named <- ${p.bau_names === 'all' ? 'which(!is.na(b$x))' : 'which(b$x > 0.2 * max(b$x, na.rm = TRUE) | b$y > 0.2 * max(b$y, na.rm = TRUE))'}   # ${(LOOK_TXT[p.plot_lang] || LOOK_TXT.en)[2]}
+text(b$x[named], b$y[named], b$studlab[named], pos = ifelse(b$x[named] > max(b$x, na.rm = TRUE) / 2, 2, 4), cex = ${+p.bau_labsize})`;
+  const size = axisText(p.bau_text), call = basePage(p, `${names && 'b <- '}baujat(${a.join(', ')})`) + names;   // baujat() takes no text size, so par() does
+  return size.length ? `old <- par(${size.join(', ')})\n${call}\npar(old)` : call;
+}
+const FILLED = { 21: 16, 22: 15, 23: 18, 24: 17 };   // radial() fills only these
+export function galbraithCode(st) {
+  const pg = pageOf(st.plot), p = onTheme(st.plot, pg), W = LOOK_AXES[p.plot_lang], L = LOOK_TXT[p.plot_lang] || LOOK_TXT.en, a = ['m'];
+  if (p.gal_band) a.push('level = 0.95');
+  a.push(`xlab = ${rStr(W?.galX || '1 / standard error')}`, `ylab = ${rStr(W?.galY || 'Effect / standard error (z)')}`);
+  a.push(`pch = ${FILLED[p.gal_pch] ?? 16}`, `cex = ${+p.gal_cex}`, `col = ${rStr(p.gal_col)}`, `xlim = c(0, ${p.gal_names === 'none' ? 1.05 : 1.25} * max(1 / m$seTE, na.rm = TRUE))`, ...axisText(p.gal_text));
+  const call = basePage(p, `radial(${a.join(', ')})`);
+  if (p.gal_names === 'none') return call;
+  const all = p.gal_names === 'all';
+  return `${call}
+precision <- 1 / m$seTE; z <- m$TE / m$seTE   # ${L[2]}
+named <- ${all ? 'which(!is.na(z))' : 'which(abs(z - coef(lm(z ~ precision - 1)) * precision) > qnorm(0.975))'}
+if (length(named)) text(precision[named], z[named], m$studlab[named], pos = 4, cex = ${+p.gal_labsize})`;
+}
+export function labbeCode(st) {
+  const pg = pageOf(st.plot), p = onTheme(st.plot, pg), W = LOOK_AXES[p.plot_lang], T = plotText(p), L = st.labels || {}, a = ['m', 'xlim = c(0, top)', 'ylim = c(0, top)'];
+  if (W) a.push(`xlab = ${rStr(W.rate.replace('{g}', () => L.c || T.ctrl))}`, `ylab = ${rStr(W.rate.replace('{g}', () => L.e || T.exp))}`);
+  a.push(`cex = ${+p.lab_cex}`, `col = ${rStr(p.lab_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.lab_col, 0.33) : p.lab_col + '55')}`);
+  a.push('lty.common = 2', 'lty.random = 1', ...['common', 'random'].flatMap(x => [`col.${x} = ${rStr(p.lab_col_line)}`, `lwd.${x} = ${+p.lab_lwd}`]));
+  a.push(p.lab_ref ? `col.nulleffect = ${rStr(pg ? pg.mute : '#a0a0a0')}` : 'nulleffect = FALSE');
+  // Names go towards the middle, where there is room for them.
+  if (p.lab_studlab) a.push('studlab = TRUE', `cex.studlab = ${+p.lab_labsize}`, 'pos.studlab = ifelse(m$event.c / m$n.c > top / 2, 2, 4)');
+  a.push(...axisText(p.lab_text));
+  return `top <- min(1, 1.08 * max(m$event.e / m$n.e, m$event.c / m$n.c, na.rm = TRUE))\n${basePage(p, `labbe(${a.join(', ')})`)}`;
 }
 // The order in which the studies are added.
 export const cumSort = st => { const v = st.plot?.cum_sort; return v === 'precision' ? 'seTE' : v === 'cov' && st.use_cov ? 'dat$cov' : null; };
@@ -896,6 +1079,9 @@ function moreScript(scn, st, k) {
   if (st.use_cov) out.push(c(1), metaregCode(st), 'mr', c(2), bubbleCode(st), '');
   if (k >= 3) out.push(c(3), trimfillCode(), 'tf', trimfillFunnelCode(st), '');
   out.push(c(4), cumCode(st), 'm.cum', cumForestCode(st), '');
+  const N = LOOK_TXT[st.plot?.plot_lang] || LOOK_TXT.en;
+  if (k >= 3) out.push('# ' + N[0], baujatCode(st), '', '# ' + N[1], galbraithCode(st), '');
+  if (scn === 'binary') out.push('# ' + N[3], labbeCode(st), '');
   // Trial sequential analysis needs an extra package, so it is in the script only once you have run it.
   if (tsaAvailable(scn, st.sm) && st.tsa?.ran) {
     if (tsaMC(scn, st) == null) out.push(c(5), '# Set mc to the smallest mean difference worth detecting, then remove the # signs:', ...['install.packages("RTSA")', 'library(RTSA)', ...tsaCode(scn, { ...st, tsa: { ...(st.tsa || {}), mc: 0 } }).replace('mc = 0,', 'mc = ...,').split('\n'), 'tsa', 'plot(tsa)'].map(x => '# ' + x), '');
@@ -989,8 +1175,9 @@ export function defaultsFor(scn) {
   return {
     sm: S.smDefault, method: S.methodDefault || '', common: false, random: true,
     method_tau: 'REML', hk: false, prediction: true,
-    labels: { e: '', c: '', xlab: '', left: '', right: '', smlab: '', sub: '', cov: '' },
+    labels: { e: '', c: '', xlab: '', left: '', right: '', smlab: '', sub: '', cov: '', ...(S.sm.some(([k]) => scaled(k)) ? { unit: '' } : {}) },
     use_sub: false, use_cov: false, tsa: { ...TSA_DEFAULTS },
+    ...(S.sm.some(([k]) => scaled(k)) ? { per: 1000 } : {}),
     ...(S.network ? { ref: '', small: 'desirable', prediction: false } : {}),
   };
 }

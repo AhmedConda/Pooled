@@ -6,11 +6,12 @@
 <script type="module">
 // Uses the Analyze page as a person would (paste, change the model, read the screen) and asks R directly where a number
 // matters. Part 1 needs no R; ?quick stops after it. With R it takes about five minutes: open ?part=1 to
-// ?part=4 at once to finish sooner. ?net adds trial sequential analysis, whose package (RTSA) comes from the network (?cdn on localhost).
+// ?part=5 at once to finish sooner. ?net adds trial sequential analysis, whose package (RTSA) comes from the network (?cdn on localhost).
 // Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
 import * as S from '../assets/scenarios.js';
 import { previewFit } from '../assets/preview.js';
 import { isHeader } from '../assets/table.js';
+import { workbook } from '../assets/export.js';
 let pass = 0; const fails = [];
 const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
 const near = (label, got, want, tol = 1e-6) => check(label, got, want, typeof got === 'number' && Math.abs(got - want) <= tol);
@@ -118,23 +119,40 @@ await step('pasting', async () => {
   await paste(TWO); await pasteAt('Other\t1\t2\t3\t4\t5\t6\n'); check('your own rows below a pasted one are kept', names(), ['Other', 'Mine 2']);
 });
 await step('Download', async () => {
-  // Catches the file instead of saving it, and gives it back to Upload CSV.
+  // Catches the file instead of saving it, and gives it back to the upload button.
   let got; const make = W.URL.createObjectURL, click = W.HTMLAnchorElement.prototype.click;
   W.URL.createObjectURL = b => { got = { blob: b }; return make.call(W.URL, b); }; W.HTMLAnchorElement.prototype.click = function () { if (this.download) got.name = this.download; else click.call(this); };
   const save = async () => { got = null; $('b-template').click(); await until(() => got?.name); return got; };
-  const upload = async blob => { const d = new W.DataTransfer(); d.items.add(new W.File([blob], 'x.csv')); $('f-csv').files = d.files; $('f-csv').dispatchEvent(new W.Event('change', { bubbles: true })); await wait(200); };
+  const upload = async blob => { const d = new W.DataTransfer(); d.items.add(new W.File([blob], 'x.csv')); $('f-csv').files = d.files; $('f-csv').dispatchEvent(new W.Event('change', { bubbles: true })); await until(() => !$('f-csv').files.length); };
   const FULL = [['Şahin, "A" 2020', '12,5', '3.1', '30', '11.2', 'NR', '30', 'Adults'], ['عمر 2021', '13.5', '3.2', '40', '11.9', '3.1', '41', 'Children']];
   await choose('continuous'); $('b-col-sub').click(); await pasteAt(tsv(FULL.map(r => ['x', ...r.slice(1)])));
   FULL.forEach((r, i) => { const x = D.querySelector(`#grid input[data-r="${i}"][data-c="studlab"]`); x.value = r[0]; x.dispatchEvent(new W.Event('input', { bubbles: true })); });
   $('b-add').click(); const mine = await save();
   check('the file is named after the data', mine.name, 'pooled-data-continuous.csv');
   check('it holds the studies in the table, without empty rows', (await mine.blob.text()).trim().split('\n').length, 3);
-  $('b-example').click(); await upload(mine.blob); check('Upload CSV reads the same table back: commas, quotes, ş, Arabic, NR and the subgroup column', grid(), FULL);
+  $('b-example').click(); await upload(mine.blob); check('the upload button reads the same table back: commas, quotes, ş, Arabic, NR and the subgroup column', grid(), FULL);
   for (const k of [...D.querySelectorAll('#scn-tabs [data-scn]')].map(b => b.dataset.scn)) {
     await choose(k); const f = await save(); check(`${k}: an empty table gives the example`, f.name, `pooled-example-${k}.csv`);
     $('b-example').click(); const ex = grid(); await choose(k); await upload(f.blob); check(`${k}: which can be uploaded`, grid(), ex);
   }
   W.URL.createObjectURL = make; W.HTMLAnchorElement.prototype.click = click;
+});
+await step('Excel files', async () => {
+  const open = async tabs => { const d = new W.DataTransfer(); d.items.add(new W.File([tabs instanceof Uint8Array ? tabs : workbook(tabs)], 'x.xlsx')); $('f-csv').files = d.files; $('f-csv').dispatchEvent(new W.Event('change', { bubbles: true })); await until(() => !$('f-csv').files.length || $('dlg-sheet').open); };
+  const [STUDIES, WANT] = [[['Ash 2019', 12.345678, 3, 30, 11.2, 3.5, 31], ['Birch 2020', 13.5, 4, 40, 12, 4, 42]], [['Ash 2019', '12.345678', '3', '30', '11.2', '3.5', '31'], ['Birch 2020', '13.5', '4', '40', '12', '4', '42']]];
+  const NAMES = ['Study', 'Mean', 'SD', 'N', 'Mean', 'SD', 'N'];
+  await choose('continuous'); await open([['Data', [NAMES, ...STUDIES]]]); check('an Excel file fills the table, with every decimal', grid(), WANT);
+  await choose('continuous'); await open([['Data', [['Extraction of 3 May 2025'], [], ['', 'Drug', '', '', 'Placebo'], NAMES, ...STUDIES, []]]]); check('titles, group names and empty rows above the column names are skipped', grid(), WANT);
+  await choose('continuous'); await open([['Data', [['My extraction'], ...STUDIES]]]); check('a sheet without column names goes by the order', grid(), WANT);
+  await choose('continuous'); await open([['Data', [['Paper', 'n1', 'm1', 's1', 'n2', 'm2', 's2'], ...STUDIES.map(([s, a, b, c, d, e, f]) => [s, c, a, b, f, d, e])]]]); check('columns in another order find their place', grid(), WANT);
+  await choose('continuous'); await pasteAt(tsv([['Mine', '1', '2', '3', '4', '5', '6']])); const before = grid();
+  const two = [['Notes', [['Read me'], ['Second line']]], ['Means', [NAMES, ...STUDIES]]];
+  await open(two); check('with several sheets it asks, the one that fits first in line', [$('dlg-sheet').open, [...D.querySelectorAll('#sheet-list button')].map(b => [b.textContent, b.classList.contains('primary')])], [true, [['Notes', false], ['Means', true]]]);
+  D.querySelector('#dlg-sheet .dlg-row button').click(); await until(() => !$('f-csv').files.length); check('Cancel changes nothing', [$('dlg-sheet').open, grid()], [false, before]);
+  await open(two); D.querySelectorAll('#sheet-list button')[1].click(); await until(() => !$('f-csv').files.length); check('the chosen sheet fills the table', grid(), WANT);
+  $('b-undo').click(); await wait(100); check('Undo brings your own table back', grid(), before);
+  await open(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 1])); check('an old Excel file is refused, and says what to do', [/save it as \.xlsx/.test($('toast').textContent), grid()], [true, before]);
+  const d = new W.DataTransfer(); d.items.add(new W.File([workbook([['Data', [NAMES, ...STUDIES]]])], 'x.xlsx')); W.dispatchEvent(new W.DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); await until(() => grid()[0][0] === 'Ash 2019'); check('an Excel file dropped on the page', grid(), WANT);
 });
 await step('N, the total, comes last in each group', async () => {
   const heads = () => [...D.querySelectorAll('#grid th')].map(x => x.textContent.trim()).filter(x => x && x !== 'Remove');
@@ -227,6 +245,8 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     const none = (await ex('proportion', { hk: false })).pooled_random; near('no symptoms', none.est, .31, .005); near('lower', none.lower, .26, .005); near('upper', none.upper, .37, .005);
     near('oral temperature, against the review’s average', (await ex('mean')).pooled_random.est, 36.42, .02);
     check('GLP-1 drugs', two((await ex('generic', { method_tau: 'PM', hk: true })).pooled_random), ['0.86', '0.79', '0.94']);
+    check('conscientiousness and adherence, r = 0.15', (await ex('cor')).pooled_random.est.toFixed(2), '0.15');   // Molloy 2014, abstract
+    check('catheter infections, two groups', two((await ex('inc')).pooled_random), ['0.67', '0.43', '1.05']);   // metafor's help for dat.nielweise2008
     check('each names its source', Object.values(S.SCENARIOS).filter(x => !/^https:\/\/doi\.org\//.test(x.example.source?.[1])).length, 0);
   });
   await step('Hartung-Knapp', async () => {
@@ -377,13 +397,16 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     cum: { cum_type: 'diamond', cum_prediction: false, cum_smlab: 'Over time', cum_show_pval: false, cum_show_tau2: false, cum_show_tau: false, cum_show_I2: false, cum_font: 'serif', cum_fontsize: 9, cum_digits: 3, cum_col_bg: '#224466', cum_col_border: '#224466', cum_col: '#224466', cum_col_diamond: '#224466', cum_col_diamond_lines: '#224466', cum_col_predict: '#224466', cum_squaresize: 0.5, cum_lwd: 2, cum_spacing: 1.4, cum_plotwidth: 9, cum_at: '0.25, 0.5, 1', cum_ref: '0.8', cum_extra: 'leftlabs = "Trial"', plot_lang: 'tr' },
     tf: { tf_contour: true, tf_studlab: true, tf_col: '#224466', tf_col_fill: '#224466', tf_pch: 22, tf_cex: 2, tf_text: 1.4, plot_lang: 'tr' },
     bub: { bub_col: '#224466', bub_col_line: '#224466', bub_lwd: 3, bub_regline: false, bub_ref: false, bub_max: 8, bub_studlab: false, bub_labsize: 1.1, bub_pos: 4, bub_text: 1.4, bub_ylab: 'Effect', bub_xlim_lo: '0', bub_ylim_lo: '0.1' },
+    bau: { bau_col: '#224466', bau_pch: 22, bau_cex: 2, bau_names: 'all', bau_labsize: 1.2, bau_grid: false, bau_text: 1.4, plot_lang: 'tr' },
+    gal: { gal_col: '#224466', gal_pch: 22, gal_cex: 2, gal_names: 'none', gal_labsize: 1.2, gal_band: false, gal_text: 1.4, plot_lang: 'tr' },
+    lab: { lab_col: '#224466', lab_cex: 1.5, lab_studlab: true, lab_labsize: 1.2, lab_col_line: '#224466', lab_lwd: 3, lab_ref: false, lab_text: 1.4, plot_lang: 'tr' },
   };
   await step('more analyses: every setting', async () => {
-    const st = (over = {}) => setup('binary', { labels: { cov: 'Latitude' }, use_cov: true, prediction: true, plot: { ...S.PLOT_DEFAULTS, ...over, ...(over.bub_xlim_lo ? { bub_xlim_hi: '70' } : {}), ...(over.bub_ylim_lo ? { bub_ylim_hi: '3' } : {}) } });
+    const st = (over = {}) => setup('binary', { labels: { cov: 'Latitude' }, use_cov: true, prediction: true, plot: { ...S.PLOT_DEFAULTS, ...over, ...(over.bub_xlim_lo ? { bub_xlim_hi: '70' } : {}), ...(over.bub_ylim_lo ? { bub_ylim_hi: '3' } : {}), ...(over.lab_labsize ? { lab_studlab: true } : {}) } });
     const rows = table('binary', BCG).map((r, i) => ({ ...r, cov: [44, 55, 42, 52, 13, 44, 19, 13, 27, 42, 18, 33, 33][i] }));
     const f = await N.fitModel(S.dataFrameCode('binary', rows, st()), S.modelCode('binary', st())); check('the model', f.ok ? '' : f.error, '');
     await R(`{ ${S.trimfillCode()}; tf <<- tf; ${S.metaregCode(st())}; mr <<- mr; ${S.cumCode(st())}; m.cum <<- m.cum; 1 }`);
-    const draw = { cum: x => N.forestSVG(S.cumForestCode(x)), tf: x => N.plotSVG(S.trimfillFunnelCode(x), 7, 5.6), bub: x => N.plotSVG(S.bubbleCode(x), 7, 5.6) };
+    const draw = { cum: x => N.forestSVG(S.cumForestCode(x)), tf: x => N.plotSVG(S.trimfillFunnelCode(x), 7, 5.6), bub: x => N.plotSVG(S.bubbleCode(x), 7, 5.6), bau: x => N.plotSVG(S.baujatCode(x), 6.4, 6.4), gal: x => N.plotSVG(S.galbraithCode(x), 7, 5.6), lab: x => N.plotSVG(S.labbeCode(x), 6.4, 6.4) };
     for (const [k, all] of Object.entries(TRY_MORE)) {
       check(`${k}: every setting is tried`, Object.keys(S.PLOT_DEFAULTS).filter(x => x.startsWith(k + '_') && !/_(sort|xlim_\w\w|ylim_\w\w)$/.test(x) && !(x in all)), []);
       const before = (await draw[k](st())).value;
@@ -466,6 +489,51 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     const before = (await draw({})).value; check('the word Cumulative is spelled right', [/Cumulative Z-score/.test(before), /Cummulative/.test(before)], [true, false]);
     for (const [k, v] of Object.entries(all)) { const r = await draw({ [k]: v }); check(`${k}: drawn`, r.ok ? '' : r.error, ''); check(`${k}: changes the plot`, r.ok && r.value !== before, true); }
     const dark = { ...S.THEMES.dark.plot, tsa_col_z: '#55bbee' }, r = await draw(S.withAuto({ ...S.PLOT_DEFAULTS, ...dark }, dark)); check('on a dark page, a colour of your own stays', r.ok && /#55bbee/i.test(r.value), true);
+  });
+  skip = part && part !== 5;
+  const ex = scn => S.SCENARIOS[scn].example.rows, ZERO = { cor: [], rate: [['No events', 0, 400]], inc: [['One group', 0, 500, 4, 480], ['No events', 0, 300, 0, 310]] };
+  await step('correlations and rates: the quick result is R’s', async () => {
+    for (const [scn, sms] of [['cor', ['ZCOR', 'COR']], ['rate', ['IRLN', 'IRS', 'IR']], ['inc', ['IRR', 'IRD']]]) for (const sm of sms) for (const zero of ZERO[scn].length ? [false, true] : [false]) {
+      const rows = [...ex(scn), ...(zero ? ZERO[scn] : [])], over = { sm, method: 'Inverse', common: true, random: true }, st = setup(scn, over), name = `${sm}${zero ? ', no events in a study' : ''}`;
+      const q = previewFit(scn, table(scn, rows).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, k === 'studlab' ? v : +v]))), st), r = await fit(scn, rows, over); check(`${name}: there is one`, !!q, true); if (!q) continue;
+      for (const m of ['pooled_common', 'pooled_random']) for (const k of ['est', 'lower', 'upper']) near(`${name}: ${m} ${k}`, q[m][k], r[m][k], Math.max(1e-6, Math.abs(r[m][k]) * 2e-4));
+      near(`${name}: τ²`, q.het.tau2, r.het.tau2, Math.max(1e-6, r.het.tau2 * 1e-3));
+    }
+  });
+  await step('raw rates: the unit of time changes nothing', async () => {
+    for (const [scn, sm] of [['rate', 'IR'], ['rate', 'IRS'], ['inc', 'IRD']]) for (const tau of ['REML', 'PM', 'ML']) {
+      const years = r => r.map((v, i) => (S.colsOf(scn, {})[i].key.startsWith('time') ? v / 365.25 : v)), over = per => ({ sm, method: 'Inverse', method_tau: tau, hk: true, per });
+      const [d, y] = [await fit(scn, ex(scn), over(1000)), await fit(scn, ex(scn).map(years), over(1))], g = 1000 / 365.25, g2 = sm === 'IRS' ? g : g * g;
+      for (const k of ['est', 'lower', 'upper']) near(`${sm}, ${tau}: ${k}`, d.pooled_random[k], y.pooled_random[k] * g, Math.abs(d.pooled_random[k]) * 1e-4);
+      for (const k of ['tau2', 'tau2_lower', 'tau2_upper']) near(`${sm}, ${tau}: ${k}`, d.het[k], y.het[k] * g2, d.het.tau2_upper * 2e-4);
+      check(`${sm}, ${tau}: Hartung-Knapp in both or in neither`, d.method_random_ci, y.method_random_ci);
+    }
+  });
+  await step('correlations and rates: scripts run on their own', async () => {
+    for (const [scn, over] of [['cor', {}], ['cor', { sm: 'COR' }], ['rate', {}], ['rate', { sm: 'IR' }], ['inc', {}], ['inc', { sm: 'IRD' }], ['binary', {}]]) {
+      const rows = ex(scn), f = await fit(scn, rows, over), code = S.fullScript(scn, table(scn, rows), setup(scn, over), null);
+      const r = await R(`{ e <- new.env(); f <- tempfile(); grDevices::pdf(f); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = e)); grDevices::dev.off(); e$m$k }`); check(`${scn} ${over.sm || ''}: the whole script runs`, r, f.k);
+      check(`${scn} ${over.sm || ''}: with the plots of single studies`, [/^b <- baujat\(/m, /^radial\(/m, /^labbe\(/m].map(x => x.test(code)), [true, true, scn === 'binary']);
+    }
+  });
+  await step('what is read from the plots of single studies', async () => {
+    await fit('binary', BCG, { common: true });
+    for (const m of ['random', 'common']) { const r = await R(`{ grDevices::pdf(NULL); a <- baujat(m, pooled = "${m}"); grDevices::dev.off(); b <- pooled_baujat(m, "${m}"); c(max(abs(a$x - b$x)), max(abs(a$y - b$y))) }`); near(`Baujat, ${m}: across`, r[0], 0, 1e-9); near(`Baujat, ${m}: up`, r[1], 0, 1e-9); }
+    const g = await R('pooled_galbraith(m)'), z = await R('{ x <- 1 / m$seTE; z <- m$TE / m$seTE; abs(residuals(lm(z ~ x - 1))) > qnorm(0.975) }'); check('Galbraith: the studies outside', g.outside, Object.values(z)); check('some are, some are not', [g.outside.includes(true), g.outside.includes(false)], [true, true]);
+    const l = await R('pooled_labbe(m)'), low = BCG.filter(r => r[1] / r[2] < r[3] / r[4]).length; check('L’Abbé: studies on each side', [l.k, l.lower, l.higher], [13, low, 13 - low]);
+  });
+  await step('correlations and rates on the screen', async () => {
+    const svg = k => D.querySelector(`#more-${k}-host svg`), pick = async k => { await tab('more'); D.querySelector(`[data-pick="${k}"]`).click(); };
+    const load = async file => { const dt = new W.DataTransfer(); dt.items.add(new W.File([JSON.stringify(file)], 'a.pooled.json', { type: 'application/json' })); $('f-open').files = dt.files; $('f-open').dispatchEvent(new W.Event('change', { bubbles: true })); await wait(900); await settled(); };
+    await tab('summary'); await load({ pooled_analysis: 1, type: 'rate', studies: table('rate', ex('rate')), model: { sm: 'IRLN', random: true, common: false, per: 100, labels: { xlab: 'Infection', unit: 'device days' } }, plot: { gal_names: 'all', bau_names: 'nonsense', lab_cex: 1.5 } });
+    check('a saved analysis brings the unit of time back', [$('s-per').value, $('l-unit').value], ['100', 'device days']); check('and the result is in it', /0\.43 per 100 device days/.test($('p-summary').textContent), true);
+    await pick('gal'); await until(() => svg('gal')); check('its plot settings too', $('p-gal_names').value, 'all'); check('Galbraith: every study is named', ex('rate').every(r => svg('gal').textContent.includes(r[0])), true);
+    await pick('bau'); await until(() => svg('bau')); check('Baujat: says which study stands out', /Hanna 2004 adds the most/.test($('more-bau-body').textContent.replace(/[\u2066-\u2069]/g, '')), true); 
+    await pick('lab'); await wait(200); check('L’Abbé: says what it needs', [/needs two-group data with events/.test($('more-lab').textContent), !!svg('lab')], [true, false]);
+    await tab('summary'); await choose('cor'); await show([['A 2020', 0.5, 3], ['B 2020', 1.2, 30], ['C 2020', 0.3, 40], ['D 2020', 0.2, 50]]); check('correlations that cannot be', ['needs at least 4 people', 'lies between -1 and 1'].map(x => $('checks').textContent.includes(x)), [true, true]);
+    await choose('inc'); await show([['A 2020', 3, 0, 4, 100], ['B 2020', 3, 100, 4, 100], ['C 2020', 5, 100, 4, 90]]); check('time that cannot be', $('checks').textContent.includes('time in the experimental group must be above 0'), true);
+    await choose('binary', 'RR'); await show(BCG); await pick('lab'); await until(() => svg('lab')); check('L’Abbé for events', /^The event rate was lower/.test($('more-lab-body').textContent.trim()), true);
+    await show(BCG.slice(0, 2)); await pick('bau'); await until(() => /needs at least 3/.test($('more-bau-body')?.textContent)); check('Baujat with two studies: says what it needs', true, true); await tab('summary');
   });
 });
 await wait(600); frame.remove();

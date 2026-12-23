@@ -58,7 +58,7 @@ export default {
  "My analyses": "Analizlerim",
  "Sign in or create an account": "Giriş yapın veya hesap oluşturun",
  "Profile": "Profil",
- "Seven kinds of data, from two-arm trials to whole networks": "Yedi tür veri, iki kollu denemelerden tüm ağlara kadar",
+ "Ten kinds of data, from two-arm trials to whole networks": "On tür veri, iki kollu denemelerden tüm ağlara kadar",
  "Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis": "Alt gruplar, meta-regresyon, kırp-ve-doldur, kümülatif ve ardışık deneme analizi",
  "Network meta-analysis with netmeta: network graph, P-score ranking, league table and consistency checks": "netmeta ile ağ meta-analizi: ağ grafiği, P-skoru sıralaması, lig tablosu ve tutarlılık kontrolleri",
  "Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), with netmeta for networks and RTSA for trial sequential analysis, running in a real copy of R compiled to WebAssembly.": "Her nihai sayı, grafik ve dışa aktarım meta paketinden (Balduzzi, Rücker ve Schwarzer) gelir; ağlar için netmeta, ardışık deneme analizi için RTSA kullanılır ve hepsi WebAssembly’ye derlenmiş gerçek bir R kopyasında çalışır.",

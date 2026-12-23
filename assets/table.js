@@ -48,17 +48,18 @@ export function isHeader(row, cols) {
 // every group (kinds, such as mean, sd and n), and gives null if a name is missing or could mean two columns.
 const SAYS = {
   event: ['event', 'events', 'cases'], mean: ['mean', 'means', 'average', 'm'], sd: ['sd', 'sds', 'stdev', 'std', 's', 'deviation'],
+  cor: ['cor', 'corr', 'correlation', 'r', 'pearson'], time: ['time', 'years', 'months', 'weeks', 'days', 'hours', 'exposure', 'followup'],
   n: ['n', 'total', 'totals', 'number', 'no', 'patients', 'participants', 'subjects', 'people', 'sample', 'size'],
 };
-const OTHER = /%|percent|\b(se|sem|median|iqr|range|ci|change)\b/i, FILL = ['of', 'the', 'in', 'for', 'group', 'arm', 'standard'];
+const OTHER = /%|percent|\b(se|sem|median|iqr|range|ci|change)\b/i, FILL = ['of', 'the', 'in', 'for', 'group', 'arm', 'standard'], RISK = ['at', 'risk', 'person', 'patient', 'catheter', 'device', 'follow', 'up'];
 const CONTROL = ['c', 'control', 'controls', 'ctrl', 'ctr', 'con', 'cont', 'placebo', 'comparator', 'comparison', 'usual', 'sham'];
 export function namedGroups(names, kinds, groups) {
   const sets = new Map();
   names.forEach((name, i) => {
     const raw = String(name ?? '').normalize('NFKC').toLowerCase(), words = raw.replace(/(\p{L})(?=\d)/gu, '$1 ').split(/[^\p{L}\d]+/u).filter(Boolean); if (OTHER.test(raw)) return;
-    const said = Object.keys(SAYS).filter(k => k !== 'n' && words.some(w => SAYS[k].includes(w))); if (said.length > 1) return;
+    const said = Object.keys(SAYS).filter(k => k !== 'n' && (!['cor', 'time'].includes(k) || kinds.includes(k)) && words.some(w => SAYS[k].includes(w))); if (said.length > 1) return;
     const kind = said[0] || (words.some(w => SAYS.n.includes(w)) ? 'n' : null); if (!kind) return;
-    const whose = words.filter(w => !SAYS[kind].includes(w) && !SAYS.n.includes(w) && !FILL.includes(w)).join(' ');
+    const whose = words.filter(w => !SAYS[kind].includes(w) && !SAYS.n.includes(w) && !FILL.includes(w) && !(kinds.includes('time') && RISK.includes(w))).join(' ');
     if (!sets.has(whose)) sets.set(whose, {}); (sets.get(whose)[kind] ??= []).push(i);
   });
   const times = g => (kinds.every(k => g[k]) && kinds.every(k => g[k].length === g[kinds[0]].length) ? g[kinds[0]].length : 0);

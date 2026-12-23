@@ -1,0 +1,437 @@
+# Analyze: correlations, rates, Excel files, and the Baujat, Galbraith and L'Abbé plots.
+
+en: Two groups, rates
+tr: İki grup, hızlar
+ar: مجموعتان، معدلات
+
+en: One group, rates
+tr: Tek grup, hızlar
+ar: مجموعة واحدة، معدلات
+
+en: Correlations
+tr: Korelasyonlar
+ar: الارتباطات
+
+en: Events and time at risk in two arms
+tr: İki kolda olaylar ve risk altındaki süre
+ar: الأحداث والزمن تحت الخطر في ذراعين
+
+en: Events and time at risk in one arm
+tr: Tek kolda olaylar ve risk altındaki süre
+ar: الأحداث والزمن تحت الخطر في ذراع واحدة
+
+en: A correlation (r) and N in each study
+tr: Her çalışmada bir korelasyon (r) ve N
+ar: ارتباط (r) وN في كل دراسة
+
+en: Time at risk
+tr: Risk altındaki süre
+ar: الزمن تحت الخطر
+
+en: Time (exp.)
+tr: Süre (deney)
+ar: الزمن (تجريبية)
+
+en: Time (ctrl)
+tr: Süre (kontrol)
+ar: الزمن (ضابطة)
+
+en: Correlation
+tr: Korelasyon
+ar: الارتباط
+
+en: Rate
+tr: Hız
+ar: المعدل
+
+en: Rate difference
+tr: Hız farkı
+ar: فرق المعدلات
+
+en: Incidence rate ratio
+tr: İnsidans hızı oranı
+ar: نسبة معدلات الحدوث
+
+en: Incidence rate difference
+tr: İnsidans hızı farkı
+ar: فرق معدلات الحدوث
+
+en: Log (default)
+tr: Log (varsayılan)
+ar: اللوغاريتم (افتراضي)
+
+en: Square root
+tr: Karekök
+ar: الجذر التربيعي
+
+en: Raw rates
+tr: Dönüştürülmemiş hızlar
+ar: المعدلات دون تحويل
+
+en: Fisher’s z (default)
+tr: Fisher z (varsayılan)
+ar: فيشر z (افتراضي)
+
+en: Untransformed correlations
+tr: Dönüştürülmemiş korelasyonlar
+ar: الارتباطات دون تحويل
+
+en: square root
+tr: karekök
+ar: الجذر التربيعي
+
+en: Bloodstream infections: anti-infective vs standard central venous catheters
+tr: Kan dolaşımı enfeksiyonları: anti-enfektif ve standart santral venöz kateterler
+ar: عدوى مجرى الدم: القساطر الوريدية المركزية المضادة للعدوى مقابل القياسية
+
+en: Bloodstream infections with standard central venous catheters
+tr: Standart santral venöz kateterlerde kan dolaşımı enfeksiyonları
+ar: عدوى مجرى الدم مع القساطر الوريدية المركزية القياسية
+
+en: Anti-infective catheter
+tr: Anti-enfektif kateter
+ar: القسطرة المضادة للعدوى
+
+en: Standard catheter
+tr: Standart kateter
+ar: القسطرة القياسية
+
+en: Catheter-related bloodstream infection
+tr: Katetere bağlı kan dolaşımı enfeksiyonu
+ar: عدوى مجرى الدم المرتبطة بالقسطرة
+
+en: catheter days
+tr: kateter günü
+ar: يوم قسطرة
+
+en: person-years
+tr: kişi-yılı
+ar: سنة-شخص
+
+en: Conscientiousness and taking medication as prescribed
+tr: Sorumluluk (kişilik özelliği) ve ilacı önerildiği gibi kullanma
+ar: يقظة الضمير وتناول الدواء كما وُصف
+
+en: Conscientiousness and medication adherence
+tr: Sorumluluk ve ilaç uyumu
+ar: يقظة الضمير والالتزام بالدواء
+
+en: Show rates per
+tr: Hızları şu süre başına göster
+ar: اعرض المعدلات لكل
+
+en: Unit of the time you entered
+tr: Girdiğiniz sürenin birimi
+ar: وحدة الزمن الذي أدخلته
+
+en: per {n} {unit}
+tr: {n} {unit} başına
+ar: لكل {n} {unit}
+
+en: 1 row
+tr: 1 satır
+ar: صف واحد
+
+en: {n} rows
+tr: {n} satır
+ar: {n} صفوف
+
+en: Which sheet has your studies?
+tr: Çalışmalarınız hangi sayfada?
+ar: أي ورقة تحتوي على دراساتك؟
+
+en: Only that sheet is read. It takes the place of the table on the page.
+tr: Yalnızca o sayfa okunur ve bu sayfadaki tablonun yerini alır.
+ar: تُقرأ تلك الورقة فقط، وتحل محل الجدول الموجود في الصفحة.
+
+en: Some formulas in this file have no saved result, so their cells are empty. Open the file in Excel, save it, then upload it again.
+tr: Bu dosyadaki bazı formüllerin kayıtlı sonucu yok, bu yüzden hücreleri boş. Dosyayı Excel’de açıp kaydedin, sonra yeniden yükleyin.
+ar: بعض الصيغ في هذا الملف ليست لها نتيجة محفوظة، لذا بقيت خلاياها فارغة. افتح الملف في Excel واحفظه، ثم ارفعه مرة أخرى.
+
+en: a correlation of exactly 1 or -1 cannot be pooled.
+tr: tam olarak 1 veya -1 olan bir korelasyon havuzlanamaz.
+ar: لا يمكن تجميع ارتباط يساوي 1 أو -1 تمامًا.
+
+en: a correlation lies between -1 and 1.
+tr: bir korelasyon -1 ile 1 arasındadır.
+ar: يقع الارتباط بين -1 و1.
+
+en: needs at least 4 people.
+tr: en az 4 kişi olmalıdır.
+ar: يحتاج إلى 4 أشخاص على الأقل.
+
+en: the time must be above 0.
+tr: süre 0’dan büyük olmalıdır.
+ar: يجب أن يكون الزمن أكبر من 0.
+
+en: the time in the experimental group must be above 0.
+tr: deney grubundaki süre 0’dan büyük olmalıdır.
+ar: يجب أن يكون الزمن في المجموعة التجريبية أكبر من 0.
+
+en: the time in the control group must be above 0.
+tr: kontrol grubundaki süre 0’dan büyük olmalıdır.
+ar: يجب أن يكون الزمن في المجموعة الضابطة أكبر من 0.
+
+en: {name} has no events, so meta counts half an event for it (continuity correction).
+tr: {name} çalışmasında olay yok; bu yüzden meta onun için yarım olay sayar (süreklilik düzeltmesi).
+ar: لا توجد أحداث في {name}، لذا يحتسب meta لها نصف حدث (تصحيح الاستمرارية).
+
+en: {name} has no events in either group, so it says nothing about a ratio. The random effects result still counts it, with half an event added to each group. Consider leaving it out, or use the incidence rate difference.
+tr: {name} çalışmasında iki grupta da olay yok; bu yüzden oran hakkında bir şey söylemez. Rastgele etkiler sonucu onu yine de her gruba yarım olay ekleyerek sayar. Çıkarmayı düşünün veya insidans hızı farkını kullanın.
+ar: لا توجد أحداث في أيٍّ من مجموعتَي {name}، لذا لا تدل على شيء بشأن النسبة. ومع ذلك تحتسبها نتيجة التأثيرات العشوائية بإضافة نصف حدث إلى كل مجموعة. فكّر في استبعادها، أو استخدم فرق معدلات الحدوث.
+
+en: {name} has a group without events, so meta adds half an event to each group (continuity correction).
+tr: {name} çalışmasının bir grubunda olay yok; bu yüzden meta her gruba yarım olay ekler (süreklilik düzeltmesi).
+ar: في {name} مجموعة بلا أحداث، لذا يضيف meta نصف حدث إلى كل مجموعة (تصحيح الاستمرارية).
+
+en: A pooled correlation of {r} is <b>smaller than small</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).
+tr: {r} değerindeki havuzlanmış korelasyon, Cohen’in kaba ölçütüne göre <b>küçükten de küçüktür</b> (0,1 küçük, 0,3 orta, 0,5 büyük).
+ar: الارتباط المجمّع {r} <b>أصغر من الصغير</b> وفق دليل كوهين التقريبي (0.1 صغير، 0.3 متوسط، 0.5 كبير).
+
+en: A pooled correlation of {r} is <b>small</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).
+tr: {r} değerindeki havuzlanmış korelasyon, Cohen’in kaba ölçütüne göre <b>küçüktür</b> (0,1 küçük, 0,3 orta, 0,5 büyük).
+ar: الارتباط المجمّع {r} <b>صغير</b> وفق دليل كوهين التقريبي (0.1 صغير، 0.3 متوسط، 0.5 كبير).
+
+en: A pooled correlation of {r} is <b>medium</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).
+tr: {r} değerindeki havuzlanmış korelasyon, Cohen’in kaba ölçütüne göre <b>ortadır</b> (0,1 küçük, 0,3 orta, 0,5 büyük).
+ar: الارتباط المجمّع {r} <b>متوسط</b> وفق دليل كوهين التقريبي (0.1 صغير، 0.3 متوسط، 0.5 كبير).
+
+en: A pooled correlation of {r} is <b>large</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).
+tr: {r} değerindeki havuzlanmış korelasyon, Cohen’in kaba ölçütüne göre <b>büyüktür</b> (0,1 küçük, 0,3 orta, 0,5 büyük).
+ar: الارتباط المجمّع {r} <b>كبير</b> وفق دليل كوهين التقريبي (0.1 صغير، 0.3 متوسط، 0.5 كبير).
+
+en: Where one of the two is higher, the other tends to be higher too.
+tr: İkisinden biri yüksek olduğunda diğeri de yüksek olma eğilimindedir.
+ar: حيث يكون أحدهما أعلى، يميل الآخر إلى أن يكون أعلى أيضًا.
+
+en: Where one of the two is higher, the other tends to be lower.
+tr: İkisinden biri yüksek olduğunda diğeri düşük olma eğilimindedir.
+ar: حيث يكون أحدهما أعلى، يميل الآخر إلى أن يكون أدنى.
+
+en: The confidence interval excludes 0 ({p}).
+tr: Güven aralığı 0’ı dışlıyor ({p}).
+ar: لا تشمل فترة الثقة الصفر ({p}).
+
+en: The confidence interval includes 0, so the data are also compatible with no correlation ({p}).
+tr: Güven aralığı 0’ı içeriyor; yani veriler korelasyon olmamasıyla da uyumlu ({p}).
+ar: تشمل فترة الثقة الصفر، لذا تتوافق البيانات أيضًا مع عدم وجود ارتباط ({p}).
+
+en: The pooled rate of {out} is <b>{est} per {n} {unit}</b> (95% CI {lo} to {hi}).
+tr: {out} için havuzlanmış hız <b>{n} {unit} başına {est}</b> (%95 GA {lo} – {hi}).
+ar: المعدل المجمّع لـ {out} هو <b>{est} لكل {n} {unit}</b> (فترة الثقة 95% من {lo} إلى {hi}).
+
+en: The pooled rate is <b>{est} per {n} {unit}</b> (95% CI {lo} to {hi}).
+tr: Havuzlanmış hız <b>{n} {unit} başına {est}</b> (%95 GA {lo} – {hi}).
+ar: المعدل المجمّع هو <b>{est} لكل {n} {unit}</b> (فترة الثقة 95% من {lo} إلى {hi}).
+
+en: The rate of {out} was <b>{pct}% lower</b> with {e} than with {c}.
+tr: {out} hızı {e} ile {c}’ye göre <b>%{pct} daha düşüktü</b>.
+ar: كان معدل {out} <b>أقل بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The rate of {out} was <b>{pct}% higher</b> with {e} than with {c}.
+tr: {out} hızı {e} ile {c}’ye göre <b>%{pct} daha yüksekti</b>.
+ar: كان معدل {out} <b>أعلى بنسبة {pct}%</b> مع {e} مقارنة بـ {c}.
+
+en: The rate of {out} was <b>{d} lower per {n} {unit}</b> with {e} than with {c}.
+tr: {out} hızı {e} ile {c}’ye göre <b>{n} {unit} başına {d} daha düşüktü</b>.
+ar: كان معدل {out} <b>أقل بمقدار {d} لكل {n} {unit}</b> مع {e} مقارنة بـ {c}.
+
+en: The rate of {out} was <b>{d} higher per {n} {unit}</b> with {e} than with {c}.
+tr: {out} hızı {e} ile {c}’ye göre <b>{n} {unit} başına {d} daha yüksekti</b>.
+ar: كان معدل {out} <b>أعلى بمقدار {d} لكل {n} {unit}</b> مع {e} مقارنة بـ {c}.
+
+en: Pooled does not run a funnel plot test on untransformed correlations, because the standard error of a correlation depends on the correlation itself. Choose Fisher’s z as the effect measure to run it.
+tr: Pooled, dönüştürülmemiş korelasyonlarda huni grafiği testi çalıştırmaz; çünkü bir korelasyonun standart hatası korelasyonun kendisine bağlıdır. Testi çalıştırmak için etki ölçüsü olarak Fisher z’yi seçin.
+ar: لا يشغّل Pooled اختبار مخطط القمع على الارتباطات دون تحويل، لأن الخطأ المعياري للارتباط يعتمد على الارتباط نفسه. لتشغيله، اختر فيشر z مقياسًا للتأثير.
+
+en: A correlation lies between -1 and 1, so axis values outside that are not used.
+tr: Korelasyon -1 ile 1 arasındadır; bu yüzden bu aralığın dışındaki eksen değerleri kullanılmaz.
+ar: يقع الارتباط بين -1 و1، لذلك لا تُستخدم قيم المحور خارج هذا النطاق.
+
+en: A rate is never below 0, so axis values below 0 are not used.
+tr: Hız hiçbir zaman 0’dan küçük olmaz; bu yüzden 0’dan küçük eksen değerleri kullanılmaz.
+ar: لا يقل المعدل عن الصفر أبدًا، لذلك لا تُستخدم قيم المحور الأقل من الصفر.
+
+en: Each 1-unit increase in {cov} changes the {measure} by <b>{x}</b> (95% CI {lo} to {hi}) on the {scale} scale, {p}.
+tr: {cov} içindeki her 1 birimlik artış {measure} değerini {scale} ölçeğinde <b>{x}</b> kadar değiştirir (%95 GA {lo} ile {hi}), {p}.
+ar: كل زيادة بمقدار وحدة واحدة في {cov} تغيّر {measure} بمقدار <b>{x}</b> على مقياس {scale} (فترة الثقة 95% من {lo} إلى {hi})، {p}.
+
+en: Coefficients are on the scale the studies are pooled on, not in the units of the effect measure.
+tr: Katsayılar, etki ölçüsünün birimlerinde değil, çalışmaların havuzlandığı ölçektedir.
+ar: المعاملات على المقياس الذي جُمّعت عليه الدراسات، لا بوحدات مقياس التأثير.
+
+en: One row per study: the correlation (r) and the number of people (N).
+tr: Her çalışma için bir satır: korelasyon (r) ve kişi sayısı (N).
+ar: صف لكل دراسة: الارتباط (r) وعدد الأشخاص (N).
+
+en: One row per study: the events and the time at risk, such as person-years. Set the unit of the time under Model.
+tr: Her çalışma için bir satır: olaylar ve kişi-yılı gibi risk altındaki süre. Sürenin birimini “Model” altında ayarlayın.
+ar: صف لكل دراسة: الأحداث والزمن تحت الخطر، مثل سنوات-شخص. حدّد وحدة الزمن ضمن «النموذج».
+
+en: One row per study: the events and the time at risk, such as person-years, in each arm.
+tr: Her çalışma için bir satır: her koldaki olaylar ve kişi-yılı gibi risk altındaki süre.
+ar: صف لكل دراسة: الأحداث والزمن تحت الخطر، مثل سنوات-شخص، في كل ذراع.
+
+en: Baujat plot
+tr: Baujat grafiği
+ar: مخطط بوجا
+
+en: Galbraith plot
+tr: Galbraith grafiği
+ar: مخطط غالبريث
+
+en: L’Abbé plot
+tr: L’Abbé grafiği
+ar: مخطط لابيه
+
+en: Which studies cause the differences?
+tr: Farklara hangi çalışmalar yol açıyor?
+ar: أي الدراسات تسبّب الاختلافات؟
+
+en: Which studies lie outside what chance explains?
+tr: Hangi çalışmalar şansla açıklanabilenin dışında?
+ar: أي الدراسات تقع خارج ما تفسّره الصدفة؟
+
+en: Does the effect change with the event rate?
+tr: Etki, olay oranına göre değişiyor mu?
+ar: هل يتغيّر التأثير مع معدل الأحداث؟
+
+en: Only those that stand out
+tr: Yalnızca öne çıkanlar
+ar: البارزة فقط
+
+en: Only those outside the lines
+tr: Yalnızca çizgilerin dışındakiler
+ar: الواقعة خارج الخطوط فقط
+
+en: All studies
+tr: Tüm çalışmalar
+ar: كل الدراسات
+
+en: No studies
+tr: Hiçbiri
+ar: لا شيء
+
+en: Grid lines
+tr: Kılavuz çizgileri
+ar: خطوط الشبكة
+
+en: 95% lines
+tr: %95 çizgileri
+ar: خطوط 95%
+
+en: Bubble size
+tr: Kabarcık boyutu
+ar: حجم الفقاعات
+
+en: Colour of the pooled line
+tr: Birleşik sonuç çizgisinin rengi
+ar: لون خط النتيجة المجمّعة
+
+en: The L’Abbé plot compares the event rates of two groups, so it needs two-group data with events.
+tr: L’Abbé grafiği iki grubun olay oranlarını karşılaştırır; bu yüzden iki gruplu olay verisi gerektirir.
+ar: يقارن مخطط لابيه معدلات الأحداث في مجموعتين، لذا يحتاج إلى بيانات أحداث لمجموعتين.
+
+en: This plot needs at least 3 studies that can be pooled, and there are {k}.
+tr: Bu grafik en az 3 birleştirilebilir çalışma gerektirir; burada {k} çalışma var.
+ar: يحتاج هذا المخطط إلى 3 دراسات قابلة للتجميع على الأقل، والمتاح هنا {k}.
+
+en: {study} adds the most to the heterogeneity: {pct}% of the total.
+tr: Heterojenliğe en çok katkıyı {study} yapıyor: toplamın %{pct} kadarı.
+ar: {study} هي الأكثر إسهامًا في عدم التجانس: {pct}% من الإجمالي.
+
+en: Leaving it out also changes the pooled result the most.
+tr: Havuzlanmış sonucu en çok değiştiren de onun çıkarılmasıdır.
+ar: واستبعادها هو أيضًا أكثر ما يغيّر النتيجة المجمّعة.
+
+en: Leaving out {study} changes the pooled result the most.
+tr: Havuzlanmış sonucu en çok {study} çalışmasının çıkarılması değiştiriyor.
+ar: واستبعاد {study} هو أكثر ما يغيّر النتيجة المجمّعة.
+
+en: Studies further right differ more from the pooled result, and studies higher up move it more. Look first at the methods and the data of a study at the top right, before you think of leaving it out.
+tr: Sağdaki çalışmalar havuzlanmış sonuçtan daha çok ayrılır, yukarıdakiler onu daha çok değiştirir. Sağ üstteki bir çalışmayı çıkarmayı düşünmeden önce yöntemlerine ve verilerine bakın.
+ar: كلما اتجهت الدراسة يمينًا زاد اختلافها عن النتيجة المجمّعة، وكلما ارتفعت زاد تغييرها لها. راجع أولًا طرق الدراسة الواقعة أعلى اليمين وبياناتها قبل أن تفكّر في استبعادها.
+
+en: Outside the 95% lines: {n} of {k} studies ({names}).
+tr: %95 çizgilerinin dışında: {k} çalışmadan {n} tanesi ({names}).
+ar: خارج خطوط 95%: {n} من أصل {k} دراسة ({names}).
+
+en: All {k} studies lie inside the 95% lines.
+tr: {k} çalışmanın tümü %95 çizgilerinin içinde.
+ar: تقع الدراسات كلها ({k}) داخل خطوط 95%.
+
+en: If the studies differed only by chance, about 1 in 20 would lie outside. The middle line is the common effect, and larger studies are further right.
+tr: Çalışmalar yalnızca şans nedeniyle farklı olsaydı yaklaşık 20’de 1’i dışarıda kalırdı. Ortadaki çizgi ortak etkidir; büyük çalışmalar daha sağdadır.
+ar: لو اختلفت الدراسات بالصدفة وحدها لوقعت دراسة واحدة تقريبًا من كل 20 في الخارج. الخط الأوسط هو التأثير المشترك، والدراسات الأكبر أبعد إلى اليمين.
+
+en: The event rate was lower with {e} in {a} of {k} studies, and higher in {b}.
+tr: Olay oranı {k} çalışmanın {a} tanesinde {e} ile daha düşük, {b} tanesinde daha yüksekti.
+ar: كان معدل الأحداث أقل مع {e} في {a} من أصل {k} دراسة، وأعلى في {b}.
+
+en: Studies below the diagonal had fewer events with {e}, and larger circles weigh more.
+tr: Köşegenin altındaki çalışmalarda {e} ile daha az olay görüldü; büyük dairelerin ağırlığı daha fazladır.
+ar: الدراسات الواقعة تحت القطر كانت الأحداث فيها أقل مع {e}، والدوائر الأكبر أثقل وزنًا.
+
+en: The solid line is the random effects result and the dashed line the common effect result.
+tr: Düz çizgi rastgele etkiler sonucu, kesikli çizgi ortak etki sonucudur.
+ar: الخط المتصل هو نتيجة التأثيرات العشوائية، والخط المتقطع نتيجة التأثير المشترك.
+
+en: The line is the pooled result.
+tr: Çizgi havuzlanmış sonuçtur.
+ar: الخط هو النتيجة المجمّعة.
+
+en: If the studies follow it from left to right, the effect is much the same at low and high event rates.
+tr: Çalışmalar soldan sağa bu çizgiyi izliyorsa etki, düşük ve yüksek olay oranlarında hemen hemen aynıdır.
+ar: إذا تبعت الدراسات هذا الخط من اليسار إلى اليمين، فالتأثير متقارب عند معدلات الأحداث المنخفضة والمرتفعة.
+
+en: Open More analyses and choose Baujat plot. It shows which studies cause the differences.
+tr: “Diğer analizler” sekmesini açıp “Baujat grafiği”ni seçin. Farklara hangi çalışmaların yol açtığını gösterir.
+ar: افتح «تحليلات إضافية» واختر «مخطط بوجا». وهو يبيّن أي الدراسات تسبّب الاختلافات.
+
+en: Studies on the right differ most from the pooled result. Studies at the top change it most when they are left out.
+tr: Sağdaki çalışmalar havuzlanmış sonuçtan en çok ayrılanlardır. Üsttekiler çıkarıldığında sonucu en çok değiştirir.
+ar: الدراسات على اليمين هي الأكثر اختلافًا عن النتيجة المجمّعة. والدراسات في الأعلى هي الأكثر تغييرًا لها عند استبعادها.
+
+en: The names are written out here. Read those studies again, but do not remove one only because of this plot.
+tr: Adları burada yazar. O çalışmaları yeniden okuyun, ancak yalnızca bu grafik yüzünden bir çalışmayı çıkarmayın.
+ar: تجد الأسماء مكتوبة هنا. أعد قراءة تلك الدراسات، لكن لا تستبعد دراسة بسبب هذا المخطط وحده.
+
+en: Open More analyses and choose Galbraith plot. It is also called a radial plot.
+tr: “Diğer analizler” sekmesini açıp “Galbraith grafiği”ni seçin. Radyal grafik de denir.
+ar: افتح «تحليلات إضافية» واختر «مخطط غالبريث». ويسمّى أيضًا المخطط الشعاعي.
+
+en: The middle line is the common effect. Larger studies are further right. The studies outside the dashed lines have their names on them.
+tr: Ortadaki çizgi ortak etkidir. Büyük çalışmalar daha sağdadır. Kesikli çizgilerin dışındaki çalışmaların adları yazılıdır.
+ar: الخط الأوسط هو التأثير المشترك. والدراسات الأكبر أبعد إلى اليمين. وتظهر أسماء الدراسات الواقعة خارج الخطوط المتقطعة.
+
+en: By chance alone, about 1 study in 20 falls outside. More than that is a sign that the studies differ.
+tr: Yalnızca şansla yaklaşık 20 çalışmadan 1’i dışarıda kalır. Daha fazlası, çalışmaların farklı olduğuna işarettir.
+ar: بالصدفة وحدها تقع دراسة واحدة تقريبًا من كل 20 في الخارج. وما زاد على ذلك علامة على اختلاف الدراسات.
+
+en: Open More analyses and choose L’Abbé plot. It works for two groups with events.
+tr: “Diğer analizler” sekmesini açıp “L’Abbé grafiği”ni seçin. İki gruplu olay verisiyle çalışır.
+ar: افتح «تحليلات إضافية» واختر «مخطط لابيه». وهو يعمل مع بيانات الأحداث لمجموعتين.
+
+en: Each circle is a study: the event rate of one group across, and of the other group up. On the diagonal both are the same.
+tr: Her daire bir çalışmadır: yatayda bir grubun, dikeyde diğer grubun olay oranı. Köşegen üzerinde ikisi aynıdır.
+ar: كل دائرة دراسة: معدل الأحداث في إحدى المجموعتين أفقيًا، وفي الأخرى عموديًا. وعلى القطر يتساوى المعدلان.
+
+en: This counts the studies on each side of the diagonal and says how to read the line of the pooled result.
+tr: Burada köşegenin her iki yanındaki çalışmalar sayılır ve birleşik sonuç çizgisinin nasıl okunacağı anlatılır.
+ar: يعدّ هذا النص الدراسات على جانبي القطر ويشرح كيف يُقرأ خط النتيجة المجمّعة.
+
+en: τ = {tau}; 95% CI {lo} to {hi}, on the square root scale.
+tr: τ = {tau}; %95 GA {lo} – {hi}, karekök ölçeğinde.
+ar: τ = {tau}؛ فترة الثقة 95% من {lo} إلى {hi}، على مقياس الجذر التربيعي.
+
+en: τ = {tau}; 95% CI {lo} to {hi}, per {n} {unit}.
+tr: τ = {tau}; %95 GA {lo} – {hi}, {n} {unit} başına.
+ar: τ = {tau}؛ فترة الثقة 95% من {lo} إلى {hi}، لكل {n} {unit}.
+
+en: τ = {tau}, on the square root scale.
+tr: τ = {tau}, karekök ölçeğinde.
+ar: τ = {tau}، على مقياس الجذر التربيعي.
+
+en: τ = {tau}, per {n} {unit}.
+tr: τ = {tau}, {n} {unit} başına.
+ar: τ = {tau}، لكل {n} {unit}.

@@ -59,7 +59,7 @@ await step('themes', async () => {
     for (const lang of ['en', 'ar']) for (const layout of ['ggplot', 'meta']) {
       const code = S.fullScript(scn, rows, { ...base, plot: themed(k, { layout, plot_lang: lang }) }, null);
       const r = await N.results(`{ d <- tempfile(); dir.create(d); grDevices::cairo_pdf(file.path(d, "%02d.pdf"), onefile = FALSE); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = new.env(parent = globalenv()))); grDevices::dev.off(); length(list.files(d)) }`);
-      check(`${k} ${lang} ${layout}: the exported script runs, one page for each plot`, r.ok ? r.value : r.error, 6);
+      check(`${k} ${lang} ${layout}: the exported script runs, one page for each plot`, r.ok ? r.value : r.error, 9);
     }
     const pdf = await N.plotPDF(S.forestCode({ ...base, plot: themed(k, { layout: 'meta' }) }, 'm', scn), 9, 6); check(`${k}: PDF`, pdf.ok && String.fromCharCode(...pdf.bytes.slice(0, 5)), '%PDF-');
   }

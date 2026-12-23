@@ -58,7 +58,7 @@ export default {
  "My analyses": "تحليلاتي",
  "Sign in or create an account": "سجّل الدخول أو أنشئ حسابًا",
  "Profile": "الملف الشخصي",
- "Seven kinds of data, from two-arm trials to whole networks": "سبعة أنواع من البيانات، من التجارب ذات الذراعين إلى الشبكات الكاملة",
+ "Ten kinds of data, from two-arm trials to whole networks": "عشرة أنواع من البيانات، من التجارب ذات الذراعين إلى الشبكات الكاملة",
  "Subgroups, meta-regression, trim-and-fill, cumulative and trial sequential analysis": "المجموعات الفرعية، والانحدار التلوي، والتشذيب والملء، والتحليل التراكمي، وتحليل التجارب المتتابعة",
  "Network meta-analysis with netmeta: network graph, P-score ranking, league table and consistency checks": "التحليل التلوي الشبكي باستخدام netmeta: مخطط الشبكة، والترتيب حسب درجة P، وجدول الدوري، وفحوص الاتساق",
  "Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), with netmeta for networks and RTSA for trial sequential analysis, running in a real copy of R compiled to WebAssembly.": "كل رقم ومخطط وملف تصدير نهائي يأتي من حزمة meta (Balduzzi وRücker وSchwarzer)، مع netmeta للشبكات وRTSA لتحليل التجارب المتتابعة، وتعمل جميعها في نسخة حقيقية من R مُترجمة إلى WebAssembly.",

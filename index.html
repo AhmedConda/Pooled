@@ -129,7 +129,7 @@ translateHome();
   <div class="band kinds">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Seven kinds of data, from two-arm trials to whole networks</h2>
+        <h2>Ten kinds of data, from two-arm trials to whole networks</h2>
         <p>Pick what your studies report and start with an empty table. Or take the tour: it walks you through the analysis on published data, and puts your own data back when it ends.</p>
       </div>
       <ul class="kind-list" id="kind-list"></ul>
@@ -215,7 +215,7 @@ translateHome();
           <h2 id="data-h">Data</h2>
           <div class="tools">
             <button class="btn sm" type="button" id="b-example">Example</button>
-            <label class="btn sm file">Upload CSV<input type="file" id="f-csv" accept=".csv,.tsv,.txt,text/csv"></label>
+            <label class="btn sm file">Upload Excel or CSV<input type="file" id="f-csv" accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv"></label>
             <button class="btn sm" type="button" id="b-template" title="Download the studies in the table as a CSV file. If the table is empty, the file holds the example.">Download</button>
             <button class="linkish" type="button" data-tour="data">Show me how</button>
           </div>
@@ -224,7 +224,7 @@ translateHome();
         <div class="table-wrap scroll"><table class="grid" id="grid"></table></div>
         <p class="hint example-src" id="example-src" data-no-i18n hidden></p>
         <div class="empty-hint" id="empty-hint" hidden>
-          <p>Type your studies into the table, paste them straight from Excel, or upload a CSV. To see how Pooled works first, press Example to fill the table with a published meta-analysis.</p>
+          <p>Type your studies into the table, paste them straight from Excel, or upload an Excel or CSV file. To see how Pooled works first, press Example to fill the table with a published meta-analysis.</p>
         </div>
         <div class="row-tools">
           <button class="btn sm" type="button" id="b-add">Add study</button>
@@ -258,6 +258,8 @@ translateHome();
         <p class="hint"><a class="more" href="#learn/models">What do these settings mean?</a> <button class="linkish" type="button" data-tour="model">Show me how</button></p>
         <div class="fields">
           <label class="f wide"><span>Effect measure</span><select id="s-sm"></select></label>
+          <label class="f rate-only" id="w-per"><span>Show rates per</span><select id="s-per"></select></label>
+          <label class="f rate-only" id="w-unit"><span>Unit of the time you entered</span><input id="l-unit" type="text" autocomplete="off" placeholder="person-years"></label>
           <label class="f wide" id="w-method"><span>Pooling method</span><select id="s-method"></select></label>
           <label class="f wide net-only" id="w-ref"><span>Reference treatment</span><select id="s-ref"></select></label>
           <label class="f wide net-only" id="w-small"><span>For ranking, smaller values of the outcome are</span><select id="s-small"><option value="desirable">Better (for example pain, deaths)</option><option value="undesirable">Worse (for example quitting smoking, recovery)</option></select></label>
@@ -869,6 +871,16 @@ translateHome();
   </div>
 </dialog>
 
+<!-- which sheet of an Excel file -->
+<dialog id="dlg-sheet" class="pj-ask" aria-labelledby="dlg-sheet-h">
+  <form method="dialog" class="dlg">
+    <h2 id="dlg-sheet-h">Which sheet has your studies?</h2>
+    <p>Only that sheet is read. It takes the place of the table on the page.</p>
+    <ul id="sheet-list" data-no-i18n></ul>
+    <div class="dlg-row"><button class="btn" value="" type="submit">Cancel</button></div>
+  </form>
+</dialog>
+
 <!-- name an analysis -->
 <dialog id="dlg-name" aria-labelledby="dlg-name-h">
   <form method="dialog" class="dlg">
@@ -894,7 +906,7 @@ translateHome();
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button type="button" id="toast-a" hidden></button></div>
-<div class="drop" id="drop" hidden><div><b>Drop to open</b><span>A saved Pooled analysis, or a CSV of your studies</span></div></div>
+<div class="drop" id="drop" hidden><div><b>Drop to open</b><span>A saved Pooled analysis, or an Excel or CSV file of your studies</span></div></div>
 
 <script type="module" src="assets/app.js"></script>
 </body>

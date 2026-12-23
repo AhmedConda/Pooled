@@ -36,11 +36,14 @@ const click = s => $(s)?.click();
 
 // ---- one tour per kind of data
 const DATA = {
-  binary: 'One row per study: the events and the number of patients in each arm. Paste straight from Excel, upload a CSV or type.',
+  binary: 'One row per study: the events and the number of patients in each arm. Paste straight from Excel, upload an Excel or CSV file, or type.',
   continuous: 'One row per study: the mean, the SD and the number of patients (N) in each arm.',
   proportion: 'One row per study: the events and the total. Pooled works on the logit scale and shows proportions.',
   mean: 'One row per study: the mean, the SD and the number of patients (N).',
   generic: 'One row per study: the ratio and its 95% confidence interval, exactly as the paper reports them.',
+  cor: 'One row per study: the correlation (r) and the number of people (N).',
+  rate: 'One row per study: the events and the time at risk, such as person-years. Set the unit of the time under Model.',
+  inc: 'One row per study: the events and the time at risk, such as person-years, in each arm.',
   netbin: 'One row per arm, not per study: each study has a row for every treatment it compared, with events and totals.',
   netcont: 'One row per arm, not per study: each study has a row for every treatment it compared, with mean, SD and N.',
 };
@@ -59,7 +62,7 @@ function kindTour(k) {
         { el: '#league-table', tab: 'league', wait: () => $('#league-table td'), cap: 'The league table gives every pair of treatments; Consistency checks direct against indirect evidence.', links: ['network'] },
       ] : [
         { el: '#forest-plate', tab: 'forest', wait: drawn('forest-host'), cap: 'The forest plot is drawn by meta, ready for a journal. Customise colours, columns and layout beside it.', links: ['forest'] },
-        { el: '#more .more-pick', tab: 'more', wait: () => $('#more .more-pick'), cap: 'Five more analyses run on the same table. Each has its own short tour:', links: ['sub', 'reg', 'tf', 'cum', 'tsa'] },
+        { el: '#more .more-pick', tab: 'more', wait: () => $('#more .more-pick'), cap: 'Eight more analyses and plots use the same table. Each has its own short tour:', links: ['sub', 'reg', 'tf', 'cum', 'tsa', 'bau', 'gal', 'lab'] },
       ]),
       { el: '#export', tab: 'export', wait: true, cap: 'Export plots at journal resolution, the results as CSV, and the exact R script that produced them.' },
     ],
@@ -72,7 +75,7 @@ const TOOLS = {
   data: {
     title: 'Entering your data', scn: 'binary', steps: [
       { el: '#inputs .table-wrap', cap: 'One row per study. Type the numbers, or copy the cells in Excel, click the first cell here and paste.' },
-      { el: '#inputs .card-h .tools', cap: 'Upload CSV reads your file. Download saves the studies in the table. If the table is empty, you get the example, with the right columns for you to type over.' },
+      { el: '#inputs .card-h .tools', cap: 'Upload Excel or CSV reads your file. Download saves the studies in the table. If the table is empty, you get the example, with the right columns for you to type over.' },
       { el: '#inputs .row-tools', cap: 'Undo takes back your last change, even a cleared table. The two column buttons add a column for subgroup analysis or meta-regression.' },
       { el: '#checks', cap: 'Pooled checks the numbers as you type. If something is wrong, it names the study here and marks the cell.' },
       { el: '#card-labels', open: true, cap: 'Name the two groups and the outcome. Pooled uses these words in the plots and in its explanations.' },
@@ -163,6 +166,27 @@ const TOOLS = {
       { el: '#more-tsa-body', tab: 'more', do: () => { if (!$('#more-tsa-host svg')) click('#more [data-act="tsa"]'); }, wait: () => $('#more-tsa-host svg') && $('#more-tsa-body').textContent.trim(), cap: 'The tour has pressed Run. Pooled compares the people you have with the number you would need, and says what follows.' },
       { el: '#more-tsa-plot .plate', tab: 'more', wait: drawn('more-tsa-host'), cap: 'The line follows the evidence as trials were added. If it crosses an outer boundary, the result holds even after repeated testing.' },
       { el: '#more-tsa .note-links', tab: 'more', cap: 'Cochrane advises against basing main conclusions on this analysis. Use it as extra information.' },
+    ],
+  },
+  bau: {
+    title: 'Baujat plot', scn: 'binary', data: 'bcg', more: 'bau', steps: [
+      pick('bau', 'Open More analyses and choose Baujat plot. It shows which studies cause the differences.'),
+      { el: '#more-bau .plate', tab: 'more', wait: drawn('more-bau-host'), cap: 'Studies on the right differ most from the pooled result. Studies at the top change it most when they are left out.' },
+      { el: '#more-bau-body', tab: 'more', wait: () => $('#more-bau-body .readout'), cap: 'The names are written out here. Read those studies again, but do not remove one only because of this plot.' },
+    ],
+  },
+  gal: {
+    title: 'Galbraith plot', scn: 'binary', data: 'bcg', more: 'gal', steps: [
+      pick('gal', 'Open More analyses and choose Galbraith plot. It is also called a radial plot.'),
+      { el: '#more-gal .plate', tab: 'more', wait: drawn('more-gal-host'), cap: 'The middle line is the common effect. Larger studies are further right. The studies outside the dashed lines have their names on them.' },
+      { el: '#more-gal-body', tab: 'more', wait: () => $('#more-gal-body .readout'), cap: 'By chance alone, about 1 study in 20 falls outside. More than that is a sign that the studies differ.' },
+    ],
+  },
+  lab: {
+    title: 'L’Abbé plot', scn: 'binary', data: 'bcg', more: 'lab', steps: [
+      pick('lab', 'Open More analyses and choose L’Abbé plot. It works for two groups with events.'),
+      { el: '#more-lab .plate', tab: 'more', wait: drawn('more-lab-host'), cap: 'Each circle is a study: the event rate of one group across, and of the other group up. On the diagonal both are the same.' },
+      { el: '#more-lab-body', tab: 'more', wait: () => $('#more-lab-body .readout'), cap: 'This counts the studies on each side of the diagonal and says how to read the line of the pooled result.' },
     ],
   },
   network: {

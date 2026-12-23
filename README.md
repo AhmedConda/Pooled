@@ -14,7 +14,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/app.js` | The interface: data table, checks, results, plot settings, exports. |
 | `assets/ggforest.js` | The ggplot2 forest plot, as R code (made from `tools/ggforest/ggforest.R`; see below). |
 | `assets/figure.js`, `assets/figure-page.js` | Several outcomes in one figure: what is in it and the R that draws it, and its section on the page. |
-| `assets/scenarios.js` | The seven data types (five pairwise, two network), example data, plot themes and the R code builders. |
+| `assets/scenarios.js` | The ten data types (eight pairwise, two network), example data, plot themes and the R code builders. |
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
 | `assets/tour.js` | What runs a guided tour: the card, the highlight, the steps, waiting for R. |
 | `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze, Convert and Graph Reader, with their example data and its source. |

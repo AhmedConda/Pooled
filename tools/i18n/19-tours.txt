@@ -12,9 +12,9 @@ en: (R could not start, so this part stays empty. Check your connection and relo
 tr: (R başlatılamadı, bu yüzden bu bölüm boş kalıyor. Bağlantınızı kontrol edip sayfayı yenileyin.)
 ar: (تعذّر تشغيل R، لذلك يبقى هذا الجزء فارغًا. تحقّق من اتصالك وأعد تحميل الصفحة.)
 
-en: Five more analyses run on the same table. Each has its own short tour:
-tr: Aynı tabloyla beş analiz daha yapılabilir. Her birinin kendi kısa turu var:
-ar: يمكن إجراء خمسة تحليلات أخرى على الجدول نفسه، ولكل منها جولة قصيرة:
+en: Eight more analyses and plots use the same table. Each has its own short tour:
+tr: Aynı tabloyla sekiz analiz ve grafik daha yapılabilir. Her birinin kendi kısa turu var:
+ar: ثمانية تحليلات ومخططات أخرى تستخدم الجدول نفسه، ولكل منها جولة قصيرة:
 
 en: Entering your data
 tr: Verilerinizi girme
@@ -24,9 +24,9 @@ en: One row per study. Type the numbers, or copy the cells in Excel, click the f
 tr: Her çalışma için bir satır. Sayıları yazın ya da Excel’de hücreleri kopyalayın, buradaki ilk hücreye tıklayıp yapıştırın.
 ar: صف واحد لكل دراسة. اكتب الأرقام، أو انسخ الخلايا من Excel ثم انقر الخلية الأولى هنا والصقها.
 
-en: Upload CSV reads your file. Download saves the studies in the table. If the table is empty, you get the example, with the right columns for you to type over.
-tr: “CSV yükle” dosyanızı okur. “İndir” tablodaki çalışmaları kaydeder. Tablo boşsa, doğru sütunları olan örneği alırsınız; üzerine kendi verilerinizi yazın.
-ar: يقرأ زر «رفع ملف CSV» ملفك. ويحفظ زر «تنزيل» الدراسات الموجودة في الجدول. وإذا كان الجدول فارغًا، تحصل على المثال بالأعمدة الصحيحة لتكتب بياناتك مكانه.
+en: Upload Excel or CSV reads your file. Download saves the studies in the table. If the table is empty, you get the example, with the right columns for you to type over.
+tr: “Excel veya CSV yükle” dosyanızı okur. “İndir” tablodaki çalışmaları kaydeder. Tablo boşsa, doğru sütunları olan örneği alırsınız; üzerine kendi verilerinizi yazın.
+ar: يقرأ زر «رفع ملف Excel أو CSV» ملفك. ويحفظ زر «تنزيل» الدراسات الموجودة في الجدول. وإذا كان الجدول فارغًا، تحصل على المثال بالأعمدة الصحيحة لتكتب بياناتك مكانه.
 
 en: Undo takes back your last change, even a cleared table. The two column buttons add a column for subgroup analysis or meta-regression.
 tr: “Geri al” son değişikliğinizi, tablo temizlenmiş olsa bile geri alır. İki sütun düğmesi, alt grup analizi veya meta-regresyon için bir sütun ekler.

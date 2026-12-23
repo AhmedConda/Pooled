@@ -201,6 +201,7 @@ fieldset.f{border:0;padding:0;margin:0}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--rule)}
 .an-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:100%}
+#scn-tabs{flex-wrap:wrap}
 .seg.lay{flex:none}
 .seg.lay button{display:inline-flex;align-items:center;gap:7px;padding:10px 12px}
 .seg.lay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
@@ -821,7 +822,7 @@ dialog.auth::backdrop{background:color-mix(in srgb,#14120f 52%,transparent);back
 .col-tools .btn[aria-pressed="true"] svg{transform:rotate(45deg)}
 .grid th.xcol{color:var(--acc)}
 .more{display:block}
-.more-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin:0 0 8px}
+.more-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(168px,22%),1fr));gap:10px;margin:0 0 8px}
 .mp{display:grid;align-content:start;gap:4px;text-align:start;padding:12px 14px 14px;border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
 .mp:hover{border-color:var(--mute)}
 .mp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}

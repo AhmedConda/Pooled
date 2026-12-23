@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, dataChoices, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, ONE_GROUP, PER, scaled, perOf, RATES, CORS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, dataChoices, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -83,8 +83,8 @@ async function copyText(text) {
 }
 
 // ---------------------------------------------------------------- formatting
-const SM_NAME = { OR: 'Odds ratio', RR: 'Risk ratio', RD: 'Risk difference', MD: 'Mean difference', SMD: 'Standardised mean difference', HR: 'Hazard ratio', PLOGIT: 'Proportion', PFT: 'Proportion', PAS: 'Proportion', PLN: 'Proportion', PRAW: 'Proportion', MRAW: 'Mean', MLN: 'Mean' };
-const SM_ABBR = { OR: 'OR', RR: 'RR', RD: 'RD', MD: 'MD', SMD: 'SMD', HR: 'HR', PLOGIT: '', PFT: '', PAS: '', PLN: '', PRAW: '', MRAW: '', MLN: '' };
+const SM_NAME = { OR: 'Odds ratio', RR: 'Risk ratio', RD: 'Risk difference', MD: 'Mean difference', SMD: 'Standardised mean difference', HR: 'Hazard ratio', PLOGIT: 'Proportion', PFT: 'Proportion', PAS: 'Proportion', PLN: 'Proportion', PRAW: 'Proportion', MRAW: 'Mean', MLN: 'Mean', ZCOR: 'Correlation', COR: 'Correlation', IRLN: 'Rate', IRS: 'Rate', IR: 'Rate', IRR: 'Incidence rate ratio', IRD: 'Incidence rate difference' };
+const SM_ABBR = { OR: 'OR', RR: 'RR', RD: 'RD', MD: 'MD', SMD: 'SMD', HR: 'HR', PLOGIT: '', PFT: '', PAS: '', PLN: '', PRAW: '', MRAW: '', MLN: '', ZCOR: 'r', COR: 'r', IRLN: '', IRS: '', IR: '', IRR: 'IRR', IRD: 'IRD' };
 function fmt(x, d = 2) {
   if (x == null || !Number.isFinite(x)) return 'NA';
   const a = Math.abs(x);
@@ -100,6 +100,10 @@ function fmtP(p) {
 const pText = p => (p != null && p < 0.0001) ? 'p < 0.0001' : `p = ${fmtP(p)}`;
 const range = (lo, hi, d = 2) => t('{lo} to {hi}', { lo: fmt(lo, d), hi: fmt(hi, d) });
 const smName = sm => t(SM_NAME[sm] || sm);
+// The time a rate is for, such as "per 1,000 catheter days", from the model that was fitted. Empty for the other measures.
+const tauScale = f => (f.log_scale || f.sm === 'IRLN' ? 'log' : f.sm === 'IRS' ? 'root' : ['IR', 'IRD'].includes(f.sm) ? 'per' : '');   // what τ is measured on
+const perVars = (m, sm = m.sm) => ({ n: getLang() === 'en' ? perOf({ ...m, sm }).toLocaleString('en') : String(perOf({ ...m, sm })), unit: (m.labels?.unit || '').trim() || t('person-years') });
+const perWords = (m, sm = m.sm) => (scaled(sm) ? ' ' + t('per {n} {unit}', perVars(m, sm)) : '');
 
 // ---------------------------------------------------------------- state
 const SKEYS = Object.keys(SCENARIOS);
@@ -126,6 +130,7 @@ function applyExample(k) {
   st.data[k] = exampleRows(k);
   Object.assign(m.labels, X.labels);
   if (X.ref) { m.ref = X.ref; m.small = X.small; }
+  if (X.per) m.per = X.per;
   const ex = EXTRA_EXAMPLE[k];
   if (ex) for (const [on, col, lab, name] of [['use_sub', 'subgroup', 'sub', 'sub'], ['use_cov', 'cov', 'cov', 'covName']]) if (m[on]) { st.data[k].forEach((r, i) => { r[col] = ex[col][i] ?? ''; }); m.labels[lab] = ex[name]; }
 }
@@ -436,6 +441,9 @@ matchMedia('(max-width: 600px)').addEventListener('change', () => drawHero());co
     proportion: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><circle cx="32" cy="18" r="13" fill="none" stroke-width="1.6"/><path d="M32 18V5a13 13 0 0 1 11.3 19.4z" stroke="none"/></svg>',
     mean: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 18h48" stroke-width="1.6"/><path d="M8 13v10M56 13v10" stroke-width="1.6"/><circle cx="32" cy="18" r="5" stroke="none"/></svg>',
     generic: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M4 30C18 30 22 6 32 6h28" fill="none" stroke-width="1.6"/><path d="M4 30C18 30 26 16 34 16h26" fill="none" stroke-width="1.6" stroke-dasharray="3 2"/></svg>',
+    cor: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 32L56 5" fill="none" stroke-width="1.6"/><circle cx="14" cy="24" r="2.6" stroke="none"/><circle cx="23" cy="28" r="2.6" stroke="none"/><circle cx="29" cy="15" r="2.6" stroke="none"/><circle cx="39" cy="20" r="2.6" stroke="none"/><circle cx="44" cy="7" r="2.6" stroke="none"/><circle cx="53" cy="12" r="2.6" stroke="none"/></svg>',
+    rate: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 24h52M6 19v10M58 19v10" fill="none" stroke-width="1.6"/><path d="M18 24V10M31 24V10M49 24V10" stroke-width="1.6"/><circle cx="18" cy="9" r="3.4" stroke="none"/><circle cx="31" cy="9" r="3.4" stroke="none"/><circle cx="49" cy="9" r="3.4" stroke="none"/></svg>',
+    inc: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 14h52M6 32h52" fill="none" stroke-width="1.6"/><path d="M20 14V7M44 14V7M14 32v-7M27 32v-7M37 32v-7M52 32v-7" stroke-width="1.4"/><circle cx="20" cy="6" r="3" stroke="none"/><circle cx="44" cy="6" r="3" stroke="none"/><circle cx="14" cy="24" r="3" stroke="none"/><circle cx="27" cy="24" r="3" stroke="none"/><circle cx="37" cy="24" r="3" stroke="none"/><circle cx="52" cy="24" r="3" stroke="none"/></svg>',
     netbin: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M14 8L50 8L32 30Z" fill="none" stroke-width="1.6"/><circle cx="14" cy="8" r="4.5" stroke="none"/><circle cx="50" cy="8" r="4.5" stroke="none"/><circle cx="32" cy="30" r="4.5" stroke="none"/></svg>',
     netcont: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M10 18L28 6L54 12L44 31L28 6M10 18L44 31" fill="none" stroke-width="1.6"/><circle cx="10" cy="18" r="4" stroke="none"/><circle cx="28" cy="6" r="4" stroke="none"/><circle cx="54" cy="12" r="4" stroke="none"/><circle cx="44" cy="31" r="4" stroke="none"/></svg>',
 };
@@ -447,6 +455,12 @@ const ADVANCED = [
   ['cumulative', 'Cumulative meta-analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 5h44M14 12h34M18 19h24M22 26h16M25 33h10" stroke-width="1.6"/><path d="M32 2v34" stroke-width="1" stroke-dasharray="2 2"/></svg>', 'cumulative'],
   ['tsa', 'Trial sequential analysis', '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 4C20 14 40 18 58 19" fill="none" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M6 32L16 26 26 24 36 14 46 10 56 6" fill="none" stroke-width="1.8"/></svg>', 'tsa'],
 ];
+// The three plots of single studies are not among the topics of the home page.
+const LOOKS = {
+  bau: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 3v29h50" fill="none" stroke-width="1.2"/><circle cx="14" cy="27" r="2.4" stroke="none"/><circle cx="19" cy="24" r="2.4" stroke="none"/><circle cx="23" cy="28" r="2.4" stroke="none"/><circle cx="31" cy="22" r="2.4" stroke="none"/><circle cx="51" cy="9" r="3.4" stroke="none"/></svg>',
+  gal: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 24L58 12" fill="none" stroke-width="1.6"/><path d="M8 16L58 4M8 32L58 20" fill="none" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="17" cy="24" r="2.2" stroke="none"/><circle cx="26" cy="17" r="2.2" stroke="none"/><circle cx="36" cy="20" r="2.2" stroke="none"/><circle cx="50" cy="14" r="2.2" stroke="none"/><circle cx="43" cy="30" r="2.8" stroke="none"/></svg>',
+  lab: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M16 2v31h34" fill="none" stroke-width="1.2"/><path d="M16 33L50 3" fill="none" stroke-width="1" stroke-dasharray="2 2"/><path d="M16 33L50 14" fill="none" stroke-width="1.6"/><circle cx="24" cy="29" r="2.4" stroke="none" opacity=".6"/><circle cx="31" cy="23" r="4" stroke="none" opacity=".6"/><circle cx="42" cy="20" r="3" stroke="none" opacity=".6"/></svg>',
+};
 function renderKinds() {
   const play = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>';
   $('kind-list').innerHTML = SKEYS.map(k => {
@@ -628,6 +642,9 @@ const ALIASES = {
   treat: ['treat', 'treatment', 'intervention', 'arm', 'drug', 'group'],
   subgroup: ['subgroup', 'group', 'subgroups', 'category'],
   cov: ['cov', 'covariate', 'moderator', 'year', 'age'],
+  cor: ['cor', 'corr', 'r', 'ri', 'correlation', 'pearson', 'pearsonr', 'pearsonsr'],
+  time: ['time', 't', 'exposure', 'followup', 'timeatrisk', 'persontime', 'personyears', 'patientyears', 'persondays', 'patientdays', 'personmonths', 'patientmonths', 'pyears', 'py'],
+  'time.e': ['timee', 'timeexp', 'te', 't1', 't1i', 'personyearse', 'patientyearse'], 'time.c': ['timec', 'timectrl', 'tc', 't2', 't2i', 'personyearsc', 'patientyearsc'],
 };
 function headerMap(hdr, cols) {
   const nh = hdr.map(norm);
@@ -667,13 +684,35 @@ function fillFrom(table, r0 = 0, c0 = 0) {
   renderGrid(); changed();
   toast(t(table.length === 1 ? (map ? 'Filled 1 row, matched by column names' : 'Filled 1 row') : (map ? 'Filled {n} rows, matched by column names' : 'Filled {n} rows'), { n: table.length }));
 }
+// An Excel or CSV file of studies, from the button or dropped on the page.
+async function openStudies(f) {
+  let X, book;
+  try { X = await import('./xlsx.js'); } catch { toast(t('This could not be opened. Check your connection and try again.')); return; }
+  try { book = await X.readFile(f.name, await f.arrayBuffer(), { lang: getLang() }); } catch (e) { toast(t(X.WHY[e?.why] || X.WHY.kind)); return; }
+  const seen = book.filter(s => !s.hidden), list = (seen.length ? seen : book).map(s => ({ ...s, ...studyRows(s.rows) }));
+  const s = list.length > 1 ? await chooseSheet(list) : list[0]; if (!s) return;
+  pushHistory(); st.data[st.scn] = []; fillFrom(s.table, 0, 0);
+  if (s.blanks) toast(t('Some formulas in this file have no saved result, so their cells are empty. Open the file in Excel, save it, then upload it again.'));
+}
+// The studies in a sheet: from the row of column names down. Titles and names of groups often stand above it.
+function studyRows(rows) {
+  const full = rows.filter(r => r.some(x => String(x).trim())), cols = COLS();
+  let at = -1, found = 0;
+  full.slice(0, 20).forEach((r, i) => { const n = (headerMap(r, cols) || []).filter(x => x >= 0).length; if (n > found) { at = i; found = n; } });
+  if (at < 0) at = Math.max(0, full.findIndex(r => r.filter(x => String(x).trim()).length > 1));   // no names we know: only titles are skipped
+  return { table: full.slice(at), found };
+}
+const chooseSheet = list => new Promise(ok => {
+  const best = list.reduce((b, s, i) => (s.found > list[b].found ? i : b), 0), d = $('dlg-sheet');
+  $('sheet-list').innerHTML = list.map((s, i) => `<li><button class="btn${i === best ? ' primary' : ''}" type="submit" value="${i}"${i === best ? ' autofocus' : ''}><bdi>${esc(s.name)}</bdi></button><span>${esc(t(s.table.length === 1 ? '1 row' : '{n} rows', { n: s.table.length }))}</span></li>`).join('');
+  d.returnValue = ''; d.addEventListener('close', () => ok(list[d.returnValue === '' ? -1 : +d.returnValue]), { once: true });
+  d.showModal();
+});
 $('f-csv').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  const tb = parseTable(await f.text()); e.target.value = '';
-  if (!tb.length) { toast(t('That file looks empty')); return; }
-  pushHistory(); st.data[st.scn] = []; fillFrom(tb, 0, 0);
+  await openStudies(f); e.target.value = '';
 });
-// Download saves the studies in the table, in columns that Upload CSV reads back. An empty table gives the example, to type over.
+// Download saves the studies in the table, in columns that the upload button reads back. An empty table gives the example, to type over.
 $('b-template').addEventListener('click', async () => {
   const S = SCENARIOS[st.scn], cols = COLS(), ex = EXTRA_EXAMPLE[st.scn];
   const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
@@ -727,6 +766,7 @@ function readAnalysis(j) {
   const pick = (k, list) => { if (typeof M[k] === 'string' && list.some(o => String(o[0]) === M[k])) model[k] = M[k]; };
   pick('sm', S.sm); if (S.methods) pick('method', S.methods); pick('method_tau', S.network ? NET_TAU : TAU);
   for (const k of ['common', 'random', 'hk', 'prediction', 'use_sub', 'use_cov']) if (typeof M[k] === 'boolean') model[k] = M[k];
+  if ('per' in model && PER.includes(M.per)) model.per = M.per;
   if (S.network) {
     if (typeof M.ref === 'string') model.ref = M.ref.slice(0, 300);
     pick('small', [['desirable'], ['undesirable']]);
@@ -781,7 +821,7 @@ function cloudSummary() {
   if (f.net) return `${f.n} ${t('treatments')} · ${t('best')}: ${netBest(f)}`;
   const P = f.random ? f.pooled_random : f.pooled_common, d = st.plot.digits ?? 2;
   const isProp = SM_NAME[f.sm] === 'Proportion', show = x => isProp ? fmt(x, Math.max(d, 2)) : fmt(x, d);
-  return `${SM_ABBR[f.sm] || (isProp ? 'p' : 'μ')} ${show(P.est)} [${show(P.lower)}; ${show(P.upper)}]`;
+  return `${SM_ABBR[f.sm] || (isProp ? 'p' : RATES.has(f.sm) ? smName(f.sm) : 'μ')} ${show(P.est)} [${show(P.lower)}; ${show(P.upper)}]${perWords(f.m, f.sm)}`;
 }
 function cloudTitle() {
   const L = cur().labels;
@@ -829,7 +869,7 @@ addEventListener('keydown', e => {
   if (k === 's') { e.preventDefault(); saveAnalysis(); }
   else if (k === 'o') { e.preventDefault(); $('f-open').click(); }
 });
-// Drop a saved analysis, or a CSV of studies, anywhere on the Analyze page.
+// Drop a saved analysis, or a file of studies, anywhere on the Analyze page.
 {
   let depth = 0;
   const onAnalyze = () => location.hash.split('?')[0] === '#analyze';
@@ -841,12 +881,9 @@ addEventListener('keydown', e => {
     if (!onAnalyze() || !hasFile(e)) return;
     e.preventDefault(); depth = 0; $('drop').hidden = true;
     const f = e.dataTransfer.files[0]; if (!f) return;
-    if (f.size > 5e6) { toast(t('That file is too large.')); return; }
-    const text = await f.text();
-    if (/\.json$/i.test(f.name) || /^\s*\{/.test(text)) { openAnalysis(text, f.name); return; }
-    const tb = parseTable(text);
-    if (!tb.length) { toast(t('That file looks empty')); return; }
-    pushHistory(); st.data[st.scn] = []; fillFrom(tb, 0, 0); toast(t('Loaded {file} into the table', { file: f.name }));
+    if (/\.json$/i.test(f.name) || /^\s*\{/.test(await f.slice(0, 200).text())) {
+      if (f.size > 5e6) toast(t('That file is too large to be a Pooled analysis.')); else openAnalysis(await f.text(), f.name);
+    } else await openStudies(f);
   });
 }
 
@@ -908,6 +945,22 @@ function validate() {
       if (v.sd <= 0) flag('sd', t('the SD must be above 0.'));
       if (v.n < 2) flag('n', t('needs at least 2 patients.'));
       if (m.sm === 'MLN' && v.mean <= 0) flag('mean', t('a log mean needs a mean above 0.'));
+    }
+    if (st.scn === 'cor') {
+      if (Math.abs(v.cor) >= 1) flag('cor', t(Math.abs(v.cor) === 1 ? 'a correlation of exactly 1 or -1 cannot be pooled.' : 'a correlation lies between -1 and 1.'));
+      if (v.n < 4) flag('n', t('needs at least 4 people.'));
+    }
+    if (st.scn === 'rate') {
+      if (v.time <= 0) flag('time', t('the time must be above 0.'));
+      if (okRow && v.event === 0 && m.sm === 'IRLN') msgs.push(['info', t('{name} has no events, so meta counts half an event for it (continuity correction).', { name })]);
+    }
+    if (st.scn === 'inc') {
+      if (v['time.e'] <= 0) flag('time.e', t('the time in the experimental group must be above 0.'));
+      if (v['time.c'] <= 0) flag('time.c', t('the time in the control group must be above 0.'));
+      if (okRow && m.sm === 'IRR') {
+        if (v['event.e'] === 0 && v['event.c'] === 0) msgs.push(['info', t('{name} has no events in either group, so it says nothing about a ratio. The random effects result still counts it, with half an event added to each group. Consider leaving it out, or use the incidence rate difference.', { name })]);
+        else if (v['event.e'] === 0 || v['event.c'] === 0) msgs.push(['info', t('{name} has a group without events, so meta adds half an event to each group (continuity correction).', { name })]);
+      }
     }
     if (st.scn === 'generic') {
       const rel = RATIO.has(m.sm);
@@ -984,6 +1037,8 @@ function renderModel() {
   if (net && !NET_TAU.some(([k]) => k === m.method_tau)) m.method_tau = 'REML';
   $('s-tau').innerHTML = opt(net ? NET_TAU : TAU, m.method_tau);
   document.querySelectorAll('.net-only').forEach(el => { el.hidden = !net; });
+  document.querySelectorAll('.rate-only').forEach(el => { el.hidden = !scaled(m.sm); });
+  if ('per' in m) { $('s-per').innerHTML = PER.map(n => `<option value="${n}"${n === perOf(m) ? ' selected' : ''}>${getLang() === 'en' ? n.toLocaleString('en') : n}</option>`).join(''); $('l-unit').value = m.labels.unit || ''; }
   if (net) {
     const T = netTreatments(rows()), ref = netRef(rows(), m);
     $('s-ref').innerHTML = T.map(x => `<option value="${esc(x)}"${x === ref ? ' selected' : ''}>${esc(x)}</option>`).join('');
@@ -1011,6 +1066,7 @@ function renderModel() {
 }
 const bindSel = (id, key) => $(id).addEventListener('change', e => { cur()[key] = e.target.value; renderModel(); changed(); });
 bindSel('s-sm', 'sm'); bindSel('s-method', 'method'); bindSel('s-tau', 'method_tau'); bindSel('s-ref', 'ref'); bindSel('s-small', 'small');
+$('s-per').addEventListener('change', e => { cur().per = +e.target.value; updateSums(); changed(); });
 // The names of the extra columns: shown in the table heading, the plots and the R script.
 [['l-sub', 'sub', 'subgroup'], ['l-cov', 'cov', 'cov']].forEach(([id, k, col]) => $(id).addEventListener('input', e => {
   cur().labels[k] = e.target.value;
@@ -1024,7 +1080,7 @@ bindSel('s-sm', 'sm'); bindSel('s-method', 'method'); bindSel('s-tau', 'method_t
     renderModel(); changed();
   }));
 $('c-auto').addEventListener('change', e => { st.auto = e.target.checked; persist(); });
-[['l-e', 'e'], ['l-c', 'c'], ['l-xlab', 'xlab'], ['l-left', 'left'], ['l-right', 'right']].forEach(([id, k]) =>
+[['l-e', 'e'], ['l-c', 'c'], ['l-xlab', 'xlab'], ['l-left', 'left'], ['l-right', 'right'], ['l-unit', 'unit']].forEach(([id, k]) =>
   $(id).addEventListener('input', e => { cur().labels[k] = e.target.value; updateSums(); changed(); }));
 // One-line summaries shown when the Labels and Model cards are folded.
 function updateSums() {
@@ -1037,7 +1093,7 @@ function updateSums() {
     $('model-sum').textContent = [SM_ABBR[m.sm] || m.sm, m.random ? m.method_tau : t('Common effect'), ref ? t('vs {ref}', { ref }) : ''].filter(Boolean).join(' · ');
     return;
   }
-  const parts = [SM_NAME[m.sm] === 'Proportion' ? t('Proportion') : (SM_ABBR[m.sm] || m.sm)];
+  const parts = [SM_NAME[m.sm] === 'Proportion' ? t('Proportion') : RATES.has(m.sm) || CORS.has(m.sm) ? smName(m.sm) + perWords(m) : (SM_ABBR[m.sm] || m.sm) + perWords(m)];
   if (m.random) parts.push(glmm ? 'GLMM' : m.method_tau + (m.hk ? ' + HK' : ''));
   if (m.common) parts.push(m.random ? t('+ common') : t('Common effect'));
   if (m.random && m.prediction) parts.push(t('PI'));
@@ -1272,8 +1328,8 @@ function renderError(msg, notes = []) {
     (notes?.length ? `<div class="notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '');
   selectTab('summary');
 }
-// One group: a proportion or a mean, with no "no effect" to compare it with.
-const single = f => ['proportion', 'mean'].includes(f.scn);
+// One group: a proportion, a mean or a rate, with no "no effect" to compare it with.
+const single = f => ONE_GROUP.includes(f.scn);
 function interpret(f) {
   const P = f.random ? f.pooled_random : f.pooled_common;
   const sm = f.sm, L = lastFit.m.labels || {};
@@ -1281,12 +1337,18 @@ function interpret(f) {
   const e = esc(L.e || t('the experimental group')), c = esc(L.c || t('the control group'));
   // "The risk of {out}" with an outcome named "Risk of aspiration" would read "risk of risk of",
   // so drop a leading measure word that the sentence already supplies.
-  const MEASURE = { RR: /^(the\s+)?risks?\s+of\s+/i, OR: /^(the\s+)?odds\s+of\s+/i, HR: /^(the\s+)?hazards?\s+of\s+/i };
+  const MEASURE = { RR: /^(the\s+)?risks?\s+of\s+/i, OR: /^(the\s+)?odds\s+of\s+/i, HR: /^(the\s+)?hazards?\s+of\s+/i, IRR: /^(the\s+)?(incidence\s+)?(rates?|incidence)\s+of\s+/i, IRD: /^(the\s+)?(incidence\s+)?(rates?|incidence)\s+of\s+/i };
   const outName = L.xlab ? lower(L.xlab).replace(MEASURE[sm] || /^$/, '').trim() || lower(L.xlab) : '';
   const out = esc(outName || t('the outcome'));
   const sig = f.log_scale ? (P.lower > 1 || P.upper < 1) : (P.lower > 0 || P.upper < 0);
   const down = P.est < 1, pct = (Math.abs(1 - P.est) * 100).toFixed(0);
   const p = pText(P.p);
+  if (CORS.has(sm)) {
+    const r = +P.est.toFixed(st.plot.digits ?? 2), size = Math.abs(r);
+    const how = t(size < 0.1 ? 'A pooled correlation of {r} is <b>smaller than small</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).' : size < 0.3 ? 'A pooled correlation of {r} is <b>small</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).' : size < 0.5 ? 'A pooled correlation of {r} is <b>medium</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).' : 'A pooled correlation of {r} is <b>large</b> by Cohen’s rough guide (0.1 small, 0.3 medium, 0.5 large).', { r: ltr(fmt(P.est)) });
+    return [how, r === 0 ? '' : t(r > 0 ? 'Where one of the two is higher, the other tends to be higher too.' : 'Where one of the two is higher, the other tends to be lower.'), t(sig ? 'The confidence interval excludes 0 ({p}).' : 'The confidence interval includes 0, so the data are also compatible with no correlation ({p}).', { p })].filter(Boolean).join(' ');
+  }
+  if (RATES.has(sm)) return t(L.xlab ? 'The pooled rate of {out} is <b>{est} per {n} {unit}</b> (95% CI {lo} to {hi}).' : 'The pooled rate is <b>{est} per {n} {unit}</b> (95% CI {lo} to {hi}).', { est: fmt(P.est), lo: fmt(P.lower), hi: fmt(P.upper), out: esc(L.xlab ? lower(L.xlab).replace(MEASURE.IRR, '') : ''), n: perVars(lastFit.m, sm).n, unit: esc(perVars(lastFit.m, sm).unit) });
   // 1.00, or a difference of 0.00, is neither higher nor lower.
   if (!single(f) && sm !== 'SMD' && (f.log_scale ? pct === '0' : +(sm === 'RD' ? (P.est * 100).toFixed(1) : P.est.toFixed(st.plot.digits ?? 2)) === 0))
     return t('The pooled {measure} is {est}, which means almost no difference between the groups. The 95% CI runs from {lo} to {hi} ({p}).', { measure: esc(lower(smName(sm))), est: fmt(P.est), lo: fmt(P.lower), hi: fmt(P.upper), p });
@@ -1301,6 +1363,10 @@ function interpret(f) {
       RR: ['The risk of {out} was <b>{pct}% lower</b> with {e} than with {c}.', 'The risk of {out} was <b>{pct}% higher</b> with {e} than with {c}.'],
       HR: ['The hazard of {out} was <b>{pct}% lower</b> with {e} than with {c}.', 'The hazard of {out} was <b>{pct}% higher</b> with {e} than with {c}.'] }[sm];
     main = t(k[down ? 0 : 1], { out, pct, e, c });
+  } else if (sm === 'IRR') {
+    main = t(down ? 'The rate of {out} was <b>{pct}% lower</b> with {e} than with {c}.' : 'The rate of {out} was <b>{pct}% higher</b> with {e} than with {c}.', { out, pct, e, c });
+  } else if (sm === 'IRD') {
+    const u = perVars(lastFit.m, sm); main = t(P.est < 0 ? 'The rate of {out} was <b>{d} lower per {n} {unit}</b> with {e} than with {c}.' : 'The rate of {out} was <b>{d} higher per {n} {unit}</b> with {e} than with {c}.', { out, d: fmt(Math.abs(P.est)), n: u.n, unit: esc(u.unit), e, c });
   } else if (sm === 'RD') {
     main = t(P.est < 0 ? 'About <b>{n} fewer</b> patients per 100 had {out} with {e} than with {c}.' : 'About <b>{n} more</b> patients per 100 had {out} with {e} than with {c}.', { n: Math.abs(P.est * 100).toFixed(1), out, e, c });
   } else if (sm === 'MD') {
@@ -1346,7 +1412,7 @@ function renderSummary() {
     ${f.preview ? `<p class="preview-note">${t('<b>Preview.</b> Approximate numbers computed in your browser while R loads. R’s exact result replaces them in a moment.')}</p>` : ''}
     <div class="key">
       <div>
-        <div class="lbl">${esc(t(f.random ? '{measure}, random effects' : '{measure}, common effect', { measure: smName(f.sm) }))}</div>
+        <div class="lbl">${esc(t(f.random ? '{measure}, random effects' : '{measure}, common effect', { measure: smName(f.sm) + perWords(f.m, f.sm) }))}</div>
         <div class="big">${ltr(show(P.est))}${abbr ? `<small>${abbr}</small>` : ''}</div>
         <div class="ci">${t('95% CI {lo} to {hi}', { lo: show(P.lower), hi: show(P.upper) })}</div>
         ${f.random && f.m.hk && f.method_random_ci !== 'HK' ? `<p class="plot-meta">${t(f.k < 3 ? 'Hartung-Knapp was not used: it needs at least 3 studies. This is the classic interval.' : 'Hartung-Knapp was not used: the studies agree so closely that its interval would be too narrow. This is the classic interval.')}</p>` : ''}
@@ -1360,7 +1426,7 @@ function renderSummary() {
         <div class="ibar" aria-hidden="true"><i style="width:${(i2 * 100).toFixed(1)}%"></i>${het.I2_lower != null ? `<b style="left:${(het.I2_lower * 100).toFixed(1)}%;width:${((het.I2_upper - het.I2_lower) * 100).toFixed(1)}%"></b>` : ''}</div>
         <p>${het.I2_lower != null ? t('{band} (95% CI {lo}% to {hi}%).', { band: i2band(i2), lo: fmt(het.I2_lower * 100, 0), hi: fmt(het.I2_upper * 100, 0) }) : i2band(i2) + '.'}</p></div>
       <div class="stat"><div class="t">${t('τ², between-study variance')}</div><div class="n">${fmt(het.tau2, 4)}</div>
-        <p>${t(het.tau_lower != null ? (f.log_scale ? 'τ = {tau}; 95% CI {lo} to {hi}, on the log scale.' : 'τ = {tau}; 95% CI {lo} to {hi}.') : (f.log_scale ? 'τ = {tau}, on the log scale.' : 'τ = {tau}.'), { tau: fmt(het.tau, 4), lo: fmt(het.tau_lower, 4), hi: fmt(het.tau_upper, 4) })}</p></div>
+        <p>${t(het.tau_lower != null ? { log: 'τ = {tau}; 95% CI {lo} to {hi}, on the log scale.', root: 'τ = {tau}; 95% CI {lo} to {hi}, on the square root scale.', per: 'τ = {tau}; 95% CI {lo} to {hi}, per {n} {unit}.' }[tauScale(f)] || 'τ = {tau}; 95% CI {lo} to {hi}.' : { log: 'τ = {tau}, on the log scale.', root: 'τ = {tau}, on the square root scale.', per: 'τ = {tau}, per {n} {unit}.' }[tauScale(f)] || 'τ = {tau}.', { ...perVars(cur(), f.sm), tau: fmt(het.tau, 4), lo: fmt(het.tau_lower, 4), hi: fmt(het.tau_upper, 4) })}</p></div>
       <div class="stat"><div class="t">${t('Cochran’s Q')}</div><div class="n">${fmt(het.Q, 2)}<small>${t('df {n}', { n: het.df_Q })}</small></div>
         <p>${ltr(pText(het.p_Q))}. ${t(het.p_Q < 0.05 ? 'The studies differ more than chance would explain.' : het.p_Q < 0.1 ? 'Weak evidence that the studies differ: p is below the 0.10 cut-off often used for this low-power test, but not below 0.05.' : 'No clear evidence that the studies differ, though this test has little power with few studies.')}</p></div>
       <div class="stat"><div class="t">${t('Prediction interval')}</div><div class="n">${piOk ? `${ltr(show(f.predict.lower))}<small>${t('to')}</small> ${ltr(show(f.predict.upper))}` : '—'}</div>
@@ -1405,7 +1471,7 @@ function resultsText(f, show) {
   const n = s => isRTL() ? `\u2066${s}\u2069` : s;
   const pOk = P.p != null && Number.isFinite(P.p);
   const ci = t('95% CI {lo} to {hi}', { lo: n(show(P.lower)), hi: n(show(P.upper)) }) + (pOk ? '; ' + n(pText(P.p)) : '');
-  const v = { k: f.k, m: f.method_tau, measure: lower(smName(f.sm)), est: n(show(P.est)), ci };
+  const v = { k: f.k, m: f.method_tau, measure: lower(smName(f.sm)), est: n(show(P.est)) + perWords(f.m, f.sm), ci };
   const glmm = f.scn === 'proportion' && f.method === 'GLMM';
   const out = [t(!f.random ? 'A common-effect meta-analysis of {k} studies gave a pooled {measure} of {est} ({ci}).'
     : glmm ? 'A random-effects meta-analysis of {k} studies gave a pooled {measure} of {est} ({ci}).'
@@ -1470,7 +1536,7 @@ function renderNetSummary() {
         <div class="ibar" aria-hidden="true"><i style="width:${(i2 * 100).toFixed(1)}%"></i>${het.I2_lower != null ? `<b style="left:${(het.I2_lower * 100).toFixed(1)}%;width:${((het.I2_upper - het.I2_lower) * 100).toFixed(1)}%"></b>` : ''}</div>
         <p>${het.I2_lower != null ? t('{band} (95% CI {lo}% to {hi}%).', { band: i2band(i2), lo: fmt(het.I2_lower * 100, 0), hi: fmt(het.I2_upper * 100, 0) }) : i2band(i2) + '.'}</p></div>
       <div class="stat"><div class="t">${t('τ², between-study variance')}</div><div class="n">${fmt(het.tau2, 4)}</div>
-        <p>${t(f.log_scale ? 'τ = {tau}, on the log scale.' : 'τ = {tau}.', { tau: fmt(het.tau, 4) })}</p></div>
+        <p>${t(f.log_scale || f.sm === 'IRLN' ? 'τ = {tau}, on the log scale.' : 'τ = {tau}.', { tau: fmt(het.tau, 4) })}</p></div>
       <div class="stat"><div class="t">${t('Heterogeneity within designs')}</div><div class="n">${het.Q_het == null ? '—' : fmt(het.Q_het, 2)}<small>${het.df_het == null ? '' : t('df {n}', { n: het.df_het })}</small></div>
         <p>${het.p_het == null ? t('No design has more than one study.') : ltr(pText(het.p_het)) + '.'}</p></div>
       <div class="stat"><div class="t">${t('Inconsistency between designs')}</div><div class="n">${het.Q_inc == null ? '—' : fmt(het.Q_inc, 2)}<small>${het.df_inc ? t('df {n}', { n: het.df_inc }) : ''}</small></div>
@@ -1487,7 +1553,7 @@ function renderNetSummary() {
 const more = initMore({
   $, t, esc, fmt, fmtP, pText, ltr, smName, toast, persist, renderCode, cfg, mountSVG, ensurePackages, forestSVG, plotSVG, runR,
   fit: () => lastFit, cur, scn: () => st.scn,
-  glyphs: Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])),
+  glyphs: { ...Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])), ...LOOKS },
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), note: (...ids) => noteLink(...ids), downloadPlot: (...a) => downloadPlot(...a),
   custom: kind => moreCustom(kind), customOpen: () => st.moreCustomOpen, picked: () => paintTourHere(),
 });
@@ -1720,7 +1786,7 @@ async function drawFunnel() {
   if (!lastFit) return;
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the funnel plot: {error}', { error: r.error })); plots.funnel = null; }
   else plots.funnel = { svg: mountSVG(host, r.value, r.size, t('Funnel plot')), size: r.size, call };
-  if (!test) { $('egger').innerHTML = `<p class="readout">${t('Pooled does not run a funnel plot test on odds ratios taken from papers. Egger’s test can show asymmetry that is not real for odds ratios, and the tests made for them need the number of events in each group.')}</p>`; return; }
+  if (!test) { $('egger').innerHTML = `<p class="readout">${t(sm === 'COR' ? 'Pooled does not run a funnel plot test on untransformed correlations, because the standard error of a correlation depends on the correlation itself. Choose Fisher’s z as the effect measure to run it.' : 'Pooled does not run a funnel plot test on odds ratios taken from papers. Egger’s test can show asymmetry that is not real for odds ratios, and the tests made for them need the number of events in each group.')}</p>`; return; }
   const E = eg.ok ? eg.value : { error: eg.error }, name = t(BIAS_TEST[test]);
   const why = { Harbord: 'For odds ratios Pooled uses this test, because Egger’s test can show asymmetry that is not real.', Pustejovsky: 'For standardised mean differences Pooled uses this test, because Egger’s test can show asymmetry that is not real.' }[test];
   $('egger').innerHTML = `<p class="readout">${E.error ? esc(t('R could not run the funnel plot test: {error}', { error: E.error })) : E.ran
@@ -1779,7 +1845,7 @@ const txt = (k, label, ph = '') => `<label class="f"><span>${t(label)}</span><in
 const sel = (k, label, pairs) => `<label class="f"><span>${t(label)}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
 const hint = s => `<p class="hint" style="margin:0">${t(s)}</p>`;
 // Under the axis settings: says when some of them cannot be drawn and are left out.
-const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', proportion: 'A proportion lies between 0 and 1, so axis values outside that are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
+const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', proportion: 'A proportion lies between 0 and 1, so axis values outside that are not used.', correlation: 'A correlation lies between -1 and 1, so axis values outside that are not used.', rate: 'A rate is never below 0, so axis values below 0 are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
 const axisNote = pre => { const u = axisOf(st.plot, cur().sm, pre).unused; return u ? t(AXIS_NOTE[u]) : ''; };
 const axisHint = pre => `<p class="hint" id="${pre}axis-note" style="margin:0"${axisNote(pre) ? '' : ' hidden'}>${axisNote(pre)}</p>`;
 function refreshAxisNotes() { for (const pre of ['', 'loo_', 'cum_']) { const e = $(`${pre}axis-note`); if (e) { e.textContent = axisNote(pre); e.hidden = !e.textContent; } } }
@@ -1811,6 +1877,18 @@ const MORE_GROUPS = {
     { id: 'tsa-colours', title: 'Colours', keys: ['tsa_col_z', 'tsa_col_bound', 'tsa_col_naive'] },
     { id: 'tsa-text', title: 'Lines and text', keys: ['tsa_lwd', 'tsa_text', 'tsa_head', 'tsa_note'] },
   ],
+  bau: [
+    { id: 'bau-points', title: 'Points', keys: ['bau_col', 'bau_pch', 'bau_cex', 'bau_names', 'bau_labsize'] },
+    { id: 'bau-plot', title: 'Background and text', keys: ['bau_grid', 'bau_text'] },
+  ],
+  gal: [
+    { id: 'gal-points', title: 'Points', keys: ['gal_col', 'gal_pch', 'gal_cex', 'gal_names', 'gal_labsize'] },
+    { id: 'gal-plot', title: 'Lines and text', keys: ['gal_band', 'gal_text'] },
+  ],
+  lab: [
+    { id: 'lab-points', title: 'Bubbles', keys: ['lab_col', 'lab_cex', 'lab_studlab', 'lab_labsize'] },
+    { id: 'lab-lines', title: 'Lines and text', keys: ['lab_col_line', 'lab_lwd', 'lab_ref', 'lab_text'] },
+  ],
 };
 const col = (k, l) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(st.plot[k])}"></label>`;
 // The settings of a forest plot of results: leave-one-out (loo) or cumulative (cum).
@@ -1836,7 +1914,7 @@ function renderLooCustom() {
   $('loo-custom').innerHTML = resultsCustom('loo', { sort: [['entered', 'As entered'], ['loo', 'By pooled estimate'], ['effect', 'By study effect'], ['precision', 'By precision']], title: 'Leave-One-Out Meta-Analysis', eg: 'e.g. leftlabs = c("Omitted study")', added: 'Added to the leave-one-out forest() call as written.' });
 }
 const SHAPES = [[21, 'Circle'], [22, 'Square'], [23, 'Diamond'], [24, 'Triangle']];
-// The panel beside the plot of one of the more analyses (cum, tf, reg or tsa).
+// The panel beside the plot of one of the more analyses.
 function moreCustom(kind) {
   const m = cur();
   if (kind === 'cum') return resultsCustom('cum', { sort: [['entered', 'As entered'], ['precision', 'Most precise first'], ...(m.use_cov ? [['cov', t('By {covariate}, lowest first', { covariate: m.labels.cov || t('the covariate') })]] : [])], title: 'Cumulative Meta-Analysis', eg: 'e.g. leftlabs = c("Study added")', added: 'Added to the cumulative forest() call as written.' });
@@ -1849,6 +1927,12 @@ function moreCustom(kind) {
     'bub-axis': txt('bub_ylab', 'Label of the vertical axis', smName(m.sm)) + two('bub_xlim', ['Horizontal axis from', 'Horizontal axis to']) + two('bub_ylim', ['Vertical axis from', 'Vertical axis to']) + rng('bub_text', 'Size of the axis text', 0.6, 2, 0.1, '×'),
     'tsa-colours': col('tsa_col_z', 'Z-curve') + col('tsa_col_bound', 'Monitoring boundaries') + col('tsa_col_naive', 'Conventional limits'),
     'tsa-text': rng('tsa_lwd', 'Width of the Z-curve', 0.25, 2, 0.25) + rng('tsa_text', 'Text size', 0.6, 1.6, 0.1, '×') + chk('tsa_head', 'Result above the plot') + chk('tsa_note', 'Settings below the plot'),
+    'bau-points': col('bau_col', 'Point colour') + sel('bau_pch', 'Point shape', SHAPES) + rng('bau_cex', 'Point size', 0.5, 3, 0.1) + sel('bau_names', 'Label studies', [['most', 'Only those that stand out'], ['all', 'All studies'], ['none', 'No studies']]) + rng('bau_labsize', 'Size of the labels', 0.4, 1.5, 0.1, '×'),
+    'bau-plot': chk('bau_grid', 'Grid lines') + rng('bau_text', 'Size of the axis text', 0.6, 2, 0.1, '×'),
+    'gal-points': col('gal_col', 'Point colour') + sel('gal_pch', 'Point shape', SHAPES) + rng('gal_cex', 'Point size', 0.5, 3, 0.1) + sel('gal_names', 'Label studies', [['outside', 'Only those outside the lines'], ['all', 'All studies'], ['none', 'No studies']]) + rng('gal_labsize', 'Size of the labels', 0.4, 1.5, 0.1, '×'),
+    'gal-plot': chk('gal_band', '95% lines') + rng('gal_text', 'Size of the axis text', 0.6, 2, 0.1, '×'),
+    'lab-points': col('lab_col', 'Bubble colour') + rng('lab_cex', 'Bubble size', 0.3, 2, 0.1, '×') + chk('lab_studlab', 'Label studies') + rng('lab_labsize', 'Size of the labels', 0.4, 1.5, 0.1, '×'),
+    'lab-lines': col('lab_col_line', 'Colour of the pooled line') + rng('lab_lwd', 'Line width', 0.5, 5, 0.5) + chk('lab_ref', 'No-effect line') + rng('lab_text', 'Size of the axis text', 0.6, 2, 0.1, '×'),
   };
   return (MORE_GROUPS[kind] || []).map((g, i) => groupHTML(g, i, body[g.id])).join('');
 }
@@ -1895,7 +1979,7 @@ function onPlotInput(e) {
   if (t.id === 'p-smlab') { cur().labels.smlab = t.value; replot(); return; }
   const k = t.dataset.k; if (!k) return;
   let v = t.type === 'checkbox' ? t.checked : t.value;
-  if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits', 'cum_digits', 'tf_pch', 'bub_pos'].includes(k)) v = +v;
+  if (t.type === 'range' || ['digits', 'digits_pval', 'funnel_pch', 'loo_digits', 'cum_digits', 'tf_pch', 'bub_pos', 'bau_pch', 'gal_pch'].includes(k)) v = +v;
   if (k === 'layout') {
     if (v === st.plot.layout) return;
     const own = st.plot.plotwidth !== AUTO.plotwidth(st.plot);

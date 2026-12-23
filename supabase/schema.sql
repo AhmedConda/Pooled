@@ -39,7 +39,7 @@ create table if not exists public.analyses (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
   title       text not null check (char_length(title) between 1 and 200),
-  type        text not null check (type in ('binary', 'continuous', 'proportion', 'mean', 'generic', 'netbin', 'netcont')),
+  type        text not null check (type in ('binary', 'continuous', 'proportion', 'mean', 'generic', 'netbin', 'netcont', 'cor', 'rate', 'inc')),
   k           integer check (k between 0 and 2000),
   summary     text check (char_length(summary) <= 300),
   doc         jsonb not null check (pg_column_size(doc) <= 524288),   -- the .pooled.json file, at most 512 KB
@@ -49,7 +49,7 @@ create table if not exists public.analyses (
 alter table public.analyses
   drop constraint if exists analyses_type_check,
   add constraint analyses_type_check
-    check (type in ('binary', 'continuous', 'proportion', 'mean', 'generic', 'netbin', 'netcont'));
+    check (type in ('binary', 'continuous', 'proportion', 'mean', 'generic', 'netbin', 'netcont', 'cor', 'rate', 'inc'));
 create index if not exists analyses_user_updated on public.analyses (user_id, updated_at desc);
 alter table public.analyses enable row level security;
 

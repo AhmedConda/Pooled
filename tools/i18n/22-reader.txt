@@ -1,0 +1,302 @@
+# The PDF Reader page: reader-page.js, and what is new in pdf-page.js and extract-page.js
+en: PDF Reader
+tr: PDF Okuyucu
+ar: قارئ PDF
+
+en: PDF
+tr: PDF
+ar: PDF
+
+en: Graph
+tr: Grafik
+ar: الرسوم
+
+en: Read a paper’s PDF
+tr: Bir makalenin PDF’ini okuyun
+ar: اقرأ ملف PDF لبحث
+
+en: Pooled lists the results in its tables and sentences. You add the ones you need.
+tr: Pooled tablolarındaki ve cümlelerindeki sonuçları listeler. Siz gerekli olanları eklersiniz.
+ar: يعرض Pooled النتائج الواردة في جداوله وجُمله، وتضيف أنت ما تحتاج إليه.
+
+en: Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.
+tr: Makaleler çoğu zaman medyan, standart hata veya p değeri verir. Bunları meta-analizin gerektirdiği ortalama ve SS değerlerine çevirin: makalenin verdiğini seçin, sayıları yazın ve sonucu kopyalayın.
+ar: كثيرًا ما تذكر الأبحاث الوسيط أو الخطأ المعياري أو قيمة p. حوّلها إلى المتوسط والانحراف المعياري اللذين يحتاج إليهما التحليل التلوي: اختر ما يذكره البحث، واكتب الأرقام، وانسخ النتيجة.
+
+en: Open a study. Pooled lists the results in its tables and in its sentences, and you add the ones you need to your data.
+tr: Bir çalışma açın. Pooled tablolarındaki ve cümlelerindeki sonuçları listeler, siz de gerekli olanları verilerinize eklersiniz.
+ar: افتح دراسة. يعرض Pooled النتائج الواردة في جداولها وجُملها، وتضيف أنت ما تحتاج إليه إلى بياناتك.
+
+en: Open a study
+tr: Bir çalışma açın
+ar: افتح دراسة
+
+en: Pooled reads the whole paper and lists the results in its tables and in its sentences. You choose which ones to add to your data.
+tr: Pooled makalenin tamamını okur, tablolarındaki ve cümlelerindeki sonuçları listeler. Hangilerinin verilerinize ekleneceğini siz seçersiniz.
+ar: يقرأ Pooled البحث كاملًا ويعرض النتائج الواردة في جداوله وجُمله. وأنت تختار ما يُضاف منها إلى بياناتك.
+
+en: What the paper reports
+tr: Makalenin bildirdikleri
+ar: ما يذكره البحث
+
+en: Reading the paper: page {a} of {b}…
+tr: Makale okunuyor: {b} sayfadan {a}. sayfa…
+ar: تجري قراءة البحث: الصفحة {a} من {b}…
+
+en: This paper is a scan
+tr: Bu makale taranmış bir belge
+ar: هذا البحث ممسوح ضوئيًا
+
+en: Its pages are pictures, so there is no text to read. Type the numbers into your data below, or look for a copy with text you can select.
+tr: Sayfaları resim olduğu için okunacak metin yok. Sayıları aşağıdaki verilerinize yazın ya da metni seçilebilen bir kopya arayın.
+ar: صفحاته صور، فلا نص فيها للقراءة. اكتب الأرقام في بياناتك أدناه، أو ابحث عن نسخة يمكن تحديد نصها.
+
+en: No results found
+tr: Sonuç bulunamadı
+ar: لم يُعثر على نتائج
+
+en: Pooled could not read a result in this paper. You can still click its numbers: choose a box in your data below, then click the number in the paper.
+tr: Pooled bu makalede bir sonuç okuyamadı. Yine de sayılara tıklayabilirsiniz: aşağıdaki verilerinizde bir kutu seçin, sonra makaledeki sayıya tıklayın.
+ar: لم يتمكن Pooled من قراءة نتيجة في هذا البحث. ما زال بإمكانك النقر على أرقامه: اختر خانة في بياناتك أدناه، ثم انقر على الرقم في البحث.
+
+en: Everything found
+tr: Bulunanların tümü
+ar: كل ما عُثر عليه
+
+en: Tables
+tr: Tablolar
+ar: الجداول
+
+en: In the text
+tr: Metinde
+ar: في النص
+
+en: Pooled reads by fixed rules and can be wrong. Check each result against the paper before you add it.
+tr: Pooled sabit kurallarla okur ve yanılabilir. Eklemeden önce her sonucu makaleyle karşılaştırın.
+ar: يقرأ Pooled وفق قواعد ثابتة وقد يخطئ. قارن كل نتيجة بالبحث قبل إضافتها.
+
+en: Only the first {n} pages were read.
+tr: Yalnızca ilk {n} sayfa okundu.
+ar: قُرئت أول {n} صفحة فقط.
+
+en: Only those in no table ({n})
+tr: Yalnızca hiçbir tabloda olmayanlar ({n})
+ar: ما لا يرد في أي جدول فقط ({n})
+
+en: Leave out
+tr: Dışarıda bırak
+ar: استبعاد
+
+en: Added
+tr: Eklendi
+ar: أُضيفت
+
+en: Not in a table
+tr: Tabloda yok
+ar: ليست في جدول
+
+en: From the discussion
+tr: Tartışma bölümünden
+ar: من قسم المناقشة
+
+en: It may be about another study.
+tr: Başka bir çalışmayla ilgili olabilir.
+ar: قد تخص دراسة أخرى.
+
+en: A new outcome
+tr: Yeni bir sonlanım
+ar: نتيجة جديدة
+
+en: Which group is {x}?
+tr: {x} hangi grubun?
+ar: لأي مجموعة {x}؟
+
+en: From {table}. Check that nobody is missing here.
+tr: {table} kaynaklı. Burada eksik kişi olmadığını kontrol edin.
+ar: من {table}. تحقق من عدم نقص أي شخص هنا.
+
+en: n from {table}
+tr: n: {table}
+ar: n من {table}
+
+en: This study already has other numbers for this outcome and time point.
+tr: Bu çalışmanın bu sonlanım ve zaman noktası için zaten başka sayıları var.
+ar: لهذه الدراسة أرقام أخرى مسجلة لهذه النتيجة وهذا الوقت.
+
+en: Replace them
+tr: Onları değiştir
+ar: استبدالها
+
+en: Add as another row
+tr: Ayrı bir satır olarak ekle
+ar: إضافة في صف آخر
+
+en: Add to your data
+tr: Verilerinize ekleyin
+ar: أضف إلى بياناتك
+
+en: Added to your data as {name}.
+tr: Verilerinize {name} olarak eklendi.
+ar: أُضيفت إلى بياناتك باسم {name}.
+
+en: n has to be a whole number of people.
+tr: n, kişi sayısını gösteren bir tam sayı olmalıdır.
+ar: يجب أن يكون n عددًا صحيحًا من الأشخاص.
+
+en: Type how many people are in each group.
+tr: Her grupta kaç kişi olduğunu yazın.
+ar: اكتب عدد الأشخاص في كل مجموعة.
+
+en: These numbers do not fit this many people. Check them against the paper.
+tr: Bu sayılar bu kadar kişiyle uyuşmuyor. Makaleyle karşılaştırın.
+ar: لا تتوافق هذه الأرقام مع هذا العدد من الأشخاص. قارنها بالبحث.
+
+en: Type the study’s name at the top of this list first.
+tr: Önce bu listenin üstüne çalışmanın adını yazın.
+ar: اكتب أولًا اسم الدراسة أعلى هذه القائمة.
+
+en: Give the outcome a name.
+tr: Sonlanıma bir ad verin.
+ar: أعطِ النتيجة اسمًا.
+
+en: Choose which group each result belongs to.
+tr: Her sonucun hangi gruba ait olduğunu seçin.
+ar: اختر المجموعة التي تعود إليها كل نتيجة.
+
+en: Two results cannot go to the same arm.
+tr: İki sonuç aynı kola yazılamaz.
+ar: لا يمكن وضع نتيجتين في الذراع نفسها.
+
+en: A number of people
+tr: Kişi sayısı
+ar: عدد أشخاص
+
+en: Something else
+tr: Başka bir şey
+ar: شيء آخر
+
+# Your data
+en: Your data
+tr: Verileriniz
+ar: بياناتك
+
+en: All outcomes and study details
+tr: Tüm sonlanımlar ve çalışma bilgileri
+ar: كل النتائج وتفاصيل الدراسات
+
+en: More
+tr: Diğer
+ar: المزيد
+
+en: Open an Excel, CSV or Pooled table file
+tr: Excel, CSV veya Pooled tablo dosyası aç
+ar: افتح ملف Excel أو CSV أو ملف جدول من Pooled
+
+en: This file could not be opened.
+tr: Bu dosya açılamadı.
+ar: تعذّر فتح هذا الملف.
+
+en: Add an outcome to start on the numbers.
+tr: Sayılara başlamak için bir sonlanım ekleyin.
+ar: أضف نتيجة لتبدأ بالأرقام.
+
+en: Mean (SD), n
+tr: Ortalama (SS), n
+ar: المتوسط (الانحراف المعياري)، n
+
+en: Events / n
+tr: Olay / n
+ar: الأحداث / n
+
+en: No studies yet. They appear here as you add them.
+tr: Henüz çalışma yok. Ekledikçe burada görünürler.
+ar: لا توجد دراسات بعد. ستظهر هنا كلما أضفتها.
+
+en: Empty
+tr: Boş
+ar: فارغة
+
+en: Type it in
+tr: Yazın
+ar: اكتبها
+
+en: Remove this column
+tr: Bu sütunu kaldır
+ar: إزالة هذا العمود
+
+en: Column removed. Undo brings it back.
+tr: Sütun kaldırıldı. Geri al, sütunu geri getirir.
+ar: أُزيل العمود. يعيده «تراجع».
+
+en: Add a column, such as Funding
+tr: Bir sütun ekleyin, örneğin Finansman
+ar: أضف عمودًا، مثل التمويل
+
+en: Hide empty columns
+tr: Boş sütunları gizle
+ar: إخفاء الأعمدة الفارغة
+
+en: Show empty columns ({n})
+tr: Boş sütunları göster ({n})
+ar: إظهار الأعمدة الفارغة ({n})
+
+en: Results to check:
+tr: Kontrol edilecek sonuçlar:
+ar: نتائج تحتاج إلى تحقق:
+
+en: Country
+tr: Ülke
+ar: البلد
+
+en: Design
+tr: Tasarım
+ar: التصميم
+
+en: Randomized trial
+tr: Randomize çalışma
+ar: تجربة عشوائية
+
+en: Randomized crossover trial
+tr: Randomize çapraz geçişli çalışma
+ar: تجربة عشوائية متقاطعة
+
+en: Cluster randomized trial
+tr: Küme randomize çalışma
+ar: تجربة عشوائية عنقودية
+
+en: Registration
+tr: Kayıt numarası
+ar: رقم التسجيل
+
+# The two tours
+en: Reading a paper
+tr: Makale okuma
+ar: قراءة بحث
+
+en: Open the PDF of a study. It stays in this browser and is not uploaded.
+tr: Bir çalışmanın PDF’ini açın. Bu tarayıcıda kalır, hiçbir yere yüklenmez.
+ar: افتح ملف PDF لدراسة. يبقى في هذا المتصفح ولا يُرفع.
+
+en: Pooled suggests the name of the study, and which group is the intervention and which the control. Check both, and change them here if needed.
+tr: Pooled çalışmanın adını, hangi grubun müdahale, hangisinin kontrol olduğunu önerir. İkisini de kontrol edin, gerekirse burada değiştirin.
+ar: يقترح Pooled اسم الدراسة، وأي المجموعتين هي التدخل وأيهما الضابطة. تحقق من ذلك، وغيّره هنا عند الحاجة.
+
+en: These are the results in the tables of the paper. Press one, and the paper beside it shows where it is.
+tr: Bunlar makalenin tablolarındaki sonuçlar. Birine basın, yandaki makale yerini göstersin.
+ar: هذه هي النتائج الواردة في جداول البحث. اضغط على إحداها ليُظهر البحث بجانبها موضعها.
+
+en: These come from the sentences. “Not in a table” marks a result you would miss if you read only the tables.
+tr: Bunlar cümlelerden gelir. “Tabloda yok” işareti, yalnızca tabloları okusanız kaçıracağınız sonuçları gösterir.
+ar: هذه مأخوذة من الجُمل. وتشير عبارة «ليست في جدول» إلى نتيجة كانت ستفوتك لو قرأت الجداول وحدها.
+
+en: Add puts a result in your data, with its page and its place in the paper as the source. Here the change in blood pressure was added.
+tr: Ekle, sonucu sayfası ve makaledeki yeriyle birlikte verilerinize yazar. Burada kan basıncındaki değişim eklendi.
+ar: يضع زر «أضف» النتيجة في بياناتك مع صفحتها وموضعها في البحث مصدرًا لها. هنا أُضيف التغير في ضغط الدم.
+
+en: One row per study: its details first, such as the country and the design, and then its results. Press a result to change it or to see where it came from.
+tr: Her çalışma bir satırdır: önce ülke ve tasarım gibi bilgileri, sonra sonuçları. Değiştirmek veya nereden geldiğini görmek için bir sonuca basın.
+ar: صف واحد لكل دراسة: تفاصيلها أولًا، مثل البلد والتصميم، ثم نتائجها. اضغط على نتيجة لتغييرها أو لمعرفة مصدرها.
+
+en: Show one outcome to type its numbers yourself. More has the rest, such as pasting a sheet you already have.
+tr: Sayıları kendiniz yazmak için tek bir sonlanımı gösterin. Elinizdeki bir tabloyu yapıştırmak gibi diğer işlemler Diğer menüsündedir.
+ar: اعرض نتيجة واحدة لتكتب أرقامها بنفسك. وفي قائمة «المزيد» بقية الخيارات، مثل لصق جدول لديك.

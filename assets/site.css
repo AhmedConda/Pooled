@@ -1637,6 +1637,7 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .ex-agreed{white-space:pre-line}
 .cp .cv-err{color:var(--acc)}
 
+.nav-s{display:none}
 /* The menu on narrower screens: a line of its own under the name, which stays in sight while the name scrolls away.
    --mast is the height of the part that stays. Another link in the menu may need a larger max-width here; tests/pages.html measures it. */
 @media(max-width:1240px){.lang-code,.lang-chev,.acct-in-t{display:none}}
@@ -1651,9 +1652,10 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
   .mast nav a{flex:none;display:flex;align-items:center;height:44px;padding:0 12px}
   .mast nav a:focus-visible{outline-offset:-3px}
 }
-@media(max-width:600px){
+@media(max-width:680px){
   .mast nav{margin:0;gap:0;justify-content:space-between}
   .mast nav a{padding:0 6px;font-size:14px}
-  .mast nav a[data-nav=about]{display:none}
+  .mast nav a[data-nav=about],.mast nav .nav-l{display:none}
+  .mast nav .nav-s{display:inline}
 }
 @media(max-width:380px){.mast nav a{padding:0 4px;font-size:13.5px}}

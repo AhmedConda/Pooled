@@ -181,7 +181,7 @@ export function findInText(pages, read, answers = {}) {
     // Results with nothing but a space between them are a table or a figure, not a sentence.
     if (!spans.length || spans.some((p, i) => i && !s.slice(spans[i - 1].to, p.from).trim()) || (x.section === 'methods' && !hits.length)) continue; const groups = together(s, spans, hits, usual);
     for (const g of groups) {
-      const who = whose(s, g, hits, groups), arms = g.map((p, i) => ({ arm: who[i]?.arm || '', key: who[i]?.key || '', n: who[i]?.n || '', text: p.text, from: p.from, to: p.to, ...readSpan(s, p, answers, who[i]?.n || '', s.slice(p.to)), with: n => readSpan(s, p, answers, n, s.slice(p.to), who[i]?.n || '') }));
+      const who = whose(s, g, hits, groups), said = g.map((p, i) => readSpan(s, p, answers, '', s.slice(p.to), who[i]?.n || '').cell?.n || who[i]?.n || ''), arms = g.map((p, i) => ({ arm: who[i]?.arm || '', key: who[i]?.key || '', n: said[i], text: p.text, from: p.from, to: p.to, ...readSpan(s, p, answers, said[i], s.slice(p.to), who[i]?.n || ''), with: n => readSpan(s, p, answers, n, s.slice(p.to), who[i]?.n || '') }));
       const page = x.at[g[0].from]?.page ?? x.page, no = /^(\d+)\s?(?:\/|of)\s?(\d+)$/.exec(g[0].text); if (no && +no[2] === pages.length && Math.abs(no[1] - page - 1) < 2) continue;   // "8 / 15", a page number
       if (arms.every(a => a.no) || (x.section === 'methods' && !(arms.length > 1 && arms.every(a => a.arm)))) continue;
       const list = arms.map(a => nums(a.text)), inTable = rowSets.some(row => list.every(l => row.some(c => l.every(v => c.has(v))))) || (list.every(l => l.length > 1) && list.every(l => cells.some(c => l.every(v => c.has(v)))));

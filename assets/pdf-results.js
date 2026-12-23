@@ -100,7 +100,8 @@ function resultsOf(t, i, sizes, answers) {
       const sizeOf = (key, pieces) => pieces.find(p => p.col.n)?.col.n || sizes.get(key)?.n || '';
       const shares = [...arms].map(([key, pieces]) => [pieces.map(p => p.text).join(' '), sizeOf(key, pieces)]).filter(([x]) => /[([]/.test(x)), share = !/median|mean/.test(stats.join()) && shares.length > 0 && shares.every(([x, n]) => isShare(x, n));
       const list = [...arms].map(([key, pieces]) => {
-        const own = pieces.find(p => p.col.n)?.col.n, n = sizeOf(key, pieces), with_ = m => finish(readArm(pieces, { stats, notes, n: m, share }, answers), m), got = with_(n), b = pieces.map(p => p.box), x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y));
+        const with_ = m => finish(readArm(pieces, { stats, notes, n: m, share }, answers), m), said = with_('').cell?.n, own = said || pieces.find(p => p.col.n)?.col.n, n = said || sizeOf(key, pieces), got = with_(n),   // said: the n printed with the result itself
+          b = pieces.map(p => p.box), x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y));
         return { arm: sizes.get(key)?.name || pieces[0].col.arm, key, all: pieces[0].col.kind === 'all', n, nFrom: own || !n ? '' : sizes.get(key).table, text: pieces.map(p => p.text).join(' | '), pieces, box: { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }, ...got, with: with_ };
       });
       if (list.length) out.push({ table: i, row: k, page: row.page ?? t.page, name: nameOf(base) || base, group: isTime ? '' : row.section, time: tidy([isTime ? nameOf(row.label) : '', time].filter(Boolean).join(', ')), kind: list.find(a => a.cell || a.ask)?.kind || list[0].kind, stats, notes, arms: list, label: row.label, section: row.section });

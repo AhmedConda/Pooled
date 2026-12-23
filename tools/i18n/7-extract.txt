@@ -172,10 +172,6 @@ en: Study name
 tr: Çalışmanın adı
 ar: اسم الدراسة
 
-en: Add a field, such as Funding
-tr: Alan ekleyin; örneğin Finansman
-ar: أضف حقلًا، مثل التمويل
-
 en: Add
 tr: Ekle
 ar: أضف
@@ -252,25 +248,9 @@ en: A study needs a name.
 tr: Çalışmanın bir adı olmalı.
 ar: تحتاج الدراسة إلى اسم.
 
-en: Show empty fields ({n})
-tr: Boş alanları göster ({n})
-ar: أظهر الحقول الفارغة ({n})
-
-en: Hide empty fields
-tr: Boş alanları gizle
-ar: أخفِ الحقول الفارغة
-
 en: This browser could not save your last change. Its storage may be full or switched off, so keep a copy elsewhere.
 tr: Bu tarayıcı son değişikliğinizi kaydedemedi. Depolama alanı dolu veya kapalı olabilir; başka bir yerde kopyasını saklayın.
 ar: تعذّر على هذا المتصفح حفظ آخر تغيير. قد تكون مساحة التخزين ممتلئة أو معطّلة، فاحتفظ بنسخة في مكان آخر.
-
-en: Your studies are saved under Study details. Add an outcome to start on the numbers.
-tr: Çalışmalarınız Çalışma bilgileri altında kayıtlı. Sayılara başlamak için bir sonlanım ekleyin.
-ar: دراساتك محفوظة ضمن تفاصيل الدراسات. أضف نتيجة لتبدأ بإدخال الأرقام.
-
-en: No studies yet. They appear here as you add them to the table.
-tr: Henüz çalışma yok. Tabloya ekledikçe burada görünürler.
-ar: لا توجد دراسات بعد. ستظهر هنا عند إضافتها إلى الجدول.
 
 en: Type a whole number, 0 or more.
 tr: 0 veya daha büyük bir tam sayı yazın.

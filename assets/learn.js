@@ -7,13 +7,14 @@ import { drawPictures } from './learn-pictures.js';
 export const TRY = {
   reading: ['binary', 'forest'], models: ['binary', 'summary'], het: ['binary', 'summary'], pi: ['binary', 'forest'], tau: ['binary', 'summary'],
   measures: ['continuous', 'summary'], funnel: ['mean', 'funnel'], loo: ['binary', 'loo'],
+  correlations: ['cor', 'forest'], rates: ['inc', 'forest'], baujat: ['continuous', 'more', 'bau'], galbraith: ['continuous', 'more', 'gal'], labbe: ['binary', 'more', 'lab'],
   subgroups: ['binary', 'more', 'sub'], metareg: ['mean', 'more', 'reg'], trimfill: ['mean', 'more', 'tf'], cumulative: ['binary', 'more', 'cum'], tsa: ['binary', 'more', 'tsa'],
   nma: ['netbin', 'netgraph'],
   medians: ['convert', 'iqr'], baseline: ['convert', 'change'], hazard: ['convert', 'hr'], several: ['convert', 'combine'],
   'from-paper': ['page', 'pdf', 'PDF Reader'], 'from-graph': ['page', 'graph', 'Graph Reader'], 'many-studies': ['convert', 'iqr'], 'survival-at': ['page', 'graph', 'Graph Reader'], 'two-people': ['page', 'compare', 'Extraction Comparison'], 'figure-data': ['binary', 'forest'],
 };
 // The tour (tours.js) that shows the tool a note is about.
-const TOUR = { reading: 'forest', models: 'model', funnel: 'funnel', loo: 'loo', subgroups: 'sub', metareg: 'reg', trimfill: 'tf', cumulative: 'cum', tsa: 'tsa', nma: 'network', medians: 'calculator', hazard: 'curves',
+const TOUR = { reading: 'forest', models: 'model', funnel: 'funnel', loo: 'loo', correlations: 'cor', rates: 'inc', baujat: 'bau', galbraith: 'gal', labbe: 'lab', subgroups: 'sub', metareg: 'reg', trimfill: 'tf', cumulative: 'cum', tsa: 'tsa', nma: 'network', medians: 'calculator', hazard: 'curves',
   'from-paper': 'paper', 'from-graph': 'graph', 'many-studies': 'calculator', 'survival-at': 'curves', 'two-people': 'compare', 'figure-data': 'figure' };
 // Sources: a chapter and section of the Cochrane Handbook, or a paper or package with its address.
 const HB = 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-';
@@ -21,6 +22,9 @@ const SOURCES = {
   reading: [['10', '10.2.1']], models: [['10', '10.10.4']], het: [['10', '10.10.2']], pi: [['10', '10.10.4.3']], tau: [['10', '10.10.4.4']],
   measures: [['10', '10.4.3'], ['10', '10.5.1'], ['Schwarzer 2019', 'https://doi.org/10.1002/jrsm.1348']],
   zero: [['10', '10.4.4']], funnel: [['13', '13.3.4']], loo: [['10', '10.14']], subgroups: [['10', '10.11.3']], metareg: [['10', '10.11.4']],
+  correlations: [['Quintana 2015', 'https://doi.org/10.3389/fpsyg.2015.01549']], rates: [['06', '6.7.1'], ['10', '10.8'], ['Rose 2025', 'https://doi.org/10.1002/cesm.70022']],
+  baujat: [['Baujat 2002', 'https://doi.org/10.1002/sim.1221'], ['10', '10.10.3']], galbraith: [['Galbraith 1988', 'https://doi.org/10.1002/sim.4780070807']],
+  labbe: [['L’Abbé 1987', 'https://doi.org/10.7326/0003-4819-107-2-224'], ['Sharp 1996', 'https://doi.org/10.1136/bmj.313.7059.735']],
   trimfill: [['Duval, Tweedie 2000', 'https://doi.org/10.1111/j.0006-341X.2000.00455.x']],
   cumulative: [['Lau 1992', 'https://doi.org/10.1056/NEJM199207233270406'], ['10', '10.15.1']],
   tsa: [['10', '10.15.3'], ['Wetterslev 2017', 'https://doi.org/10.1186/s12874-017-0315-7']],

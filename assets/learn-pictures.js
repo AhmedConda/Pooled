@@ -1,7 +1,7 @@
 // Pooled: the pictures on the Learn page, one for each note. The parts of a picture are numbered, and the words
 // sit beside it as ordinary text (see picture() in learn.js), so they translate and wrap. A picture that shows
 // an analysis shows a published one, named under it; its numbers were worked out with R's meta package or are
-// worked out here from the studies. Only the pictures of an idea (models, tau, medians, baseline, paper) are drawings.
+// worked out here from the studies. Only the pictures of an idea (models, tau, rates, medians, baseline, paper) are drawings.
 import { SCENARIOS } from './scenarios.js';
 import { fromMedian } from './convert.js';
 import { EXAMPLES } from './many-rows.js';
@@ -126,6 +126,48 @@ function loo() {
   return { svg: svg(340, 194, s + badge(1, 12, 18) + badge(2, X(0) + 24, 64 - 14) + badge(3, X(all.lo) - 18, 180)),
     lines: ['Each row is the pooled result with one study left out. In the first row it is DEXA-COVID 19.', 'Without RECOVERY, the largest trial, the interval crosses the no-effect line, so the conclusion depends on that trial.', 'The diamond is the result with all seven studies.'],
     foot: STEROIDS };
+}
+function correlations() {
+  const R = SCENARIOS.cor.example.rows, X = v => 208 + v * 188, y = i => 12 + i * 14, z = r => [Math.atanh(r[1]), 1 / Math.sqrt(r[2] - 3)], at = n => R.findIndex(r => r[0] === n);
+  const s = line('null', X(0), 4, X(0), 246) + R.map((r, i) => { const [e, se] = z(r); return word(4, y(i) + 4, /^Axelsson/.test(r[0]) ? r[0] : r[0].replace(/ \d{4}$/, ''), 'nm sm') + line('ci', X(Math.tanh(e - 1.96 * se)), y(i), X(Math.tanh(e + 1.96 * se)), y(i)) + square(X(r[1]), y(i), Math.sqrt(r[2]) / 3.4 + 2); }).join('')
+    + diamond(X(0.0878), X(0.1488), X(0.2087), 236) + line('ax', X(-0.4), 250, X(0.6), 250) + [-0.4, -0.2, 0, 0.2, 0.4, 0.6].map(v => line('ax', X(v), 250, X(v), 254) + word(X(v), 266, String(v).replace('-', '−'), 'tk')).join('');   // the diamond is from meta
+  return { svg: svg(340, 270, s + badge(1, X(0.0805) + 16, y(at('Jerant 2011'))) + badge(2, X(0.5552) + 14, y(at('Bruce 2010'))) + badge(3, X(0.2087) + 18, 234)),
+    lines: ['This study has 771 people, so its interval is narrow.', 'This one has 55 people, so its interval is wide.', 'The pooled correlation is 0.15. It is small, but its interval, 0.09 to 0.21, leaves out 0, which means no correlation.'],
+    foot: 'How conscientious people are and whether they take their medication as prescribed, 16 studies (Molloy et al., Annals of Behavioral Medicine 2014).' };
+}
+function rates() {
+  const P = [[5, 1.4, 3.8], [2], [4, 2.7], [1], [3]], X = v => 30 + v * 56, y = i => 26 + i * 27;   // years followed, then the years in which the events came
+  const s = P.map(([end, ...ev], i) => line('ci', X(0), y(i), X(end), y(i)) + line('ci', X(end), y(i) - 5, X(end), y(i) + 5) + ev.map(v => dot(X(v), y(i), 5.5, 'pa')).join('')).join('')
+    + line('ax', X(0), 156, X(5), 156) + [0, 1, 2, 3, 4, 5].map(v => line('ax', X(v), 156, X(v), 160) + word(X(v), 172, v, 'tk')).join('') + word(170, 200, '3 ÷ (5 + 2 + 4 + 1 + 3) = 3 ÷ 15 = 0.2', 'big');
+  return { svg: svg(340, 208, s + badge(1, X(2) + 18, y(1)) + badge(2, X(2.6), y(0) - 13) + badge(3, 26, 196)),
+    lines: ['Each line is one person, for as long as they were followed. This one was followed for 2 years.', 'A dot is an event. This person had two, and both count.', 'All together, 3 events in 15 years of follow-up: 20 per 100 person-years.'],
+    foot: 'Drawn to show the idea. A real result: in nine trials there were 4.3 bloodstream infections per 1,000 days with standard catheters, and the rate ratio for anti-infective catheters was 0.67, 95% CI 0.43 to 1.05 (Niel-Weise et al., Journal of Hospital Infection 2008).' };
+}
+function baujat() {
+  // From meta, around the random-effects result: what each study adds to the heterogeneity, and how far the result moves without it.
+  const D = [[0.59, 0.0025], [82.56, 0.0321], [101.38, 0.4952], [20.8, 0.6261], [7.13, 0.0225], [222.22, 0.0481], [7.21, 0.0997], [4.13, 0.0057], [24.63, 0.0871]], X = v => 30 + v * 1.24, Y = v => 172 - v * 232;
+  const s = line('ax', 24, 178, 326, 178) + line('ax', 24, 8, 24, 178) + D.map(([x, y]) => dot(X(x), Y(y), 5, 'bub')).join('')
+    + word(X(D[2][0]) + 12, Y(D[2][1]) + 4, 'Orpington-Moderate') + word(X(D[3][0]) + 12, Y(D[3][1]) + 4, 'Orpington-Severe') + word(X(D[5][0]) - 104, Y(D[5][1]) + 4, 'Montreal-Transfer');
+  return { svg: svg(340, 186, s + badge(1, X(D[5][0]) + 18, Y(D[5][1])) + badge(2, X(D[3][0]) + 120, Y(D[3][1])) + badge(3, X(D[2][0]) + 132, Y(D[2][1]))),
+    lines: ['This study adds almost half of the heterogeneity, because it is very precise. Leaving it out changes little.', 'Leaving out this study changes the pooled result the most.', 'This study does both: it adds a lot to the heterogeneity and moves the result. Look at it first.'],
+    foot: 'Left to right: what the study adds to the heterogeneity. Bottom to top: how much the result changes without it. Days in hospital after a stroke, nine studies (Normand, Statistics in Medicine 1999).' };
+}
+function galbraith() {
+  const S = STROKE.map(meanDiff), slope = pool(S).e, X = v => 30 + v * 290, Y = v => 34 - v * 10, g = d => line(d ? 'null' : 'fit', X(0), Y(d), X(1), Y(slope + d));
+  const at = n => { const [e, se] = S[STROKE.findIndex(r => r[0] === n)]; return [X(1 / se), Y(e / se)]; }, far = at('Orpington-Moderate'), big = at('Montreal-Transfer');
+  const s = line('ax', X(0), 8, X(0), 182) + line('ax', X(0), 182, X(1), 182) + g(0) + g(1.96) + g(-1.96) + S.map(([e, se]) => dot(X(1 / se), Y(e / se), 4.4)).join('') + word(far[0] + 12, far[1] + 4, 'Orpington-Moderate') + word(big[0] - 104, big[1] - 5, 'Montreal-Transfer');
+  return { svg: svg(340, 188, s + badge(1, X(0.6), Y(slope * 0.6)) + badge(2, X(0.8), Y(slope * 0.8 - 1.96)) + badge(3, far[0] - 18, far[1]) + badge(4, big[0] + 18, big[1])),
+    lines: ['The middle line is the common-effect result.', 'If only chance made the studies differ, about 95 of 100 would lie between the dashed lines.', 'This study is far below the lines. With specialist care its patients went home 55 days earlier. The common-effect result is only 3 to 4 days.', 'The most precise study is furthest right. It is above the lines, because it found almost no difference.'],
+    foot: 'Six of the nine studies lie outside the lines, so chance alone does not explain the differences. Days in hospital after a stroke (Normand, Statistics in Medicine 1999).' };
+}
+function labbe() {
+  const X = v => 40 + v * 3.9, Y = v => 172 - v * 2.5, S = REACT.map(([n, a, m, c, k]) => [n, 100 * c / k, 100 * a / m, Math.sqrt(1 / a - 1 / m + 1 / c - 1 / k)]), w = pool(S.map(r => [0, r[3]])).w, top = Math.max(...w);
+  const at = n => S.find(r => r[0] === n), big = at('RECOVERY'), small = at('COVID STEROID');
+  const s = line('ax', X(0), 8, X(0), 172) + line('ax', X(0), 172, X(70), 172) + [0, 20, 40, 60].map(v => line('ax', X(v), 172, X(v), 176) + word(X(v), 188, `${v}%`, 'tk') + line('ax', X(0) - 4, Y(v), X(0), Y(v)) + word(20, Y(v) + 4, `${v}%`, 'tk')).join('')
+    + line('null', X(0), Y(0), X(65), Y(65)) + line('fit', X(0), Y(0), X(70), Y(70 * 0.8086)) + S.map((r, i) => dot(X(r[1]), Y(r[2]), 4 + 9 * Math.sqrt(w[i] / top), 'bub')).join('');   // the line is meta's random-effects risk ratio
+  return { svg: svg(340, 194, s + badge(1, X(45), Y(45)) + badge(2, X(70) + 12, Y(56.6)) + badge(3, X(big[1]) + 12, Y(big[2]) + 22) + badge(4, X(small[1]) - 4, Y(small[2]) - 18)),
+    lines: ['On the dashed diagonal the death rate is the same in both groups.', 'The line of the pooled result, a risk ratio of 0.81. It lies below the diagonal, so fewer patients died with steroids.', 'The largest trial, RECOVERY: 41% died without steroids and 29% with them.', 'A trial of only 29 patients. With so few, chance can move the circle a long way.'],
+    foot: 'Left to right: deaths without steroids. Bottom to top: deaths with steroids. Critically ill COVID-19 patients, seven trials (WHO REACT, JAMA 2020).' };
 }
 function subgroups() {
   const low = [2, 3, 4, 5], G = [low, [0, 1, 6]].map(g => g.map(i => logOR(REACT[i]))), P = G.map(g => pool(g)), X = v => 190 + v * 92, Y0 = [16, 116];
@@ -292,7 +334,7 @@ export function drawPictures(hero, T) {
     funnel: { title: 'Two funnel plots: one symmetrical, one with an empty corner', two: [['Symmetrical', funnelPicture(COACHING, 0.119, 0.55)], ['An empty corner', funnelPicture(MAGNESIUM, -0.013, 1.67, true)]],
       foot: 'Left: coaching for the SAT exam, 38 results (Kalaian and Raudenbush, Psychological Methods 1996). Right: magnesium after a heart attack, 22 trials (Li et al., Cochrane review, 2007).',
       lines: ['Each dot is a study. The largest, most precise studies are at the top.', 'The middle line is the pooled estimate.', 'Small studies are at the bottom, where chance spreads them more widely.', 'A gap here may mean that small studies are missing. It can also have other causes.'] },
-    loo: loo(), subgroups: subgroups(), metareg: metareg(), trimfill: trimfill(), cumulative: cumulative(), tsa: tsa(), nma: nma(),
+    loo: loo(), correlations: correlations(), rates: rates(), baujat: baujat(), galbraith: galbraith(), labbe: labbe(), subgroups: subgroups(), metareg: metareg(), trimfill: trimfill(), cumulative: cumulative(), tsa: tsa(), nma: nma(),
     medians: medians(), baseline: baseline(), hazard: hazard(), several: several(),
     'from-paper': paper(), 'from-graph': graph(), 'many-studies': many(T), 'survival-at': survival(), 'two-people': compare(T), 'figure-data': figure(T),
   };

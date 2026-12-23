@@ -167,7 +167,7 @@ export function ensurePackages(pkgs) {
 
 // Measured and drawn in one go: a new analysis running in between would be cut to the size of the old one.
 export async function forestSVG(call) {
-  const r = await runJSON(`{ s <- pooled_forest_size(${rq(call)}); list(w = s$w, h = s$h, svg = pooled_svg(${rq(call)}, s$w, s$h)) }`);
+  const r = await runJSON(`pooled_forest_svg(${rq(call)})`);
   if (!r.ok) return r;
   const { w, h, svg } = r.value;
   return Object.assign(r, { value: svg, size: { w, h } });

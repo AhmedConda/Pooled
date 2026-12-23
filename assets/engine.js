@@ -1,10 +1,13 @@
 // Pooled engine: starts R (webR) in a background worker, installs meta,
 // and runs the generated script. Nothing leaves the browser.
 
-// webR 0.6.1 (R 4.6). The runtime comes from jsDelivr's copy of the npm package,
-// packages from the webR project's own repository.
+// webR 0.6.1 (R 4.6). The runtime comes from jsDelivr's copy of the npm package. The R packages are files of this site
+// (assets/r/, made by tools/rfiles/build.mjs): one with what every analysis needs, and one for each package that only
+// some analyses need, fetched when it is first used. Any other package, or all of them if those files cannot be read,
+// comes from the webR project's own repository.
 import { KEEP_META8 } from './scenarios.js';
 import { ON_PAGE } from './ggforest.js';
+import PACKAGES from './r/index.js';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !new URLSearchParams(location.search).has('cdn');
 const CDN = 'https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/';
@@ -26,6 +29,33 @@ const FONTS = ['Sans-Regular', 'Sans-Bold', 'Sans-Italic', 'Sans-BoldItalic', 'S
 const FONT_FILES = [...FONTS, '/etc/fonts/fonts.conf', '/var/cache/fontconfig/3830d5c3ddfd5cd38a049b759396e72e-le32d8.cache-9'];
 const getFile = url => fetch(url).then(r => (r.ok ? r.arrayBuffer() : null), () => null);
 
+const R_FILES = new URL('./r/', import.meta.url).href;
+// The packages every analysis needs, unpacked by the browser while R itself is still loading. Null if that is not possible.
+async function startFile() {
+  try {
+    const url = R_FILES + PACKAGES.start, [data, list] = await Promise.all([fetch(url + '.data.gz'), fetch(url + '.js.metadata')]);
+    if (!data.ok || !list.ok) return null;
+    const blob = await new Response(data.body.pipeThrough(new DecompressionStream('gzip'))).blob(), metadata = await list.json();
+    return blob.size === metadata.remote_package_size ? { blob, metadata: { ...metadata, gzip: false } } : null;
+  } catch { return null; }
+}
+// In R: pooled.need(packages) makes sure they are there. meta calls it by itself, through assets/r/, when a function it
+// uses comes from a package that is not loaded yet.
+const rList = o => Object.entries(o).map(([p, v]) => `${JSON.stringify(p)} = ${v}`).join(', ');
+const NEED = useFiles => `options(pooled.need = local({
+  files <- c(${useFiles ? rList(Object.fromEntries(Object.entries(PACKAGES.later).map(([p, l]) => [p, `"${l.file}"`]))) : ''})
+  deps <- list(${rList(Object.fromEntries(Object.entries(PACKAGES.later).filter(([, l]) => l.deps.length).map(([p, l]) => [p, `c(${l.deps.map(d => `"${d}"`).join(', ')})`])))})
+  need <- function(pkgs) for (p in pkgs) if (!nzchar(system.file(package = p))) {
+    ok <- p %in% names(files) && tryCatch({
+      need(deps[[p]])
+      webr::mount(file.path(.libPaths()[1], p), paste0("${R_FILES}", files[[p]], ".data.gz"))
+      nzchar(system.file(package = p))
+    }, error = function(e) FALSE)
+    if (!ok) webr::install(p, repos = "${REPO}", quiet = TRUE)
+  }
+  need
+}))`;
+
 const listeners = new Set();
 let state = { phase: 'idle', step: 0, steps: 3, label: 'Waiting', detail: '' };
 export const engineState = () => state;
@@ -39,9 +69,10 @@ export function startEngine() {
   if (ready) return ready;
   ready = (async () => {
     const t0 = performance.now();
-    emit({ phase: 'loading', step: 1, label: 'Starting R', detail: 'Downloading the R runtime (about 20 MB, cached after the first visit)' });
+    emit({ phase: 'loading', step: 1, label: 'Starting R', detail: 'Downloading the R runtime (about 25 MB, cached after the first visit)' });
     const fontsP = Promise.all(Object.entries(AR_FONTS).map(([name, w]) =>
       getFile(arFontURL(w)).then(b => [name, b])));
+    const startP = startFile();
     const useVendor = await hasVendor(), base = useVendor ? new URL('../webr/', import.meta.url).href : CDN;
     const filesP = Promise.all(FONT_FILES.map(f => getFile(`${base}vfs${f}`).then(b => [f, b])));
     const { WebR } = await import(useVendor ? VENDOR : CDN + 'webr.js');
@@ -53,18 +84,26 @@ export function startEngine() {
     try { await webR.FS.mkdir('/home/web_user/fonts'); } catch { /* already there */ }
     for (const [name, b] of await fontsP) if (b) await webR.FS.writeFile(`/home/web_user/fonts/NotoSansArabic-${name}.ttf`, new Uint8Array(b));
     emit({ step: 2, label: 'Installing meta', detail: 'Fetching the meta package and its dependencies' });
+    const start = await startP;
+    if (start) {
+      // Packages fetched later go in a folder of their own: the one that is mounted cannot be written to.
+      await webR.FS.mkdir('/usr/lib/R/start'); await webR.FS.mkdir('/usr/lib/R/later');
+      await webR.FS.mount('WORKERFS', { packages: [start] }, '/usr/lib/R/start');
+      await webR.evalRVoid('.libPaths(c("/usr/lib/R/later", "/usr/lib/R/start"))');
+    }
+    await webR.evalRVoid(NEED(!!start));
     let n = 0;
-    const pump = (async () => {
+    void (async () => {
       for (;;) {
         const out = await webR.read();
         if (out.type === 'stdout' || out.type === 'stderr') {
           const m = /Downloading webR package: (\S+)/.exec(out.data);
-          if (m) { n++; emit({ detail: `Package ${n} of about 62: ${m[1]}` }); }
+          if (m && state.phase === 'loading') { n++; emit({ detail: `Package ${n} of about 62: ${m[1]}` }); }
         }
         if (out.type === 'closed') break;
       }
     })();
-    await webR.installPackages(['meta', 'svglite', 'jsonlite'], { quiet: false });
+    if (!start) await webR.installPackages(['meta', 'svglite', 'jsonlite'], { quiet: false });
     emit({ step: 3, label: 'Loading meta', detail: 'Loading the package into R' });
     const helpers = await (await fetch(new URL('./pooled.R', import.meta.url))).text();
     await webR.evalRVoid('suppressPackageStartupMessages(library(meta))');
@@ -74,7 +113,6 @@ export function startEngine() {
     const v = await webR.evalRString('paste(as.character(packageVersion("meta")), R.version.string, sep = "|")');
     const [meta, R] = v.split('|');
     versions = { meta, R: R.replace(/ \(.*\)$/, '') };
-    void pump;
     emit({ phase: 'ready', step: 3, label: 'Ready', detail: `meta ${meta} in ${versions.R}, ready in ${((performance.now() - t0) / 1000).toFixed(0)} s` });
     return webR;
   })().catch(err => {
@@ -110,18 +148,14 @@ export function fitModel(dataCode, modelCode) {
 export function results(code) { return runJSON(code); }
 
 // Extra packages (netmeta for networks, RTSA for trial sequential analysis) load the first time
-// they are needed, so everyone else starts as fast as before. They always come from the webR
-// repository: the local copy of the packages only holds what meta needs.
+// they are needed, so everyone else starts as fast as before.
 const extra = new Map();
 export function ensurePackages(pkgs) {
   const key = pkgs.join(',');
   if (!extra.has(key)) {
     const p = serial(async () => {
       await startEngine();
-      const list = `c(${pkgs.map(rq).join(', ')})`;
-      const have = await webR.evalRString(`paste(${list}[vapply(${list}, function(p) nzchar(system.file(package = p)), TRUE)], collapse = ",")`);
-      const need = pkgs.filter(x => !have.split(',').includes(x));
-      if (need.length) await webR.installPackages(need, { repos: [REPO], quiet: true });
+      await webR.evalRVoid(`getOption("pooled.need")(c(${pkgs.map(rq).join(', ')}))`);
       for (const x of pkgs) await webR.evalRVoid(`suppressPackageStartupMessages(library(${x}))`);
       return true;
     });
@@ -142,7 +176,7 @@ export async function forestSVG(call) {
 // A plot from forest_panel() or forest_figure(), which know their own size. `call` in the result draws it again.
 let panels = null;
 export async function panelSVG(code) {
-  panels ||= import('./ggforest.js').then(g => runJSON(`eval(parse(text = ${rq(g.default)}), envir = globalenv())\nTRUE`));
+  panels ||= import('./ggforest.js').then(g => runJSON(`getOption("pooled.need")("ggplot2")\neval(parse(text = ${rq(g.default)}), envir = globalenv())\nTRUE`));
   const got = await panels.catch(e => { panels = null; throw e; }); if (!got.ok) { panels = null; return got; }
   // Built once: its size is read, then it is drawn. Nothing else can run in between.
   const r = await runJSON(`{ p <- ${code}; assign(".pooled_panel", p, envir = globalenv()); s <- attr(p, "forest")\nlist(w = s$width, h = s$height, svg = pooled_svg("print(.pooled_panel)", s$width, s$height, s$paper)) }`);

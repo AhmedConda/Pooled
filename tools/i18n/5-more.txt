@@ -169,9 +169,9 @@ en: Network meta-analysis
 tr: Ağ meta-analizi
 ar: التحليل التلوي الشبكي
 
-en: The first network analysis loads the netmeta package into R, which takes about half a minute. After that, results update as you type.
-tr: İlk ağ analizi netmeta paketini R’a yükler; bu yaklaşık yarım dakika sürer. Sonrasında sonuçlar siz yazdıkça güncellenir.
-ar: يحمّل أول تحليل شبكي حزمة netmeta في R، ويستغرق ذلك نحو نصف دقيقة. بعد ذلك تتحدث النتائج أثناء الكتابة.
+en: The first network analysis loads the netmeta package into R, which takes about 15 seconds. After that, results update as you type.
+tr: İlk ağ analizi netmeta paketini R’a yükler; bu yaklaşık 15 saniye sürer. Sonrasında sonuçlar siz yazdıkça güncellenir.
+ar: يحمّل أول تحليل شبكي حزمة netmeta في R، ويستغرق ذلك نحو 15 ثانية. بعد ذلك تتحدث النتائج أثناء الكتابة.
 
 en: I², heterogeneity
 tr: I², heterojenlik

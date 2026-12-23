@@ -1228,7 +1228,7 @@ async function runNet(id, scn, m, v, t0) {
   }
 }
 function renderNetWaiting() {
-  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Network meta-analysis')}</h2><p>${t('The first network analysis loads the netmeta package into R, which takes about half a minute. After that, results update as you type.')}</p></div>`;
+  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Network meta-analysis')}</h2><p>${t('The first network analysis loads the netmeta package into R, which takes about 15 seconds. After that, results update as you type.')}</p></div>`;
 }
 
 // ---------------------------------------------------------------- summary

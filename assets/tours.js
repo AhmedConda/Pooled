@@ -219,6 +219,7 @@ const CONVERT = {
       { el: () => part('.cv-menu')() || part('.cv-pick')(), wait: part('.cv-main'), cap: 'Or choose a calculator yourself. Each one says what the paper gives and what you get.' },
       { el: part('.cv-card'), wait: part('.cv-card'), do: () => { if (!one('.cv-card input[data-k]').value) press('.cv-card [data-act="example"]'); }, cap: 'Fill in what the paper gives. Here the Example button has filled in sample numbers.' },
       { el: part('.cv-out'), wait: part('.cv-out'), cap: 'The result changes as you type. Copy takes it to your table, and a note appears when the numbers do not fit together.' },
+      { el: part('.cv-mode'), wait: part('.cv-mode'), cap: 'Several studies to convert? Choose Many at once and paste them from Excel. Every row gets its result beside it.' },
       { el: part('.cv-why'), wait: part('.cv-why'), open: true, cap: 'Open this to see how the result is worked out and which paper the method comes from. You can cite it in your methods.' },
     ],
   },

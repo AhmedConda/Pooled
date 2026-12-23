@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Many rows checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Convert, many rows at once</b></p><p id="sum">Running…</p>
+<table id="tt"><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Pastes R's test cases into the table for many studies (assets/many-rows.js), a whole kind at a time, and compares every row.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = got === want) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const data = async f => (await (await fetch(`convert/${f}.json`, { cache: 'no-store' })).json()).cases;
+const [median, spread, between, groups, ratio, effects, survival] = await Promise.all(['median', 'spread', 'between', 'groups', 'ratio', 'effects', 'survival'].map(data));
+const { initConvert } = await import('../assets/convert-page.js'), { readCell, matchTable, MAX, EXAMPLES } = await import('../assets/many-rows.js');
+const [tr, ar] = (await Promise.all(['tr', 'ar'].map(l => import(`../assets/i18n/${l}.js?t=${Date.now()}`)))).map(m => m.default);
+
+const used = new Set(), copied = [], files = [], rCalls = []; let saved = {}, rReply = async () => ({ ok: true, value: { mean: 4.5, sd: 3.25 } });
+const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }, host = document.getElementById('host');
+const start = extra => { host.replaceChildren(); return initConvert({ host: host.appendChild(document.createElement('div')), t, copy: x => copied.push(x), save: (...x) => files.push(x), runR: code => { rCalls.push(code); return rReply(); }, store: { read: () => structuredClone(saved), write: x => { saved = structuredClone(x); } }, ...extra }); };
+const $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)], tick = () => new Promise(r => setTimeout(r, 0));
+const cell = (i, k) => $(`[data-i="${i}"][data-c="${k}"]`), out = (i, k) => $(`tr[data-row="${i}"] [data-o="${k}"]`)?.textContent ?? null, notes = () => $('.mr-notes').textContent, said = () => $('.mr-said').textContent;
+const pick = id => $(`button[data-card="${id}"]`).click(), many = () => $('[data-mode="many"]').click(), clear = () => $('[data-act="clear"]').click();
+const set = (k, v) => { const el = $(`.cv-card [data-k="${k}"]`); if (el.type === 'checkbox') { if (el.checked !== (v === '1')) el.click(); } else { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+const paste = (text, i = 0, k = '') => { const d = new DataTransfer(); d.setData('text/plain', text); cell(i, k).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); };
+const type = (i, k, v, blur = true) => { const el = cell(i, k); el.focus(); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); if (blur && el.tagName !== 'SELECT') el.dispatchEvent(new Event('change', { bubbles: true })); };
+const near = (label, got, want) => check(label, got, want, got !== null && got !== '' && Math.abs(Number(got) - want) <= 6e-6 * Math.max(1e-6, Math.abs(want)));
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const boxes = () => [...new Set($$('.mr-t [data-c]').map(e => e.dataset.c))].filter(Boolean);
+const pct = l => String(Math.round(l * 100));
+
+start(); many();
+// ---- R's cases. list: [card, settings, cell values, { box: right answer }], grouped by card and settings, one paste for each group.
+const all = [], add = (id, card, set, v, want) => all.push({ id, card, set, v, want });
+for (const c of median) { const def = c.kind === 'five' ? 'shi' : 'wan'; for (const m of ['luo', 'wan']) for (const s in c.out.sd) if (!['qe', 'bc', 'cai'].includes(s)) add(c.id, c.kind, { mean_by: m, sd_by: s }, c.in, { mean: c.out.mean[m], sd: c.out.sd[s] }); }
+const wants = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]));
+const FORM = {
+  se: (i, o) => ['se', { dir: 'sd' }, i, wants(o, ['sd'])], ci_t: (i, o) => ['ci', { level: pct(i.level), dist: 't' }, i, wants(o, ['sd'])], ci_z: (i, o) => ['ci', { level: pct(i.level), dist: 'z' }, i, wants(o, ['sd'])],
+  r: (i, o) => ['corr', {}, i, wants(o, ['r'])], change: (i, o) => ['change', { gives: 'sd' }, i, wants(o, ['mean', 'sd'])],
+  change_ci: (i, o) => ['change', { gives: 'ci', level: pct(i.level) }, { n: i.n, lower_base: i.base_lower, upper_base: i.base_upper, lower_final: i.final_lower, upper_final: i.final_upper, r: i.r }, wants(o, ['sd'])],
+  change_se: (i, o) => ['change', { gives: 'se' }, { ...i, mean_base: 0, mean_final: 0 }, wants(o, ['sd'])],
+  change_iqr: (i, o) => ['change', { gives: 'iqr' }, { n: i.base.n, q1_base: i.base.q1, med_base: i.base.med, q3_base: i.base.q3, q1_final: i.final.q1, med_final: i.final.med, q3_final: i.final.q3, r: i.r }, wants(o, ['mean', 'sd'])],
+  change_range: (i, o) => ['change', { gives: 'range' }, { n: i.base.n, min_base: i.base.min, med_base: i.base.med, max_base: i.base.max, min_final: i.final.min, med_final: i.final.med, max_final: i.final.max, r: i.r }, wants(o, ['mean', 'sd'])],
+  percent: (i, o) => ['pct', {}, i, wants(o, ['mean', 'lower', 'upper'])], p_sd: (i, o) => ['p_sd', { tails: String(i.tails) }, i, wants(o, ['sd'])],
+  ci_sd_t: (i, o) => ['ci_sd', { level: pct(i.level), dist: 't' }, i, wants(o, ['sd'])], ci_sd_z: (i, o) => ['ci_sd', { level: pct(i.level), dist: 'z' }, i, wants(o, ['sd'])],
+  p_smd: (i, o) => ['p_smd', { tails: String(i.tails) }, { ...i, direction: i.direction > 0 ? 'Group 1' : 'Group 2' }, wants(o, ['d', 'se'])], list: (i, o) => ['list', {}, { values: i.values.join(' ') }, wants(o, ['n', 'mean', 'sd'])],
+  percent_events: (i, o) => ['events', {}, { pct: i.pct.toFixed(i.decimals), n: i.n }, wants(o, ['events'])], ratio_ci: (i, o) => ['ratio', { sm: i.sm || 'HR', level: pct(i.level) }, i, wants(o, ['te', 'se'])],
+  rom: (i, o) => ['rom', {}, i, wants(o, ['te', 'se', 'rom'])], fisher: (i, o) => ['fisher', { dir: 'z' }, i, wants(o, ['z', 'se'])], fisher_back: (i, o) => ['fisher', { dir: 'r' }, i, wants(o, ['r'])],
+  absolute: (i, o) => ['absolute', { sm: i.sm }, { est: i.est, acr: 100 * i.acr }, { [i.sm === 'OR' ? 'rr' : 'or']: o[i.sm === 'OR' ? 'rr' : 'or'], risk: 100 * (i.acr + o.rd), rd: 100 * o.rd }], diagnostic: (i, o) => ['diagnostic', {}, i, wants(o, ['tp', 'fp', 'fn', 'tn'])],
+};
+for (const c of [...spread, ...between, ...groups, ...ratio, ...effects]) {
+  if (FORM[c.kind]) add(c.id, ...FORM[c.kind](c.in, c.out));
+  if (c.kind === 'smd') { add(c.id, 'smd', { kind: 'g' }, c.in, wants(c.out, ['g', 'se_g'])); add(c.id, 'smd', { kind: 'd' }, c.in, wants(c.out, ['d', 'se_d'])); add(c.id, 'g', {}, { d: c.out.d, n1: c.in.n1, n2: c.in.n2 }, { g: c.out.g }); }
+  if (/^combine/.test(c.kind)) add(c.id, 'combine', { gives: c.kind === 'combine' ? 'means' : 'events' }, Object.fromEntries(c.in.groups.flatMap((g, j) => Object.entries(g).map(([k, x]) => [`${k}_${j}`, x]))), c.kind === 'combine' ? wants(c.out, ['mean', 'sd', 'n']) : wants(c.out, ['events', 'n']));
+}
+const GIVES = { hr: ['hr'], ci: ['lower', 'upper'], p: ['p'], ev: ['or', 'oc', 'events'], n: ['nr', 'nc'], ex: ['er', 'ec'], oe: ['oe', 'v'] };
+for (const c of survival) {                  // only the method that comes first for these numbers: the table picks it for each row
+  const { direction, tails, level, ...i } = c.in, on = Object.keys(GIVES).filter(k => GIVES[k].some(b => b in i));
+  add(c.id, 'hr', { ...Object.fromEntries(Object.keys(GIVES).map(k => [`t_${k}`, on.includes(k) ? '1' : ''])), ...(level ? { level: pct(level) } : {}), ...(tails ? { tails: String(tails) } : {}) }, { ...i, ...(direction && !i.hr ? { direction: direction < 0 ? 'Intervention' : 'Control' } : {}) }, { method: c.kind.slice(1), hr: c.out.hr, lnhr: c.out.lnhr, se: c.out.se });
+}
+const batches = new Map(); for (const c of all) { const k = JSON.stringify([c.card, c.set]); if (!batches.has(k)) batches.set(k, []); batches.get(k).push(c); }
+const WAY = { 1: 'Observed and expected events', '2a': 'O − E and V', '2b': 'HR and O − E', '2c': 'HR and V', 3: 'HR and its CI', 4: 'HR and events in each group', 5: 'HR and all events', 6: 'HR, all events and group sizes', 7: 'p value and events in each group', 8: 'p value and all events', 9: 'p value, all events and group sizes', p: 'HR and its p value' };
+let rows = 0, ways = new Set();
+for (const list of batches.values()) await step(`${list[0].card} ${JSON.stringify(list[0].set)}`, () => {
+  const c0 = list[0]; pick(c0.card); clear(); for (const k in c0.set) if ($(`.cv-card [data-k="${k}"]`)) set(k, c0.set[k]);
+  if (c0.card === 'combine') { while ($('[data-act="remove"]')) $('[data-act="remove"]').click(); while (boxes().filter(k => /^n_/.test(k)).length < Math.max(...list.map(c => Object.keys(c.v).filter(k => /^n_/.test(k)).length))) $('[data-act="add"]').click(); }
+  const ks = boxes(); check(`${c0.card}: a column for every number of the case`, list.flatMap(c => Object.keys(c.v)).filter(k => !ks.includes(k) && !['level', 'tails', 'sm', 'n', 'dist'].includes(k)).join(), '');
+  paste(list.map(c => [c.id, ...ks.map(k => c.v[k] ?? '')].join('\t')).join('\n'));
+  list.forEach((c, i) => {
+    rows++; if (c.card === 'hr') { if (out(i, 'method') !== WAY[c.want.method]) return; ways.add(c.want.method); }
+    for (const k in c.want) if (k !== 'method') c.want[k] === undefined || c.want[k] === null ? 0 : near(`${c.id}, row ${i + 1} of ${c.card}: ${k}`, out(i, k), c.want[k]);
+  });
+});
+check('all of R’s cases were pasted', rows > 300, true); check('survival methods the table picks by itself', ways.size >= 7, true);
+
+// ---- the table gives what the boxes give
+await step('same as one at a time', () => {
+  for (const id of Object.keys(EXAMPLES)) {
+    pick(id); many(); $('[data-act="example"]').click(); const n = EXAMPLES[id][1].length;
+    check(`${id}: every row of the example is converted`, $('.mr-count').textContent, `${n} of ${n} converted`); check(`${id}: every cell has a name`, $$('.mr-t input, .mr-t select').every(e => e.getAttribute('aria-label')), true);
+    check(`${id}: says where the numbers are from`, $('.mr-src').hidden, false); check(`${id}: n is never the first column`, /^n/.test(boxes()[0]) && boxes()[0] !== 'n_dis', false);
+    const outs = $$('tr[data-row="0"] [data-o]').map(e => [e.dataset.o, e.textContent]).filter(([k]) => k !== 'method'), v = Object.fromEntries(boxes().map(k => [k, cell(0, k).value]));
+    $('[data-mode="one"]').click(); for (const k in v) if (v[k] !== '') { const el = $(`.cv-card [data-k="${k}"]`); if (el) { el.value = v[k]; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); } }
+    if (id !== 'absolute') check(`${id}: the same answer both ways`, $$('.cv-res [data-out]').map(e => e.textContent).join(), outs.map(o => o[1]).filter(Boolean).slice(0, $$('.cv-res [data-out]').length).join());
+    $('[data-act="clear"]').click(); many();
+  }
+  for (const id of Object.keys(EXAMPLES)) { pick(id); clear(); check(`${id}: an empty table says nothing`, [notes(), said(), $('.mr-count').textContent, $$('[aria-invalid]').length || ''].join(''), ''); }
+});
+
+// ---- reading cells and columns
+const IQR = { q1: 'q1', med: 'med', q3: 'q3', n: 'n' }, RANGE = { min: 'min', med: 'med', max: 'max' }, HR = { est: 'est', lower: 'lower', upper: 'upper' };
+await step('cells', () => {
+  for (const [x, has, want, raw] of [['76 (65–82)', IQR, '76|65|82'], ['76 (65-82)', IQR, '76|65|82'], ['76 [65, 82]', IQR, '76|65|82'], ['4 (2,6)', IQR, '4|2|6'], ['4,5 (2,1–6,3)', IQR, '4.5|2.1|6.3'], ['76', IQR, null], ['12,5', IQR, null], ['1,234', IQR, null], ['NR', IQR, null], ['', IQR, null], ['76 (range 65–82)', IQR, null], ['4 (3)', IQR, null], ['9 (2–6)', IQR, null]])
+    { const r = readCell(x, has, raw); check(`reads “${x}”`, r && [r.med, r.q1, r.q3].join('|'), want); }
+  check('a pair alone', JSON.stringify(readCell('65–82', IQR)), '{"q1":"65","q3":"82"}'); check('a pair with to', JSON.stringify(readCell('IQR 65 to 82', IQR)), '{"q1":"65","q3":"82"}'); check('a pair below 0', JSON.stringify(readCell('−5 to −1', { lower: 'lower', upper: 'upper' })), '{"lower":"-5","upper":"-1"}'); check('a pair with two minus signs', JSON.stringify(readCell('-5--1', { lower: 'lower', upper: 'upper' })), '{"lower":"-5","upper":"-1"}');
+  check('a range', JSON.stringify(readCell('5 (1–11)', RANGE)), '{"med":"5","min":"1","max":"11"}'); check('a ratio', JSON.stringify(readCell('0.72 (0.55 to 0.94)', HR, { sm: 'HR', level: '95' })), '{"est":"0.72","lower":"0.55","upper":"0.94"}');
+  check('a ratio with another CI level is not read', readCell('0.72 (90% CI 0.55–0.94)', HR, { sm: 'HR', level: '95' }), null); check('nor another ratio', readCell('OR 0.72 (0.55–0.94)', HR, { sm: 'HR', level: '95' }), null);
+  check('mean ± SD', JSON.stringify(readCell('5.2 ± 1.1', { mean: 'mean1', sd: 'sd1' })), '{"mean1":"5.2","sd1":"1.1"}'); check('events', JSON.stringify(readCell('12/40 (30%)', { events: 'events_0', n: 'n_0' })), '{"events_0":"12","n_0":"40"}');
+});
+const cols = async (id, on = {}) => { pick(id); clear(); for (const k in on) set(k, on[k]); return boxes(); };
+const grid = n => Array.from({ length: n }, (_, i) => ['', ...boxes()].map(k => cell(i, k).value).join('|'));
+await step('columns', async () => {
+  await cols('iqr'); check('n comes last', boxes().join(), 'q1,med,q3,n');
+  paste('Study\tN\tMedian\tQ1\tQ3\nA\t30\t4\t2\t6\nB\t50\t9\t5\t12'); check('columns are matched by name, in any order', grid(2).join(' / '), 'A|2|4|6|30 / B|5|9|12|50'); check('and it says so', /matched by column names/.test(said()), true);
+  clear(); paste('Author\tCountry\tMedian (IQR)\tTotal\nA\tEgypt\t4 (2–6)\t30\nB\tTürkiye\t9 (5–12)\t50'); check('a result in one cell is taken apart', grid(2).join(' / '), 'A|2|4|6|30 / B|5|9|12|50'); check('and the column that is left out is named', /left out.*Country/.test(said()), true);
+  clear(); paste('Study\tMedian\tIQR\tn\nA\t4\t2–6\t30\nB\t9\t5 to 12\t50'); check('the IQR in a column of its own', grid(2).join(' / '), 'A|2|4|6|30 / B|5|9|12|50');
+  clear(); paste('A\t4\t2–6\t30\nB\t9\t5–12\t50'); check('the same without names', grid(2).join(' / '), 'A|2|4|6|30 / B|5|9|12|50');
+  clear(); paste('2\t4\t6\t30\n5\t9\t12\t50'); check('numbers alone, pasted in the first cell', grid(2).join(' / '), '|2|4|6|30 / |5|9|12|50');
+  clear(); paste('1\t2\t4\t6\t30\n2\t5\t9\t12\t50'); check('studies that are numbers', grid(2).join(' / '), '1|2|4|6|30 / 2|5|9|12|50');
+  clear(); paste('2\t4\n5\t9', 0, 'q1'); paste('6\t30\n12\t50', 0, 'q3'); check('pasted from any cell', grid(2).join(' / '), '|2|4|6|30 / |5|9|12|50');
+  clear(); paste('Study\tDied, median (IQR)\tDied, n\tSurvived, median (IQR)\tSurvived, n\nA\t76 (65–82)\t31\t63 (56–69)\t122\nB\t72 (68–81)\t16\t63 (56–70)\t137'); check('two arms in one-group columns: the first is taken', grid(2).join(' / '), 'A|65|76|82|31 / B|68|72|81|16'); check('and the second is named', /Survived, median \(IQR\) · Survived, n/.test(said()), true);
+  clear(); paste('Study\tN total\tMedian drug\tQ1 drug\tQ3 drug\tN drug\nA\t60\t4\t2\t6\t30\nB\t99\t9\t5\t12\t50'); check('the n of the group, not of the study', grid(2).join(' / '), 'A|2|4|6|30 / B|5|9|12|50');
+  clear(); paste('foo\tbar\tbaz\tqux\tn\nA\t2\t4\t6\t30\nB\t5\t9\t12\t50'); check('only n is recognised', cell(0, 'n').value, '30'); check('names it cannot place are listed', /bar · baz · qux/.test(said()), true);
+  clear(); paste('A\tNR\t4 (2–6)\t30\nB\t9 (5–12)\tx\t50'); check('nothing typed is lost in silence', /30|left out/.test(grid(2).join() + said()), true);
+  clear(); paste('A\t76 (65–82)\t31\nB\tNR\t20\nC\t9 (5–12)\t50'); check('a cell that is not a result stays to be seen', grid(3).join(' / '), 'A|65|76|82|31 / B||NR||20 / C|5|9|12|50'); check('with its row named', /Row 2:.*Median.*Type a number/.test(notes()), true);
+  await cols('smd'); check('n last in each group', boxes().join(), 'mean1,sd1,n1,mean2,sd2,n2');
+  paste('Study\tn1\tmean1\tsd1\tn2\tmean2\tsd2\nA\t12\t5.2\t1.1\t10\t4.1\t1.4'); check('n1, mean1, sd1', grid(1)[0], 'A|5.2|1.1|12|4.1|1.4|10');
+  clear(); paste('Study\tMean placebo\tSD placebo\tN placebo\tMean drug\tSD drug\tN drug\nA\t4.1\t1.4\t10\t5.2\t1.1\t12'); check('placebo first is still group 2', grid(1)[0], 'A|5.2|1.1|12|4.1|1.4|10');
+  clear(); paste('Study\tMean\tSD\tTotal\tMean\tSD\tTotal\nA\t5.2\t1.1\t12\t4.1\t1.4\t10'); check('the same names twice go in order', grid(1)[0], 'A|5.2|1.1|12|4.1|1.4|10');
+  clear(); paste('A\t5.2 ± 1.1\t12\t4.1 ± 1.4\t10'); check('mean ± SD in both groups', grid(1)[0], 'A|5.2|1.1|12|4.1|1.4|10');
+  await cols('change', { gives: 'sd' }); paste('Study\tBaseline mean\tBaseline SD\tPost mean\tPost SD\nA\t62\t9.5\t48\t11.2'); check('baseline and final', grid(1)[0], 'A|62|9.5|48|11.2|'); near('an empty r counts as 0.5', out(0, 'sd'), Math.sqrt(9.5 ** 2 + 11.2 ** 2 - 9.5 * 11.2)); check('and says so', /empty r counts as 0\.5/.test(notes()), true);
+  await cols('change', { gives: 'iqr' }); check('one n, at the end', boxes().join(), 'q1_base,med_base,q3_base,q1_final,med_final,q3_final,r,n');
+  await cols('ratio', { sm: 'HR', level: '95' }); paste('Trial,HR,95% CI\nA,0.72,0.55–0.94\nB,0.81,0.6-1.09'); check('an HR and its CI, from a CSV', grid(2).join(' / '), 'A|0.72|0.55|0.94 / B|0.81|0.6|1.09');
+  await cols('hr'); check('starts with an HR and its CI', boxes().join(), 'hr,lower,upper'); set('t_ev', '1'); paste('Study\tHR (95% CI)\tEvents drug\tEvents control\nA\t0.72 (0.55–0.94)\t90\t122\nB\t\t34\t48'); check('survival, by name', grid(2).join(' / '), 'A|0.72|0.55|0.94|90|122| / B||||34|48|'); check('the second row has no HR', /Row 2:.*missing/.test(notes()), true);
+  type(1, 'hr', '0.65'); check('each row its own method', [out(0, 'method'), out(1, 'method')].join(), 'HR and its CI,HR and events in each group'); set('t_ev', '');
+  await cols('p_smd'); paste('A\t< 0.001\tGroup 2\t20\t22\nB\tp=0.03\t1\t45\t47'); check('p values as printed', [out(0, 'd') < 0, /cautious side/.test(notes())].join(), 'true,true'); check('a bare 1 does not choose a group', [cell(1, 'direction').value, out(1, 'd')].join(), ','); type(1, 'direction', '1'); check('choosing one does', Number(out(1, 'd')) > 0, true);
+  await cols('events'); paste('A\t30%\t40\nB\t12.5 %\t64\nC\t33.3\t40'); check('percent signs', [out(0, 'events'), out(1, 'events')].join(), '12,8'); check('a percentage that no count gives names its row', /Row 3:.*No whole number/.test(notes()), true); check('and marks it', $$('.mr-check').length, 1);
+  await cols('list'); paste('A\t3\t5\t4\t8\nB\t1\t2\t3'); check('values across cells', [cell(0, 'values').value, out(1, 'mean')].join(), '3 5 4 8,2'); clear(); paste('3\t5\t4\t8\n1\t2\t3'); check('and without study names', [cell(0, '').value, cell(0, 'values').value].join(), ',3 5 4 8');
+  await cols('absolute', { sm: 'OR' }); paste('A\t0.4\t20\nB\t0.4\t10 20'); check('one control risk in each row', [/benefit/.test(out(0, 'nnt')), /one control risk/.test(notes())].join(), 'true,true');
+  await cols('combine', { gives: 'means' }); while ($('[data-act="remove"]')) $('[data-act="remove"]').click(); $('[data-act="add"]').click(); paste('A\t5.1\t1.2\t18\t6.4\t1.9\t25\nB\t5.1\t1.2\t18\t\t\t\t6.4\t1.9\t25\nC\t5.1\t1.2\t18\t\t\t\t6.4\t-1\t25'); check('a study with fewer groups', [out(0, 'sd') === out(1, 'sd'), out(1, 'n')].join(), 'true,43'); check('an error is shown at the right group', cell(2, 'sd_2').getAttribute('aria-invalid'), 'true'); $('[data-act="remove"]').click();
+});
+
+// ---- typing, messages and buttons
+await step('typing', () => {
+  pick('iqr'); clear(); type(0, '', 'Ann 2020'); type(0, 'med', '4 (2–6)'); check('a result typed into one cell', grid(1)[0], 'Ann 2020|2|4|6|'); check('still missing its n', /Row 1:.*missing/.test(notes()), true); type(0, 'n', '30'); near('then it is converted', out(0, 'sd'), 3.0959768);
+  type(1, 'q1', '20', true); type(1, 'med', '4', false); check('no complaint while typing', $$('[aria-invalid]').length, 0); type(1, 'med', '4'); check('a wrong order is explained', /Row 2:.*Median cannot be smaller than Q1/.test(notes()), true); check('at the cell', cell(1, 'med').getAttribute('aria-invalid'), 'true'); check('and the row says Fix', $('tr[data-row="1"] .mr-fix')?.textContent, 'Fix');
+  $('.mr-rows [data-mr="go"]').click(); check('the row number goes to the cell', [document.activeElement.dataset.i, document.activeElement.dataset.c].join(), '1,med');
+  $('[data-mr="copy"]').click(); check('copy keeps the rows in place', copied.at(-1), `Study\tMean\tSD\tn\nAnn 2020\t${out(0, 'mean')}\t${out(0, 'sd')}\t30\n\t\t\t`);
+  $('[data-mr="csv"]').click(); const csv = files.at(-1); check('the file has the numbers, results, methods and problems', [csv[0], /Study,Q1,Median,Q3,n,Mean,SD,Mean by,SD by,Check/.test(csv[1]), /Ann 2020,2,4,6,30,4,3\.09598,Luo 2018,Wan 2014,/.test(csv[1]), /Median cannot be smaller/.test(csv[1])].join(), 'pooled-convert-iqr.csv,true,true,true');
+  $('tr[data-row="1"] [data-mr="del"]').click(); check('a row can go', cell(1, 'q1').value, ''); $('[data-act="undo"]').click(); check('and come back', cell(1, 'q1').value, '20'); clear(); check('cleared', grid(2).join(''), '|||||||||'.slice(0, 8)); $('[data-act="undo"]').click(); check('Undo after Clear', cell(0, '').value, 'Ann 2020');
+  type(0, 'n', '30.5'); $('[data-act="undo"]').click(); check('Undo after typing', cell(0, 'n').value, '30');
+  cell(0, 'q1').focus(); cell(0, 'q1').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); check('Enter goes down', document.activeElement.dataset.i, '1');
+  type(4, 'q1', '1'); check('a new row appears when the last is used', !!cell(5, 'q1'), true);
+  type(0, '', '<b>x</b>'); check('a name is shown as text', !$('.mr b:not(.cv-note b)'), true);
+  clear(); $('[data-act="example"]').click(); paste('Mine\t2\t4\t6\t30'); check('your rows replace the example', [cell(0, '').value, cell(1, '').value].join(), 'Mine,'); check('its source goes too', $('.mr-src').hidden, true);
+  paste('Two\t5\t9\t12\t50', 1); check('pasting lower down adds to yours', [cell(0, '').value, cell(1, '').value].join(), 'Mine,Two');
+  start(); check('it is all kept for the next visit', [$('[data-mode="many"]').getAttribute('aria-pressed'), cell(1, '').value].join(), 'true,Two');
+});
+await step('one and many', () => {
+  pick('ci'); clear(); $('[data-mode="one"]').click(); for (const [k, v] of [['n', '25'], ['lower', '1'], ['upper', '2']]) { const el = $(`[data-k="${k}"]`); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  many(); check('what is in the boxes becomes the first row', [cell(0, 'lower').value, cell(0, 'n').value].join(), '1,25'); check('focus stays on the choice', document.activeElement.dataset.mode, 'many'); $('[data-act="example"]').click(); $('[data-mode="one"]').click(); check('and the example leaves the boxes alone', $('[data-k="lower"]').value, '1'); many();
+  const el = $('[data-paper]'); el.value = 'HR 0.72 (95% CI 0.55–0.94)'; el.dispatchEvent(new Event('input', { bubbles: true })); $('[data-act="paper-fill"]').click(); check('a result from the paper opens the boxes', $('[data-k="est"]')?.value, '0.72'); many();
+  pick('iqr'); clear(); paste(Array.from({ length: MAX + 5 }, (_, i) => `S${i}\t2\t4\t6\t30`).join('\n')); check('a full table', [$$('.mr-t tbody tr').length, $('.mr-count').textContent, /holds 500 rows/.test(said())].join(), `${MAX},${MAX} of ${MAX} converted,true`); clear();
+  saved = {}; start({ maxRows: 3 }); many(); paste('A\t2\t4\t6\t30\nB\t2\t4\t6\t30\nC\t2\t4\t6\t30\nD\t2\t4\t6\t30'); check('a smaller limit', [$('.mr-count').textContent, /holds 3 rows/.test(said())].join(), '3 of 3 converted,true');
+  saved = { many: true, card: 'iqr', rows: { iqr: [null, { s: 5, c: { q1: 3, med: '4' } }], range: 'x' } }; start(); check('a damaged saved copy does no harm', cell(1, 'med').value, '4'); pick('range'); check('nor another', !!cell(0, 'min'), true); saved = {}; start(); many();
+});
+await step('R', async () => {
+  pick('iqr'); clear(); rCalls.length = 0; paste('A\t2\t4\t6\t30\nB\t3\t5\t7\t40\nC\t0\t5\t7\t40\nD\t2\t4\t6\t30'); set('mean_by', 'bc'); check('says it is working', /Working in R/.test($('.mr-count').textContent), true); for (let i = 0; i < 12; i++) await tick();
+  check('each different row once', rCalls.length, 2); check('R’s answers', [out(0, 'mean'), out(1, 'sd'), out(3, 'sd')].join(), '4.5,3.25,3.25'); check('a row R cannot take', /Row 3:.*above 0/.test(notes()), true);
+  rCalls.length = 0; rReply = async () => { throw new Error('offline'); }; type(0, 'n', '31'); type(1, 'n', '41'); for (let i = 0; i < 12; i++) await tick(); check('R that does not start is asked once', rCalls.length, 1); check('and explained', /could not/.test(notes()), true); rReply = async () => ({ ok: true, value: { mean: 1, sd: 1 } }); $('[data-act="retry"]').click(); for (let i = 0; i < 12; i++) await tick(); check('trying again works', out(1, 'mean'), '1'); set('mean_by', 'luo');
+});
+await step('on a phone', async () => {
+  const f = document.body.appendChild(document.createElement('iframe')); f.style.cssText = 'width:375px;height:800px'; const d = f.contentDocument; await new Promise(r => { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = '../assets/site.css'; l.onload = l.onerror = r; d.head.append(l); });
+  const box = d.body.appendChild(d.createElement('div')); initConvert({ host: box, t, copy: () => {}, runR: async () => ({}), store: { read: () => ({ many: true }), write: () => {} } });
+  for (const id of Object.keys(EXAMPLES)) { const p = box.querySelector('[data-pick]'); p.value = id; box.onchange({ target: p }); check(`${id}: only the table scrolls sideways`, d.documentElement.scrollWidth <= 375, true); } f.remove();
+});
+const SAME = new Set(['HR', 'OR', 'RR', 'V', 'O − E', 'n', 'r', 'IQR', 'Q1', 'Q3', 'SMD', 'Cohen’s d', 'Hedges’ g', 'RoM', 'TP', 'FP', 'FN', 'TN', 'NNT']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 150); }
+
+window.pageResult = { pass, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+for (const f of fails) { const r = document.getElementById('t').insertRow(); for (const x of f) r.insertCell().textContent = x; }
+</script></body></html>

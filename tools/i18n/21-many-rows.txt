@@ -1,0 +1,97 @@
+# Convert: many rows at once (assets/many-rows.js).
+
+en: How many to convert
+tr: Kaç sonuç dönüştürülecek
+ar: كم نتيجة تريد تحويلها
+
+en: One at a time
+tr: Tek tek
+ar: واحدة في كل مرة
+
+en: Many at once
+tr: Toplu
+ar: عدة نتائج معًا
+
+en: These choices count for every row.
+tr: Bu seçimler tüm satırlar için geçerlidir.
+ar: تسري هذه الخيارات على كل الصفوف.
+
+en: A cell can also hold a result as printed, such as {x}.
+tr: Bir hücreye sonucu basıldığı gibi de yazabilirsiniz, örneğin {x}.
+ar: يمكن أن تحوي الخلية أيضًا النتيجة كما طُبعت، مثل {x}.
+
+en: Row
+tr: Satır
+ar: الصف
+
+en: Rows {list}
+tr: Satır {list}
+ar: الصفوف {list}
+
+en: Result
+tr: Sonuç
+ar: النتيجة
+
+en: Fix
+tr: Düzelt
+ar: صحّح
+
+en: Check
+tr: Kontrol et
+ar: راجع
+
+en: {n} of {m} converted
+tr: {n} / {m} dönüştürüldü
+ar: حُوّل {n} من {m}
+
+en: Copy results
+tr: Sonuçları kopyala
+ar: نسخ النتائج
+
+en: Some numbers are still missing.
+tr: Bazı sayılar hâlâ eksik.
+ar: ما زالت بعض الأرقام ناقصة.
+
+en: A p value typed as “< 0.001” is used as 0.001, which errs on the cautious side.
+tr: “< 0.001” olarak yazılan p değeri 0.001 olarak kullanılır; bu, temkinli tarafta kalır.
+ar: تُستخدم قيمة p المكتوبة “< 0.001” على أنها 0.001، وهذا أقرب إلى الحذر.
+
+en: The column names were not recognised, so the columns were read in order. Check them.
+tr: Sütun adları tanınmadı, bu yüzden sütunlar sırayla okundu. Kontrol edin.
+ar: لم يُتعرَّف على أسماء الأعمدة، فقُرئت الأعمدة بالترتيب. راجعها.
+
+en: Columns left out, because no box here fits them: {list}
+tr: Buradaki hiçbir kutuya uymadığı için dışarıda bırakılan sütunlar: {list}
+ar: أعمدة تُركت لأنها لا تناسب أي خانة هنا: {list}
+
+en: The table holds {n} rows. The rest were left out.
+tr: Tablo {n} satır alır. Kalanlar dışarıda bırakıldı.
+ar: يتسع الجدول لـ {n} صف، وتُرك الباقي.
+
+en: Example numbers from {source}
+tr: Örnek sayıların kaynağı: {source}
+ar: أرقام المثال من {source}
+
+en: An empty r counts as 0.5, a common assumption.
+tr: Boş bırakılan r, yaygın bir varsayım olan 0.5 sayılır.
+ar: تُحسب r الفارغة 0.5، وهو افتراض شائع.
+
+en: Unless a study reported its r, that r is an assumption. State it in your methods, and repeat the analysis with a lower and a higher one.
+tr: Çalışma r değerini bildirmediyse bu r bir varsayımdır. Yöntemler bölümünde belirtin ve analizi daha düşük ve daha yüksek bir r ile tekrarlayın.
+ar: ما لم تذكر الدراسة قيمة r فهي افتراض. اذكره في قسم الطرق، وكرّر التحليل بقيمة أقل وأخرى أعلى.
+
+en: Type one control risk in each row.
+tr: Her satıra bir kontrol riski yazın.
+ar: اكتب خطر ضابطة واحدًا في كل صف.
+
+en: Each row uses the most direct method that its numbers allow.
+tr: Her satır, sayılarının izin verdiği en doğrudan yöntemi kullanır.
+ar: يستخدم كل صف أقرب طريقة مباشرة تسمح بها أرقامه.
+
+en: A study with fewer groups can leave the rest empty.
+tr: Daha az grubu olan bir çalışmada kalanlar boş bırakılabilir.
+ar: يمكن للدراسة ذات المجموعات الأقل أن تترك الباقي فارغًا.
+
+en: Several studies to convert? Choose Many at once and paste them from Excel. Every row gets its result beside it.
+tr: Dönüştürülecek birkaç çalışma mı var? “Toplu” seçeneğini seçin ve Excel’den yapıştırın. Her satırın sonucu yanında görünür.
+ar: لديك عدة دراسات للتحويل؟ اختر «عدة نتائج معًا» والصقها من Excel، فتظهر نتيجة كل صف بجانبه.

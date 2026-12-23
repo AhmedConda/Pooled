@@ -32,7 +32,7 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
   const OPEN = {
     async calc() {
       const { initConvert } = await import('./convert-page.js'), el = host('calc'); box.append(el);
-      return [initConvert({ host: el, t, copy, note, runR, store: mem({}) })];
+      return [initConvert({ host: el, t, copy, save, note, runR, store: mem({}) })];
     },
     async table() { return [(await table((await example()).p)).x]; },
     // One made-up study with empty boxes, and the made-up paper beside it.

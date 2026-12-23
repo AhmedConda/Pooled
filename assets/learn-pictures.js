@@ -1,8 +1,10 @@
 // Pooled: the pictures on the Learn page, one for each note. The parts of a picture are numbered, and the words
 // sit beside it as ordinary text (see picture() in learn.js), so they translate and wrap. A picture that shows
 // an analysis shows a published one, named under it; its numbers were worked out with R's meta package or are
-// worked out here from the studies. Only the pictures of an idea (models, tau, medians, baseline) are drawings.
+// worked out here from the studies. Only the pictures of an idea (models, tau, medians, baseline, paper) are drawings.
 import { SCENARIOS } from './scenarios.js';
+import { fromMedian } from './convert.js';
+import { EXAMPLES } from './many-rows.js';
 
 const REACT = SCENARIOS.binary.example.rows, STROKE = SCENARIOS.continuous.example.rows, GLP1 = SCENARIOS.generic.example.rows;
 // Magnesium after a heart attack, 22 trials (Li et al., Cochrane review CD002755, 2007): log odds ratio of death and its SE.
@@ -195,14 +197,15 @@ function baseline() {
   return { two: [['High r', draw([[40, 60], [58, 80], [76, 95], [94, 114], [112, 131], [126, 147]], 1)], ['Low r', draw([[40, 116], [58, 62], [76, 140], [94, 82], [112, 100], [126, 52]], 2)]],
     lines: ['Each line is one person, from the start to the end. Here everyone changes by about the same amount, so the SD of the change is small.', 'Here the changes differ a lot from person to person, so the SD of the change is large.'], foot: 'Drawn to show the idea.' };
 }
+// Survival every 3 months in the trial of Moertel et al. (1990), from its data (colon, in R's survival package): with chemotherapy, and without.
+const every3 = L => L.map((v, i) => [3 * (i + 1), v]);
+const CHEMO = every3([0.984, 0.97, 0.957, 0.918, 0.895, 0.872, 0.836, 0.803, 0.783, 0.76, 0.747, 0.743, 0.734, 0.711, 0.697, 0.681, 0.667, 0.657, 0.651, 0.634, 0.627, 0.623, 0.616, 0.607, 0.602, 0.597, 0.597, 0.577, 0.577, 0.561, 0.561, 0.561]);
+const NONE = every3([1, 0.984, 0.946, 0.924, 0.879, 0.838, 0.803, 0.761, 0.736, 0.704, 0.672, 0.653, 0.628, 0.599, 0.577, 0.564, 0.554, 0.554, 0.542, 0.526, 0.509, 0.505, 0.494, 0.485, 0.474, 0.455, 0.455, 0.435, 0.435, 0.435, 0.408, 0.408]);
+const fall = (X, Y, S, c) => { let d = `M${X(0).toFixed(1)} ${Y(1).toFixed(1)}`; for (const [t, v] of S) d += `H${X(t).toFixed(1)}V${Y(v).toFixed(1)}`; return `<path class="${c}" d="${d}"/>`; };
 function hazard() {
-  // Survival every 3 months, from the trial's data (colon, in R's survival package).
-  const every3 = L => L.map((v, i) => [3 * (i + 1), v]), X = v => 34 + v * 2.7, Y = v => 142 - v * 126;
-  const A = every3([0.984, 0.97, 0.957, 0.918, 0.895, 0.872, 0.836, 0.803, 0.783, 0.76, 0.747, 0.743, 0.734, 0.711, 0.697, 0.681, 0.667, 0.657, 0.651, 0.634, 0.627, 0.623, 0.616, 0.607, 0.602, 0.597, 0.597, 0.577, 0.577, 0.561, 0.561, 0.561]);
-  const B = every3([1, 0.984, 0.946, 0.924, 0.879, 0.838, 0.803, 0.761, 0.736, 0.704, 0.672, 0.653, 0.628, 0.599, 0.577, 0.564, 0.554, 0.554, 0.542, 0.526, 0.509, 0.505, 0.494, 0.485, 0.474, 0.455, 0.455, 0.435, 0.435, 0.435, 0.408, 0.408]);
-  const steps = (S, c) => { let d = `M${X(0)} ${Y(1)}`; for (const [t, v] of S) d += `H${X(t).toFixed(1)}V${Y(v).toFixed(1)}`; return `<path class="${c}" d="${d}"/>`; };
+  const X = v => 34 + v * 2.7, Y = v => 142 - v * 126;
   const risk = [[304, 244, 205, 128, 12], [315, 239, 177, 101, 7]].map((r, j) => `<line class="${j ? 'zz' : 'km'}" x1="2" x2="14" y1="${171 + j * 16}" y2="${171 + j * 16}"/>` + r.map((n, i) => word(X(i * 24), 175 + j * 16, n, 'tk')).join('')).join('');
-  const s = line('ax', X(0), 12, X(0), 142) + line('ax', X(0), 142, X(96), 142) + [0, 24, 48, 72, 96].map(v => line('ax', X(v), 142, X(v), 146) + word(X(v), 157, v, 'tk')).join('') + steps(A, 'km') + steps(B, 'zz') + risk;
+  const s = line('ax', X(0), 12, X(0), 142) + line('ax', X(0), 142, X(96), 142) + [0, 24, 48, 72, 96].map(v => line('ax', X(v), 142, X(v), 146) + word(X(v), 157, v, 'tk')).join('') + fall(X, Y, CHEMO, 'km') + fall(X, Y, NONE, 'zz') + risk;
   return { svg: svg(340, 198, s + badge(1, X(39) + 8, Y(0.74) - 16) + badge(2, X(54), Y(0.55) + 20) + badge(3, X(96) + 26, 179)),
     lines: ['Each step down means that one or more people had the event.', 'The lower curve falls faster. The hazard ratio compares the speed of the two falls. Here it is 0.69.', 'The numbers at risk: how many people were still being followed. Pooled uses them to rebuild the patients.'],
     foot: 'Survival in months after surgery for colon cancer, with chemotherapy (upper curve) and without (Moertel et al., N Engl J Med 1990), drawn every 3 months.' };
@@ -215,6 +218,71 @@ function several() {
     lines: ['A is pramipexole, B is bromocriptine and C is placebo. Two separate comparisons use the same 76 placebo patients twice.', 'With A and B combined into one group, every patient counts once.'],
     foot: 'n is the number of patients. A trial in Parkinson’s disease (Guttman 1997, from Franchini et al., Research Synthesis Methods 2012).' };
 }
+function paper() {
+  const grey = (x, y, w) => `<rect class="tx" x="${x}" y="${y}" width="${w}" height="4" rx="2"/>`, mark = (x, y, w, h) => `<rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`;
+  const page = `<rect class="bx" x="24" y="6" width="142" height="190" rx="5"/>` + [[36, 18, 96], [36, 28, 118], [36, 38, 80]].map(a => grey(...a)).join('')
+    + [56, 72, 88, 104].map(y => line('ax', 36, y, 154, y)).join('') + [62, 78, 94].map((y, i) => grey(38, y, 34) + grey(i ? 88 : 84, y, i ? 18 : 26) + grey(i ? 128 : 124, y, i ? 18 : 26)).join('') + mark(82, 74, 30, 12)
+    + [[36, 122, 118], [36, 134, 110], [36, 146, 118], [36, 158, 64]].map(a => grey(...a)).join('') + mark(70, 130, 80, 12);
+  const row = (y, w) => `<rect class="bx hot" x="222" y="${y}" width="112" height="34" rx="5"/>` + grey(232, y + 11, w) + grey(232, y + 21, 28);
+  const s = page + line('br', 113, 80, 221, 80) + line('br', 151, 136, 221, 136) + row(63, 62) + row(119, 78);
+  return { svg: svg(340, 202, s + badge(1, 97, 62) + badge(2, 110, 120) + badge(3, 318, 84) + badge(3, 318, 140)),
+    lines: ['A result in a table. The heading of its column and the notes under the table say which group it belongs to and what ± means.', 'A result that only a sentence gives. Pooled marks it “Not in a table”.', 'Every result you add keeps its page, so anyone can find it in the paper again.'], foot: 'Drawn to show the idea.' };
+}
+function graph() {
+  // Means and SEs of 52 patients, from the trial's data (BtheB, in R's HSAUR package); the same figure is the example in Graph Reader.
+  const M = [0, 2, 4, 6, 8], X = v => 48 + v * 32, Y = v => 172 - v * 5.2, off = 1.6;
+  const G = [[[22, 2.1], [10.85, 1.26], [10.33, 1.33], [9.48, 1.55], [8.85, 1.17]], [[24.12, 1.61], [20.08, 2.3], [17.84, 2.43], [15.92, 2.56], [13.6, 2.29]]];
+  const s = line('ax', 36, Y(30), 36, 172) + line('ax', 36, 172, 316, 172) + [0, 10, 20, 30].map(v => line('ax', 31, Y(v), 36, Y(v)) + word(20, Y(v) + 4, v, 'tk')).join('') + M.map(v => line('ax', X(v), 172, X(v), 176) + word(X(v), 188, v, 'tk')).join('')
+    + G.map((S, g) => { const x = i => X(M[i]) + (g ? off : -off); return path(g ? 'km' : 'zz', S.map(([m], i) => [x(i), Y(m)])) + S.map(([m, e], i) => [line('ci', x(i), Y(m - e), x(i), Y(m + e)), line('ci', x(i) - 4, Y(m - e), x(i) + 4, Y(m - e)), line('ci', x(i) - 4, Y(m + e), x(i) + 4, Y(m + e)), dot(x(i), Y(m), 4, g ? 'pt' : 'pa')].join('')).join(''); }).join('');
+  return { svg: svg(340, 196, s + badge(1, 50, Y(30) + 2) + badge(1, 50, 160) + badge(2, X(2) - 18, Y(10.85) + 6) + badge(3, X(2) + 16, Y(9.59) + 6)),
+    lines: ['Two numbers on the axis, here 0 and 30, set the scale.', 'The centre of the point is the mean: 10.9 after 2 months.', 'The end of its error bar gives the SE, 1.26. For 27 people that is an SD of 6.5, because SD = SE × √n.'],
+    foot: 'Depression score by month, with a computer programme for depression (lower line) and with usual care. The bars show the SE (Proudfoot et al., Psychological Medicine 2003).' };
+}
+// A long heading goes on two lines.
+const lines2 = s => { const i = s.indexOf(' '); return s.length > 13 && i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s]; };
+function many(T) {
+  // Worked out by the calculator's own code (Luo 2018, Wan 2014, and the skewness test of Shi 2023).
+  const rows = [0, 1, 2, 4].map(i => EXAMPLES.iqr[1][i]).map(([name, q1, med, q3, n]) => { const r = fromMedian({ q1, med, q3, n }); return [name, `${med} (${q1}–${q3})`, n, r.mean.luo.toFixed(1), r.sd.wan.toFixed(1), r.skew.skewed]; });
+  const at = [124, 180, 236, 291], y = i => 58 + i * 30;
+  const s = `<rect class="hl" x="206" y="2" width="112" height="160" rx="5"/>` + ['Median (IQR)', 'n', 'Mean', 'SD'].map((h, i) => (h === 'n' ? [h] : lines2(T(h))).map((w, k, l) => word(at[i], 29 - (l.length - 1 - k) * 12, w, 'bk')).join('')).join('') + line('ax', 4, 36, 316, 36)
+    + rows.map((r, i) => word(4, y(i), r[0]) + r.slice(1, 5).map((v, j) => word(at[j], y(i), v, j > 1 ? 'bk' : 'tv')).join('') + (i < 3 ? line('rl', 4, y(i) + 11, 316, y(i) + 11) : '')).join('');
+  return { svg: svg(340, 194, s + badge(1, 124, 180) + badge(2, 262, 180) + badge(3, 330, y(rows.findIndex(r => r[5])) - 4)),
+    lines: ['What the papers report, one row per study.', 'The mean and SD, worked out in the same way for every row.', 'A row to check. These numbers look skewed, so a mean and SD describe them poorly.'],
+    foot: 'Depression scores (PHQ-9) in four of the studies in McGrath et al., Statistical Methods in Medical Research 2020.' };
+}
+function survival() {
+  const X = v => 14 + v * 1.36, Y = v => 132 - v * 112, at = (S, t) => S.find(p => p[0] === t)[1];
+  const axes = line('ax', X(0), Y(1), X(0), 132) + line('ax', X(0), 132, X(96), 132) + [0, 24, 48, 72, 96].map(v => line('ax', X(v), 132, X(v), 136) + word(X(v), 148, v, 'tk')).join('');
+  const a = axes + line('null', X(18), Y(1) - 8, X(18), 132) + fall(X, Y, CHEMO, 'km') + fall(X, Y, NONE, 'zz') + dot(X(18), Y(at(CHEMO, 18)), 3.4) + dot(X(18), Y(at(NONE, 18)), 3.4, 'pa') + `<ellipse class="gap" cx="${X(91)}" cy="${Y(0.485)}" rx="11" ry="21"/>`;
+  // One place read too low: the line stays there until the curve has really fallen that far.
+  let low = 1; const held = NONE.map(([t, v]) => [t, low = Math.min(low, t === 24 ? 0.5 : v)]);
+  const b = axes + fall(X, Y, NONE, 'gh') + fall(X, Y, held, 'zz') + dot(X(24), Y(0.5), 4, 'pa');
+  return { two: [['Any time can be read', svg(160, 154, a + badge(1, X(18), 98) + badge(2, X(91) - 4, Y(0.485) + 32))], ['One point too low', svg(160, 154, b + badge(3, X(24) - 4, Y(0.5) + 18))]],
+    lines: ['At 18 months, which has no mark on this axis, 87% are alive with chemotherapy and 84% without.', 'At 96 months only 12 and 7 people are still followed, so this end of the curves is uncertain.', 'This point was read too low on purpose. The line stays down until the real curve, dashed, has fallen that far.'],
+    foot: 'Survival in months after surgery for colon cancer, with chemotherapy (upper curve on the left) and without (Moertel et al., N Engl J Med 1990).' };
+}
+const ASTHMA = [['Heard', 2.09, 5.93, 97, 2.66, 4.95, 94, 34, 36], ['Lahdensuo', 2.8, 9, 56, 4.8, 7.2, 59, 13, 25], ['Neri', 2.1, 8, 32, 5.1, 14, 33]];
+function compare(T) {
+  // The headings stay in English, as in most people's files.
+  const tab = (x, y, title, sd, hot) => word(x + 69, y + 12, title, 'bk') + ['Mean', 'SD', 'n'].map((h, i) => word(x + 72 + i * 28, y + 30, h, 'tk')).join('') + line('ax', x, y + 36, x + 138, y + 36)
+    + `<rect class="${hot ? 'bx hot' : 'hl'}" x="${x + 86}" y="${y + 58}" width="28" height="18" rx="3"/>` + ASTHMA.map((r, i) => word(x, y + 52 + i * 20, r[0]) + [r[1], i === 1 ? sd : r[2], r[3]].map((v, j) => word(x + 72 + j * 28, y + 52 + i * 20, v, i === 1 && j === 1 ? 'bk' : 'tv')).join('')).join('');
+  const s = tab(4, 0, T('File A'), 9, 1) + tab(198, 0, T('File B'), 1.2, 1) + tab(101, 116, T('The agreed table'), 9, 0);
+  return { svg: svg(340, 214, s + badge(1, 170, 67) + badge(2, 256, 183) + badge(3, 170, 34)),
+    lines: ['One value differs. Person B took the standard error, 9 ÷ √56 = 1.2, for the SD.', 'Both look at the paper again. The agreed table keeps the SD, 9, with the reason.', 'The other 8 of the 9 values are the same: 89%. That says how often the two agree, not that both are right.'],
+    foot: 'Days off work with asthma education, three trials (Gibson et al., Cochrane review, 2002). The slip in file B was made up.' };
+}
+function figure(T) {
+  const lrr = r => [Math.log(r[7] / r[3] / (r[8] / r[6])), Math.sqrt(1 / r[7] - 1 / r[3] + 1 / r[8] - 1 / r[6])], md = r => [r[1] - r[4], Math.sqrt(r[2] ** 2 / r[3] + r[5] ** 2 / r[6])];
+  const panel = (y, letter, title, S, cell, X, ticks, name) => { const p = pool(S.map(x => x[1]), true), end = y + 34 + S.length * 18;
+    return word(8, y + 12, letter, 'nl') + word(24, y + 11, title) + line('null', X(0), y + 22, X(0), end + 18)
+      + S.map(([r, e], i) => { const yy = y + 34 + i * 18; return word(4, yy + 4, r[0]) + cell(r).map((c, j) => word(98 + j * 64, yy + 4, c, 'tv')).join('') + rowOf(X, yy, e, 8); }).join('') + pooledRow(X, end + 2, p) + word(4, end + 6, `I² = ${Math.round(100 * p.i2)}%`, 'nm sm')
+      + line('ax', X(ticks[0]), end + 18, X(ticks.at(-1)), end + 18) + ticks.map((v, i) => line('ax', X(v), end + 18, X(v), end + 22) + word(X(v), end + 33, name[i], 'tk')).join(''); };
+  const A = panel(0, 'A', T('Any day off work, risk ratio'), ASTHMA.slice(0, 2).map(r => [r, lrr(r)]), r => [`${r[7]}/${r[3]}`, `${r[8]}/${r[6]}`], v => 290 + v * 44, [0.25, 0.5, 1, 2].map(Math.log), [0.25, 0.5, 1, 2]);
+  const B = panel(112, 'B', T('Days off work, mean difference'), ASTHMA.map(r => [r, md(r)]), r => [`${r[1]} (${r[2]})`, `${r[4]} (${r[5]})`], v => 290 + v * 8.6, [-8, -4, 0, 4], [-8, -4, 0, 4]);
+  return { svg: svg(340, 238, A + B + badge(1, 208, 43) + badge(2, 62, 70 + 2) + badge(3, 326, 102) + badge(3, 326, 226)),
+    lines: ['Each study’s own numbers, first with the education and then without, so readers can check the plot.', 'How much the studies disagree. With so few studies this is very uncertain.', 'Each panel has its own axis: a ratio, with no effect at 1, and a difference in days, with no effect at 0.'],
+    foot: 'Days off work with and without asthma education (Gibson et al., Cochrane review, 2002), pooled with random effects.' };
+}
 
 export function drawPictures(hero, T) {
   return {
@@ -226,5 +294,6 @@ export function drawPictures(hero, T) {
       lines: ['Each dot is a study. The largest, most precise studies are at the top.', 'The middle line is the pooled estimate.', 'Small studies are at the bottom, where chance spreads them more widely.', 'A gap here may mean that small studies are missing. It can also have other causes.'] },
     loo: loo(), subgroups: subgroups(), metareg: metareg(), trimfill: trimfill(), cumulative: cumulative(), tsa: tsa(), nma: nma(),
     medians: medians(), baseline: baseline(), hazard: hazard(), several: several(),
+    'from-paper': paper(), 'from-graph': graph(), 'many-studies': many(T), 'survival-at': survival(), 'two-people': compare(T), 'figure-data': figure(T),
   };
 }

@@ -55,7 +55,7 @@ await step('Extraction Comparison', async () => {
   check('the tour plays on this page', [W.location.hash, $('[data-view=compare]').contains($('#practice'))], ['#compare', true]); $('[data-t="close"]').click(); await wait(200);
 });
 await step('old addresses', async () => {
-  await open('#convert/graph'); await until(() => $('.gr-start')); check('from outside', [W.location.hash, shown()], ['#graph', ['graph']]); check('its tours are there too', $$('#tours-graph [data-tour]').length, 2);
+  await open('#convert/graph'); await until(() => $('.gr-start')); check('from outside', [W.location.hash, shown(), $$('#tours-graph [data-tour]').length], ['#graph', ['graph'], 2]);
   W.location.hash = 'learn'; await wait(100); const n = W.history.length; W.location.hash = 'convert/graph'; await wait(200);
   check('from a link on the page', [W.location.hash, shown(), W.history.length - n], ['#graph', ['graph'], 1]);
   W.history.back(); await wait(300); check('Back leaves it', W.location.hash, '#learn');

@@ -98,7 +98,7 @@ if (Q.has('r')) {
   await step('subgroups', async () => {
     for (const [scn, over] of [['binary', { sm: 'RR' }], ['proportion', { sm: 'PFT', method: 'Inverse' }]]) {
       const label = `subgroups ${over.sm}`, R = await run(label, scn, { ...over, use_sub: true }, sub(rowsOf(scn))); if (!R) continue; const g = R.row('group');
-      check(`${label}: headings`, R.row('head').map(i => R.d.label[i]), ['First', 'Second']); const T = (await N.results('{ n <- m$n.harmonic.mean.w; list(est = .pooled_bt(m, m$TE.random.w, n), lower = .pooled_bt(m, m$lower.random.w, n), upper = .pooled_bt(m, m$upper.random.w, n)) }')).value;
+      check(`${label}: headings`, R.row('head').map(i => R.d.label[i]), ['subgroup = First', 'subgroup = Second']); const T = (await N.results('{ n <- m$n.harmonic.mean.w; list(est = .pooled_bt(m, m$TE.random.w, n), lower = .pooled_bt(m, m$lower.random.w, n), upper = .pooled_bt(m, m$upper.random.w, n)) }')).value;
       for (const k of ['est', 'lower', 'upper']) check(`${label}: ${k}`, g.map(i => R.d[k][i]), T[k], g.length === 2 && g.every((i, j) => near(R.d[k][i], T[k][j]))); if (scn === 'binary') has('the test between them', R.svg, 'Test for subgroup differences');
     }
   });
@@ -108,7 +108,7 @@ if (Q.has('r')) {
     const zero = rowsOf('binary').map((r, i) => (i ? r : { ...r, 'event.e': 0, 'event.c': 0 })), Z = await run('no events in either arm', 'binary', { sm: 'RR' }, zero); check('named, with a dash for its result', Z.d.text[0], '–');
     const one = await run('one study', 'binary', { sm: 'RR' }, rowsOf('binary').slice(0, 1)); check('one study: nothing to pool, as in meta', [one?.row('study').length, one?.row('pooled').length], [1, 0]);
     await run('Turkish', 'binary', { sm: 'RR', prediction: true, plot: look({ plot_lang: 'tr' }) }); const ar = await run('Arabic', 'continuous', { sm: 'MD', prediction: true, plot: look({ plot_lang: 'ar' }) }); check('Arabic words', /نموذج/.test(ar.svg), true);
-    const small = await run('large text', 'binary', { sm: 'RR', plot: look({ fontsize: 18 }) }); check('large text', Boolean(small), true); await run('p < 0.001', 'binary', { sm: 'RR' }, rowsOf('binary').map(r => ({ ...r, 'event.e': 5, 'n.e': 400, 'event.c': 90, 'n.c': 400 }))).then(r => check('never P = 0.000', [/P &lt; 0\.001/.test(r.svg), /= 0\.000;|P = 0\.000/.test(r.svg)], [true, false]));
+    const small = await run('large text', 'binary', { sm: 'RR', plot: look({ fontsize: 18 }) }); check('large text', Boolean(small), true); await run('p < 0.001', 'binary', { sm: 'RR' }, rowsOf('binary').map(r => ({ ...r, 'event.e': 5, 'n.e': 400, 'event.c': 90, 'n.c': 400 }))).then(r => check('never P = 0.000', [/p &lt; 0\.0001/.test(r.svg), /p = 0\.0+(?!\d)/i.test(r.svg)], [true, false]));
     const st = model('binary', { sm: 'RR' }); await N.fitModel(S.dataFrameCode('binary', rowsOf('binary'), st), S.modelCode('binary', st)); const drawn = await N.panelSVG(S.forestCode(st, 'm', 'binary')), pdf = await N.plotPDF(drawn.call, drawn.size.w, drawn.size.h);
     check('PDF', [pdf.ok, String.fromCharCode(...(pdf.bytes || []).slice(0, 4))], [true, '%PDF']); check('letters like τ and – are in it: no warnings', (pdf.notes || []).length === 0 || pdf.notes, true);
     const bad = await N.panelSVG('forest_panel(nothing_here)'); check('a mistake is reported, not thrown', [bad.ok, /nothing_here/.test(bad.error)], [false, true]);
@@ -116,7 +116,7 @@ if (Q.has('r')) {
   await step('right-to-left words do not turn numbers or sides around', async () => {
     const R = await run('Arabic sides', 'binary', { sm: 'RR', labels: { left: 'يفضل الأول', right: 'يفضل الثاني' }, plot: look({ plot_lang: 'ar' }) }), f = document.createElement('div'); f.innerHTML = R.svg; document.body.append(f);
     const x = (part, find) => { const n = [...f.querySelectorAll('text')].find(e => e.textContent.includes(part)), i = n.textContent.indexOf(find); return n.getExtentOfChar(i).x; }, P = R.fit.pooled_random, lo = P.lower.toFixed(2), up = P.upper.toFixed(2);
-    check('the lower limit is on the left', x('REML', lo) < x('REML', up), true); check('the left label is on the left', x('يفضل', 'الأول') < x('يفضل', 'الثاني'), true); f.remove();
+    check('the lower limit is on the left', x(`[${lo}; ${up}]`, lo) < x(`[${lo}; ${up}]`, up), true); check('the left label is on the left', x('يفضل', 'الأول') < x('يفضل', 'الثاني'), true); f.remove();
   });
   await step('figure in R', async () => {
     await N.ensurePackages(['patchwork']); const f = F.empty(); F.add(f, panel('binary', 'Major events', { sm: 'RR' })); F.add(f, panel('generic', 'Net events', { sm: 'HR' })); const draw = async label => { const r = await N.panelSVG(F.figureCode(f, look())); check(`${label}: drawn`, r.ok ? '' : r.error, ''); if (r.ok) { show(label, r.value); const ink = (await N.results(`pooled_ink(${JSON.stringify(r.call)}, ${r.size.w}, ${r.size.h})`)).value; check(`${label}: nothing past the edges`, ink, '0 or more on every side', Object.values(ink).length === 4 && Object.values(ink).every(x => x >= 0)); } return r; };

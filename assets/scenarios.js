@@ -265,10 +265,10 @@ export const THEMES = {
   revman: { name: 'RevMan 5', plot: { layout: 'RevMan5', col_square: '#2a7a2a', col_square_lines: '#2a7a2a', col_diamond: '#000000', col_diamond_lines: '#000000' } },
   jama: { name: 'JAMA', plot: { layout: 'JAMA', font: 'sans', fontsize: 10, squaresize: 0.6 } },
   // Drawn with ggplot2 instead of meta's forest(); these are the defaults of forest_panel() in ggforest.js.
-  ggplot: { name: 'ggplot2 navy and red', plot: { layout: 'ggplot', fontsize: 11, digits_pval: 3, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
+  ggplot: { name: 'ggplot2 navy and red', plot: { layout: 'ggplot', fontsize: 11, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
   // The look of the pictures on the Learn page, on its light and its dark page.
-  light: { name: 'Pooled light', plot: { layout: 'ggplot', plain: true, fontsize: 11, digits_pval: 3, col_paper: '#f3efe7', col_ink: '#16181d', col_mute: '#5b5e66', col_square: '#16181d', col_square_lines: '#16181d', col_study: '#16181d', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', funnel_col: '#16181d' } },
-  dark: { name: 'Pooled dark', plot: { layout: 'ggplot', plain: true, fontsize: 11, digits_pval: 3, col_paper: '#1a1c21', col_ink: '#ece7dd', col_mute: '#a39e94', col_square: '#ece7dd', col_square_lines: '#ece7dd', col_study: '#ece7dd', col_diamond: '#e2747a', col_diamond_lines: '#e2747a', col_predict: '#e2747a', funnel_col: '#ece7dd' } },
+  light: { name: 'Pooled light', plot: { layout: 'ggplot', plain: true, fontsize: 11, col_paper: '#f3efe7', col_ink: '#16181d', col_mute: '#5b5e66', col_square: '#16181d', col_square_lines: '#16181d', col_study: '#16181d', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', funnel_col: '#16181d' } },
+  dark: { name: 'Pooled dark', plot: { layout: 'ggplot', plain: true, fontsize: 11, col_paper: '#1a1c21', col_ink: '#ece7dd', col_mute: '#a39e94', col_square: '#ece7dd', col_square_lines: '#ece7dd', col_study: '#ece7dd', col_diamond: '#e2747a', col_diamond_lines: '#e2747a', col_predict: '#e2747a', funnel_col: '#ece7dd' } },
 };
 
 export const PLOT_DEFAULTS = {
@@ -309,7 +309,7 @@ export const PLOT_DEFAULTS = {
 // is written to R only when it differs from what meta would use anyway.
 export const AUTO = {
   squaresize: p => +(0.8 / (+p.spacing || 1)).toFixed(2),
-  plotwidth: p => ({ JAMA: 8, ggplot: 10.5 }[p.layout] || 6),
+  plotwidth: p => ({ JAMA: 8, ggplot: 8 }[p.layout] || 6),
   fs_heading: p => +p.fontsize,
   loo_squaresize: p => +(0.8 / (+p.loo_spacing || 1)).toFixed(2),
   cum_squaresize: p => +(0.8 / (+p.cum_spacing || 1)).toFixed(2),
@@ -327,6 +327,18 @@ export function relayout(p, layout) {
   // JAMA's rows are close together: smaller squares, unless you chose a size.
   const free = isAuto(p, 'squaresize') || (p.layout === 'JAMA' && +p.squaresize === JAMA_SQUARE); if (free) out.squaresize = layout === 'JAMA' ? JAMA_SQUARE : AUTO.squaresize(out);
   if (was !== now) for (const k of Object.keys(GG)) if (k.startsWith('col_') && p[k] === (was ? GG : PLOT_DEFAULTS)[k]) out[k] = (now ? GG : PLOT_DEFAULTS)[k];
+  return out;
+}
+// What a theme never touches: the data in the plots, your axis and your own R code. It changes only how they look.
+const DATA_KEYS = /^(funnel_|export_|loo_|cum_|tf_|bub_|tsa_|plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/;
+export const dataOf = p => Object.fromEntries(Object.entries(p).filter(([k]) => /^(plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/.test(k)));
+export function applyTheme(p, key) {
+  const keep = Object.fromEntries(Object.entries(p).filter(([k]) => DATA_KEYS.test(k))), look = THEMES[key].plot || {};
+  // Points take the colour of a theme that has one, and lose it again with the next theme: light points vanish on white.
+  if (look.funnel_col || Object.values(THEMES).some(x => x.plot?.funnel_col === keep.funnel_col)) keep.funnel_col = look.funnel_col || PLOT_DEFAULTS.funnel_col;
+  const given = { ...look, ...keep }, out = withAuto({ ...PLOT_DEFAULTS, ...given }, given);
+  for (const [l, f] of Object.entries(LOO_FROM_FOREST)) out[l] = out[f];
+  Object.assign(out, moreLook(out), { loo_digits: keep.loo_digits ?? PLOT_DEFAULTS.loo_digits, cum_digits: keep.cum_digits ?? PLOT_DEFAULTS.cum_digits });
   return out;
 }
 // Fill every automatic setting not named in `given` from the settings it follows.
@@ -385,7 +397,7 @@ const PT = {
     study: 'Çalışma', source: 'Kaynak', events: 'Olay', total: 'Toplam', mean: 'Ortalama', sd: 'SS',
     ci: '%95 GA', cipi: '%95 GA/TA', weight: 'Ağırlık', wC: 'Ağırlık\n(ortak)', wR: 'Ağırlık\n(rastgele)',
     exp: 'Deney', ctrl: 'Kontrol', common: 'Ortak etki modeli', random: 'Rastgele etkiler modeli', subgroups: 'Alt gruplar arasındaki fark testi', predict: 'Tahmin aralığı',
-    het: 'Heterojenite: ', overall: 'Genel etki testi: ', overallC: 'Genel etki testi (ortak etki): ', overallR: 'Genel etki testi (rastgele etkiler): ',
+    het: 'Heterojenite: ', none: 'uygulanamaz', overall: 'Genel etki testi: ', overallC: 'Genel etki testi (ortak etki): ', overallR: 'Genel etki testi (rastgele etkiler): ',
     tot: 'Toplam', totC: 'Toplam (ortak etki)', totR: 'Toplam (rastgele etkiler)',
     totCI: 'Toplam (%95 GA)', totCCI: 'Toplam (ortak etki, %95 GA)', totRCI: 'Toplam (rastgele etkiler, %95 GA)',
     pval: 'P değeri', se: 'Standart hata', omitting: 'Hariç: ', loo: 'Birini dışarıda bırakma', adding: 'Eklenen: ', cum: 'Kümülatif meta-analiz', prop: 'Oran',
@@ -399,7 +411,7 @@ const PT = {
     study: 'الدراسة', source: 'المصدر', events: 'الأحداث', total: 'المجموع', mean: 'المتوسط', sd: 'الانحراف المعياري',
     ci: 'فترة الثقة 95%', cipi: 'فترة الثقة/التنبؤ 95%', weight: 'الوزن', wC: 'الوزن\n(المشترك)', wR: 'الوزن\n(العشوائي)',
     exp: 'التجريبية', ctrl: 'الضابطة', common: 'نموذج التأثير المشترك', random: 'نموذج التأثيرات العشوائية', subgroups: 'اختبار الفرق بين المجموعات الفرعية', predict: 'فترة التنبؤ',
-    het: 'عدم التجانس: ', overall: 'اختبار التأثير الكلي: ', overallC: 'اختبار التأثير الكلي (المشترك): ', overallR: 'اختبار التأثير الكلي (العشوائي): ',
+    het: 'عدم التجانس: ', none: 'لا ينطبق', overall: 'اختبار التأثير الكلي: ', overallC: 'اختبار التأثير الكلي (المشترك): ', overallR: 'اختبار التأثير الكلي (العشوائي): ',
     tot: 'المجموع', totC: 'المجموع (التأثير المشترك)', totR: 'المجموع (التأثيرات العشوائية)',
     totCI: 'المجموع (فترة الثقة 95%)', totCCI: 'المجموع (المشترك، فترة الثقة 95%)', totRCI: 'المجموع (العشوائي، فترة الثقة 95%)',
     pval: 'القيمة الاحتمالية', se: 'الخطأ المعياري', omitting: 'باستثناء ', loo: 'حذف دراسة في كل مرة', adding: 'بإضافة ', cum: 'التحليل التلوي التراكمي', prop: 'النسبة',
@@ -418,7 +430,7 @@ export function forestCols(scn, st) {
   const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], proportion: ['event.e', 'n.e'], mean: ['n.e', 'mean.e', 'sd.e'], generic: ['TE', 'seTE'] }[scn];
   const rev = { continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], mean: ['mean.e', 'sd.e', 'n.e'] }[scn] || data;
   const w = scn === 'proportion' && st.method === 'GLMM' ? [] : [...(st.common ? ['w.common'] : []), ...(st.random ? ['w.random'] : [])];
-  if (lay === 'JAMA') return { left: ['studlab', 'effect.ci'], right: [] };
+  if (lay === 'JAMA') return { left: ['studlab', ...data, ...w, 'effect.ci'], right: [] };
   if (lay === 'RevMan5') return { left: ['studlab', ...rev, ...w, 'effect.ci'], right: [] };
   return { left: ['studlab', ...data], right: ['effect', 'ci', ...w] };
 }
@@ -464,6 +476,9 @@ function forestLangArgs(scn, st) {
   if (p.test_overall) {
     if (st.common) a.push(`label.test.overall.common = ${rStr(both ? L.overallC : L.overall)}`);
     if (st.random) a.push(`label.test.overall.random = ${rStr(both ? L.overallR : L.overall)}`);
+  }
+  if (st.use_sub && L.subgroups) for (const [on, k] of [[st.common, 'C'], [st.random, 'R']]) {
+    if (on) a.push(`label.test.subgroup.${k === 'C' ? 'common' : 'random'} = ${rStr(`${L.subgroups}${both ? ` ${/\([^)]*\)/.exec(L[`overall${k}`])[0]}` : ''}: `)}`);
   }
   return a;
 }
@@ -527,6 +542,7 @@ export function modelCode(scn, st) {
 
 const csv = s => String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
 
+const TABLE_WORDS = { study: 'study', events: 'events', total: 'total', mean: 'mean', sd: 'sd', weight: 'weight', weight_common: 'wC', weight_random: 'wR', exp: 'exp', ctrl: 'ctrl', het: 'het', none: 'none', overall: 'overall', overall_common: 'overallC', overall_random: 'overallR' };
 // The same forest plot drawn with ggplot2, by forest_panel() in ggforest.js.
 const RATIO_AXIS = new Set(['OR', 'RR', 'HR', 'MLN', 'ROM']);
 // The axis settings of a plot (pre is '', loo_ or cum_) that R can draw. They stay when the data or the measure change,
@@ -542,9 +558,10 @@ export function axisOf(p, sm, pre = '') {
     unused: !given.every(fits) ? 'ratio' : both && +lo >= +hi ? 'order' : '',
   };
 }
-export function panelCode(st, title = st.labels?.xlab) {
+export function panelCode(st, title = st.labels?.xlab, table = false) {
   const p = st.plot, a = ['m'], L = plotText(p), sm = st.sm, ax = axisOf(p, sm);
-  const set = (k, code) => { if (p[k] !== GG[k]) a.push(code); };
+  const set = (k, code) => { if (p[k] !== (GG[k] ?? PLOT_DEFAULTS[k])) a.push(code); };
+  if (table) a.push('table = TRUE');
   if (title?.trim()) a.push(`title = ${rStr(title.trim())}`);
   const one = PROP.has(sm) ? L?.prop : ['MRAW', 'MLN'].includes(sm) ? L?.mean : '';
   if (one) a.push(`measure = ${rStr(one)}`);
@@ -572,14 +589,16 @@ export function panelCode(st, title = st.labels?.xlab) {
   if (!p.test_overall) a.push('test = FALSE');
   const pg = pageOf(p); if (pg) a.push(`paper = ${rStr(pg.paper)}`, `ink = ${rStr(pg.ink)}`, `mute = ${rStr(pg.mute)}`);
   if (p.plain) a.push('plain = TRUE');
-  if (L) a.push(`words = list(${['random', 'common', 'predict', 'ci', 'subgroups'].map(k => `${k} = ${rStr(L[k])}`).join(', ')})`);
+  if (L) a.push(`words = list(${Object.entries({ random: 'random', common: 'common', predict: 'predict', ci: 'ci', subgroups: 'subgroups', ...(table ? TABLE_WORDS : {}) }).map(([k, l]) => `${k} = ${rStr(L[l])}`).join(', ')})`);
   return `forest_panel(${a.join(',\n             ')})`;
 }
 export function forestCode(st, obj = 'm', scn = st.scn) {
-  if (st.plot.layout === 'ggplot' && obj === 'm') return panelCode(st);
+  if (st.plot.layout === 'ggplot' && obj === 'm') return panelCode(st, undefined, true);
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj], ax = axisOf(p, st.sm);
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
+  // Every layout shows the same data. JAMA's own has only the names and the results, no tau2, and p values such as .17.
+  if (p.layout === 'JAMA' && obj === 'm' && scn && !/\b(left|right)(cols|labs)\b/.test(p.extra || '')) a.push(`leftcols = ${rVec(forestCols(scn, st).left.map(c => (['proportion', 'mean'].includes(scn) ? c.replace(/\.e$/, '') : c)))}`);
   // Settings you typed under "Extra arguments" win over the ones added here.
   const jama = p.layout === 'JAMA' && obj === 'm', typed = k => new RegExp(`\\b${k.replace('.', '\\.')}\\s*=`).test(p.extra || '');
   const add = (k, code) => { if (obj === 'm' && scn && !typed(k)) a.push(code); };
@@ -616,6 +635,7 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   if (['continuous', 'mean'].includes(scn)) add('digits.sd', `digits.sd = ${p.digits}`);
   // With meta's small gap, a square or an interval at the edge of the plot touches the table.
   add('colgap.forest', `colgap.forest = "${+(+p.colgap + 0.4).toFixed(2)}cm"`);
+  if (jama) { add('just', 'just = "right"'); add('print.tau2', 'print.tau2 = TRUE'); add('JAMA.pval', 'JAMA.pval = FALSE'); add('zero.pval', 'zero.pval = TRUE'); }
   if (jama && st.prediction && st.random) add('calcwidth.predict', 'calcwidth.predict = TRUE');
   // Narrow tables: the heterogeneity line goes below the axis, not into it. (meta itself does this for ready-made effects.)
   if ((scn === 'proportion' || (scn === 'generic' && p.layout === 'RevMan5')) && !jama && p.show_het) add('addrows.below.overall', `addrows.below.overall = ${st.labels?.xlab ? 3 : 2}`);

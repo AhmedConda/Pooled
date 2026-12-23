@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>A theme changes the look, not the data: tests</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td{border:1px solid #ddd;padding:4px 8px}figure{border:1px solid #ddd;margin:8px 0}figure svg{display:block;max-width:100%;height:auto}</style>
+<h1>A theme changes the look, not the data: tests</h1><p id="sum">Running…</p><table id="t"></table><div id="show"></div>
+<script type="module">
+// Draws every kind of data under every theme and compares the numbers and words with what meta default shows.
+//   ?only=binary  one kind of data ("other": leave-one-out, More analyses and the like; "settings": without R)
+//   ?show         also puts the plots on this page
+//   ?net          network analyses too (needs the netmeta package; ?cdn on localhost)
+import * as S from '../assets/scenarios.js';
+import * as N from '../assets/engine.js';
+const Q = new URLSearchParams(location.search), D = S.PLOT_DEFAULTS, KEYS = Object.keys(S.THEMES);
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (name, fn) => { if (Q.has('only') && Q.get('only') !== name.split(' ')[0]) return; try { await fn(); } catch (e) { check(name, `crashed: ${e.message}`, 'no crash'); } };
+const table = (scn, rows, sub) => rows.map((r, i) => ({ ...Object.fromEntries(S.colsOf(scn, {}).map((c, j) => [c.key, r[j]])), ...(sub ? { subgroup: i % 2 ? 'high' : 'low' } : {}) }));
+
+// The words and numbers on a plot. Raised and lowered digits (I², χ²) are smaller than the rest and left out, and so are the ticks.
+const read = (svg, ticks = []) => {
+  const box = document.createElement('div'); box.innerHTML = svg; document.body.append(box);
+  const all = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent.trim(), fs: +(/font-size: ([\d.]+)px/.exec(e.getAttribute('style') || '') || [])[1] })).filter(x => x.s); box.remove();
+  const usual = all.map(x => x.fs).sort((a, b) => a - b)[Math.floor(all.length / 2)], text = all.filter(x => !(/^\d$/.test(x.s) && x.fs < 0.85 * usual)).map(x => x.s).join(' ').replace(/[−–]/g, '-').replace(/I²|τ²|χ²/g, ' ');
+  let numbers = text.match(/(?<![\w.])-?\d+(\.\d+)?/g) || [];
+  for (const t of ticks) { let i = numbers.indexOf(String(t)); if (i < 0) i = numbers.findIndex(n => +n === t); if (i >= 0) numbers = numbers.filter((_, j) => j !== i); }
+  return { text, numbers };
+};
+const missing = (want, got) => { const rest = [...got]; return want.filter(n => { const i = rest.indexOf(n); if (i < 0) return true; rest.splice(i, 1); return false; }); };
+const draw = (st, scn) => (st.plot.layout === 'ggplot' ? N.panelSVG : N.forestSVG)(S.forestCode(st, 'm', scn));
+const show = (label, r) => { if (!Q.has('show') || !r.ok) return; const f = document.createElement('figure'); f.innerHTML = `<figcaption>${label} · ${r.size.w.toFixed(1)} × ${r.size.h.toFixed(1)}</figcaption>${r.value}`; document.getElementById('show').append(f); };
+
+await step('settings', () => {
+  const mine = { ...D, digits: 3, digits_pval: 2, show_weights: false, show_het: false, test_overall: false, sort: 'effect', xlim_lo: '0.1', xlim_hi: '9', at: '1, 2', ref: '0.9', plot_lang: 'tr', extra: 'digits.I2 = 0', loo_digits: 4, cum_digits: 1, cum_show_tau: false, tf_studlab: true, bub_studlab: false, tsa_head: false };
+  const KEPT = Object.keys(mine).filter(k => mine[k] !== D[k]);
+  let p = mine; for (const k of [...KEYS, ...KEYS]) { p = S.applyTheme(p, k); check(`${k}: what you chose about the data stays`, KEPT.filter(x => p[x] !== mine[x]), []); }
+  for (const k of KEYS) check(`${k}: a theme sets nothing about the data`, Object.keys(S.THEMES[k].plot || {}).filter(x => x in S.dataOf(D)), []);
+  p = KEYS.reduce(S.applyTheme, D); check('back at meta default, everything is as at the start', S.applyTheme(p, 'meta'), S.applyTheme(D, 'meta'));
+});
+
+const ROWS = Object.fromEntries(['binary', 'continuous', 'proportion', 'mean', 'generic'].map(k => [k, S.SCENARIOS[k].example.rows]));
+const WORDS = { binary: ['Events', 'Total', 'Weight', 'Steroids', 'Placebo'], continuous: ['Mean', 'SD', 'Total', 'Weight', 'Steroids', 'Placebo'], proportion: ['Events', 'Total'], mean: ['Mean', 'SD', 'Total', 'Weight'], generic: ['Weight'] };
+const CASES = [['', {}], ['both models', { common: true }], ['common effect', { common: true, random: false, prediction: false }], ['subgroups', { use_sub: true }], ['subgroups, both models', { use_sub: true, common: true }], ['Hartung-Knapp', { hk: true }], ['3 decimals', { digits: 3 }], ['no lines below', { show_het: false, test_overall: false }]];
+if (!['settings'].includes(Q.get('only'))) await N.startEngine();
+for (const scn of Object.keys(ROWS)) await step(scn, async () => {
+  for (const [name, { digits, show_het, test_overall, ...over }] of CASES) {
+    const ratio = S.RATIO.has(S.defaultsFor(scn).sm), prop = scn === 'proportion', ticks = prop ? [0.1, 0.2] : scn === 'generic' ? [0.8, 1] : ratio ? [0.5, 2] : scn === 'mean' ? [36.5, 37] : [-40, 40];
+    const mine = { ...D, at: ticks.join(', '), ...(digits ? { digits } : {}), ...(show_het === false ? { show_het, test_overall } : {}) };
+    const st = { ...S.defaultsFor(scn), scn, common: false, random: true, prediction: true, hk: false, ...over, plot: mine }; st.labels = { ...st.labels, e: 'Steroids', c: 'Placebo', xlab: 'Outcome', sub: 'Dose' };
+    const f = await N.fitModel(S.dataFrameCode(scn, table(scn, ROWS[scn], over.use_sub), st), S.modelCode(scn, st)); check(`${scn}, ${name}: the model`, f.ok ? '' : f.error, ''); if (!f.ok) continue;
+    const base = await draw(st, scn); check(`${scn}, ${name}: meta default is drawn`, base.ok ? '' : base.error, ''); if (!base.ok) continue; show(`${scn}, ${name}: meta`, base);
+    const want = read(base.value, ticks), words = [...WORDS[scn], ...(over.prediction === false ? [] : ['Prediction interval']), ...(show_het === false ? [] : ['Heterogeneity:', ...(['proportion', 'mean'].includes(scn) ? [] : ['Test for overall effect'])]), ...(over.use_sub ? ['Dose = low', 'Dose = high', 'Test for subgroup differences'] : []), ...ROWS[scn].map(r => r[0])];
+    for (const k of KEYS.filter(k => k !== 'meta')) {
+      const r = await draw({ ...st, plot: S.applyTheme(mine, k) }, scn), label = `${scn}, ${name}: ${k}`; check(`${label} is drawn`, r.ok ? '' : r.error, ''); if (!r.ok) continue; show(label, r);
+      const got = read(r.value, ticks); const gone = missing(want.numbers, got.numbers);
+      // JAMA writes the degrees of freedom as a small lowered digit instead of "df = 1"
+      check(`${label} has every number`, k === 'jama' && over.use_sub ? gone.filter(n => n !== '1') : gone, []); check(`${label} has every word`, words.filter(w => !got.text.includes(w)), []);
+      if (S.THEMES[k].plot.layout === 'ggplot') {
+        const box = document.createElement('div'); box.innerHTML = r.value; document.body.append(box);
+        const at = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent, ...(({ x, width }) => ({ x, end: x + width }))(e.getBBox()) })), wide = box.querySelector('svg').viewBox.baseVal.width, of = w => at.filter(t => t.s === w);
+        const axis = ticks.map(t => at.filter(a => +a.s === t && a.s === String(t)).pop()).filter(Boolean), raw = scn === 'generic' ? at.filter(t => /^SE\(/.test(t.s)) : of('Total'), ci = of('95% CI');
+        check(`${label}: the plot stands between the columns and fills the page`, [axis.length > 0, Math.max(...raw.map(t => t.end)) < Math.min(...axis.map(t => t.x)), Math.min(...ci.map(t => t.x)) > Math.max(...axis.map(t => t.end)), Math.min(...at.map(t => t.x)) < 0.05 * wide], [true, true, true, true]);
+        const models = (st.common ? 1 : 0) + (st.random ? 1 : 0); check(`${label}: a square for every study and a diamond for every pooled result`, box.querySelectorAll('polygon').length, ROWS[scn].length + models * (over.use_sub ? 3 : 1)); box.remove();
+      }
+      if (show_het === false) check(`${label}: what you turned off stays off`, /Heterogeneity|overall effect/.test(got.text), false);
+    }
+  }
+});
+
+// The other plots are drawn by the same function under every theme, so only their colours may differ.
+await step('other plots', async () => {
+  const BCG = [[4, 123, 11, 139, 44], [6, 306, 29, 303, 55], [3, 231, 11, 220, 42], [62, 13598, 248, 12867, 52], [33, 5069, 47, 5808, 13], [180, 1541, 372, 1451, 44]];
+  const mine = { ...D, loo_digits: 3, cum_digits: 3 }, st = { ...S.defaultsFor('binary'), scn: 'binary', sm: 'RR', common: false, random: true, prediction: true, use_cov: true, plot: mine }; st.labels = { ...st.labels, cov: 'Latitude' };
+  const f = await N.fitModel(S.dataFrameCode('binary', BCG.map((r, i) => ({ studlab: `Trial ${i + 1}`, 'event.e': r[0], 'n.e': r[1], 'event.c': r[2], 'n.c': r[3], cov: r[4] })), st), S.modelCode('binary', st)); check('the model', f.ok ? '' : f.error, '');
+  await N.results(`{ ${S.looCode(st)}; m.inf <<- m.inf; ${S.trimfillCode()}; tf <<- tf; ${S.metaregCode(st)}; mr <<- mr; ${S.cumCode(st)}; m.cum <<- m.cum; 1 }`);
+  const DRAW = { 'leave-one-out': x => N.forestSVG(S.looForestCode(x)), cumulative: x => N.forestSVG(S.cumForestCode(x)), funnel: x => N.plotSVG(S.funnelCode(x), 7, 5.6), 'trim-and-fill': x => N.plotSVG(S.trimfillFunnelCode(x), 7, 5.6), 'meta-regression': x => N.plotSVG(S.bubbleCode(x), 7, 5.6) };
+  for (const [name, go] of Object.entries(DRAW)) { const base = await go(st); check(`${name}: drawn`, base.ok ? '' : base.error, ''); for (const k of KEYS) { const r = await go({ ...st, plot: S.applyTheme(mine, k) }); check(`${name}, ${k}: the same words and numbers`, r.ok ? read(r.value).text : r.error, read(base.value).text); } }
+});
+if (Q.has('net')) for (const scn of ['netbin', 'netcont']) await step(`${scn} network`, async () => {
+  await N.ensurePackages(['netmeta']); const st = { ...S.defaultsFor(scn), scn, plot: D }, rows = table(scn, S.SCENARIOS[scn].example.rows);
+  const ran = await N.results(`{ ${S.dataFrameCode(scn, rows, st)}; ${S.netCode(scn, st, rows)}; nm <<- nm; 1 }`); check(`${scn}: the model`, ran.ok ? '' : ran.error, '');
+  for (const [name, code] of [['forest plot', S.netForestCode], ['direct and indirect', S.netsplitForestCode]]) { const base = await N.forestSVG(code(st)); check(`${scn}, ${name}: drawn`, base.ok ? '' : base.error, ''); if (base.ok) for (const k of KEYS) { const r = await N.forestSVG(code({ ...st, plot: S.applyTheme(D, k) })); check(`${scn}, ${name}, ${k}: the same words and numbers`, r.ok ? read(r.value).text : r.error, read(base.value).text); } }
+});
+window.pageResult = { pass, fail: fails.length, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;
+document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
+</script></html>

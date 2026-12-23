@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -139,7 +139,7 @@ function cleanStart(k, m) {
 const COLS = () => colsOf(st.scn, cur());
 const isNet = (scn = st.scn) => Boolean(SCENARIOS[scn]?.network);
 function freshState() {
-  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, moreCustomOpen: true, layout: 'stack', inW: 440, pv: 2, figure: emptyFigure() };
+  const st = { v: 1, scn: 'binary', auto: true, tab: 'summary', plot: { ...PLOT_DEFAULTS }, data: {}, model: {}, customOpen: true, looCustomOpen: true, moreCustomOpen: true, layout: 'stack', inW: 440, pv: 3, figure: emptyFigure() };
   for (const k of SKEYS) {
     st.model[k] = defaultsFor(k);
     st.data[k] = blankRows(k, st.model[k]);
@@ -185,7 +185,9 @@ function loadSaved() {
       const given = cleanPlot(raw.plot, { keepRaw: true }); base.plot = fillMore({ ...PLOT_DEFAULTS, ...given }, given);
       // Before v1.2 the colour pickers showed #808080 while meta drew its default grey (#bebebe).
       for (const k of ['col_square', 'col_square_lines', 'col_diamond']) if (base.plot[k] === '#808080') base.plot[k] = PLOT_DEFAULTS[k];
-      if (raw.pv !== 2) {
+      // Before the ggplot2 plots had the full table, they drew p values with 3 decimals and a wider plot by themselves.
+      if (raw.pv === 2 && base.plot.layout === 'ggplot') { if (base.plot.digits_pval === 3) base.plot.digits_pval = PLOT_DEFAULTS.digits_pval; if (base.plot.plotwidth === 10.5) base.plot.plotwidth = AUTO.plotwidth(base.plot); }
+      if (!(raw.pv >= 2)) {
         // Before v1.3 some sliders started at values meta never used (they were not written to R until moved).
         // Keep each plot exactly as it was drawn: replace those never-applied values with what meta really used.
         const P = base.plot, keepVals = {};
@@ -1836,14 +1838,7 @@ function onPlotInput(e) {
     }
     const th = e.target.closest('[data-theme-k]');
     if (th) {
-      const keep = Object.fromEntries(Object.entries(st.plot).filter(([k]) => /^(funnel_|export_|loo_|cum_|tf_|bub_|tsa_|plot_lang$|xlim|at$|ref$|sort$|extra$)/.test(k)));
-      const look = THEMES[th.dataset.themeK].plot || {};
-      // Points take the colour of a theme that has one, and lose it again with the next theme: light points vanish on white.
-      if (look.funnel_col || Object.values(THEMES).some(x => x.plot?.funnel_col === keep.funnel_col)) keep.funnel_col = look.funnel_col || PLOT_DEFAULTS.funnel_col;
-      const given = { ...look, ...keep };
-      st.plot = withAuto({ ...PLOT_DEFAULTS, ...given }, given);
-      for (const [l, f] of Object.entries(LOO_FROM_FOREST)) st.plot[l] = st.plot[f];
-      Object.assign(st.plot, moreLook(st.plot));
+      st.plot = applyTheme(st.plot, th.dataset.themeK);
       reopen(() => renderCustom()); replot(); toast(t('Theme: {name}', { name: t(THEMES[th.dataset.themeK].name) }));
     }
     if (e.target.id === 'b-loo-match') {
@@ -1866,7 +1861,7 @@ function onPlotInput(e) {
     try {
       const j = JSON.parse(await f.text());
       if (!j || j.pooled_theme !== 1 || typeof j.plot !== 'object') throw 0;
-      const safe = cleanPlot(j.plot);
+      const safe = { ...dataOf(st.plot), ...cleanPlot(j.plot) };   // what the file does not name about the data stays yours
       st.plot = withAuto({ ...PLOT_DEFAULTS, ...safe }, safe);
       reopen(() => renderCustom()); replot(); toast(t('Theme loaded'));
     } catch { toast(t('That file is not a Pooled theme.')); }

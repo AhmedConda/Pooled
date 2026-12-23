@@ -1,7 +1,7 @@
 // Finds the results a paper writes in its sentences, and says which of them stand in none of its tables.
 //
 // readSentences(pages, tables) → [{ text, page, section, at: [{ page, x, y, w, h }] }]   at[i]: where character i is printed
-// findInText(pages, read) → [{ text, page, section, inTable, name, arms: [{ arm, key, text, from, to, boxes, kind, cell | ask | needs | no }] }]
+// findInText(pages, read, answers) → [{ text, page, section, inTable, name, arms: [{ arm, key, text, from, to, boxes, kind, cell | ask | needs | no }] }]
 //   read: what readResults (pdf-results.js) made of the tables. arm is '' when the sentence does not settle whose result it is.
 import { readPaper, toCell } from './paper.js';
 import { armKey, isShare } from './pdf-results.js';
@@ -103,10 +103,10 @@ function spansIn(s) {
 }
 // What stands before a result: is it a mean, a median, a comparison of two groups?
 const centreOf = before => { const l = [...before.matchAll(/\b(means?|averaged?|medians?)\b/gi)].at(-1); return l ? (/^med/i.test(l[1]) ? 'median' : 'mean') : ''; };
-function readSpan(s, x, answers, n, after) {
+function readSpan(s, x, answers, n, after, known = n) {
   const before = s.slice(0, x.from), centre = /\bmean|median/i.test(x.text) ? '' : centreOf(before), event = x.shape === 'of' || x.shape === 'pct' || (/%/.test(x.text) && !/±|\bCI\b|IQR|SD/.test(x.text));
   const label = !event && !/\b(?:SD|SE|SEM|CI|IQR|range)\b/i.test(x.text) ? /[([]\s*(?:mean|median)?\s*(?:±|[(,/])?\s*(SD|SEM?|IQR|range|95% CI)\s*[)\]]/i.exec(s)?.[1] || (/±/.test(x.text) && /±\s*(SD|SEM?)\b/i.exec(after)?.[1]) : '';
-  const sure = isShare(x.text.replace(/%/g, ''), n), text = `${!event && centre ? `${centre}${label ? ` (${label})` : ''} ` : ''}${x.text.replace(/^(\S+)\s?[([]\s?([\d.·]+)\s?%\s?[)\]].* of (?:the )?(\d+)$/, '$1/$3 ($2%)').replace(/, ([\d.·]+\s?%)$/, ' ($1)')}`;
+  const sure = isShare(x.text.replace(/%/g, ''), known), text = `${!event && centre ? `${centre}${label ? ` (${label})` : ''} ` : ''}${x.text.replace(/^(\S+)\s?[([]\s?([\d.·]+)\s?%\s?[)\]].* of (?:the )?(\d+)$/, '$1/$3 ($2%)').replace(/, ([\d.·]+\s?%)$/, ' ($1)')}`;
   const r = readPaper(text, { answers: { comma: 'thousand', ...answers, ...(sure ? { par: 'pct' } : {}) } });
   if (r.state !== 'ok') return r.state === 'ask' ? { kind: 'mean', ask: r } : { kind: event ? 'event' : 'mean', no: r.code };
   const kind = ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', c = toCell(r, kind, n);
@@ -169,7 +169,7 @@ export function findInText(pages, read, answers = {}) {
     // Results with nothing but a space between them are a table or a figure, not a sentence.
     if (!spans.length || spans.some((p, i) => i && !s.slice(spans[i - 1].to, p.from).trim()) || (x.section === 'methods' && !hits.length)) continue; const groups = together(s, spans, hits, usual);
     for (const g of groups) {
-      const who = whose(s, g, hits, groups), arms = g.map((p, i) => ({ arm: who[i]?.arm || '', key: who[i]?.key || '', n: who[i]?.n || '', text: p.text, from: p.from, to: p.to, ...readSpan(s, p, answers[k], who[i]?.n || '', s.slice(p.to)) }));
+      const who = whose(s, g, hits, groups), arms = g.map((p, i) => ({ arm: who[i]?.arm || '', key: who[i]?.key || '', n: who[i]?.n || '', text: p.text, from: p.from, to: p.to, ...readSpan(s, p, answers, who[i]?.n || '', s.slice(p.to)), with: n => readSpan(s, p, answers, n, s.slice(p.to), who[i]?.n || '') }));
       const page = x.at[g[0].from]?.page ?? x.page, no = /^(\d+)\s?(?:\/|of)\s?(\d+)$/.exec(g[0].text); if (no && +no[2] === pages.length && Math.abs(no[1] - page - 1) < 2) continue;   // "8 / 15", a page number
       if (arms.every(a => a.no) || (x.section === 'methods' && !(arms.length > 1 && arms.every(a => a.arm)))) continue;
       const list = arms.map(a => nums(a.text)), inTable = rowSets.some(row => list.every(l => row.some(c => l.every(v => c.has(v))))) || (list.every(l => l.length > 1) && list.every(l => cells.some(c => l.every(v => c.has(v)))));

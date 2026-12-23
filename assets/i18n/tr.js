@@ -1223,6 +1223,7 @@ export default {
  "Axis from": "Eksen başlangıcı",
  "Axis to": "Eksen sonu",
  "A ratio is always above 0, so axis values of 0 or less are not used.": "Oran her zaman 0’dan büyüktür; bu yüzden 0 veya daha küçük eksen değerleri kullanılmaz.",
+ "A proportion lies between 0 and 1, so axis values outside that are not used.": "Oran 0 ile 1 arasındadır; bu yüzden bu aralığın dışındaki eksen değerleri kullanılmaz.",
  "Axis from must be smaller than Axis to, so R chooses the axis itself.": "Eksen başlangıcı eksen sonundan küçük olmalıdır; bu yüzden ekseni R kendisi seçer.",
  "Tick marks": "Ölçek işaretleri",
  "No-effect line at": "Etkisizlik çizgisi",

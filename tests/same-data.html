@@ -4,11 +4,12 @@
 <h1>A theme changes the look, not the data: tests</h1><p id="sum">Running…</p><table id="t"></table><div id="show"></div>
 <script type="module">
 // Draws every kind of data under every theme and compares the numbers and words with what meta default shows.
-//   ?only=binary  one kind of data ("other": leave-one-out, More analyses and the like; "settings": without R)
+//   ?only=binary  one kind of data ("figure": several outcomes in one figure; "other": leave-one-out, More analyses and the like; "settings": without R)
 //   ?show         also puts the plots on this page
 //   ?net          network analyses too (needs the netmeta package; ?cdn on localhost)
 import * as S from '../assets/scenarios.js';
 import * as N from '../assets/engine.js';
+import * as F from '../assets/figure.js';
 const Q = new URLSearchParams(location.search), D = S.PLOT_DEFAULTS, KEYS = Object.keys(S.THEMES);
 let pass = 0; const fails = [];
 const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
@@ -104,6 +105,31 @@ for (const scn of ['binary', 'continuous']) await step(`names-${scn}`, async () 
       check(`${label}: the names stand apart`, [Boolean(a && b), a && b && b.x - (a.x + a.width) > 3, a && s && a.x - (s.x + s.width) > 0], [true, true, true]);
     }
   }
+});
+// A panel of "Several outcomes in one figure" shows what its plot shows alone, word for word, whatever you chose.
+await step('figure', async () => {
+  await N.ensurePackages(['patchwork']);
+  const words = svg => { const box = document.createElement('div'); box.innerHTML = svg; const all = [...box.querySelectorAll('text')].map(e => e.textContent.trim().replace(/^[A-E]\. /, '')).filter(Boolean).sort(); return all; };
+  const LEFT = { xlim_lo: '-2', xlim_hi: '2' };   // limits typed for the SMD, still there when the next analysis is a proportion
+  const panel = scn => { const model = { ...S.defaultsFor(scn), common: scn === 'binary', random: true, prediction: true, use_sub: scn === 'continuous' }; model.labels = { ...model.labels, e: 'Active', c: 'Placebo', xlab: `Outcome ${scn}`, sub: 'Dose', left: 'this side', right: 'that side' }; return { title: model.labels.xlab, scn, rows: table(scn, ROWS[scn], model.use_sub), model, axis: { sort: 'effect', ...(['continuous', 'proportion'].includes(scn) ? LEFT : {}) } }; };
+  const panels = Object.keys(ROWS).map(panel); panels[1].model.sm = 'SMD';
+  const PLOTS = [['dark', {}, 2], ['ggplot', { show_events: false, show_wcol: false, show_het: false, digits: 3, digits_pval: 2 }, 1], ['light', { plot_lang: 'tr', show_total: false, test_overall: false }, 2], ['meta', { digits: 3, show_sd: false }, 2], ['jama', { plot_lang: 'ar', show_effect: false }, 1]];
+  for (const [theme, chosen, columns] of PLOTS) {
+    const plot = S.applyTheme({ ...D, ...chosen }, theme), alone = [];
+    for (const p of panels) {
+      // under a theme drawn by meta, the figure takes the ggplot2 look: compare it with that look and the same choices
+      const st = { ...p.model, scn: p.scn, plot: { ...(plot.layout === 'ggplot' ? plot : S.applyTheme({ ...D, ...chosen }, 'ggplot')), ...p.axis } };
+      const f = await N.fitModel(S.dataFrameCode(p.scn, p.rows, st), S.modelCode(p.scn, st)), r = f.ok ? await draw(st, p.scn) : f; check(`figure, ${theme}: ${p.scn} alone`, r.ok ? '' : r.error, ''); if (r.ok) alone.push(...words(r.value));
+    }
+    const r = await N.panelSVG(F.figureCode({ ...F.empty(), panels, columns, same_axis: false }, plot)); check(`figure, ${theme}: drawn`, r.ok ? '' : r.error, ''); if (!r.ok) continue; show(`figure, ${theme}`, r);
+    check(`figure, ${theme}: every panel as alone, nothing more and nothing less`, words(r.value), alone.sort());
+    const box = document.createElement('div'); box.innerHTML = r.value; document.body.append(box); const at = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent.trim(), ...(({ x, y, width, height }) => ({ x, y, r: x + width, b: y + height }))(e.getBBox()) })).filter(t => t.s.length > 1 && t.r > t.x), page = box.querySelector('svg').viewBox.baseVal; box.remove();
+    const hit = []; at.forEach((a, i) => at.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.x, b.x) > 1.5 && Math.min(a.b, b.b) - Math.max(a.y, b.y) > 0.45 * Math.min(a.b - a.y, b.b - b.y)) hit.push(`${a.s} | ${b.s}`); })); check(`figure, ${theme}: no words on top of each other`, hit, []);
+    check(`figure, ${theme}: all of it on the page`, at.filter(t => t.x < 0 || t.y < 0 || t.r > page.width || t.b > page.height).map(t => t.s), []);
+  }
+  // One x-axis for all: its title is left out only where the next panel says the same.
+  const two = sm => ({ ...F.empty(), panels: ['RR', sm].map((k, i) => { const p = JSON.parse(JSON.stringify(panels[0])); p.title = `Outcome ${i}`; p.model.sm = k; return p; }) }), titles = async f => { const r = await N.panelSVG(F.figureCode(f, S.applyTheme(D, 'light'))); return r.ok ? words(r.value).filter(w => /^(Risk|Odds) Ratio \(/.test(w)) : r.error; };
+  check('one axis, the same measure: its title once', await titles(two('RR')), ['Risk Ratio (95% CI)']); check('one axis, two measures: each has its title', await titles(two('OR')), ['Odds Ratio (95% CI)', 'Risk Ratio (95% CI)']);
 });
 // The other plots are drawn by the same function under every theme, so only their colours may differ.
 await step('other plots', async () => {

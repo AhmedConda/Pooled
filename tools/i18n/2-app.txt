@@ -977,6 +977,10 @@ en: A ratio is always above 0, so axis values of 0 or less are not used.
 tr: Oran her zaman 0’dan büyüktür; bu yüzden 0 veya daha küçük eksen değerleri kullanılmaz.
 ar: النسبة أكبر من الصفر دائمًا، لذلك لا تُستخدم قيم المحور التي تساوي الصفر أو تقل عنه.
 
+en: A proportion lies between 0 and 1, so axis values outside that are not used.
+tr: Oran 0 ile 1 arasındadır; bu yüzden bu aralığın dışındaki eksen değerleri kullanılmaz.
+ar: تقع النسبة بين 0 و1، لذلك لا تُستخدم قيم المحور خارج هذا النطاق.
+
 en: Axis from must be smaller than Axis to, so R chooses the axis itself.
 tr: Eksen başlangıcı eksen sonundan küçük olmalıdır; bu yüzden ekseni R kendisi seçer.
 ar: يجب أن تكون بداية المحور أصغر من نهايته، لذلك يختار R المحور بنفسه.

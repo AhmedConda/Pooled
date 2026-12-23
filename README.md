@@ -99,7 +99,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 - **Theme › ggplot2 navy and red** (or **Layout › ggplot2** with your own colours) draws the forest plot with ggplot2 instead of `meta`'s `forest()`. All numbers still come from the `meta` result, and the exported R script holds the function that draws it.
 - **Axis:** worked out from the results. A very wide interval does not set the scale; it ends in an arrow and its numbers are given in full. *Axis from / to* and *Tick marks* override this.
-- **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it.
+- **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it. Each panel shows the same data as its plot alone: the columns, the decimals, the lines under it, and what you leave out under *Data shown*.
 - **To change the drawing itself**, edit `tools/ggforest/ggforest.R` (plain R, works on its own with `meta` and `ggplot2`), then run `py -3 tools/ggforest/build.py`.
 
 ## Hazard ratios from what a paper reports

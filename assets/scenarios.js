@@ -581,16 +581,17 @@ const TABLE_WORDS = { study: 'study', events: 'events', total: 'total', mean: 'm
 // The same forest plot drawn with ggplot2, by forest_panel() in ggforest.js.
 const RATIO_AXIS = new Set(['OR', 'RR', 'HR', 'MLN', 'ROM']);
 // The axis settings of a plot (pre is '', loo_ or cum_) that R can draw. They stay when the data or the measure change,
-// and a ratio has a log axis: with limits or ticks at 0 or below, forest() stops with an error.
+// and a ratio has a log axis: with limits or ticks at 0 or below, forest() stops with an error. A proportion lies between 0 and 1,
+// so limits beyond that were typed for something else.
 const isNum = v => v !== '' && v != null && Number.isFinite(+v);
 export function axisOf(p, sm, pre = '') {
-  const lo = p[pre + 'xlim_lo'], hi = p[pre + 'xlim_hi'], ref = p[pre + 'ref'], at = csv(p[pre + 'at']), fits = v => !RATIO_AXIS.has(sm) || +v > 0;
+  const lo = p[pre + 'xlim_lo'], hi = p[pre + 'xlim_hi'], ref = p[pre + 'ref'], at = csv(p[pre + 'at']), ratio = RATIO_AXIS.has(sm), fits = v => (ratio ? +v > 0 : !PROP.has(sm) || (+v >= 0 && +v <= 1));
   const both = isNum(lo) && isNum(hi), given = [...(both ? [lo, hi] : []), ...at, ...(isNum(ref) ? [ref] : [])], ticks = at.filter(fits);
   return {
-    xlim: both && +lo < +hi && fits(lo) ? [+lo, +hi] : null,
+    xlim: both && +lo < +hi && fits(lo) && fits(hi) ? [+lo, +hi] : null,
     at: ticks.length > 1 ? ticks : null,
     ref: isNum(ref) && fits(ref) ? +ref : null,
-    unused: !given.every(fits) ? 'ratio' : both && +lo >= +hi ? 'order' : '',
+    unused: !given.every(fits) ? (ratio ? 'ratio' : 'proportion') : both && +lo >= +hi ? 'order' : '',
   };
 }
 export function panelCode(st, title = st.labels?.xlab, table = false) {

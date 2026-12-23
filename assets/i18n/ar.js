@@ -1224,6 +1224,7 @@ export default {
  "Axis from": "المحور من",
  "Axis to": "المحور إلى",
  "A ratio is always above 0, so axis values of 0 or less are not used.": "النسبة أكبر من الصفر دائمًا، لذلك لا تُستخدم قيم المحور التي تساوي الصفر أو تقل عنه.",
+ "A proportion lies between 0 and 1, so axis values outside that are not used.": "تقع النسبة بين 0 و1، لذلك لا تُستخدم قيم المحور خارج هذا النطاق.",
  "Axis from must be smaller than Axis to, so R chooses the axis itself.": "يجب أن تكون بداية المحور أصغر من نهايته، لذلك يختار R المحور بنفسه.",
  "Tick marks": "علامات التدريج",
  "No-effect line at": "خط انعدام التأثير عند",

@@ -114,34 +114,27 @@ pooled_json <- function(expr) {
   as.character(jsonlite::toJSON(res, auto_unbox = TRUE, digits = NA, na = "null", null = "null"))
 }
 
-# Size a forest plot the way meta does when it saves to a file:
-# meta works out width and height itself when given a filename.
-pooled_forest_size <- function(call_text) {
-  f <- tempfile(fileext = ".pdf")
-  # A plot with a page colour is measured without it: on_page() draws the same plot in other colours.
-  plain <- sub("on_page\\((forest\\(.*\\)),\\s*paper = [^)]*\\)\\s*$", "\\1", call_text)
-  txt <- sub("\\)\\s*$", paste0(", filename = \"", f, "\")"), plain)
-  eval(parse(text = txt), envir = globalenv())
-  x <- suppressWarnings(readLines(f, warn = FALSE, encoding = "latin1"))
-  mb <- regmatches(x, regexpr("/MediaBox \\[[^]]+\\]", x))[1]
-  v <- as.numeric(strsplit(gsub("[^0-9. ]", "", mb), " +")[[1]])
-  v <- v[!is.na(v)]
-  size <- list(w = v[3] / 72, h = v[4] / 72)
-  # That size does not fit what is drawn: forest() cannot measure Arabic or Turkish letters, and leaves no room for the
-  # axis title with larger text but a wide empty band elsewhere. So the plot is drawn once, measured, and the page set to
-  # leave a small margin. forest() centres the plot on the page, so both sides always change by the same amount.
-  ink <- pooled_ink(call_text, size$w, size$h)
+# Draw a forest plot on a page that fits it. forest() has no size of its own and only centres the plot on the page it gets,
+# so it is drawn once on any page and measured, and then played back on a page with a small margin around what was drawn.
+# Playing back takes a third of the time of drawing again, and gives the very same plot.
+pooled_forest_svg <- function(call_text) {
+  paper <- pooled_paper(call_text); w <- 9; h <- 6; plot <- NULL
+  svg <- pooled_draw({
+    grDevices::dev.control("enable")
+    eval(parse(text = call_text), envir = globalenv())
+    plot <- grDevices::recordPlot()
+  }, w, h, paper)
+  ink <- pooled_ink(svg, w, h)
   if (!is.null(ink)) {
-    x <- min(ink$left, ink$right); y <- min(ink$top, ink$bottom)
-    size$w <- size$w + 2 * (12 - x) / 72
-    size$h <- size$h + 2 * (min(max(y, 5), 10) - y) / 72
+    w <- w + 2 * (12 - min(ink$left, ink$right)) / 72
+    h <- h + 2 * (10 - min(ink$top, ink$bottom)) / 72
+    svg <- pooled_draw(grDevices::replayPlot(plot), w, h, paper)
   }
-  size
+  list(w = w, h = h, svg = svg)
 }
 
-# The empty space (in points) at each edge of a plot: negative where something falls off the page. NULL if it cannot be read.
-pooled_ink <- function(call_text, w, h) {
-  svg <- pooled_svg(call_text, w, h)
+# The empty space (in points) at each edge of a drawing: negative where something falls off the page. NULL if it cannot be read.
+pooled_ink <- function(svg, w, h) {
   tags <- regmatches(svg, gregexpr("<(text|rect|line|circle|polygon|polyline) [^>]*>", svg))[[1]]
   tags <- tags[!grepl("rotate\\(|width='100%'", tags)]
   num <- function(tag, re, def = 0) { hit <- regmatches(tag, regexpr(re, tag)); if (length(hit)) as.numeric(gsub("[^-0-9.]", "", sub("^[^=:]*[=:]", "", hit))) else def }
@@ -165,13 +158,16 @@ pooled_paper <- function(call_text) {
   if (length(hit)) sub(".*\"", "", hit) else "white"
 }
 
-pooled_svg <- function(call_text, w, h, paper = pooled_paper(call_text)) {
-  f <- tempfile(fileext = ".svg")
+# Whatever `code` draws, as SVG.
+pooled_draw <- function(code, w, h, paper) {
+  f <- tempfile(fileext = ".svg"); on.exit(unlink(f))
   svglite::svglite(f, width = w, height = h, bg = paper)
-  ok <- tryCatch({ eval(parse(text = call_text), envir = globalenv()); TRUE },
-                 finally = grDevices::dev.off())
+  tryCatch(force(code), finally = grDevices::dev.off())
   paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
 }
+
+pooled_svg <- function(call_text, w, h, paper = pooled_paper(call_text))
+  pooled_draw(eval(parse(text = call_text), envir = globalenv()), w, h, paper)
 
 pooled_pdf <- function(call_text, w, h, path) {
   # R's standard PDF device only knows Western European letters; Turkish and Arabic

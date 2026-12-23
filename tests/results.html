@@ -31,6 +31,14 @@ await step('one group', async () => {
   await example('binary'); if (!$('c-common').checked) { $('c-common').click(); await wait(900); } check('two groups keep theirs', /Common effect: .*, p [=<] [\d<.]/.test($('p-summary').textContent), true);
 });
 
+await step('the side list on Learn', async () => {
+  frame.style.width = '1366px'; frame.style.height = '650px'; W.location.hash = '#learn'; const rail = $('learn-rail'); await until(() => rail.offsetHeight);
+  W.scrollTo({ top: D.documentElement.scrollHeight, behavior: 'instant' }); await until(() => rail.classList.contains('on')); await wait(500);
+  const r = rail.getBoundingClientRect(), foot = D.querySelector('.foot').getBoundingClientRect(), now = rail.querySelector('[aria-current]')?.getBoundingClientRect();
+  check('the footer is on screen, and the list ends above it', [foot.top < W.innerHeight, r.bottom <= foot.top], [true, true]);
+  check('the note you are reading is still in view', !!now && now.top >= r.top && now.bottom <= r.bottom, true);
+});
+
 frame.remove(); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
 document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
 window.pageResult = { pass, fail: fails.length, fails }; document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;

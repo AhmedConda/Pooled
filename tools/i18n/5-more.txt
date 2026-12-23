@@ -695,10 +695,6 @@ en: Pause
 tr: Duraklat
 ar: إيقاف مؤقت
 
-en: (R is still starting; the results appear here in a moment.)
-tr: (R hâlâ başlıyor; sonuçlar birazdan burada görünecek.)
-ar: (لا يزال R يبدأ؛ ستظهر النتائج هنا بعد لحظات.)
-
 en: Choose the kind of data your studies report. This tour uses the example for {name}.
 tr: Çalışmalarınızın bildirdiği veri türünü seçin. Bu tur {name} örneğini kullanır.
 ar: اختر نوع البيانات التي تقدمها دراساتك. تستخدم هذه الجولة مثال «{name}».
@@ -762,10 +758,6 @@ ar: يعطي جدول الدوري كل زوج من العلاجات؛ ويتح�
 en: The forest plot is drawn by meta, ready for a journal. Customise colours, columns and layout beside it.
 tr: Orman grafiğini meta çizer, dergiye hazırdır. Renkleri, sütunları ve düzeni yanında özelleştirin.
 ar: يرسم meta مخطط الغابة جاهزًا للمجلة. خصّص الألوان والأعمدة والتخطيط بجانبه.
-
-en: More analyses: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis and trial sequential analysis.
-tr: Diğer analizler: alt gruplar, meta-regresyon, kırp-ve-doldur, kümülatif meta-analiz ve ardışık deneme analizi.
-ar: تحليلات إضافية: المجموعات الفرعية، والانحدار التلوي، والتشذيب والملء، والتحليل التلوي التراكمي، وتحليل التجارب المتتابعة.
 
 en: Export plots at journal resolution, the results as CSV, and the exact R script that produced them.
 tr: Grafikleri dergi çözünürlüğünde, sonuçları CSV olarak ve onları üreten R betiğinin aynısını dışa aktarın.

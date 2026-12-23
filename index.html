@@ -210,6 +210,7 @@ translateHome();
             <button class="btn sm" type="button" id="b-paste">Paste</button>
             <label class="btn sm file">Upload CSV<input type="file" id="f-csv" accept=".csv,.tsv,.txt,text/csv"></label>
             <button class="btn sm" type="button" id="b-template">Template</button>
+            <button class="linkish" type="button" data-tour="data">Show me how</button>
           </div>
         </div>
         <p class="hint">Paste straight from Excel into any cell; Pooled fills the table from there.</p>
@@ -247,7 +248,7 @@ translateHome();
 
       <details class="card fold" id="card-model" open>
         <summary class="card-h"><h2 id="model-h">Model</h2><span class="sum" id="model-sum"></span></summary>
-        <p class="hint"><a class="more" href="#learn/models">What do these settings mean?</a></p>
+        <p class="hint"><a class="more" href="#learn/models">What do these settings mean?</a> <button class="linkish" type="button" data-tour="model">Show me how</button></p>
         <div class="fields">
           <label class="f wide"><span>Effect measure</span><select id="s-sm"></select></label>
           <label class="f wide" id="w-method"><span>Pooling method</span><select id="s-method"></select></label>
@@ -286,7 +287,7 @@ translateHome();
         <button role="tab" type="button" id="t-code" aria-controls="p-code" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>R script</button>
         <button role="tab" type="button" id="t-export" aria-controls="p-export" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
       </div>
-      <p class="res-status" id="res-status" aria-live="polite"></p>
+      <div class="res-line"><p class="res-status" id="res-status" aria-live="polite"></p><button class="linkish" type="button" id="tour-here" data-tour="" data-no-i18n hidden></button></div>
       <p class="res-old" id="res-old" hidden>These results are from before your last change.</p>
 
       <div class="boot" id="boot" hidden>

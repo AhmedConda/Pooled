@@ -26,7 +26,7 @@ export function initFigure(h) {
   }
   function frame() {
     $('fig-body').innerHTML = `<p class="hint">${esc(t('Collect the plots of your outcomes here and get one figure, drawn with ggplot2. Each panel is a copy: change an analysis and add it again to update it.'))}</p>
-      <div class="tools"><button type="button" class="btn sm" data-fig="add">${esc(t('Add this plot'))}</button></div>
+      <div class="tools"><button type="button" class="btn sm" data-fig="add">${esc(t('Add this plot'))}</button><button type="button" class="linkish" data-tour="figure">${esc(t('Show me how'))}</button></div>
       <div id="fig-list"></div>
       <div class="tools"><button type="button" class="btn sm primary" data-fig="draw" id="fig-draw">${esc(t('Draw the figure'))}</button></div>
       <div id="fig-out" aria-live="polite"></div>`;
@@ -84,5 +84,5 @@ export function initFigure(h) {
     if (e.target.dataset.title != null) { const p = f.panels[+e.target.dataset.title]; p.title = e.target.value.trim() || p.title; e.target.value = p.title; persist(); redraw(); }
   });
   frame();
-  return { relabel: frame, restyle: redraw, show: on => { box.hidden = !on; } };
+  return { relabel: frame, restyle: redraw, now: () => h.current(), reset: () => { seq++; plot = null; busy = false; frame(); }, show: on => { box.hidden = !on; } };
 }

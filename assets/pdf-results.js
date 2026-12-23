@@ -45,7 +45,7 @@ export function readColumn(head) {
 // ---- the words in front of a number
 // "Age (years), mean (SD)": the name without its statistic.
 export function nameOf(label) {
-  return tidy(label.replace(/[,;:–-]?\s*[([]?\s*(?:means?|medians?)\s*(?:[(±,/;]|\+\/?[-−]|\[)?\s*(?:(?:\d+% ?)?(?:SD|SE|SEM|IQR|CI|range|standard deviation|interquartile range|min(?:imum)?\s*[–-]\s*max(?:imum)?)[)\]]?)?\s*[)\]]?/gi, ' ').replace(/[,;:–-]?\s*[([]?\s*(?<![\p{L}\d])n(?:o\.?|umber)?\s*[(,/]?\s*\(?\s*%\s*\)?\s*[)\]]?/giu, ' ').replace(/[,;]\s*(?:SD|IQR|%|n)\s*$/i, '').replace(/\(\s*[,;]?\s*\)|[*†‡§¶#]+/g, ' ')).replace(/^[\s,;:]+|[\s,;:]+$/g, '');
+  return tidy(label.replace(/^(?:LS|least[ -]squares?)\s+(?=means?\b)/i, '').replace(/[,;]?\s*[([]?\s*95\s?%\s?CIs?\s*[)\]]?\s*$/i, '').replace(/[,;:–-]?\s*[([]?\s*(?:means?|medians?)\s*(?:[(±,/;]|\+\/?[-−]|\[)?\s*(?:(?:\d+% ?)?(?:SD|SE|SEM|IQR|CI|range|standard deviation|interquartile range|min(?:imum)?\s*[–-]\s*max(?:imum)?)[)\]]?)?\s*[)\]]?/gi, ' ').replace(/[,;:–-]?\s*[([]?\s*(?<![\p{L}\d])n(?:o\.?|umber)?\s*[(,/]?\s*\(?\s*%\s*\)?\s*[)\]]?/giu, ' ').replace(/[,;]\s*(?:SD|IQR|%|n)\s*$/i, '').replace(/\(\s*[,;]?\s*\)|[*†‡§¶#]+/g, ' ')).replace(/^[\s,;:]+|[\s,;:]+$/g, '');
 }
 const HINT = l => (l.includes('median') ? `median${l.includes('iqr') ? ' (IQR)' : l.includes('range') ? ' (range)' : ''}` : l.includes('mean') || l.includes('sd') || l.includes('se') ? `mean${l.includes('sd') ? ' (SD)' : l.includes('se') ? ' (SE)' : l.includes('ci') ? ' (95% CI)' : ''}` : '');
 // "Data are mean ± SD or n (%)": what the notes say of numbers written this way.
@@ -75,6 +75,7 @@ export function readArm(pieces, { stats, notes, n, share: sure }, answers = {}) 
     if (!answers.count) return { kind: 'event', r: { state: 'ask', id: 'count', options: ['people', 'other'], vars: { x: text } } };
   }
   const hint = event ? (shape === '()' ? 'n (%)' : '') : HINT(used), r = readPaper(hint && !new RegExp(`\\b${hint.split(' ')[0]}\\b`, 'i').test(text) ? `${hint} ${text}` : text, { answers, want: event ? 'event' : used.length ? 'mean' : undefined });
+  if (r.state === 'ask' && r.id === 'iv' && /^[([]/.test(text)) return { kind: 'mean', r: { state: 'no', code: 'centre' } };   // a range with no mean or median beside it
   return { kind: event ? 'event' : r.state === 'ok' && ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', r };
 }
 // "25 (86.2)" of 29 people: 25 of 29 is 86.2%, so it is a number of people and its percentage.
@@ -88,23 +89,37 @@ const finish = ({ kind, r }, n) => {
 };
 
 // ---- a table
+// A row that compares the groups ("LS mean difference", "Odds ratio", "Difference versus placebo"). Its number belongs to no group,
+// also when it is printed in the column of one. "Difference from baseline" is a result of each group.
+const RATIO = /\b(?:odds|risk|rate|hazard|relative) (?:ratio|risk)s?\b|\bversus\b|\bvs\.?(?!\p{L})|between[\s-]?(?:the )?(?:group|arm|treatment)|(?:non[\s-]?inferiority|superiority)\b|treatment (?:effect|difference)|(?:LS|least[ -]squares?)\s+(?:means?\s+)?difference/iu;
+const SHORT = /\b(?:a?OR|a?HR|a?RR|SMD|MD)\s*[([,]\s*95/;
+const compares = (label, groups, of) => ((RATIO.test(label) || SHORT.test(label)) && !/from (?:baseline|pre)/i.test(label)) || (groups < 2 && of > 1 && DIFF.test(label));
+const STATROW = /^(?:(?:LS|least[ -]squares?|adjusted|means?|medians?|ranges?|IQRs?|SDs?|SEM?|min(?:imum)?|max(?:imum)?|interquartile|standard deviation|95% ?CI|n|%)(?![\p{L}\d])[\s,;/±()–\-%]*)+$/iu;
 function resultsOf(t, i, sizes, answers) {
   const cols = t.cols.map(c => readColumn(c.head)), group = cols.filter(c => c.kind === 'group' || c.kind === 'all'), notes = `${t.title} ${t.notes} ${t.corner}`, out = [];
   // Columns that are all statistics, with no name of a group: one group, or a list that is not about groups.
   const names = [...new Set(group.map(c => armKey(c.arm)))].filter(Boolean); if (names.length < 2) return [];
+  // A table of numbers of people: "24 (12.0)" of 200. A bare 0 in it is a number of people too.
+  const inRow = row => row.cells.filter((c, j) => c && /\d/.test(c.text) && (cols[j].kind === 'group' || cols[j].kind === 'all')), people = t.rows.flatMap(row => row.cells.flatMap((c, j) => (c && cols[j].kind === 'group' && /[([]/.test(c.text) ? [isShare(c.text, cols[j].n || sizes.get(armKey(cols[j].arm))?.n)] : [])));
+  const said = statsIn(t.corner), counted = (people.length > 0 && people.filter(Boolean).length > people.length / 2) || (said.includes('count') && !said.includes('mean') && !said.includes('median'));
+  const of = new Set(cols.filter(c => c.kind === 'group').map(c => armKey(c.arm))).size; let topic = '';   // topic: the last section that is not a time
+  let under = '', part = '';   // under: the last row with a name, for the "Mean (SD)", "Range" and "Week 12" rows below it
   t.rows.forEach((row, k) => {
-    const stats = statsIn(`${row.label}`).length ? statsIn(row.label) : statsIn(row.section), isTime = onlyTime(row.label) || /^(?:mean|median|n|range)\b/i.test(row.label) && !nameOf(row.label), base = isTime && row.section ? row.section : row.label;
+    if (row.section !== part) { part = row.section; under = ''; if (!onlyTime(part)) topic = part; }
+    const onlyStat = STATROW.test(tidy(row.label)); if (!onlyStat && !onlyTime(row.label)) under = inRow(row).length ? '' : row.label;
+    const stats = statsIn(`${row.label}`).length ? statsIn(row.label) : statsIn(row.section), own = nameOf(row.label), when = onlyTime(own), isTime = when || onlyStat || !own, late = isTime && !under && onlyTime(row.section), above = under || (late ? topic : row.section), base = isTime && above ? above : row.label;
     const byTime = new Map();
     row.cells.forEach((c, j) => { const col = cols[j]; if (!c || !(col.kind === 'group' || col.kind === 'all') || !/\d/.test(c.text)) return; const m = byTime.get(col.time) || byTime.set(col.time, new Map()).get(col.time), key = armKey(col.arm); (m.get(key) || m.set(key, []).get(key)).push({ text: c.text, box: c.box, col }); });
     for (const [time, arms] of byTime) {
       const sizeOf = (key, pieces) => pieces.find(p => p.col.n)?.col.n || sizes.get(key)?.n || '';
-      const shares = [...arms].map(([key, pieces]) => [pieces.map(p => p.text).join(' '), sizeOf(key, pieces)]).filter(([x]) => /[([]/.test(x)), share = !/median|mean/.test(stats.join()) && shares.length > 0 && shares.every(([x, n]) => isShare(x, n));
+      const shares = [...arms].map(([key, pieces]) => [pieces.map(p => p.text).join(' '), sizeOf(key, pieces)]).filter(([x]) => /[([]/.test(x)), zero = counted && !shares.length && !stats.length && [...arms.values()].every(l => /^\d+$/.test(plain(l.map(p => p.text).join(' ')))) && [...arms.values()].some(l => plain(l[0].text) === '0'), share = !/median|mean/.test(stats.join()) && (zero || (shares.length > 0 && shares.every(([x, n]) => isShare(x, n))));
+      const versus = compares(row.label, arms.size, of) || (isTime && compares(above, arms.size, of));
       const list = [...arms].map(([key, pieces]) => {
-        const with_ = m => finish(readArm(pieces, { stats, notes, n: m, share }, answers), m), said = with_('').cell?.n, own = said || pieces.find(p => p.col.n)?.col.n, n = said || sizeOf(key, pieces), got = with_(n),   // said: the n printed with the result itself
+        const with_ = m => finish(readArm(pieces, { stats, notes, n: m, share }, answers), m), said = with_('').cell?.n, mine = said || pieces.find(p => p.col.n)?.col.n, n = said || sizeOf(key, pieces), got = with_(n),   // said: the n printed with the result itself
           b = pieces.map(p => p.box), x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y));
-        return { arm: sizes.get(key)?.name || pieces[0].col.arm, key, all: pieces[0].col.kind === 'all', n, nFrom: own || !n ? '' : sizes.get(key).table, text: pieces.map(p => p.text).join(' | '), pieces, box: { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }, ...got, with: with_ };
+        return { arm: sizes.get(key)?.name || pieces[0].col.arm, key, all: pieces[0].col.kind === 'all', n, nFrom: mine || !n ? '' : sizes.get(key).table, text: pieces.map(p => p.text).join(' | '), pieces, box: { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }, ...(versus ? { no: 'effect' } : got), with: versus ? () => ({ no: 'effect' }) : with_ };
       });
-      if (list.length) out.push({ table: i, row: k, page: row.page ?? t.page, name: nameOf(base) || base, group: isTime ? '' : row.section, time: tidy([isTime ? nameOf(row.label) : '', time].filter(Boolean).join(', ')), kind: list.find(a => a.cell || a.ask)?.kind || list[0].kind, stats, notes, arms: list, label: row.label, section: row.section });
+      if (list.length) out.push({ table: i, row: k, page: row.page ?? t.page, name: nameOf(base) || base, group: isTime ? '' : row.section, time: tidy([when ? own : '', late ? row.section : '', time].filter(Boolean).join(', ')), kind: list.find(a => a.cell || a.ask)?.kind || list[0].kind, stats, notes, arms: list, label: row.label, section: isTime ? above : row.section });
     }
   });
   return out;

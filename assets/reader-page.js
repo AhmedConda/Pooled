@@ -12,7 +12,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const TABS = [['all', 'Everything found'], ['tables', 'Tables'], ['text', 'In the text']], HARD = ['which', 'n_is', 'pair', 'ci_of'];   // questions about one result only, better answered in the paper
 const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' }, tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 
-// host: the element to fill. table: () => what initExtract returns. show(spot): mark a place in the paper (pdf-page.js).
+// host: the element to fill. table: () => what initExtract returns. show(spot, go): mark a place in the paper (pdf-page.js); go: bring the paper into view.
 export function initReader({ host, t, toast, table, show }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s), box = paperBox(t);
   let doc = null, step = 0, pages = null, labels = null, cut = false, about = null, raw = [], res = null, text = [];   // the open paper and what was read in it
@@ -82,7 +82,7 @@ export function initReader({ host, t, toast, table, show }) {
     let group = null; const span = heads.length + 2;
     const rows = x.results.map(r => {
       const k = key(r), top = r.group && r.group !== group ? `<tr class="rd-g"><th scope="rowgroup" colspan="${span}"><bdi>${esc(r.group)}</bdi></th></tr>` : ''; group = r.group;
-      return `${top}<tr data-key="${k}"${at === k ? ' class="on"' : ''}><th scope="row"><button class="rd-go" type="button" data-rd="show"><bdi>${esc(r.name || '–')}</bdi>${r.time ? ` <small><bdi>${esc(r.time)}</bdi></small>` : ''}</button></th>${heads.map(h => { const a = r.arms.find(a => a.key === h.key); return `<td>${a ? `<bdi dir="ltr">${esc(a.pieces.map(q => q.text).join(' · '))}</bdi>` : ''}</td>`; }).join('')}<td class="rd-b">${can(r) ? addBtn(r) : ''}</td></tr>${form?.key === k ? `<tr class="rd-f"><td colspan="${span}">${formHTML(r)}</td></tr>` : ''}`;
+      return `${top}<tr data-key="${k}"${at === k ? ' class="on"' : ''}><th scope="row"><button class="rd-go" type="button" data-rd="show"><bdi>${esc((can(r) ? r.name : r.label) || '–')}</bdi>${r.time ? ` <small><bdi>${esc(r.time)}</bdi></small>` : ''}</button></th>${heads.map(h => { const a = r.arms.find(a => a.key === h.key); return `<td>${a ? `<bdi dir="ltr">${esc(a.pieces.map(q => q.text).join(' · '))}</bdi>` : ''}</td>`; }).join('')}<td class="rd-b">${can(r) ? addBtn(r) : ''}</td></tr>${form?.key === k ? `<tr class="rd-f"><td colspan="${span}">${formHTML(r)}</td></tr>` : ''}`;
     }).join('');
     return `<section class="rd-t"><h3><button class="rd-go" type="button" data-rd="page" data-p="${x.page}"><bdi>${esc(tidy(`${x.name}. ${x.title}`))}</bdi> <small>${T('p. {n}', { n: label(x.page) })}</small></button></h3>${askHTML(asksIn(x.results.flatMap(r => r.arms)), String(i))}
       <div class="table-wrap scroll"><table class="grid rd-grid"><thead><tr><th scope="col"></th>${heads.map(h => `<th scope="col"><bdi>${esc(h.name)}</bdi>${h.n ? ` <small>n = ${esc(h.n)}</small>` : ''}</th>`).join('')}<th><span class="sr">${T('Add')}</span></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
@@ -130,9 +130,9 @@ export function initReader({ host, t, toast, table, show }) {
   // One click is enough when nothing is open: every group and number is known, and the outcome is this study's own or already in the table.
   const sure = r => { const l = lines(r), q = p(); return form.name && !asksIn(usable(r)).length && l.every(x => x.a.arm && x.cell?.n && !x.a.notes?.length && !x.a.nFrom && !x.a.how?.length) && l.every(x => x.to) && new Set(l.map(x => x.to)).size === l.length && (form.outcome || q.rows.every(y => !y.study || armKey(y.study) === armKey(study))); };
 
-  const see = r => { at = key(r); show(spotOf(r)); for (const el of host.querySelectorAll('[data-key]')) el.classList.toggle('on', el.dataset.key === at); };
+  const see = (r, go) => { at = key(r); show(spotOf(r), go); for (const el of host.querySelectorAll('[data-key]')) el.classList.toggle('on', el.dataset.key === at); };
   const ACT = {
-    tab(b) { tab = b.dataset.k; form = null; draw(); $(`[data-k="${tab}"]`).focus(); $('.rd-list').scrollTop = 0; }, page(b) { show({ page: +b.dataset.p + 1, boxes: [] }); }, show(b) { see(get(b.closest('[data-key]').dataset.key)); },
+    tab(b) { tab = b.dataset.k; form = null; draw(); $(`[data-k="${tab}"]`).focus(); $('.rd-list').scrollTop = 0; }, page(b) { show({ page: +b.dataset.p + 1, boxes: [] }, true); }, show(b) { see(get(b.closest('[data-key]').dataset.key), true); },
     add(b) { const k = b.closest('[data-key]').dataset.key, r = get(k); see(r); if (form?.key === k) { form = null; draw(); return $(`[data-key="${k}"] [data-rd="add"]`)?.focus(); } open(r); if (!taken(r) && sure(r)) { if (add(r)) return; } draw(); ($('.rd-f [data-ask]') || $('.rd-f input, .rd-f select'))?.focus({ preventScroll: true }); $('.rd-f')?.scrollIntoView({ block: 'nearest' }); },
     ok() { form.error = ''; add(get(form.key)); }, replace() { add(get(form.key), 'replace'); }, row() { add(get(form.key), 'row'); }, no() { const k = form.key; form = null; draw(); $(`[data-key="${k}"] [data-rd="add"]`)?.focus({ preventScroll: true }); },
   };

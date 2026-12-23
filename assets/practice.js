@@ -39,7 +39,7 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
       const [{ empty }, { initPaper }, { initReader }] = await Promise.all([import('./extract.js'), import('./pdf-page.js'), import('./reader-page.js')]), split = document.createElement('div'), [side, list] = [host('paper'), host('found')];
       split.className = 'ex-split'; list.hidden = true; split.append(side, list); box.append(split); let paper = null, reader = null;
       const x = await table(empty(), { paper: { isOpen: () => !!paper?.isOpen(), refresh: () => { paper?.refresh(); reader?.refresh(); }, open: m => paper?.open(m) } });
-      reader = initReader({ host: list, t, toast: quiet, table: () => x, show: s => paper.show(s) });
+      reader = initReader({ host: list, t, toast: quiet, table: () => x, show: (s, go) => paper.show(s, go) });
       paper = initPaper({ host: side, split, t, toast: quiet, store: shelf(), table: x, reader, graph: yours });
       paper.open(); side.querySelector('[data-pd="example"]').click(); return [x, paper, reader];
     },

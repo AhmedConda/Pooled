@@ -92,22 +92,28 @@ function spansIn(s) {
     const from = m.index, to = from + m[0].length, inside = /[([]([^()[\]].*)[)\]]$/.exec(m[0])?.[1] || '';
     if (got.some(g => from < g.to && to > g.from)) continue;
     if (shape === 'bracket') {
-      const rest = inside.replace(STATWORDS, ' '); if (letters(rest) > 3 || /\b(?:vs|versus)\b/i.test(inside) || (/%/.test(m[0]) && /\bCI\b|confidence|\d\s?%?\s?[–-]\s?\d|\d\s?%? to /.test(inside)) || !/(?<![\p{L}\d])[−–-]?\d/u.test(rest)) continue;
+      // A CI or a range belongs to what stands in front of it: its limits are never results of their own.
+      const ci = /\bCIs?\b|C\.I\.|confidence|credible/i.test(inside), pct = /%/.test(m[0].replace(/\b\d\d(?:\.\d)?\s?%\s?(?=CI|C\.I|confidence|credible)/gi, ' '));
+      if (/^\d\d\s?%\s?(?:CI|C\.I|confidence|credible)/i.test(m[0])) { got.push({ from, to, shape: 'skip' }); continue; } if (/\b(?:vs|versus)\b/i.test(inside)) continue;   // "(8% vs. 14%, RR 0.57, 95% CI …)": the two results stand inside
+      if (pct ? (ci || /\d\s?%?\s?[–-]\s?\d|\d\s?%? to /.test(inside)) && !LIMITS.test(m[0]) : ci && centreOf(s.slice(0, from)) !== 'mean' && !/\bmean/i.test(m[0])) { got.push({ from, to, shape: 'skip' }); continue; }
+      const rest = inside.replace(STATWORDS, ' '); if (letters(rest) > 3 || /\b(?:vs|versus)\b/i.test(inside) || !/(?<![\p{L}\d])[−–-]?\d/u.test(rest)) continue;
       if (/\b(?:tables?|fig(?:ure)?s?|supplement\w*|appendix|ref|version|NCT|day|week|month|visit|group|step)\b/i.test(inside) || /^\s*(?:p|P)\s*(?:-?value)?\s*[=<>≤≥]/.test(inside) || /^\s*n\s*=\s*\d+\s*$/i.test(inside) && !/%/.test(m[0]) || (/^\s*\d+(?:\s?[,–-]\s?\d+)*\s*$/.test(inside) && m[0].trimEnd().endsWith(']')) || /[<>≤≥]/.test(inside) && !/\d\s?%|CI|IQR|SD/.test(inside)) continue;
       if (/^\s*(?:19|20)\d\d/.test(m[0]) || /^\s*(?:19|20)\d\d\s*$/.test(inside) || (/^\s*\d+\s*$/.test(inside) && !/%/.test(m[0]) && !/\b(?:mean|median|SD)\b/i.test(s.slice(0, from)))) continue;
     }
     if (shape === 'of' && (/^\s*\d+\s?\/\s?\d+/.test(m[0]) && /^\s*(\d+)\s?\/\s?(\d+)/.exec(m[0]).slice(1).reduce((a, b) => +a > +b) || /^\d+\/\d+\/\d+/.test(s.slice(from)))) continue;
     got.push({ from, to, shape, text: m[0] });
   }
-  return got.sort((a, b) => a.from - b.from);
+  return got.filter(g => g.shape !== 'skip').sort((a, b) => a.from - b.from);
 }
 // What stands before a result: is it a mean, a median, a comparison of two groups?
-const centreOf = before => { const l = [...before.matchAll(/\b(means?|averaged?|medians?)\b/gi)].at(-1); return l ? (/^med/i.test(l[1]) ? 'median' : 'mean') : ''; };
-const LIMITS = /^([−–-]?[\d.·]+)\s?%\s?[([]\s?([−–-]?[\d.·]+)\s?%?(?:\s?[,;–-]\s?|\s+to\s+)([−–-]?[\d.·]+)\s?%?\s?[)\]]$/;
+const centreOf = before => { const l = [...before.matchAll(/\b(means?|averaged?|medians?)\b(?!\s+(?:follow|age\b|duration of follow))/gi)].at(-1); return l ? (/^med/i.test(l[1]) ? 'median' : 'mean') : ''; };
+const LIMITS = /^([−–-]?[\d.·]+)\s?%\s?[([]\s?(?:(?:9\d\s?%\s?(?:CIs?|C\.I\.|confidence intervals?)|IQRs?|inter-?quartile range|range)\s?[:,=]?\s?)?([−–-]?[\d.·]+)\s?%?(?:\s?[,;–-]\s?|\s+to\s+)([−–-]?[\d.·]+)\s?%?\s?[)\]]$/i;
 function readSpan(s, x, answers, n, after, known = n) {
   const before = s.slice(0, x.from), centre = /\bmean|median/i.test(x.text) ? '' : centreOf(before), limits = LIMITS.exec(x.text);
   // "39.9% (39.2%, 40.6%)" is a mean or a median that is measured in percent, with its CI or IQR. Without either word it could be a rate from a model, so it is not turned into people.
   if (limits) { if (!centre) return { kind: 'event', no: 'none' }; const level = /\b(9\d)\s?%\s?(?:CIs?\b|C\.I|confidence)/i.exec(s)?.[1]; return settle(readPaper(`${centre} ${limits[1]} (${centre === 'median' ? (/\brange\b/i.test(s) && !/inter-?quartile|IQR/i.test(s) ? '' : 'IQR ') : level ? `${level}% CI ` : ''}${limits[2]}, ${limits[3]})`, { answers: { comma: 'thousand', ...answers } }), false, n); }
+  // "Mean HbA1c was 7.5%" is not a number of people; "a mean of 12 weeks, 14% of patients …" is.
+  if (x.shape === 'pct' && centre && !/\b(?:patients|participants|people|persons|women|men|children|infants|subjects|cases|occurred|incidence|rates?|proportion|events?|responders?)\b/i.test(before.slice(before.search(/\b(?:mean|average|median)\w*\b(?!.*\b(?:mean|average|median))/i)))) return { kind: 'mean', no: 'spread' };
   const event = x.shape === 'of' || x.shape === 'pct' || (/%/.test(x.text) && !/±|\bCI\b|IQR|SD/.test(x.text));
   const label = !event && !/\b(?:SD|SE|SEM|CI|IQR|range)\b/i.test(x.text) ? /[([]\s*(?:mean|median)?\s*(?:±|[(,/])?\s*(SD|SEM?|IQR|range|95% CI)\s*[)\]]/i.exec(s)?.[1] || (/±/.test(x.text) && (/±\s*(SD|SEM?)\b/i.exec(after) || /±\s*(SD|SEM?)\b/.exec(s))?.[1]) : '';
   const sure = isShare(x.text.replace(/%/g, ''), known), text = `${!event && centre ? `${centre}${label ? ` (${label})` : ''} ` : ''}${(/±/.test(x.text) ? x.text.replace(/%/g, '') : x.text).replace(/^(\S+)\s?[([]\s?([\d.·]+)\s?%\s?[)\]].* of (?:the )?(\d+)$/, '$1/$3 ($2%)').replace(/, ([\d.·]+\s?%)$/, ' ($1)')}`;

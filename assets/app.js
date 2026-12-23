@@ -283,7 +283,7 @@ const paper = {
   async open(mark) {
     try {
       const [m, l, s, table] = await Promise.all([import('./pdf-page.js'), import('./reader-page.js'), import('./graph-store.js'), extraction()]); if (!table) return;
-      found ??= l.initReader({ host: $('found'), t, toast, table: () => table, show: x => reader.show(x) });
+      found ??= l.initReader({ host: $('found'), t, toast, table: () => table, show: (x, go) => reader.show(x, go) });
       reader ??= m.initPaper({ host: $('paper'), split: $('ex-split'), t, toast, store: s.figureStore('pooled-papers'), table, reader: found, graph: async ({ file, page }) => { location.hash = 'graph'; await new Promise(r => setTimeout(r)); (await grapher)?.add(file, page); } });
       reader.open(mark);
     } catch { toast(t('This page could not load. Check your connection and reload.')); }

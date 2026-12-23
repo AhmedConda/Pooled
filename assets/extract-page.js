@@ -140,8 +140,8 @@ export function initExtract({ host, t, note = () => '', toast, go, store, save: 
   }
   const undoBtn = () => `<button class="btn sm quiet" type="button" data-act="undo"${past.length ? '' : ' disabled'}>${T('Undo')}</button>`;
   const fileBtn = cls => `<button class="${cls}" type="button" data-act="table-file">${T('Open a file')}</button><input type="file" data-tablefile accept=".xlsx,.csv,.tsv,.json" aria-label="${T('Open an Excel, CSV or Pooled table file')}" hidden>`;
-  const emptyHTML = () => `<div class="ex-empty"><h2>${T('Nothing extracted yet')}</h2><p class="hint">${T('Keep every number for your review here, with where it came from. Paste the sheet you already have, or start with an outcome.')}</p>
-    <div class="tools"><button class="btn primary" type="button" data-act="paste">${T('Paste from a sheet')}</button><button class="btn" type="button" data-act="add-outcome">${T('Add an outcome')}</button><button class="btn quiet" type="button" data-act="example">${T('Example')}</button>${fileBtn('btn quiet')}${past.length ? undoBtn() : ''}</div></div>`;
+  const emptyHTML = () => `<div class="ex-empty"><h2>${T('Your data')}</h2><p class="hint">${T('The results you add from a study come here, each with its source. You can also paste a sheet you already have, or type the numbers yourself.')}</p>
+    <div class="tools"><button class="btn" type="button" data-act="paste">${T('Paste from a sheet')}</button><button class="btn" type="button" data-act="add-outcome">${T('Add an outcome')}</button><button class="btn quiet" type="button" data-act="example">${T('Example')}</button>${fileBtn('btn quiet')}${past.length ? undoBtn() : ''}</div></div>`;
 
   function panelHTML() {
     if (panel.add) return `<div class="ex-panel ex-add"><h2>${T('Add an outcome')}</h2><div class="cv-row">

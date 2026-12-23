@@ -1442,6 +1442,8 @@ table.league td.up{color:var(--mute)}
 .rd-go{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;overflow-wrap:anywhere}
 .rd-go:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .rd-go small,.rd-grid thead small{color:var(--mute);font:400 13px/1.3 var(--sans);white-space:nowrap}
+.rd .table-wrap,.ex .table-wrap{position:relative}
+.rd .table-wrap{max-height:none;overflow-y:hidden}
 .rd-grid{width:100%}
 .rd-grid th,.rd-grid td{padding:7px 9px;font:14.5px/1.4 var(--sans);text-align:start;vertical-align:middle;white-space:normal}
 .rd-grid thead th{position:static;font-weight:500;color:var(--ink);vertical-align:bottom;min-width:112px}
@@ -1451,8 +1453,11 @@ table.league td.up{color:var(--mute)}
 .rd-grid td{font-variant-numeric:tabular-nums}
 .rd-grid .rd-g th{padding-top:14px;font-weight:500}
 .rd-grid .rd-b{width:1%;white-space:nowrap;text-align:end}
+.rd-grid .rd-b,.rd-grid thead th:last-child{position:sticky;inset-inline-end:0;background:var(--paper)}
+.rd-grid thead th:last-child{background:var(--sheet)}
 .rd-grid tr.on>*,.rd-text li.on{background:var(--acc-soft)}
-.rd-done svg{width:14px;height:14px;margin-inline-end:5px;fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:-2px}
+.btn.rd-done{gap:5px}
+.rd-done svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:-2px}
 .rd-text{margin:0;padding:0;list-style:none}
 .rd-text li{padding:12px 10px;border-top:1px solid var(--rule-2)}
 .rd-text p{margin:0 0 8px;font:16px/1.55 var(--serif)}
@@ -1480,6 +1485,7 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .ex-more>div>*{display:block;width:100%;min-height:42px;padding:10px 12px;border:0;border-radius:4px;background:none;color:var(--ink);font:15px/1.4 var(--sans);text-align:start;cursor:pointer}
 .ex-more>div>:hover{background:var(--acc-soft)}
 .ex-all{width:auto;min-width:100%}
+.ex-wrap:has(>.ex-all){border:1px solid var(--rule);overflow:auto}
 .ex-all th{white-space:normal;vertical-align:bottom;text-align:start}
 .ex-all thead tr:first-child th{position:static;border-bottom:0}
 .ex-all thead tr:nth-child(2) th{position:static;border-bottom:1px solid var(--rule)}
@@ -1488,7 +1494,8 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .ex-all .ex-ah{color:var(--ink);font-size:14px}
 .ex-all .ex-ah small{display:block;color:var(--mute);font-weight:400}
 .ex-all .ex-st{position:sticky;inset-inline-start:0;z-index:1;background:var(--paper)}
-.ex-all .ex-st input{min-width:140px}
+.ex-all .ex-st input{min-width:140px;font-family:var(--sans)}
+.ex-all .ex-ah .linkish{text-align:start}
 .ex-all .ex-fi textarea{display:block;width:100%;min-width:130px;min-height:40px;max-height:120px;padding:9px 8px;border:0;background:transparent;color:var(--ink);font:14.5px/1.4 var(--sans);resize:none}
 @supports (field-sizing:content){.ex-all .ex-fi textarea{field-sizing:content}}
 .ex-all .ex-fi textarea:focus{outline:2px solid var(--acc);outline-offset:-2px}
@@ -1506,6 +1513,8 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 @media (max-width:720px){
   .rd{padding:12px}.rd .btn,.rd-f select,.rd-f input{min-height:44px}
   .rd-list{max-height:78vh}
+  .rd-grid th,.rd-grid td{padding:6px;font-size:13.5px}.rd-grid thead th,.rd-grid thead th:first-child{min-width:64px;overflow-wrap:anywhere}
+  .rd-grid .rd-b .btn{min-width:44px;padding:0 8px}.rd-grid .rd-b .rd-done{font-size:0;gap:0}
   .rd-only{min-height:44px}.ex-x{width:44px;height:44px;padding:15px}
 }
 @media (prefers-reduced-motion:reduce){.ex-r .new{animation:none}}

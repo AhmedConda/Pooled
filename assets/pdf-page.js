@@ -167,8 +167,8 @@ export function initPaper({ host, split, t, toast, store, table, graph, reader =
 
   return {
     isOpen: () => !!doc, refresh, redraw: draw, id: () => id, labelOf,
-    // A result in the list: { page (from 1), turn, boxes }.
-    show(x) { spot = x; lit = null; if (!doc || !x) return found(false); if (x.page === at && view && page) return found(); if (x.turn) turns[x.page] = x.turn; goTo(x.page); },
+    // A result in the list: { page (from 1), turn, boxes }. go: also scroll to the paper, where it stands above the list.
+    show(x, go) { spot = x; lit = null; if (!doc || !x) return found(false); if (go && host.getBoundingClientRect().bottom < 120) host.scrollIntoView(); if (x.page === at && view && page) return found(); if (x.turn) turns[x.page] = x.turn; goTo(x.page); },
     // mark: a number's place, to open the paper there.
     open(mark) {
       const was = shown; shown = true; host.hidden = false; if (mark) { spot = null; say = null; } lit = mark || null;

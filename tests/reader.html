@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paper reading checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Paper reading checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="split" class="ex-split"><div id="paper"></div><div id="found"></div></div><div id="host"></div>
+<script type="module">
+// Checks what the PDF Reader finds by itself: the tables of a paper (assets/pdf-table.js), their results (assets/pdf-results.js),
+// the results in its sentences (assets/pdf-prose.js), what it says about itself (assets/pdf-about.js), and the list a person adds
+// them from (assets/reader-page.js). Every paper here is made up.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}`).catch(e => ({ failed: e.message }));
+const D = await load('pdf-text.js'), G = await load('pdf-table.js'), S = await load('pdf-results.js'), P = await load('pdf-prose.js'), A = await load('pdf-about.js'), V = await load('pdf-page.js'), { initReader } = await load('reader-page.js'), { initExtract } = await load('extract-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+
+// ---- made-up pages. A line is [y, [text, x], [text, x], …], with 5 points a letter.
+const page = (...lines) => D.read({ items: lines.flatMap(([y, ...l]) => l.map(([str, x]) => ({ str, width: str.length * 5, transform: [10, 0, 0, 10, x, 800 - y] }))) }, { transform: [1, 0, 0, -1, 0, 800], width: 600, height: 800 });
+const table = (title, heads, ...rows) => page([60, ['Results', 50]], [90, [title, 50]], [110, ...heads.map((h, i) => [h, [50, 260, 400, 520][i + 1]])], ...rows.map(([label, ...cells], i) => [130 + 14 * i, [label.trim(), label[0] === ' ' ? 60 : 50], ...cells.map((c, j) => [c, [260, 400, 520][j]]).filter(([c]) => c)]));
+const read = (...pages) => S.readResults(G.findTables(pages)), rows = r => r.tables.flatMap(t => t.results), row = (r, name) => rows(r).find(x => x.label === name || x.name === name), cells = x => x?.arms.map(a => a.cell || a.no || a.ask?.id || (a.needs ? 'needs n' : null));
+const HEADS = ['New drug (n = 60)', 'Placebo (n = 58)'];
+
+await step('a table', () => {
+  const [t, more] = G.findTables([table('Table 2. Outcomes at 12 weeks', HEADS, ['Pain, mean (SD)', '3.1 (1.2)', '4.2 (1.4)'], ['Nausea, n (%)', '12 (20.0)', '9 (15.5)'], ['Vomiting, n (%)', '0 (0.0)', '3 (5.2)'])]);
+  check('its name and title', [t?.name, t?.title, more], ['Table 2', 'Outcomes at 12 weeks', undefined]); check('its columns', t?.cols.map(c => c.head.join(' ')), HEADS);
+  check('its cells', t?.rows.map(r => [r.label, ...r.cells.map(c => c?.text)]), [['Pain, mean (SD)', '3.1 (1.2)', '4.2 (1.4)'], ['Nausea, n (%)', '12 (20.0)', '9 (15.5)'], ['Vomiting, n (%)', '0 (0.0)', '3 (5.2)']]);
+  check('where a cell is', [Math.round(t?.rows[0].cells[0].box.x), t?.rows[0].cells[0].box.y < 130 && t?.rows[0].cells[0].box.y > 110], [260, true]); check('no table in plain text', G.findTables([page([60, ['Pain fell from 3.1 to 2.0 in both groups.', 50]])]).length, 0);
+});
+await step('the results of a table', () => {
+  const r = read(table('Table 2. Outcomes', HEADS, ['Pain, mean (SD)', '3.1 (1.2)', '4.2 (1.4)'], ['Nausea, n (%)', '12 (20.0)', '9 (15.5)'], ['Sedation, n (%)', '0', '3 (5.2)']));
+  check('the groups and their size', r.arms.map(a => [a.name, a.n]), [['New drug', '60'], ['Placebo', '58']]); check('means', cells(row(r, 'Pain')).map(c => [c.mean, c.sd]), [['3.1', '1.2'], ['4.2', '1.4']]);
+  check('people', [row(r, 'Nausea')?.kind, cells(row(r, 'Nausea'))], ['event', [{ event: '12', n: '60' }, { event: '9', n: '58' }]]); check('nobody', cells(row(r, 'Sedation')), [{ event: '0', n: '60' }, { event: '3', n: '58' }]);
+});
+await step('a table of numbers of people', () => {
+  const r = read(table('Table 3. Side effects, n (%)', HEADS, ['Nausea', '12 (20.0)', '9 (15.5)'], ['Headache', '6 (10.0)', '3 (5.2)'], ['Delirium', '0', '0']));
+  check('a bare 0 is nobody', [row(r, 'Delirium')?.kind, cells(row(r, 'Delirium'))], ['event', [{ event: '0', n: '60' }, { event: '0', n: '58' }]]);
+  const m = read(table('Table 3. Scores', HEADS, ['Pain', '3.1 ± 1.2', '4.2 ± 1.4'], ['Falls', '0', '0'])); check('but not among means', cells(row(m, 'Falls')).some(c => c?.event), false);
+});
+await step('an outcome with its statistics below it', () => {
+  const r = read(table('Table 3. Times', [...HEADS, 'p value'], ['Procedure time, min', '', '', '0.66'], [' Mean (SD)', '10.8 ± 5.1', '10.6 ± 4.7'], [' Range', '(2.0, 28.0)', '(3.0, 29.0)'], ['Time to wake, min', '', '', '0.14'], [' Mean (SD)', '9.3 ± 3.7', '9.8 ± 3.7'], [' Range', '(2.0, 19.0)', '(2.0, 28.0)']));
+  check('takes the name of the outcome', rows(r).filter(x => x.arms.some(a => a.cell)).map(x => [x.name, x.arms.map(a => a.cell.mean)]), [['Procedure time, min', ['10.8', '10.6']], ['Time to wake, min', ['9.3', '9.8']]]);
+  check('a range alone is not a result', rows(r).filter(x => x.label === 'Range').map(cells), [['centre', 'centre'], ['centre', 'centre']]);
+});
+await step('what compares the groups belongs to neither', () => {
+  const r = read(table('Table 2. HbA1c', HEADS, ['HbA1c at week 12, mean (SD)', '7.5 (0.8)', '7.4 (0.8)'], ['LS mean difference [95% CI]', '0.17 [0.01, 0.32]', ''], ['Odds ratio (95% CI)', '1.20 (0.80, 1.80)', ''], ['Difference versus placebo', '−0.11 ± 0.04', '−0.05 ± 0.02'], ['Difference from baseline, mean ± SD', '−0.9 ± 0.4', '−0.7 ± 0.5'], ['HR change (beats/min), mean ± SD', '4.1 ± 2.0', '3.9 ± 2.1']));
+  for (const l of ['LS mean difference [95% CI]', 'Odds ratio (95% CI)', 'Difference versus placebo']) check(l, [...new Set(cells(row(r, l)))], ['effect']);
+  check('a change from baseline is a result', cells(row(r, 'Difference from baseline, mean ± SD')).map(c => c?.mean), ['-0.9', '-0.7']); check('HR can be a heart rate', cells(row(r, 'HR change (beats/min), mean ± SD')).map(c => c?.mean), ['4.1', '3.9']);
+});
+await step('percentages with a CI are not people', () => {
+  const r = read(table('Table 2. Time in range', HEADS, ['Time in range, LS mean [95% CI]', '52.74 [51.06, 54.42]', '55.09 [53.34, 56.84]'])), c = cells(rows(r)[0]); check('read as means', [rows(r)[0]?.kind, c?.map(x => x.mean)], ['mean', ['52.74', '55.09']]);
+  // SD = √n × (upper − lower) / (2 × t), Cochrane Handbook 6.5.2.2: √60 × 3.36 / (2 × 2.0010) = 6.503
+  check('and the SD by the Cochrane formula', Math.abs(Number(c?.[0].sd) - 6.503) < .01, true);
+});
+await step('the n printed with a result comes first', () => {
+  const r = read(table('Table 2. Falls, n/N (%)', HEADS, ['Falls', '12/55 (21.8)', '9/54 (16.7)'])); check('not the n of the heading', cells(rows(r)[0]), [{ event: '12', n: '55' }, { event: '9', n: '54' }]);
+});
+
+// ---- the sentences
+const say = (text, ...tables) => { const lines = text.match(/.{1,88}(?:\s|$)/g), p = page([60, ['Results', 50]], ...lines.map((s, i) => [80 + 12 * i, [s.trim(), 50]])), all = [p, ...tables]; return P.findInText(all, S.readResults(G.findTables(all))); };
+const T2 = () => table('Table 2. Outcomes', HEADS, ['Pain, mean (SD)', '3.1 (1.2)', '4.2 (1.4)'], ['Nausea, n (%)', '12 (20.0)', '9 (15.5)']);
+await step('results in the sentences', () => {
+  const f = say('Vomiting occurred in 6/60 (10.0%) of the new drug group and in 13/58 (22.4%) of the placebo group.', T2())[0];
+  check('people', [f?.kind ?? f?.arms[0].kind, f?.arms.map(a => [a.arm, a.cell?.event, a.cell?.n])], ['event', [['New drug', '6', '60'], ['Placebo', '13', '58']]]); check('in no table', f?.inTable, false); check('its page', f?.page, 0);
+  const g = say('Mean pain was 3.1 ± 1.2 with the new drug and 4.2 ± 1.4 with placebo.', T2())[0]; check('one that a table has too', g?.inTable, true);
+  const m = say('The mean (SD) stay was 5.2 (1.1) days with the new drug and 6.3 (1.5) days with placebo.', T2())[0]; check('means', m?.arms.map(a => [a.arm, a.cell?.mean, a.cell?.sd]), [['New drug', '5.2', '1.1'], ['Placebo', '6.3', '1.5']]);
+});
+await step('percentages in a sentence', () => {
+  const f = say('Mean time in range was 39.9% (95% CI 39.2%, 40.6%) with the new drug and 41.2% (95% CI 40.5%, 41.9%) with placebo.', T2())[0]; check('a percentage with a CI is never people', f?.arms.map(a => [a.kind, a.cell?.event]), [['mean', undefined], ['mean', undefined]]);
+  const g = say('Mean HbA1c at week 12 was 7.5% with the new drug and 8.1% with placebo.', T2()); check('nor is a mean measured in percent', g.flatMap(f => f.arms).filter(a => a.cell || a.needs).length, 0);
+  const h = say('At a mean follow-up of 12 weeks, nausea occurred in 20.0% of patients in the new drug group and 15.5% of patients in the placebo group.', T2())[0]; check('a mean follow-up changes nothing', h?.arms.map(a => a.kind), ['event', 'event']);
+});
+await step('the limits of a CI are not results', () => {
+  const none = x => say(x, T2()).flatMap(f => f.arms).filter(a => a.cell || a.needs || a.ask).length;
+  check('of a percentage', none('Response was seen in 40.0% (95% CI 28%, 52%) with the new drug and 21% (95% CI 11%, 33%) with placebo.'), 0); check('of an increase', none('The new drug group had an increase of 6.2% (95% CI: 3.1% to 9.3%) and the placebo group one of 4.3% (95% CI: 1.2% to 7.4%).'), 0);
+  const f = say('Mean pain was 3.9 (95% CI 3.2, 4.6) with the new drug and 4.2 (95% CI 3.5, 4.9) with placebo.', T2())[0]; check('a mean with its CI is one', f?.arms.map(a => [a.cell?.mean, Math.round(100 * a.cell?.sd) / 100]), [['3.9', 2.71], ['4.2', 2.66]]);   // √60 × 1.4 / (2 × 2.0010), √58 × 1.4 / (2 × 2.0025)
+  const g = say('Relapse was less common with the new drug than with placebo (8.3% vs. 13.8%, RR 0.60, 95% CI 0.18–1.83).', T2()).flatMap(f => f.arms); check('two results in one bracket stay', g.map(a => a.text), ['8.3%', '13.8%']);
+});
+await step('sentences without a result', () => {
+  check('a difference between the groups', say('The mean difference was −1.1 (95% CI −1.6 to −0.6) in favour of the new drug.', T2()).filter(f => f.arms.some(a => a.cell)).length, 0); check('p values and years', say('The trial ran from 2015 to 2018 and the result was significant (p = 0.03).', T2()).length, 0);
+});
+await step('what the paper says about itself', () => {
+  const p = page([60, ['A new drug for pain: a randomized controlled trial', 50]], [80, ['Anna Alder, Ben Birch', 50]], [100, ['Published 2020. Trial registration: NCT01234567.', 50]], [120, ['Patients were randomly assigned to a new drug or placebo.', 50]]), a = A.aboutPaper([p], { name: 'paper.pdf', info: { Author: 'Anna Alder' } });
+  check('registration and design', [a.info.Registration, a.info.Design], ['NCT01234567', 'Randomized trial']); check('its name', /Alder/.test(a.study), true);
+});
+
+// ---- the list, used as a person would
+const $ = s => document.querySelector(s), W = ms => new Promise(r => setTimeout(r, ms)), used = new Set(), toasts = [], shelf = new Map();
+const until = async (fn, ms = 10000) => { const t0 = Date.now(); let x; while (!(x = fn()) && Date.now() - t0 < ms) await W(30); return x; };
+const t = (s, v) => { used.add(s); return s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)); }, toast = s => toasts.push(s);
+let store = null, paper = null, reader = null;
+const mine = initExtract({ host: $('#host'), t, toast, go: () => {}, save: () => {}, analyze: () => 0, store: { read: () => store, write: s => { store = JSON.parse(JSON.stringify(s)); } }, paper: { isOpen: () => !!paper?.isOpen(), refresh: () => paper?.refresh(), open: m => paper.open(m) } });
+reader = initReader({ host: $('#found'), t, toast, table: () => mine, show: (x, go) => paper.show(x, go) });
+paper = V.initPaper({ host: $('#paper'), split: $('#split'), t, toast, table: mine, reader, graph: () => {}, store: { list: async () => [...shelf.values()], get: async id => shelf.get(id), put: async r => { shelf.set(r.id, r); }, remove: async id => { shelf.delete(id); } } });
+const item = s => [...document.querySelectorAll('#found [data-key]')].find(e => e.textContent.includes(s)), press = el => el.click(), addOf = s => item(s).querySelector('[data-rd="add"]');
+const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+const kept = () => store?.p, data = () => kept().rows.map(r => [r.study, kept().outcomes.find(o => o.id === r.outcome)?.name, r.time || '', ...kept().arms.map(a => { const c = r.cells[a.id] || {}; return ['mean', 'sd', 'event', 'n'].map(k => c[k]).filter(x => x != null && x !== '').join(' '); })]);
+await step('opening a paper', async () => {
+  paper.open(); await until(() => $('[data-pd="example"]')); press($('[data-pd="example"]')); await until(() => $('.rd-tabs'));
+  check('lists its results', [...document.querySelectorAll('.rd-tabs button')].map(b => b.textContent.replace(/\D/g, '')), ['5', '3', '2']); check('marks what no table has', document.querySelectorAll('.rd-text em:not(.q)').length, 2);
+  check('the groups go to the arms', [...document.querySelectorAll('.rd-set select')].map(s => s.selectedOptions[0].textContent), ['Intervention', 'Control']); check('says it can be wrong', !!$('.rd-check'), true);
+  press($('[data-k="text"]')); check('the sentences alone', [document.querySelectorAll('.rd-t').length, document.querySelectorAll('.rd-text li').length], [0, 2]); press($('[data-k="all"]'));
+});
+await step('adding with one click', async () => {
+  set($('#rd-study'), ''); press(addOf('Pain score at 24 h')); check('asks for the study’s name', [/name/.test($('#found [role=alert]')?.textContent || ''), kept()?.rows?.length || 0], [true, 0]); if ($('[data-rd="no"]')) press($('[data-rd="no"]'));
+  set($('#rd-study'), 'Alder 2020'); press(addOf('Pain score at 24 h')); check('adds the row of the table', data(), [['Alder 2020', data()[0]?.[1], data()[0]?.[2], '3.1 1.2 42', '4.2 1.4 41']]); check('says so', /Added to your data/.test(toasts.at(-1)), true);
+  check('ticks it', /Added/.test(addOf('Pain score at 24 h').textContent), true);
+  const r = kept().rows[0], src = JSON.stringify(r); check('keeps its source', [src.includes('Table 2'), /"page":"?2"?/.test(src), src.includes('Pain score at 24 h')], [true, true, true]); check('and the study details', JSON.stringify(kept().studies[0].info).includes('New drug'), true);
+});
+await step('adding a sentence', async () => {
+  press(addOf('Nausea occurred')); if ($('.rd-f')) { if (!$('[data-f="name"]')?.value) set($('[data-f="name"]'), 'Nausea'); press($('[data-rd="ok"]')); }
+  check('its numbers', data().at(-1)?.slice(3), ['6 42', '13 42']); check('the sentence is its source', JSON.stringify(kept().rows).includes('Nausea occurred in 6/42'), true); check('one study, two outcomes', [kept().studies.length, kept().outcomes.length], [1, 2]);
+});
+await step('a result that needs a look', async () => {
+  const n = kept().rows.length; press(addOf('median pain score')); check('a median opens the form first', [!!$('.rd-f'), kept().rows.length], [true, n]); check('and says how it was worked out', /Wan|Luo/.test($('.rd-f')?.textContent || ''), true); press($('[data-rd="no"]')); check('cancel adds nothing', [$('.rd-f'), kept().rows.length], [null, n]);
+});
+await step('other numbers for the same place', async () => {
+  const id = kept().arms[0].id, r = kept().rows[0]; const clash = mine.add({ study: 'Alder 2020', info: {}, name: kept().outcomes[0].name, kind: 'mean', time: r.time || '', cells: [{ to: id, cell: { mean: '9', sd: '1', n: '42' }, src: {}, mark: null }] });
+  check('are never written over without asking', [!!clash.clash, kept().rows[0].cells[id].mean], [true, '3.1']);
+});
+await step('every control has a name', () => check('names', [...document.querySelectorAll('#found button,#found input,#found select')].filter(e => !e.textContent.trim() && !e.labels?.length && !e.getAttribute('aria-label')).length, 0));
+const code = await (await fetch('../assets/reader-page.js')).text(); for (const m of code.matchAll(/'([A-Z][^'\\]* [^'\\]*)'/g)) if (/[a-z]{3}/.test(m[1]) && !/^Arm /.test(m[1])) used.add(m[1]);   // the messages no test met
+const SAME = new Set(['SD', 'n']);
+for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${x.slice(0, 900).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('');
+window.pageResult = { pass, fails };
+</script></body></html>

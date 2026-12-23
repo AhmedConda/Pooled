@@ -300,3 +300,7 @@ ar: صف واحد لكل دراسة: تفاصيلها أولًا، مثل الب
 en: Show one outcome to type its numbers yourself. More has the rest, such as pasting a sheet you already have.
 tr: Sayıları kendiniz yazmak için tek bir sonlanımı gösterin. Elinizdeki bir tabloyu yapıştırmak gibi diğer işlemler Diğer menüsündedir.
 ar: اعرض نتيجة واحدة لتكتب أرقامها بنفسك. وفي قائمة «المزيد» بقية الخيارات، مثل لصق جدول لديك.
+
+en: The results you add from a study come here, each with its source. You can also paste a sheet you already have, or type the numbers yourself.
+tr: Bir çalışmadan eklediğiniz sonuçlar kaynağıyla birlikte buraya gelir. Elinizdeki bir tabloyu yapıştırabilir ya da sayıları kendiniz yazabilirsiniz.
+ar: تظهر هنا النتائج التي تضيفها من الدراسات، وكل نتيجة مع مصدرها. ويمكنك أيضًا لصق جدول لديك أو كتابة الأرقام بنفسك.

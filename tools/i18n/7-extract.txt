@@ -12,14 +12,6 @@ en: Study details
 tr: Çalışma bilgileri
 ar: تفاصيل الدراسات
 
-en: Nothing extracted yet
-tr: Henüz çıkarılmış veri yok
-ar: لم تُستخرج أي بيانات بعد
-
-en: Keep every number for your review here, with where it came from. Paste the sheet you already have, or start with an outcome.
-tr: Derlemenizdeki her sayıyı, nereden geldiğiyle birlikte burada tutun. Elinizdeki tabloyu yapıştırın veya bir sonlanımla başlayın.
-ar: احتفظ هنا بكل رقم في مراجعتك مع مصدره. الصق الجدول الذي لديك، أو ابدأ بإضافة نتيجة.
-
 en: Paste from a sheet
 tr: Tablodan yapıştır
 ar: لصق من جدول

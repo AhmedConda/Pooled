@@ -358,10 +358,6 @@ en: The paper here is made up, to try this with.
 tr: Buradaki makale denemeniz için uydurulmuştur.
 ar: البحث هنا غير حقيقي، وقد أُعدّ للتجربة.
 
-en: This line names the box that is waiting for a number. The same box is marked in your table.
-tr: Bu satır, sayı bekleyen kutuyu gösterir. Aynı kutu tablonuzda da işaretlidir.
-ar: يوضّح هذا السطر الخانة التي تنتظر رقمًا. والخانة نفسها محددة في جدولك.
-
 en: If the result is only in a figure, this button sends the page to Graph Reader.
 tr: Sonuç yalnızca bir şekilde veriliyorsa bu düğme sayfayı Grafik Okuyucu’ya gönderir.
 ar: إذا كانت النتيجة في شكل فقط، فهذا الزر يرسل الصفحة إلى قارئ الرسوم.

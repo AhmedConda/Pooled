@@ -36,7 +36,7 @@ await step('Graph Reader', async () => {
   W.location.hash = 'convert'; await until(() => $('#convert .card')); check('Convert is still there', [shown(), marked(), $('#tours-convert [data-tour]').dataset.tour], [['convert'], ['convert'], 'calculator']);
 });
 await step('old addresses', async () => {
-  await open('#convert/graph'); await until(() => $('.gr-start')); check('from outside', [W.location.hash, shown()], ['#graph', ['graph']]);
+  await open('#convert/graph'); await until(() => $('.gr-start')); check('from outside', [W.location.hash, shown(), $$('#tours-graph [data-tour]').length], ['#graph', ['graph'], 2]);
   W.location.hash = 'learn'; await wait(100); const n = W.history.length; W.location.hash = 'convert/graph'; await wait(200);
   check('from a link on the page', [W.location.hash, shown(), W.history.length - n], ['#graph', ['graph'], 1]);
   W.history.back(); await wait(300); check('Back leaves it', W.location.hash, '#learn');

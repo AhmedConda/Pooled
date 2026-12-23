@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, dataChoices, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -948,6 +948,7 @@ function renderModel() {
     $('s-ref').innerHTML = T.map(x => `<option value="${esc(x)}"${x === ref ? ' selected' : ''}>${esc(x)}</option>`).join('');
     $('s-small').value = m.small || 'desirable';
   }
+  renderDataChoices();
   document.querySelector('.extra-sub').hidden = net || !m.use_sub;
   document.querySelector('.extra-cov').hidden = net || !m.use_cov;
   $('l-sub').value = m.labels.sub || ''; $('l-cov').value = m.labels.cov || '';
@@ -1681,12 +1682,13 @@ async function drawLoo() {
 const COLOR_KEYS = [['col_paper', 'Background'], ['col_ink', 'Text'], ['col_mute', 'Axis and small print'], ['col_square', 'Study squares'], ['col_square_lines', 'Square borders'], ['col_study', 'Confidence interval lines'], ['col_diamond', 'Summary diamond'], ['col_diamond_lines', 'Diamond border'], ['col_predict', 'Prediction interval']];
 const GROUPS = [
   { id: 'theme', title: 'Theme', keys: [] },
+  { id: 'data', title: 'Data shown', keys: ['show_events', 'show_total', 'show_sd', 'show_effect', 'show_wcol', 'show_het', 'test_overall', 'show_subtest'] },
   { id: 'layout', title: 'Layout', keys: ['layout', 'sort', 'show_weights'] },
   { id: 'text', title: 'Text', keys: ['font', 'fontsize', 'fs_heading'] },
   { id: 'colours', title: 'Colours', keys: COLOR_KEYS.map(c => c[0]) },
   { id: 'shapes', title: 'Shapes and spacing', keys: ['squaresize', 'lwd', 'spacing', 'plotwidth', 'colgap', 'plain'] },
   { id: 'axis', title: 'Axis', keys: ['xlim_lo', 'xlim_hi', 'at', 'ref'] },
-  { id: 'numbers', title: 'Numbers and statistics', keys: ['digits', 'digits_pval', 'show_het', 'test_overall'] },
+  { id: 'numbers', title: 'Numbers', keys: ['digits', 'digits_pval'] },
   { id: 'advanced', title: 'Advanced', keys: ['extra'] },
 ];
 const rng = (k, label, min, max, step, unit = '') => `<label class="f"><span>${t(label)}</span><div class="rng"><input type="range" id="p-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${esc(st.plot[k])}"><output for="p-${k}">${esc(st.plot[k])}${unit}</output></div></label>`;
@@ -1768,12 +1770,19 @@ function moreCustom(kind) {
   };
   return (MORE_GROUPS[kind] || []).map((g, i) => groupHTML(g, i, body[g.id])).join('');
 }
+// The columns and lines of the forest plot this data type has. Every theme follows them.
+function dataHTML() {
+  const { columns, lines } = dataChoices(st.scn, cur()), part = (title, list) => `<div role="group" aria-label="${esc(t(title))}" class="grp" style="padding:0">${hint(title)}${list.map(([k, l]) => chk(k, l)).join('')}</div>`;
+  return part('Columns', columns) + part('Lines under the plot', lines);
+}
+function renderDataChoices() { const e = $('data-choices'); if (e && !isNet()) e.innerHTML = dataHTML(); }
 function renderCustom() {
   const p = st.plot, gg = p.layout === 'ggplot';   // ggplot2 has no use for a few of the forest() settings
   const body = {
     theme: `<div class="themes">${Object.entries(THEMES).map(([k, th]) => `<button type="button" data-theme-k="${k}"><i style="background:${th.plot?.col_diamond || '#808080'}${th.plot?.col_paper ? `;box-shadow:0 0 0 3px ${th.plot.col_paper},0 0 0 4px var(--mute);margin-inline:5px 4px` : ''}"></i>${esc(t(th.name))}</button>`).join('')}</div>
       <div class="two"><button class="btn sm" type="button" id="b-theme-save">${t('Save theme')}</button><label class="btn sm file">${t('Load theme')}<input type="file" id="f-theme" accept=".json,application/json"></label></div>
       ${hint('A saved theme keeps every plot in your paper looking the same.')}`,
+    data: `<div id="data-choices" class="grp" style="padding:0">${dataHTML()}</div>`,
     layout: sel('layout', 'Layout', [['meta', 'meta default'], ['RevMan5', 'RevMan 5'], ['JAMA', 'JAMA'], ['ggplot', 'ggplot2']]) +
       sel('sort', 'Study order', [['entered', 'As entered'], ['effect', 'By effect size'], ['weight', 'By weight'], ['se', 'By standard error'], ['name', 'By study name']]) +
       chk('show_weights', 'Size squares by weight'),
@@ -1783,7 +1792,7 @@ function renderCustom() {
     colours: COLOR_KEYS.filter(([k]) => !(gg && /_lines$/.test(k))).map(([k, l]) => `<label class="col"><span>${t(l)}</span><input type="color" id="p-${k}" data-k="${k}" value="${esc(p[k])}"></label>`).join(''),
     shapes: rng('squaresize', 'Square size', 0.3, 1.5, 0.01) + rng('lwd', 'Line width', 0.5, 3, 0.25) + rng('spacing', 'Row spacing', 0.8, 2, 0.05) + rng('plotwidth', 'Plot width', 4, 16, 0.5, ' cm') + (gg ? chk('plain', 'Plain style: thin lines, names not bold') : rng('colgap', 'Column gap', 0.1, 2, 0.1, ' cm')),
     axis: `<div class="two">${txt('xlim_lo', 'Axis from', 'auto')}${txt('xlim_hi', 'Axis to', 'auto')}</div>` + txt('at', 'Tick marks', 'e.g. 0.25, 0.5, 1, 2') + txt('ref', 'No-effect line at', RATIO.has(cur().sm) ? '1' : '0') + axisHint(''),
-    numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>` + chk('show_het', 'Heterogeneity line') + chk('test_overall', 'Test for overall effect'),
+    numbers: `<div class="two">${sel('digits', 'Decimals', [0, 1, 2, 3, 4].map(n => [n, String(n)]))}${sel('digits_pval', 'p value decimals', [1, 2, 3, 4, 5].map(n => [n, String(n)]))}</div>`,
     advanced: `<label class="f"><span>${t('Extra forest() arguments')}</span><textarea id="p-extra" data-k="extra" rows="3" dir="ltr" placeholder='e.g. leftcols = c("studlab", "effect", "ci")'>${esc(p.extra)}</textarea></label>${hint('Added to the forest() call as written; see the meta documentation for all 283 arguments.')}`,
   };
   $('custom').innerHTML = GROUPS.filter(g => !(gg && g.id === 'advanced')).map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');

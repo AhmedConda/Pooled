@@ -37,12 +37,13 @@ await step('settings', () => {
 });
 
 const ROWS = Object.fromEntries(['binary', 'continuous', 'proportion', 'mean', 'generic'].map(k => [k, S.SCENARIOS[k].example.rows]));
+const TICKS = { binary: [0.5, 2], continuous: [-40, 40], proportion: [0.1, 0.2], mean: [36.5, 37], generic: [0.8, 1] };
 const WORDS = { binary: ['Events', 'Total', 'Weight', 'Steroids', 'Placebo'], continuous: ['Mean', 'SD', 'Total', 'Weight', 'Steroids', 'Placebo'], proportion: ['Events', 'Total'], mean: ['Mean', 'SD', 'Total', 'Weight'], generic: ['Weight'] };
 const CASES = [['', {}], ['both models', { common: true }], ['common effect', { common: true, random: false, prediction: false }], ['subgroups', { use_sub: true }], ['subgroups, both models', { use_sub: true, common: true }], ['Hartung-Knapp', { hk: true }], ['3 decimals', { digits: 3 }], ['no lines below', { show_het: false, test_overall: false }]];
 if (!['settings'].includes(Q.get('only'))) await N.startEngine();
 for (const scn of Object.keys(ROWS)) await step(scn, async () => {
   for (const [name, { digits, show_het, test_overall, ...over }] of CASES) {
-    const ratio = S.RATIO.has(S.defaultsFor(scn).sm), prop = scn === 'proportion', ticks = prop ? [0.1, 0.2] : scn === 'generic' ? [0.8, 1] : ratio ? [0.5, 2] : scn === 'mean' ? [36.5, 37] : [-40, 40];
+    const ticks = TICKS[scn];
     const mine = { ...D, at: ticks.join(', '), ...(digits ? { digits } : {}), ...(show_het === false ? { show_het, test_overall } : {}) };
     const st = { ...S.defaultsFor(scn), scn, common: false, random: true, prediction: true, hk: false, ...over, plot: mine }; st.labels = { ...st.labels, e: 'Steroids', c: 'Placebo', xlab: 'Outcome', sub: 'Dose' };
     const f = await N.fitModel(S.dataFrameCode(scn, table(scn, ROWS[scn], over.use_sub), st), S.modelCode(scn, st)); check(`${scn}, ${name}: the model`, f.ok ? '' : f.error, ''); if (!f.ok) continue;
@@ -52,7 +53,7 @@ for (const scn of Object.keys(ROWS)) await step(scn, async () => {
       const r = await draw({ ...st, plot: S.applyTheme(mine, k) }, scn), label = `${scn}, ${name}: ${k}`; check(`${label} is drawn`, r.ok ? '' : r.error, ''); if (!r.ok) continue; show(label, r);
       const got = read(r.value, ticks); const gone = missing(want.numbers, got.numbers);
       // JAMA writes the degrees of freedom as a small lowered digit instead of "df = 1"
-      check(`${label} has every number`, k === 'jama' && over.use_sub ? gone.filter(n => n !== '1') : gone, []); check(`${label} has every word`, words.filter(w => !got.text.includes(w)), []);
+      check(`${label} has every number`, k === 'jama' && over.use_sub ? gone.filter(n => n !== '1') : gone, []); check(`${label} has no code of meta`, /MRAW|PLOGIT/.test(got.text + want.text), false); check(`${label} has every word`, words.filter(w => !got.text.includes(w)), []);
       if (S.THEMES[k].plot.layout === 'ggplot') {
         const box = document.createElement('div'); box.innerHTML = r.value; document.body.append(box);
         const at = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent, ...(({ x, width }) => ({ x, end: x + width }))(e.getBBox()) })), wide = box.querySelector('svg').viewBox.baseVal.width, of = w => at.filter(t => t.s === w);
@@ -65,6 +66,45 @@ for (const scn of Object.keys(ROWS)) await step(scn, async () => {
   }
 });
 
+// The words of the lines about heterogeneity and the tests that stand on the plot or on its axis.
+const intoPlot = (svg, ticks) => {
+  const box = document.createElement('div'); box.innerHTML = svg; document.body.append(box);
+  const all = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent.trim(), ...(({ x, y, width, height }) => ({ x, end: x + width, y: y + height / 2 }))(e.getBBox()) })), axis = all.filter(t => ticks.includes(+t.s) && t.s && t.y > 0.4 * box.querySelector('svg').viewBox.baseVal.height).slice(-2); box.remove();
+  const from = Math.min(...axis.map(t => t.x)) - 5, low = Math.max(...axis.map(t => t.y)) + 4, rows = all.filter(t => /^(Heterogeneity|Test for)/.test(t.s)).map(t => t.y);
+  return all.filter(t => !axis.includes(t) && !ticks.includes(+t.s) && !/^-?[\d.]+$/.test(t.s) && t.y < low && rows.some(y => Math.abs(y - t.y) < 4) && t.end > from).map(t => t.s);
+};
+// What you leave out under "Data shown" is left out by every theme, and nothing else goes with it.
+const HEADS = { binary: { show_events: 'Events', show_total: 'Total' }, continuous: { show_total: 'Total', show_events: 'Mean(?! Diff)', show_sd: 'SD' }, proportion: { show_events: 'Events', show_total: 'Total' }, mean: { show_total: 'Total', show_events: 'Mean', show_sd: 'SD' }, generic: { show_events: 'lnHR', show_sd: 'SE(\\(| |$)' } };
+for (const scn of Object.keys(ROWS)) await step(`choose-${scn}`, async () => {
+  const st = { ...S.defaultsFor(scn), scn, common: false, random: true, prediction: true, use_sub: !Q.has('plain'), plot: { ...D, at: TICKS[scn].join(', ') } }; st.labels = { ...st.labels, e: 'Active', c: 'Placebo', xlab: 'Outcome', sub: 'Dose' };
+  const f = await N.fitModel(S.dataFrameCode(scn, table(scn, ROWS[scn], st.use_sub), st), S.modelCode(scn, st)); check(`${scn}: the model`, f.ok ? '' : f.error, ''); if (!f.ok) return;
+  const heads = { ...HEADS[scn], show_effect: '\\[\\s*-?\\d', ...(scn === 'proportion' ? {} : { show_wcol: 'Weight' }), show_het: 'Heterogeneity', ...(['proportion', 'mean'].includes(scn) ? {} : { test_overall: 'Test for overall' }), ...(st.use_sub ? { show_subtest: 'Test for subgroup' } : {}) };
+  check(`${scn}: every choice is offered`, [...S.dataChoices(scn, st).columns, ...S.dataChoices(scn, st).lines].map(x => x[0]).filter(k => !(k in heads) && !(k === 'test_overall')), []);
+  const has = (text, k) => new RegExp(`(^|\\s)${heads[k]}`).test(text);
+  for (const k of KEYS) for (const offs of [...Object.keys(heads).map(x => [x]), Object.keys(heads), Object.keys(HEADS[scn])]) {
+    if (Q.has('quick') && offs.length === 1 && !['meta', 'jama', 'light'].includes(k)) continue;
+    const r = await draw({ ...st, plot: S.applyTheme({ ...st.plot, ...Object.fromEntries(offs.map(x => [x, false])) }, k) }, scn), label = `${scn}, ${k} without ${offs.join(' ')}`; check(`${label} is drawn`, r.ok ? '' : r.error, ''); if (!r.ok) continue; show(label, r);
+    // RevMan 5 and JAMA name the pooled rows "Total", so there the column is told by its sums
+    const sums = { binary: '1025', continuous: '610', proportion: '303', mean: null }[scn], text = read(r.value).text, sees = x => (scn === 'mean' && x === 'show_events' ? text.split(' 36.33').length - 1 >= (offs.includes('show_effect') ? 1 : 2) : x === 'show_total' && ['revman', 'jama'].includes(k) ? (sums ? text.includes(sums) : null) : has(text, x));
+    check(`${label}: only that is gone`, Object.keys(heads).filter(x => sees(x) != null && sees(x) !== !offs.includes(x)), []);
+    check(`${label}: no line runs into the plot`, intoPlot(r.value, TICKS[scn]), []);
+    if (['binary', 'continuous'].includes(scn)) check(`${label}: the groups are named while they have a column`, ['Active', 'Placebo'].map(w => text.includes(w)), Array(2).fill(Object.keys(HEADS[scn]).some(x => !offs.includes(x))));
+    if (!k.match(/revman|jama/)) check(`${label}: the studies stay`, ROWS[scn].filter(x => !text.includes(x[0])), []);
+  }
+});
+
+// Group names longer than their columns push the columns apart instead of running into each other.
+for (const scn of ['binary', 'continuous']) await step(`names-${scn}`, async () => {
+  for (const off of [[], ['show_total'], ['show_events', 'show_sd']]) for (const [e, c] of [['Steroids', 'Control'], ['Intensive treatment programme', 'Usual care or placebo']]) {
+    const st = { ...S.defaultsFor(scn), scn, plot: { ...D, ...Object.fromEntries(off.map(x => [x, false])) } }; st.labels = { ...st.labels, e, c };
+    const f = await N.fitModel(S.dataFrameCode(scn, table(scn, ROWS[scn]), st), S.modelCode(scn, st)); check(`${scn}: the model`, f.ok ? '' : f.error, '');
+    for (const [k, plot_lang] of [['meta', 'en'], ['meta', 'tr'], ['revman', 'en'], ['jama', 'en'], ['light', 'en']]) {
+      const r = await draw({ ...st, plot: S.applyTheme({ ...st.plot, plot_lang }, k) }, scn), label = `${scn}, ${k} ${plot_lang}, ${e}, without ${off}`; check(`${label} is drawn`, r.ok ? '' : r.error, ''); if (!r.ok) continue; show(label, r);
+      const box = document.createElement('div'); box.innerHTML = r.value; document.body.append(box); const all = [...box.querySelectorAll('text')], at = w => all.find(t => t.textContent.trim() === w)?.getBBox(), [a, b, s] = [at(e), at(c), at('Study') || at('Source') || at('Çalışma')]; box.remove();
+      check(`${label}: the names stand apart`, [Boolean(a && b), a && b && b.x - (a.x + a.width) > 3, a && s && a.x - (s.x + s.width) > 0], [true, true, true]);
+    }
+  }
+});
 // The other plots are drawn by the same function under every theme, so only their colours may differ.
 await step('other plots', async () => {
   const BCG = [[4, 123, 11, 139, 44], [6, 306, 29, 303, 55], [3, 231, 11, 220, 42], [62, 13598, 248, 12867, 52], [33, 5069, 47, 5808, 13], [180, 1541, 372, 1451, 44]];

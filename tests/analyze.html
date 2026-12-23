@@ -205,7 +205,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     check('with the new default switched on, the pooled result stays the same', then.pooled_common, now.pooled_common);
   });
   await step('exported scripts run on their own', async () => {
-    for (const [name, scn, rows, over] of [['OR, 13 trials', 'binary', BCG, { sm: 'OR', hk: true }], ['τ² zero, Hartung-Knapp ticked', 'binary', ALIKE, { hk: true }], ['SMD', 'continuous', MEANS, { sm: 'SMD' }]]) {
+    for (const [name, scn, rows, over] of [['OR, 13 trials', 'binary', BCG, { sm: 'OR', hk: true }], ['τ² zero, Hartung-Knapp ticked', 'binary', ALIKE, { hk: true }], ['SMD', 'continuous', MEANS, { sm: 'SMD' }], ['columns left out', 'binary', BCG, { plot: { ...S.PLOT_DEFAULTS, show_total: false, show_wcol: false, show_het: false } }], ['columns left out, ggplot2', 'binary', BCG, { plot: { ...S.applyTheme(S.PLOT_DEFAULTS, 'light'), show_total: false, show_wcol: false, show_het: false } }]]) {
       const f = await fit(scn, rows, over), code = S.fullScript(scn, table(scn, rows), setup(scn, over), null);
       const r = await R(`{ e <- new.env(); f <- tempfile(); grDevices::pdf(f); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = e)); grDevices::dev.off(); c(e$m$lower.random, e$m$upper.random) }`);
       const bt = scn === 'binary' ? Math.exp : q => q;
@@ -302,8 +302,23 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     for (const k of Object.keys(S.THEMES)) { D.querySelector(`[data-theme-k="${k}"]`).click(); check(`theme ${k}`, await plot(), 'drawn'); }
     check('the panel says that the axis values are not used', [$('axis-note').hidden, $('axis-note').textContent.length > 20], [false, true]);
     D.querySelector('[data-theme-k="meta"]').click(); await plot(); type('xlim_lo', '0.1'); await plot(); check('and stops when they can be', $('axis-note').hidden, true);
-    type('extra', 'stop("no")'); await plot(); check('a plot that fails has no size under its name', [Boolean(host.querySelector('svg')), $('forest-meta').textContent], [false, '']);
+    type('extra', 'stop("no")'); await plot(); await until(() => !host.querySelector('svg') && !$('forest-meta').textContent, 20000).catch(() => {}); check('a plot that fails has no size under its name', [Boolean(host.querySelector('svg')), $('forest-meta').textContent], [false, '']);
     type('extra', ''); type('xlim_lo', ''); type('xlim_hi', ''); await plot();
+  });
+  await step('choosing the data shown', async () => {
+    const host = $('forest-host'), read = () => W5.map(w => [...host.querySelectorAll('text')].map(e => e.textContent).join(' ').includes(w));
+    // the plot follows a moment later, so wait for what it should show; if it never does, say what it shows
+    const plot = async want => { await wait(700); await until(() => !host.closest('.plate').classList.contains('stale') && JSON.stringify(read()) === JSON.stringify(want), 20000).catch(() => {}); return read(); };
+    const boxes = () => [...D.querySelectorAll('#data-choices input')].map(e => e.dataset.k), theme = k => D.querySelector(`[data-theme-k="${k}"]`).click(), all = [true, true, true, true, true], left = [false, false, true, false, true], W5 = ['Events', 'Weight', '95% CI', 'Heterogeneity', 'overall effect'];
+    await tab('summary'); await choose('binary', 'RR'); await show(BCG); await tab('forest'); theme('meta');
+    check('the choices for events', boxes(), ['show_events', 'show_total', 'show_effect', 'show_wcol', 'show_het', 'test_overall']);
+    check('everything is shown at first', [await plot(all), [...D.querySelectorAll('#data-choices input')].every(e => e.checked)], [[true, true, true, true, true], true]);
+    $('p-show_events').click(); $('p-show_wcol').click(); $('p-show_het').click();
+    check('what is not ticked is gone', await plot(left), left);
+    for (const k of ['revman', 'jama', 'light', 'meta']) { theme(k); check(`and stays gone under ${k}`, [await plot(left), $('p-show_events').checked], [left, false]); }
+    await choose('continuous', 'MD'); check('the choices follow the data', boxes(), ['show_total', 'show_events', 'show_sd', 'show_effect', 'show_wcol', 'show_het', 'test_overall']);
+    $('b-col-sub').click(); await wait(300); check('and the subgroups', boxes().includes('show_subtest'), true); $('b-col-sub').click(); await wait(300); check('which can go again', boxes().includes('show_subtest'), false);
+    await choose('binary', 'RR'); await show(BCG); await tab('forest'); D.querySelector('[data-reset="data"]').click(); check('Reset shows all of it again', [await plot(all), $('p-show_events').checked], [[true, true, true, true, true], true]);
   });
   skip = part && part !== 2;
   // More analyses: every setting changes the plot, and none stops R.

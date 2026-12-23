@@ -279,6 +279,7 @@ export const PLOT_DEFAULTS = {
   col_diamond: '#bebebe', col_diamond_lines: '#000000', col_predict: '#ff0000',
   lwd: 1, xlim_lo: '', xlim_hi: '', at: '', ref: '',
   digits: 2, digits_pval: 4, show_weights: true, show_het: true, test_overall: true,
+  show_events: true, show_total: true, show_sd: true, show_effect: true, show_wcol: true, show_subtest: true,
   sort: 'entered', extra: '',
   funnel_contour: false, funnel_studlab: false, funnel_col: '#1b1d22', funnel_pch: 21, funnel_cex: 1.2,
   export_dpi: 300, export_scale: 1,
@@ -425,7 +426,22 @@ const PT = {
 const plotText = p => PT[p?.plot_lang] || null;
 const PROP = new Set(['PLOGIT', 'PFT', 'PAS', 'PLN', 'PRAW']);
 // The columns forest() draws for each data type and layout (checked against meta in tests).
+// Which data the forest plot can show: its columns and the lines under it, for the "Data shown" settings.
+const ONE_GROUP = ['proportion', 'mean'];
+export function dataChoices(scn, st) {
+  const means = [['show_total', 'Total'], ['show_events', 'Mean'], ['show_sd', 'SD']], counts = [['show_events', 'Events'], ['show_total', 'Total']];
+  const raw = { binary: counts, proportion: counts, continuous: means, mean: means, generic: [['show_events', 'Effect as entered'], ['show_sd', 'Standard error']] }[scn] || [];
+  return {
+    columns: [...raw, ['show_effect', 'Effect and confidence interval'], ...(scn === 'proportion' && st.method === 'GLMM' ? [] : [['show_wcol', 'Weight']])],
+    lines: [['show_het', 'Heterogeneity line'], ...(ONE_GROUP.includes(scn) ? [] : [['test_overall', 'Test for overall effect']]), ...(st.use_sub ? [['show_subtest', 'Test for subgroup differences']] : [])],
+  };
+}
+const COLUMN_OF = [['show_events', /^(event|mean|TE)/, 'events'], ['show_sd', /^(sd|seTE)/, 'sd'], ['show_total', /^n(\.|$)/, 'total'], ['show_effect', /^(effect|ci$)/, 'effect'], ['show_wcol', /^w\./, 'weight']];
 export function forestCols(scn, st) {
+  const cols = everyCol(scn, st), stays = c => !COLUMN_OF.some(([k, re]) => st.plot?.[k] === false && re.test(c));
+  return { left: cols.left.filter(stays), right: cols.right.filter(stays) };
+}
+function everyCol(scn, st) {
   const lay = st.plot?.layout || 'meta';
   const data = { binary: ['event.e', 'n.e', 'event.c', 'n.c'], continuous: ['n.e', 'mean.e', 'sd.e', 'n.c', 'mean.c', 'sd.c'], proportion: ['event.e', 'n.e'], mean: ['n.e', 'mean.e', 'sd.e'], generic: ['TE', 'seTE'] }[scn];
   const rev = { continuous: ['mean.e', 'sd.e', 'n.e', 'mean.c', 'sd.c', 'n.c'], mean: ['mean.e', 'sd.e', 'n.e'] }[scn] || data;
@@ -437,8 +453,27 @@ export function forestCols(scn, st) {
 const rVec = labs => (labs.some(x => x != null) ? `c(${labs.map(x => (x == null ? 'NA' : rStr(x))).join(', ')})` : null);
 // The effect in JAMA's words, such as "MD (95% CI)".
 const jamaEffect = st => { const L = plotText(st.plot), sm = st.sm; return `${PROP.has(sm) ? L?.prop || 'Proportion' : ['MRAW', 'MLN'].includes(sm) ? L?.mean || 'Mean' : sm} (${L?.ci || '95% CI'})`; };
+// forest() does not make room for a group name longer than its columns: it runs into the next name. Spaces before the first
+// heading under it do. (Widths in ems.) Gives each column whose heading changes its new one.
+function roomForNames(scn, st, cols, lab) {
+  const em = s => [...s].reduce((n, c) => n + (/[A-ZÇĞİÖŞÜMWmw%]/.test(c) ? 0.75 : /[ .,;:()|Iil'-]/.test(c) ? 0.29 : 0.56), 0) * 1.07, out = {}, L = plotText(st.plot);
+  if (!SCENARIOS[scn].arms) return out;
+  for (const g of ['e', 'c']) {
+    const own = cols.filter(c => c.endsWith(`.${g}`)); if (!own.length) continue;
+    const name = st.labels?.[g] || L?.[g === 'e' ? 'exp' : 'ctrl'] || (g === 'e' ? 'Experimental' : 'Control'), head = c => lab(c) || { event: 'Events', n: 'Total', mean: 'Mean', sd: 'SD' }[c.split('.')[0]];
+    const short = em(name) + 0.7 - own.reduce((n, c) => n + em(head(c)), 0) - 0.45 * (own.length - 1);
+    if (short > 0) out[own[0]] = ' '.repeat(Math.ceil(short / 0.25)) + head(own[0]);
+  }
+  return out;
+}
+const ownCols = p => /\b(left|right)(cols|labs)\b/.test(p.extra || '');
 function forestLangArgs(scn, st) {
-  const p = st.plot, L = plotText(p); if (!L) return [];
+  const p = st.plot, L = plotText(p);
+  if (!L) {   // English: meta's own words, but room for long group names, and "Mean" for its code MRAW
+    if (ownCols(p)) return [];
+    const { left, right } = forestCols(scn, st), room = roomForNames(scn, st, left, () => null), named = c => room[c] ?? (scn !== 'mean' ? null : c === 'effect' ? 'Mean' : c === 'effect.ci' && p.layout === 'JAMA' ? jamaEffect(st) : null);
+    return [['left', left], ['right', right]].map(([side, cols]) => [side, rVec(cols.map(named))]).filter(x => x[1]).map(([side, v]) => `${side}labs = ${v}`);
+  }
   const a = [], lay = p.layout, both = st.common && st.random, sm = st.sm;
   const smName = PROP.has(sm) ? L.prop : L.sm[sm];
   const abbr = PROP.has(sm) ? L.prop : (['MRAW', 'MLN'].includes(sm) ? L.mean : sm);
@@ -458,9 +493,9 @@ function forestLangArgs(scn, st) {
     return null;
   };
   // Your own leftcols / rightcols in the extra arguments win: labels would no longer line up.
-  if (!/\b(left|right)(cols|labs)\b/.test(p.extra || '')) {
-    const { left, right } = forestCols(scn, st);
-    const l = rVec(left.map(lab)), r = rVec(right.map(lab));
+  if (!ownCols(p)) {
+    const { left, right } = forestCols(scn, st), room = roomForNames(scn, st, left, lab);
+    const l = rVec(left.map(c => room[c] ?? lab(c))), r = rVec(right.map(lab));
     if (l) a.push(`leftlabs = ${l}`);
     if (r) a.push(`rightlabs = ${r}`);
   }
@@ -587,6 +622,8 @@ export function panelCode(st, title = st.labels?.xlab, table = false) {
   if (!p.show_weights) a.push('by_weight = FALSE');
   if (!p.show_het) a.push('het = FALSE');
   if (!p.test_overall) a.push('test = FALSE');
+  if (p.show_subtest === false && st.use_sub) a.push('test_sub = FALSE');
+  const hide = COLUMN_OF.filter(([k]) => p[k] === false).map(x => x[2]); if (table && hide.length) a.push(`hide = ${rVec(hide)}`);
   const pg = pageOf(p); if (pg) a.push(`paper = ${rStr(pg.paper)}`, `ink = ${rStr(pg.ink)}`, `mute = ${rStr(pg.mute)}`);
   if (p.plain) a.push('plain = TRUE');
   if (L) a.push(`words = list(${Object.entries({ random: 'random', common: 'common', predict: 'predict', ci: 'ci', subgroups: 'subgroups', ...(table ? TABLE_WORDS : {}) }).map(([k, l]) => `${k} = ${rStr(L[l])}`).join(', ')})`);
@@ -597,8 +634,14 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   const p = st.plot, d = PLOT_DEFAULTS, a = [obj], ax = axisOf(p, st.sm);
   const set = (k, code) => { if (p[k] !== d[k] && p[k] !== '' && p[k] != null) a.push(code); };
   if (p.layout !== 'meta') a.push(`layout = ${rStr(p.layout)}`);
-  // Every layout shows the same data. JAMA's own has only the names and the results, no tau2, and p values such as .17.
-  if (p.layout === 'JAMA' && obj === 'm' && scn && !/\b(left|right)(cols|labs)\b/.test(p.extra || '')) a.push(`leftcols = ${rVec(forestCols(scn, st).left.map(c => (['proportion', 'mean'].includes(scn) ? c.replace(/\.e$/, '') : c)))}`);
+  // Every layout shows the same data, but for the columns you leave out. JAMA's own has only the names and the results, no
+  // tau2, and p values such as .17.
+  if (obj === 'm' && scn && (p.layout === 'JAMA' || COLUMN_OF.some(([k]) => p[k] === false)) && !ownCols(p)) {
+    const { left, right } = forestCols(scn, st), name = c => (ONE_GROUP.includes(scn) ? c.replace(/\.e$/, '') : c);
+    a.push(`leftcols = ${rVec(left.map(name))}`); if (p.layout === 'meta') a.push(`rightcols = ${rVec(right) || 'FALSE'}`);
+    // The group names stand over the last column each group still has.
+    for (const g of ['e', 'c']) { const on = left.filter(c => c.endsWith(`.${g}`)).pop(); if (on && !ONE_GROUP.includes(scn) && COLUMN_OF.some(([k]) => p[k] === false)) a.push(`label.${g}.attach = ${rStr(on)}`); }
+  }
   // Settings you typed under "Extra arguments" win over the ones added here.
   const jama = p.layout === 'JAMA' && obj === 'm', typed = k => new RegExp(`\\b${k.replace('.', '\\.')}\\s*=`).test(p.extra || '');
   const add = (k, code) => { if (obj === 'm' && scn && !typed(k)) a.push(code); };
@@ -637,11 +680,16 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   add('colgap.forest', `colgap.forest = "${+(+p.colgap + 0.4).toFixed(2)}cm"`);
   if (jama) { add('just', 'just = "right"'); add('print.tau2', 'print.tau2 = TRUE'); add('JAMA.pval', 'JAMA.pval = FALSE'); add('zero.pval', 'zero.pval = TRUE'); }
   if (jama && st.prediction && st.random) add('calcwidth.predict', 'calcwidth.predict = TRUE');
-  // Narrow tables: the heterogeneity line goes below the axis, not into it. (meta itself does this for ready-made effects.)
-  if ((scn === 'proportion' || (scn === 'generic' && p.layout === 'RevMan5')) && !jama && p.show_het) add('addrows.below.overall', `addrows.below.overall = ${st.labels?.xlab ? 3 : 2}`);
+  // With few columns, such as after leaving some out, the table is narrower than these lines: they go below the axis.
+  // With a line under each subgroup too, the names get the room it needs. (Widths in letters, a little on the safe side.)
+  const WIDE = { event: 7, n: 6, mean: 7, sd: 6, TE: 8, seTE: 9, effect: 20, w: 8 };
+  const narrow = obj === 'm' && scn && 20 + forestCols(scn, st).left.slice(1).reduce((n, c) => n + (WIDE[c.split('.')[0]] || 7), 0) < ({ RevMan5: 74, JAMA: 54 }[p.layout] || 44);
+  if (narrow && st.use_sub && p.show_het) add('calcwidth.hetstat', 'calcwidth.hetstat = TRUE');
+  if (narrow && !jama && (p.show_het || p.test_overall || (st.use_sub && p.show_subtest !== false))) add('addrows.below.overall', `addrows.below.overall = ${st.labels?.xlab ? 3 : 2}`);
   if (!p.show_weights && obj === 'm') a.push(st.random && !st.common ? 'weight.study = "same"' : 'weight.study = "same"');
   if (!p.show_het) a.push('hetstat = FALSE');
   if (p.test_overall) a.push('test.overall = TRUE');
+  if (p.show_subtest === false && st.use_sub && obj === 'm') a.push('test.subgroup = FALSE');
   if (obj === 'm' && scn) a.push(...forestLangArgs(scn, st));
   if (p.extra && p.extra.trim()) a.push(p.extra.trim().replace(/^,|,$/g, ''));
   return onPage(p, `forest(${a.join(',\n       ')})`);

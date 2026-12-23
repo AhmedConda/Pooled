@@ -5,12 +5,13 @@
 #   paper, ink, mute: the page, the words, and the axis and small print; left out, black on white.
 #   plain: thin intervals without end caps, and names that are not bold.
 #   table: the columns forest() of the meta package draws (events, totals, means, weights) and its lines under the plot,
-#   instead of one column of results.
+#   instead of one column of results. hide: columns to leave out, from events (or means, or effects as entered), sd, total, effect, weight.
+#   het, test, test_sub: the lines about heterogeneity, the overall effect and the difference between subgroups.
 #   width: the plotting area in cm. The size of the whole figure is in attr(p, "forest").
 forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NULL, breaks = NULL, ref = NULL,
-                         order = NULL, show_xlab = TRUE, het = TRUE, test = TRUE, by_weight = TRUE,
+                         order = NULL, show_xlab = TRUE, het = TRUE, test = TRUE, test_sub = TRUE, by_weight = TRUE,
                          digits = 2, digits_p = 4, base_size = 11, font = "", square = 1, line = 1, spacing = 1,
-                         width = if (table) 8 else 10.5, table = FALSE, col_study = "#1B3A5C", col_line = col_study, col_pooled = "#A62626",
+                         width = if (table) 8 else 10.5, table = FALSE, hide = character(0), col_study = "#1B3A5C", col_line = col_study, col_pooled = "#A62626",
                          col_predict = col_pooled, paper = "white", ink = NULL, mute = NULL, plain = FALSE, words = list()) {
   force(width); args <- as.list(environment())
   tone <- function(given, usual) if (is.null(given)) usual else given
@@ -125,7 +126,7 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
     if (test && !one_group && isTRUE(is.finite(pval[1]))) paste0("; ", p_text(pval[1])),
     if (het && isTRUE(is.finite(m$I2[1]))) sprintf(" | I\u00b2 = %.1f%%, \u03c4\u00b2 = %s", 100 * m$I2[1], formatC(m$tau2[1], format = "f", digits = 3)))
   p_sub <- if (rnd) m$pval.Q.b.random else m$pval.Q.b.common
-  caption <- if (test && !is.null(m$subgroup) && isTRUE(is.finite(p_sub[1]))) paste0(say$subgroups, ": ", p_text(p_sub[1]))
+  caption <- if (test_sub && !is.null(m$subgroup) && isTRUE(is.finite(p_sub[1]))) paste0(say$subgroups, ": ", p_text(p_sub[1]))
   # Under a table: the same lines as forest() of the meta package writes.
   models <- c("common", "random")[c(isTRUE(m$common[1]), rnd)]
   foot <- if (table) c(
@@ -134,7 +135,7 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
       stat <- m[[paste0("statistic.", k)]][1]; pv <- m[[paste0("pval.", k)]][1]; if (!isTRUE(is.finite(stat)) || !isTRUE(is.finite(pv))) return(NULL)
       t <- if (k == "random" && !identical(as.character(m$method.random.ci[1]), "classic")) "t" else "z"
       paste0(say[[if (length(models) == 2) paste0("overall_", k) else "overall"]], t, " = ", fixed(stat, 2), " (", p_text(pv), ")") })),
-    if (!is.null(m$subgroup)) unlist(lapply(models, function(k) {
+    if (test_sub && !is.null(m$subgroup)) unlist(lapply(models, function(k) {
       q <- m[[paste0("Q.b.", k)]][1]; pv <- m[[paste0("pval.Q.b.", k)]][1]; if (!isTRUE(is.finite(q)) || !isTRUE(is.finite(pv))) return(NULL)
       df <- m[[paste0("df.Q.b.", k)]]; if (is.null(df)) df <- m$df.Q.b
       paste0(say$subgroups, if (length(models) == 2) sub("^.*?( ?\\([^)]*\\)).*$", "\\1", say[[paste0("overall_", k)]]), ": \u03c7\u00b2 = ", fixed(q, 2), ", df = ", df[1], " (", p_text(pv), ")") })))
@@ -176,27 +177,30 @@ forest_panel <- function(m, title = NULL, xlab = NULL, measure = NULL, xlim = NU
       else if (inherits(m, "metaprop")) list(column(say$events, whole(m$event)), n_col(m$n))
       else if (inherits(m, "metamean")) list(n_col(m$n), column(say$mean, dec(m$mean, 2)), column(say$sd, dec(m$sd, digits)))
       else { te <- if (ratio) paste0("ln", sm) else sm; list(column(te, dec(m$TE, 4)), column(paste0("SE(", te, ")"), dec(m$seTE, 4))) }
+    kind <- if (inherits(m, "metabin")) c("events", "total", "events", "total") else if (inherits(m, "metacont")) rep(c("total", "events", "sd"), 2)
+      else if (inherits(m, "metaprop")) c("events", "total") else if (inherits(m, "metamean")) c("total", "events", "sd") else c("events", "sd")
+    cols <- cols[!kind %in% hide]
     n_left <- length(cols)
     shown <- !is.na(d$est); span <- is.finite(d$lower) & is.finite(d$upper)
-    cols <- c(cols, list(list(name = measure, text = ifelse(shown, num(d$est), ""), group = ""),
+    if (!"effect" %in% hide) cols <- c(cols, list(list(name = measure, text = ifelse(shown, num(d$est), ""), group = ""),
                          list(name = say$ci, text = ifelse(span, paste0("[", num(d$lower), "; ", num(d$upper), "]"), ""), group = "")))
-    for (k in models) {
+    if (!"weight" %in% hide) for (k in models) {
       weight <- m[[paste0("w.", k)]]; if (is.null(weight) || all(is.na(weight)) || base::sum(weight, na.rm = TRUE) == 0) next
       weight <- 100 * weight / base::sum(weight, na.rm = TRUE); out <- rep("", nrow(d)); s <- !is.na(d$i); out[s] <- sprintf("%.1f%%", weight[d$i[s]])
       for (r in which(d$who == k)) out[r] <- sprintf("%.1f%%", base::sum(weight[studies_in(d$g[r])], na.rm = TRUE))
       cols <- c(cols, list(list(name = say[[if (length(models) == 2) paste0("weight_", k) else "weight"]], text = out, group = "")))
     }
     names2 <- lapply(cols, function(z) { x <- strsplit(z$name, "\n", fixed = TRUE)[[1]]; if (length(x) > 1) x[1:2] else c("", x) })
-    group <- vapply(cols, function(z) z$group, ""); heads <- if (any(nzchar(group)) || any(vapply(names2, function(x) nzchar(x[1]), NA))) 2 else 1
+    group <- vapply(cols, function(z) z$group, ""); heads <- if (any(nzchar(group)) || any(vapply(names2, function(x) nzchar(x[1]), NA))) 2 else 1; on_left <- seq_along(cols) <= n_left
     space <- 0.17 * base_size / 11
     wide <- vapply(seq_along(cols), function(j) max(inches(c(cols[[j]]$text, names2[[j]]), pt, TRUE)), 0) + space
     # a group name can be wider than its columns; and a line of words under a subgroup wider than all of them
     for (g in unique(group[nzchar(group)])) { j <- which(group == g); wide[j[1]] <- wide[j[1]] + max(0, inches(g, pt, TRUE) + space - base::sum(wide[j])) }
     note <- d$type == "note"
-    name_wide <- max(inches(c(d$label[!note], say$study), pt, TRUE)); left_cols <- seq_len(n_left)
-    left <- 0.1 + max(name_wide + base::sum(wide[left_cols]), if (any(note)) inches(d$label[note], small, FALSE)) + space
-    right <- 0.05 + base::sum(wide[-left_cols]) + 0.1
-    ends <- c(-space - rev(cumsum(rev(c(wide[left_cols][-1], 0)))), 0.05 + cumsum(wide[-left_cols]))
+    name_wide <- max(inches(c(d$label[!note], say$study), pt, TRUE))
+    left <- 0.1 + max(name_wide + base::sum(wide[on_left]), if (any(note)) inches(d$label[note], small, FALSE)) + space
+    right <- 0.05 + base::sum(wide[!on_left]) + 0.1
+    ends <- c(if (n_left) -space - rev(cumsum(rev(c(wide[on_left][-1], 0)))), 0.05 + cumsum(wide[!on_left]))
     total <- nrow(d) + heads + 0.2; dark <- tone(ink, "grey15")
     put <- function(label, y, x, just, bold = FALSE, colour = dark, size = pt, base = unit_y(y)) if (any(keep <- nzchar(label))) grid::textGrob(
       label[keep], x = grid::unit(if (x > 0) 1 else 0, "npc") + grid::unit(x, "inches"), y = base[keep], just = c(just, "centre"),

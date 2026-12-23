@@ -825,10 +825,6 @@ en: Axis
 tr: Eksen
 ar: المحور
 
-en: Numbers and statistics
-tr: Sayılar ve istatistikler
-ar: الأرقام والإحصاءات
-
 en: Advanced
 tr: Gelişmiş
 ar: متقدّم
@@ -1048,6 +1044,30 @@ ar: المسافة بين الأعمدة
 en: p value decimals
 tr: p değeri ondalık basamakları
 ar: المنازل العشرية للقيمة p
+
+en: Data shown
+tr: Gösterilen veriler
+ar: البيانات المعروضة
+
+en: Columns
+tr: Sütunlar
+ar: الأعمدة
+
+en: Lines under the plot
+tr: Grafiğin altındaki satırlar
+ar: الأسطر أسفل المخطط
+
+en: Effect and confidence interval
+tr: Etki ve güven aralığı
+ar: التأثير وفترة الثقة
+
+en: Effect as entered
+tr: Girildiği gibi etki
+ar: التأثير كما أُدخل
+
+en: Test for subgroup differences
+tr: Alt gruplar arasındaki fark testi
+ar: اختبار الفرق بين المجموعات الفرعية
 
 en: Heterogeneity line
 tr: Heterojenlik satırı

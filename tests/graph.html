@@ -253,6 +253,7 @@ await step('a new figure', async () => {
   full = true; toasts.length = 0; set('[data-name]', 'The first one, changed'); add(await png('bar')); await until('says it cannot be saved', () => toasts.length); await sleep(60); check('nothing is lost when the browser is full', $('[data-name]').value, 'The first one, changed'); full = false;
   add(await png('bar')); await until('the next figure opens', () => $('[data-name]')?.value === 'Figure 2'); check('from the first step', $('[data-step][aria-current]').dataset.step, 'plot'); set('[data-o="kind"]', 'bar'); await sleep(350); act('back'); await until('both are listed', () => $$('.gr-list li').length === 2); check('with their names', $$('.gr-list b').map(b => b.textContent).sort(), ['Figure 2', 'The first one, changed']); check('the first keeps its marks', [...kept.m.values()].find(r => r.name.startsWith('The')).f.y.length, 2);
   act('alone'); act('new'); check('beside your own curve too', $('.gr-new').hidden, false); add(await png('line')); await until('opens from there', () => $('.gr-stage'));
+  await sleep(350); act('back'); await until('a picture is kept before anything is marked in it', () => $$('.gr-list li').length === 3);
 });
 await step('correcting', async () => {
   await setup('line', { kind: 'xy', err: 'sd' }); act('to-points'); const p = FIG.line.points[2]; set('[data-now="time"]', '12 h'); click(at(p.at.m.x, p.at.m.y + 9)); const y0 = $('.gr-dot.on').style.top; for (let i = 0; i < 8; i++) key('ArrowUp'); check('arrow keys move the last point', $('.gr-dot.on').style.top !== y0, true);

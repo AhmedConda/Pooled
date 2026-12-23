@@ -82,7 +82,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
       if (!PICTURE.test(file.type)) throw new Error('kind');
       const figure = G.empty(); figure.name = file.name && !/^image\.\w+$/i.test(file.name) ? file.name.replace(/\.\w+$/, '').slice(0, 200) : t('Pasted figure');
       try { const arms = (await table.read())?.arms; if (arms?.length) figure.groups = arms.map(a => ({ name: a.name, n: '' })); } catch { /* the usual two groups will do */ }
-      await use(file, figure, fresh());
+      await use(file, figure, fresh()); later();   // kept before anything is marked, too
     } catch (e) { problem = e.message === 'file' || e instanceof SyntaxError ? 'This is not a figure saved by Pooled.' : 'This file could not be opened as a picture. Use a PNG or JPEG, or take a screenshot of the figure and paste it.'; if (f || alone) { toast(t(problem)); problem = ''; } else drawStart(); }
   }
   async function reopen(key) {

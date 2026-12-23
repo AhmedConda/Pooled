@@ -102,7 +102,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 - **Theme › ggplot2 navy and red** (or **Layout › ggplot2** with your own colours) draws the forest plot with ggplot2 instead of `meta`'s `forest()`. All numbers still come from the `meta` result, and the exported R script holds the function that draws it.
 - **Axis:** worked out from the results. A very wide interval does not set the scale; it ends in an arrow and its numbers are given in full. *Axis from / to* and *Tick marks* override this.
-- **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it.
+- **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it. Each panel shows the same data as its plot alone: the columns, the decimals, the lines under it, and what you leave out under *Data shown*.
 - **To change the drawing itself**, edit `tools/ggforest/ggforest.R` (plain R, works on its own with `meta` and `ggplot2`), then run `py -3 tools/ggforest/build.py`.
 
 ## Hazard ratios from what a paper reports
@@ -123,6 +123,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 ## Reading numbers off a graph
 
 - **Convert › From a graph:** open or paste a picture, say what the error bars show, mark two numbers on the axis, then click the points. Figures stay in the browser; *Save to a file* makes a copy another reviewer can open, clicks included.
+- **Labels and values:** each group has a letter and each of its readings a number, counted along the graph (`readings` in `graph.js`): A1, A2, B1. *Names and values*, beside the figure, shows the value of every point as soon as it is clicked, and is where the groups are named.
+- **Magnifier:** 5, 10, 15 or 20 times the figure as it is on the screen, with a centre in any colour. Kept in this browser (`pooled.magnifier`).
 - **What it reads:** points or lines, bars and box plots, with an upright or level axis, plain or log. *The picture is tilted* corrects a crooked scan.
 - **SD:** from bars that show an SD, SE or 95% CI, or from a median with its IQR (Luo 2018 and Wan 2014) or a box plot. If the paper does not say what the bars show, there is no SD.
 - **How exact:** in the tests, clicks on whole pixels give means within 1% of the true values. Error bars are short, so an SD read from them is less exact.

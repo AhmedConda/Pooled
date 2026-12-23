@@ -72,7 +72,7 @@ const TOOLS = {
   data: {
     title: 'Entering your data', scn: 'binary', steps: [
       { el: '#inputs .table-wrap', cap: 'One row per study. Type the numbers, or copy the cells in Excel, click the first cell here and paste.' },
-      { el: '#inputs .card-h .tools', cap: 'Upload CSV reads your file. Download gives you a file with the right columns, filled with the example, for you to type over.' },
+      { el: '#inputs .card-h .tools', cap: 'Upload CSV reads your file. Download saves the studies in the table. If the table is empty, you get the example, with the right columns for you to type over.' },
       { el: '#inputs .row-tools', cap: 'Undo takes back your last change, even a cleared table. The two column buttons add a column for subgroup analysis or meta-regression.' },
       { el: '#checks', cap: 'Pooled checks the numbers as you type. If something is wrong, it names the study here and marks the cell.' },
       { el: '#card-labels', open: true, cap: 'Name the two groups and the outcome. Pooled uses these words in the plots and in its explanations.' },
@@ -245,7 +245,7 @@ const CONVERT = {
       { el: part('.gr-steps'), wait: part('.gr-steps'), cap: 'Open a picture of the figure, or paste a screenshot. Then there are three steps: say what kind of plot it is, set the axis, and click the points.' },
       { el: part('.gr-side'), wait: part('.gr-side'), do: () => press('[data-step="axis"]'), cap: 'For the axis, click two marks on it and type their values. Here they are 0 and 30.' },
       { el: part('.gr-fig'), wait: part('.gr-pic'), do: () => tapGraph(3), cap: 'Now click a point and then the ends of its error bar. The line above the picture always says what to click next.' },
-      { el: part('.gr-side'), wait: part('.gr-side'), do: () => tapGraph(6), cap: 'Choose the group and the time point here. If a click was not exact, drag the point or move it with the arrow keys.' },
+      { el: part('.gr-side'), wait: part('.gr-side'), do: () => tapGraph(6), cap: 'Choose the group and the time point here. Below are the names, which you can change, and the value of each point. To correct a click, drag the point or use the arrow keys.' },
       { el: part('.gr-out table'), wait: part('.gr-out table'), do: () => tapGraph(6), cap: 'The clicks become a mean and an SD. The error bars in this figure are standard errors, so Pooled turns them into SDs with the n of each group.' },
       { el: part('.gr-send'), wait: part('.gr-send'), do: () => tapGraph(6), cap: 'Name the study and the outcome, and add the numbers to your extraction table. The figure is kept as their source.' },
     ],

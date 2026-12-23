@@ -640,12 +640,16 @@ $('f-csv').addEventListener('change', async e => {
   if (!tb.length) { toast(t('That file looks empty')); return; }
   pushHistory(); st.data[st.scn] = []; fillFrom(tb, 0, 0);
 });
-$('b-template').addEventListener('click', () => {
+// Download saves the studies in the table, in columns that Upload CSV reads back. An empty table gives the example, to type over.
+$('b-template').addEventListener('click', async () => {
   const S = SCENARIOS[st.scn], cols = COLS(), ex = EXTRA_EXAMPLE[st.scn];
   const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
   const extra = (r, i) => cols.slice(S.cols.length).map(c => ex?.[c.key]?.[i] ?? '');
-  const csv = [cols.map(c => c.key).join(','), ...S.example.rows.map((r, i) => [...r, ...extra(r, i)].map(q).join(','))].join('\n') + '\n';
-  saveFile(`pooled-template-${st.scn}.csv`, csv, 'text/csv');
+  const mine = rows().filter(r => !isBlank([r], cols)).map(r => cols.map(c => r[c.key] ?? ''));
+  const list = mine.length ? mine : S.example.rows.map((r, i) => [...r, ...extra(r, i)]);
+  const csv = `\ufeff${[cols.map(c => c.key), ...list].map(r => r.map(q).join(',')).join('\n')}\n`;   // the mark at the start makes Excel read ş and ع correctly
+  await saveFile(`pooled-${mine.length ? 'data' : 'example'}-${st.scn}.csv`, csv, 'text/csv');
+  if (!mine.length) toast(t('The table is empty, so the file holds the example.'));
 });
 
 // ---- save and open a whole analysis (one data type: table, model, labels and plot settings)
@@ -1736,7 +1740,7 @@ const txt = (k, label, ph = '') => `<label class="f"><span>${t(label)}</span><in
 const sel = (k, label, pairs) => `<label class="f"><span>${t(label)}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
 const hint = s => `<p class="hint" style="margin:0">${t(s)}</p>`;
 // Under the axis settings: says when some of them cannot be drawn and are left out.
-const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
+const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', proportion: 'A proportion lies between 0 and 1, so axis values outside that are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
 const axisNote = pre => { const u = axisOf(st.plot, cur().sm, pre).unused; return u ? t(AXIS_NOTE[u]) : ''; };
 const axisHint = pre => `<p class="hint" id="${pre}axis-note" style="margin:0"${axisNote(pre) ? '' : ' hidden'}>${axisNote(pre)}</p>`;
 function refreshAxisNotes() { for (const pre of ['', 'loo_', 'cum_']) { const e = $(`${pre}axis-note`); if (e) { e.textContent = axisNote(pre); e.hidden = !e.textContent; } } }

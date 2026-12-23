@@ -74,6 +74,22 @@ export const complete = (f, item) => parts(f, item).every(k => item.p[k]);
 // Finished readings that share a group and a time point: the table could not tell them apart.
 export function twice(f) { const key = i => `${i.g}/${same(i.time)}`, l = f.items.map((x, i) => [x, i]).filter(([x]) => complete(f, x)); return l.filter(([x, i]) => l.some(([y, j]) => j !== i && key(y) === key(x))).map(([, i]) => i); }
 
+// ---- the order of the readings, and what each place is worth
+// A letter for each group and a number for each of its readings, counted along the graph: A1, A2, B1.
+export const letter = i => (i > 25 ? letter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26);
+// Enough decimals that rounding stays well under a pixel, and no more.
+const digits = per => Math.min(8, Math.max(0, Math.ceil(-Math.log10(per / 2)))), fix = (x, d) => String(Number(x.toFixed(d)));
+// → [{ i: its index in f.items, item, label, spots: [{ key, value }], x }], by group and then by place. A value is null until its place is clicked and the axis is set.
+export function readings(f) {
+  const s = scales(f), [a, b] = f.y, level = placed(a) && placed(b) && Math.abs(b.x - a.x) > Math.abs(b.y - a.y), along = level ? 'y' : 'x', count = [];
+  const mid = i => i.p.m && f.kind !== 'box' ? i.p.m : i.p.med && f.kind === 'box' ? i.p.med : parts(f, i).map(k => i.p[k]).find(Boolean);
+  const read = (axis, p, d) => { if (!axis || axis.error || !p) return null; const v = axis.value(p); return Number.isFinite(v) ? fix(v, d(axis.per(p))) : null; };
+  return f.items.map((item, i) => ({ i, item, at: mid(item)?.[along] ?? Infinity })).sort((p, q) => p.item.g - q.item.g || (p.at === q.at ? 0 : p.at - q.at) || p.i - q.i).map(({ i, item }) => {
+    const n = count[item.g] = (count[item.g] || 0) + 1;
+    return { i, item, label: `${letter(item.g)}${n}`, spots: parts(f, item).map(key => ({ key, value: read(s.y, item.p[key], digits) })), x: read(s.x, mid(item), per => Math.max(0, Math.ceil(-Math.log10(per)))) };
+  });
+}
+
 // ---- a reading as numbers
 // → { m, hi, lo | min … max, half, x, mean, sd, by, need: 'n' | 'err' | null, error, flags: [{ code, text }], show }
 export function measure(f, item) {
@@ -107,8 +123,7 @@ export function measure(f, item) {
       }
     }
   }
-  // Enough decimals that rounding stays well under a pixel, and no more; a small SD keeps two figures.
-  const d = Math.min(8, Math.max(0, Math.ceil(-Math.log10(per / 2)))), fix = (x, d) => String(Number(x.toFixed(d)));
+  const d = digits(per);   // a small SD keeps two figures
   for (const k of [...keys, 'mean', 'half']) if (Number.isFinite(out[k])) out.show[k] = fix(out[k], d);
   if (Number.isFinite(out.sd)) out.show.sd = fix(out.sd, out.sd > 0 ? Math.min(8, Math.max(d, 1 - Math.floor(Math.log10(out.sd)))) : d);
   if (s.x) out.show.x = fix(out.x, Math.max(0, Math.ceil(-Math.log10(s.x.per(mid)))));
@@ -131,7 +146,7 @@ export function toCSV(f, t) {
   if (f.kind === 'km') return curvesCSV(f, t);
   const q = v => { const s = typeof v === 'string' && /^[=+@\t-]/.test(v) && !Number.isFinite(Number(v)) ? `'${v}` : String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const shows = { sd: 'SD', se: 'SE', ci: '95% CI', iqr: 'IQR', unsure: 'not stated', none: '' };
-  return [['group', 'time', 'x', 'middle', 'lower', 'upper', 'min', 'max', 'n', 'mean', 'sd', 'error_bars'], ...f.items.map(i => { const { show: s } = measure(f, i), g = f.groups[i.g]; return [t(g.name), i.time, s.x, s.m ?? s.med, s.lo ?? s.q1, s.hi ?? s.q3, s.min, s.max, g.n, s.mean, s.sd, f.kind === 'box' ? 'box plot' : i.skip ? '' : t(shows[f.err])]; })].map(r => r.map(q).join(',')).join('\n') + '\n';
+  return [['point', 'group', 'time', 'x', 'middle', 'lower', 'upper', 'min', 'max', 'n', 'mean', 'sd', 'error_bars'], ...readings(f).map(({ item: i, label }) => { const { show: s } = measure(f, i), g = f.groups[i.g]; return [label, t(g.name), i.time, s.x, s.m ?? s.med, s.lo ?? s.q1, s.hi ?? s.q3, s.min, s.max, g.n, s.mean, s.sd, f.kind === 'box' ? 'box plot' : i.skip ? '' : t(shows[f.err])]; })].map(r => r.map(q).join(',')).join('\n') + '\n';
 }
 
 // ---- survival curves

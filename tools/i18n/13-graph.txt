@@ -825,3 +825,85 @@ ar: بعيدة عن الأولى
 en: A method marked below gives an HR more than 1.5 times away from the first one. That happens when few people have the event or a curve drops steeply. Do not use it here.
 tr: Aşağıda işaretlenen bir yöntem, ilkinden 1,5 kattan fazla uzak bir HR veriyor. Bu, olay yaşayan kişi az olduğunda veya eğri dik düştüğünde görülür. Burada kullanmayın.
 ar: إحدى الطرق المعلَّمة أدناه تعطي HR يبعد عن الأولى أكثر من 1.5 مرة. يحدث ذلك عندما يقل عدد من وقع لهم الحدث أو ينخفض المنحنى بشدة. لا تستخدمها هنا.
+
+# The magnifier's settings, and the list of names and values
+
+en: Magnifier
+tr: Büyüteç
+ar: العدسة المكبّرة
+
+en: Colour of its centre
+tr: Merkezinin rengi
+ar: لون مركزها
+
+en: Red
+tr: Kırmızı
+ar: أحمر
+
+en: Blue
+tr: Mavi
+ar: أزرق
+
+en: Green
+tr: Yeşil
+ar: أخضر
+
+en: Orange
+tr: Turuncu
+ar: برتقالي
+
+en: Pink
+tr: Pembe
+ar: وردي
+
+en: Another colour
+tr: Başka bir renk
+ar: لون آخر
+
+en: Names and values
+tr: Adlar ve değerler
+ar: الأسماء والقيم
+
+en: Names of the curves
+tr: Eğrilerin adları
+ar: أسماء المنحنيات
+
+en: Type over a name to change it. Press a value to see its point.
+tr: Bir adı değiştirmek için üzerine yazın. Noktasını görmek için bir değere basın.
+ar: اكتب فوق الاسم لتغييره. واضغط على قيمة لترى نقطتها.
+
+en: Type over a name to change it.
+tr: Bir adı değiştirmek için üzerine yazın.
+ar: اكتب فوق الاسم لتغييره.
+
+en: Name of {letter}
+tr: {letter} için ad
+ar: اسم {letter}
+
+en: Type a name.
+tr: Bir ad yazın.
+ar: اكتب اسمًا.
+
+en: Another group has this name.
+tr: Başka bir grubun adı da bu.
+ar: توجد مجموعة أخرى بهذا الاسم.
+
+en: Point
+tr: Nokta
+ar: النقطة
+
+en: Bar
+tr: Çubuk
+ar: العمود
+
+en: Error bar
+tr: Hata çubuğu
+ar: شريط الخطأ
+
+en: Upper end
+tr: Üst uç
+ar: الطرف العلوي
+
+en: Lower end
+tr: Alt uç
+ar: الطرف السفلي

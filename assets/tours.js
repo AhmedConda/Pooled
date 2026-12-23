@@ -196,7 +196,7 @@ const set = (s, v, type) => { const el = one(s); if (el && el.value !== v) { el.
 const tapGraph = n => {
   press('[data-step="points"]'); const el = one('.gr-pic'), at = $$('.gr-dot:not(.ax)').length; if (!el || at >= n) return;
   tap(el, POINTS.slice(0, 3), el.width, el.height, at);
-  if (n > 3) { set('[data-now="g"]', '1', 'change'); set('[data-now="time"]', $$('.gr-out [data-i="time"]')[0]?.value || '', 'input'); tap(el, POINTS.slice(3), el.width, el.height); }
+  if (n > 3) { set('[data-now="g"]', '1', 'change'); set('[data-now="time"]', $$('.gr-out [data-i="time"]')[0]?.value.split(' ')[0] || '', 'input'); tap(el, POINTS.slice(3), el.width, el.height); }
 };
 // The first visit of the example figure (Proudfoot 2003): the point and both ends of its error bar, in each group.
 const POINTS = [[123.5, 131], [123.5, 105.5], [123.5, 156.6], [134.8, 105.2], [134.8, 85.6], [134.8, 124.8]];

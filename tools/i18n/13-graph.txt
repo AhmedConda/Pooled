@@ -348,9 +348,33 @@ en: Name of the group
 tr: Grubun adı
 ar: اسم المجموعة
 
-en: Such as 24 h. Leave it empty if there is only one.
-tr: Örneğin 24 sa. Yalnızca bir tane varsa boş bırakın.
-ar: مثل 24 ساعة. اتركه فارغًا إذا كانت هناك نقطة زمنية واحدة.
+en: Such as 24. Leave it empty if there is only one time point.
+tr: Örneğin 24. Yalnızca bir zaman noktası varsa boş bırakın.
+ar: مثل 24. اتركه فارغًا إذا كانت هناك نقطة زمنية واحدة.
+
+en: No unit
+tr: Birim yok
+ar: بلا وحدة
+
+en: hours
+tr: saat
+ar: ساعات
+
+en: days
+tr: gün
+ar: أيام
+
+en: years
+tr: yıl
+ar: سنوات
+
+en: New figure
+tr: Yeni şekil
+ar: شكل جديد
+
+en: The figure you have open is kept under “All figures”.
+tr: Açık olan şekil “Tüm şekiller” altında saklanır.
+ar: يبقى الشكل المفتوح محفوظًا في «كل الأشكال».
 
 en: A point in the wrong place? Drag it, or move it with the arrow keys.
 tr: Nokta yanlış yerde mi? Sürükleyin veya ok tuşlarıyla taşıyın.

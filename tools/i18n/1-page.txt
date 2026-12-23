@@ -187,21 +187,17 @@ en: Example
 tr: Örnek
 ar: مثال
 
-en: Paste
-tr: Yapıştır
-ar: لصق
-
 en: Upload CSV
 tr: CSV yükle
 ar: رفع ملف CSV
 
-en: Template
-tr: Şablon
-ar: قالب
+en: Download a CSV file with the right columns, filled with the example
+tr: Doğru sütunları olan, örnekle doldurulmuş bir CSV dosyası indir
+ar: نزّل ملف CSV بالأعمدة الصحيحة مملوءًا بالمثال
 
-en: Paste straight from Excel into any cell; Pooled fills the table from there.
-tr: Excel’den doğrudan herhangi bir hücreye yapıştırın; Pooled tabloyu oradan itibaren doldurur.
-ar: الصق مباشرة من Excel في أي خلية؛ وسيملأ Pooled الجدول بدءًا منها.
+en: You can paste your data straight into the table: copy it from Excel or Google Sheets, click the first cell and paste.
+tr: Verilerinizi doğrudan tabloya yapıştırabilirsiniz: Excel veya Google E-Tablolar’dan kopyalayın, ilk hücreye tıklayın ve yapıştırın.
+ar: يمكنك لصق بياناتك مباشرة في الجدول: انسخها من Excel أو Google Sheets، ثم انقر الخلية الأولى والصقها.
 
 en: Add study
 tr: Çalışma ekle
@@ -643,21 +639,9 @@ en: Footer
 tr: Alt bilgi
 ar: تذييل الصفحة
 
-en: Paste a table
-tr: Bir tablo yapıştırın
-ar: الصق جدولًا
-
-en: Copy the rows from Excel or Google Sheets, with or without the header row, and paste them here. Columns must be in this order: <span id="paste-cols"></span>.
-tr: Satırları Excel veya Google E-Tablolar’dan, başlık satırıyla ya da olmadan kopyalayıp buraya yapıştırın. Sütunlar şu sırada olmalıdır: <span id="paste-cols"></span>.
-ar: انسخ الصفوف من Excel أو Google Sheets، مع صف العناوين أو بدونه، والصقها هنا. يجب أن تكون الأعمدة بهذا الترتيب: <span id="paste-cols"></span>.
-
 en: Cancel
 tr: İptal
 ar: إلغاء
-
-en: Fill the table
-tr: Tabloyu doldur
-ar: املأ الجدول
 
 en: Copy this file
 tr: Bu dosyayı kopyalayın
@@ -686,10 +670,6 @@ ar: تحليل تلوي في متصفحك تحسبه حزمة meta في R. ال�
 en: Example of a generated R script
 tr: Üretilmiş bir R betiği örneği
 ar: مثال على نص R مُولَّد
-
-en: Pasted table
-tr: Yapıştırılan tablo
-ar: الجدول الملصوق
 
 en: File contents
 tr: Dosya içeriği

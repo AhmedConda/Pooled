@@ -90,7 +90,12 @@ const choose = async (scn, sm) => {
   D.querySelector(`#scn-tabs [data-scn="${scn}"]`).click(); $('b-clear').click();
   if (sm) { const s = $('s-sm'); s.value = sm; s.dispatchEvent(new W.Event('change', { bubbles: true })); }
 };
-const paste = text => { $('b-paste').click(); $('paste-area').value = text; $('dlg-paste').close('ok'); return wait(50); };
+// Pastes into a cell, as a person does. paste() starts from an empty table.
+const pasteAt = (text, r = 0, c = 'studlab') => {
+  const dt = new W.DataTransfer(); dt.setData('text/plain', text);
+  D.querySelector(`#grid input[data-r="${r}"][data-c="${c}"]`).dispatchEvent(new W.ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return wait(50);
+};
+const paste = text => { $('b-clear').click(); return pasteAt(text); };
 const grid = () => [...D.querySelectorAll('#grid input')].reduce((a, x) => { (a[x.dataset.r] ??= []).push(x.value); return a; }, []);
 const tsv = rows => rows.map(r => r.join('\t')).join('\n');
 const tick = (id, on) => { if ($(id).checked !== on) $(id).click(); };
@@ -106,6 +111,11 @@ await step('pasting', async () => {
   const cell = D.querySelector('#grid input[data-r="0"][data-c="mean.e"]'), dt = new W.DataTransfer(); dt.setData('text/plain', '12,5\t3\n13,5\t4');
   cell.dispatchEvent(new W.ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await wait(50);
   check('pasting into later columns keeps the first row', grid().map(r => r[2]), ['12,5', '13,5']);
+  const TWO = 'Mine 1\t30\t12.5\t3.1\t30\t11.2\t3.3\nMine 2\t40\t13.5\t3.2\t41\t11.9\t3.1', names = () => grid().map(r => r[0]);
+  $('b-example').click(); const example = names(); await pasteAt(TWO); check('pasted over the example, no example study stays', names(), ['Mine 1', 'Mine 2']);
+  $('b-undo').click(); check('and Undo brings the example back', names(), example);
+  await pasteAt(TWO, 1); check('lower down in the example, it fills from there', names(), [example[0], 'Mine 1', 'Mine 2', ...example.slice(3)]);
+  await paste(TWO); await pasteAt('Other\t1\t2\t3\t4\t5\t6\n'); check('your own rows below a pasted one are kept', names(), ['Other', 'Mine 2']);
 });
 const notes = () => [...D.querySelectorAll('#checks li')].map(x => x.textContent);
 const note = re => notes().some(x => re.test(x));

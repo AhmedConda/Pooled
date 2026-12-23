@@ -497,7 +497,6 @@ function renderGrid() {
     `<td class="${c.type === 'text' ? 't' : ''}"><input id="g-${i}-${j}" data-r="${i}" data-c="${c.key}" type="text" inputmode="${c.type === 'text' ? 'text' : 'decimal'}" autocomplete="off" spellcheck="false" aria-label="${esc(t('{col}, row {n}', { col: colLabel(c), n: i + 1 }))}" value="${esc(r[c.key])}"></td>`).join('')}
     <td class="x"><button type="button" data-del="${i}" aria-label="${esc(t('Remove row {n}', { n: i + 1 }))}">${ICON.x}</button></td></tr>`).join('');
   $('grid').innerHTML = head + `<tbody>${body}</tbody>`;
-  $('paste-cols').textContent = cols.map(colLabel).join(isRTL() ? '، ' : ', ');
   // Extra columns exist for the two-group and one-group data types only.
   $('col-tools').hidden = isNet();
   drawSource();
@@ -553,8 +552,11 @@ $('grid').addEventListener('paste', e => {
   const text = e.clipboardData?.getData('text/plain') || '';
   if (!/[\t\n]/.test(text.trim())) return;
   e.preventDefault();
+  const table = parseTable(text), r = +t.dataset.r, c = COLS().findIndex(c => c.key === t.dataset.c); if (!table.length) return;
   pushHistory();
-  fillFrom(parseTable(text), +t.dataset.r, COLS().findIndex(c => c.key === t.dataset.c));
+  // Pasted into the first cell of the example or an empty table, your table takes its place: no example study may stay below your own.
+  if (!r && !c && (isExample() || isBlank(rows(), COLS()))) st.data[st.scn] = [];
+  fillFrom(table, r, c);
 });
 function addRow() {
   rows().push(Object.fromEntries(COLS().map(c => [c.key, ''])));
@@ -632,12 +634,6 @@ function fillFrom(table, r0 = 0, c0 = 0) {
   renderGrid(); changed();
   toast(t(table.length === 1 ? (map ? 'Filled 1 row, matched by column names' : 'Filled 1 row') : (map ? 'Filled {n} rows, matched by column names' : 'Filled {n} rows'), { n: table.length }));
 }
-$('b-paste').addEventListener('click', () => { $('paste-area').value = ''; $('dlg-paste').showModal(); $('paste-area').focus(); });
-$('dlg-paste').addEventListener('close', () => {
-  if ($('dlg-paste').returnValue !== 'ok') return;
-  const t = parseTable($('paste-area').value); if (!t.length) return;
-  pushHistory(); st.data[st.scn] = []; fillFrom(t, 0, 0);
-});
 $('f-csv').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const tb = parseTable(await f.text()); e.target.value = '';

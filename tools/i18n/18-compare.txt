@@ -537,3 +537,7 @@ ar: لا توجد دراسات في جدول هذا التحليل.
 en: This table has no results yet, only its studies. Add results to it, or choose another table.
 tr: Bu tabloda henüz sonuç yok, yalnızca çalışmalar var. Sonuç ekleyin ya da başka bir tablo seçin.
 ar: لا توجد نتائج في هذا الجدول بعد، بل الدراسات فقط. أضف إليه النتائج، أو اختر جدولًا آخر.
+
+en: Open your data
+tr: Verilerinizi açın
+ar: افتح بياناتك

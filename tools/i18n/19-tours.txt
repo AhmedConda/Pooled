@@ -298,10 +298,6 @@ en: This is the tour’s own copy. Close the tour to work on your table.
 tr: Bu, turun kendi kopyasıdır. Kendi tablonuzda çalışmak için turu kapatın.
 ar: هذه نسخة خاصة بالجولة. أغلق الجولة لتعمل على جدولك.
 
-en: Change in blood pressure
-tr: Kan basıncındaki değişim
-ar: التغير في ضغط الدم
-
 en: First person
 tr: Birinci kişi
 ar: الشخص الأول
@@ -309,10 +305,6 @@ ar: الشخص الأول
 en: Second person
 tr: İkinci kişi
 ar: الشخص الثاني
-
-en: Numbers from a PDF
-tr: PDF’den sayı alma
-ar: أخذ الأرقام من ملف PDF
 
 en: Numbers from a graph
 tr: Grafikten sayı okuma
@@ -350,14 +342,6 @@ en: Open this to see how the result is worked out and which paper the method com
 tr: Sonucun nasıl hesaplandığını ve yöntemin hangi makaleden geldiğini görmek için burayı açın. Yöntem bölümünüzde o makaleye atıf yapabilirsiniz.
 ar: افتح هذا القسم لترى كيف حُسبت النتيجة ومن أي بحث جاءت الطريقة. يمكنك الاستشهاد به في قسم الطرق.
 
-en: One row per study and time point, with boxes for each arm. Type the numbers, or paste them from Excel.
-tr: Her çalışma ve zaman noktası için bir satır, her kol için ayrı kutular vardır. Sayıları yazın ya da Excel’den yapıştırın.
-ar: صف واحد لكل دراسة ونقطة زمنية، مع خانات لكل ذراع. اكتب الأرقام أو الصقها من Excel.
-
-en: Each outcome has its own table, and you switch between them here. Paste from a sheet takes a whole sheet and reads its headings.
-tr: Her sonlanımın kendi tablosu vardır; aralarında buradan geçiş yaparsınız. “Tablodan yapıştır” bütün bir sayfayı alır ve başlıklarını okur.
-ar: لكل نتيجة جدولها، ويمكنك التنقل بينها هنا. يأخذ زر «لصق من جدول» ورقة كاملة ويقرأ عناوينها.
-
 en: Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.
 tr: Kaynak, bir sayının nereden geldiğini saklar: sayfayı, tabloyu ve makaledeki ifadeyi. Çalışmanızı kontrol eden kişi onu hemen bulur.
 ar: يحفظ «المصدر» مكان كل رقم: الصفحة والجدول ونص البحث، فيجده من يراجع عملك فورًا.
@@ -366,10 +350,6 @@ en: Pooled checks the numbers while you work, for example for an SE entered as a
 tr: Siz çalışırken Pooled sayıları kontrol eder, örneğin SS yerine SH girilmiş mi diye bakar. Yanlış görünen bir şey varsa nedeniyle birlikte burada listelenir.
 ar: يراجع Pooled الأرقام أثناء عملك، مثل إدخال الخطأ المعياري على أنه انحراف معياري. وإذا بدا شيء غير صحيح فسيظهر هنا مع السبب.
 
-en: Study details holds everything else, such as the country and the design. You can add a field of your own.
-tr: Ülke ve araştırma tasarımı gibi geri kalan her şey “Çalışma bilgileri”nde durur. Kendi alanınızı da ekleyebilirsiniz.
-ar: يضم قسم «تفاصيل الدراسات» كل ما تبقى، مثل البلد والتصميم. ويمكنك إضافة حقل خاص بك.
-
 en: When an outcome is ready, one click sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.
 tr: Bir sonlanım hazır olduğunda tek tıkla Analiz sayfasına gider. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız.
 ar: عندما تكتمل نتيجة ما، تنقلها نقرة واحدة إلى صفحة التحليل. ويمنحك زر «تنزيل» جدول بيانات أو نص R أو تقريرًا بصيغة Word.
@@ -377,26 +357,6 @@ ar: عندما تكتمل نتيجة ما، تنقلها نقرة واحدة إ�
 en: The paper here is made up, to try this with.
 tr: Buradaki makale denemeniz için uydurulmuştur.
 ar: البحث هنا غير حقيقي، وقد أُعدّ للتجربة.
-
-en: Open a paper beside your table. The PDF stays in this browser and is not uploaded.
-tr: Makaleyi tablonuzun yanında açın. PDF bu tarayıcıda kalır ve hiçbir yere yüklenmez.
-ar: افتح البحث بجانب جدولك. يبقى ملف PDF في هذا المتصفح ولا يُرفع إلى أي مكان.
-
-en: Pooled finds the tables in the paper. Click one to go to its page.
-tr: Pooled makaledeki tabloları bulur. Sayfasına gitmek için birine tıklayın.
-ar: يعثر Pooled على الجداول في البحث. انقر أحدها للانتقال إلى صفحته.
-
-en: This line names the box that is waiting for a number. The same box is marked in your table.
-tr: Bu satır, sayı bekleyen kutuyu gösterir. Aynı kutu tablonuzda da işaretlidir.
-ar: يوضّح هذا السطر الخانة التي تنتظر رقمًا. والخانة نفسها محددة في جدولك.
-
-en: Click a number in the paper and it goes into that box, then the next box waits. Here one row of Table 2 was clicked from left to right.
-tr: Makaledeki bir sayıya tıkladığınızda o kutuya yazılır, sonra sıradaki kutu bekler. Burada Table 2’nin bir satırındaki sayılara soldan sağa tıklandı.
-ar: انقر رقمًا في البحث فينتقل إلى تلك الخانة، ثم تنتظر الخانة التالية. هنا نُقرت أرقام صف من Table 2 من اليسار إلى اليمين.
-
-en: The page and the table are written down for you. Show in the paper takes you back to the exact place.
-tr: Sayfa ve tablo sizin için yazılır. “Makalede göster” sizi tam o yere geri götürür.
-ar: تُسجَّل الصفحة والجدول تلقائيًا. ويعيدك زر «أظهره في البحث» إلى الموضع نفسه.
 
 en: If the result is only in a figure, this button sends the page to Graph Reader.
 tr: Sonuç yalnızca bir şekilde veriliyorsa bu düğme sayfayı Grafik Okuyucu’ya gönderir.

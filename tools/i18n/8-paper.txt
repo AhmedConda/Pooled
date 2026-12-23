@@ -30,6 +30,10 @@ en: What is {a} to {b}?
 tr: {a} ile {b} arası nedir?
 ar: ما الذي يمثله ⁦{a}–{b}⁩؟
 
+en: What is {x}?
+tr: {x} nedir?
+ar: ما هو {x}؟
+
 en: What is ± {x}?
 tr: ± {x} nedir?
 ar: ما الذي يمثله ⁦± {x}⁩؟

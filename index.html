@@ -60,7 +60,8 @@ translateHome();
     <nav aria-label="Main">
       <a href="#analyze" data-nav="analyze">Analyze</a>
       <a href="#convert" data-nav="convert">Convert</a>
-      <a href="#graph" data-nav="graph">Graph Reader</a>
+      <a href="#pdf" data-nav="pdf"><span class="nav-l">PDF Reader</span><span class="nav-s">PDF</span></a>
+      <a href="#graph" data-nav="graph"><span class="nav-l">Graph Reader</span><span class="nav-s">Graph</span></a>
       <a href="#compare" data-nav="compare">Compare</a>
       <a href="#learn" data-nav="learn">Learn</a>
       <a href="#about" data-nav="about">About</a>
@@ -149,7 +150,7 @@ translateHome();
         <a class="btn ghost" href="#convert">Open Convert</a>
       </div>
       <ul class="conv-list">
-        <li><a href="#convert/table"><b>Click a number in a PDF</b><span>It goes into your table, with its page and row as the source.</span></a></li>
+        <li><a href="#pdf"><b>Read a paper’s PDF</b><span>Pooled lists the results in its tables and sentences. You add the ones you need.</span></a></li>
         <li><a href="#graph"><b>Read a graph</b><span>Get means and SDs from a plot, or a hazard ratio from survival curves.</span></a></li>
         <li><a href="#convert"><b>Turn medians into means</b><span>Also SDs from standard errors, confidence intervals and ranges.</span></a></li>
       </ul>
@@ -387,13 +388,21 @@ translateHome();
 <section class="view" data-view="convert" aria-labelledby="conv-h" hidden>
   <div class="band cv-band">
     <h1 id="conv-h">Convert</h1>
-    <p class="lede">Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result. The extraction table keeps every number for your review, with its source.</p>
-    <nav class="cv-tabs" aria-label="Convert"><a href="#convert" data-ctab="calc">Calculator</a><a href="#convert/table" data-ctab="table">Extraction table</a><a href="#convert/studies" data-ctab="studies">Study details</a></nav>
+    <p class="lede">Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.</p>
     <p class="cv-tours" id="tours-convert" data-no-i18n></p>
     <div id="practice" data-no-i18n hidden></div>
     <div id="convert"></div>
+  </div>
+</section>
+
+<section class="view" data-view="pdf" aria-labelledby="pdf-h" hidden>
+  <div class="band cv-band">
+    <h1 id="pdf-h">PDF Reader</h1>
+    <p class="lede">Open a study. Pooled lists the results in its tables and in its sentences, and you add the ones you need to your data.</p>
+    <p class="cv-tours" id="tours-pdf" data-no-i18n></p>
+    <div class="ex-split" id="ex-split" data-no-i18n><div id="paper"></div><div id="found" hidden></div></div>
     <div class="pj-bar" id="project" data-no-i18n hidden></div>
-    <div class="ex-split" id="ex-split"><div id="extract" hidden></div><div id="paper" hidden></div></div>
+    <div id="extract" data-no-i18n></div>
   </div>
 </section>
 
@@ -726,7 +735,7 @@ translateHome();
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#pdf">PDF Reader</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
   </div>
 </footer>
 

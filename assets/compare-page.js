@@ -13,8 +13,8 @@ const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 9
 const NO_ROOM = 'This browser has no room to keep the comparison. Finish it before you close the page.', ASKS = { arm: 'Arm', outcome: 'Outcome', study: 'Study', row: 'Time point', column: 'Column' }, fresh = () => ({ sides: [null, null], links: {}, choices: {} });
 
 // save(name, data, type): download a file. at: the address of the extraction table. lang(): the language of the page. table(): { read(), replace(p) }, the extraction table. projects(): { list(), table(id) } when signed in, else null. analyses(): { list(), sheet(id) }, the same for saved analyses.
-// account: { on, signIn(then), when(date) }, or none where there are no accounts.
-export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, at: home = 'convert/table', lang = () => document.documentElement.lang }) {
+// account: { signIn(then), when(date) }, or none where there are no accounts.
+export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, at: home = 'pdf', lang = () => document.documentElement.lang }) {
   const T = (s, v) => esc(t(s, v)), B = s => `<bdi${/\p{L}/u.test(s) ? '' : ' dir="ltr"'}>${esc(s)}</bdi>`, $ = s => host.querySelector(s);
   let st = fresh(), errors = ['', ''], pick = [null, null], see = [null, null], shown = STEP, asking = false, all = false, r = null, room = true, books = [null, null], view = 'all', rows = ROWS, sel = null, note = '';
   try { const old = store.read(); if (Array.isArray(old?.sides)) { st = { ...fresh(), ...old }; st.sides = [0, 1].map(i => { const s = old.sides[i]; return !s ? null : s.sheet ? { title: String(s.title), sheet: { ...s.sheet, rows: s.sheet.rows.map(r => r.map(String)) } } : { title: String(s.title), table: readTable(s.table) }; }); } } catch { st = fresh(); }
@@ -39,7 +39,7 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
       g.rows.slice(0, SEE).map(r => `<tr>${r.map((v, i) => (i ? `<td>${cell(v)}</td>` : `<th scope="row" class="cp-first">${v ? cell(v) : T('No study name')}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>${n > SEE ? `<p class="hint">${T('The first {k} of {n} rows are shown.', { k: SEE, n })}</p>` : ''}`;
   }
   // A Pooled table can hold only the names of the studies, before anyone has typed a result.
-  const bareNote = s => (s.table && !sizeOf(s.table).numbers ? `<p class="cv-note warn">${T('This table has no results yet, only its studies. Add results to it, or choose another table.')} <a href="#${home}">${T('Open the extraction table')}</a></p>` : '');
+  const bareNote = s => (s.table && !sizeOf(s.table).numbers ? `<p class="cv-note warn">${T('This table has no results yet, only its studies. Add results to it, or choose another table.')} <a href="#${home}">${T('Open your data')}</a></p>` : '');
   // Two sheets are shown as one table further down, so there each one is folded away.
   const seeHTML = i => { const s = st.sides[i], open = see[i] ?? !sheets(); return `<details class="cv-why cp-look" data-look${open ? ' open' : ''}><summary>${T('The table')}</summary>${rowsHTML({ ...s, title: title(i) })}</details>`; };
 

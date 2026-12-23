@@ -699,14 +699,6 @@ en: Open Convert
 tr: Dönüştür sayfasını aç
 ar: افتح صفحة التحويل
 
-en: Click a number in a PDF
-tr: PDF’deki bir sayıya tıklayın
-ar: انقر رقمًا في ملف PDF
-
-en: It goes into your table, with its page and row as the source.
-tr: Sayı, kaynağı olarak sayfası ve satırıyla birlikte tablonuza girer.
-ar: يُضاف إلى جدولك مع صفحته وصفّه مصدرًا له.
-
 en: Read a graph
 tr: Bir grafiği okuyun
 ar: اقرأ رسمًا بيانيًا

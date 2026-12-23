@@ -8,9 +8,9 @@ const LABEL = {
 };
 const ORDER = ['est', 'mean', 'med', 'md', 'sd', 'se', 'min', 'q1', 'q3', 'max', 'lower', 'upper', 'level', 'event', 'events', 'pct', 'n', 'p'];
 const ASK = {
-  iv: ['What is {a} to {b}?', { iqr: 'IQR', range: 'Range', ci: '95% CI' }, 1],
-  pm: ['What is ± {x}?', { sd: 'SD', se: 'SE', ci: 'Half of a 95% CI' }, 1],
-  par: ['What is the {x} in brackets?', { sd: 'SD', se: 'SE', pct: 'A percentage' }, 1],
+  iv: ['What is {a} to {b}?', { iqr: 'IQR (first and third quartiles)', range: 'Range', ci: '95% CI', other: 'Something else' }, 1],
+  pm: ['What is ± {x}?', { sd: 'SD', se: 'SE', ci: 'Half of a 95% CI', other: 'Something else' }, 1],
+  par: ['What is the {x} in brackets?', { sd: 'SD', se: 'SE', pct: 'A percentage', other: 'Something else' }, 1],
   ci_of: ['What is this CI for?', { mean: 'One group’s mean', diff: 'A difference between two groups' }],
   n_is: ['What is n = {n}?', { events: 'People with the event', total: 'Everyone in the group' }],
   comma: ['Is {x} a decimal or a thousand?', { decimal: v => v.a, thousand: v => v.b }],
@@ -34,6 +34,8 @@ const NO = {
   width: 'This gives only the width of the IQR or range. Pooled needs both ends, such as 2 to 6.',
   centre: 'The median is missing. Add it, such as “median 4 (IQR 2–6)”.',
   spread: 'Only {x} was found. Add what the paper gives with it, such as an SD, an IQR or a percentage.',
+  other: 'Pooled cannot use a result without its SD, SE, IQR, range or CI. Look for one of them elsewhere in the paper.',
+  cut: 'A part of this result is missing here, so it cannot be read safely.',
   frac: '{k} of {n} is not possible: there cannot be more events than people.',
   pct_change: 'A negative percentage is a change, not a share of people. Use the “Percent change” card.',
   pct_high: 'A percentage of people cannot be above 100%.',
@@ -57,6 +59,7 @@ export function paperBox(t) {
     // The numbers, each under its name.
     numbers: (v, sm) => `<dl class="pb-n">${ORDER.filter(k => v[k] !== undefined && v[k] !== null).map(k => `<div><dt>${k === 'est' ? esc(sm) : T(LABEL[k])}</dt><dd><bdi dir="ltr">${k === 'p' && v.p_op !== '=' && v.p_op ? `${esc(v.p_op)} ` : ''}${esc(v[k])}${k === 'pct' || k === 'level' ? '%' : ''}</bdi></dd></div>`).join('')}</dl>`,
     list: (v, sm) => ORDER.filter(k => v[k]).map(k => `${k === 'est' ? sm : t(LABEL[k])} ${v[k]}`).join(', '),
+    why: (code, vars) => t(NO[code], vars),
     no: (code, vars) => `<p class="cv-note warn">${T(NO[code], vars)}</p>`,
     notes: l => l.map(([code, vars]) => `<p class="cv-note warn">${T(NOTES[code], vars)}</p>`).join(''),
     ask(r) {

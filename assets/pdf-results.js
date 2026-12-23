@@ -8,6 +8,7 @@
 //     with(n): the same, for another number of people
 //     cell: { mean, sd, n } or { event, n }, ready for the table · ask: what paper.js needs to know first · no: why it cannot be used
 import { readPaper, toCell } from './paper.js';
+import { brackets } from './pdf-table.js';
 
 const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 // Two spellings of one group: "Control group" and "Control", "trastu zumab" and "trastuzumab".
@@ -20,7 +21,7 @@ const DIFF = /difference|\beffect\b|\bcohen|\bhedges|\bSMD\b|\bMD\b|\b(?:odds|ri
 const ALL = /^(?:total|all|overall|entire|whole|combined|both groups?)(?:\s|$|[(,])/i;
 const SIZE = /[([]?\s*\bn\s*[=:]\s*(\d{1,3}(?:[, ]\d{3})+|\d+)\s*[)\]]?|\((\d{2,})\)$/i;
 const STAT = [
-  ['median', /\bmedians?\b|\bmdn\b|\bmedyan\b/i], ['mean', /\bmeans?\b|\baverage\b|\bortalama\b/i], ['iqr', /\bIQRs?\b|inter[\s-]?quartile|\bQ1\b.*\bQ3\b|25th.*75th/i], ['range', /\brange\b|\bmin(?:imum)?\b.*\bmax/i],
+  ['median', /\bmedians?\b|\bmdn\b|\bmedyan\b/i], ['mean', /\bmeans?\b|\baverage\b|\bortalama\b/i], ['iqr', /\bIQRs?\b|inter[\s-]?quartile|\bquartiles?\b|\b(?:1st|first|lower)\b.{0,24}\b(?:3rd|third|upper)\b.{0,12}quartile|\bQ1\b.*\bQ3\b|25th.*75th/i], ['range', /(?<!quartiles?[\s-]*)\branges?\b|\bmin(?:imum)?\b.*\bmax/i],
   ['sd', /\bs\.?d\.?\b|standard deviations?|\bSS\b/i], ['se', /\bs\.?e\.?m?\.?\b(?!\s*\p{L})|standard errors?/iu], ['ci', /\bC\.?I\.?\b|confidence interval/i],
   ['count', /(?<![\p{L}\d])n(?:o\.?)?\s*[(,/]?\s*\(?\s*%|\bno\.? \(%\)|\bnumber \(%\)|events?\b|\bn\s*\/\s*N\b/iu], ['pct', /%|\bpercent(?:age)?\b/i], ['n', /^\(?\s*n\s*\)?$|^(?:no\.?|number|total|N)$/i],
 ];
@@ -56,17 +57,28 @@ function fromNotes(text, shape) {
   if (shape === '()') return !both && s.includes('mean') && s.includes('sd') && !s.includes('count') && !s.includes('pct') ? ['mean', 'sd'] : s.includes('count') && !s.includes('mean') && !s.includes('median') ? ['count'] : [];
   return [];
 }
+// What the paper says in its text about all its numbers: "Data are presented as mean ± SD or median (IQR)". It counts only when it leaves one reading.
+function fromText(said, shape, text) {
+  if (!said) return []; const s = statsIn(said), sd = s.includes('mean') && s.includes('sd') && !s.includes('se') && !/\bSEM?\b/.test(said);
+  if (shape === '±') return sd ? ['mean', 'sd'] : [];
+  if (shape === '(–)') return s.includes('median') && s.includes('iqr') !== s.includes('range') && !/\bmeans?\b[^.;]{0,40}(?:\bCIs?\b|confidence)/i.test(said) ? ['median', s.includes('iqr') ? 'iqr' : 'range'] : [];
+  if (shape === '()') return sd && /^[−–-]?\d+[.·]\d/.test(text) && !/[([]\s*0?[.·]\d{3,}\s*[)\]]$/.test(text) ? ['mean', 'sd'] : [];   // a number of people has no decimals; "4.51 (.000)" is a test and its p value
+  return [];
+}
 const shapeOf = s => (/±|\+\/?[-−]/.test(s) ? '±' : /[([]\s*[−-]?[\d.]+\s*(?:[–−,;-]|to)\s*[−-]?[\d.]+/.test(s) ? '(–)' : /\(\s*[\d.<]+\s*%\s*\)/.test(s) ? '(%)' : /\(\s*[\d.]+\s*\)/.test(s) ? '()' : /^\s*\d+\s*\/\s*\d+/.test(s) ? '/' : /%/.test(s) ? '%' : '1');
 const plain = s => tidy(s).replace(/[*†‡§¶#]+/g, '').replace(/([\d)%\]])\s?[a-e](?:,\s?[a-e])*$/, '$1').trim();
 
 // The result of one group: the pieces that stand in its columns, read together. answers: what someone chose when asked.
-export function readArm(pieces, { stats, notes, n, share: sure }, answers = {}) {
+export function readArm(pieces, { stats, notes, n, share: sure, said = '' }, answers = {}) {
   const get = k => pieces.find(p => p.col.stats.length === 1 && p.col.stats[0] === k && /\d/.test(p.text))?.text, num = s => (s && /^[−–-]?[\d.,·]+$/.test(plain(s)) ? plain(s).replace(/[−–]/, '-').replace('·', '.') : null);
   const size = num(get('n')) || n || '';
   if (num(get('mean')) && num(get('sd'))) return { kind: 'mean', r: { state: 'ok', type: 'meansd', v: { mean: num(get('mean')), sd: num(get('sd')), n: size || null } } };
   if (num(get('mean')) && num(get('se'))) return { kind: 'mean', r: { state: 'ok', type: 'meanse', v: { mean: num(get('mean')), se: num(get('se')), n: size || null } } };
   const main = pieces.filter(p => !(p.col.stats.length === 1 && p.col.stats[0] === 'n' && pieces.length > 1)), text = plain(main.map(p => p.text).join(' ')), shape = shapeOf(text);
-  const col = pieces.flatMap(p => p.col.stats), own = sure ? ['count'] : stats.length ? stats : col.length ? col : [], used = own.some(k => k !== 'n' && k !== 'pct') || (own.includes('pct') && shape !== '±') ? own : [...own, ...fromNotes(notes, shape)];
+  if (brackets(text) || /(?:[(±–−-]|\bto)$/.test(text)) return { kind: 'mean', r: { state: 'no', code: 'cut' } };   // a part of it is missing, so what is left may say something else
+  if (/^[−–-]?[\d.·]+\s*[([]\s*[.·]\d{3}\s*[)\]]$/.test(text)) return { kind: 'mean', r: { state: 'no', code: 'effect' } };   // "98.904 (.000)"
+  const col = pieces.flatMap(p => p.col.stats), own = sure ? ['count'] : stats.length ? stats : col.length ? col : [], told = own.some(k => k !== 'n' && k !== 'pct') || (own.includes('pct') && shape !== '±') ? null : fromNotes(notes, shape), text2 = told && !told.length && !statsIn(notes).some(k => k === 'sd' || k === 'se' || k === 'iqr') ? fromText(said, shape, text) : [], used = told ? [...own, ...told, ...text2] : own;
+  const lone = used.includes('mean') && used.includes('sd') && /^([−–-]?[\d.·]+\s*[([]\s*[\d.·]+\s*[)\]])\s*[,;]\s*[−–-]?[\d.·]+\s*(?:[–−-]|to)\s*[−–-]?[\d.·]+$/.exec(text); if (lone) return readArm([{ ...main[0], text: lone[1] }], { stats: used.filter(k => k !== 'range'), notes, n: size, said }, answers);   // "26.5 (5.5), 17.9–42.6": mean (SD), range
   const share = (used.includes('count') || used.includes('pct')) && !used.includes('mean') && !used.includes('median') && shape !== '±' && shape !== '(–)', event = share || shape === '(%)' || shape === '/' || (shape === '%' && !used.includes('mean') && !used.includes('median'));
   if (event && /^\d+$/.test(text)) return used.includes('count') || (used.includes('n') && size) ? { kind: 'event', r: { state: 'ok', type: 'event', v: { events: text, n: size || null } }, bare: true } : used.includes('pct') ? { kind: 'event', r: { state: 'ok', type: 'pct', v: { pct: text } } } : { kind: 'event', r: { state: 'no', code: 'none' } };
   if (event && /^\d+\.\d+$/.test(text)) return { kind: 'event', r: { state: 'ok', type: 'pct', v: { pct: text } } };
@@ -76,26 +88,26 @@ export function readArm(pieces, { stats, notes, n, share: sure }, answers = {}) 
   }
   const hint = event ? (shape === '()' ? 'n (%)' : '') : HINT(used), r = readPaper(hint && !new RegExp(`\\b${hint.split(' ')[0]}\\b`, 'i').test(text) ? `${hint} ${text}` : text, { answers, want: event ? 'event' : used.length ? 'mean' : undefined });
   if (r.state === 'ask' && r.id === 'iv' && /^[([]/.test(text)) return { kind: 'mean', r: { state: 'no', code: 'centre' } };   // a range with no mean or median beside it
-  return { kind: event ? 'event' : r.state === 'ok' && ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', r };
+  return { kind: event ? 'event' : r.state === 'ok' && ['event', 'count', 'pct'].includes(r.type) ? 'event' : 'mean', r, ...(text2.length ? { how: [['The paper’s text says: “{x}”', { x: said }]] } : {}) };
 }
 // "25 (86.2)" of 29 people: 25 of 29 is 86.2%, so it is a number of people and its percentage.
 export function isShare(text, n) {
   const m = /^(\d+)\s*\(\s*(\d+(?:\.(\d+))?)\s*%?\s*\)$/.exec(plain(text)); if (!m || !(+n > 0) || +m[1] > +n) return false;
   return Math.abs(100 * m[1] / n - m[2]) <= .5 * 10 ** -(m[3]?.length || 0) + 1e-9;
 }
-const finish = ({ kind, r }, n) => {
+const finish = ({ kind, r, how }, n) => {
   if (r.state === 'ask') return { kind, ask: r }; if (r.state !== 'ok') return { kind, no: r.code };
-  const x = r.type === 'event' && r.v.n === null ? (n ? { cell: { event: r.v.events, n }, how: [], notes: [], by: '' } : { needs: 'n' }) : toCell(r, kind, n); return x.cell ? { kind, cell: x.cell, how: x.how, by: x.by, notes: x.notes } : x.needs ? { kind, needs: 'n', about: x.about, r } : { kind, no: x.code };
+  const x = r.type === 'event' && r.v.n === null ? (n ? { cell: { event: r.v.events, n }, how: [], notes: [], by: '' } : { needs: 'n' }) : toCell(r, kind, n); return x.cell ? { kind, cell: x.cell, how: [...(how || []), ...x.how], by: x.by, notes: x.notes } : x.needs ? { kind, needs: 'n', about: x.about, r } : { kind, no: x.code };
 };
 
 // ---- a table
 // A row that compares the groups ("LS mean difference", "Odds ratio", "Difference versus placebo"). Its number belongs to no group,
 // also when it is printed in the column of one. "Difference from baseline" is a result of each group.
-const RATIO = /\b(?:odds|risk|rate|hazard|relative) (?:ratio|risk)s?\b|\bversus\b|\bvs\.?(?!\p{L})|between[\s-]?(?:the )?(?:group|arm|treatment)|(?:non[\s-]?inferiority|superiority)\b|treatment (?:effect|difference)|(?:LS|least[ -]squares?)\s+(?:means?\s+)?difference/iu;
+const RATIO = /^(?:t|F|z|χ\s?[2²]?)\s*[([]\s*p\s*[)\]]|\b(?:odds|risk|rate|hazard|relative) (?:ratio|risk)s?\b|\bversus\b|\bvs\.?(?!\p{L})|between[\s-]?(?:the )?(?:group|arm|treatment)|(?:non[\s-]?inferiority|superiority)\b|treatment (?:effect|difference)|(?:LS|least[ -]squares?)\s+(?:means?\s+)?difference/iu;
 const SHORT = /\b(?:a?OR|a?HR|a?RR|SMD|MD)\s*[([,]\s*95/;
 const compares = (label, groups, of) => ((RATIO.test(label) || SHORT.test(label)) && !/from (?:baseline|pre)/i.test(label)) || (groups < 2 && of > 1 && DIFF.test(label));
 const STATROW = /^(?:(?:LS|least[ -]squares?|adjusted|means?|medians?|ranges?|IQRs?|SDs?|SEM?|min(?:imum)?|max(?:imum)?|interquartile|standard deviation|95% ?CI|n|%)(?![\p{L}\d])[\s,;/±()–\-%]*)+$/iu;
-function resultsOf(t, i, sizes, answers) {
+function resultsOf(t, i, sizes, answers, text) {
   const cols = t.cols.map(c => readColumn(c.head)), group = cols.filter(c => c.kind === 'group' || c.kind === 'all'), notes = `${t.title} ${t.notes} ${t.corner}`, out = [];
   // Columns that are all statistics, with no name of a group: one group, or a list that is not about groups.
   const names = [...new Set(group.map(c => armKey(c.arm)))].filter(Boolean); if (names.length < 2) return [];
@@ -115,10 +127,12 @@ function resultsOf(t, i, sizes, answers) {
       const shares = [...arms].map(([key, pieces]) => [pieces.map(p => p.text).join(' '), sizeOf(key, pieces)]).filter(([x]) => /[([]/.test(x)), zero = counted && !shares.length && !stats.length && [...arms.values()].every(l => /^\d+$/.test(plain(l.map(p => p.text).join(' ')))) && [...arms.values()].some(l => plain(l[0].text) === '0'), share = !/median|mean/.test(stats.join()) && (zero || (shares.length > 0 && shares.every(([x, n]) => isShare(x, n))));
       const versus = compares(row.label, arms.size, of) || (isTime && compares(above, arms.size, of));
       const list = [...arms].map(([key, pieces]) => {
-        const with_ = m => finish(readArm(pieces, { stats, notes, n: m, share }, answers), m), said = with_('').cell?.n, mine = said || pieces.find(p => p.col.n)?.col.n, n = said || sizeOf(key, pieces), got = with_(n),   // said: the n printed with the result itself
+        const with_ = m => finish(readArm(pieces, { stats, notes, n: m, share, said: text }, answers), m), said = with_('').cell?.n, mine = said || pieces.find(p => p.col.n)?.col.n, n = said || sizeOf(key, pieces), got = with_(n),   // said: the n printed with the result itself
           b = pieces.map(p => p.box), x = Math.min(...b.map(q => q.x)), y = Math.min(...b.map(q => q.y));
         return { arm: sizes.get(key)?.name || pieces[0].col.arm, key, all: pieces[0].col.kind === 'all', n, nFrom: mine || !n ? '' : sizes.get(key).table, text: pieces.map(p => p.text).join(' | '), pieces, box: { x, y, w: Math.max(...b.map(q => q.x + q.w)) - x, h: Math.max(...b.map(q => q.y + q.h)) - y }, ...(versus ? { no: 'effect' } : got), with: versus ? () => ({ no: 'effect' }) : with_ };
       });
+      // "80.5 (73.3, 86.0)" beside "79.5 (73.3": the same row is written the same way for every group, so the shorter one lost something.
+      const two = list.some(a => !a.no && shapeOf(plain(a.text)) === '(–)'); if (two) for (const a of list) if (!a.no && shapeOf(plain(a.text)) === '()') { delete a.ask; delete a.cell; a.no = 'cut'; a.with = () => ({ no: 'cut' }); }
       if (list.length) out.push({ table: i, row: k, page: row.page ?? t.page, name: nameOf(base) || base, group: isTime ? '' : row.section, time: tidy([when ? own : '', late ? row.section : '', time].filter(Boolean).join(', ')), kind: list.find(a => a.cell || a.ask)?.kind || list[0].kind, stats, notes, arms: list, label: row.label, section: isTime ? above : row.section });
     }
   });
@@ -131,11 +145,11 @@ function commaOf(tables) {
   return point > 2 && !comma ? { comma: 'thousand' } : comma > 2 && !point ? { comma: 'decimal' } : {};
 }
 
-export function readResults(tables, answers = {}) {
+export function readResults(tables, answers = {}, said = '') {
   const comma = commaOf(tables);
   // The size of each group, from the first table that gives it.
   const sizes = new Map(), order = [];
   for (const t of tables) for (const c of t.cols.map(c => readColumn(c.head))) if (c.kind === 'group' && c.arm) { const k = armKey(c.arm); if (!sizes.has(k)) { sizes.set(k, { name: c.arm, n: '', table: '' }); order.push(k); } const s = sizes.get(k); if (!s.n && c.n) { s.n = c.n; s.table = t.name; } }
-  const out = tables.map((t, i) => ({ ...t, results: resultsOf(t, i, sizes, { ...comma, ...answers[i] }) })), used = new Map(); for (const t of out) for (const k of new Set(t.results.flatMap(r => r.arms.filter(a => !a.all).map(a => a.key)))) used.set(k, (used.get(k) || 0) + 1);
+  const out = tables.map((t, i) => ({ ...t, results: resultsOf(t, i, sizes, { ...comma, ...answers[i] }, said) })), used = new Map(); for (const t of out) for (const k of new Set(t.results.flatMap(r => r.arms.filter(a => !a.all).map(a => a.key)))) used.set(k, (used.get(k) || 0) + 1);
   return { arms: order.filter(k => used.has(k)).sort((a, b) => used.get(b) - used.get(a)).map(k => sizes.get(k)), tables: out };
 }

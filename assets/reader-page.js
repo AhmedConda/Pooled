@@ -3,7 +3,7 @@
 // extraction table (extract-page.js), with the page, the table or sentence it came from, and its place in the paper.
 import { findTables } from './pdf-table.js';
 import { armKey, readResults } from './pdf-results.js';
-import { findInText } from './pdf-prose.js';
+import { findInText, saidOfNumbers } from './pdf-prose.js';
 import { aboutPaper } from './pdf-about.js';
 import { armOf, outcomeLike } from './extract.js';
 import { paperBox } from './paper-box.js';
@@ -15,6 +15,7 @@ const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events' }, tidy = s => S
 // host: the element to fill. table: () => what initExtract returns. show(spot, go): mark a place in the paper (pdf-page.js); go: bring the paper into view.
 export function initReader({ host, t, toast, table, show }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s), box = paperBox(t);
+  let odd = new Set(), said = '';   // odd: the results whose number in brackets is something else. said: what the paper's text says of its numbers
   let doc = null, step = 0, pages = null, labels = null, cut = false, about = null, raw = [], res = null, text = [];   // the open paper and what was read in it
   let tab = 'all', only = false, study = '', map = {}, ans = { tables: {}, text: {} }, form = null, last = '', at = null, setup = false;   // map: group → arm, 'new:name' or ''. form: { key, … } while an Add form is open
 
@@ -22,15 +23,16 @@ export function initReader({ host, t, toast, table, show }) {
   const armName = a => (['Intervention', 'Control'].includes(a.name) ? t(a.name) : /^Arm \d+$/.test(a.name) ? t('Arm {n}', { n: a.name.slice(4) }) : a.name);
 
   // ---- reading
-  function start(d) { [doc, step, pages, res, text, tab, only, form, last, at, ans, setup] = [d, 0, null, null, [], 'all', false, null, '', null, { tables: {}, text: {} }, false]; host.hidden = false; draw(); }
+  function start(d) { odd = new Set(); said = ''; [doc, step, pages, res, text, tab, only, form, last, at, ans, setup] = [d, 0, null, null, [], 'all', false, null, '', null, { tables: {}, text: {} }, false]; host.hidden = false; draw(); }
   function read(x) {
-    ({ pages, labels, cut } = x); try { raw = findTables(pages); } catch { raw = []; } again();
+    ({ pages, labels, cut } = x); try { raw = findTables(pages); } catch { raw = []; } try { said = saidOfNumbers(pages); } catch { said = ''; } again();
     about = aboutPaper(pages, { name: doc.name, info: x.info }); const known = p().marks && table().marks(doc.id).find(m => m.study); study = known ? known.study : about.study; guess(); draw();
   }
   function again() {
-    res = readResults(raw, ans.tables); for (const x of res.tables) for (const r of x.results) for (const a of r.arms) if (a.ask && HARD.includes(a.ask.id)) { a.no = a.ask.id; delete a.ask; }
-    text = findInText(pages, res, ans.text); for (const f of text) for (const a of f.arms) if (a.ask && HARD.includes(a.ask.id)) { a.no = a.ask.id; delete a.ask; }
+    res = readResults(raw, ans.tables, said); for (const x of res.tables) for (const r of x.results) for (const a of r.arms) if (a.ask && HARD.includes(a.ask.id)) { a.no = a.ask.id; delete a.ask; }
+    text = findInText(pages, res, ans.text); for (const f of text) for (const a of f.arms) if (a.ask && HARD.includes(a.ask.id)) { a.no = a.ask.id; delete a.ask; } drop();
   }
+  const drop = () => { for (const k of odd) { const r = get(k); if (r) for (const a of r.arms) if (!a.no) { delete a.ask; delete a.cell; a.no = 'other'; } } };
   // The groups of the paper: those of the tables whose results can be used, then those only the sentences name.
   const groups = () => { const m = new Map(); for (const a of [...res.tables.flatMap(x => x.results.flatMap(r => r.arms.filter(a => !a.no && !a.all))), ...text.flatMap(f => f.arms.filter(a => a.key && !a.no))]) m.set(a.key, { key: a.key, name: m.get(a.key)?.name || a.arm, n: (m.get(a.key)?.n || 0) + 1 }); const all = [...m.values()], big = Math.max(0, ...all.map(g => g.n)); return all.filter(g => g.n >= big / 6).sort((a, b) => b.n - a.n).slice(0, 6); };
   // The two groups go to the two arms of the table. A placebo or a control is the control; otherwise the order of the paper counts, and the person checks it.
@@ -75,7 +77,7 @@ export function initReader({ host, t, toast, table, show }) {
     const l = groups(), arms = p().arms, more = Object.values(map).filter(x => x.startsWith('new:')), opts = v => `${arms.map(a => `<option value="${a.id}"${v === a.id ? ' selected' : ''}>${esc(armName(a))}</option>`).join('')}${[...new Set([...more, `new:Arm ${arms.length + 1}`])].map(x => `<option value="${esc(x)}"${v === x ? ' selected' : ''}>${esc(armName({ name: x.slice(4) }))}</option>`).join('')}<option value=""${v === '' ? ' selected' : ''}>${T('Leave out')}</option>`;
     return `<div class="rd-set"><div class="f"><label for="rd-study">${T('Study name')}</label><input id="rd-study" type="text" data-study autocomplete="off" value="${esc(study)}" list="ex-studies"></div>${l.map((g, i) => `<div class="f"><label for="rd-g${i}"><bdi>${esc(g.name)}</bdi></label><select id="rd-g${i}" data-group="${esc(g.key)}">${opts(map[g.key] ?? '')}</select></div>`).join('')}</div>`;
   }
-  const askHTML = (list, where) => list.map(a => `<div class="rd-ask" data-where="${where}">${box.ask(a)}</div>`).join('') + (Object.keys(where === 'text' ? ans.text : ans.tables[where] || {}).length ? `<p class="rd-again">${box.again({ x: 1 }).replace('<button', `<button data-where="${where}"`)}</p>` : '');
+  const askHTML = (list, where) => list.map(a => `<div class="rd-ask" data-where="${where}">${box.ask(a)}</div>`).join('') + (Object.keys(where === 'text' ? ans.text : ans.tables[where] || {}).length || [...odd].some(k => (where === 'text' ? k[0] === 's' : k.startsWith(`t${where}.`))) ? `<p class="rd-again">${box.again({ x: 1 }).replace('<button', `<button data-where="${where}"`)}</p>` : '');
   const asksIn = arms => { const m = new Map(); for (const a of arms) if (a.ask && !m.has(a.ask.id)) m.set(a.ask.id, a.ask); return [...m.values()]; }, textAsks = () => asksIn(text.flatMap(f => f.arms));
   function tableHTML(x, i) {
     if (!x.results.some(can)) return ''; const heads = []; for (const r of x.results) for (const a of r.arms) if (!heads.some(h => h.key === a.key)) heads.push({ key: a.key, name: a.arm, n: a.nFrom ? '' : a.n });
@@ -107,7 +109,7 @@ export function initReader({ host, t, toast, table, show }) {
     return `<div class="cv-row"><div class="f"><label for="rd-out">${T('Outcome')}</label>${outs.length ? `<select id="rd-out" data-f="outcome">${outs.map(o => `<option value="${o.id}"${form.outcome === o.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}<option value=""${form.outcome ? '' : ' selected'}>${T('A new outcome')}</option></select>` : ''}${form.outcome ? '' : `<input id="rd-name" type="text" data-f="name" autocomplete="off" aria-label="${T('Outcome name')}" value="${esc(form.name)}">`}</div>
       <div class="f"><label for="rd-time">${T('Time point')}</label><input id="rd-time" type="text" data-f="time" autocomplete="off" value="${esc(form.time)}"></div></div>
       <ul class="rd-arms">${l.map(x => `<li><div class="f"><label for="rd-a${x.i}"><bdi>${x.a.arm ? esc(x.a.arm) : T('Which group is {x}?', { x: x.a.text })}</bdi></label><select id="rd-a${x.i}" data-arm="${x.i}"><option value="">${x.a.arm ? T('Leave out') : T('Choose')}</option>${ids.map(([v, s]) => `<option value="${esc(v)}"${x.to === v ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-        <div class="rd-v">${x.cell ? box.numbers(x.cell) : ''}${x.a.how?.length ? `<p class="cv-hint">${x.a.how.map(([s, v]) => T(s, v)).join(' ')}</p>` : ''}${x.a.notes?.length ? box.notes(x.a.notes) : ''}${x.a.needs || !(x.a.cell?.n || (x.a.cell && x.a.n)) || x.a.nFrom ? `<div class="f"><label for="rd-n${x.i}">${T('n, the people in this arm')}</label><input id="rd-n${x.i}" type="text" inputmode="numeric" dir="ltr" data-n="${x.i}" autocomplete="off" value="${esc(x.n)}">${x.a.about ? `<small class="cv-hint">${T('By the percentage, about {n}.', { n: x.a.about })}</small>` : x.a.nFrom ? `<small class="cv-hint">${T('From {table}. Check that nobody is missing here.', { table: x.a.nFrom })}</small>` : ''}</div>` : ''}</div></li>`).join('')}</ul>
+        <div class="rd-v">${x.cell ? box.numbers(x.cell) : ''}${x.a.how?.length ? `<p class="cv-hint">${x.a.how.map(([s, v]) => T(s, v)).join(' ')}</p>` : ''}${x.a.notes?.length ? box.notes(x.a.notes) : ''}${x.a.needs || !(x.a.cell?.n || (x.a.cell && x.a.n)) || x.a.nFrom ? `<div class="f"><label for="rd-n${x.i}">${T('n, the people in this arm')}</label><input id="rd-n${x.i}" type="text" inputmode="numeric" dir="ltr" data-n="${x.i}" autocomplete="off" value="${esc(x.n)}">${x.a.about ? `<small class="cv-hint">${T('By the percentage, about {n}.', { n: x.a.about })}</small>` : x.a.nFrom ? `<small class="cv-hint">${T('From {table}. Check that nobody is missing here.', { table: x.a.nFrom })}</small>` : ''}</div>` : ''}</div></li>`).join('')}</ul>${unread(r).map(a => `<p class="cv-note warn">${T('Pooled could not read “{x}” safely ({group}). Check it in the paper and type it in yourself.', { x: a.pieces ? a.pieces.map(q => q.text).join(' · ') : a.text, group: a.arm || '?' })}</p>`).join('')}
       <p class="cv-err" role="alert">${form.error ? T(form.error) : ''}</p>
       ${form.clash ? `<p class="cv-note warn">${T('This study already has other numbers for this outcome and time point.')}</p><div class="tools"><button class="btn sm primary" type="button" data-rd="replace">${T('Replace them')}</button><button class="btn sm" type="button" data-rd="row">${T('Add as another row')}</button><button class="btn sm quiet" type="button" data-rd="no">${T('Cancel')}</button></div>`
         : `<div class="tools"><button class="btn sm primary" type="button" data-rd="ok">${T('Add to your data')}</button><button class="btn sm quiet" type="button" data-rd="no">${T('Cancel')}</button></div>`}`;
@@ -128,7 +130,8 @@ export function initReader({ host, t, toast, table, show }) {
   const armOfTable = id => { const a = p().arms.find(x => x.id === id); return a ? a.name : id.slice(4); };
   const quote = f => { const a = Math.max(0, f.arms[0].from - 160), b = Math.min(f.text.length, f.arms.at(-1).to + 100); return `${a ? '… ' : ''}${f.text.slice(a, b).trim()}${b < f.text.length ? ' …' : ''}`; };
   // One click is enough when nothing is open: every group and number is known, and the outcome is this study's own or already in the table.
-  const sure = r => { const l = lines(r), q = p(); return form.name && !asksIn(usable(r)).length && l.every(x => x.a.arm && x.cell?.n && !x.a.notes?.length && !x.a.nFrom && !x.a.how?.length) && l.every(x => x.to) && new Set(l.map(x => x.to)).size === l.length && (form.outcome || q.rows.every(y => !y.study || armKey(y.study) === armKey(study))); };
+  const unread = r => r.arms.filter(a => a.no && !a.all);
+  const sure = r => { const l = lines(r), q = p(); return form.name && !asksIn(usable(r)).length && !unread(r).length && l.every(x => x.a.arm && x.cell?.n && !x.a.notes?.length && !x.a.nFrom && !x.a.how?.length) && l.every(x => x.to) && new Set(l.map(x => x.to)).size === l.length && (form.outcome || q.rows.every(y => !y.study || armKey(y.study) === armKey(study))); };
 
   const see = (r, go) => { at = key(r); show(spotOf(r), go); for (const el of host.querySelectorAll('[data-key]')) el.classList.toggle('on', el.dataset.key === at); };
   const ACT = {
@@ -138,8 +141,10 @@ export function initReader({ host, t, toast, table, show }) {
   };
   host.addEventListener('click', e => {
     const q = e.target.closest('[data-ask], [data-act="paper-again"]'); if (q) {
-      const w = q.closest('[data-where]').dataset.where, a = w === 'text' ? ans.text : ans.tables[w] ??= {}; if (q.dataset.ask) a[q.dataset.ask] = q.dataset.val; else if (w === 'text') ans.text = {}; else delete ans.tables[w];
-      const f = form; again(); form = f; if (form && !get(form.key)) form = null; draw(); return ($('.rd-f [data-ask], .rd-f select, .rd-f input') || host.querySelector(`[data-where="${w}"]`) || $('.rd-list'))?.focus({ preventScroll: true });
+      const w = q.closest('[data-where]').dataset.where, one = form && q.dataset.val === 'other' && q.closest('.rd-f'), mine = k => (w === 'text' ? k[0] === 's' : k.startsWith(`t${w}.`));
+      if (one) { odd.add(form.key); toast(box.why('other')); }   // "Something else" is said of this result alone; the other answers count for the whole table
+      else if (q.dataset.ask) (w === 'text' ? ans.text : ans.tables[w] ??= {})[q.dataset.ask] = q.dataset.val; else { if (w === 'text') ans.text = {}; else delete ans.tables[w]; odd = new Set([...odd].filter(k => !mine(k))); }
+      const f = form; again(); form = f; if (form && !(get(form.key) && can(get(form.key)))) form = null; draw(); return ($('.rd-f [data-ask], .rd-f select, .rd-f input') || host.querySelector(`[data-where="${w}"]`) || $('.rd-list'))?.focus({ preventScroll: true });
     }
     const b = e.target.closest('[data-rd]'); if (b) ACT[b.dataset.rd](b);
   });

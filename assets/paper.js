@@ -212,7 +212,7 @@ export function readPaper(text, { answers = {}, want, sm } = {}) {
   const spread = (x, kind) => (num(x) < 0 ? no('order') : ok(kind === 'S' || kind === 'sd' ? 'meansd' : 'meanse', { mean: r.c, [kind === 'S' || kind === 'sd' ? 'sd' : 'se']: x }));
   if (r.sp && r.c !== undefined) {
     if (r.sp.k) return spread(r.sp.x, r.sp.k);
-    const x = ask('pm', ['sd', 'se', 'ci'], { x: r.sp.x }); if (x.q) return x.q;
+    const x = ask('pm', ['sd', 'se', 'ci', 'other'], { x: r.sp.x }); if (x.q) return x.q; if (x.a === 'other') return no('other');
     return x.a === 'ci' ? ok('meanci', { mean: r.c, lower: show(c - num(r.sp.x)), upper: show(c + num(r.sp.x)), level }) : spread(r.sp.x, x.a);
   }
   const five = { '1': undefined, '3': undefined, '<': undefined, '>': undefined, ...r.five };
@@ -221,7 +221,7 @@ export function readPaper(text, { answers = {}, want, sm } = {}) {
   if (theCI) return ci(theCI);
   if (open.length === 1 && r.iv.length === 1) {
     const v = open[0]; if (r.k === 'D') return ci(v); if (!inside(v)) return no('order');
-    const x = ask('iv', mean ? ['ci', 'range'] : median ? ['iqr', 'range'] : ['iqr', 'range', 'ci'], { a: v.lo, b: v.hi }); if (x.q) return x.q;
+    const x = ask('iv', [...(mean ? ['ci', 'range'] : median ? ['iqr', 'range'] : ['iqr', 'range', 'ci']), 'other'], { a: v.lo, b: v.hi }); if (x.q) return x.q; if (x.a === 'other') return no('other');
     if (x.a === 'ci') return ci(v); if (x.a === 'iqr') { five[1] = v.lo; five[3] = v.hi; } else { five['<'] = v.lo; five['>'] = v.hi; }
   }
   const q = five[1] !== undefined && five[3] !== undefined, m = five['<'] !== undefined && five['>'] !== undefined;
@@ -235,7 +235,7 @@ export function readPaper(text, { answers = {}, want, sm } = {}) {
   if (r.par !== undefined && r.c !== undefined) {
     const share = /^\d+$/.test(r.c) && num(r.par) >= 0 && num(r.par) <= 100;
     if (want === 'event' && share && !mean) return ok('count', { events: r.c, pct: r.par });
-    const x = ask('par', ['sd', 'se', ...(share && !mean && want !== 'mean' ? ['pct'] : [])], { x: r.par }); if (x.q) return x.q;
+    const x = ask('par', ['sd', 'se', ...(share && !mean && want !== 'mean' ? ['pct'] : []), 'other'], { x: r.par }); if (x.q) return x.q; if (x.a === 'other') return no('other');
     return x.a === 'pct' ? ok('count', { events: r.c, pct: r.par }) : spread(r.par, x.a);
   }
   if (r.k === 'D' && f.p !== null && r.c !== undefined) return ok('diffp', { md: r.c });

@@ -62,9 +62,9 @@ en: There is more than one result here. Which one do you want?
 tr: Burada birden fazla sonuç var. Hangisini istiyorsunuz?
 ar: توجد هنا أكثر من نتيجة. أيها تريد؟
 
-en: IQR
-tr: IQR
-ar: المدى الربيعي
+en: IQR (first and third quartiles)
+tr: IQR (birinci ve üçüncü çeyrek)
+ar: المدى الربيعي (الربيع الأول والثالث)
 
 en: Range
 tr: Aralık

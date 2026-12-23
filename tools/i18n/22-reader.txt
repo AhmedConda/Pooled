@@ -304,3 +304,19 @@ ar: اعرض نتيجة واحدة لتكتب أرقامها بنفسك. وفي 
 en: The results you add from a study come here, each with its source. You can also paste a sheet you already have, or type the numbers yourself.
 tr: Bir çalışmadan eklediğiniz sonuçlar kaynağıyla birlikte buraya gelir. Elinizdeki bir tabloyu yapıştırabilir ya da sayıları kendiniz yazabilirsiniz.
 ar: تظهر هنا النتائج التي تضيفها من الدراسات، وكل نتيجة مع مصدرها. ويمكنك أيضًا لصق جدول لديك أو كتابة الأرقام بنفسك.
+
+en: Pooled cannot use a result without its SD, SE, IQR, range or CI. Look for one of them elsewhere in the paper.
+tr: Pooled; SD, SE, IQR, aralık veya güven aralığı olmadan bir sonucu kullanamaz. Bunlardan birini makalenin başka bir yerinde arayın.
+ar: لا يستطيع Pooled استخدام نتيجة دون انحرافها المعياري أو خطئها المعياري أو مداها الربيعي أو مداها أو فترة ثقتها. ابحث عن أحدها في موضع آخر من البحث.
+
+en: A part of this result is missing here, so it cannot be read safely.
+tr: Bu sonucun bir bölümü burada eksik, bu yüzden güvenle okunamaz.
+ar: جزء من هذه النتيجة مفقود هنا، لذلك لا يمكن قراءتها بأمان.
+
+en: Pooled could not read “{x}” safely ({group}). Check it in the paper and type it in yourself.
+tr: Pooled “{x}” sonucunu güvenle okuyamadı ({group}). Makaleden kontrol edip kendiniz yazın.
+ar: لم يستطع Pooled قراءة «{x}» بأمان ({group}). تحقق منها في البحث واكتبها بنفسك.
+
+en: The paper’s text says: “{x}”
+tr: Makalenin metninde şöyle yazıyor: “{x}”
+ar: يقول نص البحث: «{x}»

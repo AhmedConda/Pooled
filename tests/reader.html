@@ -55,6 +55,32 @@ await step('the n printed with a result comes first', () => {
   const r = read(table('Table 2. Falls, n/N (%)', HEADS, ['Falls', '12/55 (21.8)', '9/54 (16.7)'])); check('not the n of the heading', cells(rows(r)[0]), [{ event: '12', n: '55' }, { event: '9', n: '54' }]);
 });
 
+// A cell that is too wide for its column goes on below. The lines are 11 apart, as in a printed table.
+const lined = (title, heads, ...lines) => page([60, ['Results', 50]], [90, [title, 50]], [110, ...heads.map((h, i) => [h, [260, 400, 520][i]])], ...lines.map(([label, ...cells], i) => [130 + 11 * i, ...(label ? [[label, 50]] : []), ...cells.map((c, j) => [c, [260, 400, 520][j]]).filter(([c]) => c)]));
+const E3 = [...HEADS, 'Effect (95% CI)'], texts = r => rows(r).map(x => [x.label, ...x.arms.map(a => a.text)]);
+await step('cells that go on in the next line', () => {
+  const r = read(lined('Table 1. Characteristics, median (IQR)', E3, ['Age (y)', '35 (33, 38)', '35 (32, 39)', '−0.03 (−0.29 to'], ['', '', '', '0.23)'], ['Weight (kg)', '80.5 (71.2, 88.0)', '79.5 (70.4,', '−0.05 (−0.31 to'], ['', '', '87.1)', '0.21)'], ['Gestational age (w)', '39.1 (38.7, 39.4)', '39.0 (38.6,', '0.08 (−0.18 to'], ['', '', '39.3)', '0.34)']));
+  check('are put together', texts(r), [['Age (y)', '35 (33, 38)', '35 (32, 39)'], ['Weight (kg)', '80.5 (71.2, 88.0)', '79.5 (70.4, 87.1)'], ['Gestational age (w)', '39.1 (38.7, 39.4)', '39.0 (38.6, 39.3)']]);
+  check('and read as medians with quartiles', rows(r).flatMap(x => x.arms.map(a => a.by)), Array(6).fill('Luo / Wan')); check('the mark covers both lines', rows(r)[1].arms[1].box.h > 15, true);
+  const g = read(lined('Table 1. Characteristics, median (IQR)', HEADS, ['Weight (kg)', '80.5 (71.2,', '79.5 (70.4,'], ['Height (cm)', '88.0)', '87.1)'], ['', '164 (158, 170)', '163 (157, 169)'])); check('beside the name of the next row', texts(g)[0], ['Weight (kg)', '80.5 (71.2, 88.0)', '79.5 (70.4, 87.1)']);
+  const n = read(lined('Table 1. Characteristics', HEADS, ['Age, y, mean (SD),', '26.5 (5.5),', '25.5 (5.4),'], ['range', '17.9–42.6', '13.8–42.3'], ['Weight, mean (SD)', '80.5 (9.1)', '79.5 (8.8)'])); check('mean (SD), then the range', cells(rows(n)[0]).map(c => [c?.mean, c?.sd]), [['26.5', '5.5'], ['25.5', '5.4']]);
+});
+await step('a result with a part missing', () => {
+  const r = read(table('Table 1. Characteristics', HEADS, ['Weight (kg)', '80.5 (71.2, 88.0)', '79.5 (70.4,'], ['Height (cm)', '164 (158, 170)', '163 (157'], ['Pulse', '71 (65 to 80)', '72 (66 to'], ['Pressure', '120 (110, 131)', '121 (112)']));
+  check('is never read', rows(r).map(x => x.arms[1].no), ['cut', 'cut', 'cut', 'cut']); check('nor asked about', rows(r).map(x => x.arms[1].ask?.id || ''), ['', '', '', '']); check('the whole one still is', rows(r).map(x => x.arms[0].ask?.id), ['iv', 'iv', 'iv', 'iv']);
+});
+await step('questions have room for the right answer', () => {
+  const r = a => read2(table('Table 1. Characteristics', HEADS, ['Weight (kg)', '80.5 (71.2, 88.0)', '79.5 (70.4, 87.1)'], ['Height (cm)', '164.2 (6.1)', '163.1 (5.9)'], ['Pulse', '71 ± 9', '72 ± 8']), a), read2 = (p, a) => S.readResults(G.findTables([p]), a);
+  check('two numbers', rows(r({}))[0].arms[0].ask.options, ['iqr', 'range', 'ci', 'other']); check('one number', rows(r({}))[1].arms[0].ask.options.slice(-1), ['other']); check('after ±', rows(r({}))[2].arms[0].ask.options, ['sd', 'se', 'ci', 'other']);
+  check('something else is not used', [rows(r({ 0: { iv: 'other' } }))[0].arms[0].no, rows(r({ 0: { iv: 'other' } }))[1].arms[0].ask?.id], ['other', 'par']);
+});
+await step('what the paper says of its numbers', () => {
+  const T = table('Table 1. Characteristics', HEADS, ['Weight (kg)', '80.5 (71.2, 88.0)', '79.5 (70.4, 87.1)'], ['Height (cm)', '164.2 (6.1)', '163.1 (5.9)'], ['Pulse', '71 ± 9', '72 ± 8'], ['Test (p)', '4.51 (.000)', '3.90 (.001)'], ['Smokers', '12 (31)', '9 (22)']);
+  const go = text => { const p = page([60, ['Methods', 50]], ...text.match(/.{1,88}(?:\s|$)/g).map((s, i) => [80 + 12 * i, [s.trim(), 50]])), said = P.saidOfNumbers([p, T]); return rows(S.readResults(G.findTables([p, T]), {}, said)).map(x => x.arms[0].cell ? (x.arms[0].by || 'mean') : x.arms[0].ask?.id || x.arms[0].no); };
+  check('settles what the table leaves open', go('Continuous variables were presented as mean ± standard deviation or median (interquartile range), and categorical variables as number (%).'), ['Luo / Wan', 'mean', 'mean', 'effect', 'par']);
+  check('two ways leave it open', go('Data are presented as mean ± SD in some tables and as mean ± SE in others.'), ['iv', 'par', 'pm', 'effect', 'par']); check('IQR or range leaves it open', go('Data are presented as median (IQR) or median (range).')[0], 'iv'); check('nothing said', go('Patients were seen every week for twelve weeks at the clinic.')[0], 'iv');
+});
+
 // ---- the sentences
 const say = (text, ...tables) => { const lines = text.match(/.{1,88}(?:\s|$)/g), p = page([60, ['Results', 50]], ...lines.map((s, i) => [80 + 12 * i, [s.trim(), 50]])), all = [p, ...tables]; return P.findInText(all, S.readResults(G.findTables(all))); };
 const T2 = () => table('Table 2. Outcomes', HEADS, ['Pain, mean (SD)', '3.1 (1.2)', '4.2 (1.4)'], ['Nausea, n (%)', '12 (20.0)', '9 (15.5)']);
@@ -116,6 +142,13 @@ await step('a result that needs a look', async () => {
 await step('other numbers for the same place', async () => {
   const id = kept().arms[0].id, r = kept().rows[0]; const clash = mine.add({ study: 'Alder 2020', info: {}, name: kept().outcomes[0].name, kind: 'mean', time: r.time || '', cells: [{ to: id, cell: { mean: '9', sd: '1', n: '42' }, src: {}, mark: null }] });
   check('are never written over without asking', [!!clash.clash, kept().rows[0].cells[id].mean], [true, '3.1']);
+});
+await step('a row that was read only in part', async () => {
+  const pages = [table('Table 1. Characteristics', HEADS, ['Weight, mean (SD)', '80.5 (9.1)', '79.5 (8.'], ['Height (cm)', '164.2 (6.1)', '163.1 (5.9)'], ['Waist (cm)', '91.2 (7.1)', '90.4 (6.8)']), page(...[60, 72, 84].map(y => [y, ['Patients were seen every week at the clinic by the same two nurses, who did not know the groups.', 50]]))], box = document.createElement('div'), n = kept().rows.length; box.id = 'part'; document.body.append(box);
+  const one = initReader({ host: box, t, toast, table: () => mine, show: () => {} }), q = s => box.querySelector(s), line = s => [...box.querySelectorAll('tr[data-key]')].find(e => e.textContent.includes(s)), add = s => line(s).querySelector('[data-rd="add"]'); one.start({ id: 'part', name: 'Birch 2021', pages: 1 }); one.read({ pages, labels: null, cut: false, info: {} });
+  set(q('#rd-study'), 'Birch 2021'); press(add('Weight')); check('is not added with one click', [kept().rows.length, !!q('.rd-f')], [n, true]); check('and says which part to type in', [...box.querySelectorAll('.rd-f .cv-note')].some(e => e.textContent.includes('79.5 (8.') && e.textContent.includes('Placebo')), true); press(q('[data-rd="no"]'));
+  press(add('Height')); check('asks with room for another answer', [...box.querySelectorAll('.rd-f [data-ask]')].map(b => b.dataset.val), ['sd', 'se', 'other']); press(q('.rd-f [data-val="other"]')); check('something else: that result cannot be added', [!!add('Height'), !!add('Waist'), /cannot use/.test(toasts.at(-1))], [false, true, true]);
+  press(add('Waist')); press(q('.rd-f [data-val="sd"]')); check('the next one still can', [!!q('.rd-f [data-rd="ok"]'), !!add('Height')], [true, false]); press(q('[data-rd="no"]')); press(q('.rd-t [data-act="paper-again"]')); check('and the answers can be changed', [!!add('Height'), !!q('.rd-f')], [true, false]); check('nothing was added', kept().rows.length, n); box.remove();
 });
 await step('every control has a name', () => check('names', [...document.querySelectorAll('#found button,#found input,#found select')].filter(e => !e.textContent.trim() && !e.labels?.length && !e.getAttribute('aria-label')).length, 0));
 const code = await (await fetch('../assets/reader-page.js')).text(); for (const m of code.matchAll(/'([A-Z][^'\\]* [^'\\]*)'/g)) if (/[a-z]{3}/.test(m[1]) && !/^Arm /.test(m[1])) used.add(m[1]);   // the messages no test met

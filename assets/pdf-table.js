@@ -44,6 +44,11 @@ function cellsOf(line) {
   return out.filter(c => c.text.trim()).map(c => ({ ...c, text: tidy(c.text) }));
 }
 
+// How many brackets are still open: "79.5 (73.3," has 1, "86.0)" has -1.
+export const brackets = s => (s.match(/[([]/g) || []).length - (s.match(/[)\]]/g) || []).length;
+// A cell with its next line.
+const grow = (a, c) => { const x = Math.min(a.box.x, c.box.x), y = Math.min(a.box.y, c.box.y); return { text: `${a.text} ${c.text}`, box: { x, y, w: Math.max(a.box.x + a.box.w, c.box.x + c.box.w) - x, h: Math.max(a.box.y + a.box.h, c.box.y + c.box.h) - y } }; };
+
 // Rows named twice, "rPMS | Mild", "| Moderate": the first name holds for its whole group. It may stand beside any row of the group.
 function twoNames(data, h) {
   const all = data.flatMap(d => d.names.map(c => c.x)).sort((a, b) => a - b); if (!all.length) return; const x0 = all[0], second = all.filter(x => x > x0 + 4 * h), x2 = second[0], rows = data.filter(d => d.rest.length);
@@ -228,8 +233,17 @@ function readTable(t, got) {
     for (const c of d.rest) { const j = place(c); if (j < 0) { if (/\d/.test(c.text)) lost.push(c.text); continue; } if (cells[j]) { cells[j].text += ` ${c.text}`; const b = cells[j].box, e = Math.max(b.x + b.w, c.x1); b.x = Math.min(b.x, c.x); b.w = e - b.x; } else cells[j] = { text: c.text, box: boxOf(c) }; }
     if (!cells.some(Boolean)) return;
     const row = rows.at(-1);
+    // "79.5 (73.3," with "86.0)" on the next line: the line that closes a bracket belongs to the cell that opened it, whatever stands beside it.
+    const closes = (c, j) => c && row.cells[j] && brackets(row.cells[j].text) > 0 && brackets(c.text) < 0, joins = (c, j) => { if (c) row.cells[j] = row.cells[j] ? grow(row.cells[j], c) : c; };
+    if (row && open === row && gap < 2.2 * h && d.group === undefined) {
+      const some = cells.some(closes), more = /^[\p{Ll}([%]|^(?:SD|SE|IQR|CI)\b/u.test(d.label) || /[,–\-‐/(]$/.test(row.label);   // more: the name goes on as well
+      if ((some && !d.label) || (more && cells.every((c, j) => !c || !row.cells[j] || closes(c, j) || /[,;]$/.test(row.cells[j].text)) && (some || cells.every((c, j) => !c || row.cells[j])))) {
+        cells.forEach(joins); if (d.label) row.label = tidy(/\p{Ll}[-‐]$/u.test(row.label) ? row.label.slice(0, -1) + d.label : `${row.label} ${d.label}`); return;
+      }
+      if (some) { cells.forEach((c, j) => { if (closes(c, j)) { joins(c, j); cells[j] = null; } }); if (!cells.some(Boolean)) { open = { head: true, label: d.label, x: d.lx }; section = d.label; return; } }   // the next row begins beside the end of this one
+    }
     // No name in front: the second line of the cells above.
-    if (!d.label) { if (row && open === row && gap < 1.7 * h && cells.every((c, j) => !c || !row.cells[j] || !isNum(c.text) || /^[([±–-]/.test(c.text) || /[–\-,(±]$/.test(row.cells[j].text))) { cells.forEach((c, j) => { if (!c) return; if (row.cells[j]) { row.cells[j].text += ` ${c.text}`; row.cells[j].box.h = c.box.y + c.box.h - row.cells[j].box.y; } else row.cells[j] = c; }); return; } rows.push(open = { label: '', section, y: d.y, cells }); return; }
+    if (!d.label) { if (row && open === row && gap < 1.7 * h && cells.every((c, j) => !c || !row.cells[j] || !isNum(c.text) || /^[([±–-]/.test(c.text) || /(?:[–\-,(±]|\bto)$/.test(row.cells[j].text) || brackets(row.cells[j].text) > 0)) { cells.forEach((c, j) => { if (c) row.cells[j] = row.cells[j] ? grow(row.cells[j], c) : c; }); return; } rows.push(open = { label: '', section, y: d.y, cells }); return; }
     // The name began on the line above, which had no numbers of its own.
     let label = d.label, sec = section;
     if (d.group !== undefined) { rows.push(open = { label, section, y: d.y, x: d.lx, cells }); return; }

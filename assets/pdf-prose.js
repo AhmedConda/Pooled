@@ -65,6 +65,13 @@ function cutSentences(text, at) {
   push(text.length); return out;
 }
 
+// "Data are presented as mean ± SD or median (IQR)": how the paper writes its numbers, in its own words. '' when it does not say.
+const WRITES = /\b(?:presented|expressed|reported|shown|given|summari[sz]ed|described|displayed|written)\s+(?:here\s+)?(?:as|using|by|with|in)\b|\b(?:data|values|variables|numbers|results|characteristics)\s+(?:are|were)\s+(?:the\s+)?(?:means?|medians?)\b/i;
+export function saidOfNumbers(pages) {
+  const l = readSentences(pages).filter(s => s.section !== 'intro' && s.section !== 'discussion' && s.section !== 'end' && s.text.length < 420 && WRITES.test(s.text) && /\b(?:means?|medians?)\b/i.test(s.text) && /\bSDs?\b|\bS\.D\.|standard (?:deviation|error)|\bSEM?\b|IQR|quartile|\branges?\b/i.test(s.text) && (s.text.match(/\d+/g) || []).length < 5 && !/\bdifferences?\b[^.;]{0,30}\b(?:presented|expressed|reported|shown|given|described)|mean differences?|et al\b|\b(?:tables?|fig(?:ure)?s?)\s*S?\d/i.test(s.text));
+  return [...new Set(l.map(s => s.text))].slice(0, 6).join(' … ');
+}
+
 // ---- 2. the results in a sentence
 const N = '(?<![\\p{L}\\d.,·/])[−–-]?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:[.·]\\d+)?', PM = '\\s?(?:±|\\+\\s?/?\\s?[-−–])\\s?', W = '(?!(?:and|or|in|of|the|with|for|to|was|were|at|vs|versus|than|by|had|is|are)\\b)[%°\\p{L}µμ][\\p{L}µμ%²³/·⁻¹]{0,18}', UNITS = `(?:\\s?${W})?(?: ${W}){0,3}?`;
 const SHAPES = [

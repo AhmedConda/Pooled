@@ -262,7 +262,7 @@ await step('from the paper', () => {
   const kept = saved; start(); act('clear-all'); paste(MEANS); act('paste-ok'); act('add-row'); type(cell(3, 'study'), 'Elm 2024');
   check('an empty result offers to read the paper', $$('[data-act="source"]')[6].textContent, 'From the paper'); check('a filled one asks for its source', $$('[data-act="source"]')[0].textContent, 'Add source');
   src(6); check('ready to paste', document.activeElement?.dataset.s, 'quote');
-  say('4 (2–6)'); check('asks', $$('[data-ask]').map(b => b.dataset.val), ['iqr', 'range', 'ci']); choose('iqr');
+  say('4 (2–6)'); check('asks', $$('[data-ask]').map(b => b.dataset.val), ['iqr', 'range', 'ci', 'other']); choose('iqr');
   check('asks for n', !!$('[data-pn]'), true); check('with a name', !!$('[data-pn]').labels?.length, true); type($('[data-pn]'), '3'); type($('[data-pn]'), '30'); check('the n box stays while you type', $('[data-pn]')?.value, '30');
   check('shows the conversion first', /3\.09598/.test(box()) && /Luo 2018/.test(box()) && cell(3, 'a.mean').value === '', true);
   act('paper-use'); check('then fills the cell', ['a.mean', 'a.sd', 'a.n'].map(f => cell(3, f).value), ['4', '3.09598', '30']);

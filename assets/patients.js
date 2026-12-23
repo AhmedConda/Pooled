@@ -88,3 +88,18 @@ export function median(time, event) {
   const l = steps(time, event), k = l.findIndex(x => x.s < 0.5 + 1e-9); if (k < 0) return null;
   return l[k].s < 0.5 - 1e-9 || !l[k + 1] ? l[k].t : (l[k].t + l[k + 1].t) / 2;
 }
+// How sure the curve is at time t, from a list of patients: Greenwood's variance and a 95% interval on the log scale, as
+// survival::survfit gives. → { s, risk: people still followed just before t, lower, upper (null when the curve is at 0) }
+export function survivalAt(time, event, t) {
+  const all = time.map((x, k) => [x, event[k]]).sort((a, b) => a[0] - b[0]); let s = 1, v = 0;
+  for (let k = 0; k < all.length && all[k][0] <= t;) { const x = all[k][0], n = all.length - k; let d = 0; for (; k < all.length && all[k][0] === x; k++) d += all[k][1]; s *= 1 - d / n; v += d / (n * (n - d)); }
+  const w = zUpper(0.025) * Math.sqrt(v), risk = all.filter(p => p[0] >= t).length;
+  return s > 0 ? { s, risk, lower: s * Math.exp(-w), upper: Math.min(1, s * Math.exp(w)) } : { s: 0, risk, lower: null, upper: null };
+}
+// Survival can only fall. The places in the list s that do not fit with the rest: what is left without them is the longest
+// list that never rises by more than tol. Of two equally long ones, the one with the smaller drops is kept.
+export function misfits(s, tol = 1e-9) {
+  const best = [], from = []; let end = -1;
+  s.forEach((x, j) => { best[j] = 1 - 0.5 * (1 - x) ** 2; from[j] = -1; for (let i = 0; i < j; i++) if (x <= s[i] + tol) { const v = best[i] + 1 - 0.5 * (s[i] - x) ** 2; if (v > best[j]) { best[j] = v; from[j] = i; } } if (end < 0 || best[j] > best[end]) end = j; });
+  const kept = new Set(); for (let j = end; j >= 0; j = from[j]) kept.add(j); return s.map((_, i) => i).filter(i => !kept.has(i));
+}

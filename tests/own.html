@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Your own curve: checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td{padding:3px 8px;border-bottom:1px solid #ddd;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Your own curve: checks</b></p><p id="sum">Running…</p><table><tbody id="t"></tbody></table><div id="host" class="own" style="width:900px"></div>
+<script type="module">
+// assets/own-curve.js and own-page.js: values typed by a person, their Kaplan-Meier curve, and its distance from a study's.
+// The right answers are the survfit output that textbooks print for the leukaemia trial of Freireich 1963, and, with ?r&cdn=1, R itself.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const near = (label, got, want, tol) => check(label, got, `${want} ± ${tol}`, typeof got === 'number' && Math.abs(got - want) <= tol);
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`), C = await load('own-curve.js'), P = await load('patients.js'), { initOwn, ownStore } = await load('own-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default);
+const LEUK = { mp: '6 6 6 6+ 7 9+ 10 10+ 11+ 13 16 17+ 19+ 20+ 22 23 25+ 32+ 32+ 34+ 35+', no: '1 1 2 2 3 4 4 5 5 8 8 8 8 11 11 12 12 15 17 22 23' }, lines = (g, l) => l.split(' ').map(x => `${g}\t${parseInt(x, 10)}\t${x.endsWith('+') ? 0 : 1}`).join('\n'), leuk = `${lines('6-MP', LEUK.mp)}\n${lines('Placebo', LEUK.no)}`;
+const curves = (text, how) => C.read(text, how).groups.map(g => C.curveOf(g, how));
+
+await step('the leukaemia trial', () => {
+  const [a, b] = curves(leuk, 'patients'); check('its groups', [a.name, a.n, a.events, b.n, b.events], ['6-MP', 21, 9, 21, 21]);
+  for (const [t, s, lo, hi, n] of [[6, .857, .720, 1, 21], [7, .807, .653, .996, 17], [10, .753, .586, .968, 15], [13, .690, .510, .935, 12], [16, .627, .439, .896, 11], [22, .538, .337, .858, 7], [23, .448, .249, .807, 6]]) { const x = C.sure(a, t); near(`survival at ${t}`, x.s, s, .00051); near(`lower at ${t}`, x.lower, lo, .00051); near(`upper at ${t}`, x.upper, hi, .00051); check(`at risk at ${t}`, x.risk, n); near(`the curve at ${t}`, C.valueAt(a, t).s, s, .00051); }
+  near('between two drops', C.valueAt(a, 18).s, .627, .00051); check('before the first', C.valueAt(a, 5), { s: 1 }); check('after the last patient', C.valueAt(b, 24), null); check('at 0, no interval', [C.sure(b, 23).s, C.sure(b, 23).lower], [0, null]);
+  check('medians', [C.half(a), C.half(b)], [23, 8]); near('ln(HR), Efron', C.hazard(a, b).lnhr, -1.572, .0006); near('its SE', C.hazard(a, b).se, .412, .0006); check('no HR from survival at certain times', C.hazard({ t: [0] }, b), null);
+});
+await step('ways to write the patients', () => {
+  const want = [['A', 12.5, 1], ['A', 30, 0], ['B', 8, 1]], flat = (text, how = 'patients') => C.read(text, how).groups.flatMap(g => g.rows.map(r => [g.name, r.t, r.e]));
+  for (const [label, text] of [['tabs', 'A\t12.5\t1\nA\t30\t0\nB\t8\t1'], ['commas', 'A,12.5,1\nA,30,0\nB,8,1'], ['semicolons and decimal commas', 'A;12,5;1\nA;30;0\nB;8;1'], ['spaces', 'A 12.5 1\nA  30 0\n\nB 8 1\n'], ['group last', '12.5\t1\tA\n30\t0\tA\n8\t1\tB'], ['words', 'A\t12.5\tdead\nA\t30\talive\nB\t8\tYes'], ['a first line, in any order', 'event,time (months),id,arm\n1,12.5,1,A\n0,30,2,A\n1,8,3,B'], ['the CSV Pooled makes', '\ufeffgroup,time,event\nA,12.5,1\nA,30,0\nB,8,1\n'], ['Arabic digits', 'A\t١٢٫٥\t١\nA\t٣٠\t٠\nB\t٨\t١'], ['quotes', '"A","12.5","1"\n"A","30","0"\n"B","8","1"'], ['1 and 2, as in R', 'A\t12.5\t2\nA\t30\t1\nB\t8\t2']]) check(label, flat(text), want);
+  check('1 and 2 are said', C.read('A\t5\t2\nA\t6\t1', 'patients').notes, ['two']); check('a group name with spaces', flat('5-FU + levamisole 12 1\nObservation 8 0')[0], ['5-FU + levamisole', 12, 1]);
+  check('no groups', C.read('12 1\n30 0', 'patients', { names: ['Arm one'] }).groups.map(g => [g.name, g.rows.length]), [['Arm one', 2]]); check('numbered groups', flat('1\t12\t1\n2\t30\t0').map(x => x[0]), ['1', '2']); check('the same name in other letters', C.read('a\t5\t1\nA\t6\t1', 'patients').groups.length, 1);
+  const bad = C.read('A\t12\t1\nA\tx\t1\nA\t-3\t1\nA\t5\t7', 'patients'); check('lines that cannot be used', [bad.groups[0].rows.length, bad.bad], [1, [{ line: 1, code: 'time' }, { line: 2, code: 'time' }, { line: 3, code: 'event' }]]);
+  for (const [text, code] of [['', 'empty'], ['  \n', 'empty'], ['12\n13', 'two'], ['a,1,2,3\nb,2,3,4', 'columns'], ['x\t1\t9', 'none'], [Array.from({ length: 9 }, (_, i) => `P${i}\t5\t1`).join('\n'), 'groups'], ['1'.repeat(C.LIMIT + 1), 'long']]) check(`refused: ${code}`, C.read(text, 'patients').error, code);
+});
+await step('ways to write survival', () => {
+  const flat = r => r.groups.map(g => [g.name, ...g.rows.map(x => `${x.t}:${Number(x.s.toFixed(4))}`)]), want = [['A', '12:0.92', '24:0.8'], ['B', '12:0.91', '24:0.76']], rd = (x, o) => C.read(x, 'points', o);
+  for (const [label, text] of [['a column for each group', 'Time\tA\tB\n12\t92\t91\n24\t80\t76'], ['percent signs', 'Time;A;B\n12;92%;91 %\n24;80%;76%'], ['shares of 1', 'Time,A,B\n12,0.92,0.91\n24,0.80,0.76'], ['one line for each, as in the CSV Pooled makes', 'group,time,survival\nA,12,0.92\nA,24,0.8\nB,12,0.91\nB,24,0.76'], ['in any order', 'Time\tA\tB\n24\t80\t76\n12\t92\t91']]) check(label, flat(rd(text)), want);
+  check('no first line', flat(rd('12 92 91\n24 80 76', { names: ['A', 'B'] })), want); const up = rd('Time\tA\n12\t8\n24\t20'); check('events going up', [up.notes, flat(up)], [['up'], [['A', '12:0.92', '24:0.8']]]);
+  const c = C.curveOf(rd('Time\tA\n12\t92\n24\t80').groups[0], 'points'); check('at a listed time, between two and after the last', [C.valueAt(c, 24), C.valueAt(c, 18), C.valueAt(c, 25)], [{ s: .8 }, { from: .92, to: .8 }, null]); check('over 100 is not used', rd('12 92\n24 800').bad, [{ line: 1, code: 'percent' }]); check('one column', rd('12\n24').error, 'pair');
+});
+await step('values that do not fit', () => {
+  check('a rise is found, not its neighbours', P.misfits([1, .9, .8, .3, .7, .6]), [3]); check('a point too high', P.misfits([1, .9, .8, .95, .7]), [3]); check('nothing odd', P.misfits([1, .9, .9, .5, 0]), []); check('small rises are allowed', P.misfits([1, .9, .905, .8], .01), []);
+  const text = 'Time\tA\tB\n6\t95\t96\n12\t92\t91\n18\t9\t85\n24\t80\t76', r = C.read(text, 'points'); check('a slip of 9 for 90', r.odd.map(x => [x.line, x.name, x.t]), [[3, 'A', 18]]); check('it stays in', r.groups[0].rows.length, 4);
+  const out = C.read(text, 'points', { out: [{ line: 3, text: r.odd[0].text, name: 'A' }] }); check('left out for one group only', [out.odd.length, out.groups.map(g => g.rows.length), out.out.length], [0, [3, 4], 1]); check('another text on that line is not left out', C.read(text.replace('18\t9', '18\t8'), 'points', { out: [{ line: 3, text: r.odd[0].text, name: 'A' }] }).out.length, 0);
+  const far = C.read(`${leuk}\nPlacebo\t180\t1`, 'patients'); check('180 for 18', far.odd.map(x => [x.line, x.code, x.t, x.next]), [[42, 'far', 180, 23]]); check('and nothing in the trial itself', C.read(leuk, 'patients').odd, []); check('left out', C.read(`${leuk}\nPlacebo\t180\t1`, 'patients', { out: [{ line: 42, text: 'Placebo\t180\t1' }] }).groups[1].rows.length, 21);
+});
+await step('how far apart', () => {
+  const a = { t: [0, 10, 20], s: [1, .8, .5], end: 40, exact: true }, b = { t: [0, 10, 20], s: [1, .7, .5], end: 30, exact: true }, d = C.compare(a, b); check('where', d.most.t, 10); near('most', d.most.d, .1, 1e-12); near('on average', d.mean, .1 * 10 / 30, 1e-12); check('up to the shorter end', d.end, 30);
+  near('the other way round', C.compare(b, a).most.d, -.1, 1e-12); const late = { ...a, t: [0, 10.2, 20.2] }; near('a drop slightly late is no gap', C.compare(a, late).most.d, 0, 1e-12); check('but one much later is', C.compare(a, { ...a, t: [0, 12, 20] }).most.d < -.19, true);
+  const p = { t: [0, 5, 15], s: [1, .9, .8], end: 15, exact: false }; const e = C.compare(p, a); check('only at the listed times', [e.most.t, Number(e.most.d.toFixed(6))], [5, -.1]);
+  check('ticks', [C.ticks(35), C.ticks(96.4).slice(0, 3), C.ticks(1.9).length > 5], [[0, 5, 10, 15, 20, 25, 30, 35], [0, 12, 24], true]);
+});
+
+// ---- the page
+const used = new Set(), host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)], sleep = ms => new Promise(r => setTimeout(r, ms));
+const t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m) : s; }, plain = s => s.replace(/[\u2066-\u2069]/g, '');
+let files = [], copied = [], toasts = [], data = {}; const store = { get: k => structuredClone(data[k] || null), put(k, v) { if (v) data[k] = structuredClone(v); else delete data[k]; return !data.full; } };
+const start = (o = {}) => initOwn({ el: host, key: '', t, save: (...a) => files.push(a), copy: s => copied.push(s), toast: s => toasts.push(s), store, ...o }), act = (k, i = 0) => $$(`[data-own="${k}"]`)[i].click(), type = (s, v) => { const e = $(s); e.focus(); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+await step('a curve without a figure', async () => {
+  start(); check('nothing yet', $('.own-out').innerHTML, ''); act('example'); check('the example says where it is from', $('.own-eg a').href.includes('10.1182/blood'), true); check('and draws two curves', $$('.own-plate svg path[stroke-width="2"][fill="none"]').length, 2); check('its HR', $('.own-hr b').textContent, '0.21 (0.09–0.47)');
+  type('#own-at', '10 23'); check('at the times typed', $$('.own-table tbody tr').map(r => [...r.cells].map(c => plain(c.textContent)).slice(-4)), [['6-MP', '75.3', '58.6–96.8', '15'], ['Placebo', '38.1', '22.1–65.7', '8'], ['6-MP', '44.8', '24.9–80.7', '6'], ['Placebo', '0.0', '–', '1']]); check('the box keeps the cursor', document.activeElement.id, 'own-at'); act('copy'); check('copied', copied.at(-1).split('\n').length, 5); type('#own-at', 'x'); check('not a time', $('#own-at-e').textContent.length > 0, true); type('#own-at', '');
+  type('#own-t', `${leuk}\nPlacebo\t180\t1\nPlacebo\tq\t1`); check('asks about 180', plain($('.own-odd').textContent).includes('180 is far beyond the next one, 23'), true); check('says which line is not used', plain($('.own-out .cv-note.warn').textContent).includes('Line 44'), true); check('still counted', $$('.own-who tbody tr')[1].cells[1].textContent, '22'); act('leave'); check('left out', $$('.own-who tbody tr')[1].cells[1].textContent, '21'); act('back'); check('and back', $$('.own-who tbody tr')[1].cells[1].textContent, '22');
+  await sleep(350); check('kept', data[''].text.patients.includes('180'), true); start(); check('there again', $('#own-t').value.includes('180'), true); act('svg'); check('SVG', files.at(-1)[1].startsWith('<svg'), true); act('png'); for (let i = 0; i < 100 && !/png$/.test(files.at(-1)[0]); i++) await sleep(20); check('PNG', [files.at(-1)[0], files.at(-1)[1].size > 5000], ['pooled-kaplan-meier.png', true]);
+  act('how', 1); type('#own-t', 'Time\tA\tB\n12\t92\t91\n18\t9\t85\n24\t80\t76'); check('a rise is asked about', $$('.own-odd li').length, 1); act('leave'); check('left out by group', plain($('.own-odd').textContent).includes('Line 3, A: left out.'), true); type('#own-t', 'Time\tA\n12\t8\n24\t20'); check('events', $('.own-table thead').textContent.includes('With the event'), true); type('#own-t', '12'); check('an error at the box', $('#own-t').getAttribute('aria-invalid'), 'true'); type('#own-t', '<b>x</b>\t12\t50'); check('no HTML from a name', !!$('.own-out b b, .own-plate b'), false);
+  data.full = true; type('#own-t', '12 90'); await sleep(350); check('says when it cannot be kept', $('.own-save').textContent.length > 0, true); delete data.full; act('how', 0); type('#own-t', ''); act('how', 1); type('#own-t', ''); await sleep(350); check('nothing kept when it is empty', data[''], undefined);
+  type('#own-t', 'Time\tA\n12\t90'); check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0);
+  for (const w of [...Array(9)].map((_, i) => `P${i}\t5\t1`).join('\n').split('|')) { act('how', 0); type('#own-t', w); check('too many groups', $('#own-e').textContent.includes('8 groups'), true); } type('#own-t', 'a,1,2,3\nb,2,3,4'); type('#own-t', '12\n13'); type('#own-t', 'x\t1\t9'); type('#own-t', 'A\t5\t2\nA\t6\t1');
+});
+await step('beside a figure', () => {
+  const A = { t: [0, 6, 12, 24], s: [1, .9, .8, .6], end: 30 }, B = { t: [0, 6, 12, 24], s: [1, .8, .6, .4], end: 30 }, s = { names: ['New', 'Old'], curves: [A, B], at: '', up: false, main: { hr: .6, lower: .4, upper: .9 }, pair: [0, 1] };
+  data = { '': { how: 'points', text: { patients: '', points: 'Time\tOld\tNew\n12\t60\t85\n24\t40\t60' }, out: [], unit: 'months', at: '', match: {} } }; start({ key: 'f', study: () => s }); act('how', 1); act('before'); check('takes what was typed before', $('#own-t').value.includes('Old'), true); check('groups go by name', $$('[data-match]').map(e => e.value), ['1', '0']);
+  check('the differences', $$('.own-table tbody tr').map(r => [...r.cells].map(c => plain(c.textContent)).slice(-4)), [['Old', '60.0', '60.0', '0.0'], ['New', '85.0', '80.0', '+5.0'], ['Old', '40.0', '40.0', '0.0'], ['New', '60.0', '60.0', '0.0']]); check('furthest apart', plain($$('.own-far p')[1].textContent), 'New Furthest apart: 5.0 points, at 12. On average: 2.5 points.');
+  s.at = '18'; type('#own-u', 'weeks'); check('between two times', $$('.own-table tbody tr').map(r => [...r.cells].map(c => plain(c.textContent)).slice(-3)), [['40.0–60.0', '60.0', 'Fits'], ['60.0–85.0', '80.0', 'Fits']]); s.curves = [{ ...A, s: [1, .99, .95, .9] }, B]; type('#own-u', ''); check('outside them', plain($$('.own-table tbody tr')[1].lastElementChild.textContent), '−10.0'); s.curves = [A, B]; s.at = '';
+  const m = $$('[data-match]')[0]; m.value = ''; m.dispatchEvent(new Event('change', { bubbles: true })); check('a group with no partner', [...$$('.own-table tbody tr')[0].cells].slice(-2).map(c => c.textContent), ['–', '–']);
+  m.value = '1'; $$('[data-match]')[0].value = '1'; $$('[data-match]')[0].dispatchEvent(new Event('change', { bubbles: true })); s.up = true; act('how', 0); type('#own-t', 'New\t6\t1\nNew\t20\t0\nNew\t25\t1\nOld\t3\t1\nOld\t12\t1\nOld\t28\t0'); check('events in a figure of events', $('.own-plate').textContent.includes('With the event (%)'), true); check('both HRs', $$('.own-hr b').map(b => b.textContent.split(' ')[0])[1], '0.60'); s.curves = [null, null]; type('#own-u', 'x'); check('before any line is read', $$('.own-match').length, 0);
+});
+await step('where it is kept', () => { const n = 'pooled.own-curve-test', s = ownStore(n); s.put('a', { x: 1 }); s.put('b', { x: 2 }); s.put('a', null); check('one at a time', [s.get('a'), s.get('b')], [null, { x: 2 }]); localStorage.removeItem(n); });
+const SAME = new Set([]); for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 60); }
+
+if (new URLSearchParams(location.search).has('r')) await step('in R', async () => {
+  const { ensurePackages, results } = await load('engine.js'), cases = (await (await fetch('convert/patients.json')).json()).cases.filter(c => c.kind === 'cox' && /veteran|ovarian|lung|visits/.test(c.id)).map(c => [c.id, c.in]); await ensurePackages(['survival']);
+  const l = curves(leuk, 'patients'); cases.push(['leukaemia', { t1: l[0].time, e1: l[0].event, t0: l[1].time, e0: l[1].event }]); let n = 0;
+  for (const [id, i] of cases) for (const g of [1, 0]) {
+    const time = i[`t${g}`], event = i[`e${g}`], end = Math.max(...time), at = [.07, .2, .41, .63, .88].map(x => x * end).concat([...time].sort((a, b) => a - b)[Math.floor(time.length / 2)]);
+    const r = await results(`{ f <- survival::survfit(survival::Surv(c(${time}), c(${event})) ~ 1); s <- summary(f, times = c(${at}), extend = TRUE); o <- order(match(s$time, c(${at}))); list(s = I(s$surv[o]), lo = I(s$lower[o]), hi = I(s$upper[o])) }`), v = r.value ?? r;
+    at.forEach((x, k) => { const a = P.survivalAt(time, event, x); n++; near(`${id} ${g}: survival at ${x}`, a.s, v.s[k], 1e-6); if (a.lower !== null) { near(`${id} ${g}: lower at ${x}`, a.lower, v.lo[k], 1e-6); near(`${id} ${g}: upper at ${x}`, a.upper, v.hi[k], 1e-6); } });
+  } check('compared with R', n, 60);
+});
+window.pageResult = { pass, fails }; document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+for (const f of fails) { const r = document.getElementById('t').insertRow(); for (const x of f) r.insertCell().textContent = x.slice(0, 900); }
+</script></body></html>

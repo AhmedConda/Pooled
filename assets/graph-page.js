@@ -1,5 +1,6 @@
 // The "From a graph" tab of the Convert page: open a picture of a graph, mark its axis, click its points,
 // and send the numbers to the extraction table. The sums are in graph.js; graph-store.js keeps the figures.
+import { initOwn, ownStore } from './own-page.js';
 import { median } from './patients.js';
 import * as G from './graph.js';
 import { readNumber } from './convert-page.js';
@@ -41,10 +42,11 @@ const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 
 // host: the element to fill. t: translate. toast: a short message. go(tab): open another tab. save(name, data, type): download a file.
 // copy(text): put text on the clipboard. store: { list, get, put, remove } keeps the figures. table: { read, take } is the extraction table (both async).
-export function initGraph({ host, t, note = () => '', toast, go, save, store, table, copy }) {
+// own: where the values of someone's own curves are kept (own-page.js).
+export function initGraph({ host, t, note = () => '', toast, go, save, store, table, copy, own = ownStore() }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let f = null, id = null, image = null, pic = null;   // the open figure, its key in the store, its file, and the picture on a canvas
-  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, adding = false, kept = null, sent = false, past = [], timer = 0, turn = 0, mag = glass(), looked = null;
+  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, adding = false, kept = null, sent = false, past = [], timer = 0, turn = 0, mag = glass(), looked = null, yours = null, alone = false;   // yours: your own curve, beside the open figure or, when alone, without one
   const groupName = g => ['Intervention', 'Control'].includes(g.name) ? t(g.name) : g.name;
 
   const me = host.graph = {}, here = () => host.graph === me && !!host.offsetParent;   // only the newest reader in this place listens to the whole page
@@ -64,7 +66,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   const stepOf = () => !f.kind || !wanted().every(answer) ? 'plot' : axisOK() ? 'points' : 'axis';
   async function use(blob, figure, key) {
     const mine = ++turn, c = await toCanvas(blob); if (mine !== turn) return;
-    await flush(); [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, adding, looked] = [figure, key, blob, c, null, 1, {}, '', [], '', false, false, null]; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
+    await flush(); yours?.flush(); alone = false; [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, adding, looked] = [figure, key, blob, c, null, 1, {}, '', [], '', false, false, null]; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
     try { kept = await table.read(); } catch { kept = null; } draw();
   }
   const fresh = () => crypto.randomUUID?.() || `f${Date.now()}`;
@@ -94,9 +96,15 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   // ---- the first screen
   async function start() { try { list = await store.list(); } catch { list = []; } if (!f) drawStart(); }
   const file = (label, primary) => `<label class="btn file${primary ? ' primary' : ' sm'}">${T(label)}<input type="file" data-file accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.json,application/json"></label>`;
+  function drawAlone() {
+    host.innerHTML = `<section class="card gr"><div class="tools gr-back"><button class="btn sm" type="button" data-act="back">${T('All figures')}</button></div><div class="own"></div></section>`;
+    yours = initOwn({ el: $('.own'), key: '', t, save, copy, toast, store: own });
+  }
   function drawStart() {
+    if (alone) return drawAlone();
     host.innerHTML = `<section class="card gr gr-start"><h2>${T('Read numbers off a graph')}</h2><p class="hint">${T('For results a paper shows only in a figure. Open a picture of the graph, mark two numbers on its axis, then click the points. Survival curves can be followed by their colour.')}</p>
       <div class="gr-drop"><div class="tools">${file('Choose a picture', 1)}<button class="btn" type="button" data-act="example">${T('Example')}</button><button class="btn" type="button" data-act="example" data-eg="km">${T('Example: survival curves')}</button></div><p>${T('Or take a screenshot of the figure and paste it here with Ctrl+V. The picture stays in this browser.')}</p></div>
+      <p class="gr-alone">${T('Do you have the values and not a picture?')} <button class="btn sm" type="button" data-act="alone">${T('Draw a Kaplan-Meier curve')}</button></p>
       <p class="cv-err gr-no" role="alert">${problem ? T(problem) : ''}</p>
       ${list.length ? `<h3>${T('Your figures')}</h3><ul class="gr-list">${list.map(r => `<li data-id="${esc(r.id)}"><b><bdi>${esc(r.name || t('No name'))}</bdi></b>${asking === r.id ? `<span>${T('Remove this figure and its points?')}</span><span class="tools"><button class="btn sm danger" type="button" data-act="remove-yes">${T('Remove')}</button><button class="btn sm quiet" type="button" data-act="remove-no">${T('Cancel')}</button></span>`
         : `<span class="tools"><button class="btn sm" type="button" data-act="open" aria-label="${esc(`${t('Open')}: ${r.name}`)}">${T('Open')}</button><button class="btn sm quiet" type="button" data-act="remove" aria-label="${esc(`${t('Remove')}: ${r.name}`)}">${T('Remove')}</button></span>`}</li>`).join('')}</ul>` : ''}</section>`;
@@ -112,8 +120,9 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     host.innerHTML = `<section class="card gr"><div class="gr-top"><div class="f"><label for="gr-name">${T('Name of this figure')}</label><input id="gr-name" type="text" dir="auto" data-name maxlength="200" autocomplete="off" value="${esc(f.name)}"></div>
       <div class="tools"><button class="btn sm" type="button" data-act="back">${T('All figures')}</button><button class="btn sm" type="button" data-act="file">${T('Save to a file')}</button></div></div><p class="cv-err gr-save" role="status"></p>
       <ol class="gr-steps">${STEPS.map(([k, l], i) => `<li><button type="button" data-act="step" data-step="${k}"${k === step ? ' aria-current="step"' : ''}><i>${i + 1}</i><span>${T(l)}</span></button></li>`).join('')}</ol>
-      <div class="gr-work"><div class="gr-fig"><p class="gr-ask" role="status"></p><div class="gr-view"><div class="gr-stage" tabindex="0" role="application" aria-label="${T('The figure. Press Enter to place a point, then move it with the arrow keys.')}"><div class="gr-in"><svg class="gr-lines" aria-hidden="true" preserveAspectRatio="none"></svg><div class="gr-dots" aria-hidden="true"></div></div></div><canvas class="gr-lens" width="360" height="360" hidden aria-hidden="true"></canvas></div>
-        <div class="gr-tools"></div><div class="gr-mag" hidden></div></div><div class="gr-side"></div></div><div class="gr-out"></div></section>`;
+      <div class="gr-work"><div class="gr-fig"><p class="gr-ask" role="status"></p><div class="gr-view"><div class="gr-stage" tabindex="0" role="application" aria-label="${T('The figure. Press Enter to place a point, then move it with the arrow keys.')}"><div class="gr-in"><svg class="gr-lines" aria-hidden="true" preserveAspectRatio="none"></svg><div class="gr-ats" aria-hidden="true"></div><div class="gr-dots" aria-hidden="true"></div></div></div><canvas class="gr-lens" width="360" height="360" hidden aria-hidden="true"></canvas></div>
+        <div class="gr-tools"></div><div class="gr-mag" hidden></div></div><div class="gr-side"></div></div><div class="gr-out"></div><div class="own" hidden></div></section>`;
+    yours = null;
     $('.gr-in').prepend(pic); size(); glassTools(); side(); results(); marks();
   }
   function size() { const i = $('.gr-in'); i.style.width = `${zoom * 100}%`; i.style.maxWidth = `${pic.width * 2 * zoom}px`; }
@@ -149,7 +158,7 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     const wide = pic.getBoundingClientRect().width || pic.width, tag = (r, s, p, head) => { if (!p) return ''; const x = p.x / pic.width * wide, room = sel?.item === r.i && sel.key === s.key ? 84 : 34, right = x < room || (r.item.g % 2 === 1 && x < wide - 84); return `<b class="gr-tag${right ? ' right' : ''}${head ? ' head' : ''}">${r.label}${s.value === null ? '' : `<span> ${esc(s.value.replace('-', '−'))}</span>`}</b>`; };
     if (!spotOf(sel)) sel = null;
     const by = isKM() && step === 'points';
-    $('.gr-dots').innerHTML = [...(f.xon ? ['y', 'x'] : ['y']).flatMap(a => f[a].map((m, i) => dot({ axis: a, i }, m, 'ax'))), ...(by && f.km.pick === 'hand' ? (f.km.curves[f.now.g] || []).map((p, i) => dot({ curve: f.now.g, i }, p, 'step')) : []), ...(isKM() ? [] : G.readings(f)).flatMap(r => { const mid = r.spots.find(s => ['m', 'med'].includes(s.key) && r.item.p[s.key]) || r.spots.find(s => r.item.p[s.key]); return r.spots.map(s => dot({ item: r.i, key: s.key }, r.item.p[s.key], s.key === 'm' || s.key === 'med' ? 'mid' : 'end', tag(r, s, r.item.p[s.key], s === mid))); })].join('');
+    $('.gr-dots').innerHTML = [...(f.xon ? ['y', 'x'] : ['y']).flatMap(a => f[a].map((m, i) => dot({ axis: a, i }, m, 'ax'))), ...(by ? f.km.curves.flatMap((c, g) => { const odd = new Set(G.strays(f, g).flatMap(x => x.i)), hand = f.km.pick === 'hand' && g === f.now.g; return (c || []).map((p, i) => hand || odd.has(i) || p.off ? dot({ curve: g, i }, p, `step${p.off ? ' off' : odd.has(i) ? ' odd' : ''}`) : ''); }) : []), ...(isKM() ? [] : G.readings(f)).flatMap(r => { const mid = r.spots.find(s => ['m', 'med'].includes(s.key) && r.item.p[s.key]) || r.spots.find(s => r.item.p[s.key]); return r.spots.map(s => dot({ item: r.i, key: s.key }, r.item.p[s.key], s.key === 'm' || s.key === 'med' ? 'mid' : 'end', tag(r, s, r.item.p[s.key], s === mid))); })].join('');
     $('.gr-mag').hidden = step === 'plot'; lines(); ask(); tools(); points(); fill();
   }
   // The list beside the figure: each group with its letter and its name, and the value of every point under it.
@@ -169,8 +178,17 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   }
   const option = (g, i) => `${G.letter(i)}: \u2068${groupName(g)}\u2069`;
   function lines() {
-    const by = isKM() && step === 'points', svg = $('.gr-lines'); svg.setAttribute('viewBox', `0 0 ${pic.width} ${pic.height}`); svg.innerHTML = by ? f.km.curves.map((c, g) => c?.length ? `<path class="l${g % 4}" d="${stairs(c)}"/>` : '').join('') + again() : '';
+    const by = isKM() && step === 'points', svg = $('.gr-lines'); svg.setAttribute('viewBox', `0 0 ${pic.width} ${pic.height}`); svg.innerHTML = by ? f.km.curves.map((c, g) => c?.length ? `<path class="l${g % 4}" d="${stairs(c.filter(p => !p.off))}"/>` : '').join('') + again() : ''; when(by, svg);
   }
+  // The times asked for: a line down the figure at each, and the survival where it crosses a curve.
+  function when(by, svg) {
+    const el = $('.gr-ats'), at = by && String(f.km.at || '').trim() ? G.placeOn(f) : null, l = at ? G.lookup(f) : null, few = l?.times.length <= 4; if (!l || l.bad) { el.innerHTML = ''; return; }
+    const line = l.times.filter(v => l.rows.some(r => r.t === v && !r.past)).map(v => { const a = at(v, 1), b = at(v, 0); return `<path class="at" d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}"/>`; }); svg.innerHTML += line.join('');
+    el.innerHTML = l.times.map(v => l.rows.filter(r => r.t === v && !r.past).map(r => ({ ...r, p: at(v, r.s) })).sort((a, b) => a.p.y - b.p.y).map((r, i, all) => `<i class="gr-at l${r.g % 4}" style="left:${r.p.x / pic.width * 100}%;top:${r.p.y / pic.height * 100}%">${few ? `<b class="${i && i === all.length - 1 ? 'low' : ''}">${share(r.s)}%</b>` : ''}</i>`).join('')).join('');
+  }
+  const share = s => (100 * (f.km.dir === 'up' ? 1 - s : s)).toFixed(1);
+  // For own-page.js: what was read off this figure.
+  const study = () => ({ names: f.groups.map(groupName), curves: f.groups.map((_, g) => { const c = G.curve(f, g); return c.error ? null : c; }), at: G.lookup(f).bad ? '' : f.km.at, up: f.km.dir === 'up', main: G.survival(f).main, pair: f.km.pair });
   // The rebuilt patients' own curves, drawn over the lines they come from.
   const again = () => { const r = G.survival(f); return r.main?.id === 'km' ? r.patients.map(x => G.rebuiltPath(f, x)).filter(Boolean).map(l => `<path class="re" d="${stairs(l)}"/>`).join('') : ''; };
   const stairs = c => [...c].sort((a, b) => a.x - b.x).map((p, i) => i ? `H${p.x.toFixed(1)}V${p.y.toFixed(1)}` : `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
@@ -218,10 +236,11 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   }
   // Survival curves: what else the paper gives, and the hazard ratio.
   function curves() {
-    const el = $('.gr-out'), k = f.km; if (step !== 'points' && !el.firstChild) return; if (!f.km.curves.some(c => c?.length)) { el.innerHTML = ''; return; }
+    const el = $('.gr-out'), k = f.km; if (step !== 'points' && !el.firstChild) return; if (!f.km.curves.some(c => c?.length)) { el.innerHTML = ''; $('.own').hidden = true; return; }
     const box = (id, label, v, at, hint) => `<div class="f"><label for="gr-${id}">${label}</label><input id="gr-${id}" type="text" dir="ltr" ${at} maxlength="600" autocomplete="off" spellcheck="false" value="${esc(v)}" aria-describedby="${hint ? `gr-${id}-h ` : ''}gr-${id}-e">${hint ? `<small class="cv-hint" id="gr-${id}-h">${T(hint)}</small>` : ''}<small class="cv-err" id="gr-${id}-e" data-kerr="${id}"></small></div>`;
     const name = g => `<bdi>${esc(groupName(f.groups[g]))}</bdi>`, who = (i, label) => `<div class="f"><label for="gr-p${i}">${T(label)}</label><select id="gr-p${i}" data-pair="${i}">${f.groups.map((g, j) => `<option value="${j}"${j === k.pair[i] ? ' selected' : ''}>${esc(groupName(g))}</option>`).join('')}</select></div>`;
-    el.innerHTML = `<h3>${T('Hazard ratio from the curves')}</h3>${f.groups.length > 2 ? `<div class="cv-row gr-pair">${who(0, 'Compare')}${who(1, 'Against')}</div>` : ''}
+    el.innerHTML = `<div class="gr-odd" aria-live="polite"></div><section class="gr-when"><h3>${T(k.dir === 'up' ? 'Events by any time' : 'Survival at any time')}</h3>${box('at', T('Times to read'), k.at || '', 'data-k="at"', 'Type any time, also one with no mark on the axis, such as 18. For more than one, put a space between them.')}<div class="gr-seen" aria-live="polite"></div></section>
+      <h3>${T('Hazard ratio from the curves')}</h3>${f.groups.length > 2 ? `<div class="cv-row gr-pair">${who(0, 'Compare')}${who(1, 'Against')}</div>` : ''}
       <fieldset class="cv-set gr-risk"><legend>${T('Numbers at risk')}</legend><p class="cv-hint">${T('Usually printed under the curves. Type or paste each row, with spaces between.')}</p>${box('t', T('Times'), k.t, 'data-k="t"')}${k.pair.map(g => box(`r${g}`, name(g), k.r[g] || '', `data-k="r${g}"`)).join('')}</fieldset>
       <details class="cv-why gr-more"${k.hr || k.e?.some(Boolean) ? ' open' : ''}><summary>${T('Does the paper give more? Total events, or its own HR')}</summary><div class="cv-row">${k.pair.map(g => box(`e${g}`, `${name(g)}: ${T('total events')}`, k.e?.[g] || '', `data-k="e${g}" inputmode="numeric"`)).join('')}${box('hr', T('HR in the paper'), k.hr || '', 'data-k="hr" inputmode="decimal"')}</div>
         <p class="cv-hint">${T('All optional. Total events make the rebuilt patients more exact after the last number at risk. The HR in the paper is only compared with the result.')}</p></details>
@@ -232,9 +251,10 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   }
   function fillCurves() {
     const el = $('.gr-hr'); if (!el) { if (f.km.curves.some(c => c?.length) && step === 'points') curves(); return; } if (!f.km.curves.some(c => c?.length)) { curves(); return; }
-    const r = G.survival(f), k = f.km, name = g => groupName(f.groups[g]), words = (s, v = {}) => t(s, { ...v, ...('group' in v ? { group: `\u2068${name(v.group)}\u2069` } : {}) }), notes = [];
-    for (const e of host.querySelectorAll('[data-kerr]')) { const b = r.bad?.find(b => b.field === e.dataset.kerr), i = e.parentElement.querySelector('input'); e.textContent = b && (tried[e.dataset.kerr] || document.activeElement !== i) ? t(...b.text) : ''; if (e.textContent) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }
-    k.pair.forEach(g => { const c = G.curve(f, g); for (const x of c.flags || []) notes.push(['warn', `${esc(name(g))}: ${T(...x.text)}`]); for (const [a, b] of G.gaps(f, g)) if (b - a > 0.02 * c.end) notes.push(['warn', T('{group}: this line is hidden behind another one between {a} and {b}. Check it there.', { group: `\u2068${name(g)}\u2069`, a: short(a), b: short(b) })]); });
+    const r = G.survival(f), seen = G.lookup(f, r), k = f.km, name = g => groupName(f.groups[g]), words = (s, v = {}) => t(s, { ...v, ...('group' in v ? { group: `\u2068${name(v.group)}\u2069` } : {}) }), notes = [];
+    for (const e of host.querySelectorAll('[data-kerr]')) { const b = [...(r.bad || []), ...(seen.bad ? [seen.bad] : [])].find(b => b.field === e.dataset.kerr), i = e.parentElement.querySelector('input'); e.textContent = b && (tried[e.dataset.kerr] || document.activeElement !== i) ? t(...b.text) : ''; if (e.textContent) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }
+    k.pair.forEach(g => { const c = G.curve(f, g), odd = G.strays(f, g).length; for (const x of (c.flags || []).filter(x => !odd || x.code !== 'up')) notes.push(['warn', `${esc(name(g))}: ${T(...x.text)}`]); for (const [a, b] of G.gaps(f, g)) if (b - a > 0.02 * c.end) notes.push(['warn', T('{group}: this line is hidden behind another one between {a} and {b}. Check it there.', { group: `\u2068${name(g)}\u2069`, a: short(a), b: short(b) })]); });
+    oddOnes(r, name); atTimes(seen, name); yours ??= initOwn({ el: $('.own'), key: id, t, save, copy, toast, store: own, study }); $('.own').hidden = step !== 'points'; yours.update();
     for (const n of r.notes) notes.push(['warn', esc(words(...n.text))]);
     const m = r.main, NEEDS = { curves: 'Read a line for both groups to get the hazard ratio.', follow: 'Now add the numbers at risk, or the length of follow-up.', n: 'Type how many people were in each group.', events: 'There are not enough events in both groups for a hazard ratio.' };
     if (m?.low) notes.unshift(['warn', T('Low confidence: without the numbers at risk, who left the study and when is a guess. Use the numbers at risk if the paper prints them.')]);
@@ -249,7 +269,22 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
     // Redrawn only when something changed: leaving a box must not replace the button that is being pressed.
     if (el.was === html) return; const open = el.querySelector('details')?.open; el.innerHTML = el.was = html; if (open && el.querySelector('details')) el.querySelector('details').open = true;
   }
-  const short = x => Number(x.toPrecision(3));
+  const short = x => Number(x.toPrecision(3)), put1 = (el, html) => { if (el && el.was !== html) el.innerHTML = el.was = html; };
+  // Places that do not fit with the rest of their line. They count until the person leaves them out, and what that changes is said.
+  let found = [];
+  function oddOnes(r, name) {
+    found = f.groups.flatMap((_, g) => G.strays(f, g).map(x => ({ ...x, g }))); const off = f.km.curves.flatMap((c, g) => { const n = (c || []).filter(p => p.off).length; return n ? [{ g, n }] : []; }), iso = x => `\u2068${x}\u2069`;
+    const other = x => { const c = structuredClone(f); x.i.forEach(i => { c.km.curves[x.g][i].off = true; }); return G.survival(c).main; }, one = s => iso(`${share(s)}%`);
+    put1($('.gr-odd'), found.length || off.length ? `<h3>${T('Points that do not fit')}</h3><ul>${found.slice(0, 8).map((x, i) => { const m = found.length <= 3 && r.main ? other(x) : null, two = x.i.length > 1, v = { group: iso(name(x.g)), a: iso(short(x.t[0])), b: iso(short(x.t[1])), n: x.i.length, s: one(x.s[0]), before: one(x.before), after: x.after === null ? '' : one(x.after) };
+      return `<li><span>${two ? T('{group}: {n} points between {a} and {b} do not fit with the rest of the line.', v) : x.after === null ? T('{group} at {a}: this point is at {s}, but the line before it is at {before}.', v) : T('{group} at {a}: this point is at {s}, but the line is at {before} before it and {after} after it.', v)}${m && m.hr.toFixed(2) !== r.main.hr.toFixed(2) ? ` ${T('Without it, the HR is {x} instead of {y}.', { x: iso(m.hr.toFixed(2)), y: iso(r.main.hr.toFixed(2)) })}` : ''}</span><span class="tools"><button class="btn sm" type="button" data-act="odd-show" data-i="${i}">${T('Show')}</button><button class="btn sm" type="button" data-act="odd-out" data-i="${i}">${T('Leave it out')}</button></span></li>`; }).join('')}${
+      off.map(({ g, n }) => `<li class="off"><span>${T('{group}: points left out: {n}.', { group: iso(name(g)), n })}</span><span class="tools"><button class="btn sm" type="button" data-act="odd-back" data-g="${g}">${T('Put back')}</button></span></li>`).join('')}</ul>${found.length ? `<p class="cv-hint">${T('One wrong point can hold the rest of its curve down. Look at each on the figure: leave it out, or drag it to its place. Until then it counts.')}</p>` : ''}` : '');
+  }
+  function atTimes(l, name) {
+    const up = f.km.dir === 'up', sc = G.scales(f), any = l.rows.some(r => r.risk !== undefined), few = l.rows.filter(r => r.few), lim = r => r.lower === undefined ? '–' : `${share(up ? r.upper : r.lower)}–${share(up ? r.lower : r.upper)}`, per = l.rows.length ? Math.abs(sc.y.per({ x: 0, y: 0 })) / (Math.max(...f.y.map(m => Math.abs(readNumber(m.v)))) > 1.5 ? 1 : .01) : 0;
+    put1($('.gr-seen'), l.rows.length ? `<div class="table-wrap scroll"><table class="data gr-when-t"><thead><tr><th scope="col">${T('Time')}</th><th scope="col">${T('Group')}</th><th scope="col">${T(up ? 'With the event, %' : 'Survival, %')}</th>${any ? `<th scope="col">${T('95% CI')}</th><th scope="col">${T('Still followed')}</th>` : ''}</tr></thead><tbody>${
+      l.times.map(v => l.rows.filter(r => r.t === v).map((r, i, all) => `<tr>${i ? '' : `<th scope="row" rowspan="${all.length}" dir="ltr">${v}</th>`}<td><bdi>${esc(name(r.g))}</bdi></td>${r.past ? `<td colspan="${any ? 3 : 1}">${T('This line ends at {a}.', { a: `\u2068${short(r.end)}\u2069` })}</td>` : `<td><b dir="ltr">${share(r.s)}</b></td>${any ? `<td><bdi dir="ltr">${lim(r)}</bdi></td><td><bdi dir="ltr">${r.risk ?? '–'}</bdi></td>` : ''}`}</tr>`).join('')).join('')}</tbody></table></div><div class="tools"><button class="btn" type="button" data-act="copy-at">${T('Copy the table')}</button></div>
+      <p class="cv-hint">${T('One pixel of this picture is worth {x} percentage points.', { x: `\u2068${Number(per.toPrecision(2))}\u2069` })} ${T(any ? 'The interval and the number still followed come from the rebuilt patients, so they are estimates.' : 'With the numbers at risk, Pooled also gives a 95% CI and how many people are still followed.')}</p>${few.length ? `<p class="cv-note warn">${T('Fewer than one in ten people are still followed at: {a}. Survival there rests on few people.', { a: [...new Set(few.map(r => `\u2068${name(r.g)}, ${r.t}\u2069`))].join('; ') })}</p>` : ''}` : '');
+  }
   // Follow the line under a click.
   function follow(p) {
     const g = f.now.g, r = G.trace(pic.getContext('2d').getImageData(0, 0, pic.width, pic.height), p, f); if (r.error) return toast(t('There is no line at that place. Click right on the line.'));
@@ -310,13 +345,18 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
 
   // ---- events
   const ACT = {
+    'copy-at'() { const r = G.survival(f), l = G.lookup(f, r), up = f.km.dir === 'up'; copy([[t('Time'), t('Group'), t(up ? 'With the event, %' : 'Survival, %'), t('95% CI, lower'), t('95% CI, upper'), t('Still followed')], ...l.rows.filter(x => !x.past).map(x => [x.t, groupName(f.groups[x.g]), share(x.s), ...(x.lower === undefined ? ['', ''] : [share(up ? x.upper : x.lower), share(up ? x.lower : x.upper)]), x.risk ?? ''])].map(x => x.join('\t')).join('\n')); },
+    'odd-show'(b) { const x = found[+b.dataset.i]; sel = { curve: x.g, i: x.i[0] }; if (step !== 'points') goStep('points'); marks(); lens(spotOf(sel)); $('.gr-view').scrollIntoView({ block: 'nearest' }); $('.gr-stage').focus({ preventScroll: true }); },
+    'odd-out'(b) { const x = found[+b.dataset.i]; change(() => x.i.forEach(i => { f.km.curves[x.g][i].off = true; })); sel = null; marks(); ($('.gr-odd button') || $('.gr-stage')).focus(); },
+    'odd-back'(b) { change(() => f.km.curves[+b.dataset.g].forEach(p => { delete p.off; })); marks(); ($('.gr-odd button') || $('.gr-stage')).focus(); },
     'copy-hr'() { const m = G.survival(f).main; if (m) copy([m.hr, m.lower, m.upper].map(x => String(Number(x.toPrecision(5)))).join('\t')); }, swap() { change(() => { f.km.pair.reverse(); }); results(); $('[data-act="swap"]')?.focus(); },
     'use-way'(b) { const id = b.dataset.id; change(() => { f.km.use = id; }); fill(); lines(); $(`[data-way="${id}"] b`)?.focus(); }, 'curve-again'() { const g = f.now.g; change(() => { f.km.curves[g] = null; if (f.km.hid) f.km.hid[g] = null; }); sel = null; side(); marks(); $('.gr-stage').focus(); },
     'drop-point'() { change(() => { f.km.curves[sel.curve].splice(sel.i, 1); }); sel = null; side(); marks(); $('.gr-stage').focus(); }, 'drop-after'() { const c = f.km.curves[sel.curve], x = c[sel.i].x; change(() => { f.km.curves[sel.curve] = c.filter(p => p.x <= x); }); sel = null; marks(); $('.gr-stage').focus(); },
+    async alone() { alone = true; drawStart(); $('.own textarea').focus(); },
     example, 'to-axis': () => toStep('axis'), 'to-points': () => toStep('points'), step: b => toStep(b.dataset.step), undo() { if (!past.length) return; f = JSON.parse(past.pop()); lastWhy = ''; later(); side(); results(); marks(); lens(null); $('[data-act="undo"]')?.focus(); },
     open: b => reopen(b.closest('[data-id]').dataset.id), remove(b) { asking = b.closest('[data-id]').dataset.id; drawStart(); $('[data-act="remove-no"]')?.focus(); }, 'remove-no'() { asking = null; drawStart(); },
-    async 'remove-yes'() { const k = asking; asking = null; try { await store.remove(k); } catch { problem = 'This figure could not be removed. Try again.'; } await start(); },
-    async back() { await flush(); f = null; problem = ''; await start(); $('[data-file]')?.focus(); },
+    async 'remove-yes'() { const k = asking; asking = null; try { await store.remove(k); own.put(k, null); } catch { problem = 'This figure could not be removed. Try again.'; } await start(); },
+    async back() { await flush(); yours?.flush(); alone = false; f = null; problem = ''; await start(); $('[data-file]')?.focus(); },
     async file() { const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(image); }); save(`${(f.name || 'figure').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'figure'}.pooled.json`, JSON.stringify({ pooledFigure: 1, f, image: data }), 'application/json'); },
     csv: () => save('pooled-graph.csv', `\ufeff${G.toCSV(f, t)}`, 'text/csv'), patients: () => save('pooled-patients.csv', `\ufeff${G.patientsCSV(f, t)}`, 'text/csv'), table: () => go('table'), send,
     again(b) { const [a, i] = b.dataset.at; change(() => { f[a][i] = { v: f[a][i]?.v ?? '' }; }); marks(); axisErrors(); $('.gr-stage').focus(); }, 'no-bar'() { const n = G.next(f); change(() => { const it = f.items[n.item]; it.skip = true; delete it.p.hi; delete it.p.lo; }); marks(); },
@@ -373,13 +413,13 @@ export function initGraph({ host, t, note = () => '', toast, go, save, store, ta
   host.ondrop = e => { host.classList.remove('gr-over-it'); const x = e.dataTransfer?.files?.[0]; if (x) { e.preventDefault(); read(x); } };
   return {
     // key: a figure to open, from a source in the extraction table.
-    async show(key) { if (key && key !== id) return reopen(key); if (key && f) return; if (!f) return start(); try { kept = await table.read(); } catch { /* keep the last one */ } results(); marks(); },
+    async show(key) { if (key && key !== id) return reopen(key); if (key && f) return; if (!f) return alone && $('.own') ? undefined : start(); try { kept = await table.read(); } catch { /* keep the last one */ } results(); marks(); },
     redraw: () => draw(),
     // A page of a paper, from pdf-page.js.
     // sheet: this is a whole page, so only the part with the graph goes to an account (project.js).
     async add(file, from) { await read(file); if (f && from) { f.to.page = from; f.sheet = true; later(); } },
     // For project-page.js: write what is waiting, and put the open figure away.
-    flush, async close() { await flush(); if (!f) return; f = null; id = null; if (here()) await start(); },
+    async flush() { yours?.flush(); await flush(); }, async close() { await flush(); if (!f) return; f = null; id = null; if (here()) await start(); },
   };
 }
 // Where 0 and 30 lie on the axis of the example (tools/graph/figures.R): depression scores in the Beat the Blues trial.

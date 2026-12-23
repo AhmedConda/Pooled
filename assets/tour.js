@@ -125,6 +125,7 @@ export function initTour(h) {
   function play() { playing = true; show(i); }
 
   function start(k) {
+    close();   // a tour already open first puts your data back
     kind = k; steps = build(k); i = 0; active = true; playing = !reduce.matches;
     h.openExample(k);
     root.hidden = false; document.documentElement.classList.add('touring');

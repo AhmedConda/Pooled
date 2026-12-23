@@ -212,8 +212,12 @@ function loadSaved() {
   return null;
 }
 let st = loadSaved() || S0;
-const persist = debounce(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* fine */ } }, 400);
-try { window.claude?.hot?.snapshot?.(() => ({ pooled: st })); } catch { /* not in claude.ai */ }
+// While a guided tour shows its example, your own table is kept here, and it is what gets saved: a reload in the middle of
+// a tour must bring back your data, not the example.
+let tourSaved = null;
+const toKeep = () => { if (!tourSaved) return st; const { k, data, model, ...own } = tourSaved; return { ...st, ...own, data: { ...st.data, [k]: data }, model: { ...st.model, [k]: model } }; };
+const persist = debounce(() => { try { localStorage.setItem(KEY, JSON.stringify(toKeep())); } catch { /* fine */ } }, 400);
+try { window.claude?.hot?.snapshot?.(() => ({ pooled: toKeep() })); } catch { /* not in claude.ai */ }
 
 const cur = () => st.model[st.scn];
 const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
@@ -1469,18 +1473,18 @@ onLang.push(() => learn.relabel());
 
 // ---------------------------------------------------------------- guided tours
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
-let tourSaved = null;
 const tour = initTour({
   $, t, esc, isNet, name: k => SCENARIOS[k].name, selectTab: k => selectTab(k),
   ready: () => Boolean(lastFit && !lastFit.preview),
   openExample: k => {
-    tourSaved = { scn: st.scn, k, data: clone(st.data[k]), model: clone(st.model[k]), tab: st.tab };
+    tourSaved = { scn: st.scn, k, data: clone(st.data[k]), model: clone(st.model[k]), tab: st.tab, plot: clone(st.plot), cloud: st.cloud };
+    if (st.cloud?.[k]) { st.cloud = { ...st.cloud }; delete st.cloud[k]; }   // "Save changes" must not put the example over your saved analysis
     if (location.hash !== '#analyze') location.hash = 'analyze';
     setScenario(k, true);
   },
   restore: () => {
     const S = tourSaved; tourSaved = null; if (!S) return;
-    st.data[S.k] = S.data; st.model[S.k] = S.model; st.tab = S.tab;
+    st.data[S.k] = S.data; st.model[S.k] = S.model; st.tab = S.tab; st.plot = S.plot; st.cloud = S.cloud;
     setScenario(S.scn);
   },
 });

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Guided tour checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}iframe{width:1200px;height:900px;border:1px solid #ddd}</style></head>
+<body><h1>Guided tour checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// A tour shows an example in place of your table. These checks make sure your own table, and its link to a saved analysis,
+// come back whether the tour is finished, left with Escape, restarted, or cut off by a reload. Needs no R (about 20 seconds).
+// Your own saved tables on this address are put back at the end. window.pageResult holds the outcome.
+let pass = 0; const fails = [];
+const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 15000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(50)) { const v = fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
+const kept = { ...localStorage };
+localStorage.clear(); localStorage.setItem('pooled.lang', 'en');
+let frame, D;
+const open = async () => {
+  frame?.remove(); frame = document.createElement('iframe'); frame.src = `../index.html?t=${Date.now()}#analyze`; document.getElementById('host').append(frame);
+  await until(() => frame.contentDocument?.querySelector('#grid input')); D = frame.contentDocument; await wait(300);
+};
+const $ = s => D.querySelector(s), first = () => $('#grid input').value, saved = () => JSON.parse(localStorage.getItem('pooled.v1'));
+const begin = async (k = 'binary') => { $(`[data-tour="${k}"]`).click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 ')); await wait(600); };   // longer than the page waits before saving
+const type = async v => { const x = $('#grid input'); x.value = v; x.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true })); await wait(600); };
+const link = { id: 'a1', title: 'Mine', user: 'u1' };
+
+await open();
+await step('left with Escape', async () => {
+  await type('Mine 2020'); check('what you type is saved', saved().data.binary[0].studlab, 'Mine 2020');
+  await begin(); check('the tour shows the example', first() !== 'Mine 2020', true);
+  check('the saved copy is still yours', saved().data.binary[0].studlab, 'Mine 2020');
+  D.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(600);
+  check('Escape closes it', $('.tour').hidden, true); check('your table is back', [first(), saved().data.binary[0].studlab], ['Mine 2020', 'Mine 2020']);
+});
+await step('started again while open', async () => {
+  await begin(); await begin('continuous'); $('[data-t="close"]').click(); await wait(600);
+  check('your table is back', [saved().scn, first()], ['binary', 'Mine 2020']); check('the other type is as it was', saved().data.continuous.every(r => !r.studlab), true);
+});
+await step('cut off by a reload', async () => {
+  await begin(); await open(); check('your table opens, not the example', first(), 'Mine 2020');
+  await begin('netbin'); await open(); check('on the type of data you had open', [saved().scn, first()], ['binary', 'Mine 2020']);
+});
+await step('a saved analysis', async () => {
+  frame.remove(); localStorage.setItem('pooled.v1', JSON.stringify({ ...saved(), cloud: { binary: link } })); await open();
+  await begin(); await open(); check('its link survives a reload', saved().cloud, { binary: link });
+  await begin();
+  $('[data-t="close"]').click(); await wait(600); check('and after the tour', saved().cloud, { binary: link });
+});
+frame.remove(); await wait(600); localStorage.clear(); for (const k in kept) localStorage.setItem(k, kept[k]);
+window.pageResult = { pass, fail: fails.length, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;
+document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
+</script></body></html>

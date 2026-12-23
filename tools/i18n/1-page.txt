@@ -191,9 +191,13 @@ en: Upload CSV
 tr: CSV yükle
 ar: رفع ملف CSV
 
-en: Download a CSV file with the right columns, filled with the example
-tr: Doğru sütunları olan, örnekle doldurulmuş bir CSV dosyası indir
-ar: نزّل ملف CSV بالأعمدة الصحيحة مملوءًا بالمثال
+en: Download the studies in the table as a CSV file. If the table is empty, the file holds the example.
+tr: Tablodaki çalışmaları CSV dosyası olarak indir. Tablo boşsa dosyada örnek bulunur.
+ar: نزّل الدراسات الموجودة في الجدول كملف CSV. إذا كان الجدول فارغًا، يحتوي الملف على المثال.
+
+en: The table is empty, so the file holds the example.
+tr: Tablo boş olduğu için dosyada örnek var.
+ar: الجدول فارغ، لذلك يحتوي الملف على المثال.
 
 en: You can paste your data straight into the table: copy it from Excel or Google Sheets, click the first cell and paste.
 tr: Verilerinizi doğrudan tabloya yapıştırabilirsiniz: Excel veya Google E-Tablolar’dan kopyalayın, ilk hücreye tıklayın ve yapıştırın.

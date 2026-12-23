@@ -640,12 +640,16 @@ $('f-csv').addEventListener('change', async e => {
   if (!tb.length) { toast(t('That file looks empty')); return; }
   pushHistory(); st.data[st.scn] = []; fillFrom(tb, 0, 0);
 });
-$('b-template').addEventListener('click', () => {
+// Download saves the studies in the table, in columns that Upload CSV reads back. An empty table gives the example, to type over.
+$('b-template').addEventListener('click', async () => {
   const S = SCENARIOS[st.scn], cols = COLS(), ex = EXTRA_EXAMPLE[st.scn];
   const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
   const extra = (r, i) => cols.slice(S.cols.length).map(c => ex?.[c.key]?.[i] ?? '');
-  const csv = [cols.map(c => c.key).join(','), ...S.example.rows.map((r, i) => [...r, ...extra(r, i)].map(q).join(','))].join('\n') + '\n';
-  saveFile(`pooled-template-${st.scn}.csv`, csv, 'text/csv');
+  const mine = rows().filter(r => !isBlank([r], cols)).map(r => cols.map(c => r[c.key] ?? ''));
+  const list = mine.length ? mine : S.example.rows.map((r, i) => [...r, ...extra(r, i)]);
+  const csv = `\ufeff${[cols.map(c => c.key), ...list].map(r => r.map(q).join(',')).join('\n')}\n`;   // the mark at the start makes Excel read ş and ع correctly
+  await saveFile(`pooled-${mine.length ? 'data' : 'example'}-${st.scn}.csv`, csv, 'text/csv');
+  if (!mine.length) toast(t('The table is empty, so the file holds the example.'));
 });
 
 // ---- save and open a whole analysis (one data type: table, model, labels and plot settings)

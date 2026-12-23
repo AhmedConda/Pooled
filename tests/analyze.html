@@ -117,6 +117,25 @@ await step('pasting', async () => {
   await pasteAt(TWO, 1); check('lower down in the example, it fills from there', names(), [example[0], 'Mine 1', 'Mine 2', ...example.slice(3)]);
   await paste(TWO); await pasteAt('Other\t1\t2\t3\t4\t5\t6\n'); check('your own rows below a pasted one are kept', names(), ['Other', 'Mine 2']);
 });
+await step('Download', async () => {
+  // Catches the file instead of saving it, and gives it back to Upload CSV.
+  let got; const make = W.URL.createObjectURL, click = W.HTMLAnchorElement.prototype.click;
+  W.URL.createObjectURL = b => { got = { blob: b }; return make.call(W.URL, b); }; W.HTMLAnchorElement.prototype.click = function () { if (this.download) got.name = this.download; else click.call(this); };
+  const save = async () => { got = null; $('b-template').click(); await until(() => got?.name); return got; };
+  const upload = async blob => { const d = new W.DataTransfer(); d.items.add(new W.File([blob], 'x.csv')); $('f-csv').files = d.files; $('f-csv').dispatchEvent(new W.Event('change', { bubbles: true })); await wait(200); };
+  const FULL = [['Şahin, "A" 2020', '30', '12,5', '3.1', '30', '11.2', 'NR', 'Adults'], ['عمر 2021', '40', '13.5', '3.2', '41', '11.9', '3.1', 'Children']];
+  await choose('continuous'); $('b-col-sub').click(); await pasteAt(tsv(FULL.map(r => ['x', ...r.slice(1)])));
+  FULL.forEach((r, i) => { const x = D.querySelector(`#grid input[data-r="${i}"][data-c="studlab"]`); x.value = r[0]; x.dispatchEvent(new W.Event('input', { bubbles: true })); });
+  $('b-add').click(); const mine = await save();
+  check('the file is named after the data', mine.name, 'pooled-data-continuous.csv');
+  check('it holds the studies in the table, without empty rows', (await mine.blob.text()).trim().split('\n').length, 3);
+  $('b-example').click(); await upload(mine.blob); check('Upload CSV reads the same table back: commas, quotes, ş, Arabic, NR and the subgroup column', grid(), FULL);
+  for (const k of [...D.querySelectorAll('#scn-tabs [data-scn]')].map(b => b.dataset.scn)) {
+    await choose(k); const f = await save(); check(`${k}: an empty table gives the example`, f.name, `pooled-example-${k}.csv`);
+    $('b-example').click(); const ex = grid(); await choose(k); await upload(f.blob); check(`${k}: which can be uploaded`, grid(), ex);
+  }
+  W.URL.createObjectURL = make; W.HTMLAnchorElement.prototype.click = click;
+});
 const notes = () => [...D.querySelectorAll('#checks li')].map(x => x.textContent);
 const note = re => notes().some(x => re.test(x));
 await step('decimal commas', async () => {

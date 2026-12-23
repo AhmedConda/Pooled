@@ -1,9 +1,10 @@
 // The Convert page: one card per conversion. This file is the form around assets/convert.js:
 // it reads what is typed, says what is wrong and where, and shows the result as you type.
-// tests/convert-page.html drives it with R's test cases.
+// tests/convert-page.html drives it with R's test cases. “Many at once” swaps the boxes for a table (many-rows.js).
 import * as C from './convert.js';
 import { readPaper, toCard } from './paper.js';
 import { paperBox } from './paper-box.js';
+import { initMany, columnsOf, isSetting } from './many-rows.js';
 
 // ---- reading numbers as people type them: 4.2, 4,2, 1,234.5, −3, ٤٫٥
 // null for an empty box, NaN for something that is not a number, 'ambiguous' for 1,234
@@ -80,6 +81,7 @@ const methods = (kind, withR) => {
 const whyMedian = raw => R_METHODS.includes(raw.mean_by) ? [WHY.both[raw.mean_by]] : [WHY.mean[raw.mean_by], WHY.sd[raw.sd_by]];
 const PEOPLE = [['n1', 'n, group 1', 'n'], ['n2', 'n, group 2', 'n']];
 const SAME_SD = ['info', 'This assumes both groups have the same SD, so use it for both.'];
+const NO_SKEW = 'The skewness test (Shi 2023) finds no clear sign of skew.';
 const NO_DIFF = 'This p value means no difference at all, so it cannot give an SD.';
 const dec = raw => (String(raw).match(/[.,٫]([\d٠-٩۰-۹]+)/)?.[1] || '').length;
 const level = v => Number(v.level) / 100;
@@ -93,7 +95,7 @@ const medianCard = (id, title, lead, eg) => ({
   notes: (r, v, raw) => {
     const inR = R_METHODS.includes(raw.mean_by), out = [];
     if (r.skew.skewed) out.push(['warn', inR ? 'These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. Consider repeating the analysis without this study.' : 'These numbers look skewed (Shi 2023 test), so a mean and SD describe them poorly. Try a method for skewed data, or repeat the analysis without this study.']);
-    else if (r.skew.skewed === false) out.push(['info', 'The skewness test (Shi 2023) finds no clear sign of skew.']);
+    else if (r.skew.skewed === false) out.push(['info', NO_SKEW]);
     if (r.sd === 0) out.push(['warn', 'An SD of 0 cannot be used in a meta-analysis. Check these numbers against the paper.']);
     else if (inR && !(r.sd < 2 * r.wan && r.sd > r.wan / 2)) out.push(['warn', 'This SD is far from the one by Wan 2014 ({sd}). These methods can go badly wrong in small or very skewed samples, so do not use it unless you can explain the gap.', { sd: show(r.wan) }]);
     return out;
@@ -156,6 +158,7 @@ const CARDS = [
     },
     out: () => [['mean', 'Mean change'], ['sd', 'SD of the change']], copy: ['mean', 'sd', 'n'],
     why: raw => [...(raw.gives === 'iqr' || raw.gives === 'range' ? whyMedian(raw) : []), 'The SD of a change depends on how strongly the two measurements go together (r): the higher r is, the smaller the SD. This is the Cochrane Handbook formula.'],
+    many: { notes: () => [['info', 'The change is final minus baseline.'], ['warn', 'Unless a study reported its r, that r is an assumption. State it in your methods, and repeat the analysis with a lower and a higher one.']], about: () => ['An empty r counts as 0.5, a common assumption.'] },
     notes: (r, v) => [['info', 'The change is final minus baseline.'], ['warn', 'Unless a study reported it, r = {r} is an assumption. State it in your methods and repeat the analysis with the SDs below.', { r: show(v.r) }]],
     extra: (r, v, tt) => `<table class="data cv-sens"><caption>${tt('If r were different')}</caption><thead><tr><th scope="col">r</th><th scope="col">${tt('SD of the change')}</th></tr></thead><tbody>${[0.2, 0.5, 0.8].map(x => `<tr><th scope="row">${x}</th><td data-r="${x}">${show(C.change({ ...r, r: x }).sd)}</td></tr>`).join('')}</tbody></table>`,
   },
@@ -168,6 +171,7 @@ const CARDS = [
   {
     id: 'pct', group: 'One group', title: 'Percent change', to: 'final mean', lead: 'For a baseline mean and a percent change. Type a reduction as a negative number.', eg: { base: '50', pct: '-20', pct_lower: '-30', pct_upper: '-10' },
     boxes: () => [{ f: [['base', 'Baseline mean', 'pos'], ['pct', 'Change, %', 'num']] }, { legend: 'CI of the change (optional)', f: [['pct_lower', 'Lower limit, %', 'num'], ['pct_upper', 'Upper limit, %', 'num']] }], limits: () => [['pct_lower', 'pct_upper', 'pct']],
+    many: { out: () => [['mean', 'Final mean'], ['lower', 'Lower limit'], ['upper', 'Upper limit']] },
     run: v => C.percentChange(v), out: (raw, r) => [['mean', 'Final mean'], ...(r && 'lower' in r ? [['lower', 'Lower limit'], ['upper', 'Upper limit']] : [])],
     why: () => ['Final mean = baseline × (1 + change / 100). The limits are scaled the same way.'], notes: () => [['warn', 'This is approximate, because it ignores how much baseline values vary between people.']],
   },
@@ -226,6 +230,10 @@ const CARDS = [
       const rows = v.acr.map(x => ({ acr: x, ...C.absoluteEffect({ sm: raw.sm, est: v.est, acr: x / 100 }) })), bad = rows.find(x => x.error); if (bad) return bad;
       return { rows: rows.map(x => ({ ...x, risk: x.acr + 100 * x.rd, rd: 100 * x.rd, nnt: x.nnt && Math.ceil(x.nnt - 1e-6), side: x.side && (raw.event === 'good') === (x.side === 'benefit') ? 'harm' : x.side && 'benefit' })) };
     },
+    many: {   // one control risk in each row
+      get: r => r.rows[0], wrong: v => (v.acr?.length > 1 ? ['acr', 'Type one control risk in each row.'] : null),
+      out: raw => [raw.sm === 'OR' ? ['rr', 'RR', 1] : ['or', 'OR', 1], ['risk', 'Treated risk, %'], ['rd', 'RD, % points'], ['nnt', 'NNT', 1, (n, r, tt) => tt(r.side === 'benefit' ? '{n} to benefit' : '{n} to harm', { n })]],
+    },
     out: () => [], text: (r, raw) => r.rows.map(x => [x.acr, x[raw.sm === 'OR' ? 'rr' : 'or'], x.risk, x.rd, x.nnt].map(y => y === null ? '' : show(y)).join('\t')).join('\n'),
     why: raw => [raw.sm === 'OR' ? 'RR = OR / (1 − CR + CR × OR), where CR is the control risk as a proportion.' : 'OR = RR × (1 − CR) / (1 − RR × CR), where CR is the control risk as a proportion.', 'The risk difference is RD = CR × (RR − 1), and NNT = 1 / RD without its sign.'],
     wrong: (v, raw) => {
@@ -261,6 +269,7 @@ const CARDS = [
       ...(ticked(raw, 'oe') ? [{ legend: 'Log-rank O − E or V', f: [['oe', 'O − E', 'num'], ['v', 'V', 'pos']] }] : []),
     ],
     limits: () => [['lower', 'upper', 'hr']],
+    many: { out: () => [['hr', 'HR', 1], ['lower', '95% CI, lower'], ['upper', '95% CI, upper'], ['lnhr', 'ln(HR)', 1], ['se', 'SE'], ['method', 'Method']], get: (r, tt) => ({ ...r, method: tt(HR_WAYS[r.id][0]) }), about: () => ['Each row uses the most direct method that its numbers allow.'] },
     run: (v, raw) => {
       const r = C.hazard({ ...v, level: raw.level && ticked(raw, 'ci') ? level(v) : 0.95, tails: Number(v.tails || 2), direction: v.direction ? Number(v.direction) : null });
       return r.error ? r : { ...(r.methods.find(m => m.id === raw.use) || r.methods[0]), methods: r.methods, uneven: r.uneven };
@@ -298,6 +307,14 @@ const CARDS = [
     run: (v, raw) => (raw.gives === 'events' ? C.combineEvents : C.combineGroups)(Array.from({ length: rowsOf(raw) }, (_, j) => ({ n: v['n_' + j], mean: v['mean_' + j], sd: v['sd_' + j], events: v['events_' + j] }))),
     out: raw => raw.gives === 'events' ? [['events', 'Events'], ['n', 'n']] : [['mean', 'Mean'], ['sd', 'SD'], ['n', 'n']],
     why: raw => raw.gives === 'events' ? ['Events and totals are simply added up.'] : ['This is the Cochrane Handbook formula. It gives the same mean and SD as putting everyone in one group.', 'Mean = sum of n × mean / total n. SD = √((within + between) / (total n − 1)).'],
+    many: {   // a study with fewer groups than the others leaves some empty
+      about: raw => (rowsOf(raw) > 2 ? ['A study with fewer groups can leave the rest empty.'] : []),
+      fit: raw => {
+        const parts = ['events_', 'mean_', 'sd_', 'n_'], own = raw.gives === 'events' ? ['events_', 'n_'] : ['mean_', 'sd_', 'n_'], on = Array.from({ length: rowsOf(raw) }, (_, j) => j).filter(j => own.some(p => raw[p + j]?.trim())), out = { ...raw, rows: String(Math.max(2, on.length)) };
+        for (let j = 0; j < rowsOf(raw); j++) for (const p of parts) out[p + j] = j < on.length ? raw[p + on[j]] ?? '' : '';
+        return { raw: out, box: k => { const [, p, j] = /^(\w+_)(\d+)$/.exec(k) || []; return p && on[j] !== undefined ? p + on[j] : k; } };
+      },
+    },
     wrong: (v, raw) => { const j = raw.gives === 'events' ? Array.from({ length: rowsOf(raw) }, (_, k) => k).find(k => v['n_' + k] !== null && v['events_' + k] > v['n_' + k]) : undefined; return j === undefined ? null : ['events_' + j, 'There cannot be more events than people.']; },
     notes: () => [['info', 'With several active arms and one control group, you can also keep the arms apart and split the control group: divide its n and events by the number of comparisons, and keep its mean and SD.']],
     extra: (r, v, tt, raw) => raw.gives === 'events' ? '' : `<table class="data cv-sens"><caption>${tt('Step by step')}</caption><tbody>${[['sum', 'Sum of n × mean', r.n * r.mean], ['within', 'Within: sum of (n − 1) × SD²', r.within], ['between', 'Between: sum of n × (mean − combined mean)²', r.between]].map(([k, label, x]) => `<tr><th scope="row">${tt(label)}</th><td data-out="${k}" dir="ltr">${show(x)}</td></tr>`).join('')}</tbody></table>`,
@@ -371,7 +388,8 @@ const clash = s => ({ a: String(s).trim().replace(',', '.'), b: String(s).trim()
 // The Learn note behind each calculator.
 const NOTE = { iqr: 'medians', range: 'medians', five: 'medians', se: 'medians', ci: 'medians', change: 'baseline', corr: 'baseline', smd: 'measures', ratio: 'hazard', absolute: 'measures', hr: 'hazard', combine: 'several' };
 
-export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
+// maxRows: how many rows the table for many studies holds.
+export function initConvert({ host, t, copy, runR, store, note = () => '', save: saveFile = () => {}, maxRows }) {
   const T = (s, vars) => esc(t(s, vars && Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, Array.isArray(x) ? t(x[0]) : x]))));
   const $ = s => host.querySelector(s);
   let st = {}; try { st = store.read() || {}; } catch { /* nothing saved */ }
@@ -379,7 +397,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
   let card = CARDS.find(c => c.id === st.card) || CARDS[0];
   const done = new Set();                    // boxes you have left at least once: only these show messages
   const box = paperBox(t); let said = '', answers = {}, reading = { state: 'empty' };   // the words from the paper, and what was answered about them
-  const fromR = new Map(); let running = null, failed = null, starting = true;
+  const fromR = new Map(); let running = null, starting = true, offline = false; const failed = new Set();
 
   // What is typed in a card. Anything saved that no longer makes sense falls back to the default.
   const optionsOf = b => b[3].options.map(o => o[0]);
@@ -407,24 +425,57 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
     else field = `<input id="${id}" data-k="${k}" type="text" dir="ltr"${WHOLE.includes(kind) ? ' inputmode="numeric"' : ['sd', 'pos', 'p', 'pct'].includes(kind) ? ' inputmode="decimal"' : ''} autocomplete="off" spellcheck="false" value="${esc(raw[k])}" aria-describedby="${about}">`;
     return `<div class="f cv-f cv-${kind}"><label for="${id}">${T(label)}</label>${field}${o.hint ? `<small class="cv-hint" id="${id}-h">${T(o.hint)}</small>` : ''}${kind === 'select' ? '' : `<small class="cv-err" id="${id}-e" data-err="${k}"></small>`}</div>`;
   }
+  // ---- many rows at once: the table is in many-rows.js, and each of its rows goes through the same checks and formulas as the boxes
+  if (!st.rows || typeof st.rows !== 'object') st.rows = {};
+  function listOfRows() {
+    const kept = st.rows[card.id], text = x => (typeof x === 'string' ? x : '');
+    if (!Array.isArray(kept) || kept.some(r => typeof r?.s !== 'string' || !r.c || typeof r.c !== 'object')) st.rows[card.id] = (Array.isArray(kept) ? kept : []).map(r => ({ s: text(r?.s), c: Object.fromEntries(Object.entries(r?.c || {}).filter(([, x]) => typeof x === 'string')) }));
+    return st.rows[card.id];
+  }
+  function workRow(cells) {
+    const fit = card.many?.fit?.({ ...rawOf(card), ...cells }) || { raw: { ...rawOf(card), ...cells, use: '' }, box: k => k }, raw = fit.raw, v = values(raw), wrong = problems(card, raw, v), one = card.many?.wrong?.(v);
+    if (one && !Object.keys(wrong).length) wrong[one[0]] = one.slice(1);
+    const a = answer(raw, v, wrong), bad = Object.fromEntries(Object.entries(wrong).map(([k, m]) => [fit.box(k), T(...m)]));
+    if (Object.keys(bad).length) return { state: 'bad', bad }; if (a.bad) return { state: 'bad', text: T(a.bad), retry: a.retry }; if (a.wait) return { state: 'wait' }; if (!a.r) return { state: 'need' };
+    const r = card.many?.get?.(a.r, t) || a.r, out = Object.fromEntries(Object.entries({ ...v, ...r }).filter(([, x]) => isNum(x) || typeof x === 'string').map(([k, x]) => [k, isNum(x) ? show(x) : x]));
+    return { state: 'ok', out, notes: ((card.many?.notes || card.notes)?.(a.r, v, raw) || []).map(([kind, text, vars]) => ({ kind, text: T(text, vars), minor: kind === 'info' && (!!vars || text === NO_SKEW) })) };   // minor: only worth saying when it is true of every row
+  }
+  const many = initMany({ t, esc, copy, save: saveFile, store: () => save(), max: maxRows, now: () => {
+    const raw = rawOf(card), outs = card.many?.out?.(raw) || card.out(raw);
+    return { card, raw, rows: listOfRows(), outs, copy: card.many?.out && !card.copy ? outs.map(o => o[0]) : card.copy || outs.map(o => o[0]), settings: allBoxes(card, raw).filter(b => b[2] === 'select' && isSetting(b)), need: card.need?.(raw), about: card.many?.about?.(raw) || [], work: workRow, starting };
+  } });
+  // The first time a table is opened, the numbers in the boxes become its first row.
+  function toMany() {
+    st.many = true; const raw = rawOf(card), cols = columnsOf(card, raw), l = listOfRows(), typed = cols.filter(c => raw[c.k]?.trim() && raw[c.k] !== c.def);
+    if (!l.some(r => r.s || Object.values(r.c).some(Boolean)) && typed.length && typed.some(c => raw[c.k] !== card.eg[c.k])) l.splice(0, l.length, { s: '', c: Object.fromEntries(cols.filter(c => raw[c.k]).map(c => [c.k, raw[c.k]])) });
+  }
+  function manyExample() {
+    const raw = rawOf(card); for (const k of Object.keys(raw)) if (/^t_/.test(k)) raw[k] = card.eg[k] || '';   // the choices of the example, not its numbers
+    for (const b of card.boxes({ ...raw, ...card.eg }).flatMap(b => b.f)) if (b[2] === 'select' && isSetting(b)) raw[b[0]] = card.eg[b[0]] || optionsOf(b)[0];
+    if (card.eg.rows) raw.rows = card.eg.rows; rawOf(card); many.example();
+  }
+
   function drawCard() {
     const raw = rawOf(card), rows = card.id === 'combine' ? rowsOf(raw) : 0, how = card.methods?.(raw) || [];
+    const boxes = !st.many ? card.boxes(raw) : card.boxes(raw).map(b => ({ ...b, f: b.f.filter(isSetting) })).filter(b => b.f.length);
     const set = b => {
       const inner = `<div class="${b.ticks ? 'cv-ticks' : 'cv-row'}">${b.f.map(x => boxHTML(x, raw)).join('')}</div>`;
       if (!b.legend) return inner;
       return `<fieldset class="cv-set"${b.row === undefined ? '' : ` data-row="${b.row}"`}><legend>${T(b.legend, b.n ? { n: b.n } : undefined)}</legend>${inner}${rows > 2 ? `<button class="btn sm quiet" type="button" data-act="remove" data-j="${b.row}" aria-label="${T('Remove group {n}', { n: b.n })}">${T('Remove')}</button>` : ''}</fieldset>`;
     };
     $('.cv-main').innerHTML = `<section class="card cv-card" data-id="${card.id}" aria-labelledby="cv-h">
-      <div class="card-h"><h2 id="cv-h">${T(card.title)} <span class="cv-to"><i aria-hidden="true"></i>${T(card.to)}</span></h2><div class="tools"><button class="btn sm" type="button" data-act="example">${T('Example')}</button><button class="btn sm quiet" type="button" data-act="clear">${T('Clear')}</button></div></div>
+      <div class="card-h"><h2 id="cv-h">${T(card.title)} <span class="cv-to"><i aria-hidden="true"></i>${T(card.to)}</span></h2><div class="tools"><button class="btn sm" type="button" data-act="example">${T('Example')}</button>${st.many ? `<button class="btn sm quiet" type="button" data-mr="undo" data-act="undo">${T('Undo')}</button>` : ''}<button class="btn sm quiet" type="button" data-act="clear">${T('Clear')}</button></div></div>
       <p class="hint">${T(card.lead)}</p>${NOTE[card.id] ? note(NOTE[card.id]) : ''}
-      ${card.boxes(raw).map(set).join('')}
-      ${rows ? `<button class="btn sm" type="button" data-act="add"${rows >= 20 ? ' disabled' : ''}>${T('Add a group')}</button>` : ''}
+      <div class="seg cv-mode" role="group" aria-label="${T('How many to convert')}">${[['one', 'One at a time'], ['many', 'Many at once']].map(([m, label]) => `<button type="button" data-mode="${m}" aria-pressed="${(m === 'many') === !!st.many}">${T(label)}</button>`).join('')}</div>
+      ${boxes.map(set).join('')}
+      ${rows ? `<div class="tools cv-groups"><button class="btn sm" type="button" data-act="add"${rows >= 20 ? ' disabled' : ''}>${T('Add a group')}</button>${st.many && rows > 2 ? `<button class="btn sm quiet" type="button" data-act="remove" data-j="${rows - 1}">${T('Remove group {n}', { n: rows })}</button>` : ''}</div>` : ''}
       ${how.length ? `<div class="cv-row cv-how">${how.map(x => boxHTML(x, raw)).join('')}</div>` : ''}
+      ${st.many ? `${boxes.length || how.length ? `<p class="cv-hint">${T('These choices count for every row.')}</p>` : ''}<div class="mr"></div>` : ''}
       <details class="cv-why"${st.why ? ' open' : ''}><summary>${T(how.length ? 'Why this method?' : 'How it is worked out')}</summary><div class="cv-why-t"></div></details>
-      <div class="cv-out" aria-live="polite"></div></section>`;
+      ${st.many ? '' : '<div class="cv-out" aria-live="polite"></div>'}</section>`;
     host.querySelectorAll('button[data-card]').forEach(b => { if (b.dataset.card === card.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     $('[data-pick]').value = card.id;
-    update();
+    if (st.many) { many.draw($('.mr')); many.tools(); whyText(raw); } else update();
   }
   function draw() {
     host.innerHTML = `<section class="card cv-paper"><div class="f"><label for="cv-paper">${T('What the paper says')}</label><textarea id="cv-paper" data-paper rows="1" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="cv-paper-h">${esc(said)}</textarea>
@@ -444,7 +495,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
   }
   function fillCard() {
     const k = toCard(reading); if (!k) return;
-    card = CARDS.find(c => c.id === k.id); reset({ ...k.raw }); rawOf(card); markAll(); save(); drawCard();
+    st.many = false; card = CARDS.find(c => c.id === k.id); reset({ ...k.raw }); rawOf(card); markAll(); save(); drawCard();
     const empty = [...host.querySelectorAll('.cv-card input[data-k]')].find(e => !e.value); (empty || $('[data-act="copy"]') || $('.cv-card input'))?.focus({ preventScroll: true });
     $('.cv-main').scrollIntoView({ block: 'nearest' });
   }
@@ -458,21 +509,24 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
     const code = C.rMedianCode(v, raw.mean_by);
     if (code.error) return { bad: code.error === 'positive' ? 'This method needs every number to be above 0. Choose another one.' : 'These numbers do not fit together. Check them against the paper.' };
     if (fromR.has(code)) return { r: { ...r, ...fromR.get(code) } };
-    if (failed === code) return { bad: 'R could not work this out. Check your connection and try again, or choose another method.', retry: true };
+    if (failed.has(code) || offline) return { bad: 'R could not work this out. Check your connection and try again, or choose another method.', retry: true };
     if (!running) {                          // one at a time; the newest numbers go next
       running = code;
-      Promise.resolve().then(() => runR(code)).then(x => { if (x?.ok && isNum(x.value?.mean) && isNum(x.value?.sd)) { fromR.set(code, { mean: x.value.mean, sd: x.value.sd }); starting = false; } else failed = code; }, () => { failed = code; }).then(() => { running = null; update(); });
+      Promise.resolve().then(() => runR(code)).then(x => { if (x?.ok && isNum(x.value?.mean) && isNum(x.value?.sd)) { fromR.set(code, { mean: x.value.mean, sd: x.value.sd }); starting = false; } else failed.add(code); }, () => { failed.add(code); offline = !!st.many; })   // R did not start: do not ask again for every row
+        .then(() => { running = null; update(); });
     }
     return { wait: true };
   }
+  const whyText = (raw, r) => { $('.cv-why-t').innerHTML = card.why(raw, r).map(x => `<p>${T(x)}</p>`).join(''); };
   function update() {
+    if (st.many) return many.update();
     const raw = rawOf(card), v = values(raw), wrong = problems(card, raw, v), a = answer(raw, v, wrong);
     for (const el of host.querySelectorAll('[data-err]')) {
       const k = el.dataset.err, msg = wrong[k] && done.has(k) ? T(...wrong[k]) : '', box = $(`[data-k="${k}"]`);
       if (el.innerHTML !== msg) el.innerHTML = msg;
       if (msg) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
     }
-    $('.cv-why-t').innerHTML = card.why(raw, a.r).map(x => `<p>${T(x)}</p>`).join('');
+    whyText(raw, a.r);
     const cells = card.out(raw, a.r).map(([k, label, plain]) => `<div><dt>${plain ? `<bdi dir="ltr">${esc(label)}</bdi>` : T(label)}</dt><dd data-out="${k}" dir="ltr">${a.r ? show(a.r[k]) : ''}</dd></div>`).join('');
     const say = a.wait ? `<p class="cv-wait">${T(starting ? 'Working in R… The first time takes up to a minute.' : 'Working in R…')}</p>` : a.bad ? `<p class="cv-note warn">${T(a.bad)}</p>${a.retry ? `<button class="btn sm" type="button" data-act="retry">${T('Try again')}</button>` : ''}` : a.r ? '' : `<p class="cv-wait">${T(card.need?.(raw) || 'The result appears here once the boxes are filled in.')}</p>`;
     const notes = () => (card.notes?.(a.r, v, raw) || []).map(([kind, text, vars]) => `<p class="cv-note ${kind}">${T(text, vars)}</p>`).join(''), more = () => card.extra?.(a.r, v, T, raw) || '';   // a card whose answer is a table shows it first
@@ -485,7 +539,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
   // ---- events
   const markAll = () => allBoxes(card, rawOf(card)).forEach(b => done.add(b[0]));
   const go = id => {
-    card = CARDS.find(c => c.id === id) || card; done.clear(); markAll(); save(); drawCard();
+    card = CARDS.find(c => c.id === id) || card; many.quiet(); done.clear(); markAll(); save(); drawCard();
     if ($('.cv-card').getBoundingClientRect().top < 70) $('.cv-main').scrollIntoView();   // 70: under the site's header
   };
   const redraw = focus => { save(); drawCard(); $(focus)?.focus(); };
@@ -506,7 +560,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
       const other = k === 'mean_by' ? 'sd_by' : 'mean_by';
       if (R_METHODS.includes(raw[k])) raw[other] = raw[k]; else if (R_METHODS.includes(raw[other])) raw[other] = BY[card.r][other === 'mean_by' ? 'mean' : 'sd'][0];
     }
-    failed = null; redraw(`[data-k="${k}"]`);
+    failed.clear(); offline = false; redraw(`[data-k="${k}"]`);
   };
   host.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -516,7 +570,9 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
       readSaid(); return ($('.pb [data-ask], .pb .primary') || $('[data-paper]')).focus();
     }
     if (b.dataset.act === 'paper-fill') return fillCard();
+    if (b.dataset.mode) { if ((b.dataset.mode === 'many') === !!st.many) return; if (b.dataset.mode === 'many') toMany(); else st.many = false; many.quiet(); markAll(); return redraw(`[data-mode="${b.dataset.mode}"]`); }
     const raw = rawOf(card), n = rowsOf(raw), act = b.dataset.act;
+    if (st.many && ['example', 'clear', 'undo'].includes(act)) { if (act === 'undo') return many.back(); if (act === 'example') manyExample(); else many.clear(); return redraw(`[data-act="${act}"]`); }
     if (act === 'example') { reset({ ...card.eg }); rawOf(card); markAll(); redraw('[data-act="example"]'); }
     if (act === 'clear') { reset({}); redraw('[data-act="clear"]'); }
     if (act === 'add') { raw.rows = String(Math.min(20, n + 1)); redraw(`[data-k="n_${n}"]`); }
@@ -526,13 +582,14 @@ export function initConvert({ host, t, copy, runR, store, note = () => '' }) {
     }
     if (act === 'copy' && latest) copy(latest);
     if (b.dataset.use) { raw.use = b.dataset.use; save(); update(); $('.cv-ways [aria-current] b')?.focus(); }
-    if (act === 'retry') { failed = null; update(); }
+    if (act === 'retry') { failed.clear(); offline = false; update(); }
   };
   host.addEventListener('toggle', e => { if (e.target.matches('.cv-why') && !!st.why !== e.target.open) { st.why = e.target.open; save(); } }, true);
   markAll(); draw();
   // Open a calculator from its address. With eg, an empty one is filled with its example.
   const openCard = (id, eg) => {
     if (!CARDS.some(c => c.id === id)) return;
+    if (eg) st.many = false;
     go(id);
     const raw = rawOf(card);
     if (eg && allBoxes(card, raw).every(b => ['select', 'tick'].includes(b[2]) || raw[b[0]] === (b[3]?.value || ''))) { reset({ ...card.eg }); rawOf(card); markAll(); save(); drawCard(); }

@@ -36,6 +36,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost), or open `?part=1/3`, `2/3` and `3/3` together to finish sooner. |
 | `assets/convert.js` | The Convert page's conversions as plain functions. Impossible input returns `{ error: code }`, never a number. |
 | `assets/convert-page.js` | The Convert page: one card per conversion, its method menus, messages and results. The McGrath and Cai methods run in R (`estmeansd`), only when picked. |
+| `assets/many-rows.js` | *Many at once* on the Convert calculators: the table with one study per row, and the reader that matches a pasted table's columns to it. `MAX` is the number of rows it holds. |
 | `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
 | `assets/extract-page.js` | The *Extraction table* and *Study details* tabs of the Convert page. Saved in the browser as `pooled.extract`. |
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
@@ -59,6 +60,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/tour.html` | Checks that your own table and its link to a saved analysis come back after a guided tour, also when a reload cuts the tour off, that every tour's words are translated, and that every tour runs to its end. Needs no R. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
+| `tests/many-rows.html` | Pastes R's cases into that table and checks every row, how pasted columns are matched, and that both ways of converting agree. |
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up; the Example it loads is a published one. |
 | `tests/sheets.html` | Checks comparing two people's sheets: reading Excel and CSV files, finding the headings and the studies, which columns and rows belong together, the agreed Excel file, and the page with real files. |
 | `tests/compare.html` | Checks comparing two people's tables: the table file, which names and numbers match, the agreed table with its sources, and the page. |
@@ -109,6 +111,13 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Axis:** worked out from the results. A very wide interval does not set the scale; it ends in an arrow and its numbers are given in full. *Axis from / to* and *Tick marks* override this.
 - **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it. Each panel shows the same data as its plot alone: the columns, the decimals, the lines under it, and what you leave out under *Data shown*.
 - **To change the drawing itself**, edit `tools/ggforest/ggforest.R` (plain R, works on its own with `meta` and `ggplot2`), then run `py -3 tools/ggforest/build.py`.
+
+## Converting many studies at once
+
+- **Convert › any calculator › Many at once:** one row per study, the results beside it. Copy cells from Excel and paste them into the first cell, or upload a CSV. *Copy results* keeps the rows in place, so they line up with the sheet they came from; *Download CSV* adds the methods and the notes.
+- **Which column is which:** column names decide, in any order. Without names the order counts. A cell can hold a whole result, such as *4 (2–6)* or *5.2 ± 1.1*, and an IQR or CI can have a column of its own. Columns that fit nowhere are left out and named under the table.
+- **Same rules:** every row goes through the checks and formulas of the calculator (`workRow()` in `convert-page.js`). The choices above the table count for every row; survival results pick the most direct method row by row.
+- **A limit for some visitors:** pass `maxRows` to `initConvert()`. Everyone gets 500 now.
 
 ## Hazard ratios from what a paper reports
 

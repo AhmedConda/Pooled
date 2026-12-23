@@ -270,10 +270,6 @@ en: From Google Sheets: choose File, Download, Microsoft Excel, then open that f
 tr: Google E-Tablolar’dan: Dosya, İndir, Microsoft Excel’i seçin, sonra o dosyayı burada açın. Dosyalarınız hiçbir yere gönderilmez.
 ar: من جداول بيانات Google: اختر ملف، ثم تنزيل، ثم Microsoft Excel، وافتح ذلك الملف هنا. لا تُرسَل ملفاتك إلى أي مكان.
 
-en: Row
-tr: Satır
-ar: الصف
-
 en: Column
 tr: Sütun
 ar: العمود
@@ -489,3 +485,7 @@ ar: لا يوجد جدول في هذا الملف.
 en: This browser is too old to read Excel files. Save the sheet as CSV, or update the browser.
 tr: Bu tarayıcı Excel dosyalarını okumak için çok eski. Sayfayı CSV olarak kaydedin ya da tarayıcıyı güncelleyin.
 ar: هذا المتصفح أقدم من أن يقرأ ملفات Excel. احفظ الورقة بصيغة CSV أو حدّث المتصفح.
+
+en: Open a table file
+tr: Tablo dosyası aç
+ar: افتح ملف جدول

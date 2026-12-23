@@ -122,7 +122,7 @@ await step('settling', async () => {
 await step('the result', async () => {
   const before = JSON.stringify(here); await act('save'); check('a file to keep', [files.length, /^pooled-agreed-table.*\.json$/.test(files[0].name), F.readTable(files[0].data).rows.length], [1, true, 3]); check('the table open here is untouched', JSON.stringify(here), before);
   await act('open'); check('asks before taking the place of the table there', [opened.length, !!$('[data-act="open-yes"]')], [0, true]); await act('keep-here'); check('which can be saved first', F.readTable(files[1].data).studies.length, 2); await act('open-no'); check('no', opened.length, 0); await act('open'); await act('open-yes'); check('yes', [opened.length, went, opened[0].rows.length, opened[0].key], [1, 'convert/table', 3, undefined]);
-  check('and why', Object.values(opened[0].rows[0].cells)[0].src.agreed, 'SD: The table open here 1.2, ben 1.3. Agreed: 1.3. Reason: Asked the authors');
+  check('and why', Object.values(opened[0].rows[0].cells)[0].src.agreed, 'SD: My Pooled table 1.2, ben 1.3. Agreed: 1.3. Reason: Asked the authors');
   await start(); await act('restart'); check('start again', $$('[data-act="here"]').length, 2); check('nothing is kept', kept?.sides?.filter(Boolean).length || 0, 0);
   full = true; await act('here', '[data-side="0"]'); check('says when the browser will not keep it', !!$('.cp-save').textContent, true); full = false;
 });

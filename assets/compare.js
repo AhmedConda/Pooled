@@ -19,7 +19,7 @@ const alike = (a, b) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
 
 // ---- does one name look like the other? Only to decide what to ask.
 function apart(a, b) { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
-const near = (a, b) => { const n = Math.min(a.length, b.length); return a === b || (n >= 3 && (a.startsWith(b) || b.startsWith(a))) || (n >= 4 && apart(a, b) <= (n >= 7 ? 2 : 1)); };
+export const near = (a, b) => { const n = Math.min(a.length, b.length); return a === b || (n >= 3 && (a.startsWith(b) || b.startsWith(a))) || (n >= 4 && apart(a, b) <= (n >= 7 ? 2 : 1)); };
 const words = s => same(s).split(' ');
 const LIKE = {
   arm: () => true, study: (a, b) => near(words(a)[0], words(b)[0]) || near(same(a).replace(/ /g, ''), same(b).replace(/ /g, '')),
@@ -79,10 +79,10 @@ const fieldsOf = (a, b) => { const free = [...b.fields], out = a.fields.map(f =>
 
 // ---- settling
 // What is wrong with a value of your own, in words, or null. An empty one is not wrong yet, only not there.
-export const ownWrong = (u, v) => (!tidy(v) || u.type === 'info' ? null : wrong(u.type === 'num' ? u.key : 'mean', tidy(v)));
+export const ownWrong = (u, v) => (!tidy(v) || u.type !== 'num' && u.type !== 'scale' ? null : wrong(u.type === 'num' ? u.key : 'mean', tidy(v)));
 export const settled = (u, c) => u.is === 'same' || (c?.pick === 'a' ? !!u.a : c?.pick === 'b' ? !!u.b : c?.pick === 'none' ? true : c?.pick === 'own' ? !!tidy(c.v) && !ownWrong(u, c.v) : false);
 export const unsettled = (r, choices) => [...r.units, ...r.others].filter(u => !settled(u, choices[u.id]));
-const value = (u, c) => (u.is === 'same' ? u.a : c.pick === 'a' ? u.a : c.pick === 'b' ? u.b : c.pick === 'own' ? (u.type === 'info' ? String(c.v).trim() : tidy(c.v)) : '');
+export const value = (u, c) => (u.is === 'same' ? u.a : c.pick === 'a' ? u.a : c.pick === 'b' ? u.b : c.pick === 'own' ? (u.type === 'num' || u.type === 'scale' ? tidy(c.v) : String(c.v).trim()) : '');
 
 const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 95% CI', upper: 'Upper 95% CI' };
 const WORDS = ['page', 'place', 'quote', 'how', 'agreed'], WORKED = ['by', 'read', 'skew', 'm0', 's0', 'm1', 's1', 'r', 'ra'];

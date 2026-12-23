@@ -2,37 +2,9 @@ en: Compare two tables
 tr: İki tabloyu karşılaştır
 ar: مقارنة جدولين
 
-en: Two people extract the same studies, each in a table of their own. Pooled shows where they agree and where they differ, and you settle each difference. To share a table, choose Download under it, then Table file.
-tr: İki kişi aynı çalışmaların verilerini ayrı tablolara çıkarır. Pooled nerede uyuştuklarını ve nerede ayrıldıklarını gösterir; her farkı siz karara bağlarsınız. Bir tabloyu paylaşmak için altındaki İndir’i, sonra Tablo dosyası’nı seçin.
-ar: يستخرج شخصان بيانات الدراسات نفسها، كلٌّ في جدوله. يعرض Pooled مواضع الاتفاق والاختلاف، وأنت تحسم كل اختلاف. لمشاركة جدول، اختر «تنزيل» أسفله ثم «ملف الجدول».
-
-en: First table
-tr: Birinci tablo
-ar: الجدول الأول
-
-en: Second table
-tr: İkinci tablo
-ar: الجدول الثاني
-
 en: Table {n}
 tr: Tablo {n}
 ar: الجدول {n}
-
-en: The table open here
-tr: Burada açık olan tablo
-ar: الجدول المفتوح هنا
-
-en: Use the table open here
-tr: Burada açık olan tabloyu kullan
-ar: استخدم الجدول المفتوح هنا
-
-en: The table open here is empty.
-tr: Burada açık olan tablo boş.
-ar: الجدول المفتوح هنا فارغ.
-
-en: Open a table file
-tr: Tablo dosyası aç
-ar: افتح ملف جدول
 
 en: Table file
 tr: Tablo dosyası
@@ -49,10 +21,6 @@ ar: فُتح الجدول. يعيد «تراجع» الجدول السابق.
 en: Name of this table
 tr: Bu tablonun adı
 ar: اسم هذا الجدول
-
-en: Choose another table
-tr: Başka bir tablo seç
-ar: اختر جدولًا آخر
 
 en: Or one of your saved projects
 tr: Ya da kayıtlı projelerinizden biri
@@ -166,14 +134,6 @@ en: It keeps the sources of both tables and writes each decision next to its num
 tr: İki tablonun kaynaklarını korur ve her kararı sayısının yanına yazar. İki tablonuz olduğu gibi kalır.
 ar: يحتفظ بمصادر الجدولين ويكتب كل قرار بجانب رقمه. ويبقى جدولاك كما هما.
 
-en: The agreed table takes the place of the table open here. Undo there brings it back, until you leave the page.
-tr: Üzerinde anlaşılan tablo, burada açık olan tablonun yerine geçer. Sayfadan ayrılana kadar oradaki Geri al onu geri getirir.
-ar: يحل الجدول المتفق عليه محل الجدول المفتوح هنا. ويعيده «تراجع» هناك إلى أن تغادر الصفحة.
-
-en: Download the one open here first
-tr: Önce burada açık olanı indir
-ar: نزّل المفتوح هنا أولًا
-
 en: The agreed table is open. Undo brings back the one before.
 tr: Üzerinde anlaşılan tablo açık. Geri al, önceki tabloyu geri getirir.
 ar: الجدول المتفق عليه مفتوح. يعيد «تراجع» الجدول السابق.
@@ -233,3 +193,299 @@ ar: ملف الجدول هذا أكبر من أن يُفتح.
 en: Match the names first.
 tr: Önce adları eşleştirin.
 ar: طابِق الأسماء أولًا.
+
+en: Extraction Comparison
+tr: Veri Çıkarma Karşılaştırması
+ar: مقارنة استخراج البيانات
+
+en: Two people extract the same studies, each in their own file. Open both files, and Pooled shows every value that differs.
+tr: İki kişi aynı çalışmaların verilerini kendi dosyasına çıkarır. İki dosyayı da açın; Pooled farklı olan her değeri gösterir.
+ar: يستخرج شخصان بيانات الدراسات نفسها، كلٌّ في ملفه. افتح الملفين، ويعرض Pooled كل قيمة مختلفة.
+
+en: Column {x}
+tr: {x} sütunu
+ar: العمود {x}
+
+en: Sheet
+tr: Sayfa
+ar: الورقة
+
+en: Rows
+tr: Satırlar
+ar: الصفوف
+
+en: Change
+tr: Değiştir
+ar: تغيير
+
+en: Sheet to compare
+tr: Karşılaştırılacak sayfa
+ar: الورقة المراد مقارنتها
+
+en: Formulas in this file without a saved result: {n}. Their cells look empty here. Open the file in Excel, save it, then open it again.
+tr: Bu dosyada sonucu kaydedilmemiş formül sayısı: {n}. Hücreleri burada boş görünür. Dosyayı Excel’de açıp kaydedin, sonra yeniden açın.
+ar: عدد الصيغ التي لا نتيجة محفوظة لها في هذا الملف: {n}. تظهر خلاياها فارغة هنا. افتح الملف في Excel واحفظه ثم افتحه مرة أخرى.
+
+en: How this sheet is read
+tr: Bu sayfa nasıl okunuyor
+ar: كيف تُقرأ هذه الورقة
+
+en: First row with a study
+tr: Çalışma içeren ilk satır
+ar: أول صف فيه دراسة
+
+en: Column with the study names
+tr: Çalışma adlarının sütunu
+ar: عمود أسماء الدراسات
+
+en: Your file
+tr: Sizin dosyanız
+ar: ملفك
+
+en: The other person’s file
+tr: Diğer kişinin dosyası
+ar: ملف الشخص الآخر
+
+en: Open a file
+tr: Dosya aç
+ar: فتح ملف
+
+en: Use my Pooled table
+tr: Pooled tablomu kullan
+ar: استخدام جدولي في Pooled
+
+en: My Pooled table
+tr: Pooled tablom
+ar: جدولي في Pooled
+
+en: Your Pooled table is empty.
+tr: Pooled tablonuz boş.
+ar: جدولك في Pooled فارغ.
+
+en: Excel or CSV. You can also drop the file here.
+tr: Excel veya CSV. Dosyayı buraya da bırakabilirsiniz.
+ar: Excel أو CSV. يمكنك أيضًا إفلات الملف هنا.
+
+en: From Google Sheets: choose File, Download, Microsoft Excel, then open that file here. Your files are not sent anywhere.
+tr: Google E-Tablolar’dan: Dosya, İndir, Microsoft Excel’i seçin, sonra o dosyayı burada açın. Dosyalarınız hiçbir yere gönderilmez.
+ar: من جداول بيانات Google: اختر ملف، ثم تنزيل، ثم Microsoft Excel، وافتح ذلك الملف هنا. لا تُرسَل ملفاتك إلى أي مكان.
+
+en: Row
+tr: Satır
+ar: الصف
+
+en: Column
+tr: Sütun
+ar: العمود
+
+en: Names only in A: {n}
+tr: Yalnızca A’daki adlar: {n}
+ar: أسماء موجودة في A فقط: {n}
+
+en: Keep this row
+tr: Bu satırı tut
+ar: إبقاء هذا الصف
+
+en: Row kept
+tr: Satır tutuldu
+ar: أُبقي الصف
+
+en: Row left out
+tr: Satır çıkarıldı
+ar: استُبعد الصف
+
+en: empty
+tr: boş
+ar: فارغ
+
+en: settled
+tr: karara bağlandı
+ar: حُسم
+
+en: not settled
+tr: karara bağlanmadı
+ar: لم يُحسم
+
+en: Only in {x}
+tr: Yalnızca {x}
+ar: في {x} فقط
+
+en: Whole table
+tr: Tüm tablo
+ar: الجدول كله
+
+en: Show more rows ({n})
+tr: Daha fazla satır göster ({n})
+ar: عرض صفوف أخرى ({n})
+
+en: Next difference
+tr: Sonraki fark
+ar: الاختلاف التالي
+
+en: {k} of {n} values that both files have are the same ({p}).
+tr: İki dosyada da bulunan {n} değerin {k} tanesi aynı ({p}).
+ar: {k} من {n} من القيم الموجودة في الملفين متطابقة ({p}).
+
+en: The two files have no value in common.
+tr: İki dosyanın ortak bir değeri yok.
+ar: لا توجد قيمة مشتركة بين الملفين.
+
+en: Open “How this sheet is read” and check the first row and the column with the study names.
+tr: “Bu sayfa nasıl okunuyor” bölümünü açın; ilk satırı ve çalışma adlarının sütununu denetleyin.
+ar: افتح «كيف تُقرأ هذه الورقة» وتحقق من الصف الأول ومن عمود أسماء الدراسات.
+
+en: Different: {n}.
+tr: Farklı: {n}.
+ar: مختلفة: {n}.
+
+en: Filled in only in A: {n}.
+tr: Yalnızca A’da dolu: {n}.
+ar: معبّأة في A فقط: {n}.
+
+en: Filled in only in B: {n}.
+tr: Yalnızca B’de dolu: {n}.
+ar: معبّأة في B فقط: {n}.
+
+en: Rows only in A: {n}.
+tr: Yalnızca A’daki satırlar: {n}.
+ar: صفوف في A فقط: {n}.
+
+en: Rows only in B: {n}.
+tr: Yalnızca B’deki satırlar: {n}.
+ar: صفوف في B فقط: {n}.
+
+en: Columns only in A, kept in the agreed file: {l}
+tr: Yalnızca A’da olan ve üzerinde anlaşılan dosyada kalan sütunlar: {l}
+ar: أعمدة في A فقط، وتبقى في الملف المتفق عليه: {l}
+
+en: Columns only in B, kept in the agreed file: {l}
+tr: Yalnızca B’de olan ve üzerinde anlaşılan dosyada kalan sütunlar: {l}
+ar: أعمدة في B فقط، وتبقى في الملف المتفق عليه: {l}
+
+en: What to show
+tr: Ne gösterilsin
+ar: ما الذي يُعرض
+
+en: Only differences ({n})
+tr: Yalnızca farklar ({n})
+ar: الاختلافات فقط ({n})
+
+en: Press a marked cell and look at the paper together, then choose the right value. Nothing is chosen for you.
+tr: İşaretli bir hücreye basın, makaleye birlikte bakın, sonra doğru değeri seçin. Sizin yerinize hiçbir şey seçilmez.
+ar: اضغط على خلية معلَّمة وانظرا إلى الورقة البحثية معًا، ثم اختر القيمة الصحيحة. لا يُختار شيء نيابةً عنك.
+
+en: Values that both files have
+tr: İki dosyada da bulunan değerler
+ar: القيم الموجودة في الملفين
+
+en: Agreement (%)
+tr: Uyuşma (%)
+ar: نسبة الاتفاق (%)
+
+en: Filled in only in A
+tr: Yalnızca A’da dolu
+ar: معبّأة في A فقط
+
+en: Filled in only in B
+tr: Yalnızca B’de dolu
+ar: معبّأة في B فقط
+
+en: Rows only in A
+tr: Yalnızca A’daki satırlar
+ar: صفوف في A فقط
+
+en: Rows only in B
+tr: Yalnızca B’deki satırlar
+ar: صفوف في B فقط
+
+en: Columns only in A
+tr: Yalnızca A’daki sütunlar
+ar: أعمدة في A فقط
+
+en: Columns only in B
+tr: Yalnızca B’deki sütunlar
+ar: أعمدة في B فقط
+
+en: Differences
+tr: Farklar
+ar: الاختلافات
+
+en: Reason
+tr: Gerekçe
+ar: السبب
+
+en: Whole row
+tr: Tüm satır
+ar: الصف كله
+
+en: Left out
+tr: Çıkarıldı
+ar: مستبعد
+
+en: Agreed
+tr: Üzerinde anlaşılan
+ar: المتفق عليه
+
+en: The agreed file
+tr: Üzerinde anlaşılan dosya
+ar: الملف المتفق عليه
+
+en: The agreed table takes the place of your Pooled table. Undo there brings it back, until you leave the page.
+tr: Üzerinde anlaşılan tablo Pooled tablonuzun yerini alır. Sayfadan ayrılana kadar oradaki Geri al onu geri getirir.
+ar: يحل الجدول المتفق عليه محل جدولك في Pooled. ويعيده «تراجع» هناك إلى أن تغادر الصفحة.
+
+en: Download my Pooled table first
+tr: Önce Pooled tablomu indir
+ar: تنزيل جدولي في Pooled أولًا
+
+en: Download the agreed Excel file
+tr: Üzerinde anlaşılan Excel dosyasını indir
+ar: تنزيل ملف Excel المتفق عليه
+
+en: Download the list of differences
+tr: Fark listesini indir
+ar: تنزيل قائمة الاختلافات
+
+en: Open it as my Pooled table
+tr: Pooled tablom olarak aç
+ar: فتحه كجدولي في Pooled
+
+en: The agreed file has the columns of file A, a list of every decision with its reason, and how often you agreed. Your two files stay as they are.
+tr: Üzerinde anlaşılan dosyada A dosyasının sütunları, gerekçesiyle her karar ve ne sıklıkta uyuştuğunuz bulunur. İki dosyanız olduğu gibi kalır.
+ar: يحتوي الملف المتفق عليه على أعمدة الملف A، وقائمة بكل قرار مع سببه، ومدى اتفاقكما. ويبقى ملفاك كما هما.
+
+en: Pooled finds no results it knows in this sheet, so it cannot be compared with a Pooled table. Open a file on both sides, or check how the sheet is read.
+tr: Pooled bu sayfada tanıdığı bir sonuç bulamadı; bu yüzden sayfa bir Pooled tablosuyla karşılaştırılamaz. İki tarafta da dosya açın ya da sayfanın nasıl okunduğunu denetleyin.
+ar: لا يجد Pooled في هذه الورقة نتائج يعرفها، لذا لا يمكن مقارنتها بجدول Pooled. افتح ملفًا في الجانبين، أو تحقق من كيفية قراءة الورقة.
+
+en: Pooled finds no results it knows in this sheet. Download the Excel file instead.
+tr: Pooled bu sayfada tanıdığı bir sonuç bulamadı. Bunun yerine Excel dosyasını indirin.
+ar: لا يجد Pooled في هذه الورقة نتائج يعرفها. نزّل ملف Excel بدلًا من ذلك.
+
+en: Not used: {l}
+tr: Kullanılmayan: {l}
+ar: لم يُستخدم: {l}
+
+en: Pooled cannot read this kind of file. Open an Excel file (.xlsx) or a CSV file.
+tr: Pooled bu tür dosyaları okuyamaz. Bir Excel dosyası (.xlsx) veya CSV dosyası açın.
+ar: لا يستطيع Pooled قراءة هذا النوع من الملفات. افتح ملف Excel (.xlsx) أو ملف CSV.
+
+en: This is an old Excel file (.xls) or it has a password. In Excel, save it as .xlsx without a password, then open it here.
+tr: Bu eski bir Excel dosyası (.xls) ya da parolalı. Excel’de parolasız .xlsx olarak kaydedin, sonra burada açın.
+ar: هذا ملف Excel قديم (.xls) أو محمي بكلمة مرور. احفظه في Excel بصيغة .xlsx دون كلمة مرور، ثم افتحه هنا.
+
+en: This file is damaged and cannot be opened.
+tr: Bu dosya bozuk ve açılamıyor.
+ar: هذا الملف تالف ولا يمكن فتحه.
+
+en: This file is too large to open.
+tr: Bu dosya açılamayacak kadar büyük.
+ar: هذا الملف أكبر من أن يُفتح.
+
+en: This file has no table in it.
+tr: Bu dosyada tablo yok.
+ar: لا يوجد جدول في هذا الملف.
+
+en: This browser is too old to read Excel files. Save the sheet as CSV, or update the browser.
+tr: Bu tarayıcı Excel dosyalarını okumak için çok eski. Sayfayı CSV olarak kaydedin ya da tarayıcıyı güncelleyin.
+ar: هذا المتصفح أقدم من أن يقرأ ملفات Excel. احفظ الورقة بصيغة CSV أو حدّث المتصفح.

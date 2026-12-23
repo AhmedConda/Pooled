@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page and menu checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}iframe{width:1280px;height:800px;border:0;outline:1px solid #ddd}</style></head>
+<body><h1>Page and menu checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// The top menu and the pages that used to be tabs of Convert: the old addresses still work, a saved figure opens from its old
+// and its new address, the tours are beside their tool, and the menu fits every width in the three languages. Needs no R.
+// Your own saved work on this address is put back at the end. window.pageResult holds the outcome.
+import { figureStore } from '../assets/graph-store.js';
+import { empty } from '../assets/graph.js';
+let pass = 0; const fails = [];
+const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 8000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(30)) { const v = fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
+const kept = { ...localStorage }; localStorage.clear();
+const store = figureStore(), FIG = 'pages-check';
+let frame, W, D;
+const $ = s => D.querySelector(s), $$ = s => [...D.querySelectorAll(s)];
+async function open(hash, lang = 'en', width = 1280) {
+  localStorage.setItem('pooled.lang', lang); frame?.remove(); frame = document.createElement('iframe'); frame.style.width = `${width}px`;
+  frame.src = `../index.html?t=${Date.now()}${hash}`; document.getElementById('host').append(frame);
+  await until(() => frame.contentDocument?.querySelector('#kind-list li') && !frame.contentDocument.documentElement.classList.contains('i18n-wait')); W = frame.contentWindow; D = W.document; await D.fonts.ready; await wait(150);
+}
+const shown = () => $$('.view').filter(v => !v.hidden).map(v => v.dataset.view), marked = () => $$('.mast nav [aria-current]').map(a => a.dataset.nav);
+
+await step('Graph Reader', async () => {
+  await open('#graph'); await until(() => $('.gr-start'));
+  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['graph'], ['graph'], 'Graph Reader', 'Graph Reader · Pooled']);
+  check('it opens at the top', W.scrollY, 0);
+  check('its tours are on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['graph', 'curves']);
+  check('Convert has no tab for it', $$('[data-ctab]').some(a => a.dataset.ctab === 'graph'), false);
+  check('no link uses the old address', $$('a[href^="#convert/graph"]').length, 0);
+  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#graph"]`)?.textContent), ['Graph Reader', 'Graph Reader']);
+  W.location.hash = 'convert'; await until(() => $('#convert .card')); check('Convert is still there', [shown(), marked(), $('#tours-convert [data-tour]').dataset.tour], [['convert'], ['convert'], 'calculator']);
+});
+await step('Extraction Comparison', async () => {
+  await open('#compare'); await until(() => $('#cp-host .cp-sides'));
+  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['compare'], ['compare'], 'Extraction Comparison', 'Extraction Comparison · Pooled']);
+  check('its tour is on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['compare']);
+  check('Convert has no tab for it', $$('[data-ctab]').some(a => a.dataset.ctab === 'compare'), false);
+  check('no link uses the old address', $$('a[href^="#convert/compare"]').length, 0);
+  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#compare"]`)?.textContent), ['Compare', 'Extraction Comparison']);
+  await open('#convert/compare'); await until(() => $('#cp-host .cp-sides')); check('the old address goes there', [W.location.hash, shown()], ['#compare', ['compare']]);
+  $('#tours-compare [data-tour="compare"]').click(); await until(() => !$('.tour').hidden && $('#practice .cp-sides'));
+  check('the tour plays on this page', [W.location.hash, $('[data-view=compare]').contains($('#practice'))], ['#compare', true]); $('[data-t="close"]').click(); await wait(200);
+});
+await step('old addresses', async () => {
+  await open('#convert/graph'); await until(() => $('.gr-start')); check('from outside', [W.location.hash, shown()], ['#graph', ['graph']]); check('its tours are there too', $$('#tours-graph [data-tour]').length, 2);
+  W.location.hash = 'learn'; await wait(100); const n = W.history.length; W.location.hash = 'convert/graph'; await wait(200);
+  check('from a link on the page', [W.location.hash, shown(), W.history.length - n], ['#graph', ['graph'], 1]);
+  W.history.back(); await wait(300); check('Back leaves it', W.location.hash, '#learn');
+});
+await step('a saved figure', async () => {
+  const c = Object.assign(document.createElement('canvas'), { width: 60, height: 40 }); c.getContext('2d').fillRect(5, 5, 20, 20); const image = await new Promise(r => c.toBlob(r));
+  await store.put({ id: FIG, name: 'My figure', changed: Date.now(), image, f: { ...empty(), name: 'My figure' } });
+  for (const a of ['graph', 'convert/graph']) { await open(`#${a}/${FIG}`); await until(() => $('.gr-stage')); check(`opens from #${a}`, [$('.gr [data-name]').value, W.location.hash], ['My figure', `#graph/${FIG}`]); }
+});
+await step('a tour', async () => {
+  await open('#graph'); await until(() => $('.gr-start')); $('#tours-graph [data-tour="graph"]').click(); await until(() => !$('.tour').hidden && $('#practice .gr-steps'));
+  check('plays on this page', [W.location.hash, $('[data-view=graph]').contains($('#practice')), $('#gr-host .gr-start').getClientRects().length], ['#graph', true, 0]);
+  $('[data-t="close"]').click(); await wait(200); check('and gives your tool back', [$('#practice').hidden, $('#gr-host .gr-start').getClientRects().length], [true, 1]);
+  $('#tours-cv [data-tour="calculator"]').click(); await until(() => $('#practice [data-part="calc"]')); check('the next one is on its own page', [W.location.hash, $('[data-view=convert]').contains($('#practice'))], ['#convert', true]);
+});
+await step('the menu', async () => {
+  const bad = [];
+  for (const lang of ['en', 'tr', 'ar']) {
+    await open('#graph', lang);
+    for (const w of [320, 360, 390, 430, 600, 768, 861, 1024, 1100, 1111, 1180, 1240, 1280, 1440, 1700]) {
+      frame.style.width = `${w}px`; await wait(60);
+      const box = e => e.getBoundingClientRect(), nav = $('.mast nav'), links = [...nav.children].filter(a => a.offsetWidth), at = `${lang} ${w}`, V = D.documentElement;
+      if (V.scrollWidth > w) bad.push(`${at}: the page is ${V.scrollWidth} wide`);
+      if (links.some(a => a.getClientRects().length > 1 || box(a).height > 48)) bad.push(`${at}: a link breaks over two lines`);
+      if (new Set(links.map(a => Math.round(box(a).top))).size > 1) bad.push(`${at}: the links are not on one line`);
+      const parts = [...$('.mast-in').children].filter(e => e.offsetWidth);
+      parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) bad.push(`${at}: ${a.className || a.tagName} covers ${b.className || b.tagName}`); }));
+      const here = box($('.mast nav [aria-current]')), n = box(nav); if (here.left < n.left - 1 || here.right > n.right + 1 || here.left < 0 || here.right > w) bad.push(`${at}: the open page is out of sight`);
+      if (w <= 640 && links.some(a => box(a).height < 40)) bad.push(`${at}: a link is too small to tap`);
+      if (nav.scrollWidth > nav.clientWidth + 1 && w >= 360) bad.push(`${at}: the links need ${nav.scrollWidth} of ${nav.clientWidth}`);
+    }
+  }
+  check('it fits', bad, []);
+});
+await step('the header on a phone', async () => {
+  await open('#learn', 'en', 390); W.scrollTo(0, 1500); await wait(200); const m = $('.mast').getBoundingClientRect(), n = $('.mast nav').getBoundingClientRect();
+  check('scrolled, only the links stay', [m.bottom <= 50, n.top >= -1, n.height >= 40], [true, true, true]);
+  check('the space kept for it is its height', Math.abs(parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--mast')) - m.bottom) <= 1, true);
+});
+
+frame?.remove(); await store.remove(FIG).catch(() => {}); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
+document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${String(x).replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</td>`).join('')}</tr>`).join('');
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`; window.pageResult = { pass, fails };
+</script></body></html>

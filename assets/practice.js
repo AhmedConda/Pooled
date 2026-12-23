@@ -1,6 +1,6 @@
 // Pooled: the practice copy of the Convert tools that a guided tour shows (tours.js). The same tools as on the page, each with a
 // store that lives only as long as the tour, so a tour never reads or changes the table, figures or papers you have open.
-// box: an empty element, placed before the real tools. A tour names what it opens in T.tool.
+// box: an empty element; app.js moves it to the page of the tool. A tour names what it opens in T.tool.
 const mem = v => ({ read: () => v, write: s => { v = structuredClone(s); } });
 const shelf = () => {   // as figureStore in graph-store.js
   const m = new Map(), short = ({ id, name, changed }) => ({ id, name, changed });
@@ -46,17 +46,16 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
     },
     async graph(eg = 'xy') {
       const { initGraph } = await import('./graph-page.js'), el = host('graph'); box.append(el); let p = (await example()).p;
-      const g = initGraph({ host: el, t, note, toast: quiet, copy, save, go: quiet, store: shelf(), own: { get: () => null, put: () => true }, table: { read: async () => p, take: async () => yours() } });
+      const g = initGraph({ host: el, t, note, toast: quiet, copy, save, openTable: quiet, store: shelf(), own: { get: () => null, put: () => true }, table: { read: async () => p, take: async () => yours() } });
       await g.show(); el.querySelector(eg === 'km' ? '[data-eg="km"]' : '[data-act="example"]:not([data-eg="km"])').click(); return [g];
     },
     curves() { return OPEN.graph('km'); },
-    // The published table, and a copy in which two numbers are changed on purpose.
+    // Two people's sheets of the published trials. Two numbers in the second are changed on purpose.
     async compare() {
-      const [{ p }, { tableFile }, { initCompare }] = await Promise.all([example(), import('./table-file.js'), import('./compare-page.js')]), q = structuredClone(p), el = host('compare'); box.append(el);
-      const [a, b] = q.arms, of = (study, kind) => q.rows.find(r => r.study === study && q.outcomes.find(o => o.id === r.outcome).kind === kind).cells;
-      of('Neri 1996', 'mean')[b.id].sd = '1.4'; of('Lahdensuo 1996', 'event')[a.id].event = '31';
-      const c = initCompare({ host: el, t, toast: quiet, go: quiet, save, projects: async () => null, table: async () => ({ read: () => p, replace: yours }),
-        store: mem({ sides: [{ title: t('First person'), table: tableFile(p) }, { title: t('Second person'), table: tableFile(q) }] }) });
+      const [{ EXAMPLE }, { parseTable }, { initCompare }] = await Promise.all([import('./extract-page.js'), import('./table.js'), import('./compare-page.js')]), el = host('compare'); box.append(el);
+      const [a, b] = [0, 1].map(() => parseTable(EXAMPLE[0])), row = name => b.find(r => r[0] === name); a[0][1] = b[0][1] = 'Time'; row('Lahdensuo 1996')[4] = '65'; row('Neri 1996')[6] = '1.4';
+      const c = initCompare({ host: el, t, toast: quiet, go: quiet, save, projects: async () => null, table: async () => ({ read: () => ({ rows: [], studies: [], outcomes: [], arms: [], fields: [] }), replace: yours }),
+        store: mem({ sides: [['First person', a], ['Second person', b]].map(([who, rows]) => ({ title: t(who), sheet: { name: '', rows, merges: [], blanks: 0 } })) }) });
       await c.show(); return [c];
     },
   };

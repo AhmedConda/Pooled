@@ -1,7 +1,3 @@
-en: Compare two tables
-tr: İki tabloyu karşılaştır
-ar: مقارنة جدولين
-
 en: Table {n}
 tr: Tablo {n}
 ar: الجدول {n}
@@ -197,6 +193,10 @@ ar: طابِق الأسماء أولًا.
 en: Extraction Comparison
 tr: Veri Çıkarma Karşılaştırması
 ar: مقارنة استخراج البيانات
+
+en: Compare
+tr: Karşılaştır
+ar: المقارنة
 
 en: Two people extract the same studies, each in their own file. Open both files, and Pooled shows every value that differs.
 tr: İki kişi aynı çalışmaların verilerini kendi dosyasına çıkarır. İki dosyayı da açın; Pooled farklı olan her değeri gösterir.

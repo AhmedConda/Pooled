@@ -92,8 +92,9 @@ await step('the Convert tours', async () => {
     graph: () => all('.gr-out tbody tr').map(r => [r.querySelector('select').selectedOptions[0].textContent, ...['mean', 'sd'].map(k => Math.round(+r.querySelector(`[data-v="${k}"]`).textContent))].join(' ')), curves: () => text('.gr-main b').join(),
   };
   for (const [id, T] of Object.entries(TOURS).filter(([, T]) => T.tool)) {
-    W.location.hash = T.at === 'calc' ? 'convert' : `convert/${T.at}`; await until(() => $(`#tours-convert [data-tour="${id}"]`)); await wait(300);
-    $(`#tours-convert [data-tour="${id}"]`).click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 '));
+    const own = ['graph', 'compare'].includes(T.at), line = own ? `#tours-${T.at}` : '#tours-convert';
+    W.location.hash = T.at === 'calc' ? 'convert' : own ? T.at : `convert/${T.at}`; await until(() => $(`${line} [data-tour="${id}"]`)); await wait(300);
+    $(`${line} [data-tour="${id}"]`).click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 '));
     for (let n = 0; n < T.steps.length; n++) {
       await until(() => $('.tour-n').textContent.startsWith(`${n + 1} `) && !$('.tour-cap').textContent.includes('(')  || $('.tour-cap').textContent === T.steps[n].cap).catch(() => lost.push(`${id} ${n + 1} keeps waiting`)); await wait(60);
       if ($('.tour-spot').style.opacity !== '1' || $('.tour-spot').offsetWidth < 20) lost.push(`${id} ${n + 1}`); if (n < T.steps.length - 1) $('[data-t="next"]').click();

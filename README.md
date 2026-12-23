@@ -6,7 +6,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole site: Home, Analyze, Convert, Learn, About, My analyses and Privacy (hash routes). |
+| `index.html` | The whole site: Home, Analyze, Convert, Graph Reader, Learn, About, My analyses and Privacy (hash routes). |
 | `assets/account.js` | Accounts: sign-in, sign-up, password reset, saving to the account, My analyses. Off unless `assets/config.js` names a Supabase project. |
 | `assets/config.js` | The Supabase project address, its publishable key, and whether Google sign-in is shown. |
 | `supabase/schema.sql` | The database: tables, access rules (row-level security), per-plan limits, account deletion. Run once in Supabase (not uploaded). |
@@ -17,8 +17,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/scenarios.js` | The seven data types (five pairwise, two network), example data, plot themes and the R code builders. |
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
 | `assets/tour.js` | What runs a guided tour: the card, the highlight, the steps, waiting for R. |
-| `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze and Convert, with their example data and its source. |
-| `assets/practice.js` | The copy of a Convert tool that a tour shows, with a store of its own, so a tour never touches your table, figures or papers. |
+| `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze, Convert and Graph Reader, with their example data and its source. |
+| `assets/practice.js` | The copy of a Convert tool or of Graph Reader that a tour shows, with a store of its own, so a tour never touches your table, figures or papers. |
 | `assets/viewer.js` | The full-size plot viewer (zoom and pan). |
 | `assets/learn.js` | The Learn page contents: numbered notes, *Next* links, and the side index (a *Contents* pill on narrow screens) that follows your reading. |
 | `assets/engine.js` | Starts webR, loads meta from `assets/r/`, runs R; fetches other packages (ggplot2, lme4, netmeta, RTSA) the first time they are needed. |
@@ -48,7 +48,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/trace.js` | Follows one line of a survival curve through a picture by its colour. Written from scratch. |
 | `assets/own-curve.js` | Someone's own Kaplan-Meier curve: reads typed or pasted values, works out the curve, measures its distance from a study's, and draws both. No page code. |
 | `assets/own-page.js` | That curve on the page: beside a survival figure in the graph reader, or without a figure. |
-| `assets/graph-page.js` | The *From a graph* tab of the Convert page: axis, points, magnifier, and sending the numbers to the extraction table. |
+| `assets/graph-page.js` | The Graph Reader page (`#graph`; the old `#convert/graph` goes there): axis, points, magnifier, and sending the numbers to the extraction table. |
 | `assets/graph-store.js` | Keeps the figures in the browser's own database (`pooled-figures`). |
 | `assets/project.js`, `assets/project-page.js` | Saved projects: what is saved and how two copies are compared, and the line above the extraction table with the list under My analyses. |
 | `assets/pdf-text.js` | Finds the numbers on a page of a PDF, with their table and the words around them. No page code. |
@@ -60,6 +60,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/tour.html` | Checks that your own table and its link to a saved analysis come back after a guided tour, also when a reload cuts the tour off, that every tour's words are translated, and that every tour runs to its end. Needs no R. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
+| `tests/pages.html` | The top menu at every width in the three languages, the Graph Reader and Extraction Comparison pages, and the old Convert addresses that go to them. |
 | `tests/many-rows.html` | Pastes R's cases into that table and checks every row, how pasted columns are matched, and that both ways of converting agree. |
 | `tests/extract.html` | Checks how pasted sheets are read and uses the extraction table as a person would. Its sheets are made up; the Example it loads is a published one. |
 | `tests/sheets.html` | Checks comparing two people's sheets: reading Excel and CSV files, finding the headings and the studies, which columns and rows belong together, the agreed Excel file, and the page with real files. |
@@ -136,7 +137,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Reading numbers off a graph
 
-- **Convert › From a graph:** open or paste a picture, say what the error bars show, mark two numbers on the axis, then click the points. Figures stay in the browser; *Save to a file* makes a copy another reviewer can open, clicks included.
+- **Graph Reader:** open or paste a picture, say what the error bars show, mark two numbers on the axis, then click the points. Figures stay in the browser; *Save to a file* makes a copy another reviewer can open, clicks included.
 - **Labels and values:** each group has a letter and each of its readings a number, counted along the graph (`readings` in `graph.js`): A1, A2, B1. *Names and values*, beside the figure, shows the value of every point as soon as it is clicked, and is where the groups are named.
 - **Magnifier:** 5, 10, 15 or 20 times the figure as it is on the screen, with a centre in any colour. Kept in this browser (`pooled.magnifier`).
 - **What it reads:** points or lines, bars and box plots, with an upright or level axis, plain or log. *The picture is tilted* corrects a crooked scan.
@@ -176,7 +177,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **One row for each study:** when a study has several time points, its first row is used unless you choose another. In the CSV and the *All results* sheet every row is there, and `analysis` is TRUE for the ones used.
 - **Three or more arms:** each arm is compared with the control, as its own analysis. The control group is then in more than one of them, so do not pool these together.
 - **Method, r, flags and source** go with every row, including your reasons for keeping a flagged number.
-- **Extraction Comparison:** two people extract the same studies, each in a file of their own, and Pooled shows every value that differs.
+- **Extraction Comparison** (`#compare`; the old `#convert/compare` goes there): two people extract the same studies, each in a file of their own, and Pooled shows every value that differs.
   - **Files:** `assets/xlsx.js` reads Excel (.xlsx, also what Google Sheets downloads) and CSV in the browser. Old .xls files and files with a password are refused with the reason.
   - **Two sheets** (`assets/sheets.js`) are compared column by column, whatever the columns are. Headings can take several rows and start below a title. Columns are matched by their words, studies by name, and the rows of one study by the arm, outcome or time and then by their numbers. A name that only looks alike is asked about, never guessed. A column only one sheet has is kept, not counted as a difference. The agreed Excel file has the first sheet's layout, a list of every decision with its reason, and how often the two agreed.
   - **Pooled tables:** as soon as one side is a Pooled table, both are compared as tables (`assets/compare.js`), matched by outcome, study, arm and time point. A name that only looks alike is asked about, never guessed. Each difference is settled by hand, with an optional reason, and the agreed table keeps the sources of both. A table travels as a file (`assets/table-file.js`), and everything happens in the browser.

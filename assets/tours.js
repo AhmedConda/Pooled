@@ -185,8 +185,8 @@ const TOOLS = {
   },
 };
 
-// ---- one tour per tool on Convert. Each shows a copy of the tool (practice.js) with an example in it.
-//   tool: what practice.js opens. at: the tab it is on. source: where the numbers come from, or [a line that says they are made up].
+// ---- one tour per tool on Convert and Graph Reader. Each shows a copy of the tool (practice.js) with an example in it.
+//   tool: what practice.js opens. at: the tool's place (TOOL_AT in app.js). source: where the numbers come from, or [a line that says they are made up].
 const $$ = s => [...document.querySelectorAll(`#practice ${s}`)], one = s => $$(s)[0];
 const part = s => () => $$(s).find(e => e.getClientRects().length);
 const press = s => one(s)?.click();
@@ -209,7 +209,7 @@ const ROW = [[309.9, 240.5], [351.7, 240.5], [383.6, 240.5], [439.9, 240.5], [48
 const filled = () => $$('.ex-grid tr[data-row] .ex-n input').filter(x => x.value).length;
 const tapPaper = () => { const el = one('.pd-page'); if (el) tap(el, ROW, 595.28, 841.89, filled()); };
 const sourceForm = show => { if (Boolean(one('.ex-src')) !== show) press(show ? '.ex-grid [data-act="source"]' : '[data-act="src-done"]'); };
-const settle = n => $$('.cp-unit').forEach((u, i) => { const r = u.querySelector('input[type="radio"]'); if (i < n && !u.querySelector('input:checked')) r.click(); });
+const settle = () => { for (let n = $$('.cp-cell:not(.ok)').length; n > 0; n--) { one('.cp-cell:not(.ok)').click(); press('.cp-settle input[value="a"]'); } };
 const ASTHMA = ['Gibson et al., Cochrane Database Syst Rev 2002, CD001117', 'https://doi.org/10.1002/14651858.CD001117'];
 
 const CONVERT = {
@@ -240,7 +240,7 @@ const CONVERT = {
       { el: part('.pd-aim'), wait: part('.pd-aim'), cap: 'This line names the box that is waiting for a number. The same box is marked in your table.' },
       { el: part('.ex-wrap'), wait: () => one('[data-go]')?.value === '2' && part('.pd-page')(), do: () => tapPaper(), cap: 'Click a number in the paper and it goes into that box, then the next box waits. Here one row of Table 2 was clicked from left to right.' },
       { el: part('.ex-wrap'), wait: part('.ex-src'), do: () => sourceForm(true), cap: 'The page and the table are written down for you. Show in the paper takes you back to the exact place.' },
-      { el: part('[data-pd="graph"]'), wait: part('[data-pd="graph"]'), do: () => sourceForm(false), cap: 'If the result is only in a figure, this button sends the page to the graph reader.' },
+      { el: part('[data-pd="graph"]'), wait: part('[data-pd="graph"]'), do: () => sourceForm(false), cap: 'If the result is only in a figure, this button sends the page to Graph Reader.' },
     ],
   },
   graph: {
@@ -265,11 +265,11 @@ const CONVERT = {
     ],
   },
   compare: {
-    title: 'Comparing two tables', tool: 'compare', at: 'compare', source: ASTHMA, steps: [
-      { el: part('.cp-sides'), wait: part('.cp-sides'), cap: 'Two people extract the same studies, each in a table of their own. Open both here. In this example, two numbers in the second table were changed on purpose.' },
-      { el: part('.cp-counts'), wait: part('.cp-counts'), cap: 'This is how often the two tables agree, counted over the numbers that both have.' },
-      { el: part('.cp-unit'), wait: part('.cp-unit'), cap: 'Each difference is shown side by side. Look at the paper together and choose the right value. Here a decimal point is in the wrong place.' },
-      { el: part('.cp-end'), wait: part('.cp-end'), do: () => settle(2), cap: 'When every difference is settled, open the agreed table or save it as a file. It keeps a note of what was decided.' },
+    title: 'Comparing two files', tool: 'compare', at: 'compare', source: ASTHMA, steps: [
+      { el: part('.cp-sides'), wait: part('.cp-sides'), cap: 'Two people extract the same studies, each in their own Excel, Google Sheets or CSV file. Open both here. Here, two numbers in the second file were changed on purpose.' },
+      { el: part('.cp-sum'), wait: part('.cp-sum'), cap: 'This is how often the two files agree, counted over the values that both have.' },
+      { el: part('.cp-wrap'), wait: part('.cp-wrap'), do: () => { if (!one('.cp-cell.on')) $$('.cp-cell').at(-1)?.click(); }, cap: 'Every value that differs is marked. Press one, look at the paper together, and choose the right value below the table. Here a decimal point is in the wrong place.' },
+      { el: part('.cp-end'), wait: part('.cp-end'), do: settle, cap: 'When every difference is settled, download the agreed file. It also lists what was decided, and why.' },
     ],
   },
 };
@@ -280,5 +280,5 @@ export function tourFor(tab, scn, more) {
   if (SCENARIOS[scn].network) return { summary: scn, code: 'export', export: 'export' }[tab] || 'network';
   return { summary: scn, more: more || null, code: 'export' }[tab] ?? (tab === 'more' ? null : tab);
 }
-// The tours of a tool on Convert: calc, table, graph or compare.
-export const convertTours = at => ({ calc: ['calculator'], table: ['extract', 'paper'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);
+// The tours of a tool: calc, table, graph or compare.
+export const toolTours = at => ({ calc: ['calculator'], table: ['extract', 'paper'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);

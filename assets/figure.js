@@ -1,7 +1,7 @@
 // Pooled: several outcomes in one figure. Each panel is a copy of an analysis (its table, model and axis);
 // the look is shared. The figure is drawn in R by forest_figure() (ggforest.js), with the patchwork package.
 import GGFOREST from './ggforest.js';
-import { SCENARIOS, THEMES, PLOT_DEFAULTS, withAuto, dataFrameCode, modelCode, panelCode, panelScript, pageOf, KEEP_META8 } from './scenarios.js';
+import { SCENARIOS, THEMES, PLOT_DEFAULTS, withAuto, dataOf, dataFrameCode, modelCode, panelCode, panelScript, pageOf, KEEP_META8 } from './scenarios.js';
 
 export const MAX = 8;
 export const AXIS = ['xlim_lo', 'xlim_hi', 'at', 'ref', 'sort'];
@@ -22,14 +22,15 @@ export function move(f, i, by) {
 const kind = p => { const sm = p.model.sm; return ['OR', 'RR', 'HR', 'ROM'].includes(sm) ? 'ratio' : p.scn === 'proportion' ? 'proportion' : sm; };
 export const canShare = panels => panels.length > 1 && new Set(panels.map(kind)).size === 1 && new Set(panels.map(p => String(p.axis?.ref ?? ''))).size === 1;
 
-// Under another theme on the page, the figure takes the ggplot2 look and keeps the plot language.
-const looks = plot => (plot.layout === 'ggplot' ? plot : withAuto({ ...PLOT_DEFAULTS, ...THEMES.ggplot.plot, plot_lang: plot.plot_lang || 'en' }, THEMES.ggplot.plot));
+// Under another theme on the page, the figure takes the ggplot2 look. The data shown, the decimals and the language stay as
+// they are for the plot alone.
+const looks = plot => (plot.layout === 'ggplot' ? plot : withAuto({ ...PLOT_DEFAULTS, ...dataOf(plot), ...THEMES.ggplot.plot }, THEMES.ggplot.plot));
 export function figureCode(f, plot) {
   const look = looks(plot), share = f.same_axis && canShare(f.panels);
   const none = Object.fromEntries(AXIS.map(k => [k, PLOT_DEFAULTS[k]])), pad = s => s.replace(/^/gm, '    ');
   const panels = f.panels.map((p, i) => {
     const st = { ...p.model, scn: p.scn, plot: { ...look, ...none, ...p.axis } }, title = (f.letters ? `${String.fromCharCode(65 + i)}. ` : '') + p.title;
-    return `  local({\n${pad([dataFrameCode(p.scn, p.rows, st), modelCode(p.scn, st), panelCode(st, title)].join('\n'))}\n  })`;
+    return `  local({\n${pad([dataFrameCode(p.scn, p.rows, st), modelCode(p.scn, st), panelCode(st, title, true)].join('\n'))}\n  })`;
   });
   return `forest_figure(list(\n${panels.join(',\n')}\n), columns = ${Math.min(f.columns, f.panels.length)}${share ? ', same_axis = TRUE' : ''})`;
 }

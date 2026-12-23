@@ -1740,7 +1740,7 @@ const txt = (k, label, ph = '') => `<label class="f"><span>${t(label)}</span><in
 const sel = (k, label, pairs) => `<label class="f"><span>${t(label)}</span><select id="p-${k}" data-k="${k}">${opt(pairs, st.plot[k])}</select></label>`;
 const hint = s => `<p class="hint" style="margin:0">${t(s)}</p>`;
 // Under the axis settings: says when some of them cannot be drawn and are left out.
-const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
+const AXIS_NOTE = { ratio: 'A ratio is always above 0, so axis values of 0 or less are not used.', proportion: 'A proportion lies between 0 and 1, so axis values outside that are not used.', order: 'Axis from must be smaller than Axis to, so R chooses the axis itself.' };
 const axisNote = pre => { const u = axisOf(st.plot, cur().sm, pre).unused; return u ? t(AXIS_NOTE[u]) : ''; };
 const axisHint = pre => `<p class="hint" id="${pre}axis-note" style="margin:0"${axisNote(pre) ? '' : ' hidden'}>${axisNote(pre)}</p>`;
 function refreshAxisNotes() { for (const pre of ['', 'loo_', 'cum_']) { const e = $(`${pre}axis-note`); if (e) { e.textContent = axisNote(pre); e.hidden = !e.textContent; } } }

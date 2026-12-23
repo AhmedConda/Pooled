@@ -33,6 +33,14 @@ await step('one group', async () => {
   await example('binary'); await common(); check('two groups keep theirs', /Common effect: .*, p [=<] [\d<.]/.test($('p-summary').textContent), true);
 });
 
+await step('every note on Learn', async () => {
+  const L = D.querySelector('[data-view="learn"]'), ids = [...L.querySelectorAll('#learn-toc a[data-to]')].map(a => a.dataset.to), all = [...D.querySelectorAll('[id]')].map(e => e.id);
+  check('an address that nothing else on the site uses', ids.filter(i => all.filter(x => x === i).length !== 1), []);
+  check('the contents, the side list and the notes have the same order', [[...L.querySelectorAll('#learn-rail a')].map(a => a.dataset.to), [...L.querySelectorAll('.doc article')].map(a => a.id)], [ids, ids]);
+  check('numbered in order', [...L.querySelectorAll('#learn-toc .tn')].map(x => +x.textContent), ids.map((_, i) => i + 1)); check('the number on the phone button', L.querySelector('.pl-of').textContent, `/ ${ids.length}`);
+  check('a picture with its words, what to do, and sources', ids.filter(i => { const a = $(i); return !a.querySelector('.lf svg') || !a.querySelector('.lf li') || !a.querySelector('.do') || !a.querySelector('.src a'); }), []);
+  check('the links to other pages lead somewhere', [...L.querySelectorAll('.try a.btn')].filter(a => !D.querySelector(`[data-view="${a.hash.slice(1)}"]`)).length, 0);
+});
 await step('the side list on Learn', async () => {
   frame.style.width = '1366px'; frame.style.height = '650px'; W.location.hash = '#learn'; const rail = $('learn-rail'); await until(() => rail.offsetHeight);
   W.scrollTo({ top: D.documentElement.scrollHeight, behavior: 'instant' }); await until(() => rail.classList.contains('on')); await wait(500);

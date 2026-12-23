@@ -3,16 +3,18 @@ import { drawPictures } from './learn-pictures.js';
 // Pooled: the Learn page's contents. A numbered eyebrow and a "Next" link on each note, its pictures,
 // sources and Try it button, and a side index (a pill on narrow screens) that follows your reading.
 
-// "Try it": the example each note opens. [data type, results tab, analysis under More] or ['convert', calculator].
+// "Try it": the example each note opens. [data type, results tab, analysis under More], ['convert', calculator] or ['page', address, name of the page].
 export const TRY = {
   reading: ['binary', 'forest'], models: ['binary', 'summary'], het: ['binary', 'summary'], pi: ['binary', 'forest'], tau: ['binary', 'summary'],
   measures: ['continuous', 'summary'], funnel: ['mean', 'funnel'], loo: ['binary', 'loo'],
   subgroups: ['binary', 'more', 'sub'], metareg: ['mean', 'more', 'reg'], trimfill: ['mean', 'more', 'tf'], cumulative: ['binary', 'more', 'cum'], tsa: ['binary', 'more', 'tsa'],
   nma: ['netbin', 'netgraph'],
   medians: ['convert', 'iqr'], baseline: ['convert', 'change'], hazard: ['convert', 'hr'], several: ['convert', 'combine'],
+  'from-paper': ['page', 'pdf', 'PDF Reader'], 'from-graph': ['page', 'graph', 'Graph Reader'], 'many-studies': ['convert', 'iqr'], 'survival-at': ['page', 'graph', 'Graph Reader'], 'two-people': ['page', 'compare', 'Extraction Comparison'], 'figure-data': ['binary', 'forest'],
 };
 // The tour (tours.js) that shows the tool a note is about.
-const TOUR = { reading: 'forest', models: 'model', funnel: 'funnel', loo: 'loo', subgroups: 'sub', metareg: 'reg', trimfill: 'tf', cumulative: 'cum', tsa: 'tsa', nma: 'network', medians: 'calculator', hazard: 'curves' };
+const TOUR = { reading: 'forest', models: 'model', funnel: 'funnel', loo: 'loo', subgroups: 'sub', metareg: 'reg', trimfill: 'tf', cumulative: 'cum', tsa: 'tsa', nma: 'network', medians: 'calculator', hazard: 'curves',
+  'from-paper': 'paper', 'from-graph': 'graph', 'many-studies': 'calculator', 'survival-at': 'curves', 'two-people': 'compare', 'figure-data': 'figure' };
 // Sources: a chapter and section of the Cochrane Handbook, or a paper or package with its address.
 const HB = 'https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-';
 const SOURCES = {
@@ -24,6 +26,9 @@ const SOURCES = {
   tsa: [['10', '10.15.3'], ['Wetterslev 2017', 'https://doi.org/10.1186/s12874-017-0315-7']],
   nma: [['11', '11.2.2'], ['11', '11.4.4']],
   medians: [['06', '6.5.2']], baseline: [['06', '6.5.2.8'], ['10', '10.5.2']], hazard: [['06', '6.8.2'], ['Tierney 2025', 'https://doi.org/10.1186/s13643-025-02752-z']], several: [['06', '6.2.4'], ['23', '23.3.4']],
+  'from-paper': [['05', '5.5.4']], 'from-graph': [['05', '5.5.8'], ['06', '6.5.2.2']], 'many-studies': [['06', '6.5.2'], ['10', '10.14']],
+  'survival-at': [['06', '6.8.1'], ['Morris 2019', 'https://doi.org/10.1136/bmjopen-2019-030215']], 'two-people': [['05', '5.5.2'], ['05', '5.5.5'], ['PRISMA 2020', 'https://doi.org/10.1136/bmj.n71']],
+  'figure-data': [['PRISMA 2020', 'https://doi.org/10.1136/bmj.n71']],
 };
 
 export function initLearn({ $, t, esc, hero }) {
@@ -51,7 +56,7 @@ export function initLearn({ $, t, esc, hero }) {
   }
   function extras(art) {
     const id = art.id, src = SOURCES[id] || [];
-    if (TRY[id]) part(art, 'p', 'try').innerHTML = `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with published data'))}</button>${TOUR[id] ? ` <button class="linkish" type="button" data-tour="${TOUR[id]}">${esc(t('Take the tour'))}</button>` : ''}`;
+    if (TRY[id]) part(art, 'p', 'try').innerHTML = `${TRY[id][0] === 'page' ? `<a class="btn" href="#${TRY[id][1]}">${esc(t('Open {page}', { page: t(TRY[id][2]) }))}</a>` : `<button class="btn" type="button" data-try="${id}">${esc(t(TRY[id][0] === 'convert' ? 'Try it in the calculator' : 'Try it with published data'))}</button>`}${TOUR[id] ? ` <button class="linkish" type="button" data-tour="${TOUR[id]}">${esc(t('Take the tour'))}</button>` : ''}`;
     if (src.length) part(art, 'p', 'src').innerHTML = `<b>${esc(t('Sources'))}</b> ${src.map(([a, b]) => b.startsWith('http') ? `<a href="${b}" target="_blank" rel="noopener"><bdi>${esc(a)}</bdi></a>` : `<a href="${HB}${a}" target="_blank" rel="noopener">${esc(t('Cochrane Handbook, {x}', { x: b }))}</a>`).join(' ')}`;
   }
 

@@ -443,14 +443,20 @@ translateHome();
         <li><a href="#learn/cumulative" data-to="cumulative"><span class="tn">13</span><span class="rt">Cumulative meta-analysis</span></a></li>
         <li><a href="#learn/tsa" data-to="tsa"><span class="tn">14</span><span class="rt">Trial sequential analysis</span></a></li>
         <li><a href="#learn/nma" data-to="nma"><span class="tn">15</span><span class="rt">Network meta-analysis</span></a></li>
-        <li><a href="#learn/medians" data-to="medians"><span class="tn">16</span><span class="rt">Medians, standard errors and confidence intervals</span></a></li>
-        <li><a href="#learn/baseline" data-to="baseline"><span class="tn">17</span><span class="rt">Change from baseline</span></a></li>
-        <li><a href="#learn/hazard" data-to="hazard"><span class="tn">18</span><span class="rt">Hazard ratios from papers and curves</span></a></li>
-        <li><a href="#learn/several" data-to="several"><span class="tn">19</span><span class="rt">One study, several results</span></a></li>
+        <li><a href="#learn/from-paper" data-to="from-paper"><span class="tn">16</span><span class="rt">Finding results in a paper</span></a></li>
+        <li><a href="#learn/from-graph" data-to="from-graph"><span class="tn">17</span><span class="rt">Reading numbers off a graph</span></a></li>
+        <li><a href="#learn/medians" data-to="medians"><span class="tn">18</span><span class="rt">Medians, standard errors and confidence intervals</span></a></li>
+        <li><a href="#learn/many-studies" data-to="many-studies"><span class="tn">19</span><span class="rt">Converting many studies the same way</span></a></li>
+        <li><a href="#learn/baseline" data-to="baseline"><span class="tn">20</span><span class="rt">Change from baseline</span></a></li>
+        <li><a href="#learn/hazard" data-to="hazard"><span class="tn">21</span><span class="rt">Hazard ratios from papers and curves</span></a></li>
+        <li><a href="#learn/survival-at" data-to="survival-at"><span class="tn">22</span><span class="rt">Survival at one point in time</span></a></li>
+        <li><a href="#learn/several" data-to="several"><span class="tn">23</span><span class="rt">One study, several results</span></a></li>
+        <li><a href="#learn/two-people" data-to="two-people"><span class="tn">24</span><span class="rt">Comparing two people’s extraction</span></a></li>
+        <li><a href="#learn/figure-data" data-to="figure-data"><span class="tn">25</span><span class="rt">Choosing what a figure shows</span></a></li>
     </ol>
     <i class="rail-fill" aria-hidden="true"></i>
   </nav>
-  <button class="toc-pill" id="learn-pill" type="button" data-to="learn-toc"><span class="tn" id="learn-pill-n">01</span><span class="pl-of">/ 19</span><span class="pl-t">Contents</span></button>
+  <button class="toc-pill" id="learn-pill" type="button" data-to="learn-toc"><span class="tn" id="learn-pill-n">01</span><span class="pl-of">/ 25</span><span class="pl-t">Contents</span></button>
   <div class="band doc">
     <div class="doc-in">
       <h1 id="learn-h">Learn the numbers on your forest plot</h1>
@@ -494,10 +500,21 @@ translateHome();
         <div class="tg">
           <h2 class="tg-h">From paper to table</h2>
           <ol class="tl">
-          <li><a href="#learn/medians" data-to="medians"><span class="tn">16</span><span class="tx"><span class="tt">Medians, standard errors and confidence intervals</span><span class="td">Turning what a paper prints into a mean and SD.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn/baseline" data-to="baseline"><span class="tn">17</span><span class="tx"><span class="tt">Change from baseline</span><span class="td">What the correlation r does, and what to do without it.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn/hazard" data-to="hazard"><span class="tn">18</span><span class="tx"><span class="tt">Hazard ratios from papers and curves</span><span class="td">Which numbers to trust most.</span></span><span class="tm" aria-hidden="true"></span></a></li>
-          <li><a href="#learn/several" data-to="several"><span class="tn">19</span><span class="tx"><span class="tt">One study, several results</span><span class="td">Time points, extra groups and counting people once.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/from-paper" data-to="from-paper"><span class="tn">16</span><span class="tx"><span class="tt">Finding results in a paper</span><span class="td">Tables, sentences and figures, and what to check.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/from-graph" data-to="from-graph"><span class="tn">17</span><span class="tx"><span class="tt">Reading numbers off a graph</span><span class="td">Points, error bars, and how exact a reading is.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/medians" data-to="medians"><span class="tn">18</span><span class="tx"><span class="tt">Medians, standard errors and confidence intervals</span><span class="td">Turning what a paper prints into a mean and SD.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/many-studies" data-to="many-studies"><span class="tn">19</span><span class="tx"><span class="tt">Converting many studies the same way</span><span class="td">The same rule for every row, and which rows to check.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/baseline" data-to="baseline"><span class="tn">20</span><span class="tx"><span class="tt">Change from baseline</span><span class="td">What the correlation r does, and what to do without it.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/hazard" data-to="hazard"><span class="tn">21</span><span class="tx"><span class="tt">Hazard ratios from papers and curves</span><span class="td">Which numbers to trust most.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/survival-at" data-to="survival-at"><span class="tn">22</span><span class="tx"><span class="tt">Survival at one point in time</span><span class="td">Reading any month off a curve, and when not to trust it.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/several" data-to="several"><span class="tn">23</span><span class="tx"><span class="tt">One study, several results</span><span class="td">Time points, extra groups and counting people once.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          <li><a href="#learn/two-people" data-to="two-people"><span class="tn">24</span><span class="tx"><span class="tt">Comparing two people’s extraction</span><span class="td">Finding the slips before they reach your analysis.</span></span><span class="tm" aria-hidden="true"></span></a></li>
+          </ol>
+        </div>
+        <div class="tg">
+          <h2 class="tg-h">Showing the result</h2>
+          <ol class="tl">
+          <li><a href="#learn/figure-data" data-to="figure-data"><span class="tn">25</span><span class="tx"><span class="tt">Choosing what a figure shows</span><span class="td">Columns, lines, and several outcomes in one figure.</span></span><span class="tm" aria-hidden="true"></span></a></li>
           </ol>
         </div>
       </nav>
@@ -600,29 +617,67 @@ translateHome();
         <p>It also assumes transitivity: apart from the treatments they compare, the trials should be alike, on average, in everything that could change the effect. Ask whether the patients in any one trial could have been in any of the others.</p>
         <p class="do">What to do: compare the trials’ patients, doses and settings before you run the network. Report the estimates with their intervals, not the ranking alone. If the consistency test is not significant, do not take that as proof that the evidence agrees: these tests have little power.</p>
       </article>
+      <article id="from-paper">
+        <h2>Finding results in a paper</h2>
+        <p>The numbers you need can be in a table, in a sentence or only in a figure. Many results are printed in just one of these places, so read the whole paper, its supplement and any other report of the same study. A study counts once, however many papers describe it.</p>
+        <p>PDF Reader lists the results it finds in a paper’s tables and sentences, and marks those that are in no table. You choose which ones to add, and each keeps its page as the source. It reads by fixed rules, and it can be wrong: in 52 papers it had not seen before, it read 81% of the table cells correctly. It cannot read scanned pages.</p>
+        <p class="do">What to do: before you add a result, check in the paper which group and time point it belongs to, whether ± means SD or SE, and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.</p>
+      </article>
+      <article id="from-graph">
+        <h2>Reading numbers off a graph</h2>
+        <p>Some results are only in a figure. In Graph Reader you mark two numbers on the axis, which sets the scale, and then click each point and the end of its error bar. The Cochrane Handbook calls software more convenient and accurate than a ruler or judging by eye.</p>
+        <p>Look closely at the error bars. They can show the SD, the SE or a 95% confidence interval, and only the text under the figure or the methods can tell you which. A reading is also only as fine as the picture. Error bars are short, so an SD read from them is less exact than a mean.</p>
+        <p class="do">What to do: use the sharpest copy of the figure, and mark two numbers that are far apart. If the paper does not say what the bars show, ask the authors. Say in your methods which results came from figures, and repeat the analysis without them.</p>
+      </article>
       <article id="medians">
         <h2>Medians, standard errors and confidence intervals</h2>
         <p>A meta-analysis of means needs three numbers from each group: the mean, the standard deviation (SD) and the number of people. The SD describes how much people differ from each other. The standard error (SE) describes how precisely the mean is known: it is the SD divided by the square root of the number of people. So the SE is the smaller of the two, and entering an SE as an SD gives a study far too much weight.</p>
         <p>A confidence interval for one group’s mean holds the same information as the SE, so Pooled can turn either into the SD. A median with its quartiles or range gives only an estimate. The usual methods assume the data are roughly symmetric, and papers often report a median because they are not.</p>
         <p class="do">What to do: check in the paper whether ± means SD or SE. Say in your methods which numbers you converted and how. When Pooled warns that a median looks skewed, try a method for skewed data, or repeat the analysis without that study.</p>
       </article>
+      <article id="many-studies">
+        <h2>Converting many studies the same way</h2>
+        <p>When several studies report medians, or standard errors, convert them all by the same method. Otherwise part of the difference between the studies can come from how you converted them.</p>
+        <p>Every calculator on the Convert page can work on many studies at once. Choose Many at once, paste one row per study from Excel, and the result appears beside each row. The choices above the table, such as the method, count for every row. Use one table for each kind of number: one for medians, one for standard errors.</p>
+        <p class="do">What to do: look at every row that Pooled marks before you copy the results. Download the CSV too, because it names the method used in each row. Then repeat the analysis without the studies whose mean or SD is only an estimate.</p>
+      </article>
       <article id="baseline">
         <h2>Change from baseline</h2>
         <p>Some papers give the mean and SD at the start and at the end, but not the SD of the change. That SD depends on the correlation, r: how closely each person’s two measurements go together. The higher r is, the smaller the SD of the change, and the more weight the study gets.</p>
         <p>If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome.</p>
-        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script exported from the extraction table does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
+        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download with your data in PDF Reader does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
       </article>
       <article id="hazard">
         <h2>Hazard ratios from papers and curves</h2>
         <p>A hazard ratio compares how quickly an event, such as death or relapse, happens in two groups during follow-up. It is not a risk ratio, and a single hazard ratio assumes that the difference between the groups stays about the same over time.</p>
-        <p>The best source is the hazard ratio with its confidence interval. Without the interval, Pooled can work from log-rank results, or from the hazard ratio with the number of events or a p value. A survival curve is the last resort. Pooled can read one and rebuild an approximate list of patients, but the result depends on a clear figure and on the numbers at risk printed below it.</p>
+        <p>The best source is the hazard ratio with its confidence interval. Without the interval, Pooled can work from log-rank results, or from the hazard ratio with the number of events or a p value. A survival curve is the last resort. Graph Reader can read one and rebuild an approximate list of patients, but the result depends on a clear figure and on the numbers at risk printed below it.</p>
         <p class="do">What to do: use the most direct source each paper gives, and record which one it was. Check which group each ratio compares with which, so that a value below 1 means the same thing in every study. If some results come from curves, repeat the analysis without them.</p>
+      </article>
+      <article id="survival-at">
+        <h2>Survival at one point in time</h2>
+        <p>Papers often give survival at one or two times, such as 5 years, and each paper chooses its own. A Kaplan-Meier curve shows it at every time, so you can read the same time from each study. In Graph Reader you type any time, even one without a mark on the axis.</p>
+        <p>The curve allows for people who left the study early, so the percentage is an estimate, not a count. Its right-hand end is the least certain, because few people are still followed there. If you type the numbers at risk, Pooled adds the interval and says how many people are left.</p>
+        <p>Survival can never rise, so one point clicked too low holds down everything after it. Pooled points out such places, and you decide whether to leave them out. If you have values of your own, you can also draw their curve over the study’s and see how far apart the two are.</p>
+        <p class="do">What to do: choose the time in your protocol, before you see the results. Do not turn the percentage into a number of events unless you know what happened to everyone up to that time. To compare the groups over the whole follow-up, use the hazard ratio.</p>
       </article>
       <article id="several">
         <h2>One study, several results</h2>
         <p>An analysis should count each person once. A study that reports an outcome at 6 and at 12 months measured the same people twice, so only one of those results belongs in an analysis. Pooled takes the study’s first row unless you choose another.</p>
         <p>A trial with two treatment groups and one control group raises the same problem. If you compare each treatment with the control and pool both results, the control group counts twice. The Cochrane Handbook recommends combining the treatment groups into one in most cases. Splitting the control group between them only partly solves it. If you want to compare the treatments with each other, use a network meta-analysis.</p>
         <p class="do">What to do: choose the time point in your protocol, before you see the results. To combine two groups, for events or for means, use Several subgroups on the Convert page. If Pooled warns about a shared control group, deal with it before you pool.</p>
+      </article>
+      <article id="two-people">
+        <h2>Comparing two people’s extraction</h2>
+        <p>It is easy to make a slip when you copy numbers from papers. The Cochrane Handbook says that at least two people should extract the outcome data independently, so neither sees the other’s numbers first.</p>
+        <p>Extraction Comparison takes both files, matches the studies and the columns, and shows every value that differs. A difference is not always a slip: one person may have taken another time point, or the SE instead of the SD. So Pooled never chooses for you.</p>
+        <p>It also shows how often the two files agree. That does not tell you the numbers are right, because two people can make the same mistake.</p>
+        <p class="do">What to do: decide in your protocol how you will settle differences. Go back to the paper for each one and write down the reason. If you still cannot agree, ask a third person or the authors. Report how many people extracted the data, and whether they worked independently.</p>
+      </article>
+      <article id="figure-data">
+        <h2>Choosing what a figure shows</h2>
+        <p>A good forest plot lets readers check it. It shows each study’s own numbers, its effect with the interval, the pooled result, and how much the studies disagree. Under Customise, Data shown lets you choose the columns and the lines under the plot. A theme changes only the look, never the data.</p>
+        <p>You can put several outcomes in one figure, with a panel for each. Every panel shows the same data as its plot alone, and the outcomes are not pooled together. Panels can share one x-axis only when they are on the same scale. A ratio and a difference in days cannot.</p>
+        <p class="do">What to do: keep the studies’ numbers and the heterogeneity line unless the journal asks you to leave them out. Say in the legend which effect measure and model you used, and which side favours which treatment. Show every outcome you planned, not only the significant ones.</p>
       </article>
     </div>
   </div>

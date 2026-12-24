@@ -191,7 +191,7 @@ await step('paste a sheet', () => {
   check('another outcome', [$$('tr[data-row]').length, cell(0, 'a.mean').value], [1, '-35']);
   paste(EVENTS); check('names studies it has not seen', $('.ex-found').textContent.includes('Dogwood 2022') && !$('.ex-found').textContent.includes('alder'), true); act('paste-ok');
   check('goes to what was pasted', [shownNow(), cell(0, 'a.event').value], ['Nausea', '4']);
-  paste(STUDIES); act('paste-ok'); check('study details open', [!!$('.ex-all'), shownNow(), $('[data-act="details"]').getAttribute('aria-expanded')], [true, 'All studies', 'true']); page.show('table');
+  paste(STUDIES); act('paste-ok'); check('study details are kept, and open no table', [!!$('.ex-wrap'), saved.p.studies.some(s => s.info.Country), $('[data-act="details"]')], [false, true, null]); page.show('table');
   paste(tsv([['Study', 'Mean age', 'SD age', 'Mean BMI', 'SD BMI'], ['Alder 2020', '50', '5', '27', '3']])); check('results it could not read as results are pointed out', $('.ex-found .cv-note.warn')?.textContent.includes('Mean BMI'), true); act('paste-no');
   paste('hello'); check('an unreadable paste is explained', [!!$('.ex-found .cv-note.warn'), $('[data-act="paste-ok"]').disabled], [true, true]); act('paste-no');
   check('cancel closes it', $('[data-paste]'), null);
@@ -353,22 +353,18 @@ await step('numbers as the paper prints them', async () => {
   check('SE', conv({ type: 'meanse', mean: '3.1', se: '0.2' }, '64'), [3.1, 1.6, null]); check('CI', conv({ type: 'meanci', mean: '52.74', lower: '51.06', upper: '54.42', level: '95' }, '60'), [52.74, 6.503, null]); check('percentage', conv({ type: 'pct', pct: '20' }, '60', 'event'), [null, null, 12]);
   turned = true; saved = before; start();
 });
-await step('study details', () => {
-  const line = i => $$('.ex-all tbody tr')[i], field = (i, f) => line(i).querySelector(`[data-field="${f}"]`), heads = () => $$('.ex-all thead .ex-fh > bdi').map(x => x.textContent); page.show('studies');
-  check('every study is listed', $$('[data-studyname]').map(o => o.value), ['Alder 2020', 'Birch 2021', 'Cedar 2019', 'Dogwood 2022', 'Ash']);
-  check('its details', [field(0, 'Country').value, field(0, 'Notes').value], ['India', 'Two "arms"\nof 29']);
-  type(field(0, 'Country'), 'Nepal'); type($$('[data-studyname]')[0], 'birch 2021'); check('a name already used is refused and explained', !!$('#ex-sn-e').textContent, true);
-  type($$('[data-studyname]')[0], 'Alder 2020a'); check('renamed', $$('[data-studyname]')[0].value, 'Alder 2020a');
-  type($('[data-newfield]'), 'Funding'); act('add-field'); check('a column of your own', !!field(0, 'Funding'), true);
-  $$('[data-act="del-field"]').find(x => x.dataset.name === 'Funding').click(); check('and gone again', heads().includes('Funding'), false);
-  const n = $$('[data-studyname]').length; $$('[data-act="del-study"]').at(-1).click(); check('a study can be taken out', $$('[data-studyname]').length, n - 1); act('undo'); check('and brought back', $$('[data-studyname]').length, n); page.show('table');
+await step('a new name for a study', () => {
+  const kept = structuredClone(saved); saved = null; start(); paste(STUDIES); act('paste-ok'); act('add-outcome'); type($('[data-new]'), 'Pain'); act('add-ok'); if (!$('tr[data-row]')) act('add-row');
+  const s = saved.p.studies[0], info = structuredClone(s.info), n = saved.p.studies.length; type(cell(0, 'study'), s.name); type(cell(0, 'study'), 'Alder 2020a');
+  check('its details go along', [saved.p.studies.length, saved.p.studies.find(x => x.name === 'Alder 2020a')?.info], [n, info]);
+  const other = saved.p.studies.find(x => x.name !== 'Alder 2020a').name; type(cell(0, 'study'), other); check('the name of another study means that study', [saved.p.rows[0].study, saved.p.studies.length], [other, n]);
+  saved = kept; start();
 });
 await step('move and delete', () => {
   let p = X.empty(); for (const name of ['One', 'Two']) X.newOutcome(p, { name, kind: 'event' }); const [o1, o2] = p.outcomes.map(o => o.id);
   p.studies = ['A', 'B', 'C'].map(name => ({ name, info: {} })); p.rows = [['A', o1], ['A', o2], ['B', o1], ['A', o1], ['C', o1], ['C', o2]].map(([study, outcome], i) => ({ id: `r${i}`, study, outcome, time: '', cells: {} }));
-  const order = () => [p.studies.map(s => s.name).join(''), ...[o1, o2].map(o => p.rows.filter(r => r.outcome === o).map(r => r.study).join(''))], st = n => p.studies.find(s => s.name === n);
-  X.stepStudy(p, st('A'), 1); check('a study moves past its neighbour in every outcome that has both', order(), ['BAC', 'BAAC', 'AC']); X.stepStudy(p, st('A'), 1); check('again', order(), ['BCA', 'BCAA', 'CA']); X.stepStudy(p, st('A'), 1); check('the last one stays', order(), ['BCA', 'BCAA', 'CA']);
-  X.stepStudy(p, st('A'), -1); check('and back up', order(), ['BAC', 'BAAC', 'AC']); X.step(p.rows, p.rows.find(r => r.study === 'C' && r.outcome === o1), -1, r => r.outcome === o1); check('a row moves in its own outcome only', order(), ['BAC', 'BACA', 'AC']);
+  const order = () => [p.studies.map(s => s.name).join(''), ...[o1, o2].map(o => p.rows.filter(r => r.outcome === o).map(r => r.study).join(''))];
+  X.step(p.rows, p.rows.find(r => r.study === 'C' && r.outcome === o1), -1, r => r.outcome === o1); check('a row moves in its own outcome only', order(), ['ABC', 'ABCA', 'AC']);
 });
 // Drags the grip of one thing until its middle is just past the middle of another one.
 const grab = (el, to, drop = 'pointerup') => {
@@ -385,7 +381,6 @@ await step('dragging and the bin', () => {
   days().querySelector('.ex-name').click(); any().querySelector('[data-act="del-outcome"]').click(); check('deleting another outcome leaves the open one', [names(), shownNow()], [was.slice(0, 2), 'Days off work']); act('undo'); check('and undo brings it back', names(), was);
   const s = studies(); grab(trs()[0], trs()[2]); check('a row is dragged past two', studies(), [s[1], s[2], s[0]]); check('with the focus on it', document.activeElement?.closest('tr') === trs()[2], true); act('undo'); check('one undo for both steps', studies(), s); grab(trs()[2], trs()[0]); check('and up', studies(), [s[2], s[0], s[1]]);
   sent.length = 0; days().querySelector('[data-act="xp-go"]').click(); check('Analyze follows the order', sent.at(-1).rows.map(r => r.studlab), [s[2], s[0], s[1]]); sent.length = 0;
-  page.show('studies'); const all = $$('[data-studyname]').map(x => x.value), line = i => $$('.ex-all tbody tr')[i]; grab(line(1), line(0)); check('a study is dragged up', $$('[data-studyname]').map(x => x.value), [all[1], all[0], ...all.slice(2)]);
   saved = kept; start();
 });
 await step('an Excel file with several sheets', async () => {
@@ -407,10 +402,10 @@ await step('an Excel file with several sheets', async () => {
   { const press = n => lineOf(n).querySelector('.ex-name').click(), says = n => lineOf(n).querySelector('.ex-name').getAttribute('aria-expanded'), wraps = () => $$('.ex-wrap').length;
     pickOut('vomiting'); press('analysis'); check('a file hides its outcomes, and the table that was open', [names(), says('analysis'), wraps()], [['All studies', 'analysis'], 'false', 0]); start(''); check('also after a reload', names(), ['All studies', 'analysis']);
     press('analysis'); check('and shows them again, with no table', [names().length, says('analysis'), wraps()], [5, 'true', 0]); pickOut('vomiting'); press('All studies'); check('All studies hides everything under it', [names(), says('All studies'), wraps()], [['All studies'], 'false', 0]);
-    page.show('table'); check('what is opened from elsewhere can be seen', [names().length, shownNow()], [5, 'vomiting']); press('All studies'); press('All studies'); check('and it shows the list, with no table', [names().length, wraps()], [5, 0]);
-    act('details'); check('study details are beside it, without the results', [$$('[data-studyname]').length, $$('.ex-all tbody tr')[0].querySelectorAll('[data-act="all-go"], [data-f]').length], [3, 0]); act('details'); check('and close again', wraps(), 0); }
+    page.show('table'); check('what is opened from elsewhere can be seen', [names().length, shownNow()], [5, 'vomiting']); press('All studies'); press('All studies'); check('and it shows the list, with no table', [names().length, wraps()], [5, 0]); }
   const p = X.valid(JSON.parse(JSON.stringify(saved.p))); check('saved, and in the table file', [!!p, F.readTable(F.tableFile(p)).outcomes.map(o => o.file)], [true, ['analysis', 'analysis', 'analysis']]);
   await give(book([['vomiting', VOM], ['pain', AGE]]), 'second.xlsx'); act('paste-ok'); check('a second file stands beside it, also with a sheet of the same name', tree(), [['analysis', ['nausea_age', 'nausea_weight', 'vomiting']], ['second', ['vomiting', 'pain']]]);
+  { const f = () => saved.p.fields.includes('Dose'), v = n => $$('.ex-it').filter(x => x.querySelector('b').textContent === 'vomiting')[n].querySelector('[data-act="del-outcome"]').click(); v(0); check('a column stays while another sheet has it', f(), true); v(0); check('and goes with the last one', [f(), saved.p.studies.some(s => 'Dose' in s.info)], [false, false]); act('undo'); act('undo'); check('undo brings both back', f(), true); }
   scrollTo({ top: 0, behavior: 'instant' }); grab(lineOf('second'), lineOf('analysis')); check('a file is dragged with its outcomes', tree().map(x => x[0]), ['second', 'analysis']); const n = saved.p.studies.length; lineOf('second').querySelector('[data-act="del-file"]').click(); check('a file is deleted, its studies in the other one stay', [tree().map(x => x[0]), saved.p.studies.length], [['analysis'], n]); act('undo'); check('and comes back', tree().length, 2);
   files.length = 0; lineOf('second').querySelector('[data-act="xp-csv"]').click(); check('a download of one file holds only that', [files[0]?.name, files[0]?.data.trim().split('\n').length], ['pooled-second.csv', 5]); files.length = 0;
   await give(book([['one', AGE]]), 'single.xlsx'); act('paste-ok'); check('one sheet goes straight in', [tree().at(-1), shownNow()], [['single', ['one']], 'one']);
@@ -438,7 +433,7 @@ await step('downloads and Analyze', async () => {
   act('xp-go'); check('and that one goes', sent.at(-1).rows.map(r => r['mean.e']), [2.8, 2.1, 2]); check('saved', saved.p.rows[3 + 2]?.use ?? saved.p.rows.find(r => r.time === 'At 48 h').use, 'yes'); act('undo'); act('xp-go'); check('undo', sent.at(-1).rows[0]['mean.e'], 2.09);
   page.show(''); { const n = sent.length, go = () => lineOf('Days off work').querySelector('[data-act="xp-go"]').click(); go(); check('with a choice to make, the line opens first', [sent.length - n, shownNow(), 'use' in (document.activeElement?.dataset || {})], [0, 'Days off work', true]); go(); check('and then it goes', sent.length - n, 1); }
   // subgroups from the study details
-  page.show('studies'); type($('[data-field="Country"]'), 'Finland'); page.show('table'); const by = $('[data-xp="sub"]'); check('details that make groups', [...by.options].map(o => o.textContent), ['No groups', 'Country']); by.value = 'Country'; by.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('go along', sent.at(-1).rows.map(r => r.subgroup), ['Finland', 'Finland', 'Italy']);
+  paste(`Study\tCountry\n${saved.p.studies[0].name}\tFinland\n`); act('paste-ok'); page.show('table'); const by = $('[data-xp="sub"]'); check('details that make groups', [...by.options].map(o => o.textContent), ['No groups', 'Country']); by.value = 'Country'; by.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('go along', sent.at(-1).rows.map(r => r.subgroup), ['Finland', 'Finland', 'Italy']);
   // three arms
   act('add-arm'); type(cell(0, `${p3()}.mean`), '5'); type(cell(0, `${p3()}.sd`), '1'); type(cell(0, `${p3()}.n`), '20'); const cmp = $('[data-xp="cmp"]'); check('a comparison to choose', [...cmp.options].map(o => o.textContent), ['Intervention vs Control', 'Arm 3 vs Control']); cmp.value = '1'; cmp.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('goes with its own name', [sent.at(-1).labels.e, sent.at(-1).rows.length], ['Arm 3', 1]);
   const ctl = $('[data-xp="control"]'); ctl.value = 'a'; ctl.dispatchEvent(new Event('change', { bubbles: true })); check('another control', [...$('[data-xp="cmp"]').options].map(o => o.textContent), ['Control vs Intervention', 'Arm 3 vs Intervention']); check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0);
@@ -478,8 +473,8 @@ await step('saving', () => {
   full = true; type(cell(0, 'a.mean'), '9'); check('says when the browser will not save', !!$('.ex-save').textContent, true); full = false; type(cell(0, 'a.mean'), '8'); check('and when it does again', $('.ex-save').textContent, '');
   act('clear-all'); check('clear everything', !!$('.ex-empty'), true); act('undo'); check('undo brings it back', !!$('.ex-top'), true);
   saved = { p: { rows: 'x' } }; start(); check('damaged storage starts empty', !!$('.ex-empty'), true);
-  act('example'); page.show('studies'); check('the example fills the table', $$('.ex-all tbody tr').length, 3); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
-  check('every box has a name', (() => { act('example'); const bare = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; page.show('studies'); const a = bare(); page.show('table'); act('add-outcome'); const b = bare(); act('panel-no'); paste(MEANS); const c = bare(); act('paste-no'); srcOn(); $$('[data-act="source"]')[0].click(); return [a, b, c, bare()]; })(), [0, 0, 0, 0]);
+  act('example'); page.show('table'); check('the example fills the table', $$('tr[data-row]').length, 3); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
+  check('every box has a name', (() => { act('example'); const bare = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; page.show(''); const a = bare(); page.show('table'); act('add-outcome'); const b = bare(); act('panel-no'); paste(MEANS); const c = bare(); act('paste-no'); srcOn(); $$('[data-act="source"]')[0].click(); return [a, b, c, bare()]; })(), [0, 0, 0, 0]);
 });
 const SAME = new Set(['SD', 'n', 'IQR', 'Q1', 'Q3']);
 for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 40); }

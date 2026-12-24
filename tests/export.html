@@ -88,6 +88,8 @@ await step('Analyze', () => {
   check('one arm', E.handOver(p, E.analyses(table({ 'Nausea #': ['Ash 2020 | | 6 40'] }, { arms: ['All'] }))[0]).rows, [{ studlab: 'Ash 2020', event: 6, n: 40 }]);
   const c = table({ 'Change in volume': ['Ash 2020 | | -14 10.4542 24 | -2 9 25'] }); c.rows[0].cells.a.src = { s0: '9.5', s1: '11.2', r: '0.5', ra: 'yes' }; check('at another r', E.handOver(c, E.analyses(c)[0], { r: 0.8 }).rows[0]['sd.e'], 6.74166);
   const info = { A: { Country: 'Spain', Design: 'RCT', Notes: 'x'.repeat(90), DOI: '1' }, B: { Country: 'Spain', Design: 'RCT', Notes: 'x'.repeat(90), DOI: '2' }, C: { Country: 'Egypt', Design: 'RCT', Notes: 'z', DOI: '3' } }; const q = table({ 'Nausea #': ['A | | 6 40 | 7 40', 'B | | 6 41 | 7 40', 'C | | 6 42 | 7 40'] }, { info }); check('only details that make groups are offered', E.groupings(q, E.analyses(q)[0]), ['Country']);
+  const o = q.outcomes[0]; q.fields.push('Dose', 'Age'); q.studies.forEach((s, i) => { s.info.Dose = s.info.Age = i ? 'low' : 'high'; }); q.rows.forEach((r, i) => { r.info = { Dose: i ? 'low' : 'high' }; }); o.fields = ['', 'Dose']; q.outcomes.push({ ...o, id: 'other', fields: ['', 'Age'] });
+  check('columns of this sheet and study details, not the columns of another sheet', E.groupings(q, E.analyses(q)[0]), ['Country', 'Dose']);
 });
 
 // ---- the Excel file, read back with a small unzipper (stored files only)

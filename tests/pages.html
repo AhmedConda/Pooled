@@ -119,8 +119,8 @@ await step('the header on a phone', async () => {
 });
 await step('Your data on a phone', async () => {
   await open('#data', 'en', 390); (await until(() => $('#extract [data-act="example"]'))).click(); (await until(() => $('.ex-it:nth-child(2) .ex-name'))).click(); await until(() => $('.ex-grid td.x'));
-  const covered = $$('#extract .ex-mv button, #extract .ex-grid td.x button').filter(b => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return !b.contains(D.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
-  check('nothing lies over the arrows, the bin and the cross', [$$('#extract .ex-grid td.x button').length, covered.map(b => b.dataset.act)], [9, []]);
+  const covered = $$('#extract .ex-bin, #extract .ex-grip:enabled, #extract .ex-grid td.x button').filter(b => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return !b.contains(D.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+  check('nothing lies over the grips, the bin and the cross', [$$('#extract .ex-grid td.x button').length, $$('#extract .ex-grid .ex-grip').length, covered.map(b => b.className)], [3, 3, []]);
 });
 
 frame?.remove(); await store.remove(FIG).catch(() => {}); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);

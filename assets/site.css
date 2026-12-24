@@ -1122,19 +1122,48 @@ table.league td.up{color:var(--mute)}
 [dir="rtl"] .ex-name::before{transform:rotate(135deg)}
 .ex-name[aria-expanded=true]::before,[dir="rtl"] .ex-name[aria-expanded=true]::before{transform:rotate(45deg)}
 .ex-name:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.ex-it.on .ex-name b{color:var(--acc)}
+.ex-it.on>.ex-line b{color:var(--acc)}
 .ex-name:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .ex-do{display:flex;flex:none;align-items:center;gap:8px}
-.ex-mv{display:inline-flex;margin-inline-end:-10px}
-.ex-mv button,.ex-wrap td.x button{display:inline-grid;place-items:center;width:34px;height:36px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--mute);cursor:pointer}
-.ex-wrap td.x button{width:30px}
-@media (max-width:760px){.ex-mv button{width:36px;height:44px}.ex-wrap td.x button{height:44px}}
-.ex-mv button:hover:enabled{color:var(--acc);background:var(--acc-soft)}
-.ex-mv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
-.ex-mv button:disabled,.ex-wrap td.x button:disabled{opacity:.3;background:none;color:var(--mute);cursor:default}
-.ex-wrap td.x{width:98px;min-width:98px;padding-inline:3px;white-space:nowrap}
-@media (min-width:761px){.ex-wrap td.x,.ex-wrap thead tr:first-child th:last-child{position:sticky;inset-inline-end:0;z-index:1;background:var(--paper)}.ex-wrap thead tr:first-child th:last-child{z-index:3;background:var(--sheet)}}
-@media (min-width:601px){.ex-it:first-child .ex-do{margin-inline-end:100px}}
+.ex-bin,.ex-wrap td.x button{display:inline-grid;place-items:center;width:34px;height:36px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--mute);cursor:pointer}
+.ex-bin{margin-inline-end:-10px}
+.ex-bin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ex-bin:hover{color:var(--acc);background:var(--acc-soft)}
+.ex-wrap td.x{width:34px;min-width:34px;padding-inline:0}
+@media (min-width:601px){.ex-list:not(.ex-sub)>.ex-it:first-child>.ex-line .ex-do{margin-inline-end:32px}}
+/* A file stands under All studies, and its outcomes stand under the file. An open table still gets the full width. */
+.ex-list{--in:26px}
+.ex-list:not(.ex-sub)>.ex-it+.ex-it,.ex-sub{padding-inline-start:var(--in)}
+.ex-sub{border-top:1px solid var(--rule-2)}
+.ex-it+.ex-it>.ex-body{margin-inline-start:calc(-1*var(--in))}
+.ex-list .ex-sub>.ex-it>.ex-body{margin-inline-start:calc(-2*var(--in))}
+.ex-grip{flex:none;display:inline-grid;place-items:center;width:28px;height:36px;margin-inline-end:-16px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--mute);cursor:grab;touch-action:none}
+.ex-grip svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.ex-grip:hover:enabled{color:var(--acc);background:var(--acc-soft)}
+.ex-grip:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ex-grip:disabled{display:none}
+.ex-who{display:flex;align-items:center}
+.ex-who .ex-grip{width:22px;margin:0}
+.ex-who input{flex:1}
+.ex-moving{user-select:none}
+.ex-moving>*{transition:transform .14s}
+.ex-moving>.ex-lift{position:relative;z-index:5;background:var(--paper);box-shadow:0 6px 22px rgba(0,0,0,.18);transition:none}
+.ex-moving .ex-grip{cursor:grabbing}
+@media (prefers-reduced-motion:reduce){.ex-moving>*{transition:none}}
+/* A sheet's own columns, with a pencil and a cross over their names */
+.ex-ht{display:flex;gap:2px;margin:0 0 2px -4px;opacity:.55}
+[dir="rtl"] .ex-ht{margin:0 -4px 2px 0}
+th:hover>.ex-ht,.ex-ht:focus-within{opacity:1}
+.ex-ht .ex-x{flex:none;width:24px;height:24px;padding:5px}
+.ex-ah .ex-ht{display:inline-flex;margin:0 4px;vertical-align:middle}
+.ex .ex-rn{width:100%;min-width:92px;min-height:32px;padding:4px 6px;border:1px solid var(--acc);border-radius:4px;background:var(--paper);color:var(--ink);font:14px var(--sans)}
+.ex-tabs{margin:0 0 16px;padding:0;list-style:none;border-top:1px solid var(--rule-2)}
+.ex-tabs li{border-bottom:1px solid var(--rule-2)}
+.ex-tabs label{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;padding:6px 0;font-size:15.5px;color:var(--ink)}
+.ex-tabs b{font-weight:500;overflow-wrap:anywhere}
+.ex-tabs small{font-size:14px;color:var(--mute)}
+.ex .ex-tabs input{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--acc)}
+.ex-tabs .cv-note{margin:0 0 10px;padding-inline-start:28px}
 .ex-todo{padding:0 9px;border:0;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);font:600 13px/24px var(--sans);cursor:pointer}
 .ex-body{padding:2px 0 22px}
 .ex-body>.ex-set{margin-top:14px}
@@ -1146,8 +1175,8 @@ table.league td.up{color:var(--mute)}
 .ex-body .ex-foot>.f label{margin:0}
 .ex-pick{flex:1 1 280px;max-width:520px}
 .ex-of{font-weight:400;margin-inline-start:6px}
-.ex-wrap{max-height:min(620px,72vh)}
-.ex-grid thead th{vertical-align:bottom}
+.ex-wrap{max-height:none}
+.ex-grid thead th{vertical-align:bottom;white-space:normal;overflow-wrap:break-word}
 .ex-grid thead tr:first-child th{height:34px;border-bottom:0}
 .ex-grid thead tr:nth-child(2) th{top:34px;border-bottom:1px solid var(--rule)}
 .ex-grid thead th[rowspan]{border-bottom:1px solid var(--rule)}
@@ -1156,12 +1185,14 @@ table.league td.up{color:var(--mute)}
 .ex-grid input{width:100%}
 .ex-grid .ex-st{position:sticky;inset-inline-start:0;z-index:1;background:var(--paper)}
 .ex-grid thead tr:first-child th:first-child{inset-inline-start:0;z-index:3}
-.ex-grid .ex-n input{min-width:88px}
-.ex-grid .ex-c input{min-width:54px}
+@media (min-width:761px){.ex-grid:has(.ex-fi):not(:has(.ex-ah~.ex-ah~.ex-ah)) :is(.ex-n,.ex-c){width:7%}}
+.ex-grid .ex-n input{min-width:58px}
+.ex-grid .ex-c input{min-width:46px}
 :root[dir=rtl] .ex-grid .ex-n input{text-align:right}
-.ex-grid td.t input{min-width:112px;text-overflow:ellipsis}
-.ex-grid td.ex-st input{min-width:168px}
-.ex-grid .ex-s{min-width:104px}
+.ex-grid td.t input{min-width:84px;text-overflow:ellipsis}
+.ex-grid td.ex-st input{min-width:112px}
+@supports (field-sizing:content){.ex-grid td.ex-st input,.ex-all .ex-st input{field-sizing:content;max-width:180px}}
+.ex-grid .ex-s{min-width:84px}
 .ex-sb{display:block;width:100%;min-height:40px;padding:6px 8px;border:0;background:transparent;color:var(--mute);font:13px/1.3 var(--sans);text-align:start;cursor:pointer}
 .ex-sb span{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-sb.has{color:var(--ink)}
@@ -1191,11 +1222,19 @@ table.league td.up{color:var(--mute)}
 @media (max-width:760px){
   .ex-wrap{max-height:none;border:0;overflow:visible}
   .ex-grid,.ex-grid tbody{display:block}
-  .ex-grid thead{display:none}
+  /* The names of the columns stay above the rows, because the pencil and the cross are there. */
+  .ex-grid thead{display:block}.ex-grid thead tr:first-child{display:flex;flex-wrap:wrap;gap:0 18px}
+  .ex-grid thead tr:nth-child(2){display:none}
+  .ex .ex-grid thead tr th{position:static;display:flex;flex-direction:row-reverse;align-items:center;height:auto;padding:0;border:0;background:none}
+  .ex .ex-grid thead tr th:not(:has(.ex-ht)){display:none}
+  .ex .ex-grid thead tr th.ex-ah{flex-direction:row}
+  .ex-ht,.ex-ah .ex-ht,[dir="rtl"] .ex-ht{margin:0;gap:0;opacity:1}
   .ex-grid tr[data-row]{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 0;border-top:1px solid var(--rule)}
   .ex-grid tr[data-row] td,.ex-grid .ex-arm{display:block;border:0;background:none;position:static;width:auto;min-width:0;white-space:normal}
   .ex-grid tr[data-row] td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
-  .ex-grid td.t{grid-column:1/-1}
+  .ex-grid td.t,.ex-grid td.ex-fi{grid-column:1/-1}
+  .ex-grid .ex-fi textarea{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:var(--r)}
+  .ex-who .ex-grip{width:44px;height:44px;margin-inline-start:-12px}
   .ex-grid tr[data-row] .ex-st::before{line-height:40px}
   .ex-grid .ex-arm{grid-column:1/-1;color:var(--ink);padding:8px 0 0;font-size:14px;text-align:start}
   .ex-grid tr[data-row] td.ex-s{grid-column:1/-1}
@@ -1204,7 +1243,7 @@ table.league td.up{color:var(--mute)}
   .ex-sb.has{border-style:solid}
   .ex-sb span{max-width:none}
   .ex-grid tr[data-row] td.x{position:absolute;z-index:2;top:12px;inset-inline-end:0;padding:0}
-  .ex-grid td.x button{width:44px;height:44px}
+  .ex-wrap .ex-grid td.x button,.ex-bin{width:44px;height:44px}
   .ex-grid .ex-srow,.ex-grid .ex-srow td{display:block}
   .ex-src{max-width:none}
   .ex-dl>div{grid-template-columns:1fr}
@@ -1584,7 +1623,7 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .ex-more>div>p{margin:4px 0 0;padding:10px 12px;border-top:1px solid var(--rule-2);border-radius:0;color:var(--mute);font-size:13px;cursor:default}
 .ex-get>div{width:min(390px,calc(100vw - 48px))}
 .ex-get>div>button{min-height:0;padding:7px 12px}
-@media (max-width:600px){.ex-line{flex-wrap:wrap}.ex-line h3{flex-basis:100%}.ex-name{padding-bottom:4px}.ex-do{position:relative;width:100%;padding:0 0 12px;padding-inline-start:22px}.ex-get{position:static}.ex-get>div{inset-inline:0;width:auto}.ex-todo{order:1;line-height:32px}}
+@media (max-width:600px){.ex-line{flex-wrap:wrap}.ex-line h3{flex-basis:100%}.ex-name{padding-bottom:4px}.ex-list{--in:14px}.ex-line:has(>.ex-grip) h3{flex-basis:calc(100% - 60px)}.ex-do{position:relative;width:100%;padding:0 0 12px;padding-inline-start:22px}.ex-get{position:static}.ex-get>div{inset-inline:0;width:auto}.ex-todo{order:1;line-height:32px}}
 .ex-all{width:auto;min-width:100%}
 .ex-wrap:has(>.ex-all){border:1px solid var(--rule);overflow:auto}
 .ex-all th{white-space:normal;vertical-align:bottom;text-align:start}
@@ -1595,12 +1634,12 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .ex-all .ex-ah{color:var(--ink);font-size:14px}
 .ex-all .ex-ah small{display:block;color:var(--mute);font-weight:400}
 .ex-all .ex-st{position:sticky;inset-inline-start:0;z-index:1;background:var(--paper)}
-.ex-all .ex-st input{min-width:140px;font-family:var(--sans)}
+.ex-all .ex-st input{width:100%;min-width:112px;text-overflow:ellipsis;font-family:var(--sans)}
 .ex-all .ex-ah .linkish{text-align:start}
-.ex-all .ex-fi textarea{display:block;width:100%;min-width:130px;min-height:40px;max-height:120px;padding:9px 8px;border:0;background:transparent;color:var(--ink);font:14.5px/1.4 var(--sans);resize:none}
-@supports (field-sizing:content){.ex-all .ex-fi textarea{field-sizing:content}}
-.ex-all .ex-fi textarea:focus{outline:2px solid var(--acc);outline-offset:-2px}
-.ex-r button{display:block;width:100%;min-height:40px;padding:8px 10px;border:0;background:none;color:var(--ink);font:14.5px/1.4 var(--sans);font-variant-numeric:tabular-nums;text-align:start;white-space:nowrap;cursor:pointer}
+.ex-fi textarea{display:block;width:100%;min-width:76px;min-height:40px;max-height:120px;padding:9px 8px;border:0;background:transparent;color:var(--ink);font:14.5px/1.4 var(--sans);resize:none}
+@supports (field-sizing:content){.ex-fi textarea{field-sizing:content}}
+.ex-fi textarea:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.ex-r button{display:block;width:100%;min-height:40px;padding:8px 10px;border:0;background:none;color:var(--ink);font:14.5px/1.4 var(--sans);font-variant-numeric:tabular-nums;text-align:start;cursor:pointer}
 .ex-r button:hover{background:var(--acc-soft)}
 .ex-r button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .ex-r span{display:block}
@@ -1616,7 +1655,7 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
   .rd-list{max-height:78vh}
   .rd-grid th,.rd-grid td{padding:6px;font-size:13.5px}.rd-grid thead th,.rd-grid thead th:first-child{min-width:64px;overflow-wrap:anywhere}
   .rd-grid .rd-b .btn{min-width:44px;padding:0 8px}.rd-grid .rd-b .rd-done{font-size:0;gap:0}
-  .rd-only{min-height:44px}.ex-x{width:44px;height:44px;padding:15px}
+  .rd-only{min-height:44px}.ex-x,.ex-ht .ex-x{width:44px;height:44px;padding:15px}
 }
 @media (prefers-reduced-motion:reduce){.ex-r .new{animation:none}}
 .pd{padding:16px}

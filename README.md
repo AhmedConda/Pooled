@@ -192,10 +192,12 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Your data
 
-- **The list:** a line for everything and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
+- **The list:** a line for everything, one for each Excel file, and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
+- **Excel files:** the file is a line, and each of its sheets is an outcome under it, named after the sheet (`file` on the outcome). Outcomes pasted or typed here have no `file`; beside files they stand under *Other outcomes*. The same name in two files is two outcomes.
+- **Columns:** a table shows the columns its sheet had, in that order (`fields` on the outcome), and only the arms that hold numbers (`armsShown` in `extract.js`). *Columns* under the table adds one, and shows or hides the time points and the sources (`cols` on the outcome). The pencil renames a column and the cross removes it, in that sheet only. When two sheets say different things about a study, the row keeps its own words (`info` on the row, `setInfo`), and the table of the whole file leaves that column out and says so.
 - **Analyze** on a line sends that outcome. When there is a choice to make first (a comparison, or which row of a study counts), the line opens at the choice instead, and Analyze is pressed again.
 - **Download** on an outcome's line holds that outcome only (`only` in `extract.js`), in files named after it; its R script reads its own CSV. On the first line it holds the whole table.
-- **Arrows and the bin:** on an outcome's line they move or delete that outcome; at the end of a table row they do the same for the row, and under *All outcomes and study details* for the study. Moving a study there also moves its rows past its neighbour's in every outcome that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
+- **The dots and the bin:** drag a file, an outcome, a row or a study by its dots, or focus the dots and use the arrow keys (`moveBy` in `extract-page.js`). A drag only shifts what is seen; the table changes once, when it is let go. Moving a study in a table of several outcomes also moves its rows past its neighbour's in every outcome shown that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
 
 ## Pasting into the extraction table
 

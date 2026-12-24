@@ -248,7 +248,7 @@ const CONVERT = {
       { el: part('.ex-wrap'), wait: part('.ex-wrap'), do: h => h.part('studies'), cap: 'One row per study: its details first, such as the country and the design, and then its results. Press a result to change it or to see where it came from.' },
       { el: part('.ex-src'), wait: part('.ex-src'), do: h => { h.part('table'); sourceForm(true); }, cap: 'Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.' },
       { el: part('.ck-box'), wait: part('.ck-box'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Pooled checks the numbers while you work, for example for an SE entered as an SD. If something looks wrong, it is listed here with the reason.' },
-      { el: part('.ex-it.on .ex-do'), wait: part('.ex-it.on .ex-do'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Each outcome has its own buttons. Analyze sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.' },
+      { el: part('.ex-it.on .ex-do'), wait: part('.ex-it.on .ex-do'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Analyze sends an outcome to the Analyze page. Download gives you a spreadsheet, an R script or a Word report. The arrows move it, and the bin deletes it.' },
     ],
   },
   graph: {

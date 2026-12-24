@@ -322,7 +322,7 @@ await step('outcomes and arms', () => {
   act('add-arm'); check('a third arm', $$('thead th[data-arm]').length, 3);
   $$('[data-act="del-arm"]').at(-1).click(); check('and gone again', $$('thead th[data-arm]').length, 2);
   type($('[data-outname]'), 'Blood lost'); check('outcomes can be renamed', shownNow(), 'Blood lost');
-  const n = names().length, was = shownNow(); act('del-outcome'); check('and deleted', [names().length, shownNow()], [n - 1, undefined]); act('undo'); check('deleting can be undone', names().length, n); pickOut(was);
+  const n = names().length, was = shownNow(); $('.ex-it.on [data-act="del-outcome"]').click(); check('and deleted', [names().length, shownNow()], [n - 1, undefined]); act('undo'); check('deleting can be undone', names().length, n); pickOut(was);
 });
 await step('numbers as the paper prints them', async () => {
   const R = await load('printed.js'), E = await load('export.js'), W = await load('report.js'), F = await load('table-file.js'), before = saved, printed = (raw, n) => ({ raw, ...(n ? { n } : {}), src: { page: '3', quote: 'as printed' } });
@@ -356,6 +356,24 @@ await step('study details', () => {
   $$('[data-act="del-field"]').find(x => x.dataset.name === 'Funding').click(); check('and gone again', heads().includes('Funding'), false);
   type(field(0, 'Country'), 'Nepal'); $$('.ex-all [data-act="all-go"]')[0].click(); check('a result opens its outcome', [!!$('.ex-grid'), cell(0, 'study').value, document.activeElement?.closest('.ex-grid') !== null], [true, 'Alder 2020a', true]);
   page.show('studies'); const n = $$('[data-studyname]').length; $$('[data-act="del-study"]').at(-1).click(); check('a study can be taken out', $$('[data-studyname]').length, n - 1); act('undo'); check('and brought back', $$('[data-studyname]').length, n); page.show('table');
+});
+await step('move and delete', () => {
+  let p = X.empty(); for (const name of ['One', 'Two']) X.newOutcome(p, { name, kind: 'event' }); const [o1, o2] = p.outcomes.map(o => o.id);
+  p.studies = ['A', 'B', 'C'].map(name => ({ name, info: {} })); p.rows = [['A', o1], ['A', o2], ['B', o1], ['A', o1], ['C', o1], ['C', o2]].map(([study, outcome], i) => ({ id: `r${i}`, study, outcome, time: '', cells: {} }));
+  const order = () => [p.studies.map(s => s.name).join(''), ...[o1, o2].map(o => p.rows.filter(r => r.outcome === o).map(r => r.study).join(''))], st = n => p.studies.find(s => s.name === n);
+  X.stepStudy(p, st('A'), 1); check('a study moves past its neighbour in every outcome that has both', order(), ['BAC', 'BAAC', 'AC']); X.stepStudy(p, st('A'), 1); check('again', order(), ['BCA', 'BCAA', 'CA']); X.stepStudy(p, st('A'), 1); check('the last one stays', order(), ['BCA', 'BCAA', 'CA']);
+  X.stepStudy(p, st('A'), -1); check('and back up', order(), ['BAC', 'BAAC', 'AC']); X.step(p.rows, p.rows.find(r => r.study === 'C' && r.outcome === o1), -1, r => r.outcome === o1); check('a row moves in its own outcome only', order(), ['BAC', 'BACA', 'AC']);
+});
+await step('the arrows and the bin', () => {
+  const kept = structuredClone(saved); saved = null; start(); act('example'); page.show('');
+  const press = (line, a, by) => lineOf(line).querySelector(`[data-act="${a}"]${by ? `[data-by="${by}"]` : ''}`), studies = () => $$('tr[data-row]').map((_, i) => cell(i, 'study').value), was = names();
+  check('the first cannot go up, the last not down', [press('Days off work', 'mv-outcome', -1).disabled, press('Any day off work', 'mv-outcome', 1).disabled, press('All outcomes and study details', 'mv-outcome')], [true, true, null]);
+  press('Days off work', 'mv-outcome', 1).click(); check('an outcome moves down, still closed', [names(), shownNow()], [[was[0], was[2], was[1]], undefined]); check('the focus stays on it', document.activeElement?.closest('.ex-it') === lineOf('Days off work'), true);
+  act('undo'); check('undo', names(), was); lineOf('Days off work').querySelector('.ex-name').click(); press('Any day off work', 'del-outcome').click(); check('deleting another outcome leaves the open one', [names(), shownNow()], [was.slice(0, 2), 'Days off work']); act('undo'); check('and undo brings it back', names(), was);
+  const s = studies(); $$('[data-act="mv-row"][data-by="1"]')[0].click(); check('a row moves down', studies(), [s[1], s[0], s[2]]); check('with the focus on its arrow', [document.activeElement?.dataset.by, document.activeElement?.closest('tr') === $$('tr[data-row]')[1]], ['1', true]);
+  sent.length = 0; press('Days off work', 'xp-go').click(); check('Analyze follows the order', sent.at(-1).rows.map(r => r.studlab), [s[1], s[0], s[2]]); sent.length = 0;
+  page.show('studies'); const all = $$('[data-studyname]').map(x => x.value); $$('[data-act="mv-study"][data-by="-1"]')[1].click(); check('a study moves up', $$('[data-studyname]').map(x => x.value), [all[1], all[0], ...all.slice(2)]);
+  saved = kept; start();
 });
 await step('downloads and Analyze', async () => {
   const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('[data-act="xp-go"]'), null); act('example'); check('a list, with nothing open', [names(), shownNow(), !!$('table')], [['All outcomes and study details', 'Days off work', 'Any day off work'], undefined, false]); page.show('table');

@@ -1125,6 +1125,16 @@ table.league td.up{color:var(--mute)}
 .ex-it.on .ex-name b{color:var(--acc)}
 .ex-name:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .ex-do{display:flex;flex:none;align-items:center;gap:8px}
+.ex-mv{display:inline-flex;margin-inline-end:-10px}
+.ex-mv button,.ex-wrap td.x button{display:inline-grid;place-items:center;width:34px;height:36px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--mute);cursor:pointer}
+.ex-wrap td.x button{width:30px}
+@media (max-width:760px){.ex-mv button{width:36px;height:44px}.ex-wrap td.x button{height:44px}}
+.ex-mv button:hover:enabled{color:var(--acc);background:var(--acc-soft)}
+.ex-mv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ex-mv button:disabled,.ex-wrap td.x button:disabled{opacity:.3;background:none;color:var(--mute);cursor:default}
+.ex-wrap td.x{width:98px;min-width:98px;padding-inline:3px;white-space:nowrap}
+@media (min-width:761px){.ex-wrap td.x,.ex-wrap thead tr:first-child th:last-child{position:sticky;inset-inline-end:0;z-index:1;background:var(--paper)}.ex-wrap thead tr:first-child th:last-child{z-index:3;background:var(--sheet)}}
+@media (min-width:601px){.ex-it:first-child .ex-do{margin-inline-end:100px}}
 .ex-todo{padding:0 9px;border:0;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);font:600 13px/24px var(--sans);cursor:pointer}
 .ex-body{padding:2px 0 22px}
 .ex-body>.ex-set{margin-top:14px}
@@ -1149,7 +1159,8 @@ table.league td.up{color:var(--mute)}
 .ex-grid .ex-n input{min-width:88px}
 .ex-grid .ex-c input{min-width:54px}
 :root[dir=rtl] .ex-grid .ex-n input{text-align:right}
-.ex-grid td.t input{min-width:168px;text-overflow:ellipsis}
+.ex-grid td.t input{min-width:112px;text-overflow:ellipsis}
+.ex-grid td.ex-st input{min-width:168px}
 .ex-grid .ex-s{min-width:104px}
 .ex-sb{display:block;width:100%;min-height:40px;padding:6px 8px;border:0;background:transparent;color:var(--mute);font:13px/1.3 var(--sans);text-align:start;cursor:pointer}
 .ex-sb span{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1185,14 +1196,14 @@ table.league td.up{color:var(--mute)}
   .ex-grid tr[data-row] td,.ex-grid .ex-arm{display:block;border:0;background:none;position:static;width:auto;min-width:0;white-space:normal}
   .ex-grid tr[data-row] td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
   .ex-grid td.t{grid-column:1/-1}
-  .ex-grid .ex-st{padding-inline-end:44px}
+  .ex-grid tr[data-row] .ex-st::before{line-height:40px}
   .ex-grid .ex-arm{grid-column:1/-1;color:var(--ink);padding:8px 0 0;font-size:14px;text-align:start}
   .ex-grid tr[data-row] td.ex-s{grid-column:1/-1}
-  .ex-grid td input,.ex-grid td.t input{min-width:0;min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:var(--r)}
+  .ex-grid td input,.ex-grid td.t input,.ex-grid td.ex-st input{min-width:0;min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:var(--r)}
   .ex-sb{border:1px dashed var(--rule);border-radius:var(--r);min-height:44px}
   .ex-sb.has{border-style:solid}
   .ex-sb span{max-width:none}
-  .ex-grid tr[data-row] td.x{position:absolute;top:36px;inset-inline-end:0}
+  .ex-grid tr[data-row] td.x{position:absolute;top:12px;inset-inline-end:0;padding:0}
   .ex-grid td.x button{width:44px;height:44px}
   .ex-grid .ex-srow,.ex-grid .ex-srow td{display:block}
   .ex-src{max-width:none}

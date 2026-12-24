@@ -37,6 +37,20 @@ export const outcomeLike = (p, { name, kind, sm }, not) => p.outcomes.find(x => 
 export const refOf = (p, o) => (o?.kind === 'ratio' && p.arms.length > 1 && p.arms.find(a => a.id === o.ref)) || null;
 // The table with one outcome only: its rows, and the studies in them.
 export function only(p, id) { const rows = p.rows.filter(r => r.outcome === id), names = new Set(rows.map(r => r.study)); return { ...p, outcomes: p.outcomes.filter(o => o.id === id), rows, studies: p.studies.filter(s => names.has(s.name)) }; }
+// Moves x one place up (by = -1) or down (1) among the items of the list that pass "among".
+export function step(list, x, by, among = () => true) {
+  const l = list.filter(among), y = l[l.indexOf(x) + by]; if (!y) return;
+  list.splice(list.indexOf(x), 1); list.splice(list.indexOf(y) + (by > 0 ? 1 : 0), 0, x);
+}
+// Moves a study past its neighbour, and in each outcome that has both, its rows past the neighbour's. Other rows keep their order.
+export function stepStudy(p, s, by) {
+  const y = p.studies[p.studies.indexOf(s) + by]; if (!y) return; step(p.studies, s, by);
+  for (const o of p.outcomes) {
+    const l = p.rows.filter(r => r.outcome === o.id), mine = l.filter(r => r.study === s.name), theirs = l.filter(r => r.study === y.name), edge = by < 0 ? theirs[0] : theirs.at(-1);
+    if (!edge || mine.every(r => (l.indexOf(r) - l.indexOf(edge)) * by > 0)) continue;
+    p.rows = p.rows.filter(r => !mine.includes(r)); p.rows.splice(p.rows.indexOf(edge) + (by > 0 ? 1 : 0), 0, ...mine);
+  }
+}
 export const armsOf = (p, o) => { const r = refOf(p, o); return p.arms.filter(a => a !== r); };
 const firstRef = p => (p.arms.length > 1 ? (p.arms.find(a => armOf(a.name) === 1) || p.arms[1]).id : undefined);
 export function newOutcome(p, { name, kind, sm }) { const o = { id: nextId(p, 'o'), name, kind, ...(kind === 'ratio' ? { sm, ...(firstRef(p) ? { ref: firstRef(p) } : {}) } : {}) }; p.outcomes.push(o); return o; }

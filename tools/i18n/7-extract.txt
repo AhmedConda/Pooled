@@ -128,6 +128,18 @@ en: {k} of {n}
 tr: {k} / {n}
 ar: {k} من {n}
 
+en: Move up
+tr: Yukarı taşı
+ar: نقل إلى الأعلى
+
+en: Move down
+tr: Aşağı taşı
+ar: نقل إلى الأسفل
+
+en: Move or delete
+tr: Taşı veya sil
+ar: نقل أو حذف
+
 en: Remove this row
 tr: Bu satırı kaldır
 ar: أزل هذا الصف
@@ -337,6 +349,6 @@ en: Everything you have is in this list. Press a name to open it, and press it a
 tr: Elinizdeki her şey bu listededir. Açmak için bir ada, kapatmak için yeniden aynı ada basın. Yeni veri eklemenin yolları Veri ekle menüsündedir.
 ar: كل ما لديك موجود في هذه القائمة. اضغط على اسم لفتحه، واضغط عليه مرة أخرى لإغلاقه. وفي قائمة «أضف بيانات» طرق إضافة المزيد.
 
-en: Each outcome has its own buttons. Analyze sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.
-tr: Her sonlanımın kendi düğmeleri vardır. Analiz onu Analiz sayfasına gönderir. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız.
-ar: لكل نتيجة أزرارها. زر «التحليل» ينقلها إلى صفحة التحليل، وزر «تنزيل» يمنحك جدول بيانات أو نص R أو تقريرًا بصيغة Word.
+en: Analyze sends an outcome to the Analyze page. Download gives you a spreadsheet, an R script or a Word report. The arrows move it, and the bin deletes it.
+tr: Analiz, sonlanımı Analiz sayfasına gönderir. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız. Oklar onu taşır, çöp kutusu siler.
+ar: زر «التحليل» ينقل النتيجة إلى صفحة التحليل، وزر «تنزيل» يمنحك جدول بيانات أو نص R أو تقريرًا بصيغة Word. السهمان يغيّران مكانها، وسلة المهملات تحذفها.

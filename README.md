@@ -194,6 +194,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **The list:** a line for everything and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
 - **Analyze** on a line sends that outcome. When there is a choice to make first (a comparison, or which row of a study counts), the line opens at the choice instead, and Analyze is pressed again.
 - **Download** on an outcome's line holds that outcome only (`only` in `extract.js`), in files named after it; its R script reads its own CSV. On the first line it holds the whole table.
+- **Arrows and the bin:** on an outcome's line they move or delete that outcome; at the end of a table row they do the same for the row, and under *All outcomes and study details* for the study. Moving a study there also moves its rows past its neighbour's in every outcome that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
 
 ## Pasting into the extraction table
 

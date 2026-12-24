@@ -570,6 +570,18 @@ en: If two lines have the same colour, check the places where they touch.
 tr: İki çizgi aynı renkteyse birbirine değdikleri yerleri kontrol edin.
 ar: إذا كان للخطين اللون نفسه، فتحقق من المواضع التي يتلامسان فيها.
 
+en: Draw it myself
+tr: Kendim çizeceğim
+ar: سأرسمه بنفسي
+
+en: {group}: drag along the line, from its start to its end.
+tr: {group}: çizginin üzerinden başından sonuna kadar sürükleyin.
+ar: {group}: اسحب على طول الخط، من بدايته إلى نهايته.
+
+en: {group}: drag on to finish the line, or draw a part again. Then choose the next group.
+tr: {group}: çizgiyi tamamlamak için sürüklemeye devam edin veya bir bölümü yeniden çizin. Sonra sıradaki grubu seçin.
+ar: {group}: تابع السحب لإكمال الخط، أو أعد رسم جزء منه. ثم اختر المجموعة التالية.
+
 en: Correct this line
 tr: Bu çizgiyi düzelt
 ar: صحّح هذا الخط

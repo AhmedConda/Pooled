@@ -6,7 +6,7 @@
 //   unit: the figure's unit of time, a key of time-unit.js, '' or missing in older figures, groups: [{ name, n, color }], items: [{ g, time, p: { m, hi, lo } or { min, q1, med, q3, max }, skip }], now: { g, time } }
 // A mark: { x, y, v }, a place in the picture's own pixels and the value typed for it; no x and y until it is clicked. y is the axis with the values.
 import { readNumber } from './convert-page.js';
-// A survival curve (kind 'km') has km instead of items: { dir: 'down' | 'up', pick: 'auto' | 'hand', curves: places on each
+// A survival curve (kind 'km') has km instead of items: { dir: 'down' | 'up', pick: 'auto' | 'hand' | 'pen', curves: places on each
 //   group's line, t, r: the times and numbers at risk as typed, hid: where a traced line lay behind another, e: total events, hr: the paper's own HR, min, max: follow-up, pair: [intervention, control], at: the times typed to read the curves at,
 //   print: the numbers at risk read from the picture: false when there are none, else who: [[group, what its row is called]] and check: [[group, time]] }. A place with off: true was left out by the person.
 import { fromMedian, sdFromSE, sdFromCI, curveFollow, curveAtRisk } from './convert.js';
@@ -357,7 +357,7 @@ export function valid(f) {
 }
 function curveOK(f) {
   const k = f.km, text = x => typeof x === 'string' && x.length < 4000, at = g => Number.isInteger(g) && !!f.groups[g];
-  return !!k && typeof k === 'object' && ['', 'down', 'up'].includes(k.dir) && ['auto', 'hand'].includes(k.pick) && [k.t, k.min, k.max, k.use ?? '', k.hr ?? '', k.at ?? ''].every(text) && [k.r, k.e ?? []].every(l => Array.isArray(l) && l.length <= f.groups.length && l.every(x => x == null || text(x))) && Array.isArray(k.hid ?? []) && (k.hid ?? []).every(l => l == null || (Array.isArray(l) && l.length < 500 && l.every(m => Array.isArray(m) && m.length === 2 && m.every(p => Number.isFinite(p?.x) && Number.isFinite(p?.y)))))
+  return !!k && typeof k === 'object' && ['', 'down', 'up'].includes(k.dir) && ['auto', 'hand', 'pen'].includes(k.pick) && [k.t, k.min, k.max, k.use ?? '', k.hr ?? '', k.at ?? ''].every(text) && [k.r, k.e ?? []].every(l => Array.isArray(l) && l.length <= f.groups.length && l.every(x => x == null || text(x))) && Array.isArray(k.hid ?? []) && (k.hid ?? []).every(l => l == null || (Array.isArray(l) && l.length < 500 && l.every(m => Array.isArray(m) && m.length === 2 && m.every(p => Number.isFinite(p?.x) && Number.isFinite(p?.y)))))
     && (!k.print || [[k.print.who, text], [k.print.check, Number.isFinite]].every(([l, ok]) => Array.isArray(l) && l.length < 200 && l.every(x => Array.isArray(x) && at(x[0]) && ok(x[1]))))
     && Array.isArray(k.pair) && k.pair.length === 2 && k.pair.every(at)
     && Array.isArray(k.curves) && k.curves.length <= f.groups.length && k.curves.every(c => c == null || (Array.isArray(c) && c.length < 5000 && c.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))));

@@ -242,6 +242,12 @@ function pageTitle() {
 }
 // Old addresses, in people's bookmarks: tools that used to be tabs of Convert, and the PDF Reader, whose table is now a page of its own.
 const MOVED = [['#convert/graph', '#graph'], ['#convert/table', '#data'], ['#convert/studies', '#data'], ['#pdf', '#data'], ['#convert/compare', '#compare']];
+// Back and Forward open a page where you left it. Each step in the browser's history has a number, and how far down you were is kept for each.
+// A step without a number is a new one: it opens at the top, or at its note.
+const places = new Map(); let left;
+const numberStep = () => { if (!history.state?.at) history.replaceState({ ...history.state, at: Date.now() + Math.random() }, ''); };
+addEventListener('scroll', () => { if (history.state?.at) places.set(history.state.at, scrollY); }, { passive: true });
+addEventListener('popstate', e => { left = places.get(e.state?.at); });   // before the pages change, which can scroll
 function route(e) {
   for (const [was, now] of MOVED) if (location.hash === was || location.hash.startsWith(`${was}/`)) history.replaceState(history.state, '', now + location.hash.slice(was.length));
   const stay = !document.querySelector('[data-view=learn]').hidden;   // moving between notes glides; arriving jumps
@@ -260,6 +266,8 @@ function route(e) {
   if (view === 'compare') showCompare();
   if (view === 'analyze' && SCENARIOS[part]) { history.replaceState(history.state, '', '#analyze'); openType(part, key === 'example'); }   // #analyze/netbin/example, from the pages in tools/guides
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
+  const y = left; left = undefined; numberStep();
+  if (y !== undefined) { scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); return; }   // twice: a page can draw itself again just after it opens
   const note = noteAt();
   if (note) { showNote(note, stay && view === 'learn'); return; }
   if (view !== 'home' || window.scrollY > 0) window.scrollTo({ top: 0 });
@@ -345,7 +353,7 @@ document.addEventListener('click', e => {
   if (to && !(e.ctrlKey || e.metaKey || e.shiftKey)) {   // the address changes; route() goes there
     e.preventDefault();
     const id = to.dataset.to;
-    if (id === 'learn-toc') { if (location.hash !== '#learn') { history.pushState(null, '', '#learn'); document.title = pageTitle(); } showNote($(id), true); }
+    if (id === 'learn-toc') { if (location.hash !== '#learn') { history.pushState(null, '', '#learn'); numberStep(); document.title = pageTitle(); } showNote($(id), true); }
     else if (location.hash === `#learn/${id}`) showNote($(id), true);
     else location.hash = `learn/${id}`;
   }

@@ -70,6 +70,22 @@ await step('going from page to page', async () => {
   }
   await open('#learn'); W.location.hash = 'learn/funnel'; await wait(200); check('from note to note nothing fades', fades(), 'none');
 });
+await step('Back and Forward', async () => {
+  for (const [lang, width] of [['en', 1280], ['tr', 390], ['ar', 390]]) {
+    await open('#learn', lang, width); const y = () => Math.round(W.scrollY), at = v => until(() => shown()[0] === v), rest = () => wait(250);
+    W.scrollTo(0, 2500); await rest(); const was = y();
+    W.location.hash = 'convert'; await at('convert'); await until(() => $('#convert .card')); await rest(); check(`a link opens a page at its top (${lang})`, y(), 0);
+    W.scrollTo(0, 200); await rest(); const conv = y();
+    W.location.hash = 'about'; await at('about'); await rest(); check(`and the next page too (${lang})`, y(), 0);
+    W.history.back(); await at('convert'); await rest(); check(`Back opens Convert where it was (${lang})`, y(), conv);
+    W.history.back(); await at('learn'); await rest(); check(`and Learn where it was (${lang})`, [y(), was > 2000], [was, true]);
+    W.history.forward(); await at('convert'); await rest(); check(`Forward too (${lang})`, y(), conv);
+    W.location.hash = 'learn'; await at('learn'); await rest(); check(`a link to a page you have seen still opens its top (${lang})`, y(), 0);
+  }
+  await open('#learn/funnel'); await wait(300); const top = () => Math.round($('.doc article[id="funnel"]').getBoundingClientRect().top), note = top();
+  W.scrollBy(0, 300); await wait(250); W.location.hash = 'about'; await until(() => shown()[0] === 'about'); W.history.back(); await until(() => shown()[0] === 'learn'); await wait(250);
+  check('a note opens where you were in it, not at its title', top(), note - 300);
+});
 await step('the example opens on its plot', async () => {
   await open(''); $('[data-intent=example]').click(); await until(() => $('#forest-host .quick svg, #forest-host > svg'));
   check('Try an example shows the forest plot', [W.location.hash, $('#t-forest').getAttribute('aria-selected'), $('#p-forest').hidden], ['#analyze', 'true', false]);

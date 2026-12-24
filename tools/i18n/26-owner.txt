@@ -43,9 +43,9 @@ en: Is this yours? There is work on Analyze in this browser that was done withou
 tr: Bu sizin mi? Bu tarayıcıda, Analiz sayfasında giriş yapmadan yapılmış bir çalışma var.
 ar: هل هذا لك؟ يوجد في هذا المتصفح عمل في صفحة التحليل أُنجز دون تسجيل الدخول.
 
-en: It takes the place of what you have here now.
-tr: Şu anda burada olanın yerini alır.
-ar: سيحل محل ما لديك هنا الآن.
+en: Adding it replaces the work you have here now.
+tr: Eklerseniz şu anda buradaki çalışmanızın yerini alır.
+ar: إضافته تستبدل العمل الموجود لديك هنا الآن.
 
 en: Added to your Analyze page
 tr: Analiz sayfanıza eklendi

@@ -2014,7 +2014,7 @@ export default {
  "Sign in or create a free account to add this to My Data. The figure stays open here.": "Bunu Verilerim’e eklemek için giriş yapın veya ücretsiz bir hesap oluşturun. Şekil burada açık kalır.",
  "Sign in or create a free account to open this table in My Data.": "Bu tabloyu Verilerim’de açmak için giriş yapın veya ücretsiz bir hesap oluşturun.",
  "Is this yours? There is work on Analyze in this browser that was done without signing in.": "Bu sizin mi? Bu tarayıcıda, Analiz sayfasında giriş yapmadan yapılmış bir çalışma var.",
- "It takes the place of what you have here now.": "Şu anda burada olanın yerini alır.",
+ "Adding it replaces the work you have here now.": "Eklerseniz şu anda buradaki çalışmanızın yerini alır.",
  "Added to your Analyze page": "Analiz sayfanıza eklendi",
  "Your account already has work on Analyze in this browser, so nothing was saved yet.": "Hesabınızın bu tarayıcıdaki Analiz sayfasında zaten bir çalışma var, bu yüzden henüz hiçbir şey kaydedilmedi.",
  "Two groups, events": "İki grup, olaylar",

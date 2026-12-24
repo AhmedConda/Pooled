@@ -2017,7 +2017,7 @@ export default {
  "Sign in or create a free account to add this to My Data. The figure stays open here.": "سجّل الدخول أو أنشئ حسابًا مجانيًا لإضافة هذا إلى بياناتي. يبقى الشكل مفتوحًا هنا.",
  "Sign in or create a free account to open this table in My Data.": "سجّل الدخول أو أنشئ حسابًا مجانيًا لفتح هذا الجدول في بياناتي.",
  "Is this yours? There is work on Analyze in this browser that was done without signing in.": "هل هذا لك؟ يوجد في هذا المتصفح عمل في صفحة التحليل أُنجز دون تسجيل الدخول.",
- "It takes the place of what you have here now.": "سيحل محل ما لديك هنا الآن.",
+ "Adding it replaces the work you have here now.": "إضافته تستبدل العمل الموجود لديك هنا الآن.",
  "Added to your Analyze page": "أُضيف إلى صفحة التحليل لديك",
  "Your account already has work on Analyze in this browser, so nothing was saved yet.": "لدى حسابك عمل بالفعل في صفحة التحليل في هذا المتصفح، لذلك لم يُحفظ شيء بعد.",
  "Two groups, events": "مجموعتان، أحداث",

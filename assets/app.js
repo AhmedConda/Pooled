@@ -569,7 +569,7 @@ function workLeft() {
 const clash = (w, types) => types.some(k => works(st, k)) || (w.figure && st.figure.panels.length > 0);
 function offerWork() {
   const w = workLeft(), box = $('an-old'), on = !!w && (w.types.length > 0 || w.figure) && !Own.left(owner, w.text); box.hidden = !on;
-  box.innerHTML = on ? `<p>${esc(t('Is this yours? There is work on Analyze in this browser that was done without signing in.'))}${clash(w, w.types) ? ` ${esc(t('It takes the place of what you have here now.'))}` : ''}</p><div class="tools"><button class="btn sm primary" type="button" data-old="yes">${esc(t('Yes, add it to my account'))}</button><button class="btn sm quiet" type="button" data-old="no">${esc(t('Not mine'))}</button></div>` : '';
+  box.innerHTML = on ? `<p>${esc(t('Is this yours? There is work on Analyze in this browser that was done without signing in.'))}${clash(w, w.types) ? ` ${esc(t('Adding it replaces the work you have here now.'))}` : ''}</p><div class="tools"><button class="btn sm primary" type="button" data-old="yes">${esc(t('Yes, add it to my account'))}</button><button class="btn sm quiet" type="button" data-old="no">${esc(t('Not mine'))}</button></div>` : '';
 }
 // Only the data types with work in them come; the others stay as this account had them.
 function takeWork(w, types) {

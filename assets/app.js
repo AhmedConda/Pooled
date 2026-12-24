@@ -13,7 +13,8 @@ import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
 import { parseTable, isHeader, namedGroups, plainNumber, unclearComma, sameNames, linkedGroups } from './table.js';
-import { initAccount, saveToAccount, renderLibrary, renderProfile, accountsOn, accountKit } from './account.js';
+import { initAccount, saveToAccount, renderLibrary, renderProfile, dataGate, accountsOn, accountKit } from './account.js';
+import * as Own from './owner.js';
 
 {
 // ---------------------------------------------------------------- helpers
@@ -286,31 +287,60 @@ function showNote(note, glide) {
   document.fonts?.ready.then(() => { if (Math.abs(scrollY - at) < 2 && noteAt() === note) note.scrollIntoView(); });
 }
 addEventListener('hashchange', route);
+// The account whose work the page holds, '' when signed out. My Data, the figures and the comparison are each account's own (owner.js).
+let owner = '';
+const signedOut = () => accountsOn() && !owner;
+// Someone signed in or out. The table and the comparison start again for the new person, in new elements: what the old ones still have to
+// save goes to the person it belongs to.
+function switchOwner() {
+  const was = owner; owner = accountKit.user()?.id || ''; if (was === owner) return;
+  if (!was) Own.bring(owner);
+  extractor = comparer = null; for (const id of ['extract', 'cp-host']) $(id).replaceWith($(id).cloneNode(false));
+  if (was) grapher?.then(x => x?.clear()); project?.then(x => x?.switched());
+  const open = v => !document.querySelector(`[data-view=${v}]`).hidden;
+  if (open('data')) showData(); if (open('compare')) showCompare(); if (open('graph') && !was) showGraph();
+}
 // Saved projects (project-page.js): the extraction table and its figures in the account. Loaded with the table.
 let project = null;
 const saved = fn => { if (!accountsOn()) return Promise.resolve(); project ??= Promise.all([import('./project-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initProjects({
-  bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; scrollTo({ top: 0 }); }, table: extraction, figures: s.figureStore(), graph: async () => (await grapher) || null, account: accountKit,
+  bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; scrollTo({ top: 0 }); }, table: extraction, figures: s.figureStore(undefined, () => owner), graph: async () => (await grapher) || null, account: accountKit,
   links: { read: () => JSON.parse(localStorage.getItem('pooled.projects')), write: l => localStorage.setItem('pooled.projects', JSON.stringify(l)) },
 })).catch(() => { project = null; }); return project.then(x => x && fn(x)); };
 // The tools on Convert, My Data and Graph Reader. Each part loads the first time it is opened.
 let tryCard = null;   // a calculator opened from a note's Try it button, which fills in its example
 let converter = null, extractor = null, grapher = null, comparer = null;
-const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
-  host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = to; }, save: saveFile, analyze: fromExtraction, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
-  store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
+// null when signed out: the table belongs to an account.
+const extraction = () => { if (signedOut()) return Promise.resolve(null); const host = $('extract'), store = Own.tableStore(owner); return extractor ??= import('./extract-page.js').then(m => m.initExtract({
+  host, store, t, note: noteLink, toast, go: to => { location.hash = to; }, save: saveFile, analyze: fromExtraction, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   auto: { read: () => localStorage.getItem('pooled.convert-auto') === 'on', write: on => localStorage.setItem('pooled.convert-auto', on ? 'on' : 'off') },
-})).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+})).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; }); };
 // The Graph Reader page (graph-page.js). key: a saved figure to open. Its numbers go to the extraction table, wherever that is (TABLE_AT).
 const TABLE_AT = 'data';
 function showGraph(key) {
+  const signIn = () => accountKit.needUser(t('Sign in or create a free account to add this to My Data. The figure stays open here.'), () => {});   // then Add is pressed again, and says first which numbers it would replace
   const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
   grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
-    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) }, words: (...a) => import('./at-risk.js').then(x => x.readWords(...a)),
+    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(undefined, () => owner), table: { read: () => table(x => x.read()), take: async r => (signedOut() ? signIn() : table(x => x.take(r))) }, words: (...a) => import('./at-risk.js').then(x => x.readWords(...a)),
   })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   grapher.then(x => x?.show(key));
 }
 // The My Data page: the extraction table.
-function showData() { extraction().then(x => { x?.show(); if (x) saved(y => { y.renderList(); return y.show(); }); }); }
+function showData() {
+  const out = signedOut(), gate = $('data-gate'); gate.hidden = !out; $('data-in').hidden = out; gate.innerHTML = out ? dataGate(Own.hasUnowned()) : ''; if (out) return;
+  offerUnowned(); extraction().then(x => { x?.show(); if (x) saved(y => { y.renderList(); return y.show(); }); });
+}
+// A table from before accounts had their own: whoever signs in says whether it is theirs.
+function offerUnowned() {
+  const box = $('data-old'), p = owner && Own.unowned(owner), n = p?.studies?.length || 0; box.hidden = !p;
+  box.innerHTML = p ? `<p>${esc(t(n === 1 ? 'Is this yours? A table with 1 study was made in this browser before each account had its own My Data.' : 'Is this yours? A table with {n} studies was made in this browser before each account had its own My Data.', { n }))}</p><div class="tools"><button class="btn sm primary" type="button" data-old="yes">${esc(t('Yes, add it to my account'))}</button><button class="btn sm quiet" type="button" data-old="no">${esc(t('Not mine'))}</button></div>` : '';
+}
+$('data-old').addEventListener('click', async e => {
+  const a = e.target.closest('[data-old]')?.dataset.old; if (!a) return;
+  if (a === 'no') Own.refuse(owner);
+  else if (await Own.claim(owner)) { extractor = comparer = null; $('extract').replaceWith($('extract').cloneNode(false)); $('cp-host').replaceWith($('cp-host').cloneNode(false)); }
+  else if (Own.unowned(owner)) { toast(t('Your My Data already has a table. Download it or save it to your account and clear it, then add this one.')); return; }
+  showData();
+});
 // The analyses saved to the account, and the table of one as a sheet, without opening it.
 async function savedAnalyses() {
   if (!accountsOn() || !accountKit.user()) return null;
@@ -322,10 +352,10 @@ async function savedAnalyses() {
 }
 // The Extraction Comparison page (compare-page.js). The agreed table can take the place of the extraction table.
 function showCompare() {
+  const host = $('cp-host'), store = Own.compareStore(owner);
   comparer ??= import('./compare-page.js').then(m => m.initCompare({
-    host: $('cp-host'), t, toast, at: TABLE_AT, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null, analyses: savedAnalyses,
-    account: accountsOn() ? { when: accountKit.when, signIn: then => accountKit.needUser(t('Sign in to choose from the tables saved to your account.'), then).then(ok => { if (ok) then(); }) } : null,
-    store: { read: () => JSON.parse(localStorage.getItem('pooled.compare')), write: s => localStorage.setItem('pooled.compare', JSON.stringify(s)) },
+    host, store, t, toast, at: TABLE_AT, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x && !signedOut()) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null, analyses: savedAnalyses,
+    account: accountsOn() ? { when: accountKit.when, signIn: i => accountKit.needUser(t(i === undefined ? 'Sign in or create a free account to open this table in My Data.' : 'Sign in to choose from the tables saved to your account.'), () => { if (i !== undefined) comparer?.then(x => x?.choose(i)); }) } : null,
   })).catch(() => { comparer = null; $('cp-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   comparer.then(x => x?.show());
 }
@@ -343,7 +373,7 @@ if (document.readyState === 'complete') whenIdle(); else addEventListener('load'
 // The site in two tabs: each takes over what the other saved, or its next save would undo it. Coming back to a tab checks again,
 // because a sleeping tab can miss the message.
 const otherTab = () => extractor?.then(x => x?.sync());
-addEventListener('storage', e => { if (e.key === 'pooled.extract') otherTab(); if (e.key === 'pooled.projects') project?.then(x => x?.relink()); });
+addEventListener('storage', e => { if (Own.isTable(e.key)) otherTab(); if (e.key === 'pooled.projects') project?.then(x => x?.relink()); });
 for (const e of ['focus', 'pageshow']) addEventListener(e, otherTab); document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); });
 onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); comparer?.then(x => x?.redraw()); project?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
@@ -861,6 +891,7 @@ function paintCloud(state) {
 }
 $('b-cloud').addEventListener('click', () => saveToAccount(false));
 $('cloud-state').addEventListener('click', e => { if (e.target.id === 'b-cloud-new') saveToAccount(true); });
+if (accountsOn()) Own.settle().catch(() => {});
 initAccount({
   toast, onLang: fn => onLang.push(fn),
   analysis: analysisFile,
@@ -877,7 +908,7 @@ initAccount({
   whenExact: fn => exactWaiters.push(fn),
   scn: () => st.scn,
   paintCloud,
-  accountChanged: () => { project?.then(x => x?.signedOut()); if (location.hash === '#data') saved(x => x.renderList()); },
+  accountChanged: switchOwner, deleted: uid => { Own.forget(uid).catch(() => {}); },
   // Fails when the code for it could not load, so that the account is not deleted without its pictures.
   beforeDelete: async () => { let ran = false; const any = await saved(x => { ran = true; return x.wipe(); }); if (!ran) throw new Error('not loaded'); return any; },
 });
@@ -1628,7 +1659,7 @@ function paintToolTours() {
 // The guides in the footer are pages of their own (tools/guides), one set for each language.
 const paintGuides = () => document.querySelectorAll('#foot-guides a').forEach(a => a.setAttribute('href', (getLang() === 'en' ? '' : `${getLang()}/`) + a.getAttribute('href').replace(/^(tr|ar)\//, '')));
 onLang.push(paintGuides); paintGuides();
-onLang.push(paintToolTours, showNavLink);   // and route(), whenever another page opens
+onLang.push(paintToolTours, showNavLink, () => { if (!document.querySelector('[data-view=data]').hidden) showData(); });   // and route(), whenever another page opens
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({
   t, esc, selectTab: k => selectTab(k),

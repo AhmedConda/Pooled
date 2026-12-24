@@ -381,9 +381,9 @@ en: Keep my account
 tr: Hesabımı koru
 ar: الإبقاء على حسابي
 
-en: This permanently deletes your account and every analysis and project saved in it. It cannot be undone.
-tr: Bu işlem hesabınızı ve içine kaydedilmiş tüm analizleri ve projeleri kalıcı olarak siler. Geri alınamaz.
-ar: سيؤدي هذا إلى حذف حسابك وكل ما حُفظ فيه من تحليلات ومشاريع نهائيًا. لا يمكن التراجع عن ذلك.
+en: This permanently deletes your account and every analysis and project saved in it, and its data in this browser. It cannot be undone.
+tr: Bu işlem hesabınızı, içine kaydedilmiş tüm analizleri ve projeleri ve hesabın bu tarayıcıdaki verilerini kalıcı olarak siler. Geri alınamaz.
+ar: سيؤدي هذا إلى حذف حسابك وكل ما حُفظ فيه من تحليلات ومشاريع، وبياناته في هذا المتصفح، نهائيًا. لا يمكن التراجع عن ذلك.
 
 en: Your account and everything saved in it are deleted.
 tr: Hesabınız ve içine kaydedilen her şey silindi.
@@ -409,9 +409,9 @@ en: With an account
 tr: Hesapla
 ar: مع حساب
 
-en: We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser.
-tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve projeleri ve planınızı saklarız. Kaydetmedikleriniz yalnızca tarayıcınızda kalır.
-ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات والمشاريع التي تختار حفظها في حسابك، وخطتك. أما ما لا تحفظه فيبقى في متصفحك فقط.
+en: We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser, where each account has its own My Data.
+tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve projeleri ve planınızı saklarız. Kaydetmedikleriniz yalnızca tarayıcınızda kalır; orada her hesabın kendi Verilerim sayfası vardır.
+ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات والمشاريع التي تختار حفظها في حسابك، وخطتك. أما ما لا تحفظه فيبقى في متصفحك فقط، حيث لكل حساب بياناته الخاصة في صفحة بياناتي.
 
 en: Accounts, saved analyses and projects are held by Supabase, our database provider. The database only lets you read, change or delete your own; nobody else signed in to Pooled can see them.
 tr: Hesaplar, kayıtlı analizler ve projeler, veritabanı sağlayıcımız Supabase’de tutulur. Veritabanı yalnızca kendi kayıtlarınızı okumanıza, değiştirmenize veya silmenize izin verir; Pooled’a giriş yapmış başka hiç kimse onları göremez.
@@ -441,9 +441,9 @@ en: Deleting your data
 tr: Verilerinizi silmek
 ar: حذف بياناتك
 
-en: Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.
-tr: Kayıtlı herhangi bir analizi Analizlerim’den, kayıtlı herhangi bir projeyi Verilerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız ve içine kaydedilen her şey bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Verilerim’i yeniden açtığınızda kaldırılırlar.
-ar: احذف أي تحليل محفوظ من تحليلاتي وأي مشروع محفوظ من بياناتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه دفعة واحدة ولا يمكن استعادته. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك بياناتي مجددًا، بعد يوم أو أكثر من حفظها.
+en: Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account, everything saved in it and its data in the browser you use are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.
+tr: Kayıtlı herhangi bir analizi Analizlerim’den, kayıtlı herhangi bir projeyi Verilerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız, içine kaydedilen her şey ve hesabın kullandığınız tarayıcıdaki verileri bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Verilerim’i yeniden açtığınızda kaldırılırlar.
+ar: احذف أي تحليل محفوظ من تحليلاتي وأي مشروع محفوظ من بياناتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه وبياناته في المتصفح الذي تستخدمه دفعة واحدة ولا يمكن استعادتها. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك بياناتي مجددًا، بعد يوم أو أكثر من حفظها.
 
 en: Questions
 tr: Sorular

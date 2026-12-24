@@ -17,6 +17,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (fn, ms = 15000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(50)) { const v = fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
 const kept = { ...localStorage };
 localStorage.clear(); localStorage.setItem('pooled.lang', 'en');
+// My Data has a tour only for someone signed in: a made-up session.
+const ME = '11111111-1111-4111-8111-111111111111', TABLE = `pooled.extract.${ME}`;
+localStorage.setItem('pooled.auth', JSON.stringify({ access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36e5, user: { id: ME, email: 'ada@example.com', app_metadata: { provider: 'email', providers: ['email'] } } }));
 let frame, D;
 const open = async () => {
   frame?.remove(); frame = document.createElement('iframe'); frame.src = `../index.html?t=${Date.now()}#analyze`; document.getElementById('host').append(frame);
@@ -84,7 +87,7 @@ await step('beside a tool', async () => {
 // Convert: your own table is open, and each tour is played to its end on its own copy.
 await step('the Convert tours', async () => {
   const W = frame.contentWindow, mine = JSON.stringify({ p: { ...(await import('../assets/extract.js')).empty(), studies: [{ name: 'Mine 2020', info: {} }], fields: ['Country'] }, at: {} }), lost = [], got = {};
-  localStorage.setItem('pooled.extract', mine); const figures = async () => { const m = await import('../assets/graph-store.js'); return [(await m.figureStore().list()).length, (await m.figureStore('pooled-papers').list()).length]; }, stored = await figures();
+  localStorage.setItem(TABLE, mine); const figures = async () => { const m = await import('../assets/graph-store.js'); return [(await m.figureStore().list()).length, (await m.figureStore('pooled-papers').list()).length]; }, stored = await figures();
   const all = s => [...D.querySelectorAll(`#practice ${s}`)].filter(e => e.getClientRects().length), text = s => all(s).map(e => e.textContent.trim());
   const LOOK = {
     calculator: () => text('.cv-out').some(x => x.includes('3.09598')), extract: () => all('.ex-it').length,
@@ -104,7 +107,7 @@ await step('the Convert tours', async () => {
   }
   check('every step lights something up', lost, []); check('the calculator shows its sample', got.calculator, true);
   check('the graph gives the two groups', got.graph, ['Beat the Blues 22 11', 'Usual care 24 8']); check('the curves give the hazard ratio', /^HR 0\.(69|70)/.test(got.curves), true); check('both differences are settled', got.compare, '2 of 2 settled');
-  await wait(500); check('your table is untouched', JSON.parse(localStorage.getItem('pooled.extract')).p.studies.map(s => s.name), ['Mine 2020']); check('and so are your figures and papers', await figures(), stored);
+  await wait(500); check('your table is untouched', JSON.parse(localStorage.getItem(TABLE)).p.studies.map(s => s.name), ['Mine 2020']); check('and so are your figures and papers', await figures(), stored);
   check('nothing else is saved', Object.keys(localStorage).filter(k => /convert|compare/.test(k)), []);
   W.location.hash = 'data'; await wait(300); $('#tours-data [data-tour="extract"]').click(); await wait(600); W.location.hash = 'learn'; await wait(200); check('leaving the page ends it', [$('.tour').hidden, $('#practice').hidden], [true, true]);
 });

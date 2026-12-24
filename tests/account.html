@@ -26,8 +26,8 @@ const send = async (email, pass) => { $('auth-email').value = email; if (pass) $
 
 await step('the menu without an account', async () => {
   const items = () => [...D.querySelectorAll('#acct-menu [role=menuitem]')].filter(x => x.offsetParent).map(x => x.textContent.trim()), key = k => D.activeElement.dispatchEvent(new W.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-  $('b-acct').click(); await until(() => D.activeElement?.closest('#acct-menu')); check('sign in, and My Data', [items(), text('acct-email')], [['Sign in or create an account', 'My Data'], '']); key('ArrowDown'); check('the arrows go through both', D.activeElement.textContent.trim(), 'My Data'); key('ArrowDown'); check('and round', D.activeElement.textContent.trim(), 'Sign in or create an account');
-  key('Escape'); check('Escape closes it', [$('b-acct').getAttribute('aria-expanded'), D.activeElement.id], ['false', 'b-acct']); $('b-acct').click(); D.querySelector('#acct-menu [href="#data"]').click(); await until(() => !D.querySelector('[data-view=data]').hidden); check('My Data opens without an account, and the menu closes', [W.location.hash, $('b-acct').getAttribute('aria-expanded')], ['#data', 'false']); W.location.hash = 'library'; await wait(100);
+  $('b-acct').click(); await until(() => D.activeElement?.closest('#acct-menu')); check('only sign in, not My Data', [items(), text('acct-email')], [['Sign in or create an account'], '']);
+  key('Escape'); check('Escape closes it', [$('b-acct').getAttribute('aria-expanded'), D.activeElement.id], ['false', 'b-acct']);
 });
 await step('creating an account', async () => {
   $('b-acct').click(); D.querySelector('[data-act="signin"]').click(); await until(() => $('dlg-auth').open); D.querySelector('#auth-tabs [data-m="signup"]').click();

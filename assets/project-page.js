@@ -165,6 +165,6 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
     // Everything asked for so far is done.
     async idle() { do { await queue; await new Promise(r => setTimeout(r, 5)); } while (timer || busy); await queue; },
     // Before an account is deleted: its pictures, which the database cannot remove by itself. It waits for a save that is under way.
-    wipe: () => run(async () => (await cloud()).wipe()), signedOut() { shown = null; swept = ''; newer = null; refresh(); if (!me()) list.innerHTML = ''; },
+    wipe: () => run(async () => (await cloud()).wipe()), switched() { shown = null; swept = ''; newer = null; looked = 0; bar.hidden = true; bar.innerHTML = drawn = ''; list.innerHTML = ''; if (me()) refresh(); },
   };
 }

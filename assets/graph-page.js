@@ -44,7 +44,7 @@ const glass = () => { let g = null; try { g = JSON.parse(localStorage.getItem(GL
 const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 
 // host: the element to fill. t: translate. toast: a short message. openTable(): go to the extraction table. save(name, data, type): download a file.
-// copy(text): put text on the clipboard. store: { list, get, put, remove } keeps the figures. table: { read, take } is the extraction table (both async).
+// copy(text): put text on the clipboard. store: { list, get, put, remove } keeps the figures. table: { read, take } is the extraction table (both async); take gives false when nothing was added, because someone has to sign in first.
 // own: where the values of someone's own curves are kept (own-page.js). words(canvas, y): the words printed below y (at-risk.js, readWords); without it the numbers at risk are only typed.
 export function initGraph({ host, t, note = () => '', toast, openTable, save, store, table, copy, own = ownStore(), words: ocr = null }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
@@ -358,7 +358,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     if (miss.length) return $(`[data-s="${miss[0]}"]`).focus(); if (G.twice(f).length) return $('.gr-twice')?.scrollIntoView({ block: 'center' });
     const rows = G.rows(f, t); if (!rows.length) return toast(t('There is no finished reading to add yet.'));
     const src = Object.fromEntries(['place', 'page'].filter(k => f.to[k].trim()).map(k => [k, f.to[k].trim()])); later(); await flush();
-    await table.take({ study: f.to.study.trim(), outcome: f.to.outcome.trim(), rows: rows.map(r => ({ ...r, src: { ...r.src, ...src, fig: id } })) }); kept = await table.read(); sent = true; over(); toast(t('Added to the extraction table.'));
+    if (await table.take({ study: f.to.study.trim(), outcome: f.to.outcome.trim(), rows: rows.map(r => ({ ...r, src: { ...r.src, ...src, fig: id } })) }) === false) return; kept = await table.read(); sent = true; over(); toast(t('Added to the extraction table.'));
   }
 
   // ---- the magnifier
@@ -493,6 +493,8 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     async add(file, from) { await read(file); if (f && from) { f.to.page = from; f.sheet = true; later(); } },
     // For project-page.js: write what is waiting, and put the open figure away.
     async flush() { yours?.flush(); await flush(); }, async close() { await flush(); if (!f) return; f = null; id = null; if (here()) await start(); },
+    // Someone signed out: nothing of theirs stays on the page.
+    async clear() { yours?.flush(); await flush(); f = id = kept = null; list = []; alone = false; host.innerHTML = ''; if (here()) await start(); },
   };
 }
 // Where 0 and 30 lie on the axis of the example (tools/graph/figures.R): depression scores in the Beat the Blues trial.

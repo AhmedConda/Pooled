@@ -1,0 +1,40 @@
+# Each account has its own My Data (assets/owner.js)
+en: Sign in to use My Data
+tr: Verilerim’i kullanmak için giriş yapın
+ar: سجّل الدخول لاستخدام بياناتي
+
+en: Each account has its own My Data, and nobody else who uses this browser sees it on Pooled.
+tr: Her hesabın kendi Verilerim sayfası vardır ve bu tarayıcıyı kullanan başka hiç kimse onu Pooled’da görmez.
+ar: لكل حساب صفحة بياناتي خاصة به، ولا يراها على Pooled أي شخص آخر يستخدم هذا المتصفح.
+
+en: The table already in this browser is kept. Sign in and Pooled asks whether it is yours.
+tr: Bu tarayıcıda zaten bulunan tablo saklanıyor. Giriş yaptığınızda Pooled bu tablonun sizin olup olmadığını sorar.
+ar: الجدول الموجود في هذا المتصفح محفوظ. سجّل الدخول وسيسألك Pooled إن كان لك.
+
+en: Is this yours? A table with 1 study was made in this browser before each account had its own My Data.
+tr: Bu sizin mi? Her hesabın kendi Verilerim sayfası olmadan önce bu tarayıcıda 1 çalışmalık bir tablo oluşturulmuş.
+ar: هل هذا لك؟ أُنشئ في هذا المتصفح جدول فيه دراسة واحدة قبل أن يصبح لكل حساب صفحة بياناتي خاصة به.
+
+en: Is this yours? A table with {n} studies was made in this browser before each account had its own My Data.
+tr: Bu sizin mi? Her hesabın kendi Verilerim sayfası olmadan önce bu tarayıcıda {n} çalışmalık bir tablo oluşturulmuş.
+ar: هل هذا لك؟ أُنشئ في هذا المتصفح جدول (عدد دراساته: {n}) قبل أن يصبح لكل حساب صفحة بياناتي خاصة به.
+
+en: Yes, add it to my account
+tr: Evet, hesabıma ekle
+ar: نعم، أضفه إلى حسابي
+
+en: Not mine
+tr: Benim değil
+ar: ليس لي
+
+en: Your My Data already has a table. Download it or save it to your account and clear it, then add this one.
+tr: Verilerim sayfanızda zaten bir tablo var. Onu indirin veya hesabınıza kaydedip temizleyin, sonra bunu ekleyin.
+ar: يوجد جدول بالفعل في بياناتي لديك. نزّله أو احفظه في حسابك ثم امسحه، وبعدها أضف هذا الجدول.
+
+en: Sign in or create a free account to add this to My Data. The figure stays open here.
+tr: Bunu Verilerim’e eklemek için giriş yapın veya ücretsiz bir hesap oluşturun. Şekil burada açık kalır.
+ar: سجّل الدخول أو أنشئ حسابًا مجانيًا لإضافة هذا إلى بياناتي. يبقى الشكل مفتوحًا هنا.
+
+en: Sign in or create a free account to open this table in My Data.
+tr: Bu tabloyu Verilerim’de açmak için giriş yapın veya ücretsiz bir hesap oluşturun.
+ar: سجّل الدخول أو أنشئ حسابًا مجانيًا لفتح هذا الجدول في بياناتي.

@@ -3,6 +3,7 @@
 // Saved analyses are the same document as a .pooled.json file, stored as one row per analysis.
 import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_SIGN_IN } from './config.js';
 import { t, getLang } from './i18n.js';
+import { colorOf } from './owner.js';
 
 // Supabase's own file (dist/umd/supabase.js in the npm package), unchanged. Kept on this site: it holds each person's session.
 const SDK = new URL('./vendor/supabase-js-2.120.1.js', import.meta.url).href;
@@ -61,18 +62,20 @@ function mapUser(u) {
   const providers = Array.isArray(m.providers) && m.providers.length ? m.providers : [m.provider || 'email'];
   return { id: u.id, email: u.email || '', provider: m.provider || 'email', hasPassword: providers.includes('email') };
 }
-const fromSession = s => mapUser(s?.user);
+// Offline, Supabase may give no session although this device still has one: the person stays signed in. It removes the stored one when they are not.
+const fromSession = s => mapUser(s?.user) || storedUser();
 
 function onAuth(ev, session) {
   const was = user?.id;
   user = fromSession(session);
+  paint();   // first, so that what waited for the sign-in finds the page ready for this account
   if (ev === 'PASSWORD_RECOVERY') { openAuth('newpass'); }
+  if (user && ev === 'SIGNED_IN' && $('dlg-auth').open && mode !== 'newpass') {
+    closeAuth();
+    host.toast(t('Signed in as {email}', { email: user.email }));
+  }
   if (user && user.id !== was) {
     loadPlan();
-    if (ev === 'SIGNED_IN' && $('dlg-auth').open && mode !== 'newpass') {
-      closeAuth();
-      host.toast(t('Signed in as {email}', { email: user.email }));
-    }
     if (pending) { const p = pending; pending = null; p(); }
     refreshPages();
   }
@@ -115,10 +118,10 @@ function paint() {
   const btn = $('b-acct');
   wrap.classList.toggle('in', Boolean(user));
   wrap.querySelector('.acct-in-t').textContent = t('Account');
-  for (const el of wrap.querySelectorAll('[data-for]')) el.hidden = (el.dataset.for === 'in') !== Boolean(user);
+  for (const el of document.querySelectorAll('[data-for]')) el.hidden = (el.dataset.for === 'in') !== Boolean(user);
   if (user) {
     const ch = (user.email || '?').trim()[0]?.toLocaleUpperCase() || '?';
-    $('acct-av').textContent = ch;
+    $('acct-av').textContent = ch; $('acct-av').dataset.color = colorOf(user.id);
     btn.setAttribute('aria-label', t('Account: {email}', { email: user.email }));
     btn.title = user.email;
     $('acct-email').textContent = user.email;
@@ -127,6 +130,7 @@ function paint() {
   } else {
     btn.setAttribute('aria-label', t('Account'));
     btn.title = t('Account');
+    $('acct-email').textContent = '';
   }
   host.paintCloud?.();
   if (user?.id !== told) { told = user?.id; host.accountChanged?.(); }
@@ -403,6 +407,14 @@ const when = iso => {
   } catch { return d.toISOString().slice(0, 10); }
 };
 
+// My Data without an account. waiting: a table from before accounts had their own is still in this browser.
+export const dataGate = waiting => `<div class="lib-gate">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 10h34v28H7zM7 19h34M7 28h34M19 19v19"/></svg>
+      <h2>${esc(t('Sign in to use My Data'))}</h2>
+      <p>${esc(t('Each account has its own My Data, and nobody else who uses this browser sees it on Pooled.'))}${waiting ? ` ${esc(t('The table already in this browser is kept. Sign in and Pooled asks whether it is yours.'))}` : ''}</p>
+      <div class="cta"><button class="btn primary" type="button" data-auth="signin">${esc(t('Sign in'))}</button><button class="btn ghost" type="button" data-auth="signup">${esc(t('Create a free account'))}</button></div>
+    </div>`;
+
 let query = '';
 export async function renderLibrary() {
   const root = $('lib-root'); if (!root) return;
@@ -567,7 +579,7 @@ async function deleteRow(id) {
 
 async function deleteAccount() {
   const d = $('dlg-del');
-  $('del-n').textContent = t('This permanently deletes your account and every analysis and project saved in it. It cannot be undone.');
+  $('del-n').textContent = t('This permanently deletes your account and every analysis and project saved in it, and its data in this browser. It cannot be undone.');
   d.showModal();
   const ok = await new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
   if (!ok) return;
@@ -575,19 +587,19 @@ async function deleteAccount() {
   // The pictures of saved projects first: the database cannot remove them by itself, and nobody could once the account is gone.
   try { wiped = await host.beforeDelete(); } catch { host.toast(t('Your account was not deleted, because the pictures in its projects could not all be removed. Check your connection, then try again.'), again); return; }
   try {
-    const c = await client();
+    const c = await client(), gone = user.id;
     const { error } = await c.rpc('delete_my_account');
     if (error) throw error;
     await c.auth.signOut({ scope: 'local' }).catch(() => {});
     try { localStorage.removeItem(STORE); } catch { /* fine */ }
     user = null; list = null; plan = 'free'; host.clearLinks?.();
-    paint(); renderLibrary(); renderProfile();
+    paint(); host.deleted(gone); renderLibrary(); renderProfile();
     host.toast(t('Your account and everything saved in it are deleted.'));
   } catch (err) { if (wiped) host.toast(t('The pictures in your projects were removed, but deleting your account did not finish. Try again.'), again); else host.toast(explain(err)); }
 }
 
 function librarySetup() {
-  for (const sec of document.querySelectorAll('[data-view=library],[data-view=profile]')) sec.addEventListener('click', e => {
+  for (const sec of document.querySelectorAll('[data-view=library],[data-view=profile],[data-view=data]')) sec.addEventListener('click', e => {
     const au = e.target.closest('[data-auth]');
     if (au) { openAuth(au.dataset.auth); return; }
     const b = e.target.closest('[data-lib]'); if (!b) return;

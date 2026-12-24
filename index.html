@@ -108,7 +108,7 @@ translateHome();
         </div>
         <button class="acct-it" role="menuitem" type="button" data-act="signin" data-for="out" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Sign in or create an account</button>
         <a class="acct-it" role="menuitem" href="#profile" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Profile</a>
-        <a class="acct-it" role="menuitem" href="#data" data-nav="data" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM3 8h14M3 12h14M8 8v8"/></svg>My Data</a>
+        <a class="acct-it" role="menuitem" href="#data" data-nav="data" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM3 8h14M3 12h14M8 8v8"/></svg>My Data</a>
         <a class="acct-it" role="menuitem" href="#library" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M8 10h5M8 13h5"/></svg>My analyses</a>
         <a class="acct-it" role="menuitem" href="#privacy" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/></svg>Privacy</a>
         <button class="acct-it" role="menuitem" type="button" data-act="signout" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6.5L15.5 10 12 13.5M15.5 10H8"/></svg>Sign out</button>
@@ -431,10 +431,14 @@ translateHome();
   <div class="band cv-band">
     <h1 id="mydata-h">My Data</h1>
     <p class="lede">One table for all your studies: their details, their results and where each number came from. Graph Reader can add to it.</p>
-    <p class="cv-tours" id="tours-data" data-no-i18n></p>
-    <div class="pj-bar" id="project" data-no-i18n hidden></div>
-    <div id="extract" data-no-i18n></div>
-    <div class="lib-projects" id="lib-projects" data-no-i18n aria-live="polite"></div>
+    <div id="data-gate" data-no-i18n hidden></div>
+    <div id="data-in">
+      <p class="cv-tours" id="tours-data" data-no-i18n></p>
+      <div class="pj-bar" id="data-old" data-no-i18n hidden></div>
+      <div class="pj-bar" id="project" data-no-i18n hidden></div>
+      <div id="extract" data-no-i18n></div>
+      <div class="lib-projects" id="lib-projects" data-no-i18n aria-live="polite"></div>
+    </div>
   </div>
 </section>
 
@@ -840,7 +844,7 @@ translateHome();
       <p>The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it. Papers you open on the Convert page also stay on this device, until you remove them there. So do figures, unless you save a project to your account.</p>
 
       <h2>With an account</h2>
-      <p>We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser.</p>
+      <p>We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser, where each account has its own My Data.</p>
       <p>A project holds your extraction table and the pictures of its figures. It never holds the papers, only the page and place of each number. From a figure you read on a page of a paper, only the part around the graph is saved.</p>
       <p>Accounts, saved analyses and projects are held by Supabase, our database provider. The database only lets you read, change or delete your own; nobody else signed in to Pooled can see them.</p>
       <p>If you sign in with Google, Google tells us your email address and name. We do not get your Google password or access to anything else in your Google account.</p>
@@ -852,7 +856,7 @@ translateHome();
       <p>Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code (including Tesseract.js, when you read survival curves) from jsDelivr and the R-universe/webR repositories. They do not see your data.</p>
 
       <h2>Deleting your data</h2>
-      <p>Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.</p>
+      <p>Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account, everything saved in it and its data in the browser you use are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.</p>
 
       <h2>Questions</h2>
       <p>Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, or open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>, which anyone can read.</p>
@@ -866,7 +870,7 @@ translateHome();
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data">My Data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data" data-for="in">My Data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
     <nav class="foot-guides" id="foot-guides" aria-label="Guides"><a href="hazard-ratio-from-kaplan-meier-curve/">Hazard ratio from a survival curve</a><a href="median-iqr-to-mean-sd/">Median to mean and SD</a><a href="forest-plot-maker/">Forest plot maker</a><a href="network-meta-analysis/">Network meta-analysis online</a></nav>
   </div>
 </footer>

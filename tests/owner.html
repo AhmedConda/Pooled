@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Whose data checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}iframe{width:1200px;height:900px;border:1px solid #ddd}</style></head>
+<body><h1>Whose data checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Several people use Pooled in one browser: each sees only their own My Data, figures and comparison, and someone signed out sees none.
+// The account service is never reached: this page answers in its place. window.pageResult holds the outcome.
+import * as Own from '../assets/owner.js';
+import { figureStore } from '../assets/graph-store.js';
+import { empty } from '../assets/extract.js';
+import { empty as noFigure } from '../assets/graph.js';
+let pass = 0; const fails = [];
+const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message}`, 'no crash'); } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 4000) => { for (const t0 = Date.now(); Date.now() - t0 < ms; await wait(40)) { const v = await fn(); if (v) return v; } throw new Error(`waited too long for ${fn}`); };
+const kept = { ...localStorage }; localStorage.clear();
+const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333', WHO = { 'ada@example.com': A, 'ben@example.com': B, 'cem@example.com': C };
+const table = (name, key) => ({ p: { ...empty(), ...(key ? { key } : {}), studies: [{ name, info: {} }] }, at: {} }), get = k => JSON.parse(localStorage.getItem(k)), set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const session = email => ({ access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36e5, user: { id: WHO[email], aud: 'authenticated', email, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {} } });
+const everyone = figureStore(), of = uid => figureStore(undefined, () => uid), FIGS = ['own-1', 'own-2', 'own-3', 'own-4'], tidy = async () => { for (const id of FIGS) await everyone.remove(id); };
+const figure = (id, more = {}) => ({ id, name: id, changed: 1, image: new Blob(['x'], { type: 'image/png' }), f: { ...noFigure(), name: id }, ...more }), names = async s => (await s.list()).map(r => r.id).filter(x => FIGS.includes(x)).sort();
+await tidy();
+
+await step('figures', async () => {
+  await of(A).put(figure('own-1')); await of('').put(figure('own-2'));
+  check('its owner sees a figure, and one made signed out', await names(of(A)), ['own-1', 'own-2']); check('another account does not', await names(of(B)), ['own-2']); check('nor does someone signed out', await names(of('')), ['own-2']);
+  check('nor by its address', [!!await of(A).get('own-1'), !!await of(B).get('own-1'), !!await of('').get('own-1')], [true, false, false]);
+  check('only the account’s own go into its projects', [(await of(A).all()).map(r => r.id), (await of(B).all()).map(r => r.id)], [['own-1'], []]);
+  await of(B).put({ id: 'own-2', name: 'changed' }); check('a figure an account changes becomes its own', [await names(of(A)), await names(of(B)), await names(of(''))], [['own-1'], ['own-2'], []]);
+  await of('').put({ id: 'own-1', name: 'late' }); check('and stays so, even when the save comes after signing out', await names(of('')), []); await tidy();
+});
+await step('data from before, saved to an account', async () => {
+  localStorage.clear(); set('pooled.projects', { p1: { user: B } }); set('pooled.extract', table('Ben 2020', 'p1')); set('pooled.compare', { sides: [{ title: 'x', table: {} }, null] }); await everyone.put(figure('own-3', { project: 'p1' })); await Own.settle();
+  check('it goes to that account', [get(`pooled.extract.${B}`).p.studies[0].name, localStorage.getItem('pooled.extract'), Own.hasUnowned()], ['Ben 2020', null, false]); check('with the comparison that has a copy of it', [!!get(`pooled.compare.${B}`), localStorage.getItem('pooled.compare')], [true, null]);
+  check('and its figure', [await names(of(B)), await names(of(''))], [['own-3'], []]); await tidy();
+});
+await step('data from before, saved nowhere', async () => {
+  localStorage.clear(); set('pooled.extract', table('Nobody 2019')); set('pooled.compare', { sides: [{ title: 'x', table: {} }, null] }); await everyone.put(figure('own-4')); await Own.settle();
+  check('it is given to nobody', [Own.hasUnowned(), !!Own.unowned(A), !!Own.unowned(B), Own.tableStore(A).read(), localStorage.getItem('pooled.compare')], [true, true, true, null, null]);
+  Own.refuse(A); check('someone who says it is not theirs is not asked again, others are', [!!Own.unowned(A), !!Own.unowned(B)], [false, true]);
+  set(`pooled.extract.${B}`, table('Ben 2020')); check('it never replaces a table', [await Own.claim(B), Own.tableStore(B).read().p.studies[0].name, Own.hasUnowned()], [false, 'Ben 2020', true]);
+  set(`pooled.extract.${B}`, { p: empty(), at: {} }); check('whoever says yes gets it', [await Own.claim(B), Own.tableStore(B).read().p.studies[0].name, Own.hasUnowned(), Own.unowned(C)], [true, 'Nobody 2019', false, null]); check('with its figures and comparison', [await names(of(B)), await names(of(A)), !!Own.compareStore(B).read()], [['own-4'], [], true]);
+  await Own.forget(B); check('deleting the account removes them from this browser', [Own.tableStore(B).read(), Own.compareStore(B).read(), await names(of(B))], [null, null, []]); await tidy();
+});
+await step('the colors', async () => {
+  localStorage.clear(); const l = Object.values(WHO).map(Own.colorOf); check('three accounts, three colors', new Set(l).size, 3); check('the same every time', Object.values(WHO).map(Own.colorOf), l);
+  const more = [...Array(5)].map((_, i) => Own.colorOf(`more-${i}`)); check('eight accounts, eight colors', new Set([...l, ...more]).size, 8); check('the ninth still gets one', Own.colorOf('ninth') >= 0 && Own.colorOf('ninth') < 8, true);
+});
+
+// The whole page, with people signing in and out.
+let frame, W, D; const $ = s => D.querySelector(s), $$ = s => [...D.querySelectorAll(s)], seen = e => !!e?.getClientRects().length;
+async function open(hash) {
+  frame?.remove(); frame = document.createElement('iframe'); frame.src = `../index.html?lang=en&t=${Date.now()}${hash}`; document.getElementById('host').append(frame);
+  await until(() => frame.contentDocument?.querySelector('#b-acct') && !frame.contentDocument.querySelector('#acct').hidden); W = frame.contentWindow; D = frame.contentDocument; const real = W.fetch;
+  W.fetch = async (url, o = {}) => {
+    const u = new URL(url?.url ?? url, W.location.href); if (!u.hostname.endsWith('.supabase.co')) return real.call(W, url, o); const say = x => new W.Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+    return say(u.pathname.endsWith('/token') ? session(JSON.parse(o.body).email) : u.pathname.includes('/rest/') ? [] : {});
+  };
+}
+async function signIn(email, from) {
+  if (from) from.click(); else { $('#b-acct').click(); $('[data-act="signin"]').click(); } await until(() => $('#dlg-auth').open);
+  $('#auth-email').value = email; $('#auth-pass').value = 'long-enough-1'; $('#auth-go').click(); await until(() => !$('#dlg-auth').open && $('#acct').classList.contains('in')).catch(e => { throw new Error(`${e.message} ${email}: ${$('#auth-err').textContent} ${$('#auth-err').hidden} ${$('#dlg-auth').open} ${$('#dlg-auth').dataset.mode} ${$('#acct').className} ${$('#auth-go').disabled}`); });
+}
+const signOut = async () => { $('#b-acct').click(); $('[data-act="signout"]').click(); await until(() => !$('#acct').classList.contains('in')); }, page = () => $('[data-view="data"]').innerText, gate = () => seen($('#data-gate .lib-gate'));
+await step('signed out', async () => {
+  localStorage.clear(); set('pooled.extract', table('Nobody 2019')); await open('#data'); await until(gate);
+  check('My Data is not in the menu or the footer', [$('#acct-menu [href="#data"]').hidden, seen($('.foot a[href="#data"]'))], [true, false]); check('its address asks to sign in, and shows no study', [/Sign in to use My Data/.test(page()), seen($('#data-in')), /Nobody 2019/.test(D.body.textContent)], [true, false, false]);
+  check('it says the table here is kept', /already in this browser is kept/.test(page()), true);
+});
+const colors = [], circle = () => W.getComputedStyle($('#acct-av')).backgroundColor;
+await step('one person after another', async () => {
+  await signIn('ada@example.com', $('#data-gate [data-auth="signin"]')); await until(() => seen($('#extract .ex'))); colors.push(circle()); check('signing in opens My Data there', [gate(), seen($('#acct-menu [href="#data"]')) || !$('#acct-menu [href="#data"]').hidden, seen($('.foot a[href="#data"]'))], [false, true, true]);
+  check('the old table is offered without its contents', [/A table with 1 study/.test($('#data-old').innerText), /Nobody 2019/.test(D.body.textContent)], [true, false]); $('[data-old="no"]').click(); await until(() => !seen($('#data-old')));
+  $('#extract [data-act="example"]').click(); await until(() => $('.ex-it')); const n = get(`pooled.extract.${A}`).p.studies.length; check('what Ada adds is Ada’s', [n > 0, get('pooled.extract').p.studies.length], [true, 1]); const study = get(`pooled.extract.${A}`).p.studies[0].name;
+  await signOut(); await until(gate); check('signing out hides it at once', [seen($('#data-in')), $('#extract').textContent.includes(study), $$('.ex-it').length], [false, false, 0]);
+  await signIn('ben@example.com'); await until(() => seen($('#extract .ex'))); colors.push(circle()); check('Ben starts with an empty My Data, and no Undo leads to Ada’s', [$$('.ex-it').length, seen($('#extract [data-act="undo"]:enabled')), page().includes(study)], [0, false, false]);
+  $('[data-old="yes"]').click(); await until(() => /Nobody 2019|1 study/.test($('#extract').innerText) && !seen($('#data-old'))); check('the old table is his when he says so', [get(`pooled.extract.${B}`).p.studies[0].name, localStorage.getItem('pooled.extract')], ['Nobody 2019', null]);
+  await signOut(); await signIn('cem@example.com'); await until(() => seen($('#extract .ex'))); colors.push(circle()); check('nothing is offered to the next one', [seen($('#data-old')), $$('.ex-it').length], [false, 0]);
+  await signOut(); await signIn('ada@example.com'); await until(() => $('.ex-it')); check('Ada finds everything again', get(`pooled.extract.${A}`).p.studies.length, n); check('three people, three circles, and Ada’s is the same', [new Set(colors).size, circle() === colors[0]], [3, true]);
+});
+await step('the other pages', async () => {
+  const image = await (await fetch('../assets/graph-example.png')).blob(), read = { ...noFigure(), name: 'Proudfoot', kind: 'xy', err: 'sd', y: [{ x: 90, y: 250, v: '0' }, { x: 90, y: 50, v: '10' }], groups: [{ name: 'A', n: '20' }, { name: 'B', n: '20' }], items: [{ g: 0, time: '', p: { m: { x: 120, y: 150 }, hi: { x: 120, y: 130 }, lo: { x: 120, y: 170 } } }] };
+  await of(A).put(figure('own-1')); await of('').put(figure('own-2', { image, f: read })); W.location.hash = 'graph'; const list = () => $$('#gr-host [data-id]').map(e => e.dataset.id).filter(x => FIGS.includes(x)).sort(); await until(() => list().length); check('Graph Reader lists Ada’s figures', list(), ['own-1', 'own-2']);
+  await signOut(); await until(() => list().length === 1); check('and not once she signs out', list(), ['own-2']);
+  $('#gr-host [data-id="own-2"] [data-act="open"]').click(); await until(() => $('[data-act="send"]')); for (const [k, v] of [['study', 'New 2024'], ['outcome', 'Pain']]) { const i = $(`[data-s="${k}"]`); i.value = v; i.dispatchEvent(new W.Event('input', { bubbles: true })); }
+  check('signed out, it names nobody’s studies', $$('#gr-studies option').length, 0);
+  const before = localStorage.getItem(`pooled.extract.${B}`), bens = () => localStorage.getItem(`pooled.extract.${B}`); $('[data-act="send"]').click(); await until(() => $('#dlg-auth').open); check('adding asks to sign in', /add this to My Data/.test($('#auth-why').textContent), true);
+  $('#auth-email').value = 'ben@example.com'; $('#auth-pass').value = 'long-enough-1'; $('#auth-go').click(); await until(() => $('#acct').classList.contains('in') && !$('#dlg-auth').open); check('the figure stays open, and nothing is added yet', [$('[data-s="study"]').value, bens() === before], ['New 2024', true]);
+  $('[data-act="send"]').click(); await until(() => bens() !== before); const p = get(`pooled.extract.${B}`).p, id = Object.values(p.rows[0].cells)[0].src.fig; FIGS.push(id); check('then it goes to Ben', p.studies.map(s => s.name), ['Nobody 2019', 'New 2024']);
+  check('with its figure', [!!await of(B).get(id), !!await of('').get(id)], [true, false]); await signOut(); await until(() => !$('[data-act="send"]')); check('which leaves the page with him', $('#gr-host').textContent.includes('Proudfoot'), false);
+});
+await step('Compare', async () => {
+  W.location.hash = 'compare'; await until(() => $('#cp-host .cp-sides')); $('[data-side="0"] [data-act="here"]').click(); await until(() => $('[data-act="sign-in"]')); check('signed out, no table is offered', [$$('[data-tbl]').length, /is empty/.test($('.cp-choose').innerText)], [0, false]);
+  await signIn('ada@example.com', $('[data-act="sign-in"]')); await until(() => $('[data-tbl="here"]')); check('after signing in, Ada’s table is', $$('[data-tbl]').length, 1); await until(() => $('[data-act="use-it"]:enabled')); $('[data-act="use-it"]').click(); await until(() => $('[data-side="0"] [data-title]'));
+  await signOut(); await until(() => $$('#cp-host .cp-drop').length === 2); check('it leaves with her', localStorage.getItem('pooled.compare'), null); await signIn('ada@example.com'); await until(() => $('[data-side="0"] [data-title]')); check('and comes back with her', $$('#cp-host .cp-drop').length, 1);
+});
+await step('opened again', async () => {
+  await open('#data'); await until(() => $('.ex-it')); check('still signed in, My Data is there at once', gate(), false);
+});
+
+frame?.remove(); await tidy(); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
+document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
+window.pageResult = { pass, fail: fails.length, fails }; document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+</script></body></html>

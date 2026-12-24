@@ -685,8 +685,16 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .acct-av{display:none}
 .acct.in .acct-ic,.acct.in .acct-in-t{display:none}
 .acct.in .acct-btn{padding:0 5px}
-.acct.in .acct-av{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:500 16px/1 var(--serif);box-shadow:0 0 0 2px var(--paper),0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent);transition:box-shadow .15s}
-.acct.in .acct-btn:hover .acct-av,.acct.in.open .acct-av{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--acc)}
+.acct.in .acct-av{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--av,var(--acc));color:var(--acc-ink);font:500 16px/1 var(--serif);box-shadow:0 0 0 2px var(--paper),0 0 0 3px color-mix(in srgb,var(--av,var(--acc)) 45%,transparent);transition:box-shadow .15s}
+.acct.in .acct-btn:hover .acct-av,.acct.in.open .acct-av{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--av,var(--acc))}
+/* one color for each account (colorOf in owner.js): red, blue, green, violet, ochre, teal, pink, slate */
+.acct-av[data-color="1"]{--av:light-dark(#1f4f8f,#86aee6)}
+.acct-av[data-color="2"]{--av:light-dark(#2c6a35,#84c28d)}
+.acct-av[data-color="3"]{--av:light-dark(#5b3691,#bc9fe8)}
+.acct-av[data-color="4"]{--av:light-dark(#875400,#deb050)}
+.acct-av[data-color="5"]{--av:light-dark(#0b6870,#62c4ca)}
+.acct-av[data-color="6"]{--av:light-dark(#b0306f,#f09ac6)}
+.acct-av[data-color="7"]{--av:light-dark(#4a5463,#aeb8c6)}
 .acct.in .acct-btn:hover,.acct.in.open .acct-btn{background:transparent}
 .acct-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:-4px;z-index:40;width:260px;padding:8px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;
   box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 4%,transparent),0 18px 40px -14px color-mix(in srgb,#000 30%,transparent),0 4px 12px -6px color-mix(in srgb,#000 14%,transparent);

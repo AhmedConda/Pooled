@@ -15,7 +15,8 @@ const LABEL = { mean: 'Mean', sd: 'SD', n: 'n', event: 'Events', lower: 'Lower 9
 const NO_ROOM = 'This browser has no room to keep the comparison. Finish it before you close the page.', ASKS = { arm: 'Arm', outcome: 'Outcome', study: 'Study', row: 'Time point', column: 'Column' }, fresh = () => ({ sides: [null, null], links: {}, choices: {}, work: {}, same: {} }), base = s => s.replace(/\.\w+$/, '');
 
 // save(name, data, type): download a file. at: the address of the extraction table. lang(): the language of the page. table(): { read(), replace(p) }, the extraction table. projects(): { list(), table(id) } when signed in, else null. analyses(): { list(), sheet(id) }, the same for saved analyses.
-// account: { signIn(then), when(date) }, or none where there are no accounts.
+// account: { signIn(i), when(date) }, or none where there are no accounts. signIn opens the sign-in window; after it, app.js starts this page again for the
+// account and calls choose(i) for the side being filled. Without i, it is for opening the agreed table.
 export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, at: home = 'data', lang = () => document.documentElement.lang }) {
   const T = (s, v) => esc(t(s, v)), B = s => `<bdi${/\p{L}/u.test(s) ? '' : ' dir="ltr"'}>${esc(s)}</bdi>`, $ = s => host.querySelector(s);
   const keyOf = (x, y) => JSON.stringify([x.name, y.name]);
@@ -79,7 +80,7 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
     return `<div class="cp-choose" role="group" aria-label="${T('Choose a Pooled table')}"><h2>${T('Choose a Pooled table')}</h2><div class="cp-tables">${here.length ? `<ul>${here.join('')}</ul>` : ''}${
       group('Projects in your account', P.projects.map(x => row(`p/${x.id}`, B(x.title), join([x.studies != null && studies(x.studies), day(x)]))))}${group('Analyses in your account', P.analyses.map(x => row(`a/${x.id}`, B(x.title), join([x.k != null && studies(x.k), day(x)]))))}</div>${
       P.wait ? `<p role="status"><span class="spin" aria-hidden="true"></span>${T('Loading your saved tables…')}</p>` : P.lost ? `<p class="cv-err" role="alert">${T('Your saved tables could not be loaded. Check your connection and try again.')}</p><button class="btn sm" type="button" data-act="pick-again">${T('Try again')}</button>` : P.out ? `<p class="hint">${T('Sign in to choose from the tables saved to your account.')}</p><button class="btn sm" type="button" data-act="sign-in">${T('Sign in')}</button>` : !saved && account ? `<p class="hint">${T('Nothing is saved to your account yet.')}</p>` : ''}${
-      !here.length && !P.wait ? `<p class="hint">${T('The table in this browser is empty.')}</p>` : ''}${P.busy ? `<p role="status"><span class="spin" aria-hidden="true"></span>${T('Opening…')}</p>` : ''}${P.got ? `${partsOf(P.got).length > 1 ? `<fieldset class="cp-which"><legend>${partsName(P.got)}</legend>${partsHTML(P.got, id)}</fieldset>` : ''}${rowsHTML(P.got.book ? { title: P.got.title, sheet: P.got.book[0] } : P.got)}${bareNote(P.got)}` : ''}<p class="cv-err" role="alert">${esc(P.err)}</p><div class="tools"><button class="btn primary" type="button" data-act="use-it"${P.got && some(P.got) ? '' : ' disabled'}>${T('Use this table')}</button><button class="btn quiet" type="button" data-act="pick-no">${T('Cancel')}</button></div></div>`;
+      !here.length && !P.wait && !P.out ? `<p class="hint">${T('The table in this browser is empty.')}</p>` : ''}${P.busy ? `<p role="status"><span class="spin" aria-hidden="true"></span>${T('Opening…')}</p>` : ''}${P.got ? `${partsOf(P.got).length > 1 ? `<fieldset class="cp-which"><legend>${partsName(P.got)}</legend>${partsHTML(P.got, id)}</fieldset>` : ''}${rowsHTML(P.got.book ? { title: P.got.title, sheet: P.got.book[0] } : P.got)}${bareNote(P.got)}` : ''}<p class="cv-err" role="alert">${esc(P.err)}</p><div class="tools"><button class="btn primary" type="button" data-act="use-it"${P.got && some(P.got) ? '' : ' disabled'}>${T('Use this table')}</button><button class="btn quiet" type="button" data-act="pick-no">${T('Cancel')}</button></div></div>`;
   }
   // The list, then the first table in it, so that there is something to look at. What arrives after the list was closed is dropped.
   async function choose(i) {
@@ -234,12 +235,12 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
   };
 
   const ACT = {
-    here: choose, 'pick-again': choose, 'sign-in': i => account.signIn(() => { if (pick[i]) choose(i); }), 'pick-no'(i) { pick[i] = null; draw(`[data-side="${i}"] [data-act="here"]`); },
+    here: choose, 'pick-again': choose, 'sign-in': i => account.signIn(i), 'pick-no'(i) { pick[i] = null; draw(`[data-side="${i}"] [data-act="here"]`); },
     'use-it'(i) { const g = pick[i].got; try { if (g.book) useBook(i, g.title, g.book); else use(i, g.title, g.table, g.on); } catch (e) { pick[i] = null; fail(i, e, '[data-act="here"]'); } },
     other(i) { st.sides[i] = null; how[i] = false; fold[1 - i] = null; reset(); keep(); draw(`[data-side="${i}"] input[type="file"]`); },
     'all-a': () => take('a'), 'all-b': () => take('b'), more() { const n = shown; shown += STEP; draw(null); host.querySelectorAll('[data-unit]')[n]?.querySelector('input')?.focus(); },
     save() { if (sheets()) return save(`pooled-agreed-extraction-${today()}.xlsx`, report([...agreedTabs(), diffTab(), agreeTab()]), XLSX); save(`pooled-agreed-table-${today()}.json`, tableFile(result()), 'application/json'); }, diffs() { save(`pooled-extraction-differences-${today()}.xlsx`, report([diffTab(), agreeTab()]), XLSX); },
-    async open() { if (!pooled()) return finish(); if (!full((await table()).read())) return finish(); asking = true; draw('[data-act="open-yes"]'); },
+    async open() { if (!pooled()) return finish(); const x = await table(); if (!x) return account.signIn(); if (!full(x.read())) return finish(); asking = true; draw('[data-act="open-yes"]'); },
     'open-no'() { asking = false; draw('[data-act="open"]'); }, 'open-yes': finish, async 'keep-here'() { save(`pooled-table-${today()}.json`, tableFile((await table()).read()), 'application/json'); },
     'view-all'() { view = 'all'; draw(); }, 'view-diff'() { view = 'diff'; shown = STEP; draw(); }, rows() { const n = rows; rows += ROWS; draw(null); host.querySelectorAll('.cp-wrap tbody tr')[n]?.querySelector('button')?.focus(); },
     next() { const l = units(), i = l.findIndex(u => u.id === sel), u = [...l.slice(i + 1), ...l.slice(0, i)].find(x => !done(x)); if (u) return show1(u); const j = jobs.findIndex(x => x.key === cur), next = [...jobs.slice(j + 1), ...jobs.slice(0, j)].find(x => left(x)); if (next) { goJob(next.key); draw(); show1(units().find(x => !done(x))); } else { sel = null; draw('[data-act="save"]:not([disabled])'); } }, shut() { const id = sel; sel = null; draw(`[data-cell="${CSS.escape(id)}"]`); },
@@ -272,5 +273,5 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
   host.addEventListener('drop', e => { const d = over(e, false), f = e.dataTransfer?.files[0]; if (!d) return; e.preventDefault(); if (f) openFile(Number(d.closest('[data-side]').dataset.side), f); });
 
   async function show() { draw(); }
-  return { show, redraw: () => draw() };
+  return { show, redraw: () => draw(), choose(i) { if (!st.sides[i]) choose(i); } };
 }

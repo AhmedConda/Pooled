@@ -102,25 +102,25 @@ fieldset.f{border:0;padding:0;margin:0}
 .hero-plate{padding:clamp(14px,2vw,28px) clamp(14px,2vw,28px) 14px}
 .hero-plate svg{display:block;width:100%;height:auto;overflow:visible}
 .hero-plate figcaption{font:13px/1.4 var(--sans);color:#666;border-top:1px solid #eee;padding-top:10px;margin-top:6px}
-#hero-plot text{font-family:var(--sans)}
-#hero-plot .lab{font-size:15px;fill:#222}
-#hero-plot .num{font:13px var(--mono);fill:#444}
-#hero-plot .head{font-size:13px;font-weight:600;fill:#555}
-#hero-plot .call{font:italic 18px var(--serif);fill:#8c1c24}
-#hero-plot .lead{stroke:#8c1c24;stroke-width:1;fill:none}
-#hero-plot .dot{fill:#8c1c24}
-#hero-plot .ci{stroke:#16181d;stroke-width:1.5}
-#hero-plot .sq{fill:#16181d}
-#hero-plot .dia{fill:#8c1c24}
-#hero-plot .pi{stroke:#8c1c24;stroke-width:3}
-#hero-plot .null{stroke:#888;stroke-dasharray:3 3}
-#hero-plot .axis{stroke:#999}
-#hero-plot .tick{font:12.5px var(--mono);fill:#666}
+.hero-plot text{font-family:var(--sans)}
+.hero-plot .lab{font-size:15px;fill:#222}
+.hero-plot .num{font:13px var(--mono);fill:#444}
+.hero-plot .head{font-size:13px;font-weight:600;fill:#555}
+.hero-plot .call{font:italic 18px var(--serif);fill:#8c1c24}
+.hero-plot .lead{stroke:#8c1c24;stroke-width:1;fill:none}
+.hero-plot .dot{fill:#8c1c24}
+.hero-plot .ci{stroke:#16181d;stroke-width:1.5}
+.hero-plot .sq{fill:#16181d}
+.hero-plot .dia{fill:#8c1c24}
+.hero-plot .pi{stroke:#8c1c24;stroke-width:3}
+.hero-plot .null{stroke:#888;stroke-dasharray:3 3}
+.hero-plot .axis{stroke:#999}
+.hero-plot .tick{font:12.5px var(--mono);fill:#666}
 @media (prefers-reduced-motion:no-preference){
-  #hero-plot .ci{transform-box:fill-box;transform-origin:center;animation:draw .7s var(--ease) both;animation-delay:calc(var(--i)*90ms + 150ms)}
-  #hero-plot .sq{transform-box:fill-box;transform-origin:center;animation:pop .45s var(--ease) both;animation-delay:calc(var(--i)*90ms + 450ms)}
-  #hero-plot .dia,#hero-plot .pi{transform-box:fill-box;transform-origin:center;animation:draw .8s var(--ease) both;animation-delay:1s}
-  #hero-plot .callout{animation:fade .6s ease both;animation-delay:calc(var(--i)*120ms + 1.3s)}
+  .hero-plot .ci{transform-box:fill-box;transform-origin:center;animation:draw .7s var(--ease) both;animation-delay:calc(var(--i)*90ms + 150ms)}
+  .hero-plot .sq{transform-box:fill-box;transform-origin:center;animation:pop .45s var(--ease) both;animation-delay:calc(var(--i)*90ms + 450ms)}
+  .hero-plot .dia,.hero-plot .pi{transform-box:fill-box;transform-origin:center;animation:draw .8s var(--ease) both;animation-delay:1s}
+  .hero-plot .callout{animation:fade .6s ease both;animation-delay:calc(var(--i)*120ms + 1.3s)}
 }
 @keyframes draw{from{transform:scaleX(0)}}
 @keyframes pop{from{transform:scale(0)}}
@@ -181,6 +181,10 @@ fieldset.f{border:0;padding:0;margin:0}
 .listing .c{color:#8f8a80}.listing .s{color:#e6b9a6}.listing .k{color:#f2a1a6}.listing .n{color:#a9c7e8}
 
 .repro{border-top:1px solid var(--rule)}
+.curve .plate img{display:block;width:100%;height:auto;padding:12px}
+.curve-out{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.curve-out b{font:500 clamp(34px,4vw,48px)/1.1 var(--serif);color:var(--acc)}
+.curve-out span{color:var(--mute)}
 .conv-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
 .conv-list a{display:grid;gap:4px;padding:18px 8px;border-bottom:1px solid var(--rule);text-decoration:none;transition:background .2s}
 .conv-list a:hover{background:var(--sheet)}
@@ -388,6 +392,9 @@ dialog.pv[open]{display:grid}
 .pv-hint-phone{display:none}
 @media (max-width:640px){dialog.pv{width:100vw;height:100dvh;border-radius:0;border:0}.pv-head h2{font-size:17px}.pv-hint-desk{display:none}}
 @media (max-width:640px) and (orientation:portrait){.pv-hint-phone{display:block}}
+.plot-host .hero-plot{cursor:default}
+.plot-host .quick{width:100%;padding:0 clamp(8px,2vw,28px)}
+.plot-host .quick+.ph{padding:0 16px 20px}
 .plot-host .ph{color:#777;font-size:14px;padding:40px}
 .egger{margin-top:16px;font-size:15px}
 .custom{border:1px solid var(--rule);border-radius:calc(var(--r) + 2px);background:var(--paper);font-size:14px}
@@ -534,6 +541,7 @@ blockquote{margin:0 0 1em;padding:14px 18px;background:var(--sheet);border-radiu
 .foot{border-top:1px solid var(--rule);padding:28px max(3vw,16px) 36px}
 .foot-in{max-width:1440px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 .foot p{margin:0;color:var(--mute);font-size:14px;flex:1 1 240px}
+.foot .foot-guides{flex-basis:100%}
 .foot nav{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
 
 /* dialogs & toast */
@@ -643,7 +651,7 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 :root[lang=ar] :is(h1,h2,h3,.brand,.kind-list .kn){line-height:1.4}
 :root[lang=ar] :is(i,em,.doc .do){font-style:normal}
 /* Plots, code and number scales keep their left-to-right geometry. */
-.plot-host,.listing,#hero-plot,.result-plate{direction:ltr}
+.plot-host,.listing,.hero-plot,.result-plate{direction:ltr}
 
 /* ================= accounts (only when assets/config.js names a Supabase project) ================= */
 .cloud-only{display:none!important}

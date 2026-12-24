@@ -1,0 +1,44 @@
+# The graph band and the guides on the home page, and the quick forest plot of the example
+en: The paper shows only the curves? Get the hazard ratio.
+tr: Makalede yalnızca eğriler mi var? Hazard oranını alın.
+ar: البحث يعرض المنحنيات فقط؟ استخرج نسبة المخاطر.
+
+en: Open a picture of the figure, mark its axis and click each curve. Pooled follows the lines, reads the numbers at risk and works out the hazard ratio.
+tr: Şeklin resmini açın, eksenini işaretleyin ve her eğriye tıklayın. Pooled çizgileri izler, risk altındaki sayıları okur ve hazard oranını hesaplar.
+ar: افتح صورة الشكل، وحدّد محوره، ثم انقر على كل منحنى. يتتبّع Pooled الخطوط ويقرأ أعداد المعرّضين للخطر ويحسب نسبة المخاطر.
+
+en: 95% CI 0.55 to 0.88, read from this picture
+tr: %95 GA 0,55 – 0,88, bu resimden okundu
+ar: فترة الثقة 95%: من 0.55 إلى 0.88، قُرئت من هذه الصورة
+
+en: Survival curves of two groups over 96 months, with the numbers at risk printed below them
+tr: İki grubun 96 aylık sağkalım eğrileri ve altında yazılı risk altındaki sayılar
+ar: منحنيا البقاء لمجموعتين على مدى 96 شهرًا، وتحتهما أعداد المعرّضين للخطر
+
+en: Open Graph Reader
+tr: Grafik Okuyucu’yu aç
+ar: افتح قارئ الرسوم
+
+en: Guides
+tr: Kılavuzlar
+ar: أدلة
+
+en: Hazard ratio from a survival curve
+tr: Sağkalım eğrisinden hazard oranı
+ar: نسبة المخاطر من منحنى البقاء
+
+en: Median to mean and SD
+tr: Medyandan ortalama ve SS’ye
+ar: من الوسيط إلى المتوسط والانحراف المعياري
+
+en: Forest plot maker
+tr: Orman grafiği oluşturma
+ar: رسم مخطط الغابة
+
+en: Network meta-analysis online
+tr: Çevrimiçi ağ meta-analizi
+ar: التحليل التلوي الشبكي عبر الإنترنت
+
+en: A quick drawing. R draws the finished plot in a few seconds.
+tr: Bu hızlı bir çizim. R, asıl grafiği birkaç saniye içinde çizer.
+ar: هذا رسم سريع. يرسم R المخطط النهائي خلال ثوانٍ.

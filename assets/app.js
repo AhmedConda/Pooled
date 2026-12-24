@@ -256,6 +256,7 @@ function route() {
   if (view === 'pdf') showPdf();
   if (view === 'graph') showGraph(part);
   if (view === 'compare') showCompare();
+  if (view === 'analyze' && SCENARIOS[part]) { history.replaceState(history.state, '', '#analyze'); openType(part, key === 'example'); }   // #analyze/netbin/example, from the pages in tools/guides
   if (view === 'analyze') { startEngine().catch(() => {}); if (!lastFit) schedule(0); requestAnimationFrame(showActiveTab); }
   const note = noteAt();
   if (note) { showNote(note, stay && view === 'learn'); return; }
@@ -346,7 +347,7 @@ for (const e of ['focus', 'pageshow']) addEventListener(e, otherTab); document.a
 onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); comparer?.then(x => x?.redraw()); reader?.redraw(); found?.redraw(); project?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
-  if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') loadExample(); }
+  if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') { loadExample(); showPlot(); } }
   const to = e.target.closest('[data-to]');
   if (to && !(e.ctrlKey || e.metaKey || e.shiftKey)) {   // the address changes; route() goes there
     e.preventDefault();
@@ -621,6 +622,25 @@ function fromExtraction({ scn, sm, labels, sub, rows: list }, replace) {
 function loadExample() {
   pushHistory(); unlinkType(st.scn); applyExample(st.scn);
   renderGrid(); renderModel(); changed(); toast(t('Example loaded: {title}', { title: t(SCENARIOS[st.scn].example.title) }));
+}
+// The example from the home page or from a link (#analyze/binary/example) opens on its plot, the reward for trying it.
+const toResults = () => setTimeout(() => $('results').scrollIntoView(), 60);   // after route() has shown the page
+function showPlot() { selectTab(isNet() ? 'netgraph' : 'forest'); toResults(); }
+function openType(k, example) {
+  if (st.scn !== k) setScenario(k);
+  if (!example) return;
+  if (isExample(k)) schedule(0);
+  else if (isBlank(rows(), SCENARIOS[k].cols)) loadExample();
+  else { toast(t('Your own table is open, so the example was not loaded')); return; }
+  showPlot();
+}
+// While R loads, the example's forest plot is the quick drawing from the home page: same studies, same numbers.
+function quickForest(f) {
+  const same = f.scn === 'binary' && isExample('binary') && f.sm === 'RR' && f.random && Math.abs(f.pooled_random.est - HERO.pooled[0]) < 0.01;
+  if (!same) return;
+  const svg = $('hero-plot').cloneNode(true); svg.removeAttribute('id'); svg.setAttribute('aria-labelledby', 'forest-quick');
+  $('forest-host').innerHTML = `<div class="quick"></div><p class="ph" id="forest-quick">${esc(t('A quick drawing. R draws the finished plot in a few seconds.'))}</p>`;
+  $('forest-host').firstChild.append(svg);
 }
 $('b-example').addEventListener('click', loadExample);
 document.addEventListener('click', e => { if (e.target.closest('[data-load-example]')) loadExample(); });
@@ -1255,6 +1275,7 @@ async function run() {
       lastFit = { ...pf, notes: [], scn, m, rows: v.rows };
       stale(false); renderSummary(); markDirty();
       ['forest-host', 'funnel-host', 'loo-host'].forEach(h => plotPlaceholder($(h), t('R draws this plot as soon as it has loaded.')));
+      quickForest(lastFit);
       setStatus(() => t('Preview computed in your browser. R is loading to compute the exact result…'), true);
     }
   }
@@ -1577,8 +1598,7 @@ function tryNote(id) {
     if (pick === 'reg' && !cur().use_cov) toggleExtra('cov');
   }
   if (tab === 'more') { more.choose(pick); dirty.more = true; }
-  selectTab(tab); location.hash = 'analyze';
-  setTimeout(() => $('results').scrollIntoView(), 60);   // after route() has shown the page
+  selectTab(tab); location.hash = 'analyze'; toResults();
 }
 onLang.push(() => learn.relabel());
 
@@ -1596,6 +1616,9 @@ function paintToolTours() {
   const ids = toolTours(at), b = (id, label) => `<button class="linkish" type="button" data-tour="${id}">${esc(label)}</button>`;
   line.innerHTML = ids.length === 1 ? b(ids[0], t('Show me how')) : ids.length ? `<span>${esc(t('Show me how:'))}</span> ${ids.map(id => b(id, t(TOURS[id].title))).join(' ')}` : '';
 }
+// The guides in the footer are pages of their own (tools/guides), one set for each language.
+const paintGuides = () => document.querySelectorAll('#foot-guides a').forEach(a => a.setAttribute('href', (getLang() === 'en' ? '' : `${getLang()}/`) + a.getAttribute('href').replace(/^(tr|ar)\//, '')));
+onLang.push(paintGuides); paintGuides();
 onLang.push(paintToolTours, showNavLink);   // and route(), whenever another page opens
 // A tour shows the example for its data type; whatever you had there comes back when it closes.
 const tour = initTour({

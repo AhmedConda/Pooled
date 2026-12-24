@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 670.50 264.96" role="img" aria-label="Forest plot">
+<g class="svglite">
+<defs>
+  <style type="text/css">
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  </style>
+</defs>
+<rect width="100%" height="100%" style="stroke: none; fill: #FFFFFF;"></rect>
+<defs>
+  <clipPath id="cpMC4wMHw2NzAuNTB8MC4wMHwyNjQuOTY=">
+    <rect x="0.00" y="0.00" width="670.50" height="264.96"></rect>
+  </clipPath>
+</defs>
+<g clip-path="url(#cpMC4wMHw2NzAuNTB8MC4wMHwyNjQuOTY=)">
+<text x="12.00" y="50.36" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="34.05px" lengthAdjust="spacingAndGlyphs">Study</text>
+<text x="12.00" y="194.36" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="134.41px" lengthAdjust="spacingAndGlyphs">Random effects model</text>
+<text x="12.00" y="208.76" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="111.05px" lengthAdjust="spacingAndGlyphs">Prediction interval</text>
+<text x="12.00" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="79.72px" lengthAdjust="spacingAndGlyphs">Heterogeneity: </text>
+<text x="91.72" y="223.14" style="font-size: 11.00px; font-style: italic; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="3.56px" lengthAdjust="spacingAndGlyphs">I</text>
+<text x="96.46" y="217.54" style="font-size: 7.70px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="4.39px" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="100.86" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="43.00px" lengthAdjust="spacingAndGlyphs"> = 29.7%</text>
+<text x="143.86" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="5.81px" lengthAdjust="spacingAndGlyphs">, </text>
+<text x="149.67" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="5.39px" lengthAdjust="spacingAndGlyphs">τ</text>
+<text x="155.06" y="217.54" style="font-size: 7.70px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="4.39px" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="159.46" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="46.45px" lengthAdjust="spacingAndGlyphs"> = 0.0096</text>
+<text x="205.91" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="5.81px" lengthAdjust="spacingAndGlyphs">, </text>
+<text x="211.72" y="223.14" style="font-size: 11.00px; font-style: italic; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.38px" lengthAdjust="spacingAndGlyphs">p</text>
+<text x="218.99" y="223.14" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="46.45px" lengthAdjust="spacingAndGlyphs"> = 0.2017</text>
+<text x="12.00" y="236.17" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="113.80px" lengthAdjust="spacingAndGlyphs">Test for overall effect: </text>
+<text x="125.80" y="236.17" style="font-size: 11.00px; font-style: italic; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="4.89px" lengthAdjust="spacingAndGlyphs">z</text>
+<text x="131.58" y="236.17" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="12.02px" lengthAdjust="spacingAndGlyphs"> = </text>
+<text x="143.59" y="236.17" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="25.39px" lengthAdjust="spacingAndGlyphs">-2.50</text>
+<text x="168.98" y="236.17" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.16px" lengthAdjust="spacingAndGlyphs"> (</text>
+<text x="175.14" y="236.17" style="font-size: 11.00px; font-style: italic; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.38px" lengthAdjust="spacingAndGlyphs">p</text>
+<text x="182.41" y="236.17" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="46.45px" lengthAdjust="spacingAndGlyphs"> = 0.0123</text>
+<text x="228.86" y="236.17" style="font-size: 11.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="3.30px" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="12.00" y="79.16" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="87.47px" lengthAdjust="spacingAndGlyphs">DEXA-COVID 19</text>
+<text x="12.00" y="93.56" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="37.31px" lengthAdjust="spacingAndGlyphs">CoDEX</text>
+<text x="12.00" y="107.96" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="58.88px" lengthAdjust="spacingAndGlyphs">RECOVERY</text>
+<text x="12.00" y="122.36" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="68.94px" lengthAdjust="spacingAndGlyphs">CAPE COVID</text>
+<text x="12.00" y="136.76" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="89.36px" lengthAdjust="spacingAndGlyphs">COVID STEROID</text>
+<text x="12.00" y="151.16" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="66.34px" lengthAdjust="spacingAndGlyphs">REMAP-CAP</text>
+<text x="12.00" y="165.56" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="75.55px" lengthAdjust="spacingAndGlyphs">Steroids-SARI</text>
+<text x="191.84" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="39.77px" lengthAdjust="spacingAndGlyphs">Events</text>
+<text x="191.84" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="191.84" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">69</text>
+<text x="191.84" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">95</text>
+<text x="191.84" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">11</text>
+<text x="191.84" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">6</text>
+<text x="191.84" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">26</text>
+<text x="191.84" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">13</text>
+<text x="227.06" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="29.55px" lengthAdjust="spacingAndGlyphs">Total</text>
+<text x="227.06" y="194.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">678</text>
+<text x="227.06" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">7</text>
+<text x="227.06" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">128</text>
+<text x="227.06" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">324</text>
+<text x="227.06" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">75</text>
+<text x="227.06" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">15</text>
+<text x="227.06" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">105</text>
+<text x="227.06" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">24</text>
+<text x="227.06" y="35.96" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="48.80px" lengthAdjust="spacingAndGlyphs">Steroids</text>
+<text x="272.49" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="39.77px" lengthAdjust="spacingAndGlyphs">Events</text>
+<text x="272.49" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="272.49" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">76</text>
+<text x="272.49" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">283</text>
+<text x="272.49" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">20</text>
+<text x="272.49" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="272.49" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">29</text>
+<text x="272.49" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">13</text>
+<text x="307.71" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="29.55px" lengthAdjust="spacingAndGlyphs">Total</text>
+<text x="307.71" y="194.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="27.44px" lengthAdjust="spacingAndGlyphs">1025</text>
+<text x="307.71" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">12</text>
+<text x="307.71" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">128</text>
+<text x="307.71" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="20.58px" lengthAdjust="spacingAndGlyphs">683</text>
+<text x="307.71" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">73</text>
+<text x="307.71" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">14</text>
+<text x="307.71" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">92</text>
+<text x="307.71" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">23</text>
+<text x="307.71" y="35.96" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="68.59px" lengthAdjust="spacingAndGlyphs">No steroids</text>
+<polygon points="324.72,211.68 494.79,211.68 494.79,67.68 324.72,67.68 " style="stroke-width: 0.75; stroke: none;"></polygon>
+<polyline points="409.76,211.68 409.76,67.68 " style="stroke-width: 0.75;"></polyline>
+<polyline points="402.40,190.08 402.40,67.68 " style="stroke-width: 0.75; stroke-dasharray: 1.00,3.00;"></polyline>
+<polyline points="329.98,211.68 489.53,211.68 " style="stroke-width: 0.75;"></polyline>
+<line x1="329.98" y1="211.68" x2="329.98" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="385.74" y1="211.68" x2="385.74" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="409.76" y1="211.68" x2="409.76" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="433.77" y1="211.68" x2="433.77" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="489.53" y1="211.68" x2="489.53" y2="218.88" style="stroke-width: 0.75;"></line>
+<text x="329.98" y="237.56" text-anchor="middle" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="16.94px" lengthAdjust="spacingAndGlyphs">0.1</text>
+<text x="385.74" y="237.56" text-anchor="middle" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="16.94px" lengthAdjust="spacingAndGlyphs">0.5</text>
+<text x="409.76" y="237.56" text-anchor="middle" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="433.77" y="237.56" text-anchor="middle" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="6.86px" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="489.53" y="237.56" text-anchor="middle" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="13.72px" lengthAdjust="spacingAndGlyphs">10</text>
+<polyline points="329.98,211.68 489.53,211.68 " style="stroke-width: 0.75;"></polyline>
+<line x1="329.98" y1="211.68" x2="329.98" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="385.74" y1="211.68" x2="385.74" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="409.76" y1="211.68" x2="409.76" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="433.77" y1="211.68" x2="433.77" y2="218.88" style="stroke-width: 0.75;"></line>
+<line x1="489.53" y1="211.68" x2="489.53" y2="218.88" style="stroke-width: 0.75;"></line>
+<text x="409.76" y="50.36" text-anchor="middle" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="59.42px" lengthAdjust="spacingAndGlyphs">Risk Ratio</text>
+<text x="409.76" y="251.96" text-anchor="middle" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="92.08px" lengthAdjust="spacingAndGlyphs">28-day mortality</text>
+<polygon points="396.63,190.08 402.40,185.47 408.16,190.08 402.40,194.69 " style="stroke-width: 0.75; fill: #BEBEBE;"></polygon>
+<polygon points="391.42,205.63 391.42,203.33 413.37,203.33 413.37,205.63 " style="stroke-width: 0.75; fill: #FF0000;"></polygon>
+<rect x="427.54" y="73.99" width="1.78" height="1.78" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="428.43,76.32 428.43,73.44 " style="stroke-width: 0.75;"></polyline>
+<polyline points="368.70,74.88 488.16,74.88 " style="stroke-width: 0.75;"></polyline>
+<rect x="400.99" y="83.87" width="10.83" height="10.83" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="406.41,90.72 406.41,87.84 " style="stroke-width: 0.75;"></polyline>
+<polyline points="398.96,89.28 413.85,89.28 " style="stroke-width: 0.75;"></polyline>
+<rect x="392.01" y="97.92" width="11.52" height="11.52" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="397.77,105.12 397.77,102.24 " style="stroke-width: 0.75;"></polyline>
+<polyline points="391.15,103.68 404.40,103.68 " style="stroke-width: 0.75;"></polyline>
+<rect x="385.85" y="115.82" width="4.51" height="4.51" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="388.11,119.52 388.11,116.64 " style="stroke-width: 0.75;"></polyline>
+<polyline points="365.19,118.08 411.02,118.08 " style="stroke-width: 0.75;"></polyline>
+<rect x="444.36" y="131.41" width="2.14" height="2.14" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="445.43,133.92 445.43,131.04 " style="stroke-width: 0.75;"></polyline>
+<polyline points="396.06,132.48 494.79,132.48 " style="stroke-width: 0.75;"></polyline>
+<rect x="398.20" y="143.69" width="6.38" height="6.38" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="401.39,148.32 401.39,145.44 " style="stroke-width: 0.75;"></polyline>
+<polyline points="385.83,146.88 416.96,146.88 " style="stroke-width: 0.75;"></polyline>
+<rect x="405.44" y="158.44" width="5.68" height="5.68" style="stroke-width: 0.75; stroke: #BEBEBE; fill: #BEBEBE;"></rect>
+<polyline points="408.28,162.72 408.28,159.84 " style="stroke-width: 0.75;"></polyline>
+<polyline points="390.48,161.28 426.08,161.28 " style="stroke-width: 0.75;"></polyline>
+<text x="535.76" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="15.75px" lengthAdjust="spacingAndGlyphs">RR</text>
+<text x="535.76" y="194.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.95px" lengthAdjust="spacingAndGlyphs">0.81</text>
+<text x="535.76" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">1.71</text>
+<text x="535.76" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">0.91</text>
+<text x="535.76" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">0.71</text>
+<text x="535.76" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">0.54</text>
+<text x="535.76" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">2.80</text>
+<text x="535.76" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">0.79</text>
+<text x="535.76" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="23.80px" lengthAdjust="spacingAndGlyphs">0.96</text>
+<text x="610.13" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="40.05px" lengthAdjust="spacingAndGlyphs">95% CI</text>
+<text x="610.13" y="194.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="65.52px" lengthAdjust="spacingAndGlyphs">[0.68;  0.95]</text>
+<text x="610.13" y="208.76" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="65.52px" lengthAdjust="spacingAndGlyphs">[0.59;  1.11]</text>
+<text x="610.13" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="64.97px" lengthAdjust="spacingAndGlyphs">[0.31;  9.61]</text>
+<text x="610.13" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="64.97px" lengthAdjust="spacingAndGlyphs">[0.73;  1.13]</text>
+<text x="610.13" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="64.97px" lengthAdjust="spacingAndGlyphs">[0.58;  0.86]</text>
+<text x="610.13" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="64.97px" lengthAdjust="spacingAndGlyphs">[0.28;  1.04]</text>
+<text x="610.13" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="68.70px" lengthAdjust="spacingAndGlyphs">[0.67; 11.64]</text>
+<text x="610.13" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="64.97px" lengthAdjust="spacingAndGlyphs">[0.50;  1.23]</text>
+<text x="610.13" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="64.97px" lengthAdjust="spacingAndGlyphs">[0.57;  1.60]</text>
+<text x="658.50" y="50.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="42.70px" lengthAdjust="spacingAndGlyphs">Weight</text>
+<text x="658.50" y="194.36" text-anchor="end" style="font-size: 12.00px; font-weight: bold; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="41.64px" lengthAdjust="spacingAndGlyphs">100.0%</text>
+<text x="658.50" y="79.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="26.91px" lengthAdjust="spacingAndGlyphs">0.9%</text>
+<text x="658.50" y="93.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="33.77px" lengthAdjust="spacingAndGlyphs">33.4%</text>
+<text x="658.50" y="107.96" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="33.77px" lengthAdjust="spacingAndGlyphs">37.8%</text>
+<text x="658.50" y="122.36" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="26.91px" lengthAdjust="spacingAndGlyphs">5.8%</text>
+<text x="658.50" y="136.76" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="26.91px" lengthAdjust="spacingAndGlyphs">1.3%</text>
+<text x="658.50" y="151.16" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="33.77px" lengthAdjust="spacingAndGlyphs">11.6%</text>
+<text x="658.50" y="165.56" text-anchor="end" style="font-size: 12.00px; font-family: Helvetica, Arial, &quot;Liberation Sans&quot;, &quot;Noto Sans&quot;, sans-serif;" textLength="26.91px" lengthAdjust="spacingAndGlyphs">9.2%</text>
+</g>
+</g>
+</svg>

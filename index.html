@@ -121,9 +121,21 @@ translateHome();
       <p class="fine">Free, no account needed. Your data stays in this browser. With a free account you can save an analysis and open it on another computer.</p>
     </div>
     <figure class="plate hero-plate" aria-labelledby="hero-cap">
-      <svg id="hero-plot" role="img" aria-labelledby="hero-cap"></svg>
+      <svg id="hero-plot" class="hero-plot" role="img" aria-labelledby="hero-cap"></svg>
       <figcaption><span id="hero-cap">Deaths within 28 days in critically ill COVID-19 patients, steroids vs no steroids. Seven trials, random-effects risk ratio.</span> <a href="https://doi.org/10.1001/jama.2020.17023" target="_blank" rel="noopener" data-no-i18n><bdi>WHO REACT, JAMA 2020</bdi></a></figcaption>
     </figure>
+  </div>
+
+  <div class="band curve">
+    <div class="wrap split">
+      <figure class="plate"><img src="assets/km-example.png" width="760" height="560" loading="lazy" alt="Survival curves of two groups over 96 months, with the numbers at risk printed below them"></figure>
+      <div>
+        <h2>The paper shows only the curves? Get the hazard ratio.</h2>
+        <p>Open a picture of the figure, mark its axis and click each curve. Pooled follows the lines, reads the numbers at risk and works out the hazard ratio.</p>
+        <p class="curve-out"><b><bdi>HR 0.69</bdi></b> <span>95% CI 0.55 to 0.88, read from this picture</span></p>
+        <a class="btn ghost" href="#graph">Open Graph Reader</a>
+      </div>
+    </div>
   </div>
 
   <div class="band kinds">
@@ -838,6 +850,7 @@ translateHome();
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
     <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#pdf">PDF Reader</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav class="foot-guides" id="foot-guides" aria-label="Guides"><a href="hazard-ratio-from-kaplan-meier-curve/">Hazard ratio from a survival curve</a><a href="median-iqr-to-mean-sd/">Median to mean and SD</a><a href="forest-plot-maker/">Forest plot maker</a><a href="network-meta-analysis/">Network meta-analysis online</a></nav>
   </div>
 </footer>
 

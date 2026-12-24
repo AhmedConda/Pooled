@@ -449,13 +449,13 @@ en: Questions
 tr: Sorular
 ar: أسئلة
 
-en: Open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>.
-tr: <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> bir konu (issue) açın.
-ar: افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">صفحة Pooled على GitHub</a>.
+en: Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, or open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>, which anyone can read.
+tr: <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a> adresine yazın ya da <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> herkesin okuyabileceği bir konu (issue) açın.
+ar: راسلنا على <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>، أو افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">صفحة Pooled على GitHub</a>، ويمكن للجميع قراءته.
 
-en: Last updated 22 December 2026.
-tr: Son güncelleme: 22 Aralık 2026.
-ar: آخر تحديث: 22 ديسمبر 2026.
+en: Last updated 24 December 2026.
+tr: Son güncelleme: 24 Aralık 2026.
+ar: آخر تحديث: 24 ديسمبر 2026.
 
 en: Profile
 tr: Profil

@@ -226,7 +226,7 @@ const tapGraph = n => {
 const POINTS = [[123.5, 131], [123.5, 105.5], [123.5, 156.6], [134.8, 105.2], [134.8, 85.6], [134.8, 124.8]];
 const LINES = [[702.6, 184.1], [675.3, 227.4]];   // a clear place on each curve of Moertel 1990
 // Survival in the same trial, worked out from its patients (colon, in R's survival package).
-const OWN = 'Months\t5-FU + levamisole\tObservation\n12\t91.8\t92.4\n24\t80.3\t76.1\n36\t74.3\t65.3\n48\t68.1\t56.4\n60\t63.4\t52.6';
+const OWN = ['12 24 36 48 60', '91.8 80.3 74.3 68.1 63.4', '92.4 76.1 65.3 56.4 52.6'];
 const tapLines = () => { press('[data-step="points"]'); const el = one('.gr-pic'); if (el && !one('.gr-main')) tap(el, LINES, el.width, el.height); };
 // The change in blood pressure, the last row of the last table in the example paper.
 const LAST = '.rd-t:last-of-type', BP = `${LAST} tr[data-key]:last-child`;
@@ -280,10 +280,10 @@ const CONVERT = {
       { el: part('.gr-fig'), wait: part('.gr-pic'), do: () => tapLines(), cap: 'Set both axes, then click each curve once. Pooled follows the line by its colour and draws over it, so you can check it.' },
       { el: part('.gr-side'), wait: part('.gr-side'), do: () => tapLines(), cap: 'If two lines have the same colour or run together, choose “Click each drop myself” here.' },
       { el: part('.gr-when'), wait: part('.gr-when'), do: () => { tapLines(); set('.gr-when input', '18', 'input'); }, cap: 'Type any time here, such as 18 months. Pooled reads each curve there, even where the axis has no mark, and shows the place on the figure.' },
-      { el: part('.gr-risk'), wait: part('.gr-risk'), do: () => tapLines(), cap: 'Type the numbers at risk printed under the figure. They show how many people were still followed at each time.' },
+      { el: part('.gr-risk'), wait: part('.gr-risk'), do: () => tapLines(), cap: 'Pooled reads the numbers at risk from the picture when it can, so check them here, or type them. They show how many people were still followed at each time.' },
       { el: part('.gr-main'), wait: part('.gr-main'), do: () => tapLines(), cap: 'This is the hazard ratio with its interval, by the best method your numbers allow. It is an estimate, so use the paper’s own hazard ratio if it gives one.' },
       { el: part('.cv-ways'), wait: part('.cv-ways'), do: () => tapLines(), cap: 'Here is every method that fits these numbers. When they agree, you can trust the estimate more.' },
-      { el: part('.own-plate'), wait: part('.own-plate'), do: () => { tapLines(); press('[data-own="how"][data-k="points"][aria-pressed="false"]'); set('.own textarea', OWN, 'input'); }, cap: 'If you have values of your own, type them here. Pooled draws their Kaplan-Meier curve over the study’s and shows how far apart they are.' },
+      { el: part('.own-plate'), wait: part('.own-plate'), do: () => { tapLines(); press('[data-own="how"][data-k="points"][aria-pressed="false"]'); ['t', 0, 1].forEach((k, i) => set(`.own [data-own-row="${k}"]`, OWN[i], 'input')); }, cap: 'If you have values of your own, type them here. Pooled draws their Kaplan-Meier curve over the study’s and shows how far apart they are.' },
     ],
   },
   compare: {

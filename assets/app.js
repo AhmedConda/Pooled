@@ -307,7 +307,7 @@ const TABLE_AT = 'pdf';
 function showGraph(key) {
   const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
   grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
-    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) },
+    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(), table: { read: () => table(x => x.read()), take: r => table(x => x.take(r)) }, words: (...a) => import('./at-risk.js').then(x => x.readWords(...a)),
   })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   grapher.then(x => x?.show(key));
 }

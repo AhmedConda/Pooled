@@ -394,9 +394,9 @@ en: If two lines have the same colour or run together, choose “Click each drop
 tr: İki çizginin rengi aynıysa ya da çizgiler üst üste geliyorsa buradan “Her düşüşe kendim tıklayacağım”ı seçin.
 ar: إذا كان للخطين اللون نفسه أو كانا متلاصقين، فاختر هنا «سأنقر على كل هبوط بنفسي».
 
-en: Type the numbers at risk printed under the figure. They show how many people were still followed at each time.
-tr: Şeklin altında yazan risk altındaki kişi sayılarını girin. Bunlar, her zamanda kaç kişinin hâlâ izlendiğini gösterir.
-ar: اكتب أعداد المعرّضين للخطر المطبوعة أسفل الشكل. فهي تبيّن عدد من بقوا تحت المتابعة عند كل زمن.
+en: Pooled reads the numbers at risk from the picture when it can, so check them here, or type them. They show how many people were still followed at each time.
+tr: Pooled risk altındaki kişi sayılarını mümkünse resimden okur; burada kontrol edin veya kendiniz yazın. Bunlar, her zamanda kaç kişinin hâlâ izlendiğini gösterir.
+ar: يقرأ Pooled أعداد المعرّضين للخطر من الصورة متى أمكن، فراجعها هنا أو اكتبها. فهي تبيّن عدد من بقوا تحت المتابعة عند كل زمن.
 
 en: This is the hazard ratio with its interval, by the best method your numbers allow. It is an estimate, so use the paper’s own hazard ratio if it gives one.
 tr: Bu, sayılarınızın izin verdiği en iyi yöntemle bulunan hazard oranı ve güven aralığıdır. Bu bir tahmindir; makale kendi hazard oranını veriyorsa onu kullanın.

@@ -131,9 +131,33 @@ en: One line for each patient: group, time, and 1 for the event or 0 for leaving
 tr: Her hasta için bir satır: grup, zaman ve olay için 1, olay olmadan ayrılma için 0. Excel’den yapıştırabilir veya grubu yazmayabilirsiniz.
 ar: سطر لكل مريض: المجموعة، ثم الزمن، ثم 1 إذا وقع الحدث أو 0 إذا غادر من دونه. يمكنك اللصق من Excel، أو ترك المجموعة.
 
-en: One line for each time: the time, then the survival of each group in %. Put the names of the groups in a first line if you like.
-tr: Her zaman için bir satır: zaman, sonra her grubun % olarak sağkalımı. İsterseniz ilk satıra grupların adlarını yazın.
-ar: سطر لكل زمن: الزمن، ثم بقاء كل مجموعة بالنسبة المئوية. ويمكنك كتابة أسماء المجموعات في السطر الأول.
+en: Type or paste each row, with spaces between the numbers. A whole table from Excel can go into the first box.
+tr: Her satırı sayılar arasında boşluk bırakarak yazın veya yapıştırın. Excel’den bütün bir tablo ilk kutuya yapıştırılabilir.
+ar: اكتب كل صف أو الصقه مع ترك مسافات بين الأرقام. ويمكن لصق جدول كامل من Excel في الخانة الأولى.
+
+en: Survival of {letter}, %
+tr: Sağkalım, {letter} (%)
+ar: البقاء في {letter}، ٪
+
+en: Add another group
+tr: Başka bir grup ekle
+ar: أضف مجموعة أخرى
+
+en: Time {n}: {why}.
+tr: Zaman {n}: {why}.
+ar: الزمن {n}: {why}.
+
+en: {group}, value {n}: {why}.
+tr: {group}, değer {n}: {why}.
+ar: {group}، القيمة {n}: {why}.
+
+en: These values are not used: {n}.
+tr: Kullanılmayan değer sayısı: {n}.
+ar: عدد القيم غير المستخدمة: {n}.
+
+en: This is not a table of times and survival.
+tr: Bu, zaman ve sağkalım içeren bir tablo değil.
+ar: هذا ليس جدولًا للأزمنة والبقاء.
 
 en: Your values
 tr: Değerleriniz
@@ -187,13 +211,13 @@ en: There are more than 8 groups. Is the first column a patient number? Leave it
 tr: 8’den fazla grup var. İlk sütun hasta numarası mı? Onu çıkarın veya sütunları adlandıran bir ilk satır ekleyin: group, time, event.
 ar: يوجد أكثر من 8 مجموعات. هل العمود الأول رقم المريض؟ احذفه، أو أضف سطرًا أول يسمّي الأعمدة: group, time, event.
 
-en: Each line needs a time and at least one survival.
-tr: Her satırda bir zaman ve en az bir sağkalım değeri olmalıdır.
-ar: يحتاج كل سطر إلى زمن وقيمة بقاء واحدة على الأقل.
+en: Type the times too, in the first row.
+tr: İlk satıra zamanları da yazın.
+ar: اكتب الأزمنة أيضًا في الصف الأول.
 
-en: None of these lines can be used.
-tr: Bu satırların hiçbiri kullanılamıyor.
-ar: لا يمكن استخدام أي من هذه الأسطر.
+en: None of these values can be used.
+tr: Bu değerlerin hiçbiri kullanılamıyor.
+ar: لا يمكن استخدام أي من هذه القيم.
 
 en: These lines are not used: {n}.
 tr: Kullanılmayan satır sayısı: {n}.
@@ -223,17 +247,17 @@ en: Line {n}, {group}: the time {t} is far beyond the next one, {next}. Is it a 
 tr: Satır {n}, {group}: {t} zamanı, ondan sonraki en uzun süre olan {next} değerinin çok ötesinde. Yazım hatası olabilir mi?
 ar: السطر {n}، {group}: الزمن {t} أبعد بكثير من أقرب زمن إليه، {next}. هل هو خطأ في الكتابة؟
 
-en: Line {n}, {group}: the survival at {t} does not fit with the lines around it, because survival cannot rise.
-tr: Satır {n}, {group}: {t} zamanındaki sağkalım çevresindeki satırlara uymuyor, çünkü sağkalım artamaz.
-ar: السطر {n}، {group}: البقاء عند {t} لا يتوافق مع الأسطر المحيطة به، لأن البقاء لا يمكن أن يرتفع.
+en: {group}: the survival at {t} does not fit with the values around it, because survival cannot rise.
+tr: {group}: {t} zamanındaki sağkalım çevresindeki değerlere uymuyor, çünkü sağkalım artamaz.
+ar: {group}: البقاء عند {t} لا يتوافق مع القيم المحيطة به، لأن البقاء لا يمكن أن يرتفع.
 
 en: Line {n} is left out.
 tr: Satır {n} dışarıda bırakıldı.
 ar: السطر {n} مستبعد.
 
-en: Line {n}, {group}: left out.
-tr: Satır {n}, {group}: dışarıda bırakıldı.
-ar: السطر {n}، {group}: مستبعد.
+en: {group}: a value is left out.
+tr: {group}: bir değer dışarıda bırakıldı.
+ar: {group}: قيمة مستبعدة.
 
 en: Put it back
 tr: Geri koy

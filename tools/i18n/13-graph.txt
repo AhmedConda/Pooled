@@ -916,9 +916,45 @@ en: Type over a name to change it. Press a value to see its point.
 tr: Bir adı değiştirmek için üzerine yazın. Noktasını görmek için bir değere basın.
 ar: اكتب فوق الاسم لتغييره. واضغط على قيمة لترى نقطتها.
 
-en: Type over a name to change it.
-tr: Bir adı değiştirmek için üzerine yazın.
-ar: اكتب فوق الاسم لتغييره.
+en: Type over a name to change it. Press its letter to change its colour.
+tr: Bir adı değiştirmek için üzerine yazın. Rengini değiştirmek için harfine basın.
+ar: اكتب فوق الاسم لتغييره. واضغط على حرفه لتغيير لونه.
+
+en: Colour of {letter}
+tr: Renk: {letter}
+ar: لون {letter}
+
+en: Read them from the picture
+tr: Resimden oku
+ar: اقرأها من الصورة
+
+en: Reading the numbers at risk from the picture…
+tr: Risk altındaki kişi sayıları resimden okunuyor…
+ar: جارٍ قراءة أعداد المعرّضين للخطر من الصورة…
+
+en: Read from the picture. Check the numbers, and that each row is with its group.
+tr: Resimden okundu. Sayıları ve her satırın kendi grubunda olduğunu kontrol edin.
+ar: قُرئت من الصورة. راجع الأرقام، وتأكد من أن كل صف مع مجموعته.
+
+en: {group}: the row “{label}”.
+tr: {group}: “{label}” satırı.
+ar: {group}: الصف “{label}”.
+
+en: Swap the two rows
+tr: İki satırın yerini değiştir
+ar: بدّل الصفين
+
+en: Look at these first: {a}.
+tr: Önce şunlara bakın: {a}.
+ar: ابدأ بهذه: {a}.
+
+en: No numbers at risk were found in the picture. Type them if the paper gives them.
+tr: Resimde risk altındaki kişi sayıları bulunamadı. Makalede varsa yazın.
+ar: لم يُعثر على أعداد المعرّضين للخطر في الصورة. اكتبها إن وردت في البحث.
+
+en: The numbers could not be read. Check your connection, or type them.
+tr: Sayılar okunamadı. Bağlantınızı kontrol edin veya sayıları yazın.
+ar: تعذّرت قراءة الأعداد. تحقق من اتصالك أو اكتبها.
 
 en: Name of {letter}
 tr: {letter} için ad

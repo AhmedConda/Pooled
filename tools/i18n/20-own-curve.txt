@@ -171,6 +171,34 @@ en: This is not a table of times and survival.
 tr: Bu, zaman ve sağkalım içeren bir tablo değil.
 ar: هذا ليس جدولًا للأزمنة والبقاء.
 
+en: These look like numbers at risk, not survival. They also fall when people leave the study without the event, so dividing them by the starting number does not give survival.
+tr: Bunlar sağkalım değil, risk altındaki sayılar gibi görünüyor. İnsanlar olay olmadan çalışmadan ayrıldığında da azalırlar; bu yüzden başlangıç sayısına bölmek sağkalımı vermez.
+ar: تبدو هذه أعداد المعرّضين للخطر وليست نسب بقاء. فهي تنخفض أيضًا عندما يغادر أشخاص الدراسة من دون الحدث، لذا فإن قسمتها على عدد البداية لا تعطي البقاء.
+
+en: The hazard ratio can use them as they are.
+tr: Hazard oranı bunları olduğu gibi kullanabilir.
+ar: يمكن لنسبة المخاطر استخدامها كما هي.
+
+en: To use them, open the picture of the study’s curves and read its lines. Then type them under “Numbers at risk”.
+tr: Bunları kullanmak için çalışmanın eğrilerinin resmini açıp çizgilerini okuyun. Sonra bunları “Risk altındaki kişi sayıları” bölümüne yazın.
+ar: لاستخدامها، افتح صورة منحنيات الدراسة واقرأ خطوطها. ثم اكتبها تحت «أعداد المعرّضين للخطر».
+
+en: Move them to the hazard ratio
+tr: Hazard oranına taşı
+ar: انقلها إلى نسبة المخاطر
+
+en: Your numbers are now under “Numbers at risk”, above.
+tr: Sayılarınız artık yukarıda, “Risk altındaki kişi sayıları” bölümünde.
+ar: أصبحت أرقامك الآن في الأعلى، تحت «أعداد المعرّضين للخطر».
+
+en: Put them back here
+tr: Buraya geri koy
+ar: أعدها إلى هنا
+
+en: Moved from your own values. Check that each row is with its group.
+tr: Kendi değerlerinizden taşındı. Her satırın kendi grubunda olduğunu kontrol edin.
+ar: نُقلت من قيمك. تأكد من أن كل صف مع مجموعته.
+
 en: Your values
 tr: Değerleriniz
 ar: قيمك

@@ -44,6 +44,12 @@ await step('ways to write survival', () => {
   check('no first line', flat(rd('12 92 91\n24 80 76', { names: ['A', 'B'] })), want); const up = rd('Time\tA\n12\t8\n24\t20'); check('events going up', [up.notes, flat(up)], [['up'], [['A', '12:0.92', '24:0.8']]]);
   const c = C.curveOf(rd('Time\tA\n12\t92\n24\t80').groups[0], 'points'); check('at a listed time, between two and after the last', [C.valueAt(c, 24), C.valueAt(c, 18), C.valueAt(c, 25)], [{ s: .8 }, { from: .92, to: .8 }, null]); check('over 100 is not used', rd('12 92\n24 800').bad.map(b => [b.line, b.code, b.g]), [[1, 'percent', 0]]); check('one column', C.rowsFrom('12\n24'), null);
 });
+await step('numbers at risk typed as survival', () => {
+  const row = (t, ...v) => C.readRows({ t, g: v.map((v, i) => ({ name: 'AB'[i], v })) }), risk = (...a) => !!row(...a).risk;
+  const r = row('0 12 24 36', '304 279 244 90', '315 291 - 85'); check('found, and no curve is drawn from them', [r.risk, r.groups.length, r.bad.length, r.error], [{ t: [0, 12, 24, 36], rows: [{ label: 'A', n: [304, 279, 244, 90] }, { label: 'B', n: [315, 291, null, 85] }] }, 0, 0, '']); check('without the start', risk('12 24', '279 244'), true); check('times in any order', row('12 0', '279 304').risk.t, [0, 12]);
+  const few = row('0 12 24', '60 41 20', '58 30 11'); check('a small trial: not 100 at time 0', [!!few.risk, few.groups.length], [true, 2]);
+  check('survival is not', [risk('0 12 24', '100 92 80', '100 91 76'), risk('12 24', '92 80'), risk('0 12', '1 0.9'), risk('0 12 24', '100 92.5 80'), risk('0 12 24', '0 8 20')], [false, false, false, false, false]); check('nor is one slip', [risk('12 24 36', '920 80 71'), row('12 24 36', '920 80 71').bad.length, risk('12 24 36', '92 800 71')], [false, 1, false]);
+});
 await step('values that do not fit', () => {
   check('a rise is found, not its neighbours', P.misfits([1, .9, .8, .3, .7, .6]), [3]); check('a point too high', P.misfits([1, .9, .8, .95, .7]), [3]); check('nothing odd', P.misfits([1, .9, .9, .5, 0]), []); check('small rises are allowed', P.misfits([1, .9, .905, .8], .01), []);
   const text = 'Time\tA\tB\n6\t95\t96\n12\t92\t91\n18\t9\t85\n24\t80\t76', r = rd(text); check('a slip of 9 for 90', r.odd.map(x => [x.line, x.name, x.t]), [[2, 'A', 18]]); check('it stays in', r.groups[0].rows.length, 4);
@@ -92,6 +98,12 @@ await step('beside a figure', () => {
   s.at = '18'; type('#own-u', 'weeks'); check('between two times', $$('.own-table tbody tr').map(r => [...r.cells].map(c => plain(c.textContent)).slice(-3)), [['40.0–60.0', '60.0', 'Fits'], ['60.0–85.0', '80.0', 'Fits']]); s.curves = [{ ...A, s: [1, .99, .95, .9] }, B]; type('#own-u', ''); check('outside them', plain($$('.own-table tbody tr')[1].lastElementChild.textContent), '−10.0'); s.curves = [A, B]; s.at = '';
   const m = $$('[data-match]')[0]; m.value = ''; m.dispatchEvent(new Event('change', { bubbles: true })); check('a group with no partner', [...$$('.own-table tbody tr')[0].cells].slice(-2).map(c => c.textContent), ['–', '–']);
   m.value = '1'; $$('[data-match]')[0].value = '1'; $$('[data-match]')[0].dispatchEvent(new Event('change', { bubbles: true })); s.up = true; how('patients'); fillWho('6 25', '20', '3 12', '28'); check('events in a figure of events', $('.own-plate').textContent.includes('With the event (%)'), true); check('both HRs', $$('.own-hr b').map(b => b.textContent.split(' ')[0])[1], '0.60'); s.curves = [null, null]; type('#own-u', 'x'); check('before any line is read', $$('.own-match').length, 0);
+});
+await step('moving numbers at risk', () => {
+  const A = { t: [0, 12], s: [1, .8], end: 30 }, s = { names: ['New', 'Old'], curves: [A, A], colors: [], at: '', unit: 'months', up: false, main: null, pair: [0, 1] }, moved = [];
+  data = {}; start(); fillRows('0 1 2', '304 279 244', '315 291 239'); check('alone it only says so', [!!$('.own-risk'), $$('[data-own="risk"]').length, $$('.own-plate').length], [true, 0, 0]);
+  data = {}; start({ key: 'r', study: () => s, move: x => moved.push(x) }); fillRows('0 1 2', '304 279 244', '315 291 239'); type('#own-u', 'years'); act('risk'); check('in the unit of the figure', moved, [{ t: [0, 12, 24], rows: [{ label: 'New', n: [304, 279, 244] }, { label: 'Old', n: [315, 291, 239] }] }]);
+  const all = () => $$('[data-own-row]').map(e => e.value); check('and gone from here', all(), ['', '', '']); act('unmove'); check('but not lost', all(), ['0 1 2', '304 279 244', '315 291 239']); act('risk'); fillRows('0 1', '100 90'); check('until others are typed', $$('[data-own="unmove"]').length, 0);
 });
 await step('units of time', () => {
   const A = { t: [0, 6, 12, 24], s: [1, .9, .8, .6], end: 30 }, B = { t: [0, 6, 12, 24], s: [1, .8, .6, .4], end: 30 }, s = { names: ['New', 'Old'], curves: [A, B], at: '12 24', unit: 'months', up: false, main: null, pair: [0, 1] };

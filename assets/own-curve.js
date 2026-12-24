@@ -61,12 +61,20 @@ export function readPatients(who, { out = [], names = [] } = {}) {
 }
 
 // ---- survival at certain times, in rows
-// → as readPatients(), without e. short: [{ g, a, b }] rows with another number of values than times.
+// Numbers at risk typed as if they were survival: whole numbers that never rise, and either over 100 or not 100 at time 0. got: the values, t in any order.
+// → { t, rows: [{ label, n }] } or null. They are not survival, because people who leave without the event lower them too.
+function atRisk(got) {
+  const by = [...new Set(got.map(x => x.g))].map(g => got.filter(x => x.g === g).sort((a, b) => a.t - b.t)); if (!by.length || !by.every(l => l.length > 1 && l.every((x, i) => Number.isInteger(x.v) && x.v >= 0 && (!i || x.v <= l[i - 1].v)))) return null;
+  if (got.filter(x => x.v > 100).length < 2 && !got.some(x => x.t === 0 && ![0, 1, 100].includes(x.v))) return null;
+  const t = [...new Set(got.map(x => x.t))].sort((a, b) => a - b); return { t, rows: by.map(l => ({ label: l[0].name, n: t.map(v => l.find(x => x.t === v)?.v ?? null) })) };
+}
+// → as readPatients(), without e. risk: the values as numbers at risk, when that is what they look like; over 100 there is no curve then. short: [{ g, a, b }] rows with another number of values than times.
 export function readRows(rows, { out = [], names = [] } = {}) {
   const res = { groups: [], bad: [], odd: [], notes: [], out: [], short: [], error: '' }, T = split(rows.t), V = rows.g.map(g => split(g.v)), called = g => rows.g[g].name.trim() || names[g] || `Group ${String.fromCharCode(65 + g)}`;
   if (!T.length && V.every(l => !l.length)) return { ...res, error: 'empty' }; if (!T.length) return { ...res, error: 'times' };
   const t = T.map(x => { const v = num(x); return v !== null && v >= 0 ? v : null; }); t.forEach((x, line) => { if (x === null) res.bad.push({ line, code: 'time' }); });
   const got = V.flatMap((l, g) => { if (l.length && l.length !== T.length) { res.short.push({ g, a: T.length, b: l.length }); return []; } return l.flatMap((x, line) => NONE.test(x) || t[line] === null ? [] : [{ g, line, text: `${T[line]}: ${x}`, t: t[line], v: num(x), name: called(g) }]); });
+  const risk = atRisk(got); if (risk) { res.risk = risk; if (got.some(x => x.v > 100)) return res; }
   const sized = got.filter(x => x.v > 0), top = sized.filter(x => x.v > 1.5).length >= sized.length / 2 && sized.length ? 100 : 1, place = ({ g, line, text, t, name }) => ({ g, line, text, t, name });
   for (const x of got) {
     if (x.v === null || x.v < 0 || x.v > top) { res.bad.push({ ...place(x), code: 'percent' }); continue; } if (out.some(o => o.line === x.line && o.text === x.text && o.g === x.g)) { res.out.push(place(x)); continue; }

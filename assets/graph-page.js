@@ -270,7 +270,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     for (const e of host.querySelectorAll('[data-kerr]')) { const b = [...(r.bad || []), ...(seen.bad ? [seen.bad] : [])].find(b => b.field === e.dataset.kerr), i = e.parentElement.querySelector('input'); e.textContent = b && (tried[e.dataset.kerr] || document.activeElement !== i) ? t(...b.text) : ''; if (e.textContent) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }
     k.pair.forEach(g => { const c = G.curve(f, g), odd = G.strays(f, g).length; for (const x of (c.flags || []).filter(x => !odd || x.code !== 'up')) notes.push(['warn', `${esc(name(g))}: ${T(...x.text)}`]); for (const [a, b] of G.gaps(f, g)) if (b - a > 0.02 * c.end) notes.push(['warn', T('{group}: this line is hidden behind another one between {a} and {b}. Check it there.', { group: `\u2068${name(g)}\u2069`, a: span(a), b: span(b) })]); });
     printed(name); if (ocr && k.print === undefined && tried1 !== id && !filled() && k.pair.every(g => { const c = G.curve(f, g); return !c.error && c.end >= .5 * Math.max(...f.x.map(m => readNumber(m.v))); })) print();
-    oddOnes(r, name); atTimes(seen, name); yours ??= initOwn({ el: $('.own'), key: id, t, save, copy, toast, store: own, study }); $('.own').hidden = step !== 'points'; yours.update();
+    oddOnes(r, name); atTimes(seen, name); yours ??= initOwn({ el: $('.own'), key: id, t, save, copy, toast, store: own, study, move: takeRisk }); $('.own').hidden = step !== 'points'; yours.update();
     for (const n of r.notes) notes.push(['warn', esc(words(...n.text))]);
     const m = r.main, NEEDS = { curves: 'Read a line for both groups to get the hazard ratio.', follow: 'Now add the numbers at risk, or the length of follow-up.', n: 'Type how many people were in each group.', events: 'There are not enough events in both groups for a hazard ratio.' };
     if (m?.low) notes.unshift(['warn', T('Low confidence: without the numbers at risk, who left the study and when is a guess. Use the numbers at risk if the paper prints them.')]);
@@ -293,11 +293,16 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     const mine = turn, fig = id; if (reading === 'on') return; tried1 = fig; reading = 'on'; printed(); let l = null, bad = false;
     try { l = riskTable(await ocr(pic, Math.min(Math.max(...f.y.map(m => m.y)), ...f.x.map(m => m.y))), G.scales(f).x); } catch { bad = true; }
     if (mine !== turn || id !== fig || !f || !isKM()) return; reading = bad ? 'failed' : ''; if (bad || (filled() && !asked)) return fillCurves();
-    const way = l && whose(l), rows = way?.map(i => i === null ? null : l.rows[i]), ends = l && l.t.findLastIndex((_, k) => rows.every(r => !r || r.n[k] !== null)) + 1;
-    if (!way || f.km.pair.some(g => !rows[g]) || ends < 2) { f.km.print = false; reading = 'none'; later(); return fillCurves(); }
+    const way = l && whose(l); if (!way || f.km.pair.some(g => way[g] === null) || !putRisk(l, way)) { f.km.print = false; reading = 'none'; later(); return fillCurves(); }
+  }
+  // Numbers at risk typed as survival, in own-page.js. Which row belongs to which line is decided as for those in the picture.
+  function takeRisk(l) { reading = ''; putRisk(l, whose(l), true); $('.gr-risk').scrollIntoView({ block: 'center' }); $('#gr-t').focus({ preventScroll: true }); }
+  // l: { t, rows }. way: the row of each group, or null. → whether there was enough to fill the boxes
+  function putRisk(l, way, typed = false) {
+    const rows = way.map(i => i === null ? null : l.rows[i]), ends = l.t.findLastIndex((_, k) => rows.every(r => !r || r.n[k] !== null)) + 1; if (ends < 2) return false;
     // A column with a number missing at the end is left off. One missing in the middle is marked with ? for the person to fill in.
-    change(() => { f.km.t = l.t.slice(0, ends).join(' '); rows.forEach((r, g) => { if (r) f.km.r[g] = r.n.slice(0, ends).map(n => n ?? '?').join(' '); }); for (let g = 0; g < f.groups.length; g++) f.km.r[g] ??= ''; f.km.print = { who: rows.flatMap((r, g) => r ? [[g, r.label.slice(0, 80)]] : []), check: rows.flatMap((r, g) => r ? r.unsure.filter(k => k < ends).map(k => [g, l.t[k]]) : []) }; });
-    showRows();
+    change(() => { f.km.t = l.t.slice(0, ends).join(' '); rows.forEach((r, g) => { if (r) f.km.r[g] = r.n.slice(0, ends).map(n => n ?? '?').join(' '); }); for (let g = 0; g < f.groups.length; g++) f.km.r[g] ??= ''; f.km.print = { who: rows.flatMap((r, g) => r ? [[g, r.label.slice(0, 80)]] : []), check: rows.flatMap((r, g) => (r?.unsure || []).filter(k => k < ends).map(k => [g, l.t[k]])), ...(typed ? { typed } : {}) }; });
+    showRows(); return true;
   }
   function showRows() { for (const e of host.querySelectorAll('.gr-risk [data-k]')) { const g = /^r(\d+)$/.exec(e.dataset.k)?.[1]; e.value = (g === undefined ? f.km.t : f.km.r[+g]) || ''; } fill(); lines(); tools(); }
   function whose(l) {
@@ -307,7 +312,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   }
   function printed(name = g => groupName(f.groups[g])) {
     const el = $('.gr-print p'); if (!el) return; const p = f.km.print, on = !!p && filled(), iso = x => `\u2068${x}\u2069`;
-    const s = reading === 'on' ? t('Reading the numbers at risk from the picture…') : reading === 'failed' ? t('The numbers could not be read. Check your connection, or type them.') : reading === 'none' ? t('No numbers at risk were found in the picture. Type them if the paper gives them.') : on ? `${t('Read from the picture. Check the numbers, and that each row is with its group.')} ${p.who.filter(([g, l]) => l && f.km.pair.includes(g)).map(([g, l]) => t('{group}: the row “{label}”.', { group: iso(name(g)), label: iso(l) })).join(' ')}${p.check.length ? ` ${t('Look at these first: {a}.', { a: p.check.map(([g, x]) => iso(`${name(g)}, ${span(x)}`)).join('; ') })}` : ''}` : '';
+    const s = reading === 'on' ? t('Reading the numbers at risk from the picture…') : reading === 'failed' ? t('The numbers could not be read. Check your connection, or type them.') : reading === 'none' ? t('No numbers at risk were found in the picture. Type them if the paper gives them.') : on ? `${t(p.typed ? 'Moved from your own values. Check that each row is with its group.' : 'Read from the picture. Check the numbers, and that each row is with its group.')} ${p.who.filter(([g, l]) => l && f.km.pair.includes(g)).map(([g, l]) => t('{group}: the row “{label}”.', { group: iso(name(g)), label: iso(l) })).join(' ')}${p.check.length ? ` ${t('Look at these first: {a}.', { a: p.check.map(([g, x]) => iso(`${name(g)}, ${span(x)}`)).join('; ') })}` : ''}` : '';
     if (el.textContent !== s) el.textContent = s; el.className = on && reading !== 'on' ? 'cv-note warn' : 'cv-hint'; $('[data-act="print"]').disabled = reading === 'on'; $('[data-act="turn-rows"]').hidden = !on || reading === 'on';
   }
   // Places that do not fit with the rest of their line. They count until the person leaves them out, and what that changes is said.

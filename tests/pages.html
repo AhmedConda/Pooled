@@ -117,6 +117,11 @@ await step('the header on a phone', async () => {
   check('scrolled, only the links stay', [m.bottom <= 50, n.top >= -1, n.height >= 40], [true, true, true]);
   check('the space kept for it is its height', Math.abs(parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--mast')) - m.bottom) <= 1, true);
 });
+await step('Your data on a phone', async () => {
+  await open('#data', 'en', 390); (await until(() => $('#extract [data-act="example"]'))).click(); (await until(() => $('.ex-it:nth-child(2) .ex-name'))).click(); await until(() => $('.ex-grid td.x'));
+  const covered = $$('#extract .ex-mv button, #extract .ex-grid td.x button').filter(b => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return !b.contains(D.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
+  check('nothing lies over the arrows, the bin and the cross', [$$('#extract .ex-grid td.x button').length, covered.map(b => b.dataset.act)], [9, []]);
+});
 
 frame?.remove(); await store.remove(FIG).catch(() => {}); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
 document.getElementById('t').innerHTML = fails.map(f => `<tr>${f.map(x => `<td>${String(x).replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</td>`).join('')}</tr>`).join('');

@@ -123,7 +123,7 @@ for (const scn of ['binary', 'continuous']) await step(`names-${scn}`, async () 
 // A panel of "Several outcomes in one figure" shows what its plot shows alone, word for word, whatever you chose.
 await step('figure', async () => {
   await N.ensurePackages(['patchwork']);
-  const words = svg => { const box = document.createElement('div'); box.innerHTML = svg; const all = [...box.querySelectorAll('text')].map(e => e.textContent.trim().replace(/^[A-E]\. /, '')).filter(Boolean).sort(); return all; };
+  const words = svg => { const box = document.createElement('div'); box.innerHTML = svg; const all = [...box.querySelectorAll('text')].map(e => e.textContent.trim().replace(/^[A-Z]\. /, '')).filter(Boolean).sort(); return all; };
   const LEFT = { xlim_lo: '-2', xlim_hi: '2' };   // limits typed for the SMD, still there when the next analysis is a proportion
   const panel = scn => { const model = { ...S.defaultsFor(scn), common: scn === 'binary', random: true, prediction: true, use_sub: scn === 'continuous' }; model.labels = { ...model.labels, e: 'Active', c: 'Placebo', xlab: `Outcome ${scn}`, sub: 'Dose', left: 'this side', right: 'that side' }; return { title: model.labels.xlab, scn, rows: table(scn, ROWS[scn], model.use_sub), model, axis: { sort: 'effect', ...(['continuous', 'proportion'].includes(scn) ? LEFT : {}) } }; };
   const panels = Object.keys(ROWS).map(panel); panels[1].model.sm = 'SMD';

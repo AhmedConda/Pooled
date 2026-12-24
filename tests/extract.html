@@ -163,7 +163,9 @@ let page;
 let turned = true;   // the switch “Convert into mean and SD automatically”: on for the checks of the conversions, off for those of printed numbers
 const start = (view = 'table') => { host.replaceChildren(); page = initExtract({ host: host.appendChild(document.createElement('div')), t, toast: x => toasts.push(x), go: v => { went.push(v); page.show(v); }, save: (name, data) => files.push({ name, data }), analyze: (h, force) => { if (busy && !force) return busy; sent.push(h); return 0; }, auto: { read: () => turned, write: x => { turned = x; } }, store: { read: () => structuredClone(saved), write: x => { if (full) throw new Error('full'); saved = structuredClone(x); } } }); page.show(view); };
 const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
-const act = a => $(`[data-act="${a}"]`).click();
+// A button in the open line comes before the same button elsewhere. whole: a download on the line for everything.
+const act = a => ($(`.ex-it.on [data-act="${a}"]`) || $(`[data-act="${a}"]`)).click(), whole = a => $(`[data-it=""] [data-act="${a}"]`).click();
+const names = () => $$('.ex-name b').map(x => x.textContent), shownNow = () => $('.ex-it.on .ex-name b')?.textContent, lineOf = n => $$('.ex-it').find(x => x.querySelector('.ex-name b').textContent === n), pickOut = n => { if (shownNow() !== n) lineOf(n).querySelector('.ex-name').click(); };
 const cell = (row, f) => $$('tr[data-row]')[row].querySelector(`[data-f="${f}"]`);
 const paste = s => { act('paste'); type($('[data-paste]'), s); };
 await step('empty page', () => {
@@ -175,14 +177,14 @@ await step('paste a sheet', () => {
   paste(MEANS);
   check('says what it found', ['Pain score', 'Change in Gastric Volume'].every(x => $('.ex-found').textContent.includes(x)), true);
   act('paste-ok');
-  check('shows the first outcome', [$('[data-outcome]').selectedOptions[0].textContent, $$('tr[data-row]').length], ['Pain score', 3]);
+  check('shows the first outcome', [shownNow(), $$('tr[data-row]').length], ['Pain score', 3]);
   check('numbers in their boxes', ['study', 'time', 'a.mean', 'a.sd', 'a.n', 'b.mean', 'b.sd', 'b.n'].map(f => cell(1, f).value), ['Alder 2020', 'At 24 h', '0.62', '1.115', '29', '0.79', '1.497', '28']);
   check('arms are named', $$('thead th[data-arm]').map(x => x.textContent), ['Intervention', 'Control']);
-  $('[data-outcome]').value = $('[data-outcome]').options[2].value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
+  pickOut(names()[2]);
   check('another outcome', [$$('tr[data-row]').length, cell(0, 'a.mean').value], [1, '-35']);
   paste(EVENTS); check('names studies it has not seen', $('.ex-found').textContent.includes('Dogwood 2022') && !$('.ex-found').textContent.includes('alder'), true); act('paste-ok');
-  check('goes to what was pasted', [$('[data-outcome]').selectedOptions[0].textContent, cell(0, 'a.event').value], ['Nausea', '4']);
-  paste(STUDIES); act('paste-ok'); check('study details open with all studies', [!!$('.ex-all'), $('[data-outcome]').selectedOptions[0].textContent], [true, 'All outcomes and study details']); page.show('table');
+  check('goes to what was pasted', [shownNow(), cell(0, 'a.event').value], ['Nausea', '4']);
+  paste(STUDIES); act('paste-ok'); check('study details open with all studies', [!!$('.ex-all'), shownNow()], [true, 'All outcomes and study details']); page.show('table');
   paste(tsv([['Study', 'Mean age', 'SD age', 'Mean BMI', 'SD BMI'], ['Alder 2020', '50', '5', '27', '3']])); check('results it could not read as results are pointed out', $('.ex-found .cv-note.warn')?.textContent.includes('Mean BMI'), true); act('paste-no');
   paste('hello'); check('an unreadable paste is explained', [!!$('.ex-found .cv-note.warn'), $('[data-act="paste-ok"]').disabled], [true, true]); act('paste-no');
   check('cancel closes it', $('[data-paste]'), null);
@@ -227,7 +229,7 @@ await step('ratios on the page', () => {
   type(cell(1, 'a.est'), '9'); check('a misprint is flagged and left out', [!!$('.ck[data-code="ci"]'), $('.xp-left').textContent.includes('not inside its CI')], [true, true]); act('undo');
   type($('[data-ref]'), 'a'); check('the other way round', [$('thead th[data-arm]').textContent, cell(1, 'b.est').value], ['Control vs Intervention', '0.9']); act('undo'); check('and back', cell(1, 'a.est').value, '0.9');
   act('add-arm'); check('a third arm has its own ratio', $$('thead th[data-arm]').map(x => x.textContent), ['Intervention vs Control', 'Arm 3 vs Control']); check('and the control stays what it is', [...$('[data-ref]').options].map(o => o.disabled), [true, false, true]);
-  act('add-outcome'); type($('[data-new]'), 'death'); type($('[data-newkind]'), 'OR'); act('add-ok'); check('another ratio under the same name', [...$('[data-outcome]').options].map(o => o.textContent).slice(1), ['Death (HR)', 'death (OR)']); act('add-outcome'); type($('[data-new]'), 'Death'); type($('[data-newkind]'), 'HR'); act('add-ok'); check('but not the same one twice', !!$('#ex-new-e').textContent, true); act('panel-no');
+  act('add-outcome'); type($('[data-new]'), 'death'); type($('[data-newkind]'), 'OR'); act('add-ok'); check('another ratio under the same name', names().slice(1), ['Death (HR)', 'death (OR)']); act('add-outcome'); type($('[data-new]'), 'Death'); type($('[data-newkind]'), 'HR'); act('add-ok'); check('but not the same one twice', !!$('#ex-new-e').textContent, true); act('panel-no');
   check('it can still say who is compared', [...$('[data-ref]').options].some(o => o.disabled), false); paste(tsv([['Study', 'RR (95% CI)'], ['Ash 2020', '0.72 (0.55–0.94)']])); type($('[data-name]'), 'Relapse'); check('the paste says what is compared', $('.ex-found').textContent.includes('Intervention vs Control'), true); act('paste-ok'); check('and adds it', cell(0, 'a.lower').value, '0.55');
   saved = kept; sent.length = 0; start();
 });
@@ -235,7 +237,7 @@ await step('unnamed outcome', () => {
   paste(tsv([['Study', 'Intervention', '', 'Control', ''], ['', 'Event', 'Total', 'Event', 'Total'], ['Ash', '1', '10', '2', '11']]));
   check('asks for the name first', $('[data-act="paste-ok"]').disabled, true);
   type($('[data-name]'), 'Itching'); check('then goes on', $('[data-act="paste-ok"]').disabled, false); act('paste-ok');
-  check('named', $('[data-outcome]').selectedOptions[0].textContent, 'Itching');
+  check('named', shownNow(), 'Itching');
 });
 await step('edit', () => {
   const box = cell(0, 'a.n'); type(box, '2.5');
@@ -256,7 +258,7 @@ await step('sources', () => {
   $$('[data-act="source"]')[1].click(); check('only one at a time', [$$('.ex-src').length, $('[data-s="page"]').value], [1, '']);
   check('the button shows the source', $$('[data-act="source"]')[0].textContent.includes('Table 2'), true);
   check('counts what is sourced', $('.ex-count').textContent, '1 of 4 results have a source.');
-  start(); check('kept for the next visit', [$('[data-outcome]').selectedOptions[0].textContent, ($$('[data-act="source"]')[0].click(), $('[data-s="quote"]').value)], ['Itching', '1 of 10 <b>']);
+  start(); check('kept for the next visit', [shownNow(), ($$('[data-act="source"]')[0].click(), $('[data-s="quote"]').value)], ['Itching', '1 of 10 <b>']);
 });
 await step('from the paper', () => {
   const src = i => { const b = $$('[data-act="source"]')[i]; if (b.getAttribute('aria-expanded') !== 'true') b.click(); }, say = x => { const el = $('[data-s="quote"]'); el.focus(); el.value = x; el.dispatchEvent(new Event('input', { bubbles: true })); }, box = () => $('.pb').textContent, choose = v => $(`[data-ask][data-val="${v}"]`).click();
@@ -279,10 +281,10 @@ await step('from the paper', () => {
   say('12 (30)'); check('brackets after a count are its percentage here', !$('[data-ask]') && !!$('[data-pn]') && /40/.test(box()), true); type($('[data-pn]'), '40'); act('paper-use'); check('events', ['a.event', 'a.n'].map(f => cell(2, f).value), ['12', '40']);
   src(5); say('30%'); type($('[data-pn]'), '41'); check('says when no whole number fits', /12/.test(box()), true); say('12/40 (35%)'); check('and when the percentage is wrong', /35/.test(box()) && !!$('[data-act="paper-use"]'), true); say('49 (64.5%)'); type($('[data-pn]'), '40'); check('more events than people cannot be used', !$('[data-act="paper-use"]'), true); say('5 ± 1 SD'); check('a mean is not a number of events', /mean/.test(box()) && !$('[data-act="paper-use"]'), true);
   say('12/40'); $$('[data-act="source"]')[4].click(); $$('[data-act="source"]')[5].click(); check('an unused reading is still there when you come back', !!$('[data-act="paper-use"]'), true);
-  saved = kept; start(); $('[data-outcome]').value = [...$('[data-outcome]').options].find(o => o.textContent === 'Itching').value; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true }));
+  saved = kept; start(); pickOut('Itching');
 });
 await step('checks', () => {
-  const box = () => $('.ck-box')?.textContent || '', open = c => { const d = $(`.ck[data-code="${c}"]`); d.open = true; d.dispatchEvent(new Event('toggle')); }, pickOut = n => { const s = $('[data-outcome]'); s.value = [...s.options].find(o => o.textContent === n).value; s.dispatchEvent(new Event('change', { bubbles: true })); };
+  const box = () => $('.ck-box')?.textContent || '', open = c => { const d = $(`.ck[data-code="${c}"]`); d.open = true; d.dispatchEvent(new Event('toggle')); };
   const kept = saved; start(); act('clear-all');
   paste(tsv([['Study', 'Nausea for intervention', '', 'Nausea for control', '', 'Vomiting for intervention', '', 'Vomiting for control', ''], ['', 'Event', 'Total', 'Event', 'Total', 'Event', 'Total', 'Event', 'Total'], ['Ash 2020', '7', '56', '20', '55', '7', '56', '20', '55'], ['Birch 2021', '90', '50', '3', '51', '2', '50', '4', '51'], ['Cedar 2022', '60', '52', '3', '51', '1', '52', '4', '51']])); act('paste-ok');
   check('says how many there are', $('.ck-n').textContent, '3 to check'); check('one line for each kind', $$('.ck').map(d => [d.dataset.code, d.querySelector('summary b').textContent]), [['events', '2'], ['same', '1']]);
@@ -299,7 +301,7 @@ await step('checks', () => {
   $('.ck[open] [data-act="ck-keep"]').click(); type($('[data-why]'), 'episodes'); $('[data-why]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); check('Enter saves, for that one only', $('.ck-n').textContent, '2 to check');
   $('.ck-kept [data-act="ck-back"]').click(); check('and it can be taken back', $('.ck-n').textContent, '3 to check');
   open('events'); $('.ck[open] [data-act="ck-keep"]').click(); $('[data-why]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); check('Escape closes the reason', [$('[data-why]'), document.activeElement?.dataset.act], [null, 'ck-keep']);
-  check('points to the other outcome', $$('[data-act="ck-go"]').map(b => b.textContent.trim()), ['Vomiting (1)']); act('ck-go'); check('and goes there', [$('[data-outcome]').selectedOptions[0].textContent, $('.ck-n').textContent], ['Vomiting', '1 to check']);
+  check('points to the other outcome', $$('.ex-it:not(.on) .ex-todo:not([hidden])').map(b => [b.closest('.ex-it').querySelector('b').textContent, b.textContent]), [['Vomiting', '1 to check']]); lineOf('Vomiting').querySelector('.ex-todo').click(); check('and goes there', [shownNow(), $('.ck-n').textContent], ['Vomiting', '1 to check']);
   open('same'); $('.ck[open] [data-act="ck-keep"]').click(); type($('[data-why]'), 'confirmed'); act('ck-save'); check('a reason counts in both outcomes', [$('.ck-n').textContent, (pickOut('Nausea'), $('.ck-n').textContent)], ['Nothing to check', '2 to check']);
   paste(MEANS); act('paste-ok'); check('a score can have a scale', !!$('.ck-box [data-act="ck-scale"]'), true); act('ck-scale'); check('that opens its boxes', document.activeElement?.dataset.scale, 'min');
   type($('[data-scale="min"]'), '0'); type($('[data-scale="max"]'), '1'); check('and checks the numbers', !!$('.ck[data-code="scale"]'), true); check('no more hint', $('.ck-box [data-act="ck-scale"]'), null); type($('[data-scale="max"]'), 'x'); check('a scale has to be numbers', $('[data-scale="max"]').getAttribute('aria-invalid'), 'true'); type($('[data-scale="max"]'), '10');
@@ -315,12 +317,12 @@ await step('outcomes and arms', () => {
   act('add-outcome'); act('add-ok'); check('an outcome needs a name', !!$('.ex-add .cv-err').textContent, true);
   type($('[data-new]'), 'itching'); $('[data-newkind]').value = 'event'; act('add-ok'); check('and a new one', !!$('.ex-add .cv-err').textContent, true);
   type($('[data-new]'), 'Blood loss'); $('[data-newkind]').value = 'mean'; act('add-ok');
-  check('added and open, with a row to fill', [$('[data-outcome]').selectedOptions[0].textContent, $$('tr[data-row]').length, !!cell(0, 'a.sd')], ['Blood loss', 1, true]);
+  check('added and open, with a row to fill', [shownNow(), $$('tr[data-row]').length, !!cell(0, 'a.sd')], ['Blood loss', 1, true]);
   type($('[data-armname="b"]'), 'Placebo'); check('arms can be renamed', $$('thead th[data-arm]')[1].textContent, 'Placebo');
   act('add-arm'); check('a third arm', $$('thead th[data-arm]').length, 3);
   $$('[data-act="del-arm"]').at(-1).click(); check('and gone again', $$('thead th[data-arm]').length, 2);
-  type($('[data-outname]'), 'Blood lost'); check('outcomes can be renamed', $('[data-outcome]').selectedOptions[0].textContent, 'Blood lost');
-  const n = $$('[data-outcome] option').length; act('del-outcome'); check('and deleted', $$('[data-outcome] option').length, n - 1); act('undo'); check('deleting can be undone', $$('[data-outcome] option').length, n);
+  type($('[data-outname]'), 'Blood lost'); check('outcomes can be renamed', shownNow(), 'Blood lost');
+  const n = names().length, was = shownNow(); act('del-outcome'); check('and deleted', [names().length, shownNow()], [n - 1, undefined]); act('undo'); check('deleting can be undone', names().length, n); pickOut(was);
 });
 await step('numbers as the paper prints them', async () => {
   const R = await load('printed.js'), E = await load('export.js'), W = await load('report.js'), F = await load('table-file.js'), before = saved, printed = (raw, n) => ({ raw, ...(n ? { n } : {}), src: { page: '3', quote: 'as printed' } });
@@ -331,10 +333,10 @@ await step('numbers as the paper prints them', async () => {
   const an = E.analyses(p)[0]; check('Analyze gets only what is converted', [an.rows.map(r => r.why), E.handOver(p, an).rows.map(r => r.studlab)], [['convert', null], ['Birch 2021']]);
   const csv = E.toCSV(p).split('\n'), at = csv[0].split(',').indexOf('as_printed'); check('the file says what was printed', [at > 0, csv[1].includes('Median 80.5 (IQR 73.3, 86.0)'), /,FALSE,/.test(csv[1])], [true, true, true]);
   const rep = W.provenance(p); check('and so does the report', [rep.outcomes[0].rows[0].numbers, rep.summary.some(x => /not converted.*2 of 4/.test(x))], [[['As printed', 'Median 80.5 (IQR 73.3, 86.0)'], ['n', '38']], true]); check('the preview has n last', F.grid(p).cols.filter(c => c.arm === a).map(c => c.name), ['mean', 'sd', 'raw', 'n']);
-  turned = false; saved = { p, at: { outcome: p.outcomes[0].id } }; start(); check('shown in the table, with a button', [$('.ex-raw bdi')?.textContent, $$('.ex-raw').length, $$('[data-act="conv"]').length], ['Median 80.5 (IQR 73.3, 86.0)', 2, 2]); check('a study waits', [!!$('.xp-wait'), /1 study is ready/.test($('.xp').textContent)], [true, true]);
+  turned = false; saved = { p, at: { outcome: p.outcomes[0].id } }; start(); check('shown in the table, with a button', [$('.ex-raw bdi')?.textContent, $$('.ex-raw').length, $$('[data-act="conv"]').length], ['Median 80.5 (IQR 73.3, 86.0)', 2, 2]); check('a study waits', [!!$('.xp-wait'), $('.ex-it.on small').textContent], [true, 'Mean and SD · 1 of 2 studies ready']);
   // Luo 2018 and Wan 2014 for 80.5 (73.3, 86.0), n = 38. By R: w <- .7 + .39/38; w*(73.3+86)/2 + (1-w)*80.5; 12.7/(2*qnorm((.75*38-.125)/(38+.25)))
   $('.ex-raw [data-act="conv"]').click(); check('one is converted', [Math.abs(get()[a].mean - 79.8963) < 1e-3, Math.abs(get()[a].sd - 9.74674) < 1e-3, get()[a].src.by, get()[b].mean, get()[a].n], [true, true, 'Luo / Wan', undefined, '38']); check('the other still keeps the study out', !!$('.xp-wait'), true);
-  act('xp-conv'); check('then the rest, and it is ready', [!!get()[b].mean, !!$('.xp-wait'), /2 studies are ready/.test($('.xp').textContent)], [true, false, true]);
+  act('xp-conv'); check('then the rest, and it is ready', [!!get()[b].mean, !!$('.xp-wait'), $('.ex-it.on small').textContent], [true, false, 'Mean and SD · 2 studies']);
   $$('[data-act="source"]')[0].click(); check('the source shows what was printed', /Median 80\.5/.test($('.ex-pr')?.textContent), true); act('raw-back'); check('and goes back to it', [get()[a].mean, get()[a].sd, get()[a].src.by, get()[a].src.how, get()[a].raw], [undefined, undefined, undefined, undefined, IQR[0]]);
   type($('[data-raw="q3"]'), '88'); check('a printed number can be corrected', [get()[a].raw.q3, $('.ex-raw bdi').textContent], ['88', 'Median 80.5 (IQR 73.3, 88)']); act('raw-off'); check('or typed over', [get()[a].raw, !!$(`[data-f="${a}.mean"]`)], [undefined, true]);
   type($(`[data-f="${b}.mean"]`), '70'); check('a typed mean is no longer theirs', get()[b].raw, undefined);
@@ -355,21 +357,27 @@ await step('study details', () => {
   type(field(0, 'Country'), 'Nepal'); $$('.ex-all [data-act="all-go"]')[0].click(); check('a result opens its outcome', [!!$('.ex-grid'), cell(0, 'study').value, document.activeElement?.closest('.ex-grid') !== null], [true, 'Alder 2020a', true]);
   page.show('studies'); const n = $$('[data-studyname]').length; $$('[data-act="del-study"]').at(-1).click(); check('a study can be taken out', $$('[data-studyname]').length, n - 1); act('undo'); check('and brought back', $$('[data-studyname]').length, n); page.show('table');
 });
-await step('downloads and Analyze', () => {
-  const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('.xp'), null); act('example'); page.show('table');
+await step('downloads and Analyze', async () => {
+  const kept = structuredClone(saved); saved = null; start(); check('nothing to export yet', $('[data-act="xp-go"]'), null); act('example'); check('a list, with nothing open', [names(), shownNow(), !!$('table')], [['All outcomes and study details', 'Days off work', 'Any day off work'], undefined, false]); page.show('table');
   const xp = () => $('.xp').textContent.replace(/\s+/g, ' ');
-  check('says what is ready', /3 studies.*Intervention vs Control/.test(xp()), true); check('files are folded away', $('[data-act="xp-csv"]'), null);
-  act('xp-files'); check('five files', ['xp-xlsx', 'xp-csv', 'xp-r', 'xp-docx', 'xp-table'].map(a => !!$(`[data-act="${a}"]`)), [true, true, true, true, true]); check('focus moves to them', document.activeElement?.dataset.act, 'xp-xlsx');
-  act('xp-csv'); act('xp-xlsx'); act('xp-r'); act('xp-docx'); check('the report is a zip too', [files[3]?.name, ...(files.pop()?.data.slice(0, 2) || [])], ['pooled-extraction-report.docx', 80, 75]); check('named so the script finds its data', files.map(f => f.name), ['pooled-extraction.csv', 'pooled-extraction.xlsx', 'pooled-extraction.R']);
+  check('says what is ready', $$('.ex-name small').map(x => x.textContent), ['3 studies · 2 outcomes', 'Mean and SD · 3 studies', 'Number of events · 2 studies']); check('files are folded away', $$('.ex-get[open]').length, 0);
+  check('five files on every line', $$('.ex-get').map(m => [...m.querySelectorAll('button')].map(b => b.dataset.act).join()), Array(3).fill('xp-xlsx,xp-csv,xp-r,xp-docx,xp-table')); $('[data-it=""] .ex-get').open = true;
+  whole('xp-csv'); check('and fold away again', [$$('.ex-get[open]').length, document.activeElement?.tagName], [0, 'SUMMARY']); whole('xp-xlsx'); whole('xp-r'); whole('xp-docx'); check('the report is a zip too', [files[3]?.name, ...(files.pop()?.data.slice(0, 2) || [])], ['pooled-extraction-report.docx', 80, 75]); check('named so the script finds its data', files.map(f => f.name), ['pooled-extraction.csv', 'pooled-extraction.xlsx', 'pooled-extraction.R']);
   check('every outcome is in the CSV', files[0].data.trim().split('\n').length, 6); check('the Excel file is a zip', [...files[1].data.slice(0, 2)], [80, 75]); check('the script reads that CSV', files[2].data.includes('"pooled-extraction.csv"'), true);
-  act('xp-files'); check('and fold away again', $('[data-act="xp-csv"]'), null);
+  files.length = 0; for (const a of ['csv', 'r', 'xlsx', 'docx', 'table']) lineOf('Any day off work').querySelector(`[data-act="xp-${a}"]`).click(); const F1 = await import('../assets/table-file.js'), part = F1.readTable(files[4].data);
+  check('a download of one outcome has its own name', files.map(f => f.name.replace(/\d{4}-\d\d-\d\d/, 'DAY')), ['pooled-any-day-off-work.csv', 'pooled-any-day-off-work.R', 'pooled-any-day-off-work.xlsx', 'pooled-any-day-off-work-report.docx', 'pooled-any-day-off-work-DAY.json']);
+  check('and holds only that outcome', [files[0].data.trim().split('\n').length, /Days off work/.test(files[0].data), part.outcomes.map(o => o.name), part.studies.length], [3, false, ['Any day off work'], 2]); check('its script reads its own CSV', [files[1].data.includes('"pooled-any-day-off-work.csv"'), files[1].data.includes('pooled-extraction')], [true, false]); check('your table is as it was', saved.p.outcomes.length, 2);
+  page.show(''); lineOf('Any day off work').querySelector('[data-act="xp-go"]').click(); check('a closed line can be analyzed', [sent[0].scn, sent[0].rows.length, shownNow()], ['binary', 2, undefined]);
+  busy = 5; lineOf('Days off work').querySelector('[data-act="xp-go"]').click(); check('it asks on its own line', [sent.length, $('.xp-ask').closest('.ex-it') === lineOf('Days off work'), document.activeElement?.dataset.act], [1, true, 'xp-yes']); $('[data-act="xp-yes"]').click(); check('and sends that one', [sent[1].labels.xlab, $('.xp-ask')], ['Days off work', null]); busy = 0; sent.length = 0;
+  lineOf('Days off work').querySelector('.ex-name').click(); check('a name opens its table', [shownNow(), $$('tr[data-row]').length, $('.ex-it.on .ex-name').getAttribute('aria-expanded'), document.activeElement?.className], ['Days off work', 3, 'true', 'ex-name']); $('.ex-it.on .ex-name').click(); check('and closes it', [shownNow(), !!$('table')], [undefined, false]); page.show('table');
   act('xp-go'); check('goes to Analyze', [sent[0].scn, sent[0].rows.length, sent[0].labels.xlab], ['continuous', 3, 'Days off work']);
-  busy = 5; act('xp-go'); check('asks before replacing a table there', [sent.length, /5 studies/.test(xp()), document.activeElement?.dataset.act], [1, true, 'xp-yes']); act('xp-no'); check('no', [$('[data-act="xp-yes"]'), sent.length], [null, 1]); act('xp-go'); act('xp-yes'); check('yes', [sent.length, $('[data-act="xp-yes"]')], [2, null]); busy = 0;
+  busy = 5; act('xp-go'); check('asks before replacing a table there', [sent.length, /5 studies/.test($('.xp-ask').textContent), document.activeElement?.dataset.act], [1, true, 'xp-yes']); act('xp-no'); check('no', [$('[data-act="xp-yes"]'), sent.length], [null, 1]); act('xp-go'); act('xp-yes'); check('yes', [sent.length, $('[data-act="xp-yes"]')], [2, null]); busy = 0;
   // a study with two time points, a row that cannot be used
   act('add-row'); type(cell(3, 'study'), 'Heard 1999'); type(cell(3, 'time'), 'At 48 h'); for (const [k, v] of [['a.mean', '2'], ['a.sd', '1'], ['a.n', '40'], ['b.mean', '3'], ['b.sd', '1'], ['b.n', '41']]) type(cell(3, k), v);
   act('add-row'); type(cell(4, 'study'), 'Example D 2024'); type(cell(4, 'a.mean'), '2'); check('kept up to date while you type', /1 study is left out/.test(xp()), true); check('with the reason', /Example D 2024: numbers are missing/.test(xp()), true);
   const times = $('[data-use]'); check('a study with two time points can be chosen', [...times.options].map(o => o.textContent), ['Last visit', 'At 48 h']); times.value = times.options[1].value; times.dispatchEvent(new Event('change', { bubbles: true }));
   act('xp-go'); check('and that one goes', sent.at(-1).rows.map(r => r['mean.e']), [2.8, 2.1, 2]); check('saved', saved.p.rows[3 + 2]?.use ?? saved.p.rows.find(r => r.time === 'At 48 h').use, 'yes'); act('undo'); act('xp-go'); check('undo', sent.at(-1).rows[0]['mean.e'], 2.09);
+  page.show(''); { const n = sent.length, go = () => lineOf('Days off work').querySelector('[data-act="xp-go"]').click(); go(); check('with a choice to make, the line opens first', [sent.length - n, shownNow(), 'use' in (document.activeElement?.dataset || {})], [0, 'Days off work', true]); go(); check('and then it goes', sent.length - n, 1); }
   // subgroups from the study details
   page.show('studies'); type($('[data-field="Country"]'), 'Finland'); page.show('table'); const by = $('[data-xp="sub"]'); check('details that make groups', [...by.options].map(o => o.textContent), ['No groups', 'Country']); by.value = 'Country'; by.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('go along', sent.at(-1).rows.map(r => r.subgroup), ['Finland', 'Finland', 'Italy']);
   // three arms
@@ -379,11 +387,11 @@ await step('downloads and Analyze', () => {
   function p3() { return saved.p.arms[2].id; }
 });
 await step('a table file', async () => {
-  const kept = structuredClone(saved), F = await import('../assets/table-file.js'); saved = null; files.length = 0; start(); act('example'); act('xp-files'); act('xp-table'); const f = files.at(-1), rows = saved.p.rows.length; check('downloads the whole table', [/^pooled-table-\d{4}-\d\d-\d\d\.json$/.test(f.name), F.readTable(f.data).rows.length], [true, rows]);
+  const kept = structuredClone(saved), F = await import('../assets/table-file.js'); saved = null; files.length = 0; start(); act('example'); whole('xp-table'); const f = files.at(-1), rows = saved.p.rows.length; check('downloads the whole table', [/^pooled-table-\d{4}-\d\d-\d\d\.json$/.test(f.name), F.readTable(f.data).rows.length], [true, rows]);
   const give = async text => { const i = $('[data-tablefile]'), d = new DataTransfer(); d.items.add(new File([text], 'x.json')); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 40)); };
-  saved = null; start(); check('can be opened from the empty page', !!$('.ex-empty [data-act="table-file"]'), true); await give('{}'); check('another file is refused, in words', [/not a Pooled table/.test(toasts.at(-1)), saved?.p?.rows?.length || 0], [true, 0]); await give(f.data); check('opens', [$$('.ex-grid tbody tr').length > 0, saved.p.rows.length], [true, rows]);
-  type(cell(0, 'a.mean'), '7.7'); saved.p.key = 'k'; start(); await give(f.data); check('takes the place of the table, and is no saved project', [cell(0, 'a.mean').value === '7.7', saved.p.key], [false, undefined]); act('undo'); check('undo', cell(0, 'a.mean').value, '7.7');
-  const q = structuredClone(saved.p), c = Object.values(q.rows[0].cells)[0]; c.src = { ...c.src, agreed: 'SD: Ann 1, Ben 2. Agreed: 2. <b>' }; page.replace(q); $('.ex-s button').click(); check('a decision from comparing two tables shows with the source', [$('.ex-agreed')?.textContent.includes('Ann 1, Ben 2. Agreed: 2. <b>'), $('.ex-agreed bdi b')], [true, null]);
+  saved = null; start(); check('can be opened from the empty page', !!$('.ex-empty [data-act="table-file"]'), true); await give('{}'); check('another file is refused, in words', [/not a Pooled table/.test(toasts.at(-1)), saved?.p?.rows?.length || 0], [true, 0]); await give(f.data); check('opens as a list', [shownNow(), names().length], [undefined, 3]); page.show('table'); check('opens', [$$('.ex-grid tbody tr').length > 0, saved.p.rows.length], [true, rows]);
+  type(cell(0, 'a.mean'), '7.7'); saved.p.key = 'k'; start(); await give(f.data); page.show('table'); check('takes the place of the table, and is no saved project', [cell(0, 'a.mean').value === '7.7', saved.p.key], [false, undefined]); act('undo'); check('undo', cell(0, 'a.mean').value, '7.7');
+  const q = structuredClone(saved.p), c = Object.values(q.rows[0].cells)[0]; c.src = { ...c.src, agreed: 'SD: Ann 1, Ben 2. Agreed: 2. <b>' }; page.replace(q); page.show('table'); $('.ex-s button').click(); check('a decision from comparing two tables shows with the source', [$('.ex-agreed')?.textContent.includes('Ann 1, Ben 2. Agreed: 2. <b>'), $('.ex-agreed bdi b')], [true, null]);
   saved = kept; start();
 });
 await step('a change from baseline and final values', () => {
@@ -393,7 +401,7 @@ await step('a change from baseline and final values', () => {
   type(box('s0'), '6'); type(box('s1'), '5'); const r = ((6 ** 2 + 5 ** 2 - 5.93 ** 2) / (2 * 6 * 5)).toFixed(2); check('a study with all three SDs has its own r', note().includes(`r = ${r}`), true); act('chg-keep'); check('kept for the others', [saved.p.rows[0].cells.a.src.s0, saved.p.rows[0].cells.a.src.r], ['6', undefined]);
   $$('[data-act="source"]')[2].click(); $('.ex-chg').open = true; for (const [k, v] of [['m0', '62'], ['s0', '9.5'], ['m1', '48'], ['s1', '11.2']]) type(box(k), v); check('r starts at 0.5, assumed', [box('r').value, box('ra').checked], ['0.5', true]); check('the change is shown', /-14/.test(note()) && /10\.4542/.test(note()), true);
   act('chg-use'); check('and used', [cell(1, 'a.mean').value, cell(1, 'a.sd').value, cell(1, 'a.n').value], ['-14', '10.4542', '56']); const src = () => saved.p.rows[1].cells.a.src; check('with how', [src().r, src().ra, src().by, /assumed/.test(src().how)], ['0.5', 'yes', 'r = 0.5', true]);
-  check('the files vary it', (files.length = 0, act('xp-files'), act('xp-csv'), files[0].data.split('\n')[0].includes('sd.e_r0.8')), true); const ar = $('[data-xp="r"]'); check('and Analyze can', [...ar.options].map(o => o.textContent), ['As in the table', 'r = 0.2', 'r = 0.5', 'r = 0.8']); ar.value = '0.8'; ar.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('with that r', sent.at(-1).rows[1]['sd.e'], 6.74166);
+  check('the files vary it', (files.length = 0, whole('xp-csv'), files[0].data.split('\n')[0].includes('sd.e_r0.8')), true); const ar = $('[data-xp="r"]'); check('and Analyze can', [...ar.options].map(o => o.textContent), ['As in the table', 'r = 0.2', 'r = 0.5', 'r = 0.8']); ar.value = '0.8'; ar.dispatchEvent(new Event('change', { bubbles: true })); act('xp-go'); check('with that r', sent.at(-1).rows[1]['sd.e'], 6.74166);
   if (!$('.ex-chg')) $$('[data-act="source"]')[2].click(); $('.ex-chg').open = true; const from = $('[data-act="chg-r"]'); check('offers the r another study gives', from.textContent.includes(r) && from.textContent.includes('Heard 1999'), true); from.click(); check('which is not assumed', [box('r').value, box('ra').checked], [r, false]); act('chg-use'); check('and says where it is from', [src().ra, src().how.includes('Heard 1999')], [undefined, true]); check('nothing to vary then', $('[data-xp="r"]'), null);
   type(cell(1, 'a.sd'), '9'); check('typing an SD over it forgets it', src().r, undefined); saved = kept; start();
 });
@@ -403,7 +411,7 @@ await step('the day each number was entered', () => {
   delete saved.p.dated; start(); const old = structuredClone(saved.p); type($('tr[data-row] [data-f="time"]'), 'Later'); check('a table saved earlier stays without dates', saved.p.dated, undefined);
   type(cell(0, 'a.mean'), '7'); check('a number changed in it gets one', dated(), { [`${id}/a/mean`]: { v: '7', on: today } });
   act('undo'); check('undo gives back the number with no date', [cell(0, 'a.mean').value, saved.p.dated], ['2.09', undefined]);
-  page.load(structuredClone(old)); check('opening a table does not date it', saved.p.dated, undefined);
+  page.load(structuredClone(old)); page.show('table'); check('opening a table does not date it', saved.p.dated, undefined);
   $('[data-row] [data-f="a.mean"]').focus(); page.put('2.09', false, { doc: 'd', page: 1, label: '5', turn: 0, x: 0, y: 0, w: 1, h: 1, place: 'Table 2', line: '2.09 (5.93)' }); check('the same number taken from the paper is dated today', dated(), { [`${id}/a/mean`]: { v: '2.09', on: today } });
   saved = kept; start();
 });
@@ -411,7 +419,7 @@ await step('saving', () => {
   full = true; type(cell(0, 'a.mean'), '9'); check('says when the browser will not save', !!$('.ex-save').textContent, true); full = false; type(cell(0, 'a.mean'), '8'); check('and when it does again', $('.ex-save').textContent, '');
   act('clear-all'); check('clear everything', !!$('.ex-empty'), true); act('undo'); check('undo brings it back', !!$('.ex-top'), true);
   saved = { p: { rows: 'x' } }; start(); check('damaged storage starts empty', !!$('.ex-empty'), true);
-  act('example'); check('the example fills the table', $$('.ex-all tbody tr').length, 3); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
+  act('example'); page.show('studies'); check('the example fills the table', $$('.ex-all tbody tr').length, 3); act('undo'); check('and can be undone', !!$('.ex-empty'), true);
   check('every box has a name', (() => { act('example'); const bare = () => $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length; page.show('studies'); const a = bare(); page.show('table'); act('add-outcome'); const b = bare(); act('panel-no'); paste(MEANS); const c = bare(); act('paste-no'); $$('[data-act="source"]')[0].click(); return [a, b, c, bare()]; })(), [0, 0, 0, 0]);
 });
 const SAME = new Set(['SD', 'n', 'IQR', 'Q1', 'Q3']);

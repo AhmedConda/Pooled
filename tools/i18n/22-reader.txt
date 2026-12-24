@@ -188,10 +188,6 @@ en: This file could not be opened.
 tr: Bu dosya açılamadı.
 ar: تعذّر فتح هذا الملف.
 
-en: Add an outcome to start on the numbers.
-tr: Sayılara başlamak için bir sonlanım ekleyin.
-ar: أضف نتيجة لتبدأ بالأرقام.
-
 en: Mean (SD), n
 tr: Ortalama (SS), n
 ar: المتوسط (الانحراف المعياري)، n
@@ -231,10 +227,6 @@ ar: إخفاء الأعمدة الفارغة
 en: Show empty columns ({n})
 tr: Boş sütunları göster ({n})
 ar: إظهار الأعمدة الفارغة ({n})
-
-en: Results to check:
-tr: Kontrol edilecek sonuçlar:
-ar: نتائج تحتاج إلى تحقق:
 
 en: Country
 tr: Ülke
@@ -288,10 +280,6 @@ ar: يضع زر «أضف» النتيجة في بياناتك مع صفحتها 
 en: One row per study: its details first, such as the country and the design, and then its results. Press a result to change it or to see where it came from.
 tr: Her çalışma bir satırdır: önce ülke ve tasarım gibi bilgileri, sonra sonuçları. Değiştirmek veya nereden geldiğini görmek için bir sonuca basın.
 ar: صف واحد لكل دراسة: تفاصيلها أولًا، مثل البلد والتصميم، ثم نتائجها. اضغط على نتيجة لتغييرها أو لمعرفة مصدرها.
-
-en: Show one outcome to type its numbers yourself. More has the rest, such as pasting a sheet you already have.
-tr: Sayıları kendiniz yazmak için tek bir sonlanımı gösterin. Elinizdeki bir tabloyu yapıştırmak gibi diğer işlemler Diğer menüsündedir.
-ar: اعرض نتيجة واحدة لتكتب أرقامها بنفسك. وفي قائمة «المزيد» بقية الخيارات، مثل لصق جدول لديك.
 
 en: Paste a sheet you already have, or add an outcome and type the numbers yourself.
 tr: Elinizdeki bir tabloyu yapıştırın ya da bir sonlanım ekleyip sayıları kendiniz yazın.

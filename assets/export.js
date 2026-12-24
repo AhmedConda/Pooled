@@ -6,7 +6,7 @@
 //   use: whether the row goes into the analysis. A study counts once; when it has several rows, the one
 //   marked in the table (row.use) is taken, else the first.
 //   why: what keeps a row out: 'time' (another row of the study is used), 'convert' (still as the paper prints it), 'missing', 'unread', 'sd0', 'small', 'events' or 'limits'
-// opts: { arm: an arm's name for the reader, t: translate, control: the arm to compare with, subgroup: a study detail }
+// opts: { arm: an arm's name for the reader, t: translate, control: the arm to compare with, subgroup: a study detail, csv: the name of the CSV file the R script reads }
 import { KEYS, same, armOf, filled, refOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { CHECKS, runChecks, rIn } from './checks.js';
@@ -19,7 +19,7 @@ export const CSV_NAME = 'pooled-extraction.csv';
 const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 const plain = s => String(s ?? '').replace(/[\u2066-\u2069\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
 const num = (raw, k) => { const x = readNumber(raw ?? '', k === 'n' || k === 'event'); return typeof x === 'number' && Number.isFinite(x) ? x : null; };
-const opt = o => ({ arm: a => a.name, t: fill, control: null, subgroup: '', ...o });
+const opt = o => ({ arm: a => a.name, t: fill, control: null, subgroup: '', csv: CSV_NAME, ...o });
 
 const problem = (c, kind) => {
   if (waiting(c)) return 'convert';
@@ -116,8 +116,8 @@ export function handOver(p, a, opts) {
 export function toR(p, opts) {
   const o = opt(opts), { t, arm } = o, list = analyses(p, o), str = s => JSON.stringify(plain(s)), note = (s, v) => `# ${plain(t(s, v))}`;
   const safe = s => (/^[=+@]/.test(s) ? `'${s}` : s);   // as in the CSV
-  const out = [note('Meta-analysis script written by Pooled from your extraction table'), note('Keep it in one folder with {file}, and set that as the working directory.', { file: CSV_NAME }), note('The column “analysis” is TRUE for the rows used: each study once in an outcome.'), '',
-    '# install.packages("meta")', 'library(meta)', KEEP_META8, '', `dat <- read.csv("${CSV_NAME}", encoding = "UTF-8", colClasses = c(outcome = "character", comparison = "character", studlab = "character"))`];
+  const out = [note('Meta-analysis script written by Pooled from your extraction table'), note('Keep it in one folder with {file}, and set that as the working directory.', { file: o.csv }), note('The column “analysis” is TRUE for the rows used: each study once in an outcome.'), '',
+    '# install.packages("meta")', 'library(meta)', KEEP_META8, '', `dat <- read.csv("${o.csv}", encoding = "UTF-8", colClasses = c(outcome = "character", comparison = "character", studlab = "character"))`];
   list.forEach((a, i) => {
     const n = i + 1, k = a.rows.filter(r => r.use).length, many = list.filter(x => x.label === a.label).length > 1;
     out.push('', `# ---- ${n}. ${a.label}${a.comparison ? `: ${a.comparison}` : ''}`);

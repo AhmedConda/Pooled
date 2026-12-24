@@ -9,7 +9,7 @@ const shelf = () => {   // as figureStore in graph-store.js
 const BAD = 'This page could not load. Check your connection and reload.';
 
 export function initPractice({ box, t, note, toast, copy, save, runR }) {
-  let on = false, turn = 0, done = false, bad = false, tools = [], tab = 'studies', go = () => {};   // tab: 'studies', all of them, or 'table', one outcome
+  let on = false, turn = 0, done = false, bad = false, tools = [], tab = '', go = () => {};   // tab: what is open in the list of Your data ('' for nothing, 'studies', 'table')
   const quiet = () => {}, $ = s => box.querySelector(s);
   const yours = () => toast(t('This is the tour’s own copy. Close the tour to work on your table.'));
 
@@ -26,7 +26,7 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
   async function table(p, extra = {}) {
     const { initExtract } = await import('./extract-page.js'), el = host('table'); box.append(el);
     const x = initExtract({ host: el, t, note, toast: quiet, save, analyze: () => { yours(); return 0; }, project: null, store: mem({ p }), paper: { isOpen: () => false, refresh: quiet, open: yours }, go: quiet, ...extra });
-    x.show('studies'); go = to => { if (tab === to) return; tab = to; x.show(to); }; return x;
+    x.show(''); go = to => { if (tab === to) return; tab = to; x.show(to); }; return x;
   }
   const OPEN = {
     async calc() {
@@ -53,7 +53,7 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
   return {
     get on() { return on; }, ready: () => done, failed: () => bad, part: to => go(to), tab: () => tab,
     async open(tool) {
-      const mine = ++turn; box.replaceChildren(); box.hidden = false; on = true; done = bad = false; tools = []; tab = 'studies'; go = quiet;
+      const mine = ++turn; box.replaceChildren(); box.hidden = false; on = true; done = bad = false; tools = []; tab = ''; go = quiet;
       document.documentElement.classList.add('practising');
       try { const x = await OPEN[tool](); if (mine === turn) { tools = x; done = true; } } catch { if (mine === turn) { bad = true; const el = document.createElement('p'); el.className = 'ph'; el.textContent = t(BAD); box.replaceChildren(el); } }
     },

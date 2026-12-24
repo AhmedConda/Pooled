@@ -137,8 +137,8 @@ await step('adding a sentence', async () => {
   check('its numbers', data().at(-1)?.slice(3), ['6 42', '13 42']); check('the sentence is its source', JSON.stringify(kept().rows).includes('Nausea occurred in 6/42'), true); check('one study, two outcomes', [kept().studies.length, kept().outcomes.length], [1, 2]);
 });
 await step('a result that needs a look', async () => {
-  const n = kept().rows.length, sw = () => $('#found [data-auto]'), turn = () => sw().click();
-  check('converting is off at first, in both places', [sw().checked, $('#host [data-auto]').checked], [false, false]); turn(); check('one switch, shown twice', [sw().checked, $('#host [data-auto]').checked], [true, true]);
+  const n = kept().rows.length, sw = () => $('#found [data-auto]'), turn = () => sw().click(); mine.show('studies');
+  check('converting is off at first, in both places', [sw().checked, $('#host [data-auto]')], [false, null]); turn(); check('one switch, shown twice', [sw().checked, $('#host [data-auto]').checked], [true, true]);
   press(addOf('median pain score')); check('converted, a median opens the form first', [!!$('.rd-f'), kept().rows.length], [true, n]); check('and says how it was worked out', /Wan|Luo/.test($('.rd-f')?.textContent || ''), true);
   $('#host [data-auto]').click(); check('turned off below, the open form follows', [sw().checked, /Wan|Luo/.test($('.rd-f').textContent), [...document.querySelectorAll('.rd-f .rd-arms li:first-child dt')].map(e => e.textContent)], [false, false, ['Median', 'Q1', 'Q3', 'n']]); press($('[data-rd="no"]')); check('cancel adds nothing', [$('.rd-f'), kept().rows.length], [null, n]);
 });

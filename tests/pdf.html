@@ -128,7 +128,7 @@ await step('words you select', async () => {
   const s = saved.p.rows.at(-1).cells.a.src; check('page and words', [s.page, s.quote], ['1', '6/42 (14.3%)']); check('the words are marked', side.querySelectorAll('.pd-mark').length, 1);
 });
 await step('back to where a number was', async () => {
-  $('[data-outcome]').value = saved.p.outcomes[0].id; $('[data-outcome]').dispatchEvent(new Event('change', { bubbles: true })); host.querySelector('[data-act="source"][data-arm="b"]').click(); act('src-pdf'); await ready(2); check('opens its page, marked', !!$p('.pd-mark.on'), true); act('src-done');
+  $(`[data-it="${saved.p.outcomes[0].id}"] .ex-name`).click(); host.querySelector('[data-act="source"][data-arm="b"]').click(); act('src-pdf'); await ready(2); check('opens its page, marked', !!$p('.pd-mark.on'), true); act('src-done');
   pact('shelf'); check('closes', [!!$p('.pd-page'), $('.pd-at')], [false, null]); host.querySelector('[data-act="source"][data-arm="a"]').click(); act('src-pdf'); await ready(2); check('and opens again', !!$p('.pd-mark.on'), true);
   type(cell(0, 'a.mean'), '9'); check('a number typed over is not marked', [...side.querySelectorAll('.pd-mark')].length, 5); act('undo');
 });

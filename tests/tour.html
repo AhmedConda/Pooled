@@ -87,7 +87,7 @@ await step('the Convert tours', async () => {
   localStorage.setItem('pooled.extract', mine); const figures = async () => { const m = await import('../assets/graph-store.js'); return [(await m.figureStore().list()).length, (await m.figureStore('pooled-papers').list()).length]; }, stored = await figures();
   const all = s => [...D.querySelectorAll(`#practice ${s}`)].filter(e => e.getClientRects().length), text = s => all(s).map(e => e.textContent.trim());
   const LOOK = {
-    calculator: () => text('.cv-out').some(x => x.includes('3.09598')), extract: () => all('.xp').length,
+    calculator: () => text('.cv-out').some(x => x.includes('3.09598')), extract: () => all('.ex-it').length,
     compare: () => text('.cp-done').join(),
     graph: () => all('.gr-out tbody tr').map(r => [r.querySelector('select').selectedOptions[0].textContent, ...['mean', 'sd'].map(k => Math.round(+r.querySelector(`[data-v="${k}"]`).textContent))].join(' ')), curves: () => text('.gr-main b').join(),
   };

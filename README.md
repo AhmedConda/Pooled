@@ -187,6 +187,12 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Limits, for every plan:** 50 projects, 4 MB for each table, 100 figures in a project, 5 MB a picture, 50 MB and 500 pictures for each person. They are in `supabase/projects.sql`; the page's own copies are in `LIMITS` and the messages in `project-page.js`.
 - **Pictures** are named by their SHA-256, so an unchanged one is sent once. Deleting a project removes the ones no other project uses, once Undo is no longer offered; any left over go the next time the list is opened, once they are a day old. Deleting an account removes them all first, through the Storage API, and stops if any is left: `delete_my_account()` cannot remove them.
 
+## Your data
+
+- **The list:** a line for everything and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
+- **Analyze** on a line sends that outcome. When there is a choice to make first (a comparison, or which row of a study counts), the line opens at the choice instead, and Analyze is pressed again.
+- **Download** on an outcome's line holds that outcome only (`only` in `extract.js`), in files named after it; its R script reads its own CSV. On the first line it holds the whole table.
+
 ## Pasting into the extraction table
 
 - **One row for each arm** (a column headed *Arm*, *Group* or *Treatment*): the arms are put side by side, whatever their order in the sheet. With more than six different names, the arms are sorted within each study into Intervention, Control and Arm 3, and the real names are kept under *Study details*.
@@ -196,7 +202,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Exporting from the extraction table
 
-- **Analyze this outcome** fills the matching data type on the Analyze page. If that table holds other studies, Pooled asks first; Undo there brings them back.
+- **Analyze** fills the matching data type on the Analyze page. If that table holds other studies, Pooled asks first; Undo there brings them back.
 - **Download:** an Excel file (a sheet for each outcome, then every result, then the study details), a CSV, or an R script that reads the CSV and runs every outcome. The numbers have the column names `meta` uses (`mean.e`, `sd.e`, `event.e`, `n.e` and so on).
 - **One row for each study:** when a study has several time points, its first row is used unless you choose another. In the CSV and the *All results* sheet every row is there, and `analysis` is TRUE for the ones used.
 - **Three or more arms:** each arm is compared with the control, as its own analysis. The control group is then in more than one of them, so do not pool these together.

@@ -283,3 +283,60 @@ ar: لا يمكن تغيير هذا ما دامت لهذه النتيجة أرق
 en: The numbers stay as they are. Only the direction they are read in changes.
 tr: Sayılar olduğu gibi kalır. Yalnızca okunma yönleri değişir.
 ar: تبقى الأرقام كما هي، ويتغير فقط الاتجاه الذي تُقرأ به.
+
+# The list on Your data (December 2026)
+en: Press a name to open it.
+tr: Açmak için bir ada basın.
+ar: اضغط على اسم لفتحه.
+
+en: Add data
+tr: Veri ekle
+ar: أضف بيانات
+
+en: 1 outcome
+tr: 1 sonlanım
+ar: نتيجة واحدة
+
+en: {n} outcomes
+tr: {n} sonlanım
+ar: عدد النتائج: {n}
+
+en: {k} of {n} studies ready
+tr: {n} çalışmadan {k} tanesi hazır
+ar: الدراسات الجاهزة: {k} من {n}
+
+en: No results yet
+tr: Henüz sonuç yok
+ar: لا نتائج بعد
+
+en: The results with their sources, and the study details.
+tr: Kaynaklarıyla birlikte sonuçlar ve çalışma bilgileri.
+ar: النتائج مع مصادرها، وتفاصيل الدراسات.
+
+en: With the column names R’s meta package expects.
+tr: R’nin meta paketinin beklediği sütun adlarıyla.
+ar: بأسماء الأعمدة التي تتوقعها حزمة meta في R.
+
+en: Runs the analysis. Keep it in one folder with the CSV file.
+tr: Analizi çalıştırır. CSV dosyasıyla aynı klasörde tutun.
+ar: يُجري التحليل. احفظه في مجلد واحد مع ملف CSV.
+
+en: A Word file that says where each number came from.
+tr: Her sayının nereden geldiğini gösteren bir Word dosyası.
+ar: ملف Word يبيّن مصدر كل رقم.
+
+en: To open again in Pooled, or to share with a colleague.
+tr: Pooled’da yeniden açmak ya da bir meslektaşınızla paylaşmak için.
+ar: لفتحه مجددًا في Pooled أو مشاركته مع زميل.
+
+en: There is a choice to make first. Check it here, then press Analyze again.
+tr: Önce yapılacak bir seçim var. Burada kontrol edin, sonra yeniden Analiz’e basın.
+ar: هناك اختيار مطلوب أولًا. راجعه هنا ثم اضغط «التحليل» مرة أخرى.
+
+en: Everything you have is in this list. Press a name to open it, and press it again to close it. Add data has the ways to put more in.
+tr: Elinizdeki her şey bu listededir. Açmak için bir ada, kapatmak için yeniden aynı ada basın. Yeni veri eklemenin yolları Veri ekle menüsündedir.
+ar: كل ما لديك موجود في هذه القائمة. اضغط على اسم لفتحه، واضغط عليه مرة أخرى لإغلاقه. وفي قائمة «أضف بيانات» طرق إضافة المزيد.
+
+en: Each outcome has its own buttons. Analyze sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.
+tr: Her sonlanımın kendi düğmeleri vardır. Analiz onu Analiz sayfasına gönderir. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız.
+ar: لكل نتيجة أزرارها. زر «التحليل» ينقلها إلى صفحة التحليل، وزر «تنزيل» يمنحك جدول بيانات أو نص R أو تقريرًا بصيغة Word.

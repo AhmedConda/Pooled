@@ -346,10 +346,6 @@ en: Pooled checks the numbers while you work, for example for an SE entered as a
 tr: Siz çalışırken Pooled sayıları kontrol eder, örneğin SS yerine SH girilmiş mi diye bakar. Yanlış görünen bir şey varsa nedeniyle birlikte burada listelenir.
 ar: يراجع Pooled الأرقام أثناء عملك، مثل إدخال الخطأ المعياري على أنه انحراف معياري. وإذا بدا شيء غير صحيح فسيظهر هنا مع السبب.
 
-en: When an outcome is ready, one click sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.
-tr: Bir sonlanım hazır olduğunda tek tıkla Analiz sayfasına gider. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız.
-ar: عندما تكتمل نتيجة ما، تنقلها نقرة واحدة إلى صفحة التحليل. ويمنحك زر «تنزيل» جدول بيانات أو نص R أو تقريرًا بصيغة Word.
-
 en: The paper here is made up, to try this with.
 tr: Buradaki makale denemeniz için uydurulmuştur.
 ar: البحث هنا غير حقيقي، وقد أُعدّ للتجربة.

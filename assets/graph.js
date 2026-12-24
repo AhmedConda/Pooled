@@ -362,3 +362,14 @@ function curveOK(f) {
     && Array.isArray(k.pair) && k.pair.length === 2 && k.pair.every(at)
     && Array.isArray(k.curves) && k.curves.length <= f.groups.length && k.curves.every(c => c == null || (Array.isArray(c) && c.length < 5000 && c.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))));
 }
+// Where the magnifier goes when the pointer q comes near: the nearest free place on its own side of the figure, and on the other side only when its own has no room.
+// l: its centre now, R: its radius, w and h: the size of the figure on the screen.
+export function aside(l, q, R, w, h) {
+  const x0 = R + 10, x1 = Math.max(x0, w - R - 10), y0 = R + 10, y1 = Math.max(y0, h - R - 10), into = (x, a, b) => Math.min(b, Math.max(a, x)), at = { x: into(l.x, x0, x1), y: into(l.y, y0, y1) }, far = Math.hypot(at.x - q.x, at.y - q.y);
+  for (const [a, b] of [at.x > w / 2 ? [into(w / 2 + R, x0, x1), x1] : [x0, into(w / 2 - R, x0, x1)], [x0, x1]]) for (const gap of [R + 60, R + 15]) {
+    if (far >= gap) return at; let best = null;
+    for (let i = 0; i < 72; i++) { const x = q.x + gap * Math.cos(i * Math.PI / 36), y = q.y + gap * Math.sin(i * Math.PI / 36), d = Math.hypot(x - at.x, y - at.y); if (x >= a && x <= b && y >= y0 && y <= y1 && (!best || d < best.d)) best = { x, y, d }; }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return at;
+}

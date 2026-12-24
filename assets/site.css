@@ -1350,8 +1350,8 @@ table.league td.up{color:var(--mute)}
 .gr-hr .cv-ways{max-width:760px}
 .gr-sums table{margin-top:10px}
 .gr-sums th,.gr-sums td{text-align:start}
-.gr-lens{position:absolute;z-index:3;top:10px;right:10px;width:180px;height:180px;border:1px solid #16181d;border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.25);pointer-events:none;background:#fff}
-.gr-lens.at-left{right:auto;left:10px}
+.gr-lens{position:absolute;z-index:3;top:0;left:0;width:180px;height:180px;border:1px solid #16181d;border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.25);pointer-events:none;background:#fff}
+.gr-lens.over{opacity:.45}
 .gr-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
 .gr-tools>span{display:inline-flex;gap:4px;direction:ltr}
 .gr-i{width:44px;min-height:44px;padding:0}

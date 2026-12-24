@@ -363,7 +363,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
 
   // ---- the magnifier
   function lens(p) {
-    const c = $('.gr-lens'); if (!c) return; if (!p || step === 'plot') { c.hidden = true; return; }
+    const c = $('.gr-lens'); if (!c) return; if (!p || step === 'plot') { c.hidden = true; return; } const shown = !c.hidden;
     const r = pic.getBoundingClientRect(), v = $('.gr-view').getBoundingClientRect(), S = c.width, h = S / 2, x = c.getContext('2d'); c.hidden = false; looked = { x: p.x, y: p.y };
     const one = S / c.clientWidth, k = mag.times * r.width / pic.width * one, n = S / k;   // one: a screen pixel on this canvas
     x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.imageSmoothingEnabled = k < 12; x.drawImage(pic, p.x - n / 2, p.y - n / 2, n, n, 0, 0, S, S);
@@ -374,7 +374,14 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     // The cross and its centre, with a pale edge so that they show on dark lines too.
     const gap = 10 * one, cross = new Path2D(`M${h} 0V${h - gap}M${h} ${h + gap}V${S}M0 ${h}H${h - gap}M${h + gap} ${h}H${S}`), centre = new Path2D(); centre.arc(h, h, 2.5 * one, 0, 7);
     x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3 * one; x.stroke(cross); x.stroke(centre); x.strokeStyle = x.fillStyle = mag.colour; x.lineWidth = 1.25 * one; x.stroke(cross); x.fill(centre);
-    const px = r.left + p.x / pic.width * r.width - v.left, py = r.top + p.y / pic.height * r.height - v.top; c.classList.toggle('at-left', px > v.width / 2 || (px > v.width - c.clientWidth - 30 && py < c.clientHeight + 30));
+    const px = r.left + p.x / pic.width * r.width - v.left, py = r.top + p.y / pic.height * r.height - v.top; c.near = { x: px, y: py }; if (!shown || matchMedia('(prefers-reduced-motion: reduce)').matches) drift(c, Infinity); else if (!c.moving) { c.moving = performance.now(); requestAnimationFrame(now => drift(c, now)); }
+  }
+  // It makes way for the pointer slowly, so that the eye can stay with it. now: Infinity puts it there at once.
+  function drift(c, now) {
+    if (c.hidden || !c.isConnected) { c.moving = 0; return; }
+    const v = $('.gr-view'), R = c.offsetWidth / 2, w = v.clientWidth, h = v.clientHeight, l = c.at || { x: w, y: 0 }, to = G.aside(l, c.near, R, w, h), d = Math.hypot(to.x - l.x, to.y - l.y), s = Math.max(0, Math.min(50, now - c.moving)) / 1000, go = now === Infinity ? d : Math.min(d, Math.max(20, Math.min(280, 3 * d)) * s);
+    c.at = d ? { x: l.x + (to.x - l.x) * go / d, y: l.y + (to.y - l.y) * go / d } : l; c.style.transform = `translate(${c.at.x - R}px,${c.at.y - R}px)`; c.classList.toggle('over', Math.hypot(c.at.x - c.near.x, c.at.y - c.near.y) < R);
+    c.moving = now !== Infinity && d - go > .5 ? now : 0; if (c.moving) requestAnimationFrame(n => drift(c, n));
   }
   const placeOf = e => { const r = pic.getBoundingClientRect(); return { x: Math.min(pic.width, Math.max(0, (e.clientX - r.left) / r.width * pic.width)), y: Math.min(pic.height, Math.max(0, (e.clientY - r.top) / r.height * pic.height)) }; };
   function put(p, byHand) {

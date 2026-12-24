@@ -157,7 +157,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 - **Graph Reader:** open or paste a picture, say what the error bars show, mark two numbers on the axis, then click the points. Figures stay in the browser; *Save to a file* makes a copy another reviewer can open, clicks included.
 - **Labels and values:** each group has a letter and each of its readings a number, counted along the graph (`readings` in `graph.js`): A1, A2, B1. *Names and values*, beside the figure, shows the value of every point as soon as it is clicked, and is where the groups are named.
-- **Magnifier:** 5, 10, 15 or 20 times the figure as it is on the screen, with a centre in any colour. Kept in this browser (`pooled.magnifier`).
+- **Magnifier:** 5, 10, 15 or 20 times the figure as it is on the screen, with a centre in any colour. Kept in this browser (`pooled.magnifier`). It makes way for the pointer slowly and stays on its side of the figure (`aside` in `graph.js`); it changes sides only where a small figure has no room.
 - **What it reads:** points or lines, bars and box plots, with an upright or level axis, plain or log. *The picture is tilted* corrects a crooked scan.
 - **SD:** from bars that show an SD, SE or 95% CI, or from a median with its IQR (Luo 2018 and Wan 2014) or a box plot. If the paper does not say what the bars show, there is no SD.
 - **How exact:** in the tests, clicks on whole pixels give means within 1% of the true values. Error bars are short, so an SD read from them is less exact.

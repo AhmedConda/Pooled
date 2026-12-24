@@ -500,6 +500,23 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     const heading = [...D.querySelectorAll('#more-tsa-host svg text')].map(x => x.textContent).find(x => /Pooled effect/.test(x)) || '';
     check(`${at} the plot's heading gives the same three numbers`, heading.match(/\d+\.\d+/g)?.slice(0, 3).map(Number), said);
   });
+  if (new URLSearchParams(location.search).has('net')) await step('networks: the text for an article', async () => {
+    await N.ensurePackages(['netmeta']);
+    const run = async (rows, over = {}) => { const st = setup('netbin', { sm: 'OR', ref: '', ...over }), T = table('netbin', rows); const v = await N.results(`{ ${S.dataFrameCode('netbin', T, st)}; ${S.netCode('netbin', st, T)}; nm <<- nm; dat <<- dat; pooled_net(nm) }`); if (!v.ok) throw new Error(v.error); return v.value; };
+    const rows = S.SCENARIOS.netbin.example.rows, f = await run(rows), P = f.pairs;
+    // counted from the table: the studies that have both treatments
+    const by = {}; for (const [study, treat] of rows) (by[study] ??= new Set()).add(treat);
+    check('smoking: studies of each pair', P.k, P.a.map((a, i) => Object.values(by).filter(x => x.has(a) && x.has(P.b[i])).length));
+    const lg = await R('{ x <- netleague(nm, digits = 2, common = FALSE, random = TRUE)$random; as.vector(t(x)) }'), said = lg.join(' '); check('the estimates are those of the league table', P.est.every(x => said.includes(x.toFixed(2)) || said.includes((1 / x).toFixed(2))), true);
+    const I = await R('as.list(decomp.design(nm)$Q.inc.random)'); near('inconsistency: Q', f.het.Q_inc, [I.Q].flat()[0], 1e-9); near('and p', f.het.p_inc, [I.pval].flat()[0], 1e-9); check('it allows for heterogeneity', f.het.inc_random, true);
+    // Higgins 2012 (Research Synthesis Methods 3:98, Table 6), the same model with REML: chi-squared 5.11 on 7 df, p = 0.65
+    check('as published: 7 degrees of freedom, and no sign of inconsistency', [f.het.df_inc, f.het.p_inc > 0.5], [7, true]);
+    const c = await run(rows, { random: false, common: true }); check('common effect: the plain Q', [c.het.inc_random, c.het.Q_inc.toFixed(2)], [false, '15.22']);
+    const two = await run([['S1', 'A', 5, 50], ['S1', 'B', 8, 50], ['S2', 'A', 5, 60], ['S2', 'B', 9, 55]]); check('two treatments: still lists', [two.pairs.k, two.vs_ref.treat.length], [[2], 1]);
+    await tab('summary'); await choose('netbin', 'OR'); $('b-example').click(); await until(() => D.querySelector('#p-summary .net-best')); const text = id => until(() => D.querySelector(`${id} .rtext p`)?.textContent, 60000);
+    check('on the screen: Summary', /24 studies of 4 treatments.*P-score/.test(await text('#p-summary')), true); check('which no longer sees disagreement', /disagree somewhere/.test($('p-summary').textContent), false);
+    for (const [k, want] of [['netgraph', /Every pair of treatments/], ['league', /Of the 6 pairs/], ['split', /node-splitting for 6.*p = 0\.70.*low power/]]) { await tab(k); check(`on the screen: ${k}`, want.test(await text(`#${k}-text`)), true); }
+  });
   if (new URLSearchParams(location.search).has('net')) await step('trial sequential: the numbers on the axis', async () => {
     await N.ensurePackages(['RTSA']);
     const st = (over = {}) => setup('binary', { sm: 'RR', plot: { ...S.PLOT_DEFAULTS, ...over } });

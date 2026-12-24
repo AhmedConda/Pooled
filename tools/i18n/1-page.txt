@@ -714,3 +714,7 @@ ar: حوّل الوسيط إلى متوسط
 en: Also SDs from standard errors, confidence intervals and ranges.
 tr: Standart hata, güven aralığı ve aralıktan SD de hesaplanır.
 ar: وكذلك الانحراف المعياري من الخطأ المعياري وفترات الثقة والمدى.
+
+en: Data
+tr: Veriler
+ar: البيانات

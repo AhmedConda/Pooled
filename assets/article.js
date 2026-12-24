@@ -5,7 +5,8 @@
 // Each function returns the text. h: { t, fmt, pText, show: a pooled value as the page writes it, measure: "risk ratio", single: one group only }
 const ci = (P, h) => h.t('{est} (95% CI {lo} to {hi})', { est: h.show(P.est), lo: h.show(P.lower), hi: h.show(P.upper) });
 const join = list => list.filter(Boolean).join(' ');
-const names = (list, h) => new Intl.ListFormat(h.lang, { type: 'conjunction' }).format(list);
+// Names are kept in their own direction inside Arabic, as t() does with what it fills in.
+const names = (list, h) => new Intl.ListFormat(h.lang, { type: 'conjunction' }).format(h.lang === 'ar' ? list.map(x => `\u2068${x}\u2069`) : list);
 
 // G: pooled_subgroup() in pooled.R
 export function subgroupText(G, name, h) {
@@ -122,5 +123,60 @@ export function looText(range, flips, excludes, h) {
       : t(flips.length === 1
         ? (excludes ? 'With all studies the 95% CI excluded the null value, but it included the null value when {studies} was left out.' : 'With all studies the 95% CI included the null value, but it excluded the null value when {studies} was left out.')
         : (excludes ? 'With all studies the 95% CI excluded the null value, but it included the null value when any one of these was left out: {studies}.' : 'With all studies the 95% CI included the null value, but it excluded the null value when any one of these was left out: {studies}.'), { studies: names(flips, h) })),
+  ]);
+}
+
+// ---- network meta-analysis. f: pooled_net() in pooled.R
+const outside = (P, nullEffect) => P.est.map((_, i) => i).filter(i => P.lower[i] > nullEffect || P.upper[i] < nullEffect);   // whose interval leaves out no effect
+const MANY = 6;   // more than this are counted, not listed
+
+// The main result: each treatment against the reference, the ranking and the heterogeneity.
+export function netText(f, h) {
+  const { t, fmt, measure } = h, V = f.vs_ref, ref = f.reference, out = outside(V, f.null_effect).map(i => V.treat[i]);
+  const list = V.treat.map((group, i) => t('{group}: {est} (95% CI {lo} to {hi})', { group, est: h.show(V.est[i]), lo: h.show(V.lower[i]), hi: h.show(V.upper[i]) })).join(t('; '));
+  const ranks = Object.entries(f.pscore).sort((a, b) => b[1] - a[1]), het = f.het;
+  return join([
+    t(f.random ? 'A random-effects network meta-analysis included {k} studies of {n} treatments.' : 'A common-effect network meta-analysis included {k} studies of {n} treatments.', { k: f.k, n: f.n }),
+    t('The estimates compared with {ref} were ({measure}): {list}.', { ref, measure, list }),
+    out.length ? t('The 95% CI excluded the null value for {list}.', { list: names(out, h) }) : t('The 95% CI included the null value for every treatment.'),
+    t(f.small_values === 'desirable' ? 'By P-score, with smaller values treated as better, the treatments ranked: {list}.' : 'By P-score, with larger values treated as better, the treatments ranked: {list}.', { list: ranks.map(([name, p]) => t('{name} ({score})', { name, score: fmt(p, 2) })).join(t('; ')) }),
+    t('This ranking does not show how large the differences between treatments are.'),
+    het.I2 != null && (f.random ? t('Heterogeneity in the network was I² = {i2}% and τ² = {tau2}.', { i2: fmt(het.I2 * 100, 0), tau2: fmt(het.tau2, 4) }) : t('Heterogeneity in the network was I² = {i2}%.', { i2: fmt(het.I2 * 100, 0) })),
+  ]);
+}
+
+// The shape of the network: which pairs were studied, and which most often.
+export function netgraphText(f, h) {
+  const { t } = h, P = f.pairs, all = P.k.length, direct = P.k.filter(k => k > 0).length, max = Math.max(...P.k);
+  const most = P.k.flatMap((k, i) => (k === max ? [h.t('{a} versus {b}', { a: P.a[i], b: P.b[i] })] : []));
+  return join([
+    t('The network included {k} studies and {n} treatments.', { k: f.k, n: f.n }),
+    direct === all ? t('Every pair of treatments was compared directly in at least one study.') : t('Studies directly compared {x} of the {y} possible pairs of treatments; the others were compared only indirectly.', { x: direct, y: all }),
+    max > 1 && most.length <= 3 && direct > 1 && t(most.length === 1 ? 'The most studied comparison was {list} ({k} studies).' : 'The most studied comparisons were {list} ({k} studies each).', { list: most.join(t('; ')), k: max }),
+  ]);
+}
+
+export function leagueText(f, h) {
+  const { t, measure } = h, P = f.pairs, out = outside(P, f.null_effect), y = P.k.length;
+  const list = out.map(i => t('{a} versus {b}: {est} (95% CI {lo} to {hi})', { a: P.a[i], b: P.b[i], est: h.show(P.est[i]), lo: h.show(P.lower[i]), hi: h.show(P.upper[i]) })).join(t('; '));
+  return join([
+    !out.length ? t('Of the {y} pairs of treatments in the network, none had a 95% CI that excluded the null value.', { y })
+      : out.length > MANY ? t('Of the {y} pairs of treatments in the network, {x} had a 95% CI that excluded the null value ({measure}); the league table gives all estimates.', { y, x: out.length, measure })
+      : t('Of the {y} pairs of treatments in the network, {x} had a 95% CI that excluded the null value ({measure}): {list}.', { y, x: out.length, measure, list }),
+    y > 1 && t('These intervals are not adjusted for the number of comparisons.'),
+  ]);
+}
+
+// Do direct and indirect evidence agree?
+export function splitText(f, h) {
+  const { t, fmt, pText } = h, S = f.split, het = f.het, n = S?.comparison?.length || 0;
+  if (!n) return t('No comparison had both direct and indirect evidence, so their consistency could not be checked.');
+  const bad = S.p.map((p, i) => i).filter(i => S.p[i] != null && S.p[i] < 0.05), pair = i => { const [a, b] = S.comparison[i].split(S.sep || ':'); return t('{a} versus {b}', { a, b }); };
+  const list = bad.map(i => t('{pair}: {direct} direct, {indirect} indirect, {p}', { pair: pair(i), direct: h.show(S.direct[i]), indirect: h.show(S.indirect[i]), p: pText(S.p[i]) })).join(t('; '));
+  return join([
+    n === 1 ? t('Direct and indirect evidence were compared by node-splitting for 1 comparison, {pair}.', { pair: pair(0) }) : t('Direct and indirect evidence were compared by node-splitting for {n} comparisons.', { n }),
+    !bad.length ? t('This gave no clear evidence that they disagree (all p ≥ 0.05).') : bad.length > MANY ? t('They differed at p < 0.05 for {x} of them.', { x: bad.length }) : t('They differed at p < 0.05 for {x} of them: {list}.', { x: bad.length, list }),
+    het.p_inc != null && het.df_inc > 0 && t(het.inc_random ? 'The test for inconsistency between designs, allowing for heterogeneity, gave Q = {q} (df = {df}, {p}).' : 'The test for inconsistency between designs gave Q = {q} (df = {df}, {p}).', { q: fmt(het.Q_inc, 2), df: het.df_inc, p: pText(het.p_inc) }),
+    !bad.length && het.df_inc > 0 && het.p_inc != null && het.p_inc < 0.05 ? t('This suggests inconsistency somewhere in the network, so its estimates should be read with caution.') : t(bad.length ? 'Estimates from the network should be read with caution where direct and indirect evidence disagree.' : 'These tests have low power, so they do not prove that the evidence is consistent.'),
   ]);
 }

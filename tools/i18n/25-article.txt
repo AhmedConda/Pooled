@@ -239,3 +239,149 @@ ar: مع جميع الدراسات استبعدت فترة الثقة 95% قيم
 en: With all studies the 95% CI included the null value, but it excluded the null value when {studies} was left out.
 tr: Tüm çalışmalarla %95 GA etkisizlik değerini içerdi, ancak {studies} çıkarıldığında dışarıda bıraktı.
 ar: مع جميع الدراسات شملت فترة الثقة 95% قيمة انعدام التأثير، لكنها استبعدتها عند حذف {studies}.
+
+# Network meta-analysis
+
+en: A random-effects network meta-analysis included {k} studies of {n} treatments.
+tr: Rastgele etkiler ağ meta-analizine {n} tedaviyi inceleyen {k} çalışma dahil edildi.
+ar: شمل تحليل تلوي شبكي بنموذج التأثيرات العشوائية دراسات (عددها {k}) لعلاجات (عددها {n}).
+
+en: A common-effect network meta-analysis included {k} studies of {n} treatments.
+tr: Ortak etki ağ meta-analizine {n} tedaviyi inceleyen {k} çalışma dahil edildi.
+ar: شمل تحليل تلوي شبكي بنموذج التأثير المشترك دراسات (عددها {k}) لعلاجات (عددها {n}).
+
+en: The estimates compared with {ref} were ({measure}): {list}.
+tr: {ref} ile karşılaştırıldığında tahminler ({measure}) şöyleydi: {list}.
+ar: كانت التقديرات مقارنةً بـ {ref} كما يلي ({measure}): {list}.
+
+en: {group}: {est} (95% CI {lo} to {hi})
+tr: {group}: {est} (%95 GA {lo} ile {hi})
+ar: {group}: {est} (فترة الثقة 95% من {lo} إلى {hi})
+
+en: The 95% CI excluded the null value for {list}.
+tr: %95 GA şu tedavilerde etkisizlik değerini dışarıda bıraktı: {list}.
+ar: استبعدت فترة الثقة 95% قيمة انعدام التأثير في: {list}.
+
+en: The 95% CI included the null value for every treatment.
+tr: %95 GA tüm tedavilerde etkisizlik değerini içerdi.
+ar: شملت فترة الثقة 95% قيمة انعدام التأثير في جميع العلاجات.
+
+en: By P-score, with smaller values treated as better, the treatments ranked: {list}.
+tr: Küçük değerler daha iyi kabul edildiğinde, tedavilerin P-skoruna göre sıralaması: {list}.
+ar: ترتيب العلاجات حسب درجة P، مع اعتبار القيم الأصغر أفضل: {list}.
+
+en: By P-score, with larger values treated as better, the treatments ranked: {list}.
+tr: Büyük değerler daha iyi kabul edildiğinde, tedavilerin P-skoruna göre sıralaması: {list}.
+ar: ترتيب العلاجات حسب درجة P، مع اعتبار القيم الأكبر أفضل: {list}.
+
+en: This ranking does not show how large the differences between treatments are.
+tr: Bu sıralama, tedaviler arasındaki farkların ne kadar büyük olduğunu göstermez.
+ar: لا يُظهر هذا الترتيب مدى كبر الفروق بين العلاجات.
+
+en: Heterogeneity in the network was I² = {i2}% and τ² = {tau2}.
+tr: Ağdaki heterojenlik: I² = %{i2} ve τ² = {tau2}.
+ar: كان عدم التجانس في الشبكة I² = {i2}% وτ² = {tau2}.
+
+en: Heterogeneity in the network was I² = {i2}%.
+tr: Ağdaki heterojenlik: I² = %{i2}.
+ar: كان عدم التجانس في الشبكة I² = {i2}%.
+
+en: {a} versus {b}
+tr: {a} ile {b}
+ar: {a} مقابل {b}
+
+en: The network included {k} studies and {n} treatments.
+tr: Ağda {k} çalışma ve {n} tedavi vardı.
+ar: ضمّت الشبكة دراسات (عددها {k}) وعلاجات (عددها {n}).
+
+en: Every pair of treatments was compared directly in at least one study.
+tr: Her tedavi çifti en az bir çalışmada doğrudan karşılaştırıldı.
+ar: قورن كل زوج من العلاجات مباشرة في دراسة واحدة على الأقل.
+
+en: Studies directly compared {x} of the {y} possible pairs of treatments; the others were compared only indirectly.
+tr: Çalışmalar, olası {y} tedavi çiftinden {x} tanesini doğrudan karşılaştırdı; diğerleri yalnızca dolaylı olarak karşılaştırıldı.
+ar: من أصل {y} من أزواج العلاجات الممكنة، قارنت الدراسات {x} مباشرة، أما البقية فقورنت بشكل غير مباشر فقط.
+
+en: The most studied comparison was {list} ({k} studies).
+tr: En çok incelenen karşılaştırma: {list} ({k} çalışma).
+ar: كانت المقارنة الأكثر دراسة: {list} (عدد الدراسات {k}).
+
+en: The most studied comparisons were {list} ({k} studies each).
+tr: En çok incelenen karşılaştırmalar: {list} (her biri {k} çalışma).
+ar: كانت المقارنات الأكثر دراسة: {list} (عدد الدراسات لكل منها {k}).
+
+en: Of the {y} pairs of treatments in the network, none had a 95% CI that excluded the null value.
+tr: Ağdaki {y} tedavi çiftinin hiçbirinde %95 GA etkisizlik değerini dışarıda bırakmadı.
+ar: من أصل {y} من أزواج العلاجات في الشبكة، لم تستبعد فترة الثقة 95% قيمة انعدام التأثير في أي منها.
+
+en: Of the {y} pairs of treatments in the network, {x} had a 95% CI that excluded the null value ({measure}); the league table gives all estimates.
+tr: Ağdaki {y} tedavi çiftinden {x} tanesinde %95 GA etkisizlik değerini dışarıda bıraktı ({measure}); tüm tahminler lig tablosundadır.
+ar: من أصل {y} من أزواج العلاجات في الشبكة، استبعدت فترة الثقة 95% قيمة انعدام التأثير في {x} ({measure})؛ ويعرض جدول الدوري جميع التقديرات.
+
+en: Of the {y} pairs of treatments in the network, {x} had a 95% CI that excluded the null value ({measure}): {list}.
+tr: Ağdaki {y} tedavi çiftinden {x} tanesinde %95 GA etkisizlik değerini dışarıda bıraktı ({measure}): {list}.
+ar: من أصل {y} من أزواج العلاجات في الشبكة، استبعدت فترة الثقة 95% قيمة انعدام التأثير في {x} ({measure}): {list}.
+
+en: {a} versus {b}: {est} (95% CI {lo} to {hi})
+tr: {a} ile {b}: {est} (%95 GA {lo} ile {hi})
+ar: {a} مقابل {b}: {est} (فترة الثقة 95% من {lo} إلى {hi})
+
+en: These intervals are not adjusted for the number of comparisons.
+tr: Bu aralıklar karşılaştırma sayısına göre düzeltilmemiştir.
+ar: هذه الفترات غير معدَّلة لمراعاة عدد المقارنات.
+
+en: No comparison had both direct and indirect evidence, so their consistency could not be checked.
+tr: Hiçbir karşılaştırmada hem doğrudan hem dolaylı kanıt yoktu; bu nedenle tutarlılıkları kontrol edilemedi.
+ar: لم يتوفر لأي مقارنة دليل مباشر وغير مباشر معًا، لذا تعذّر التحقق من اتساقهما.
+
+en: Direct and indirect evidence were compared by node-splitting for 1 comparison, {pair}.
+tr: Doğrudan ve dolaylı kanıt, düğüm ayırma yöntemiyle 1 karşılaştırmada ({pair}) karşılaştırıldı.
+ar: قورن الدليل المباشر وغير المباشر بطريقة فصل العُقد في مقارنة واحدة: {pair}.
+
+en: Direct and indirect evidence were compared by node-splitting for {n} comparisons.
+tr: Doğrudan ve dolaylı kanıt, düğüm ayırma yöntemiyle {n} karşılaştırmada karşılaştırıldı.
+ar: قورن الدليل المباشر وغير المباشر بطريقة فصل العُقد في عدد من المقارنات ({n}).
+
+en: This gave no clear evidence that they disagree (all p ≥ 0.05).
+tr: Bu, uyuşmadıklarına dair açık bir kanıt vermedi (tüm p değerleri ≥ 0.05).
+ar: لم يقدّم ذلك دليلًا واضحًا على اختلافهما (جميع قيم p ≥ 0.05).
+
+en: They differed at p < 0.05 for {x} of them.
+tr: Bunların {x} tanesinde p < 0.05 düzeyinde farklıydılar.
+ar: اختلفا عند p < 0.05 في {x} منها.
+
+en: They differed at p < 0.05 for {x} of them: {list}.
+tr: Bunların {x} tanesinde p < 0.05 düzeyinde farklıydılar: {list}.
+ar: اختلفا عند p < 0.05 في {x} منها: {list}.
+
+en: {pair}: {direct} direct, {indirect} indirect, {p}
+tr: {pair}: doğrudan {direct}, dolaylı {indirect}, {p}
+ar: {pair}: المباشر {direct}، غير المباشر {indirect}، {p}
+
+en: The test for inconsistency between designs gave Q = {q} (df = {df}, {p}).
+tr: Tasarımlar arası tutarsızlık testi: Q = {q} (sd = {df}, {p}).
+ar: أعطى اختبار عدم الاتساق بين التصاميم Q = {q} (درجات الحرية = {df}، {p}).
+
+en: Estimates from the network should be read with caution where direct and indirect evidence disagree.
+tr: Doğrudan ve dolaylı kanıtın uyuşmadığı yerlerde ağdan elde edilen tahminler dikkatle yorumlanmalıdır.
+ar: ينبغي قراءة تقديرات الشبكة بحذر حيث يختلف الدليل المباشر وغير المباشر.
+
+en: These tests have low power, so they do not prove that the evidence is consistent.
+tr: Bu testlerin gücü düşüktür; bu nedenle kanıtın tutarlı olduğunu kanıtlamazlar.
+ar: قوة هذه الاختبارات ضعيفة، لذا فهي لا تثبت اتساق الدليل.
+
+en: The test for inconsistency between designs, allowing for heterogeneity, gave Q = {q} (df = {df}, {p}).
+tr: Heterojenliği hesaba katan, tasarımlar arası tutarsızlık testi: Q = {q} (sd = {df}, {p}).
+ar: أعطى اختبار عدم الاتساق بين التصاميم، مع مراعاة عدم التجانس، Q = {q} (درجات الحرية = {df}، {p}).
+
+en: This suggests inconsistency somewhere in the network, so its estimates should be read with caution.
+tr: Bu, ağın bir yerinde tutarsızlık olduğunu düşündürür; bu nedenle ağdan elde edilen tahminler dikkatle yorumlanmalıdır.
+ar: يشير ذلك إلى وجود عدم اتساق في مكان ما من الشبكة، لذا ينبغي قراءة تقديراتها بحذر.
+
+en: This test allows for heterogeneity, as the random-effects model does.
+tr: Bu test, rastgele etkiler modeli gibi heterojenliği hesaba katar.
+ar: يراعي هذا الاختبار عدم التجانس، كما يفعل نموذج التأثيرات العشوائية.
+
+en: {name} ({score})
+tr: {name} ({score})
+ar: {name} ({score})

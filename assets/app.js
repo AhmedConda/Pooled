@@ -5,7 +5,7 @@ import { startEngine, onEngine, engineState, engineVersions, fitModel, results a
 import { initFigure } from './figure-page.js';
 import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
-import { biasText, looText } from './article.js';
+import { biasText, netText, netgraphText, leagueText, splitText, looText } from './article.js';
 import { initTour } from './tour.js';
 import { TOURS, TABLES, tourFor, toolTours } from './tours.js';
 import { initPractice } from './practice.js';
@@ -500,7 +500,7 @@ function setScenario(k, example = false) {
   lastFit = noPool = null; plots = {}; markDirty();
   ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), t('Drawing…')));
   $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('funnel-text').innerHTML = $('loo-text').innerHTML = ''; $('forest-meta').textContent = '';
-  ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table', 'more'].forEach(id => { $(id).innerHTML = ''; });
+  ['netgraph-read', 'league-read', 'split-read', 'netgraph-text', 'league-text', 'split-text', 'league-table', 'split-table', 'more'].forEach(id => { $(id).innerHTML = ''; });
   syncTabs(); selectTab(st.tab); renderExport();
   schedule(0);
 }
@@ -1242,7 +1242,7 @@ function clearPlots(plotText, moreText) {
   lastFit = noPool = null; plots = {};
   ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), plotText));
   $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('funnel-text').innerHTML = $('loo-text').innerHTML = ''; $('forest-meta').textContent = '';
-  ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table'].forEach(id => { $(id).innerHTML = ''; });
+  ['netgraph-read', 'league-read', 'split-read', 'netgraph-text', 'league-text', 'split-text', 'league-table', 'split-table'].forEach(id => { $(id).innerHTML = ''; });
   $('more').innerHTML = `<p class="ph">${esc(moreText)}</p>`;
 }
 async function run() {
@@ -1555,11 +1555,12 @@ function renderNetSummary() {
       <div class="stat"><div class="t">${t('Heterogeneity within designs')}</div><div class="n">${het.Q_het == null ? '—' : fmt(het.Q_het, 2)}<small>${het.df_het == null ? '' : t('df {n}', { n: het.df_het })}</small></div>
         <p>${het.p_het == null ? t('No design has more than one study.') : ltr(pText(het.p_het)) + '.'}</p></div>
       <div class="stat"><div class="t">${t('Inconsistency between designs')}</div><div class="n">${het.Q_inc == null ? '—' : fmt(het.Q_inc, 2)}<small>${het.df_inc ? t('df {n}', { n: het.df_inc }) : ''}</small></div>
-        <p>${het.p_inc == null || !het.df_inc ? t('The network has no closed loops, so consistency cannot be tested.') : ltr(pText(het.p_inc)) + '. ' + t(incSig ? 'Direct and indirect evidence disagree somewhere; see Consistency.' : 'No clear evidence that direct and indirect evidence disagree.')}</p></div>
+        <p>${het.p_inc == null || !het.df_inc ? t('The network has no closed loops, so consistency cannot be tested.') : ltr(pText(het.p_inc)) + '. ' + t(incSig ? 'Direct and indirect evidence disagree somewhere; see Consistency.' : 'No clear evidence that direct and indirect evidence disagree.') + (het.inc_random ? ' ' + t('This test allows for heterogeneity, as the random-effects model does.') : '')}</p></div>
     </div>
     ${noteLink('nma')}
     <h3 class="h3">${t('Treatments, best first')}</h3>
     <div class="scroll"><table class="data stack"><thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsH}</tbody></table></div>
+    ${articleBox(netText(f, wordsFor(f)))}
     <p class="plot-meta" style="margin-top:10px">${esc([t(f.random ? 'Random-effects model' : 'Common-effect model'), f.random ? t('{m} estimate of τ²', { m: f.method_tau }) : null, abbr || smName(f.sm), `k = ${f.k}`].filter(Boolean).join(' · '))}</p>
     ${f.notes?.length ? `<div class="notes"><p><b>${t('Notes from netmeta')}</b></p>${f.notes.map(x => `<p dir="ltr">${esc(x)}</p>`).join('')}</div>` : ''}`;
 }
@@ -1760,6 +1761,7 @@ async function drawForest(quiet = false) {
 async function drawNetgraph() {
   dirty.netgraph = false;
   const f = lastFit, host = $('netgraph-host');
+  $('netgraph-text').innerHTML = articleBox(netgraphText(f, wordsFor(f)));
   const call = netgraphCode(cfg(), rows());
   const r = await plotSVG(call, 7, 6.2);
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the network graph: {error}', { error: r.error })); plots.netgraph = null; return; }
@@ -1774,17 +1776,19 @@ function drawLeague() {
   const head = `<thead><tr><th></th>${L.trts.map(x => `<th scope="col">${ltr(esc(x))}</th>`).join('')}</tr></thead>`;
   const body = L.trts.map((r, i) => `<tr><th scope="row">${ltr(esc(r))}</th>${L.trts.map((c, j) => i === j ? `<td class="diag">${ltr(esc(r))}</td>` : `<td class="${i > j ? 'lo' : 'up'}">${ltr(esc(String(cell(i, j) ?? '').replace(/\s+/g, ' ')))}</td>`).join('')}</tr>`).join('');
   $('league-table').innerHTML = head + `<tbody>${body}</tbody>`;
+  $('league-text').innerHTML = articleBox(leagueText(f, wordsFor(f)));
   $('league-read').innerHTML = t('Every pair of treatments ({measure}, 95% CI). <b>Below the diagonal:</b> estimates from the whole network, each the treatment in its column against the treatment in its row. <b>Above the diagonal:</b> direct estimates from head-to-head studies only, each the treatment in its row against the treatment in its column; a dot means no study compared that pair directly.', { measure: smName(f.sm) });
 }
 async function drawSplit() {
   dirty.split = false;
   const f = lastFit, S = f.split, show = netShow(f);
+  $('split-text').innerHTML = articleBox(splitText(f, wordsFor(f)));
   if (!S || !S.comparison?.length) {
     $('split-read').innerHTML = t('No comparison has both direct and indirect evidence, so there is nothing to split. That happens when the network has no closed loops.');
     $('split-table').innerHTML = ''; plotPlaceholder($('split-host'), t('No plot: no comparison has both kinds of evidence.')); plots.split = null; return;
   }
   const H = [t('Comparison'), t('Studies'), t('Direct'), t('Indirect'), t('p (difference)')].map(esc);
-  const flag = S.p.map(p => p < 0.05);
+  const flag = S.p.map(p => p != null && p < 0.05);
   $('split-table').innerHTML = `<thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` + S.comparison.map((c, i) =>
     `<tr${flag[i] ? ' class="warn-row"' : ''}><td data-l="${H[0]}">${ltr(esc(c.split(S.sep || ':').join(' vs ')))}</td><td data-l="${H[1]}">${S.k[i]}</td><td data-l="${H[2]}">${ltr(`${show(S.direct[i])} [${show(S.direct_lower[i])}; ${show(S.direct_upper[i])}]`)}</td><td data-l="${H[3]}">${ltr(`${show(S.indirect[i])} [${show(S.indirect_lower[i])}; ${show(S.indirect_upper[i])}]`)}</td><td data-l="${H[4]}">${ltr(fmtP(S.p[i]))}</td></tr>`).join('') + '</tbody>';
   const nBad = flag.filter(Boolean).length;

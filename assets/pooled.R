@@ -298,7 +298,11 @@ pooled_net <- function(nm) {
   rk <- netrank(nm, small.values = nm$small.values)
   ps <- if (rnd) rk$ranking.random else rk$ranking.common
   others <- setdiff(nm$trts, ref)
-  dd <- tryCatch(decomp.design(nm), error = function(e) NULL)
+  # Do designs disagree? The Q in nm assumes no heterogeneity, so with random effects it finds disagreement that heterogeneity
+  # explains. decomp.design() also gives the test that allows for it (full design-by-treatment interaction, Higgins 2012).
+  dd <- if (rnd) tryCatch(decomp.design(nm)$Q.inc.random, error = function(e) NULL)
+  inc_random <- !is.null(dd) && is.finite(.pooled_num(dd$pval))
+  inc <- if (inc_random) list(Q = dd$Q, df = dd$df, p = dd$pval) else list(Q = nm$Q.inconsistency, df = nm$df.Q.inconsistency, p = nm$pval.Q.inconsistency)
   ns <- tryCatch(netsplit(nm), error = function(e) NULL)
   split <- NULL
   if (!is.null(ns)) {
@@ -306,11 +310,15 @@ pooled_net <- function(nm) {
     I <- if (rnd) ns$indirect.random else ns$indirect.common
     C <- if (rnd) ns$compare.random else ns$compare.common
     keep <- !is.na(D$TE) & !is.na(I$TE)
-    split <- list(comparison = ns$comparison[keep], k = ns$k[keep],
+    split <- lapply(list(comparison = ns$comparison[keep], k = ns$k[keep],
       direct = bt(D$TE[keep]), direct_lower = bt(D$lower[keep]), direct_upper = bt(D$upper[keep]),
       indirect = bt(I$TE[keep]), indirect_lower = bt(I$lower[keep]), indirect_upper = bt(I$upper[keep]),
-      p = C$p[keep], sep = ns$sep.trts)
+      p = C$p[keep]), I)   # I(): a single comparison stays a list
+    split$sep <- ns$sep.trts
   }
+  # Every pair of treatments once: the estimate from the whole network, and how many studies compared the two directly.
+  two <- which(upper.tri(TE), arr.ind = TRUE); a <- rownames(TE)[two[, 1]]; b <- colnames(TE)[two[, 2]]; ab <- cbind(a, b)
+  pairs <- lapply(list(a = a, b = b, k = nm$A.matrix[ab], est = bt(TE[ab]), lower = bt(LO[ab]), upper = bt(UP[ab])), I)
   lg <- netleague(nm, digits = 2, bracket = "[", separator = "; ", common = !rnd, random = rnd)
   L <- if (rnd) lg$random else lg$common
   list(
@@ -318,14 +326,15 @@ pooled_net <- function(nm) {
     random = rnd, common = isTRUE(nm$common[1]), method_tau = nm$method.tau,
     k = nm$k, n = nm$n, m = nm$m, d = nm$d, trts = nm$trts, reference = ref,
     small_values = nm$small.values,
-    vs_ref = list(treat = others, est = bt(TE[others, ref]), lower = bt(LO[others, ref]),
-                  upper = bt(UP[others, ref]), p = as.numeric(PV[others, ref])),
+    vs_ref = lapply(list(treat = others, est = bt(TE[others, ref]), lower = bt(LO[others, ref]),
+                         upper = bt(UP[others, ref]), p = as.numeric(PV[others, ref])), I),
+    pairs = pairs,
     pscore = as.list(ps),
     het = list(tau2 = .pooled_num(if (isTRUE(nm$tau2 < 1e-8)) 0 else nm$tau2), tau = .pooled_num(if (isTRUE(nm$tau2 < 1e-8)) 0 else nm$tau), I2 = .pooled_num(nm$I2),
                I2_lower = .pooled_num(nm$lower.I2), I2_upper = .pooled_num(nm$upper.I2),
                Q = .pooled_num(nm$Q), df_Q = .pooled_num(nm$df.Q), p_Q = .pooled_num(nm$pval.Q),
                Q_het = .pooled_num(nm$Q.heterogeneity), df_het = .pooled_num(nm$df.Q.heterogeneity), p_het = .pooled_num(nm$pval.Q.heterogeneity),
-               Q_inc = .pooled_num(nm$Q.inconsistency), df_inc = .pooled_num(nm$df.Q.inconsistency), p_inc = .pooled_num(nm$pval.Q.inconsistency)),
+               Q_inc = .pooled_num(inc$Q), df_inc = .pooled_num(inc$df), p_inc = .pooled_num(inc$p), inc_random = inc_random),
     league = list(trts = colnames(L), cells = unname(as.matrix(L))),
     split = split
   )

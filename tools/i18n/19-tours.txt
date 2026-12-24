@@ -390,9 +390,9 @@ en: Set both axes, then click each curve once. Pooled follows the line by its co
 tr: İki ekseni de ayarlayın, sonra her eğriye bir kez tıklayın. Pooled çizgiyi renginden izler ve kontrol edebilmeniz için üzerine çizer.
 ar: اضبط المحورين، ثم انقر كل منحنى مرة واحدة. يتتبع Pooled الخط بلونه ويرسم فوقه لتتمكن من مراجعته.
 
-en: If two lines have the same colour or run together, choose “Click each drop myself” here.
-tr: İki çizginin rengi aynıysa ya da çizgiler üst üste geliyorsa buradan “Her düşüşe kendim tıklayacağım”ı seçin.
-ar: إذا كان للخطين اللون نفسه أو كانا متلاصقين، فاختر هنا «سأنقر على كل هبوط بنفسي».
+en: If a line went wrong, press “Correct this line” here. You can move its points, or draw a part of it again.
+tr: Bir çizgi yanlış izlendiyse buradan “Bu çizgiyi düzelt”e basın. Noktalarını taşıyabilir veya bir bölümünü yeniden çizebilirsiniz.
+ar: إذا أخطأ التتبع في خط، فاضغط هنا «صحّح هذا الخط». يمكنك تحريك نقاطه أو إعادة رسم جزء منه.
 
 en: Pooled reads the numbers at risk from the picture when it can, so check them here, or type them. They show how many people were still followed at each time.
 tr: Pooled risk altındaki kişi sayılarını mümkünse resimden okur; burada kontrol edin veya kendiniz yazın. Bunlar, her zamanda kaç kişinin hâlâ izlendiğini gösterir.

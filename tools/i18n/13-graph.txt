@@ -566,13 +566,37 @@ en: Click each drop myself
 tr: Her düşüşe kendim tıklayacağım
 ar: سأنقر على كل هبوط بنفسي
 
-en: If two lines have the same colour, check the places where they touch. To mend a line, choose “Click each drop myself”.
-tr: İki çizgi aynı renkteyse birbirine değdikleri yerleri kontrol edin. Bir çizgiyi düzeltmek için “Her düşüşe kendim tıklayacağım”ı seçin.
-ar: إذا كان للخطين اللون نفسه، فتحقق من المواضع التي يتلامسان فيها. لإصلاح خط، اختر “سأنقر على كل هبوط بنفسي”.
+en: If two lines have the same colour, check the places where they touch.
+tr: İki çizgi aynı renkteyse birbirine değdikleri yerleri kontrol edin.
+ar: إذا كان للخطين اللون نفسه، فتحقق من المواضع التي يتلامسان فيها.
 
-en: Drag a point to move it, or use the arrow keys.
-tr: Bir noktayı taşımak için sürükleyin veya ok tuşlarını kullanın.
-ar: اسحب النقطة لتحريكها، أو استخدم مفاتيح الأسهم.
+en: Correct this line
+tr: Bu çizgiyi düzelt
+ar: صحّح هذا الخط
+
+en: Move its points
+tr: Noktalarını taşı
+ar: تحريك نقاطه
+
+en: Draw a part again
+tr: Bir bölümü yeniden çiz
+ar: إعادة رسم جزء
+
+en: {group}: drag a point to move it, or click where one is missing.
+tr: {group}: bir noktayı taşımak için sürükleyin veya eksik olan yere tıklayın.
+ar: {group}: اسحب نقطة لتحريكها، أو انقر حيث تنقص نقطة.
+
+en: {group}: drag along the right line, from where the error starts to where it ends.
+tr: {group}: hatanın başladığı yerden bittiği yere kadar doğru çizginin üzerinden sürükleyin.
+ar: {group}: اسحب على طول الخط الصحيح، من بداية الخطأ إلى نهايته.
+
+en: Drag along the right line. The part you pass over is replaced. It can also go on past the end.
+tr: Doğru çizginin üzerinden sürükleyin. Üzerinden geçtiğiniz bölüm değiştirilir. Çizginin sonundan öteye de devam edebilirsiniz.
+ar: اسحب على طول الخط الصحيح. يُستبدل الجزء الذي تمر عليه. ويمكنك المتابعة بعد نهاية الخط أيضًا.
+
+en: Drag a point to move it. Press one to move it with the arrow keys, or to remove it. Click where one is missing.
+tr: Bir noktayı taşımak için sürükleyin. Ok tuşlarıyla taşımak veya silmek için noktaya basın. Nokta eklemek için eksik olan yere tıklayın.
+ar: اسحب النقطة لتحريكها. اضغط على نقطة لتحريكها بمفاتيح الأسهم أو لإزالتها. وانقر حيث تنقص نقطة.
 
 en: {group}: click the line, at a place where it is clear of other lines.
 tr: {group}: çizgiye, diğer çizgilerden uzak olduğu bir yerden tıklayın.

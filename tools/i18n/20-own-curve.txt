@@ -127,9 +127,21 @@ en: Survival at certain times
 tr: Belirli zamanlarda sağkalım
 ar: البقاء عند أزمنة محددة
 
-en: One line for each patient: group, time, and 1 for the event or 0 for leaving without it. You can paste from Excel, or leave out the group.
-tr: Her hasta için bir satır: grup, zaman ve olay için 1, olay olmadan ayrılma için 0. Excel’den yapıştırabilir veya grubu yazmayabilirsiniz.
-ar: سطر لكل مريض: المجموعة، ثم الزمن، ثم 1 إذا وقع الحدث أو 0 إذا غادر من دونه. يمكنك اللصق من Excel، أو ترك المجموعة.
+en: Type each patient’s time in one of the two boxes, with spaces between. The event is what the study counts, such as death. A table from Excel (group, time, 1 or 0) can go into any box.
+tr: Her hastanın süresini iki kutudan birine, aralarında boşluk bırakarak yazın. Olay, çalışmanın saydığı şeydir, örneğin ölüm. Excel’den bir tablo (grup, zaman, 1 veya 0) herhangi bir kutuya yapıştırılabilir.
+ar: اكتب زمن كل مريض في إحدى الخانتين، مع ترك مسافات بين الأرقام. الحدث هو ما تحصيه الدراسة، مثل الوفاة. ويمكن لصق جدول من Excel (المجموعة، الزمن، 1 أو 0) في أي خانة.
+
+en: Had the event at
+tr: Olay zamanları
+ar: أزمنة وقوع الحدث
+
+en: No event up to
+tr: Olaysız izlem süreleri
+ar: أزمنة المتابعة من دون حدث
+
+en: {group}: “{x}” is not a time of 0 or more.
+tr: {group}: “{x}” 0 veya daha büyük bir zaman değil.
+ar: {group}: “{x}” ليس زمنًا يساوي 0 أو أكثر.
 
 en: Type or paste each row, with spaces between the numbers. A whole table from Excel can go into the first box.
 tr: Her satırı sayılar arasında boşluk bırakarak yazın veya yapıştırın. Excel’den bütün bir tablo ilk kutuya yapıştırılabilir.
@@ -243,17 +255,13 @@ en: Values that may not fit
 tr: Uymayabilecek değerler
 ar: قيم قد لا تتوافق
 
-en: Line {n}, {group}: the time {t} is far beyond the next one, {next}. Is it a slip?
-tr: Satır {n}, {group}: {t} zamanı, ondan sonraki en uzun süre olan {next} değerinin çok ötesinde. Yazım hatası olabilir mi?
-ar: السطر {n}، {group}: الزمن {t} أبعد بكثير من أقرب زمن إليه، {next}. هل هو خطأ في الكتابة؟
+en: {group}: the time {t} is far beyond the next one, {next}. Is it a slip?
+tr: {group}: {t} zamanı, ondan sonraki en uzun süre olan {next} değerinin çok ötesinde. Yazım hatası olabilir mi?
+ar: {group}: الزمن {t} أبعد بكثير من أقرب زمن إليه، {next}. هل هو خطأ في الكتابة؟
 
 en: {group}: the survival at {t} does not fit with the values around it, because survival cannot rise.
 tr: {group}: {t} zamanındaki sağkalım çevresindeki değerlere uymuyor, çünkü sağkalım artamaz.
 ar: {group}: البقاء عند {t} لا يتوافق مع القيم المحيطة به، لأن البقاء لا يمكن أن يرتفع.
-
-en: Line {n} is left out.
-tr: Satır {n} dışarıda bırakıldı.
-ar: السطر {n} مستبعد.
 
 en: {group}: a value is left out.
 tr: {group}: bir değer dışarıda bırakıldı.

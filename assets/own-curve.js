@@ -1,7 +1,7 @@
 // A Kaplan-Meier curve from values someone types or pastes, and how far it is from the curve read off a study's figure.
 // Plain sums and one drawing: no page code. assets/own-page.js is the page, tests/own.html checks both.
 //
-// how: 'patients' (one line per patient: group, time, event) or 'points' (survival at certain times, in rows: { t: 'the times', g: [{ name, v: 'the survival at each' }] }).
+// how: 'patients' (for each group the times of those with the event and of those without it: [{ name, e: 'times', c: 'times' }]) or 'points' (survival at certain times, in rows: { t: 'the times', g: [{ name, v: 'the survival at each' }] }).
 import { readNumber } from './convert-page.js';
 import { readAt, LINES } from './graph.js';
 import { steps, survivalAt, misfits, cox, median } from './patients.js';
@@ -19,16 +19,14 @@ function cells(text) {
   const by = lines.some(l => l.text.includes('\t')) ? '\t' : lines.some(l => l.text.includes(';')) ? ';' : all(/,/) && !all(/^\s*\d+,\d+\s+\S+\s*$/) ? ',' : null;
   return lines.map(l => { let c; if (by) c = l.text.split(by).map(x => x.trim().replace(/^"(.*)"$/, '$1').trim()); else { c = l.text.trim().split(/\s+/); let k = 0; while (k < c.length && num(c[k]) === null) k++; const nums = c.slice(k).every(x => num(x) !== null); if (k > 1 && nums && k < c.length) c = [c.slice(0, k).join(' '), ...c.slice(k)]; } return { ...l, c }; });
 }
-// Patients. → { groups: [{ name, rows }], bad: [{ line, code }] lines that cannot be used, odd: [{ line, text, code, t }] lines that may be a
-//     slip, notes: [codes], error: a code when nothing can be drawn }. rows: { t, e }.
-// out: the lines left out by the person, as { line, text }. names: what to call groups that have no name.
-export function read(text, { out = [], names = [] } = {}) {
-  const res = { groups: [], bad: [], odd: [], notes: [], out: [], error: '' }, raw = String(text || ''); if (raw.length > LIMIT) return { ...res, error: 'long' };
+// A table of patients, pasted or from a file: a line for each, with group, time and event. → { groups: [{ name: '' when it has none, rows: [{ t, e }] }],
+//     bad: [{ line, code }] lines that cannot be used, notes: [codes], error: a code when there is nothing to use }
+export function read(text) {
+  const res = { groups: [], bad: [], notes: [], error: '' }, raw = String(text || ''); if (raw.length > LIMIT) return { ...res, error: 'long' };
   let rows = cells(raw); if (!rows.length) return { ...res, error: 'empty' };
   const head = rows.length > 1 && rows[0].c.every(x => !x || num(x) === null) ? rows.shift().c : null;
   const wide = Math.max(...rows.map(r => r.c.length)), words = k => { const l = rows.map(r => r.c[k]).filter(Boolean); return l.length > 0 && l.filter(x => num(x) === null).length > l.length / 2; }, find = k => head ? head.findIndex(h => HEAD[k].test(h)) : -1;
-  const fallback = g => names[g] || `Group ${String.fromCharCode(65 + g)}`, groups = new Map(), put = (name, row) => { const n = name || fallback(0), key = n.toLowerCase(); if (!groups.has(key)) groups.set(key, { name: n, rows: [] }); groups.get(key).rows.push(row); };
-  const left = r => out.some(o => o.line === r.line && o.text === r.text) && res.out.push({ line: r.line, text: r.text, t: r.t }), time = x => { const v = num(x ?? ''); return v !== null && v >= 0 ? v : null; };
+  const groups = new Map(), put = (name, row) => { const key = name.toLowerCase(); if (!groups.has(key)) groups.set(key, { name, rows: [] }); groups.get(key).rows.push(row); }, time = x => { const v = num(x ?? ''); return v !== null && v >= 0 ? v : null; };
 
   let at = { time: find('time'), event: find('event'), group: find('group') };
   if (at.time < 0 || at.event < 0 || at.time === at.event) {
@@ -38,17 +36,32 @@ export function read(text, { out = [], names = [] } = {}) {
   const codes = new Set(rows.map(r => isEvent(r.c[at.event] ?? ''))), two = codes.has(2) && !codes.has(0); if (two) res.notes.push('two');   // 1 and 2, as many files for R have it
   for (const r of rows) {
     const t = time(r.c[at.time]), x = isEvent(r.c[at.event] ?? ''), e = two ? { 1: 0, 2: 1 }[x] : x; if (t === null || !(e === 0 || e === 1)) { res.bad.push({ line: r.line, code: t === null ? 'time' : 'event' }); continue; }
-    if (!left({ line: r.line, text: r.text, t })) put(at.group < 0 ? '' : r.c[at.group], { t, e, line: r.line, text: r.text });
+    put(r.c[at.group] || '', { t, e });
   }
   res.groups = [...groups.values()]; if (res.groups.length > 8) return { ...res, groups: [], error: 'groups' };
+  if (!res.groups.length) res.error = 'none'; return res;
+}
+// Those groups as the boxes hold them.
+export const boxes = groups => groups.map(({ name, rows }) => { const [c, e] = [0, 1].map(k => rows.filter(r => r.e === k).map(r => r.t).join(' ')); return { name, e, c }; });
+
+const NONE = /^([-–—.*]|na|n\/a)$/i, split = s => String(s || '').trim().split(/[\s;|]+|,\s+/).flatMap(x => (x.match(/,/g) || []).length > 1 ? x.split(',') : x).filter(Boolean);
+// Patients, in two boxes for each group. → { groups: [{ g, name, rows }], bad: values that cannot be used, odd: values that may be a slip, notes: [codes], out: the ones left out,
+//     error: a code when nothing can be drawn }. Each value is { g: its group, e: its box, line: its place there (from 0), text, t, name }.
+// out: the values left out by the person, as { g, e, line, text }. names: what to call groups that have no name.
+export function readPatients(who, { out = [], names = [] } = {}) {
+  const res = { groups: [], bad: [], odd: [], notes: [], out: [], error: '' };
+  who.forEach((w, g) => {
+    const name = w.name.trim() || names[g] || `Group ${String.fromCharCode(65 + g)}`, rows = [];
+    for (const e of [1, 0]) split(e ? w.e : w.c).forEach((text, line) => { if (NONE.test(text)) return; const t = num(text), x = { g, e, line, text, t, name }; if (t === null || t < 0) res.bad.push({ ...x, code: 'time' }); else (out.some(o => o.g === g && o.e === e && o.line === line && o.text === text) ? res.out : rows).push(x); });
+    if (rows.length) res.groups.push({ g, name, rows });
+  });
   // A follow-up far beyond everyone else's is more often a slip, such as 180 for 18, than a patient.
-  for (const g of res.groups) { const l = [...g.rows].sort((a, b) => b.t - a.t), n = l.length, far = n < 20 ? 3 : 2; for (let k = Math.min(3, Math.floor(n / 4)); k > 0; k--) if (l[k].t > 0 && l[k - 1].t > far * l[k].t) { l.slice(0, k).forEach(r => res.odd.push({ line: r.line, text: r.text, code: 'far', t: r.t, next: l[k].t, name: g.name })); break; } }
-  res.bad = res.bad.filter((b, k, l) => l.findIndex(x => x.line === b.line) === k); if (!res.groups.length) res.error = res.bad.length ? 'none' : 'empty'; return res;
+  for (const { rows } of res.groups) { const l = [...rows].sort((a, b) => b.t - a.t), n = l.length, far = n < 20 ? 3 : 2; for (let k = Math.min(3, Math.floor(n / 4)); k > 0; k--) if (l[k].t > 0 && l[k - 1].t > far * l[k].t) { l.slice(0, k).forEach(r => res.odd.push({ ...r, code: 'far', next: l[k].t })); break; } }
+  if (!res.groups.length) res.error = res.bad.length ? 'none' : 'empty'; return res;
 }
 
 // ---- survival at certain times, in rows
-const NONE = /^([-–—.*]|na|n\/a)$/i, split = s => String(s || '').trim().split(/[\s;|]+|,\s+/).flatMap(x => (x.match(/,/g) || []).length > 1 ? x.split(',') : x).filter(Boolean);
-// → as read(), but line is the place in the row (from 0) and every entry has g, the row it is in. short: [{ g, a, b }] rows with another number of values than times.
+// → as readPatients(), without e. short: [{ g, a, b }] rows with another number of values than times.
 export function readRows(rows, { out = [], names = [] } = {}) {
   const res = { groups: [], bad: [], odd: [], notes: [], out: [], short: [], error: '' }, T = split(rows.t), V = rows.g.map(g => split(g.v)), called = g => rows.g[g].name.trim() || names[g] || `Group ${String.fromCharCode(65 + g)}`;
   if (!T.length && V.every(l => !l.length)) return { ...res, error: 'empty' }; if (!T.length) return { ...res, error: 'times' };

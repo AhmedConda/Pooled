@@ -165,12 +165,24 @@ export const km = () => ({ dir: '', pick: 'auto', curves: [], t: '', r: [], e: [
 const PERCENT = f => Math.max(...f.y.map(m => Math.abs(val(m.v)))) > 1.5 ? 100 : 1;
 const inUse = c => (c || []).filter(p => !p.off);
 // Follow a line by its colour from the place clicked. img: the picture's pixels, as from getImageData.
-export function trace(img, at, f) {
+// way: only the part of the line beside these places, for redraw().
+export function trace(img, at, f, way = null) {
   const [a, b] = f.y, [c, d] = f.x, x0 = Math.min(c.x, d.x), x1 = Math.max(c.x, d.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), s = scales(f), top = PERCENT(f);
   // The curve starts at time 0, and lies between 0 and 100% even when the marks do not reach that far.
   const zero = s.x.error ? null : x0 - (s.x.value({ x: x0, y: y1 }) - 0) / s.x.per({ x: x0, y: y1 }), rows = s.y.error ? [y0, y1] : [0, top].map(v => y1 - (v - s.y.value({ x: x0, y: y1 })) / s.y.per({ x: x0, y: y1 })), pad = 0.012 * (y1 - y0) + 2;   // less below 0, or in a small picture the axis itself is taken for a line at 0
-  const r = traceLine(img, at, { left: (zero ?? x0) - 1, right: x1 + 0.35 * (x1 - x0), top: Math.min(...rows) - pad, bottom: Math.max(...rows) + Math.max(2, 0.012 * (y1 - y0)), rising: f.km.dir === 'up' }); if (r.error) return r;
+  const r = traceLine(img, at, { left: way ? way.from : (zero ?? x0) - 1, right: way ? way.to : x1 + 0.35 * (x1 - x0), only: way?.only, top: Math.min(...rows) - pad, bottom: Math.max(...rows) + Math.max(2, 0.012 * (y1 - y0)), rising: f.km.dir === 'up' }); if (r.error) return r;
   const gaps = r.hidden.map(l => l.map(x => ({ x, y: y1 }))); return { pts: r.pts, gaps, hidden: gaps.map(l => l.map(s.x.value)).filter(([, to]) => to > 0) };
+}
+// A part of a line drawn again: l, the places passed over, in order. The line is followed by its colour close beside them (near, in pixels), so that another
+// line of the same colour does not count. Where there is no such line, the places themselves are the line.
+export function redraw(img, l, f, g, near) {
+  const W = img.width, H = img.height, xs = l.map(p => p.x), from = Math.min(...xs), to = Math.max(...xs), only = new Uint8Array(W * H), down = f.km.dir === 'up' ? -1 : 1;
+  const way = l.flatMap((p, i) => { const q = l[i - 1]; if (!q) return [p]; const n = Math.max(1, Math.ceil(Math.hypot(p.x - q.x, p.y - q.y))); return Array.from({ length: n }, (_, k) => ({ x: q.x + (p.x - q.x) * (k + 1) / n, y: q.y + (p.y - q.y) * (k + 1) / n })); });
+  for (const p of way) for (let y = Math.max(0, Math.ceil(p.y - near)); y <= Math.min(H - 1, p.y + near); y++) for (let x = Math.max(0, Math.ceil(p.x - near)); x <= Math.min(W - 1, p.x + near); x++) if (Math.hypot(x - p.x, y - p.y) <= near) only[y * W + x] = 1;
+  let best = null, wide = 0; for (let k = 1; k < 10 && wide < .95; k++) { const r = trace(img, way[Math.floor(way.length * k / 10)], f, { from, to, only }); if (r.error) continue; const share = (r.pts.at(-1).x - r.pts[0].x) / (to - from); if (share > wide) { best = r.pts; wide = share; } }
+  if (wide < .8) { best = []; for (const p of [...way].sort((a, b) => a.x - b.x || (a.y - b.y) * down)) if (!best.length || (p.y - best.at(-1).y) * down >= .5) best.push({ x: p.x, y: p.y }); best.push({ x: to, y: best.at(-1).y }); }
+  f.km.curves[g] = [...(f.km.curves[g] || []).filter(p => p.x < from || p.x > to), ...best.map(p => ({ x: Math.min(to, Math.max(from, p.x)), y: p.y }))].sort((a, b) => a.x - b.x);
+  if (f.km.hid?.[g]) f.km.hid[g] = f.km.hid[g].flatMap(([a, b]) => b.x <= from || a.x >= to ? [[a, b]] : [...(a.x < from ? [[a, { ...b, x: from }]] : []), ...(b.x > to ? [[{ ...a, x: to }, b]] : [])]);
 }
 // The times between which a traced line was hidden, leaving out what has been mended with a point since.
 export function gaps(f, g) {

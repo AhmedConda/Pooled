@@ -1,7 +1,7 @@
 // "Your own curve" on the graph reader: values typed or pasted, the Kaplan-Meier curve they make, and how it compares with the
 // curve read off the study's figure. The sums are in own-curve.js. What is typed stays in this browser and is not part of a saved
 // project, because it can be a list of patients.
-import { read, readRows, rowsFrom, curveOf, valueAt, compare, hazard, half, sure, ticks, draw } from './own-curve.js';
+import { read, boxes, readPatients, readRows, rowsFrom, curveOf, valueAt, compare, hazard, half, sure, ticks, draw } from './own-curve.js';
 import { readAt, list, letter } from './graph.js';
 import { svgToCanvas } from './raster.js';
 import { UNITS, unitOf, ratio, write } from './time-unit.js';
@@ -12,19 +12,26 @@ export const ownStore = (name = 'pooled.own-curve') => {
   const all = () => { try { return JSON.parse(localStorage.getItem(name)) || {}; } catch { return {}; } };
   return { get: k => all()[k] || null, put(k, v) { const a = all(); if (v) a[k] = v; else delete a[k]; try { localStorage.setItem(name, JSON.stringify(a)); return true; } catch { return false; } } };
 };
-const none = (n = 2) => ({ t: '', g: Array.from({ length: n }, () => ({ name: '', v: '' })) }), blank = n => ({ how: 'points', text: { patients: '' }, rows: none(n), out: [], unit: '', at: '', match: {} });
+const none = (n = 2) => ({ t: '', g: Array.from({ length: n }, () => ({ name: '', v: '' })) }), nobody = (n = 2) => Array.from({ length: n }, () => ({ name: '', e: '', c: '' })), blank = n => ({ how: 'points', rows: none(n), who: nobody(n), out: [], unit: '', at: '', match: {} });
 const rowsOK = r => !!r && typeof r.t === 'string' && Array.isArray(r.g) && r.g.length > 0 && r.g.length <= MOST && r.g.every(g => typeof g?.name === 'string' && typeof g.v === 'string');
-// Before there were rows, survival was typed as one line for each time.
-const renew = o => { if (o && !rowsOK(o.rows)) { o.rows = rowsFrom(o.text?.points) || none(); if (o.how === 'points') o.out = []; } return o; };
-const sound = o => !!o && typeof o === 'object' && ['patients', 'points'].includes(o.how) && typeof o.text?.patients === 'string' && Array.isArray(o.out) && typeof o.unit === 'string' && typeof o.at === 'string' && !!o.match && typeof o.match === 'object';
+const whoOK = w => Array.isArray(w) && w.length > 0 && w.length <= MOST && w.every(g => ['name', 'e', 'c'].every(k => typeof g?.[k] === 'string'));
+// What a table of patients had besides the times in the boxes.
+const rest = r => ({ bad: r.bad, notes: r.notes }), pair = w => w.length < 2 ? [...w, ...nobody(1)] : w;
+// Before there were boxes, survival was typed as one line for each time, and patients as one line for each.
+const renew = o => {
+  if (o && !rowsOK(o.rows)) { o.rows = rowsFrom(o.text?.points) || none(); if (o.how === 'points') o.out = []; }
+  if (o && !whoOK(o.who)) { const old = String(o.text?.patients || ''), r = read(old); o.who = pair(r.groups.length ? boxes(r.groups) : [{ name: '', e: old.trim(), c: '' }]); o.came = rest(r); if (o.how === 'patients') o.out = []; }
+  return o;
+};
+const sound = o => !!o && typeof o === 'object' && ['patients', 'points'].includes(o.how) && Array.isArray(o.out) && typeof o.unit === 'string' && typeof o.at === 'string' && !!o.match && typeof o.match === 'object';
 const MOST = 8, HOW = {
   points: ['Survival at certain times', 'Type or paste each row, with spaces between the numbers. A whole table from Excel can go into the first box.', '0 12 24 36'],
-  patients: ['Each patient', 'One line for each patient: group, time, and 1 for the event or 0 for leaving without it. You can paste from Excel, or leave out the group.', 'A\t12.5\t1\nA\t30\t0\nB\t8\t1'],
+  patients: ['Each patient', 'Type each patient’s time in one of the two boxes, with spaces between. The event is what the study counts, such as death. A table from Excel (group, time, 1 or 0) can go into any box.', ['6 7 10 13', '6 9 11 17']],
 };
 const BAD = { time: 'the time is not a number of 0 or more', event: 'the event has to be 1 or 0', percent: 'survival has to be between 0 and 100%' };
 const ERROR = { long: 'This is too long. Use at most 400,000 characters.', columns: 'There are more than three columns. Add a first line that names them: group, time, event.', two: 'Each line needs a time, and 1 or 0 for the event.', groups: 'There are more than 8 groups. Is the first column a patient number? Leave it out, or add a first line that names the columns: group, time, event.', times: 'Type the times too, in the first row.', none: 'None of these values can be used.' };
-// The leukaemia trial that most textbooks use to teach this curve: weeks in remission, 1 for a relapse.
-const EXAMPLE = [['6-MP', '6 6 6 6+ 7 9+ 10 10+ 11+ 13 16 17+ 19+ 20+ 22 23 25+ 32+ 32+ 34+ 35+'], ['Placebo', '1 1 2 2 3 4 4 5 5 8 8 8 8 11 11 12 12 15 17 22 23']].flatMap(([g, l]) => l.split(' ').map(x => `${g}\t${parseInt(x, 10)}\t${x.endsWith('+') ? 0 : 1}`)).join('\n');
+// The leukaemia trial that most textbooks use to teach this curve: weeks in remission, where the event is a relapse.
+const EXAMPLE = [{ name: '6-MP', e: '6 6 6 7 10 13 16 22 23', c: '6 9 10 11 17 19 20 25 32 32 34 35' }, { name: 'Placebo', e: '1 1 2 2 3 4 4 5 5 8 8 8 8 11 11 12 12 15 17 22 23', c: '' }];
 const SOURCE = ['Freireich et al., Blood 1963;21:699-716', 'https://doi.org/10.1182/blood.V21.6.699.699'];
 
 // el: an empty element. key: the figure's key, or ''. study: null when there is no figure, or a function giving { names, colors: chosen for its lines, curves: read off the figure or null, at: the times
@@ -32,7 +39,7 @@ const SOURCE = ['Freireich et al., Blood 1963;21:699-716', 'https://doi.org/10.1
 export function initOwn({ el, key, t, save, copy, toast, store, study = null }) {
   const T = (s, v) => esc(t(s, v)), $ = s => el.querySelector(s), iso = s => `\u2068${s}\u2069`, short = x => String(Number(x.toPrecision(3))), pc = s => (100 * s).toFixed(1);
   let o = renew(store.get(key)); if (!sound(o)) o = blank(Math.min(MOST, study?.().names.length || 2)); let svg = '', eg = false, table = '', timer = 0;
-  const has = o => [o.text.patients, o.rows.t, ...o.rows.g.map(g => g.v)].some(x => x.trim()), group = j => S()?.names[j] || t('Group {letter}', { letter: letter(j) });
+  const has = o => [...o.who.flatMap(g => [g.e, g.c]), o.rows.t, ...o.rows.g.map(g => g.v)].some(x => x.trim()), groups = () => o.how === 'points' ? o.rows.g : o.who, group = j => S()?.names[j] || t('Group {letter}', { letter: letter(j) });
   const keep = () => { clearTimeout(timer); timer = setTimeout(flush, 300); }, flush = () => { clearTimeout(timer); if (!timer) return; timer = 0; const ok = store.put(key, has(o) ? o : null), e = $('.own-save'); if (e) e.textContent = ok ? '' : t('This browser could not keep these values. They are gone when you close the page.'); };
   const S = () => { const s = study?.(); return s?.curves.some(Boolean) ? s : null; };
 
@@ -46,17 +53,21 @@ export function initOwn({ el, key, t, save, copy, toast, store, study = null }) 
     const alone = !study, [, hint, sample] = HOW[o.how], before = !alone && !has(o) ? renew(store.get('')) : null;
     el.innerHTML = `<h3>${T(alone ? 'Draw a Kaplan-Meier curve' : 'Compare with your own curve')}</h3><p class="cv-hint own-lead">${T(alone ? 'Type or paste your values to see their curve. To compare it with a study’s curve, open the picture of that figure and read its lines first.' : 'Type or paste your own values. Pooled draws their curve over the one it read from this figure, and shows how far apart they are.')}</p>
       <div class="seg own-how" role="group" aria-label="${T('What do you have?')}">${Object.entries(HOW).map(([k, [l]]) => `<button type="button" data-own="how" data-k="${k}" aria-pressed="${k === o.how}">${T(l)}</button>`).join('')}</div>
-      <div class="f own-text">${o.how === 'points' ? `<b class="own-l">${T('Your values')}</b>` : `<label for="own-t">${T('Your values')}</label>`}<small class="cv-hint" id="own-h">${T(hint)}</small>${o.how === 'points' ? rowBoxes(sample) : `<textarea id="own-t" rows="8" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="own-h own-e" placeholder="${esc(sample)}">${esc(o.text.patients)}</textarea>`}<small class="cv-err" id="own-e" role="status"></small><small class="cv-err own-save" role="status"></small></div>
+      <div class="f own-text"><b class="own-l">${T('Your values')}</b><small class="cv-hint" id="own-h">${T(hint)}</small><div class="own-rows">${o.how === 'points' ? rowBoxes(sample) : whoBoxes(sample)}</div>${groups().length < MOST ? `<div class="own-more"><button class="btn sm" type="button" data-own="more">${T('Add another group')}</button></div>` : ''}<small class="cv-err" id="own-e" role="status"></small><small class="cv-err own-save" role="status"></small></div>
       <div class="tools"><label class="btn file">${T('Open a CSV file')}<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" data-own-file></label>${alone ? `<button class="btn" type="button" data-own="example">${T('Example')}</button>` : ''}${sound(before) ? `<button class="btn" type="button" data-own="before">${T('Use the values I typed without a figure')}</button>` : ''}</div>
       <p class="cv-hint own-eg"></p>
       <div class="cv-row own-opts"><div class="f"><label for="own-u">${T('Unit of time')}</label>${unitBox()}</div>${alone ? `<div class="f"><label for="own-at">${T('Times to read')}</label><input id="own-at" type="text" dir="ltr" maxlength="200" autocomplete="off" data-own-in="at" value="${esc(o.at)}" aria-describedby="own-at-h own-at-e"><small class="cv-hint" id="own-at-h">${T('Such as 18. For more than one, put a space between them.')}</small><small class="cv-err" id="own-at-e"></small></div>` : ''}</div>
       <div class="own-out"></div>`; update();
   }
 
+  const nameBox = (g, j) => `<input type="text" dir="auto" data-own-name="${j}" maxlength="80" autocomplete="off" aria-label="${T('Name of {letter}', { letter: letter(j) })}" value="${esc(g.name || group(j))}">`;
+  const lessBox = j => groups().length > 1 ? `<button class="gr-x" type="button" data-own="less" data-j="${j}" aria-label="${T('Remove {letter}', { letter: letter(j) })}" title="${T('Remove {letter}', { letter: letter(j) })}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>` : '';
+  // Each patient: for each group, the times with the event and the times without it.
+  const whoBoxes = sample => o.who.map((g, j) => `<div class="own-arm" role="group" aria-label="${T('Group {letter}', { letter: letter(j) })}">${nameBox(g, j)}${[['e', 'Had the event at'], ['c', 'No event up to']].map(([k, l], i) => { const id = j || i ? `own-${k}${j}` : 'own-t'; return `<div><label for="${id}">${T(l)}</label><textarea id="${id}" rows="2" dir="ltr" data-own-who="${j}" data-box="${k}" spellcheck="false" autocomplete="off" aria-describedby="own-h own-e" placeholder="${sample[i]}">${esc(g[k])}</textarea></div>`; }).join('')}${lessBox(j)}</div>`).join('');
   // Survival at certain times: a row of times, then a row for each group.
   const rowBoxes = sample => {
     const box = (id, k, label, v, eg) => `<input ${id} type="text" dir="ltr" data-own-row="${k}" autocomplete="off" spellcheck="false" ${label} value="${esc(v)}" placeholder="${eg}">`;
-    return `<div class="own-rows"><div class="own-row"><label for="own-t">${T('Times')}</label>${box('id="own-t"', 't', 'aria-describedby="own-h own-e"', o.rows.t, sample)}<small class="cv-err" data-own-short="t"></small></div>${o.rows.g.map((g, j) => `<div class="own-row"><input type="text" dir="auto" data-own-name="${j}" maxlength="80" autocomplete="off" aria-label="${T('Name of {letter}', { letter: letter(j) })}" value="${esc(g.name || group(j))}">${box('', j, `aria-label="${T('Survival of {letter}, %', { letter: letter(j) })}" aria-describedby="own-s${j}"`, g.v, ['100 92 80 71', '100 91 76 60'][j] || '')}${o.rows.g.length > 1 ? `<button class="gr-x" type="button" data-own="less" data-j="${j}" aria-label="${T('Remove {letter}', { letter: letter(j) })}" title="${T('Remove {letter}', { letter: letter(j) })}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>` : ''}<small class="cv-err" id="own-s${j}" data-own-short="${j}"></small></div>`).join('')}</div>${o.rows.g.length < MOST ? `<div class="own-more"><button class="btn sm" type="button" data-own="more">${T('Add another group')}</button></div>` : ''}`;
+    return `<div class="own-row"><label for="own-t">${T('Times')}</label>${box('id="own-t"', 't', 'aria-describedby="own-h own-e"', o.rows.t, sample)}<small class="cv-err" data-own-short="t"></small></div>${o.rows.g.map((g, j) => `<div class="own-row">${nameBox(g, j)}${box('', j, `aria-label="${T('Survival of {letter}, %', { letter: letter(j) })}" aria-describedby="own-s${j}"`, g.v, ['100 92 80 71', '100 91 76 60'][j] || '')}${lessBox(j)}<small class="cv-err" id="own-s${j}" data-own-short="${j}"></small></div>`).join('')}`;
   };
 
   // ---- everything that follows from the values
@@ -70,11 +81,11 @@ export function initOwn({ el, key, t, save, copy, toast, store, study = null }) 
   }
   function body(r, curves, s, up, alone, K) {
     const { unit } = K, said1 = said(unit), clock = unit ? t('Time ({unit})', { unit: said1 }) : t('Time'), long = x => iso(UNITS.includes(unit) ? write(short(x), unit) : short(x));
-    svg = table = ''; const parts = [], row = o.how === 'points', line = b => `<li>${row ? b.code === 'time' ? T('Time {n}: {why}.', { n: b.line + 1, why: t(BAD.time) }) : T('{group}, value {n}: {why}.', { group: iso(b.name), n: b.line + 1, why: t(BAD[b.code]) }) : T('Line {n}: {why}.', { n: b.line + 1, why: t(BAD[b.code]) })}</li>`, word = x => iso(short(x));
+    svg = table = ''; const parts = [], row = o.how === 'points', line = b => `<li>${b.name === undefined ? T(row ? 'Time {n}: {why}.' : 'Line {n}: {why}.', { n: b.line + 1, why: t(BAD[b.code]) }) : row ? T('{group}, value {n}: {why}.', { group: iso(b.name), n: b.line + 1, why: t(BAD[b.code]) }) : T('{group}: “{x}” is not a time of 0 or more.', { group: iso(b.name), x: iso(b.text) })}</li>`, unused = (says, l) => l.length ? `<div class="cv-note warn"><p>${T(says, { n: l.length })}</p><ul>${l.slice(0, 5).map(line).join('')}${l.length > 5 ? '<li>…</li>' : ''}</ul></div>` : '', word = x => iso(short(x));
     // What does not fit comes first, and stays in until the person says otherwise.
-    if (r.odd.length || r.out.length) parts.push(`<div class="own-odd"><h4>${T('Values that may not fit')}</h4><ul>${r.odd.slice(0, 20).map((x, i) => `<li><span>${x.code === 'far' ? T('Line {n}, {group}: the time {t} is far beyond the next one, {next}. Is it a slip?', { n: x.line + 1, group: iso(x.name), t: word(x.t), next: word(x.next) }) : T('{group}: the survival at {t} does not fit with the values around it, because survival cannot rise.', { group: iso(x.name), t: word(x.t) })}</span><button class="btn sm" type="button" data-own="leave" data-i="${i}">${T('Leave it out')}</button></li>`).join('')}${r.out.map((x, i) => `<li class="off"><span>${row ? T('{group}: a value is left out.', { group: iso(x.name) }) : T('Line {n} is left out.', { n: x.line + 1 })} <bdi dir="ltr">${esc(x.text.replace(/\t/g, '  '))}</bdi></span><button class="btn sm" type="button" data-own="back" data-i="${i}">${T('Put it back')}</button></li>`).join('')}</ul>${r.odd.length ? `<p class="cv-hint">${T('They are used until you leave them out. Check them against your source first.')}</p>` : ''}</div>`);
-    if (r.bad.length) parts.push(`<div class="cv-note warn"><p>${T(row ? 'These values are not used: {n}.' : 'These lines are not used: {n}.', { n: r.bad.length })}</p><ul>${r.bad.slice(0, 5).map(line).join('')}${r.bad.length > 5 ? '<li>…</li>' : ''}</ul></div>`);
-    if (r.notes.includes('two')) parts.push(`<p class="cv-note">${T('The event is written as 1 and 2, so 2 is read as the event and 1 as leaving without it, as in R.')}</p>`);
+    if (r.odd.length || r.out.length) parts.push(`<div class="own-odd"><h4>${T('Values that may not fit')}</h4><ul>${r.odd.slice(0, 20).map((x, i) => `<li><span>${x.code === 'far' ? T('{group}: the time {t} is far beyond the next one, {next}. Is it a slip?', { group: iso(x.name), t: word(x.t), next: word(x.next) }) : T('{group}: the survival at {t} does not fit with the values around it, because survival cannot rise.', { group: iso(x.name), t: word(x.t) })}</span><button class="btn sm" type="button" data-own="leave" data-i="${i}">${T('Leave it out')}</button></li>`).join('')}${r.out.map((x, i) => `<li class="off"><span>${T('{group}: a value is left out.', { group: iso(x.name) })} <bdi dir="ltr">${esc(x.text)}</bdi></span><button class="btn sm" type="button" data-own="back" data-i="${i}">${T('Put it back')}</button></li>`).join('')}</ul>${r.odd.length ? `<p class="cv-hint">${T('They are used until you leave them out. Check them against your source first.')}</p>` : ''}</div>`);
+    const came = !row && o.came; parts.push(unused('These values are not used: {n}.', r.bad), unused('These lines are not used: {n}.', came?.bad || []));
+    if (came?.notes?.includes('two')) parts.push(`<p class="cv-note">${T('The event is written as 1 and 2, so 2 is read as the event and 1 as leaving without it, as in R.')}</p>`);
     if (r.notes.includes('up')) parts.push(`<p class="cv-note">${T('These numbers go up, so they are read as the share with the event.')}</p>`);
     if (!curves.length) return parts.join('');
     if (K.turn) parts.push(`<p class="cv-note">${T('Your times are in {a} and the figure’s are in {b}. Yours are turned into {b} here, so that the two can be compared.', { a: iso(said(K.a)), b: iso(said(K.b)) })}</p>`);
@@ -117,30 +128,39 @@ export function initOwn({ el, key, t, save, copy, toast, store, study = null }) 
   }
 
   // ---- events
-  function latest() { const names = Array.from({ length: MOST }, (_, j) => group(j)); return o.how === 'points' ? readRows(o.rows, { out: o.out, names }) : read(o.text.patients, { out: o.out, names }); }
-  const text = v => { o.text.patients = v; o.out = []; eg = false; keep(); update(); }, rows = r => { o.rows = { ...r, g: r.g.slice(0, MOST) }; while (o.rows.g.length < 2) o.rows.g.push({ name: '', v: '' }); o.out = []; eg = false; keep(); form(); };
+  function latest() { const names = Array.from({ length: MOST }, (_, j) => group(j)); return o.how === 'points' ? readRows(o.rows, { out: o.out, names }) : readPatients(o.who, { out: o.out, names }); }
+  // One group goes into the boxes it was meant for, a table with more takes the place of them all.
+  const patients = (r, j) => { const g = boxes(r.groups); if (g.length > 1) o.who = g; else o.who[j] = { ...g[0], name: g[0].name || o.who[j].name }; o.came = rest(r); o.out = []; eg = false; keep(); form(); };
+  const rows = r => { o.rows = { ...r, g: r.g.slice(0, MOST) }; while (o.rows.g.length < 2) o.rows.g.push({ name: '', v: '' }); o.out = []; eg = false; keep(); form(); };
+  const first = j => $(`[data-own-row="${j}"],[data-own-who="${j}"]`);
   const ACT = {
     how(b) { o.how = b.dataset.k; o.out = []; eg = false; keep(); form(); $(`[data-own="how"][data-k="${o.how}"]`).focus(); },
-    example() { o.how = 'patients'; o.text.patients = EXAMPLE; o.out = []; o.unit = 'weeks'; eg = true; keep(); form(); $('[data-own="example"]').focus(); },
+    example() { o.how = 'patients'; o.who = structuredClone(EXAMPLE); o.came = null; o.out = []; o.unit = 'weeks'; eg = true; keep(); form(); $('[data-own="example"]').focus(); },
     before() { const x = renew(store.get('')); o = { ...blank(), ...structuredClone(x), match: {} }; keep(); form(); $('#own-t').focus(); },
-    leave(b) { const x = latest().odd[+b.dataset.i]; o.out.push({ line: x.line, text: x.text, ...(x.g === undefined ? {} : { g: x.g }) }); keep(); update(); }, back(b) { const x = latest().out[+b.dataset.i]; o.out = o.out.filter(y => y.line !== x.line || y.g !== x.g); keep(); update(); },
-    more() { o.rows.g.push({ name: '', v: '' }); keep(); form(); $(`[data-own-row="${o.rows.g.length - 1}"]`).focus(); },
-    less(b) { const j = +b.dataset.j; o.rows.g.splice(j, 1); o.out = []; keep(); form(); $(`[data-own-row="${Math.min(j, o.rows.g.length - 1)}"]`).focus(); },
+    leave(b) { const x = latest().odd[+b.dataset.i]; o.out.push({ line: x.line, text: x.text, g: x.g, e: x.e }); keep(); update(); }, back(b) { const x = latest().out[+b.dataset.i]; o.out = o.out.filter(y => y.line !== x.line || y.g !== x.g || y.e !== x.e); keep(); update(); },
+    more() { groups().push(o.how === 'points' ? { name: '', v: '' } : nobody(1)[0]); keep(); form(); first(groups().length - 1).focus(); },
+    less(b) { const j = +b.dataset.j; groups().splice(j, 1); o.out = []; keep(); form(); first(Math.min(j, groups().length - 1)).focus(); },
     copy: () => copy(table), svg: () => save('pooled-kaplan-meier.svg', svg, 'image/svg+xml'),
     async png() { const now = svg, h = Number(/viewBox="0 0 760 ([\d.]+)"/.exec(now)[1]); try { const c = await svgToCanvas(now, 2280, 3 * h), blob = await new Promise(ok => c.toBlob(ok, 'image/png')); save('pooled-kaplan-meier.png', blob, 'image/png'); } catch { toast(t('The picture could not be made. Download the SVG instead.')); } },
   };
   el.onclick = e => { const b = e.target.closest('[data-own]'); if (b) { e.stopPropagation(); ACT[b.dataset.own](b); } };
-  el.oninput = e => { const d = e.target.dataset; if (d.ownRow !== undefined || d.ownName !== undefined) { e.stopPropagation(); if (d.ownName !== undefined) o.rows.g[+d.ownName].name = e.target.value; else { if (d.ownRow === 't') o.rows.t = e.target.value; else o.rows.g[+d.ownRow].v = e.target.value; o.out = []; } keep(); update(); } else if (e.target.id === 'own-t') { e.stopPropagation(); text(e.target.value); } else if (d.ownIn) { e.stopPropagation(); o[d.ownIn] = e.target.value; keep(); update(); } };
+  el.oninput = e => { const d = e.target.dataset; if (d.ownRow !== undefined || d.ownName !== undefined || d.ownWho !== undefined) { e.stopPropagation(); if (d.ownName !== undefined) groups()[+d.ownName].name = e.target.value; else { if (d.ownWho !== undefined) { o.who[+d.ownWho][d.box] = e.target.value; o.came = null; eg = false; } else if (d.ownRow === 't') o.rows.t = e.target.value; else o.rows.g[+d.ownRow].v = e.target.value; o.out = []; } keep(); update(); } else if (d.ownIn) { e.stopPropagation(); o[d.ownIn] = e.target.value; keep(); update(); } };
   el.onchange = async e => {
     e.stopPropagation(); const d = e.target.dataset; if ('ownUnit' in d) { o.unit = e.target.value; keep(); return update(); } if (d.match !== undefined) { o.match[d.match] = e.target.value === '' ? '' : +e.target.value; keep(); return update(); }
-    if ('ownFile' in d) { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 4e6) return toast(t(ERROR.long)); const v = await f.text(); if (o.how === 'patients') { $('#own-t').value = v; return text(v); } const r = rowsFrom(v); if (r) rows(r); else toast(t('This is not a table of times and survival.')); }
+    if ('ownFile' in d) { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 4e6) return toast(t(ERROR.long)); const v = await f.text(); if (o.how === 'patients') { const r = read(v); return r.groups.length ? patients(r, 0) : toast(t(ERROR[r.error] || ERROR.none)); } const r = rowsFrom(v); if (r) rows(r); else toast(t('This is not a table of times and survival.')); }
   };
   // A box holds one row. What is pasted from a sheet can be a whole table, or a row or column of cells.
-  el.addEventListener('paste', e => {
-    const k = e.target.dataset.ownRow, v = e.clipboardData?.getData('text/plain') || ''; if (k === undefined || !/[\t\n]/.test(v.trim())) return; e.preventDefault(); e.stopPropagation();
+  el.onpaste = e => {
+    const { ownRow: k, ownWho: w } = e.target.dataset, v = e.clipboardData?.getData('text/plain') || ''; if (k === undefined && w === undefined || !/[\t\n]/.test(v.trim())) return; e.stopPropagation();
+    if (w !== undefined) {
+      // Times alone go into the box. With 1 or 0 beside them they are a table of patients.
+      const lines = v.trim().split(/\r?\n/), r = lines.length > 1 && lines.some(l => /\S[\t;, ]+\S/.test(l)) ? read(v) : null; if (!r) return;
+      if (r.groups.length && (v.includes('\t') || r.bad.length < lines.length / 2)) { e.preventDefault(); patients(r, +w); $('#own-t').focus(); } else if (v.includes('\t') && ERROR[r.error]) { e.preventDefault(); toast(t(ERROR[r.error])); } return;
+    }
+    e.preventDefault();
     const all = v.replace(/[\r\n]+$/, '').split(/\r?\n/).map(l => l.split('\t').map(x => x.trim())), table = all.length > 1 && all.some(l => l.filter(Boolean).length > 1) && k === 't' ? rowsFrom(v) : null; if (table) return rows(table), $('#own-t').focus();
     const one = all.flat(), name = one.length > 1 && /\p{L}/u.test(one[0]) ? one.shift() : '', i = e.target; i.value = one.map(x => x.replace(/\s+/g, '') || '-').join(' '); if (name && k !== 't') { o.rows.g[+k].name = name; $(`[data-own-name="${k}"]`).value = name; } i.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  };
   addEventListener('pagehide', flush); form();
   return { update, redraw: form, flush };
 }

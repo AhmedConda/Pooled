@@ -23,7 +23,7 @@ const ASK = {
   x0: 'Now the other axis: click a mark on it, such as 0.', x1: 'Click another mark on that axis, far from the first.', typed: 'Type the value of each mark.', ready: 'The axis is set. Go on to the points.', plot: 'First, say what kind of plot this is.', next: 'Check the answers, then go on to the axis.',
   m: '{group}: click the point, at its centre.', bar: '{group}: click the end of the bar, without its error bar.', hi: '{group}: click the upper end of the error bar.', one: '{group}: click the end of the error bar.', lo: '{group}: click the lower end of the error bar.',
   min: '{group}: click the end of the lower whisker.', q1: '{group}: click the lower edge of the box.', med: '{group}: click the line inside the box.', q3: '{group}: click the upper edge of the box.', max: '{group}: click the end of the upper whisker.',
-  line: '{group}: click the line, at a place where it is clear of other lines.', drop: '{group}: click the bottom of each drop, from left to right, then the end of the line.', traced: 'Check that each coloured line follows its curve. The results are below.',
+  line: '{group}: click the line, at a place where it is clear of other lines.', mend: '{group}: drag a point to move it, or click where one is missing.', pen: '{group}: drag along the right line, from where the error starts to where it ends.', drop: '{group}: click the bottom of each drop, from left to right, then the end of the line.', traced: 'Check that each coloured line follows its curve. The results are below.',
 };
 const AXIS = { same: 'The two marks have the same value.', log: 'A log scale has no 0 or negative values.', close: 'The two marks are too close together. Click one further away.', level: 'The two marks are not on the same axis. Click one of them again.' };
 // The methods for a hazard ratio from two curves (Tierney 2007): a name, and what it does.
@@ -49,7 +49,8 @@ const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 export function initGraph({ host, t, note = () => '', toast, openTable, save, store, table, copy, own = ownStore(), words: ocr = null }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let f = null, id = null, image = null, pic = null;   // the open figure, its key in the store, its file, and the picture on a canvas
-  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, kept = null, sent = false, past = [], timer = 0, unsaved = false, turn = 0, mag = glass(), looked = null, yours = null, alone = false, reading = '', tried1 = null;   // yours: your own curve, beside the open figure or, when alone, without one
+  let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, kept = null, sent = false, past = [], timer = 0, unsaved = false, turn = 0, mag = glass(), looked = null, yours = null, alone = false, reading = '', tried1 = null, mend = '', way = null;   // mend: how the line of this group is being corrected, 'points' or 'pen'. way: the places the pen has passed.
+  // yours: your own curve, beside the open figure or, when alone, without one
   const groupName = g => ['Intervention', 'Control'].includes(g.name) ? t(g.name) : g.name;
 
   const me = host.graph = {}, here = () => host.graph === me && !!host.offsetParent;   // only the newest reader in this place listens to the whole page
@@ -70,7 +71,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   const stepOf = () => !f.kind || !wanted().every(answer) ? 'plot' : axisOK() ? 'points' : 'axis';
   async function use(blob, figure, key) {
     const mine = ++turn, c = await toCanvas(blob); if (mine !== turn) return;
-    await flush(); yours?.flush(); alone = false; [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, looked, reading, tried1] = [figure, key, blob, c, null, 1, {}, '', [], '', false, null, '', null]; unsaved = false; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
+    await flush(); yours?.flush(); alone = false; [f, id, image, pic, sel, zoom, tried, problem, past, lastWhy, sent, looked, reading, tried1, mend, way] = [figure, key, blob, c, null, 1, {}, '', [], '', false, null, '', null, '', null]; unsaved = false; step = stepOf(); f.to ??= { study: '', outcome: '', place: /fig|şek|شكل/i.test(f.name) ? f.name : '', page: '' };
     try { kept = await table.read(); } catch { kept = null; } draw();
   }
   const fresh = () => crypto.randomUUID?.() || `f${Date.now()}`;
@@ -120,8 +121,8 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   // ---- the open figure
   const axisOK = () => { const s = G.scales(f); return !s.y.error && !s.x?.error; };
   const complete = i => G.complete(f, i), done = () => G.readings(f).filter(r => complete(r.item)).map(r => [r.item, r.i, r.label]);
-  const isKM = () => f.kind === 'km', read1 = g => !!f.km.curves[g]?.length, answer = k => k === 'dir' ? f.km?.dir : f[k];
-  const placing = () => { if (step === 'plot') return null; const n = G.next(f); if ('curve' in n) return step === 'points' && (f.km.pick === 'hand' || !read1(n.curve)) ? n : null; return step === 'axis' ? (n.axis ? n : null) : n.axis ? null : n; };
+  const isKM = () => f.kind === 'km', read1 = g => !!f.km.curves[g]?.length, mending = () => f && isKM() && step === 'points' && read1(f.now.g) ? mend || (f.km.pick === 'hand' ? 'points' : '') : '', answer = k => k === 'dir' ? f.km?.dir : f[k];
+  const placing = () => { if (step === 'plot') return null; const n = G.next(f); if ('curve' in n) return step === 'points' && (mending() || !read1(n.curve)) ? n : null; return step === 'axis' ? (n.axis ? n : null) : n.axis ? null : n; };
   function draw() {
     if (!f) return drawStart();
     host.innerHTML = `<section class="card gr"><div class="gr-top"><div class="f"><label for="gr-name">${T('Name of this figure')}</label><input id="gr-name" type="text" dir="auto" data-name maxlength="200" autocomplete="off" value="${esc(f.name)}"></div>
@@ -154,8 +155,8 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   }
   function ask() {
     const n = placing(), g = f.groups[n?.item !== undefined && f.items[n.item] ? f.items[n.item].g : f.now.g], time = f.items[n?.item]?.time || f.now.time; let s;
-    if (step === 'plot') s = wanted().every(answer) ? ASK.next : ASK.plot; else if (step === 'axis') s = n ? ASK[n.axis + n.i] : axisOK() ? ASK.ready : ASK.typed; else if (isKM()) s = !axisOK() ? ASK.y0 : !n ? ASK.traced : f.km.pick === 'hand' ? ASK.drop : ASK.line; else s = n ? (n.key === 'm' && f.kind === 'bar' ? ASK.bar : n.key === 'hi' && f.ends === 1 && f.err !== 'iqr' ? ASK.one : ASK[n.key]) : ASK.y0;
-    const text = t(s, { group: `\u2068${groupName(g)}\u2069${time ? `, \u2068${time}\u2069` : ''}` }), el = $('.gr-ask'); if (el.textContent !== text) el.textContent = text; $('.gr-stage').classList.toggle('on', !!n);
+    if (step === 'plot') s = wanted().every(answer) ? ASK.next : ASK.plot; else if (step === 'axis') s = n ? ASK[n.axis + n.i] : axisOK() ? ASK.ready : ASK.typed; else if (isKM()) s = !axisOK() ? ASK.y0 : !n ? ASK.traced : mend && mending() ? ASK[mend === 'pen' ? 'pen' : 'mend'] : f.km.pick === 'hand' ? ASK.drop : ASK.line; else s = n ? (n.key === 'm' && f.kind === 'bar' ? ASK.bar : n.key === 'hi' && f.ends === 1 && f.err !== 'iqr' ? ASK.one : ASK[n.key]) : ASK.y0;
+    const text = t(s, { group: `\u2068${groupName(g)}\u2069${time ? `, \u2068${time}\u2069` : ''}` }), el = $('.gr-ask'); if (el.textContent !== text) el.textContent = text; $('.gr-stage').classList.toggle('on', !!n); $('.gr-stage').classList.toggle('pen', mending() === 'pen');
   }
   const spotOf = s => s && (s.axis ? f[s.axis][s.i] : 'curve' in s ? f.km?.curves[s.curve]?.[s.i] : f.items[s.item]?.p[s.key]);
   // The dots, the line of help and the numbers: everything a click or a nudge changes.
@@ -165,7 +166,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     const wide = pic.getBoundingClientRect().width || pic.width, tag = (r, s, p, head) => { if (!p) return ''; const x = p.x / pic.width * wide, room = sel?.item === r.i && sel.key === s.key ? 84 : 34, right = x < room || (r.item.g % 2 === 1 && x < wide - 84); return `<b class="gr-tag${right ? ' right' : ''}${head ? ' head' : ''}">${r.label}${s.value === null ? '' : `<span> ${esc(s.value.replace('-', '−'))}</span>`}</b>`; };
     if (spotOf(sel)?.x === undefined) sel = null;   // a mark waiting to be clicked again has a value but no place
     const by = isKM() && step === 'points';
-    $('.gr-dots').innerHTML = [...(f.xon ? ['y', 'x'] : ['y']).flatMap(a => f[a].map((m, i) => dot({ axis: a, i }, m, `ax ${a}`))), ...(by ? f.km.curves.flatMap((c, g) => { const odd = new Set(G.strays(f, g).flatMap(x => x.i)), hand = f.km.pick === 'hand' && g === f.now.g; return (c || []).map((p, i) => hand || odd.has(i) || p.off ? dot({ curve: g, i }, p, `step${p.off ? ' off' : odd.has(i) ? ' odd' : ''}`) : ''); }) : []), ...(isKM() ? [] : G.readings(f)).flatMap(r => { const mid = r.spots.find(s => ['m', 'med'].includes(s.key) && r.item.p[s.key]) || r.spots.find(s => r.item.p[s.key]); return r.spots.map(s => dot({ item: r.i, key: s.key }, r.item.p[s.key], s.key === 'm' || s.key === 'med' ? 'mid' : 'end', tag(r, s, r.item.p[s.key], s === mid))); })].join('');
+    $('.gr-dots').innerHTML = [...(f.xon ? ['y', 'x'] : ['y']).flatMap(a => f[a].map((m, i) => dot({ axis: a, i }, m, `ax ${a}`))), ...(by ? f.km.curves.flatMap((c, g) => { const odd = new Set(G.strays(f, g).flatMap(x => x.i)), hand = mending() === 'points' && g === f.now.g; return (c || []).map((p, i) => hand || odd.has(i) || p.off ? dot({ curve: g, i }, p, `step${p.off ? ' off' : odd.has(i) ? ' odd' : ''}`) : ''); }) : []), ...(isKM() ? [] : G.readings(f)).flatMap(r => { const mid = r.spots.find(s => ['m', 'med'].includes(s.key) && r.item.p[s.key]) || r.spots.find(s => r.item.p[s.key]); return r.spots.map(s => dot({ item: r.i, key: s.key }, r.item.p[s.key], s.key === 'm' || s.key === 'med' ? 'mid' : 'end', tag(r, s, r.item.p[s.key], s === mid))); })].join('');
     for (const b of host.querySelectorAll('.gr-pick')) { const s = JSON.parse(b.dataset.at); b.disabled = spotOf(s)?.x === undefined; if (b.dataset.at === JSON.stringify(sel)) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
     $('.gr-mag').hidden = step === 'plot'; lines(); ask(); tools(); points(); fill();
   }
@@ -188,7 +189,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   }
   const option = (g, i) => `${G.letter(i)}: \u2068${groupName(g)}\u2069`;
   function lines() {
-    const by = isKM() && step === 'points', svg = $('.gr-lines'); svg.setAttribute('viewBox', `0 0 ${pic.width} ${pic.height}`); svg.innerHTML = by ? f.km.curves.map((c, g) => c?.length ? `<path style="stroke:${G.colour(f, g)}" d="${stairs(c.filter(p => !p.off))}"/>` : '').join('') + again() : ''; when(by, svg);
+    const by = isKM() && step === 'points', svg = $('.gr-lines'); svg.setAttribute('viewBox', `0 0 ${pic.width} ${pic.height}`); svg.innerHTML = by ? f.km.curves.map((c, g) => c?.length ? `<path style="stroke:${G.colour(f, g)}" d="${stairs(c.filter(p => !p.off))}"/>` : '').join('') + again() + (way ? `<path class="way" d="M${way.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}"/>` : '') : ''; when(by, svg);
   }
   // The times asked for: a line down the figure at each, and the survival where it crosses a curve.
   function when(by, svg) {
@@ -221,8 +222,8 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
       el.innerHTML = `${set('y', 'Axis with the values', 'log')}${f.xon ? set('x', isKM() ? 'Time axis' : 'Other axis', 'xlog') : ''}<p class="cv-hint gr-keys">${T('To move a mark, press its coloured shape here. Then drag it on the figure, or use the arrows.')}</p><button class="btn primary" type="button" data-act="to-points">${T(isKM() ? 'Next: the curves' : 'Next: the points')}</button>`; axisErrors();
     } else {
       el.innerHTML = `<div class="f"><label for="gr-g">${T('Group you are reading')}</label><select id="gr-g" data-now="g">${f.groups.map((g, i) => `<option value="${i}"${i === f.now.g ? ' selected' : ''}>${esc(option(g, i))}</option>`).join('')}</select></div>
-        ${isKM() ? `<div class="f"><label for="gr-pick">${T('How to read the line')}</label><select id="gr-pick" data-pick>${[['auto', 'Follow it by its colour'], ['hand', 'Click each drop myself']].map(([v, l]) => `<option value="${v}"${f.km.pick === v ? ' selected' : ''}>${T(l)}</option>`).join('')}</select><small class="cv-hint">${T(f.km.pick === 'hand' ? 'Drag a point to move it, or use the arrow keys.' : 'If two lines have the same colour, check the places where they touch. To mend a line, choose “Click each drop myself”.')}</small></div>
-        ${read1(f.now.g) ? `<button class="btn sm" type="button" data-act="curve-again">${T('Read this line again')}</button>` : ''}` : `<div class="gr-tp"><div class="f"><label for="gr-time">${T('Time point')}</label><input id="gr-time" type="text" dir="auto" data-now="time" maxlength="80" autocomplete="off" value="${esc(inBox(f.now.time))}" aria-describedby="gr-time-h"></div><div class="f"><label for="gr-tu">${T('Unit of time')}</label>${unitBox('gr-tu')}</div><small class="cv-hint" id="gr-time-h">${T('Such as 24. Leave it empty if there is only one time point.')}</small></div>
+        ${isKM() && read1(f.now.g) ? `<div class="gr-mend">${mending() ? `<div class="seg" role="group" aria-label="${T('Correct this line')}">${[['points', 'Move its points'], ['pen', 'Draw a part again']].map(([k, l]) => `<button type="button" data-act="mend" data-k="${k}" aria-pressed="${k === mending()}">${T(l)}</button>`).join('')}</div>` : ''}<p class="cv-hint">${T(!mending() ? 'If two lines have the same colour, check the places where they touch.' : mending() === 'pen' ? 'Drag along the right line. The part you pass over is replaced. It can also go on past the end.' : 'Drag a point to move it. Press one to move it with the arrow keys, or to remove it. Click where one is missing.')}</p>
+          <div class="tools">${mending() ? mend ? `<button class="btn sm" type="button" data-act="mend" data-k="">${T('Done')}</button>` : '' : `<button class="btn sm" type="button" data-act="mend" data-k="points">${T('Correct this line')}</button>`}<button class="btn sm quiet" type="button" data-act="curve-again">${T('Read this line again')}</button></div></div>` : isKM() ? `<div class="f"><label for="gr-pick">${T('How to read the line')}</label><select id="gr-pick" data-pick>${[['auto', 'Follow it by its colour'], ['hand', 'Click each drop myself']].map(([v, l]) => `<option value="${v}"${f.km.pick === v ? ' selected' : ''}>${T(l)}</option>`).join('')}</select></div>` : `<div class="gr-tp"><div class="f"><label for="gr-time">${T('Time point')}</label><input id="gr-time" type="text" dir="auto" data-now="time" maxlength="80" autocomplete="off" value="${esc(inBox(f.now.time))}" aria-describedby="gr-time-h"></div><div class="f"><label for="gr-tu">${T('Unit of time')}</label>${unitBox('gr-tu')}</div><small class="cv-hint" id="gr-time-h">${T('Such as 24. Leave it empty if there is only one time point.')}</small></div>
         <p class="cv-hint gr-keys">${T('A point in the wrong place? Drag it, or move it with the arrow keys.')}</p>`}
         <section class="gr-pts" aria-labelledby="gr-pts-t"><h3 id="gr-pts-t">${T(isKM() ? 'Names of the curves' : 'Names and values')}</h3><p class="cv-hint">${T(isKM() ? 'Type over a name to change it. Press its letter to change its colour.' : 'Type over a name to change it. Press a value to see its point.')}</p><div class="gr-pts-l"></div><div class="f gr-mark gr-add"><label for="gr-new">${T('Add another name')}</label><div><input id="gr-new" type="text" dir="auto" data-new maxlength="80" autocomplete="off" aria-describedby="gr-new-e"><button class="btn sm" type="button" data-act="add-group">${T('Add')}</button></div><small class="cv-err" id="gr-new-e" role="status"></small></div></section>`;
     }
@@ -361,6 +362,10 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     const r = pic.getBoundingClientRect(), v = $('.gr-view').getBoundingClientRect(), S = c.width, h = S / 2, x = c.getContext('2d'); c.hidden = false; looked = { x: p.x, y: p.y };
     const one = S / c.clientWidth, k = mag.times * r.width / pic.width * one, n = S / k;   // one: a screen pixel on this canvas
     x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.imageSmoothingEnabled = k < 12; x.drawImage(pic, p.x - n / 2, p.y - n / 2, n, n, 0, 0, S, S);
+    // The lines and the points of the figure, thin and open, so that the picture shows through.
+    const u = S / 180, css = e => getComputedStyle(e), X = q => (q.x - p.x) * k + h, Y = q => (q.y - p.y) * k + h;
+    for (const e of $('.gr-lines').querySelectorAll('path:not(.at)')) { const d = new Path2D(); d.addPath(new Path2D(e.getAttribute('d')), new DOMMatrix([k, 0, 0, k, h - p.x * k, h - p.y * k])); x.strokeStyle = css(e).stroke; x.lineWidth = 1.5 * one; x.setLineDash(e.matches('.re') ? [5 * one, 4 * one] : []); x.stroke(d); } x.setLineDash([]);
+    for (const e of host.querySelectorAll('.gr-dot')) { const q = spotOf(JSON.parse(e.dataset.at)); if (!q || Math.hypot(X(q) - h, Y(q) - h) > h + 8 * one) continue; const d = new Path2D(); d.arc(X(q), Y(q), (e.matches('.on') ? 8 : 6) * u, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 4 * u; x.stroke(d); x.strokeStyle = css(e).borderTopColor; x.lineWidth = 2 * u; x.stroke(d); }
     // The cross and its centre, with a pale edge so that they show on dark lines too.
     const gap = 10 * one, cross = new Path2D(`M${h} 0V${h - gap}M${h} ${h + gap}V${S}M0 ${h}H${h - gap}M${h + gap} ${h}H${S}`), centre = new Path2D(); centre.arc(h, h, 2.5 * one, 0, 7);
     x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3 * one; x.stroke(cross); x.stroke(centre); x.strokeStyle = x.fillStyle = mag.colour; x.lineWidth = 1.25 * one; x.stroke(cross); x.fill(centre);
@@ -368,7 +373,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   }
   const placeOf = e => { const r = pic.getBoundingClientRect(); return { x: Math.min(pic.width, Math.max(0, (e.clientX - r.left) / r.width * pic.width)), y: Math.min(pic.height, Math.max(0, (e.clientY - r.top) / r.height * pic.height)) }; };
   function put(p, byHand) {
-    const n = placing(); if (!n) return; if ('curve' in n && f.km.pick === 'auto') return follow(p);
+    const n = placing(); if (!n) return; if ('curve' in n && f.km.pick === 'auto' && !read1(n.curve)) return follow(p);
     if ('curve' in n) { change(() => { sel = { curve: n.curve, i: G.place(f, p).i }; }); if (f.km.curves[n.curve].length === 1) side(); marks(); return lens(p); } const g = f.now.time; change(() => G.place(f, p)); sel = n.axis ? { axis: n.axis, i: n.i } : { item: n.item, key: n.key };
     if (g !== f.now.time) { const e = $('[data-now="time"]'); if (e) e.value = inBox(f.now.time); } marks(); lens(p); axisErrors();
     if (n.axis && byHand && !matchMedia('(pointer:coarse)').matches) $(`[data-mark="${n.axis}${n.i}"]`)?.focus({ preventScroll: true });
@@ -390,8 +395,9 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     'odd-out'(b) { const x = found[+b.dataset.i]; change(() => x.i.forEach(i => { f.km.curves[x.g][i].off = true; })); sel = null; marks(); ($('.gr-odd button') || $('.gr-stage')).focus(); },
     'odd-back'(b) { change(() => f.km.curves[+b.dataset.g].forEach(p => { delete p.off; })); marks(); ($('.gr-odd button') || $('.gr-stage')).focus(); },
     'copy-hr'() { const m = G.survival(f).main; if (m) copy([m.hr, m.lower, m.upper].map(x => String(Number(x.toPrecision(5)))).join('\t')); }, swap() { change(() => { f.km.pair.reverse(); }); results(); $('[data-act="swap"]')?.focus(); },
-    'use-way'(b) { const id = b.dataset.id; change(() => { f.km.use = id; }); fill(); lines(); $(`[data-way="${id}"] b`)?.focus(); }, 'curve-again'() { const g = f.now.g; change(() => { f.km.curves[g] = null; if (f.km.hid) f.km.hid[g] = null; }); sel = null; side(); marks(); $('.gr-stage').focus(); },
+    'use-way'(b) { const id = b.dataset.id; change(() => { f.km.use = id; }); fill(); lines(); $(`[data-way="${id}"] b`)?.focus(); }, 'curve-again'() { const g = f.now.g; change(() => { f.km.curves[g] = null; if (f.km.hid) f.km.hid[g] = null; }); sel = null; mend = ''; side(); marks(); $('.gr-stage').focus(); },
     'drop-point'() { change(() => { f.km.curves[sel.curve].splice(sel.i, 1); }); sel = null; side(); marks(); $('.gr-stage').focus(); }, 'drop-after'() { const c = f.km.curves[sel.curve], x = c[sel.i].x; change(() => { f.km.curves[sel.curve] = c.filter(p => p.x <= x); }); sel = null; marks(); $('.gr-stage').focus(); },
+    mend(b) { mend = b.dataset.k; sel = null; side(); marks(); lens(null); ($('.gr-mend [aria-pressed="true"]') || $('.gr-mend .btn')).focus(); },
     new() { const el = $('.gr-new'), on = el.hidden, b = $('.gr-top [data-act="new"], .gr-back [data-act="new"]'); el.hidden = !on; b.setAttribute('aria-expanded', on); (on ? $('.gr-new [data-file]') : b).focus(); },
     async alone() { alone = true; drawStart(); $('.own #own-t').focus(); },
     example, 'to-axis': () => toStep('axis'), 'to-points': () => toStep('points'), step: b => toStep(b.dataset.step), undo() { if (!past.length) return; f = JSON.parse(past.pop()); lastWhy = ''; later(); side(); results(); marks(); lens(null); $('[data-act="undo"]')?.focus(); },
@@ -418,20 +424,24 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   host.onclick = e => {
     const b = e.target.closest('button'); if (b?.dataset.act) return ACT[b.dataset.act]?.(b);
     if (!f || !e.target.closest('.gr-stage')) return; if (dragged) { dragged = false; return; }
-    if (placing()) return put(placeOf(e), true); const d = e.target.closest('.gr-dot'); if (d && step !== 'plot') { sel = JSON.parse(d.dataset.at); marks(); lens(spotOf(sel)); }
+    const m = mending(), d = e.target.closest('.gr-dot'); if (m === 'pen') return; if (placing() && !(m && d)) return put(placeOf(e), true); if (d && step !== 'plot') { sel = JSON.parse(d.dataset.at); marks(); lens(spotOf(sel)); }
   };
-  host.onpointerdown = e => { dragged = false; const d = e.target.closest?.('.gr-dot'); if (d && step !== 'plot' && e.button === 0) drag = { s: JSON.parse(d.dataset.at), x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; };
+  host.onpointerdown = e => { dragged = false; if (mending() === 'pen') { if (e.button === 0 && e.target.closest?.('.gr-in')) { e.preventDefault(); $('.gr-stage').focus({ preventScroll: true }); way = [placeOf(e)]; way.id = e.pointerId; } return; } const d = e.target.closest?.('.gr-dot'); if (d && step !== 'plot' && e.button === 0) drag = { s: JSON.parse(d.dataset.at), x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; };
   addEventListener('pointermove', e => {
     if (!f || !here()) return;
+    if (way && e.pointerId === way.id) { way.push(placeOf(e)); lines(); return lens(way.at(-1)); }
     if (drag && e.pointerId === drag.id) { if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; if (!drag.on) { drag.on = true; sel = drag.s; lastWhy = ''; } e.preventDefault(); change(() => Object.assign(spotOf(sel), placeOf(e)), 'drag'); marks(); axisErrors(); return lens(spotOf(sel)); }
     if (e.pointerType === 'mouse' && e.target.closest?.('.gr-stage')) lens(placing() ? placeOf(e) : null);
   });
-  const drop = () => { if (drag?.on) { dragged = true; lastWhy = ''; setTimeout(() => { dragged = false; }, 0); } drag = null; }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  const drop = e => {
+    if (way && e.pointerId === way.id) { const l = way, w = l.map(p => p.x); way = null; if (e.type === 'pointerup' && Math.max(...w) - Math.min(...w) >= 3) { change(() => G.redraw(pic.getContext('2d').getImageData(0, 0, pic.width, pic.height), l, f, f.now.g, Math.max(3, 7 * pic.width / pic.getBoundingClientRect().width))); marks(); } else lines(); lens(null); return; }
+    if (drag?.on) { dragged = true; lastWhy = ''; setTimeout(() => { dragged = false; }, 0); } drag = null; }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   host.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest?.('.gr-stage') && !e.relatedTarget?.closest?.('.gr-stage') && !drag) lens(null); });
   host.onkeydown = e => {
     if (e.target.closest('.gr-stage')) {
       const by = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key], far = e.shiftKey ? 5 : .5;
       if (by && sel) { e.preventDefault(); nudge(by[0] * far, by[1] * far); } else if (e.key === 'Enter') { e.preventDefault(); const p = spotOf(sel); put(p ? { x: p.x, y: p.y } : { x: pic.width / 2, y: pic.height / 2 }); }
+      else if (['Delete', 'Backspace'].includes(e.key) && sel && 'curve' in sel) { e.preventDefault(); ACT['drop-point'](); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); ACT.undo(); $('.gr-stage').focus(); }
     } else if (e.key === 'Enter' && 'new' in e.target.dataset) { e.preventDefault(); ACT['add-group'](); } else if (e.key === 'Enter' && e.target.dataset.mark && !e.isComposing) { e.preventDefault(); if (axisOK()) toStep('points'); }
   };
@@ -456,7 +466,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     if (d.pair) { change(() => { const i = +d.pair, was = f.km.pair[i]; f.km.pair[i] = +v; if (f.km.pair[1 - i] === +v) f.km.pair[1 - i] = was; }); results(); return $(`[data-pair="${d.pair}"]`).focus(); }
     if (d.o) { change(() => { if (d.o === 'dir') { f.km.dir = v; return; } f[d.o] = d.o === 'ends' ? +v : v; if (d.o === 'kind') { tried.plot = false; f.ends = v === 'bar' ? 1 : 2; f.xon = v === 'km'; if (v === 'km') { f.km ??= G.km(); if (f.groups.length < 2) { f.groups.push({ name: ['Control', 'Intervention'].find(n => !same(f.groups[0], n)), n: '' }); f.km.pair = [0, 1]; } } } }); side(); results(); marks(); $(`[data-o="${d.o}"]`)?.focus(); }
     else if (d.tick) { change(() => { f[d.tick] = e.target.checked; }); side(); results(); marks(); $(`[data-tick="${d.tick}"]`)?.focus(); }
-    else if (d.now === 'g') { change(() => G.turn(f, +v)); side(); marks(); $('[data-now="g"]').focus(); }
+    else if (d.now === 'g') { change(() => G.turn(f, +v)); sel = null; mend = ''; side(); marks(); $('[data-now="g"]').focus(); }
     else if (d.i === 'g') { const i = +e.target.closest('[data-item]').dataset.item; change(() => { f.items[i].g = +v; }); results(); marks(); $(`tr[data-item="${i}"] [data-i="g"]`).focus(); } else if (d.mark) axisErrors();
   };
   document.addEventListener('paste', e => { if (!here()) return; const x = [...(e.clipboardData?.files || [])].find(x => PICTURE.test(x.type)); if (x) { e.preventDefault(); read(x); } });

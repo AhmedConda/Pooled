@@ -278,7 +278,7 @@ const CONVERT = {
   curves: {
     title: 'Survival curves', tool: 'curves', at: 'graph', source: ['Moertel et al., N Engl J Med 1990;322:352-358', 'https://doi.org/10.1056/NEJM199002083220602'], steps: [
       { el: part('.gr-fig'), wait: part('.gr-pic'), do: () => tapLines(), cap: 'Set both axes, then click each curve once. Pooled follows the line by its colour and draws over it, so you can check it.' },
-      { el: part('.gr-side'), wait: part('.gr-side'), do: () => tapLines(), cap: 'If two lines have the same colour or run together, choose “Click each drop myself” here.' },
+      { el: part('.gr-side'), wait: part('.gr-side'), do: () => tapLines(), cap: 'If a line went wrong, press “Correct this line” here. You can move its points, or draw a part of it again.' },
       { el: part('.gr-when'), wait: part('.gr-when'), do: () => { tapLines(); set('.gr-when input', '18', 'input'); }, cap: 'Type any time here, such as 18 months. Pooled reads each curve there, even where the axis has no mark, and shows the place on the figure.' },
       { el: part('.gr-risk'), wait: part('.gr-risk'), do: () => tapLines(), cap: 'Pooled reads the numbers at risk from the picture when it can, so check them here, or type them. They show how many people were still followed at each time.' },
       { el: part('.gr-main'), wait: part('.gr-main'), do: () => tapLines(), cap: 'This is the hazard ratio with its interval, by the best method your numbers allow. It is an estimate, so use the paper’s own hazard ratio if it gives one.' },

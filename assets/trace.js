@@ -7,10 +7,10 @@
 const THIN = 0.35;                          // how much of the line's colour a pixel needs to count as part of it
 
 // img: { data, width, height } as from getImageData. at: the place clicked. box: { left, right, top, bottom }, the
-// plot area. rising: the curve goes up from left to right. → { pts: [{ x, y }], hidden: [[from, to]] } or { error }
+// plot area. rising: the curve goes up from left to right. only: 1 for each pixel that may hold the line, when a part is drawn again. → { pts: [{ x, y }], hidden: [[from, to]] } or { error }
 // pts: from x on, the line runs at height y. The last one is where the line ends.
-export function traceLine(img, at, { left, right, top, bottom, rising = false }) {
-  const { data, width: W, height: H } = img, px = (x, y) => { const i = 4 * (y * W + x); return [data[i], data[i + 1], data[i + 2]]; };
+export function traceLine(img, at, { left, right, top, bottom, rising = false, only = null }) {
+  let paper = null; const { data, width: W, height: H } = img, px = (x, y) => { if (paper && !only[y * W + x]) return paper; const i = 4 * (y * W + x); return [data[i], data[i + 1], data[i + 2]]; };
   const x0 = Math.max(0, Math.floor(left)), x1 = Math.min(W - 1, Math.ceil(right)), y0 = Math.max(0, Math.floor(top)), y1 = Math.min(H - 1, Math.ceil(bottom)), high = y1 - y0;
   if (!(x1 - x0 > 10 && high > 10)) return { error: 'background' };
   const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], size = a => Math.sqrt(dot(a, a));
@@ -18,7 +18,7 @@ export function traceLine(img, at, { left, right, top, bottom, rising = false })
   // ---- the colours: the paper's, the line's, and every other ink in the plot
   const count = new Map(); for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const [r, g, b] = px(x, y), k = (r >> 4) << 8 | (g >> 4) << 4 | b >> 4; count.set(k, (count.get(k) || 0) + 1); }
   const common = [...count].sort((a, b) => b[1] - a[1])[0][0]; let n = 0, bg = [0, 0, 0];
-  for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const p = px(x, y); if (((p[0] >> 4) << 8 | (p[1] >> 4) << 4 | p[2] >> 4) === common) { n++; bg = bg.map((v, i) => v + p[i]); } } bg = bg.map(v => v / n);
+  for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const p = px(x, y); if (((p[0] >> 4) << 8 | (p[1] >> 4) << 4 | p[2] >> 4) === common) { n++; bg = bg.map((v, i) => v + p[i]); } } bg = bg.map(v => v / n); if (only) paper = bg;
   const near = Math.max(4, Math.round(W / 220)), cx = Math.floor(at.x), cy = Math.floor(at.y), spots = [];
   for (let y = Math.max(0, cy - near); y <= Math.min(H - 1, cy + near); y++) for (let x = Math.max(0, cx - near); x <= Math.min(W - 1, cx + near); x++) spots.push({ x, y, c: px(x, y), ink: size(minus(px(x, y), bg)), far: Math.hypot(x - cx, y - cy) });
   const first = spots.filter(s => s.ink > 45).sort((a, b) => a.far - b.far)[0]; if (!first) return { error: 'background' };

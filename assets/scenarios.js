@@ -1,6 +1,6 @@
 // Pooled: the kinds of data, their example sets (published studies, each with its source), and the R script each one becomes.
 // The page runs exactly the script built here, so what you export is what ran.
-import GGFOREST, { ON_PAGE } from './ggforest.js';
+import GGFOREST, { ON_PAGE, NAMES_APART } from './ggforest.js';
 
 export const SCENARIOS = {
   binary: {
@@ -819,6 +819,8 @@ export function forestCode(st, obj = 'm', scn = st.scn) {
   return first + onPage(p, `forest(${a.join(',\n       ')})`);
 }
 
+// The names of the studies on a base R plot, kept apart by names_apart() (tools/ggforest/names.R). size: of the points.
+const named = (p, at, names, size, cex = 0.8, side = 2) => { const pg = pageOf(p); return `\nnames_apart(${at}, ${names}${cex === 0.8 ? '' : `, cex = ${cex}`}, size = ${size}${side === 2 ? '' : `, side = ${side}`}${pg ? `, line = ${rStr(pg.mute)}` : ''})`; };
 const funnelLines = pg => [`col.common = ${rStr(pg.mute)}`, `col.random = ${rStr(pg.mute)}`, `col.ref = ${rStr(pg.mute)}`];
 const contours = pg => ['contour = c(0.9, 0.95, 0.99)', `col.contour = ${pg ? rVec([0.24, 0.15, 0.07].map(x => over(pg.paper, pg.mute, x))) : 'c("#d9d3c7", "#e7e2d8", "#f3f0ea")'}`];
 function funnelWords(st) {
@@ -829,12 +831,11 @@ function funnelWords(st) {
 export function funnelCode(st) {
   const p = st.plot, a = ['m'], pg = pageOf(p);
   if (p.funnel_contour) a.push(...contours(pg));
-  if (p.funnel_studlab) a.push('studlab = TRUE');
   a.push(`pch = ${p.funnel_pch}`, `bg = ${rStr(p.funnel_col)}`, `col = ${rStr(p.funnel_col)}`, `cex = ${p.funnel_cex}`);
   a.push(...funnelWords(st));
   if (p.font !== 'sans') a.push(`family = ${rStr(p.font)}`);
   if (pg) a.push(...funnelLines(pg));
-  return basePage(p, `funnel(${a.join(', ')})`);
+  return basePage(p, `${p.funnel_studlab ? 'f <- ' : ''}funnel(${a.join(', ')})`) + (p.funnel_studlab ? named(p, 'f$xvals, f$yvals', 'm$studlab', +p.funnel_cex) : '');
 }
 
 export function looCode(st) {
@@ -914,7 +915,7 @@ export function fullScript(scn, rows, st, versions) {
   const k = rows.length, gg = st.plot?.layout === 'ggplot', bias = biasMethod(scn, st.sm);
   // The comments follow the plot language too.
   const c = (i, v = {}) => '# ' + (L ? L.script : SCRIPT_EN)[i].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
-  return [
+  const script = [
     c(0, { date }),
     c(1, { name: L ? L.names[scn] : S.name, fn: S.fn, ver: versions ? ` (meta ${versions.meta}, ${versions.R})` : '' }),
     c(2),
@@ -935,7 +936,7 @@ export function fullScript(scn, rows, st, versions) {
     c(5),
     funnelCode(st),
     '',
-    !bias ? c(st.sm === 'COR' ? 12 : 10) : k >= 10 ? `${c(6, { test: bias })}\nmetabias(m, method.bias = "${bias}")` :
+    !bias ? c(st.sm === 'COR' ? 12 : 10) : k >= 10 ? `${c(6, { test: bias })}\nmetabias(${st.use_sub ? 'update(m, subgroup = NULL)' : 'm'}, method.bias = "${bias}")` :
       `${c(7, { k })}\n# metabias(m, method.bias = "${bias}")`,
     '',
     c(8),
@@ -945,6 +946,7 @@ export function fullScript(scn, rows, st, versions) {
     '',
     ...moreScript(scn, st, k),
   ].join('\n');
+  return script.includes('names_apart(') ? script.replace(`${KEEP_META8}\n`, () => `${KEEP_META8}\n\n${NAMES_APART}\n`) : script;
 }
 
 // --- More analyses (two-group and one-group data) ---------------------------------
@@ -979,33 +981,28 @@ export function bubbleCode(st) {
   if (ylab) a.push(`ylab = ${rStr(ylab)}`);
   // A little room either side, so the outermost bubbles are not cut off.
   const xlim = range2(p, 'bub_xlim') || 'range(dat$cov) + c(-0.12, 0.12) * diff(range(dat$cov))';
-  a.push(`xlim = ${p.bub_studlab ? 'x.axis' : xlim}`);
+  a.push(`xlim = ${xlim}`);
   if (range2(p, 'bub_ylim') && !(RATIO_AXIS.has(st.sm) && +p.bub_ylim_lo <= 0)) a.push(`ylim = ${range2(p, 'bub_ylim')}`);
   a.push(`col = ${rStr(p.bub_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.bub_col, 0.33) : p.bub_col + '55')}`);
   if (+p.bub_max !== PLOT_DEFAULTS.bub_max) a.push(`max.cex = ${+p.bub_max}`);
   if (!p.bub_regline) a.push('regline = FALSE');
   else { if (p.bub_col_line !== PLOT_DEFAULTS.bub_col_line) a.push(`col.line = ${rStr(p.bub_col_line)}`); if (+p.bub_lwd !== 1) a.push(`lwd = ${+p.bub_lwd}`); }
   if (!p.bub_ref) a.push('ref = NA'); else if (pg) a.push(`col.ref = ${rStr(pg.mute)}`);
-  a.push(...(p.bub_studlab ? ['studlab = TRUE', `cex.studlab = ${+p.bub_labsize}`, 'pos.studlab = side'] : []), ...axisText(p.bub_text));
-  // bubble() cuts a name off at the edge of the plot. One that does not fit on the side you chose goes on the other side.
-  const pos = +p.bub_pos, beside = pos === 2 || pos === 4;
-  const fit = p.bub_studlab ? `x.axis <- ${xlim}
-at <- (dat$cov - x.axis[1]) / diff(x.axis)                  # 0 at the left edge, 1 at the right
-name <- 0.04 + ${+(0.02 * p.bub_labsize).toFixed(4)} * nchar(m$studlab)${beside ? '' : ' / 2'}   # about the room a name needs
-side <- ${beside ? (pos === 2 ? 'ifelse(at > pmin(name, 0.5), 2, 4)' : 'ifelse(1 - at > pmin(name, 0.5), 4, 2)') : `ifelse(at < name, 4, ifelse(1 - at < name, 2, ${pos}))`}
-` : '';
-  return fit + basePage(p, `bubble(${a.join(', ')})`);
+  a.push(...axisText(p.bub_text));
+  if (!p.bub_studlab) return basePage(p, `bubble(${a.join(', ')})`);
+  // The height and the size of each bubble, as bubble() works them out.
+  const y = { PLOGIT: 'plogis(m$TE)', PAS: 'sin(m$TE)^2', IRS: 'm$TE^2', ZCOR: 'tanh(m$TE)' }[st.sm] || (RATIO.has(st.sm) || st.sm === 'IRLN' ? 'exp(m$TE)' : 'm$TE');
+  return basePage(p, `bubble(${a.join(', ')})`) + `\nw <- if (mr$method %in% c("FE", "EE", "CE")) m$w.common else m$w.random` + named(p, `dat$cov, ${y}${scaled(st.sm) ? ' * m$irscale' : ''}`, 'm$studlab', `pmax(0.5, ${+p.bub_max} * w / max(w, na.rm = TRUE))`, +p.bub_labsize, +p.bub_pos);
 }
 export function trimfillCode() { return 'tf <- trimfill(m)'; }
 const OPEN = { 21: 1, 22: 0, 23: 5, 24: 2 };   // the same shapes, not filled in, for the studies that were added
 export function trimfillFunnelCode(st) {
   const p = st.plot, a = ['tf'], pg = pageOf(p);
   if (p.tf_contour) a.push(...contours(pg));
-  if (p.tf_studlab) a.push('studlab = TRUE');
   a.push(...funnelWords(st));
   a.push(`pch = ifelse(tf$trimfill, ${OPEN[p.tf_pch] ?? 1}, ${+p.tf_pch})`, `bg = ${rStr(p.tf_col)}`, `col = ${p.tf_col_fill === p.tf_col ? rStr(p.tf_col) : `ifelse(tf$trimfill, ${rStr(p.tf_col_fill)}, ${rStr(p.tf_col)})`}`, `cex = ${+p.tf_cex}`, ...axisText(p.tf_text));
   if (pg) a.push(...funnelLines(pg));
-  return basePage(p, `funnel(${a.join(', ')})`);
+  return basePage(p, `${p.tf_studlab ? 'f <- ' : ''}funnel(${a.join(', ')})`) + (p.tf_studlab ? named(p, 'f$xvals, f$yvals', 'tf$studlab', +p.tf_cex) : '');
 }
 // The model a plot of single studies compares them with: the one the page reports.
 export const pooledBy = st => (st.random ? 'random' : 'common');
@@ -1016,9 +1013,8 @@ export function baujatCode(st) {
   a.push('studlab = FALSE');
   if (!p.bau_grid) a.push('grid = FALSE'); else if (pg) a.push(`col.grid = ${rStr(over(pg.paper, pg.mute, 0.4))}`);
   // Most studies are crowded in the corner, so by default only those that stand out have their names on them.
-  const names = p.bau_names === 'none' ? '' : `
-named <- ${p.bau_names === 'all' ? 'which(!is.na(b$x))' : 'which(b$x > 0.2 * max(b$x, na.rm = TRUE) | b$y > 0.2 * max(b$y, na.rm = TRUE))'}   # ${(LOOK_TXT[p.plot_lang] || LOOK_TXT.en)[2]}
-text(b$x[named], b$y[named], b$studlab[named], pos = ifelse(b$x[named] > max(b$x, na.rm = TRUE) / 2, 2, 4), cex = ${+p.bau_labsize})`;
+  const all = 'b$studlab', most = 'ifelse(b$x > 0.2 * max(b$x, na.rm = TRUE) | b$y > 0.2 * max(b$y, na.rm = TRUE), b$studlab, "")';
+  const names = p.bau_names === 'none' ? '' : named(p, 'b$x, b$y', p.bau_names === 'all' ? all : most, +p.bau_cex, +p.bau_labsize) + `   # ${(LOOK_TXT[p.plot_lang] || LOOK_TXT.en)[2]}`;
   const size = axisText(p.bau_text), call = basePage(p, `${names && 'b <- '}baujat(${a.join(', ')})`) + names;   // baujat() takes no text size, so par() does
   return size.length ? `old <- par(${size.join(', ')})\n${call}\npar(old)` : call;
 }
@@ -1033,8 +1029,7 @@ export function galbraithCode(st) {
   const all = p.gal_names === 'all';
   return `${call}
 precision <- 1 / m$seTE; z <- m$TE / m$seTE   # ${L[2]}
-named <- ${all ? 'which(!is.na(z))' : 'which(abs(z - coef(lm(z ~ precision - 1)) * precision) > qnorm(0.975))'}
-if (length(named)) text(precision[named], z[named], m$studlab[named], pos = 4, cex = ${+p.gal_labsize})`;
+who <- ${all ? 'm$studlab' : 'ifelse(abs(z - coef(lm(z ~ precision - 1)) * precision) > qnorm(0.975), m$studlab, "")'}` + named(p, 'precision, z', 'who', +p.gal_cex, +p.gal_labsize, 4);
 }
 export function labbeCode(st) {
   const pg = pageOf(st.plot), p = onTheme(st.plot, pg), W = LOOK_AXES[p.plot_lang], T = plotText(p), L = st.labels || {}, a = ['m', 'xlim = c(0, top)', 'ylim = c(0, top)'];
@@ -1042,10 +1037,8 @@ export function labbeCode(st) {
   a.push(`cex = ${+p.lab_cex}`, `col = ${rStr(p.lab_col)}`, `bg = ${rStr(pg ? over(pg.paper, p.lab_col, 0.33) : p.lab_col + '55')}`);
   a.push('lty.common = 2', 'lty.random = 1', ...['common', 'random'].flatMap(x => [`col.${x} = ${rStr(p.lab_col_line)}`, `lwd.${x} = ${+p.lab_lwd}`]));
   a.push(p.lab_ref ? `col.nulleffect = ${rStr(pg ? pg.mute : '#a0a0a0')}` : 'nulleffect = FALSE');
-  // Names go towards the middle, where there is room for them.
-  if (p.lab_studlab) a.push('studlab = TRUE', `cex.studlab = ${+p.lab_labsize}`, 'pos.studlab = ifelse(m$event.c / m$n.c > top / 2, 2, 4)');
   a.push(...axisText(p.lab_text));
-  return `top <- min(1, 1.08 * max(m$event.e / m$n.e, m$event.c / m$n.c, na.rm = TRUE))\n${basePage(p, `labbe(${a.join(', ')})`)}`;
+  return `top <- min(1, 1.08 * max(m$event.e / m$n.e, m$event.c / m$n.c, na.rm = TRUE))\n${basePage(p, `labbe(${a.join(', ')})`)}${p.lab_studlab ? `\nw <- sqrt(m$w.${st.random && !st.common ? 'random' : 'common'})   # as labbe() sizes the circles` + named(p, 'm$event.c / m$n.c, m$event.e / m$n.e', 'm$studlab', `${4 * p.lab_cex} * w / max(w, na.rm = TRUE)`, +p.lab_labsize) : ''}`;
 }
 // The order in which the studies are added.
 export const cumSort = st => { const v = st.plot?.cum_sort; return v === 'precision' ? 'seTE' : v === 'cov' && st.use_cov ? 'dat$cov' : null; };

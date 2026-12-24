@@ -1,0 +1,241 @@
+# Analyze: the interpretation of each analysis, to paste into an article (assets/article.js), and the Egger's test card.
+
+en: Interpretation for your article
+tr: Makaleniz için yorum
+ar: تفسير جاهز لمقالك
+
+en: Is the funnel plot lopsided? Opens the Funnel plot tab.
+tr: Huni grafiği asimetrik mi? Huni grafiği sekmesini açar.
+ar: هل مخطط القمع غير متماثل؟ يفتح تبويب مخطط القمع.
+
+en: logit
+tr: logit
+ar: اللوجيت
+
+en: arcsine
+tr: arksinüs
+ar: الجيب العكسي
+
+en: Freeman-Tukey
+tr: Freeman-Tukey
+ar: فريمان-توكي
+
+en: {est} (95% CI {lo} to {hi})
+tr: {est} (%95 GA {lo} ile {hi})
+ar: {est} (فترة الثقة 95% من {lo} إلى {hi})
+
+en: ; 
+tr: ; 
+ar: ؛ 
+
+en: {group}: {est} (95% CI {lo} to {hi}; 1 study)
+tr: {group}: {est} (%95 GA {lo} ile {hi}; 1 çalışma)
+ar: {group}: {est} (فترة الثقة 95% من {lo} إلى {hi}؛ دراسة واحدة)
+
+en: {group}: {est} (95% CI {lo} to {hi}; {k} studies)
+tr: {group}: {est} (%95 GA {lo} ile {hi}; {k} çalışma)
+ar: {group}: {est} (فترة الثقة 95% من {lo} إلى {hi}؛ عدد الدراسات {k})
+
+en: A subgroup analysis by {name} gave these pooled results ({measure}): {list}.
+tr: Alt grup analizinde ({name}) havuzlanmış sonuçlar ({measure}) şöyleydi: {list}.
+ar: أعطى تحليل المجموعات الفرعية حسب {name} النتائج المجمّعة التالية ({measure}): {list}.
+
+en: A subgroup analysis gave these pooled results ({measure}): {list}.
+tr: Alt grup analizinde havuzlanmış sonuçlar ({measure}) şöyleydi: {list}.
+ar: أعطى تحليل المجموعات الفرعية النتائج المجمّعة التالية ({measure}): {list}.
+
+en: This suggests that the {measure} differs between the subgroups. The subgroups contain different studies, so other differences between those studies may also explain it.
+tr: Bu, sonucun ({measure}) alt gruplar arasında farklı olduğunu düşündürür. Alt gruplar farklı çalışmalardan oluştuğu için, bu çalışmalar arasındaki başka farklar da bunu açıklayabilir.
+ar: يشير ذلك إلى أن {measure} تختلف بين المجموعات الفرعية. وبما أن المجموعات الفرعية تضم دراسات مختلفة، فقد تفسّر ذلك أيضًا فروق أخرى بين هذه الدراسات.
+
+en: This gave no clear evidence that the {measure} differs between the subgroups.
+tr: Bu, sonucun ({measure}) alt gruplar arasında farklı olduğuna dair açık bir kanıt vermedi.
+ar: لم يقدّم ذلك دليلًا واضحًا على وجود اختلاف في {measure} بين المجموعات الفرعية.
+
+en: In a meta-regression of {k} studies, the {measure} was multiplied by {x} (95% CI {lo} to {hi}; {p}) for each 1-unit increase in {cov}.
+tr: {k} çalışmanın meta-regresyonunda, {cov} değişkenindeki her 1 birimlik artışta {measure} {x} ile çarpıldı (%95 GA {lo} ile {hi}; {p}).
+ar: في انحدار تلوي (عدد الدراسات {k})، ارتبطت كل زيادة بمقدار وحدة واحدة في {cov} بضرب {measure} في {x} (فترة الثقة 95% من {lo} إلى {hi}؛ {p}).
+
+en: In a meta-regression of {k} studies, the {measure} changed by {x} on the {scale} scale (95% CI {lo} to {hi}; {p}) for each 1-unit increase in {cov}.
+tr: {k} çalışmanın meta-regresyonunda, {cov} değişkenindeki her 1 birimlik artışta {measure} {scale} ölçeğinde {x} kadar değişti (%95 GA {lo} ile {hi}; {p}).
+ar: في انحدار تلوي (عدد الدراسات {k})، ارتبطت كل زيادة بمقدار وحدة واحدة في {cov} بتغيّر {measure} بمقدار {x} على مقياس {scale} (فترة الثقة 95% من {lo} إلى {hi}؛ {p}).
+
+en: In a meta-regression of {k} studies, the {measure} changed by {x} (95% CI {lo} to {hi}; {p}) for each 1-unit increase in {cov}.
+tr: {k} çalışmanın meta-regresyonunda, {cov} değişkenindeki her 1 birimlik artışta {measure} {x} kadar değişti (%95 GA {lo} ile {hi}; {p}).
+ar: في انحدار تلوي (عدد الدراسات {k})، ارتبطت كل زيادة بمقدار وحدة واحدة في {cov} بتغيّر {measure} بمقدار {x} (فترة الثقة 95% من {lo} إلى {hi}؛ {p}).
+
+en: The covariate explained about {r2}% of the between-study variance.
+tr: Ortak değişken, çalışmalar arası varyansın yaklaşık %{r2} kadarını açıkladı.
+ar: فسّر المتغيّر المصاحب نحو {r2}% من التباين بين الدراسات.
+
+en: This is an association between studies, so it does not show that {cov} causes the difference.
+tr: Bu, çalışmalar arasında bir ilişkidir; farkın nedeninin {cov} olduğunu göstermez.
+ar: هذا ارتباط بين الدراسات، فلا يثبت أن {cov} هو سبب الفرق.
+
+en: This gave no clear evidence that the {measure} changes with {cov}.
+tr: Bu, sonucun ({measure}) {cov} ile değiştiğine dair açık bir kanıt vermedi.
+ar: لم يقدّم ذلك دليلًا واضحًا على وجود ارتباط بين {measure} و{cov}.
+
+en: With fewer than 10 studies, the analysis had little power.
+tr: 10’dan az çalışma olduğu için analizin gücü düşüktü.
+ar: كانت قوة التحليل ضعيفة لأن عدد الدراسات أقل من 10.
+
+en: The trim-and-fill method added 1 hypothetical study on the {side} of the funnel plot.
+tr: Kırp-ve-doldur yöntemi huni grafiğinin {side} tarafına 1 varsayımsal çalışma ekledi.
+ar: أضافت طريقة التشذيب والملء دراسة افتراضية واحدة على الجانب {side} من مخطط القمع.
+
+en: The trim-and-fill method added {k0} hypothetical studies on the {side} of the funnel plot.
+tr: Kırp-ve-doldur yöntemi huni grafiğinin {side} tarafına {k0} varsayımsal çalışma ekledi.
+ar: أضافت طريقة التشذيب والملء دراسات افتراضية (عددها {k0}) على الجانب {side} من مخطط القمع.
+
+en: The trim-and-fill method added no studies, so the pooled {measure} stayed at {orig}.
+tr: Kırp-ve-doldur yöntemi çalışma eklemedi; havuzlanmış sonuç ({measure}) değişmedi: {orig}.
+ar: لم تُضف طريقة التشذيب والملء أي دراسة، فبقيت النتيجة المجمّعة ({measure}) كما هي: {orig}.
+
+en: The adjusted pooled {measure} was {adj}, compared with {orig} from the {k} studies included.
+tr: Düzeltilmiş havuzlanmış sonuç ({measure}) {adj} idi; dahil edilen {k} çalışmadan elde edilen sonuç ise {orig}.
+ar: كانت النتيجة المجمّعة المعدَّلة ({measure}) {adj}، مقابل {orig} من الدراسات المشمولة (عددها {k}).
+
+en: This is a sensitivity analysis: it assumes that any asymmetry comes from missing studies, which the method cannot confirm.
+tr: Bu bir duyarlılık analizidir: asimetrinin eksik çalışmalardan kaynaklandığını varsayar, ancak yöntem bunu doğrulayamaz.
+ar: هذا تحليل حساسية: يفترض أن أي عدم تماثل ناتج عن دراسات مفقودة، وهو ما لا تستطيع الطريقة تأكيده.
+
+en: In a cumulative meta-analysis, studies were added one at a time, the most precise first.
+tr: Kümülatif meta-analizde çalışmalar, en kesin olandan başlayarak birer birer eklendi.
+ar: في تحليل تلوي تراكمي، أُضيفت الدراسات واحدة تلو الأخرى، بدءًا بالأكثر دقة.
+
+en: In a cumulative meta-analysis, studies were added one at a time in order of {cov}, lowest first.
+tr: Kümülatif meta-analizde çalışmalar {cov} sırasına göre, en düşükten başlayarak birer birer eklendi.
+ar: في تحليل تلوي تراكمي، أُضيفت الدراسات واحدة تلو الأخرى بترتيب {cov}، من الأدنى.
+
+en: In a cumulative meta-analysis, studies were added one at a time in order of publication year.
+tr: Kümülatif meta-analizde çalışmalar yayın yılı sırasına göre birer birer eklendi.
+ar: في تحليل تلوي تراكمي، أُضيفت الدراسات واحدة تلو الأخرى بترتيب سنة النشر.
+
+en: In a cumulative meta-analysis, studies were added one at a time, starting with {study}.
+tr: Kümülatif meta-analizde çalışmalar birer birer eklendi; ilk çalışma {study} idi.
+ar: في تحليل تلوي تراكمي، أُضيفت الدراسات واحدة تلو الأخرى، بدءًا بدراسة {study}.
+
+en: The pooled {measure} was {first} with the first study and {last} with all {k} studies.
+tr: Havuzlanmış sonuç ({measure}) ilk çalışmayla {first}, {k} çalışmanın tümüyle {last} idi.
+ar: كانت النتيجة المجمّعة ({measure}) {first} مع الدراسة الأولى، و{last} مع جميع الدراسات (عددها {k}).
+
+en: The 95% CI excluded the null value once {study} was added (study {n} of {k}), and continued to do so.
+tr: {study} eklendiğinde ({k} çalışmanın {n}. sırasındaki) %95 GA etkisizlik değerini dışarıda bıraktı ve sonrasında da öyle kaldı.
+ar: استبعدت فترة الثقة 95% قيمة انعدام التأثير عند إضافة {study} (الدراسة رقم {n} من أصل {k})، وظلت كذلك بعدها.
+
+en: With all {k} studies, the 95% CI included the null value.
+tr: {k} çalışmanın tümüyle %95 GA etkisizlik değerini içeriyordu.
+ar: مع جميع الدراسات (عددها {k})، شملت فترة الثقة 95% قيمة انعدام التأثير.
+
+en: These intervals are not adjusted for repeated testing.
+tr: Bu aralıklar tekrarlı testler için düzeltilmemiştir.
+ar: هذه الفترات غير معدَّلة لمراعاة الاختبار المتكرر.
+
+en: Trial sequential analysis used O’Brien-Fleming type monitoring boundaries, a two-sided alpha of {alpha}%, {power}% power, {effect} as the smallest effect worth detecting, and a heterogeneity correction by {adj}.
+tr: Ardışık deneme analizinde O’Brien-Fleming tipi izleme sınırları, iki yönlü %{alpha} alfa, %{power} güç, saptanmaya değer en küçük etki olarak {effect} ve heterojenlik düzeltmesi için {adj} kullanıldı.
+ar: استخدم تحليل التجارب المتتابعة حدود مراقبة من نوع أوبراين-فليمنغ، ومستوى ألفا ثنائي الجانب {alpha}%، وقوة {power}%، و{effect} كأصغر تأثير يستحق الكشف، وتصحيحًا لعدم التجانس بواسطة {adj}.
+
+en: Trial sequential analysis used O’Brien-Fleming type monitoring boundaries, a two-sided alpha of {alpha}%, {power}% power and {effect} as the smallest effect worth detecting.
+tr: Ardışık deneme analizinde O’Brien-Fleming tipi izleme sınırları, iki yönlü %{alpha} alfa, %{power} güç ve saptanmaya değer en küçük etki olarak {effect} kullanıldı.
+ar: استخدم تحليل التجارب المتتابعة حدود مراقبة من نوع أوبراين-فليمنغ، ومستوى ألفا ثنائي الجانب {alpha}%، وقوة {power}%، و{effect} كأصغر تأثير يستحق الكشف.
+
+en: The required information size was {ris} participants, and the studies included {ais} ({pct}%).
+tr: Gerekli bilgi büyüklüğü {ris} katılımcıydı; çalışmalarda {ais} katılımcı vardı (%{pct}).
+ar: كان حجم المعلومات المطلوب {ris} مشاركًا، وضمّت الدراسات {ais} مشاركًا ({pct}%).
+
+en: The cumulative Z-curve crossed the monitoring boundary, so the evidence supports an effect even after allowing for repeated testing.
+tr: Kümülatif Z-eğrisi izleme sınırını geçti; dolayısıyla kanıt, tekrarlı testler hesaba katıldığında bile bir etkiyi destekler.
+ar: تجاوز منحنى Z التراكمي حد المراقبة، لذا يدعم الدليل وجود تأثير حتى مع مراعاة الاختبار المتكرر.
+
+en: The cumulative Z-curve did not cross the monitoring boundary although the required information size was reached, so an effect as large as the one set is unlikely.
+tr: Gerekli bilgi büyüklüğüne ulaşılmasına rağmen kümülatif Z-eğrisi izleme sınırını geçmedi; bu nedenle belirlenen büyüklükte bir etki olası değildir.
+ar: لم يتجاوز منحنى Z التراكمي حد المراقبة رغم بلوغ حجم المعلومات المطلوب، لذا فإن وجود تأثير بالحجم المحدَّد غير مرجَّح.
+
+en: The cumulative Z-curve did not cross the monitoring boundary and the required information size was not reached, so the evidence is not yet conclusive.
+tr: Kümülatif Z-eğrisi izleme sınırını geçmedi ve gerekli bilgi büyüklüğüne ulaşılmadı; bu nedenle kanıt henüz kesin değildir.
+ar: لم يتجاوز منحنى Z التراكمي حد المراقبة ولم يُبلَغ حجم المعلومات المطلوب، لذا فالدليل غير حاسم بعد.
+
+en: The pooled {measure} was {est} (95% CI {lo} to {hi}, not adjusted for repeated testing because there was more information than required).
+tr: Havuzlanmış sonuç ({measure}) {est} idi (%95 GA {lo} ile {hi}; gerekenden fazla bilgi olduğu için tekrarlı testler için düzeltilmedi).
+ar: كانت النتيجة المجمّعة ({measure}) {est} (فترة الثقة 95% من {lo} إلى {hi}، غير معدَّلة للاختبار المتكرر لأن المعلومات أكثر من المطلوب).
+
+en: The pooled {measure} was {est} (TSA-adjusted 95% CI {lo} to {hi}).
+tr: Havuzlanmış sonuç ({measure}) {est} idi (TSA’ya göre düzeltilmiş %95 GA {lo} ile {hi}).
+ar: كانت النتيجة المجمّعة ({measure}) {est} (فترة الثقة 95% المعدَّلة وفق TSA من {lo} إلى {hi}).
+
+en: In a Baujat plot, leaving out {b} changed the pooled {measure} the most.
+tr: Baujat grafiğinde, havuzlanmış sonucu ({measure}) en çok değiştiren, {b} çalışmasının çıkarılması oldu.
+ar: في مخطط بوجا، كان حذف {b} الأكثر تغييرًا للنتيجة المجمّعة ({measure}).
+
+en: In a Baujat plot, {a} contributed the most to the heterogeneity ({pct}% of the total), and leaving it out also changed the pooled {measure} the most.
+tr: Baujat grafiğinde heterojenliğe en çok katkıyı {a} yaptı (toplamın %{pct} kadarı); havuzlanmış sonucu ({measure}) en çok değiştiren de bu çalışmanın çıkarılması oldu.
+ar: في مخطط بوجا، كانت {a} الأكثر إسهامًا في عدم التجانس ({pct}% من الإجمالي)، وكان حذفها أيضًا الأكثر تغييرًا للنتيجة المجمّعة ({measure}).
+
+en: In a Baujat plot, {a} contributed the most to the heterogeneity ({pct}% of the total), and leaving out {b} changed the pooled {measure} the most.
+tr: Baujat grafiğinde heterojenliğe en çok katkıyı {a} yaptı (toplamın %{pct} kadarı); havuzlanmış sonucu ({measure}) en çok değiştiren ise {b} çalışmasının çıkarılması oldu.
+ar: في مخطط بوجا، كانت {a} الأكثر إسهامًا في عدم التجانس ({pct}% من الإجمالي)، بينما كان حذف {b} الأكثر تغييرًا للنتيجة المجمّعة ({measure}).
+
+en: In a Galbraith plot, {n} of {k} studies lay outside the 95% limits around the common effect ({names}).
+tr: Galbraith grafiğinde {k} çalışmadan {n} tanesi ortak etkinin çevresindeki %95 sınırlarının dışındaydı ({names}).
+ar: في مخطط غالبريث، وقعت {n} من أصل {k} دراسة خارج حدود 95% حول التأثير المشترك ({names}).
+
+en: In a Galbraith plot, all {k} studies lay inside the 95% limits around the common effect.
+tr: Galbraith grafiğinde {k} çalışmanın tümü ortak etkinin çevresindeki %95 sınırlarının içindeydi.
+ar: في مخطط غالبريث، وقعت جميع الدراسات (عددها {k}) داخل حدود 95% حول التأثير المشترك.
+
+en: If the studies differed only by chance, about 1 in 20 would be expected to lie outside.
+tr: Çalışmalar yalnızca şans eseri farklı olsaydı, yaklaşık 20’de 1’inin dışarıda kalması beklenirdi.
+ar: لو كانت الدراسات تختلف بالصدفة وحدها، لكان المتوقع أن تقع نحو 1 من كل 20 خارج الحدود.
+
+en: In a L’Abbé plot of {k} studies, the event rate was lower with {e} than with {c} in {a} and higher in {b}.
+tr: {k} çalışmanın L’Abbé grafiğinde olay oranı, {c} ile karşılaştırıldığında {e} ile {a} çalışmada daha düşük, {b} çalışmada daha yüksekti.
+ar: في مخطط لابيه (عدد الدراسات {k})، كان معدل الأحداث مع {e} أقل منه مع {c} في {a} وأعلى في {b}.
+
+en: It was the same in both groups in {n}.
+tr: {n} çalışmada iki grupta aynıydı.
+ar: وكان متساويًا في المجموعتين في {n}.
+
+en: {test} for funnel plot asymmetry was not run, because only {k} studies could be pooled and at least 10 are advised.
+tr: Huni grafiği asimetrisi için {test} çalıştırılmadı; çünkü yalnızca {k} çalışma birleştirilebildi ve en az 10 çalışma önerilir.
+ar: لم يُجرَ {test} لعدم تماثل مخطط القمع، لأن عدد الدراسات التي أمكن تجميعها {k} فقط، ويُنصح بعشر دراسات على الأقل.
+
+en: {test} for funnel plot asymmetry ({k} studies) gave a bias coefficient of {bias} (SE {se}; {stats}).
+tr: Huni grafiği asimetrisi için {test} ({k} çalışma): yanlılık katsayısı {bias} (SH {se}; {stats}).
+ar: أعطى {test} لعدم تماثل مخطط القمع (عدد الدراسات {k}) معامل تحيّز قدره {bias} (الخطأ المعياري {se}؛ {stats}).
+
+en: With p < 0.10 taken as a sign of asymmetry, this suggests small-study effects. Publication bias is one possible cause; real differences between small and large studies are another.
+tr: p < 0.10 asimetri işareti sayıldığında, bu sonuç küçük çalışma etkilerini düşündürür. Yayın yanlılığı olası nedenlerden biridir; küçük ve büyük çalışmalar arasındaki gerçek farklar da bir başka nedendir.
+ar: باعتبار ⁦p < 0.10⁩ علامة على عدم التماثل، تشير هذه النتيجة إلى تأثيرات الدراسات الصغيرة. تحيّز النشر أحد الأسباب المحتملة، والفروق الحقيقية بين الدراسات الصغيرة والكبيرة سبب آخر.
+
+en: With p < 0.10 taken as a sign of asymmetry, this gave no clear evidence of small-study effects, but the test has limited power.
+tr: p < 0.10 asimetri işareti sayıldığında, bu sonuç küçük çalışma etkilerine dair açık bir kanıt vermedi; ancak testin gücü sınırlıdır.
+ar: باعتبار ⁦p < 0.10⁩ علامة على عدم التماثل، لم تقدّم هذه النتيجة دليلًا واضحًا على تأثيرات الدراسات الصغيرة، لكن قوة الاختبار محدودة.
+
+en: In a leave-one-out analysis, the pooled {measure} ranged from {lo} to {hi}.
+tr: Birini dışarıda bırakma analizinde havuzlanmış sonuç ({measure}) {lo} ile {hi} arasındaydı.
+ar: في تحليل حذف دراسة واحدة في كل مرة، تراوحت النتيجة المجمّعة ({measure}) من {lo} إلى {hi}.
+
+en: The 95% CI excluded the null value whichever study was left out.
+tr: Hangi çalışma çıkarılırsa çıkarılsın, %95 GA etkisizlik değerini dışarıda bıraktı.
+ar: استبعدت فترة الثقة 95% قيمة انعدام التأثير أيًّا كانت الدراسة المحذوفة.
+
+en: The 95% CI included the null value whichever study was left out.
+tr: Hangi çalışma çıkarılırsa çıkarılsın, %95 GA etkisizlik değerini içerdi.
+ar: شملت فترة الثقة 95% قيمة انعدام التأثير أيًّا كانت الدراسة المحذوفة.
+
+en: With all studies the 95% CI excluded the null value, but it included the null value when any one of these was left out: {studies}.
+tr: Tüm çalışmalarla %95 GA etkisizlik değerini dışarıda bıraktı, ancak şunlardan herhangi biri çıkarıldığında içerdi: {studies}.
+ar: مع جميع الدراسات استبعدت فترة الثقة 95% قيمة انعدام التأثير، لكنها شملتها عند حذف أي من هذه الدراسات: {studies}.
+
+en: With all studies the 95% CI included the null value, but it excluded the null value when any one of these was left out: {studies}.
+tr: Tüm çalışmalarla %95 GA etkisizlik değerini içerdi, ancak şunlardan herhangi biri çıkarıldığında dışarıda bıraktı: {studies}.
+ar: مع جميع الدراسات شملت فترة الثقة 95% قيمة انعدام التأثير، لكنها استبعدتها عند حذف أي من هذه الدراسات: {studies}.
+
+en: With all studies the 95% CI excluded the null value, but it included the null value when {studies} was left out.
+tr: Tüm çalışmalarla %95 GA etkisizlik değerini dışarıda bıraktı, ancak {studies} çıkarıldığında içerdi.
+ar: مع جميع الدراسات استبعدت فترة الثقة 95% قيمة انعدام التأثير، لكنها شملتها عند حذف {studies}.
+
+en: With all studies the 95% CI included the null value, but it excluded the null value when {studies} was left out.
+tr: Tüm çalışmalarla %95 GA etkisizlik değerini içerdi, ancak {studies} çıkarıldığında dışarıda bıraktı.
+ar: مع جميع الدراسات شملت فترة الثقة 95% قيمة انعدام التأثير، لكنها استبعدتها عند حذف {studies}.

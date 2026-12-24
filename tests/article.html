@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Interpretation checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px}td,th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><h1>Interpretation checks</h1><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table>
+<script type="module">
+// The text to paste into an article (assets/article.js): each branch says what its numbers support. Needs no R; tests/analyze.html
+// compares the numbers with R's. window.pageResult holds the outcome.
+import * as A from '../assets/article.js';
+import { t, loadLang } from '../assets/i18n.js';
+let pass = 0; const fails = [], said = new Set();
+const check = (label, got, want) => { JSON.stringify(got) === JSON.stringify(want) ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const fmt = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : 'NA'), pText = p => `p = ${p}`;
+const h = { t: (s, v) => { said.add(s); return t(s, v); }, fmt, pText, lang: 'en', single: false, measure: 'risk ratio', show: x => fmt(x) };
+const has = (label, text, yes, no) => { check(`${label}: says it`, [yes].flat().filter(x => !text.includes(x)), []); check(`${label}: and nothing else`, [no || []].flat().filter(x => text.includes(x)), []); check(`${label}: is whole`, /NA|undefined|null\b(?! value)|\{|NaN| {2}/.test(text), false); };
+
+const G = p_b => ({ levels: ['A', 'B'], k: [3, 1], est: [0.5, 0.9], lower: [0.3, 0.6], upper: [0.8, 1.4], Q_b: 4.2, df_b: 1, p_b });
+has('subgroups differ', A.subgroupText(G(0.04), 'design', h), ['by design', 'A: 0.50 (95% CI 0.30 to 0.80; 3 studies); B: 0.90 (95% CI 0.60 to 1.40; 1 study)', 'Q = 4.20 (df = 1, p = 0.04)', 'differs between the subgroups. The'], 'no clear');
+has('subgroups do not', A.subgroupText(G(0.4), '', h), ['A subgroup analysis gave', 'no clear evidence'], 'suggests');
+const M = (p, over) => ({ term: ['intrcpt', 'cov'], est: [0, -0.1], lower: [0, -0.2], upper: [0, 0.1], p: [1, p], k: 13, R2: 40, log_scale: true, ...over });
+has('meta-regression, ratio', A.metaregText(M(0.03), 'latitude', '', h), ['multiplied by 0.905 (95% CI 0.819 to 1.105; p = 0.03) for each 1-unit increase in latitude', '40%', 'does not show that latitude causes'], ['no clear', 'little power']);
+has('meta-regression, difference', A.metaregText(M(0.3, { log_scale: false, k: 7, R2: null }), 'latitude', '', h), ['changed by -0.100 (95% CI', 'no clear evidence', 'little power'], ['variance', 'causes']);
+has('meta-regression, own scale', A.metaregText(M(0.3, { log_scale: false }), 'age', 'logit', h), 'changed by -0.100 on the logit scale');
+const P = (est, lower, upper) => ({ est, lower, upper }), T = k0 => ({ k0, side: 'left', adjusted: P(0.6, 0.4, 0.9), original: P(0.5, 0.3, 0.8) });
+has('trim-and-fill', A.trimfillText(T(2), 9, h), ['added 2 hypothetical studies on the left', '0.60 (95% CI 0.40 to 0.90), compared with 0.50 (95% CI 0.30 to 0.80) from the 9 studies']); has('one study', A.trimfillText(T(1), 9, h), 'added 1 hypothetical study on'); has('none', A.trimfillText(T(0), 9, h), 'added no studies, so the pooled risk ratio stayed at 0.50', 'adjusted');
+const C = (list, labels) => ({ studlab: labels || list.map((_, i) => `S${i + 1}`), est: list.map(x => x[0]), lower: list.map(x => x[1]), upper: list.map(x => x[2]) }), IN = [0.8, 0.5, 1.3], OUT = [0.7, 0.5, 0.9], GAP = [null, null, null];
+check('settled: gained, lost and gained again', A.settledAt(C([IN, OUT, IN, OUT, OUT]), 1), 3); check('settled: from the start', A.settledAt(C([OUT, OUT]), 1), 0); check('not settled', A.settledAt(C([OUT, IN]), 1), -1); check('a study with no result does not count', A.settledAt(C([GAP, OUT]), 1), 1);
+check('years in order', [['A 1990', 'B 1990', 'C 2001'], ['A 2001', 'B 1990'], ['A 1990', 'B'], ['A 1990', 'B 1990']].map(A.byYear), [true, false, false, false]);
+has('cumulative, settled', A.cumulativeText(C([IN, OUT, OUT], ['A 1990', 'B 1995', 'C 2001']), '', '', 1, h), ['order of publication year', '0.80 (95% CI 0.50 to 1.30) with the first study and 0.70 (95% CI 0.50 to 0.90) with all 3', 'once B 1995 was added (study 2 of 3)', 'not adjusted']);
+has('cumulative, not settled', A.cumulativeText(C([OUT, IN]), '', '', 1, h), ['starting with S1', 'With all 2 studies, the 95% CI included the null value'], 'once'); has('cumulative, precision', A.cumulativeText(C([OUT, OUT]), 'precision', '', 1, h), 'the most precise first', 'starting with'); has('cumulative, covariate', A.cumulativeText(C([OUT, OUT]), 'cov', 'age', 1, h), 'in order of age, lowest first');
+has('cumulative, one group', A.cumulativeText(C([OUT, OUT]), '', '', 0, { ...h, single: true }), 'with all 2 studies', ['null value', 'repeated testing']); has('cumulative, first study empty', A.cumulativeText(C([GAP, OUT]), '', '', 1, h), 'once S2');
+const Z = over => ({ ris: 2000, ais: 500, crossed: false, est: 0.8, lower: 0.6, upper: 1.1, unadjusted: false, ...over }), set = { alpha: 0.05, power: 0.9, effect: 'RR 0.8', adj: 'I²' };
+has('TSA, not conclusive', A.tsaText(Z(), set, h), ['alpha of 5%, 90% power, RR 0.8', 'correction by I²', '(25%)', 'not yet conclusive', 'TSA-adjusted 95% CI 0.60 to 1.10'], ['supports', 'unlikely']); has('TSA, crossed', A.tsaText(Z({ crossed: true }), { ...set, adj: '' }, h), 'supports an effect', ['correction', 'conclusive']); has('TSA, enough and not crossed', A.tsaText(Z({ ais: 2500, unadjusted: true }), set, h), ['is unlikely', 'more information than required'], ['TSA-adjusted', 'conclusive']);
+const B = (x, y) => ({ studlab: ['A', 'B'], x, y });
+has('Baujat, one study', A.baujatText(B([3, 1], [2, 1]), h), ['A contributed the most to the heterogeneity (75% of the total), and leaving it out']); has('Baujat, two', A.baujatText(B([3, 1], [1, 2]), h), 'leaving out B changed'); has('Baujat, no spread', A.baujatText(B([0, 0], [1, 2]), h), 'leaving out B', 'heterogeneity');
+has('Galbraith', A.galbraithText(['A', 'B', 'C'], 13, h), '3 of 13 studies lay outside the 95% limits around the common effect (A, B, and C)'); has('Galbraith, none', A.galbraithText([], 13, h), 'all 13 studies lay inside');
+has('L’Abbé', A.labbeText({ k: 7, lower: 4, higher: 2 }, 'steroids', 'placebo', h), ['of 7 studies', 'lower with steroids than with placebo in 4 and higher in 2', 'both groups in 1']); has('L’Abbé, none the same', A.labbeText({ k: 6, lower: 4, higher: 2 }, 'x', 'y', h), 'higher in 2', 'same');
+const E = p => ({ ran: true, k: 13, bias: -2.11, se_bias: 1.51, stat: -1.4, df: 11, p });
+has('Egger, no sign', A.biasText(E(0.19), 'Egger’s test', h), ['Egger’s test for funnel plot asymmetry (13 studies)', '-2.11 (SE 1.51; t = -1.40, df = 11, p = 0.19)', 'no clear evidence'], 'suggests'); has('Egger, a sign', A.biasText(E(0.04), 'Egger’s test', h), ['suggests small-study effects', 'one possible cause'], 'no clear'); has('Egger, few studies', A.biasText({ ran: false, k: 7 }, 'Egger’s test', h), 'only 7 studies', 'suggests');
+for (const [flips, excludes, want] of [[[], true, 'excluded the null value whichever'], [[], false, 'included the null value whichever'], [['A', 'B'], true, 'it included the null value when any one of these was left out: A and B.'], [['A'], false, 'it excluded the null value when A was left out.'], [['A'], true, 'it included the null value when A was left out.']]) has(`leave-one-out ${flips} ${excludes}`, A.looText([0.6, 0.8], flips, excludes, h), ['ranged from 0.60 to 0.80', want]);
+has('leave-one-out, one group', A.looText([0.6, 0.8], [], true, { ...h, single: true }), 'ranged', 'null value');
+check('no text claims significance', [...said].filter(x => /significan/i.test(x)), []);
+for (const l of ['tr', 'ar']) { const dict = (await import(`../assets/i18n/${l}.js`)).default; check(`${l}: every sentence`, [...said].filter(x => !(x in dict) && /\w/.test(x)), []); await loadLang(l); const text = A.trimfillText(T(2), 9, h); check(`${l}: is in the language`, /hypothetical/.test(text), false); }
+
+window.pageResult = { pass, fail: fails.length, fails };
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;
+document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
+</script></body></html>

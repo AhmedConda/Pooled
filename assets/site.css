@@ -397,7 +397,8 @@ dialog.pv[open]{display:grid}
 .plot-host .quick{width:100%;padding:0 clamp(8px,2vw,28px)}
 .plot-host .quick+.ph{padding:0 16px 20px}
 .plot-host .ph{color:#777;font-size:14px;padding:40px}
-.egger{margin-top:16px;font-size:15px}
+.egger{margin-bottom:16px;font-size:15px}
+.plate + div > .rtext,#more-text > .rtext{margin:18px 0}
 .custom{border:1px solid var(--rule);border-radius:calc(var(--r) + 2px);background:var(--paper);font-size:14px}
 @container (min-width:901px){.custom{position:sticky;top:calc(var(--mast) + 63px);max-height:calc(100vh - var(--mast) - 79px);overflow:auto}}
 .custom details{border-bottom:1px solid var(--rule-2)}

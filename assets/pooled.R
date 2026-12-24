@@ -114,6 +114,7 @@ pooled_loo <- function(mi, m) {
 # The test for funnel plot asymmetry that suits the effect measure: see biasMethod() in scenarios.js.
 pooled_bias <- function(m, method) {
   if (m$k < 10) return(list(ran = FALSE, k = m$k))
+  m$subgroup <- NULL   # with subgroups metabias() returns nothing; the test is about all studies together
   b <- metabias(m, method.bias = method)
   list(ran = TRUE, k = m$k, stat = .pooled_num(b$statistic), p = .pooled_num(b$pval),
        bias = .pooled_num(b$estimate[1]), se_bias = .pooled_num(b$estimate[2]),
@@ -210,7 +211,7 @@ pooled_metareg <- function(mr, m) {
     lower = as.numeric(mr$ci.lb) * per, upper = as.numeric(mr$ci.ub) * per, p = as.numeric(mr$pval),
     QM = .pooled_num(mr$QM), QMdf = .pooled_num(mr$QMdf[1]), QMp = .pooled_num(mr$QMp),
     tau2 = .pooled_num(mr$tau2), I2 = .pooled_num(mr$I2), R2 = .pooled_num(mr$R2),
-    log_scale = meta:::is_relative_effect(m$sm) || m$sm == "IRLN"
+    log_scale = meta:::is_relative_effect(m$sm) || m$sm %in% c("IRLN", "PLN", "MLN")
   )
 }
 
@@ -231,7 +232,8 @@ pooled_cum <- function(mc, m) {
   te <- mc$TE[seq_len(n)]; lo <- mc$lower[seq_len(n)]; up <- mc$upper[seq_len(n)]
   nh <- mc$n.harmonic.mean
   bt <- function(x) .pooled_bt(m, x, if (length(nh) >= n) nh[seq_len(n)] else NULL)
-  list(studlab = m$studlab, est = bt(te), lower = bt(lo), upper = bt(up),
+  # The names as they were added: with sortvar that is not the order of the table.
+  list(studlab = sub(" \\(k=[0-9]+\\)$", "", sub("^Adding ", "", mc$studlab[seq_len(n)])), est = bt(te), lower = bt(lo), upper = bt(up),
        p = as.numeric(mc$pval[seq_len(n)]), I2 = as.numeric(mc$I2[seq_len(n)]))
 }
 

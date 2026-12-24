@@ -5,6 +5,7 @@ import { startEngine, onEngine, engineState, engineVersions, fitModel, results a
 import { initFigure } from './figure-page.js';
 import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './figure.js';
 import { initMore } from './more.js';
+import { biasText, looText } from './article.js';
 import { initTour } from './tour.js';
 import { TOURS, TABLES, tourFor, toolTours } from './tours.js';
 import { initPractice } from './practice.js';
@@ -446,6 +447,7 @@ const ADVANCED = [
 ];
 // The three plots of single studies are not among the topics of the home page.
 const LOOKS = {
+  egg: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M32 3L10 33M32 3l22 30" fill="none" stroke-width="1.2"/><path d="M30 3L42 33" fill="none" stroke-width="1.8"/><circle cx="32" cy="10" r="2.4" stroke="none"/><circle cx="30" cy="18" r="2.4" stroke="none"/><circle cx="40" cy="22" r="2.4" stroke="none"/><circle cx="36" cy="30" r="2.4" stroke="none"/><circle cx="47" cy="29" r="2.4" stroke="none"/></svg>',
   bau: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 3v29h50" fill="none" stroke-width="1.2"/><circle cx="14" cy="27" r="2.4" stroke="none"/><circle cx="19" cy="24" r="2.4" stroke="none"/><circle cx="23" cy="28" r="2.4" stroke="none"/><circle cx="31" cy="22" r="2.4" stroke="none"/><circle cx="51" cy="9" r="3.4" stroke="none"/></svg>',
   gal: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M8 24L58 12" fill="none" stroke-width="1.6"/><path d="M8 16L58 4M8 32L58 20" fill="none" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="17" cy="24" r="2.2" stroke="none"/><circle cx="26" cy="17" r="2.2" stroke="none"/><circle cx="36" cy="20" r="2.2" stroke="none"/><circle cx="50" cy="14" r="2.2" stroke="none"/><circle cx="43" cy="30" r="2.8" stroke="none"/></svg>',
   lab: '<svg class="glyph" viewBox="0 0 64 36" aria-hidden="true"><path d="M16 2v31h34" fill="none" stroke-width="1.2"/><path d="M16 33L50 3" fill="none" stroke-width="1" stroke-dasharray="2 2"/><path d="M16 33L50 14" fill="none" stroke-width="1.6"/><circle cx="24" cy="29" r="2.4" stroke="none" opacity=".6"/><circle cx="31" cy="23" r="4" stroke="none" opacity=".6"/><circle cx="42" cy="20" r="3" stroke="none" opacity=".6"/></svg>',
@@ -497,7 +499,7 @@ function setScenario(k, example = false) {
   renderScnTabs(); renderGrid(); renderModel(); renderCustom(); persist(); paintCloud();
   lastFit = noPool = null; plots = {}; markDirty();
   ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), t('Drawing…')));
-  $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
+  $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('funnel-text').innerHTML = $('loo-text').innerHTML = ''; $('forest-meta').textContent = '';
   ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table', 'more'].forEach(id => { $(id).innerHTML = ''; });
   syncTabs(); selectTab(st.tab); renderExport();
   schedule(0);
@@ -1239,7 +1241,7 @@ function clearResults() {
 function clearPlots(plotText, moreText) {
   lastFit = noPool = null; plots = {};
   ['forest-host', 'funnel-host', 'loo-host', 'netgraph-host', 'split-host'].forEach(h => plotPlaceholder($(h), plotText));
-  $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('forest-meta').textContent = '';
+  $('loo-read').textContent = ''; $('loo-table').innerHTML = ''; $('egger').textContent = ''; $('funnel-text').innerHTML = $('loo-text').innerHTML = ''; $('forest-meta').textContent = '';
   ['netgraph-read', 'league-read', 'split-read', 'league-table', 'split-table'].forEach(id => { $(id).innerHTML = ''; });
   $('more').innerHTML = `<p class="ph">${esc(moreText)}</p>`;
 }
@@ -1451,8 +1453,14 @@ function renderSummary() {
     ${f.notes?.length ? `<div class="notes"><p><b>${t('Notes from meta')}</b></p>${f.notes.map(x => `<p dir="ltr">${esc(x)}</p>`).join('')}</div>` : ''}`;
 }
 
+// What article.js needs to write about the result on screen as the page does.
+// A p value that would round onto 0.05 or 0.10 keeps more decimals, so that the text never seems to contradict itself.
+const pExact = p => { const d = [0.05, 0.1].some(c => p !== c && Math.abs(p - c) < 0.005) ? (Math.abs(p - 0.05) < 0.0005 || Math.abs(p - 0.1) < 0.0005 ? 4 : 3) : 0; return d ? `p = ${fmt(p, d)}` : pText(p); };
+const wordsFor = f => ({ t, fmt, pText: pExact, lang: getLang(), single: single(f), measure: lower(smName(f.sm)) + perWords(f.m, f.sm), show: x => fmt(x, SM_NAME[f.sm] === 'Proportion' ? Math.max(st.plot.digits ?? 2, 2) : st.plot.digits ?? 2) });
+// Text to copy into a paper, with its button. Nothing at all when there is no text.
+const copyBox = (title, text) => (text ? `<div class="rtext"><div class="rtext-h"><b>${esc(t(title))}</b><button class="btn sm" type="button" data-copy-results>${t('Copy paragraph')}</button></div><p>${esc(text)}</p></div>` : '');
+const articleBox = text => copyBox('Interpretation for your article', text);
 // Interpretation: what the whole result means in plain words, and a results paragraph to copy into a paper.
-let resultsParagraph = '';
 function interpretHTML(f, show, piOk, piCross) {
   const i2 = (f.het.I2 ?? 0) * 100, i2s = fmt(i2, 0);
   // A low I² shows agreement only if its interval stays low too; from few studies it often reaches far up.
@@ -1468,11 +1476,9 @@ function interpretHTML(f, show, piOk, piCross) {
   if (f.random && f.k < 5) pts.push(t('<b>Few studies.</b> With {k} studies the variation between them is hard to estimate, so read the random-effects result with caution.', { k: f.k })
     + (!f.m.hk && f.k > 2 && f.het.tau2 > 0 ? ' ' + t('The Hartung-Knapp option in Model usually gives a more cautious confidence interval.') : ''));
   pts.push(t('<b>Check the result.</b> The Leave-one-out tab shows whether one study drives it, and the Funnel plot tab looks for small-study effects.'));
-  resultsParagraph = resultsText(f, show);
   return `<h3 class="h3">${t('Interpretation')}</h3>
     <ul class="interp">${pts.map(p => `<li>${p}</li>`).join('')}</ul>
-    <div class="rtext"><div class="rtext-h"><b>${t('Results paragraph')}</b><button class="btn sm" type="button" data-copy-results>${t('Copy paragraph')}</button></div>
-      <p>${esc(resultsParagraph)}</p></div>`;
+    ${copyBox('Results paragraph', resultsText(f, show))}`;
 }
 // Plain text, so it pastes cleanly into a manuscript. In Arabic, numbers are isolated so a minus sign stays in front.
 function resultsText(f, show) {
@@ -1492,7 +1498,7 @@ function resultsText(f, show) {
   if (f.subgroup) out.push(t('The test for subgroup differences gave Q = {q} (df = {df}, {p}).', { q: n(fmt(f.subgroup.Q_b, 2)), df: f.subgroup.df_b, p: n(pText(f.subgroup.p_b)) }));
   return out.join(' ');
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-copy-results]') && resultsParagraph) copyText(resultsParagraph); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy-results]'); if (b) copyText(b.closest('.rtext').querySelector('p').textContent); });
 
 // Subgroups: each subgroup's pooled estimate and the test for subgroup differences.
 function subgroupHTML(f, show) {
@@ -1561,7 +1567,7 @@ function renderNetSummary() {
 // ---------------------------------------------------------------- more analyses
 const more = initMore({
   $, t, esc, fmt, fmtP, pText, ltr, smName, toast, persist, renderCode, cfg, mountSVG, ensurePackages, forestSVG, plotSVG, runR,
-  fit: () => lastFit, cur, scn: () => st.scn,
+  fit: () => lastFit, cur, scn: () => st.scn, words: () => wordsFor(lastFit), article: articleBox,
   glyphs: { ...Object.fromEntries(ADVANCED.map(([, , g], i) => [['sub', 'reg', 'tf', 'cum', 'tsa'][i], g])), ...LOOKS },
   toggleExtra: w => toggleExtra(w), selectTab: k => selectTab(k), note: (...ids) => noteLink(...ids), downloadPlot: (...a) => downloadPlot(...a),
   custom: kind => moreCustom(kind), customOpen: () => st.moreCustomOpen, picked: () => paintTourHere(),
@@ -1798,11 +1804,13 @@ async function drawFunnel() {
   if (!lastFit) return;
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the funnel plot: {error}', { error: r.error })); plots.funnel = null; }
   else plots.funnel = { svg: mountSVG(host, r.value, r.size, t('Funnel plot')), size: r.size, call };
-  if (!test) { $('egger').innerHTML = `<p class="readout">${t(sm === 'COR' ? 'Pooled does not run a funnel plot test on untransformed correlations, because the standard error of a correlation depends on the correlation itself. Choose Fisher’s z as the effect measure to run it.' : 'Pooled does not run a funnel plot test on odds ratios taken from papers. Egger’s test can show asymmetry that is not real for odds ratios, and the tests made for them need the number of events in each group.')}</p>`; return; }
+  $('funnel-text').innerHTML = '';
+  if (!test) { $('egger').innerHTML = `<h3 class="h3">${esc(t('Egger’s test'))}</h3><p class="readout">${t(sm === 'COR' ? 'Pooled does not run a funnel plot test on untransformed correlations, because the standard error of a correlation depends on the correlation itself. Choose Fisher’s z as the effect measure to run it.' : 'Pooled does not run a funnel plot test on odds ratios taken from papers. Egger’s test can show asymmetry that is not real for odds ratios, and the tests made for them need the number of events in each group.')}</p>`; return; }
   const E = eg.ok ? eg.value : { error: eg.error }, name = t(BIAS_TEST[test]);
   const why = { Harbord: 'For odds ratios Pooled uses this test, because Egger’s test can show asymmetry that is not real.', Pustejovsky: 'For standardised mean differences Pooled uses this test, because Egger’s test can show asymmetry that is not real.' }[test];
-  $('egger').innerHTML = `<p class="readout">${E.error ? esc(t('R could not run the funnel plot test: {error}', { error: E.error })) : E.ran
-    ? `${t('<b>{test}:</b> bias {bias} (SE {se}), {stats}.', { test: name, bias: fmt(E.bias), se: fmt(E.se_bias), stats: `t = ${fmt(E.stat)}, df = ${E.df}, ${pText(E.p)}` })} ${t(E.p < 0.1 ? 'The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.' : 'No clear evidence of funnel plot asymmetry.')}${why ? ' ' + t(why) : ''}`
+  $('funnel-text').innerHTML = E.error ? '' : articleBox(biasText(E, name, wordsFor(lastFit)));
+  $('egger').innerHTML = `<h3 class="h3">${esc(name)}</h3><p class="readout">${E.error ? esc(t('R could not run the funnel plot test: {error}', { error: E.error })) : E.ran
+    ? `${t('<b>{test}:</b> bias {bias} (SE {se}), {stats}.', { test: name, bias: fmt(E.bias), se: fmt(E.se_bias), stats: `t = ${fmt(E.stat)}, df = ${E.df}, ${pExact(E.p)}` })} ${t(E.p < 0.1 ? 'The funnel plot looks asymmetric; consider small-study effects and publication bias in your discussion.' : 'No clear evidence of funnel plot asymmetry.')}${why ? ' ' + t(why) : ''}`
     : t('{test} is not run with {k} studies. The Cochrane Handbook advises at least 10, because with fewer the test cannot tell chance from real asymmetry.', { test: name, k: E.k })}</p>`;
 }
 async function drawLoo() {
@@ -1810,6 +1818,7 @@ async function drawLoo() {
   const m = cur();
   const r = await runR(`${looCode(cfg())}\nm.inf <<- m.inf\npooled_loo(m.inf, m)`);
   if (!lastFit) return;
+  $('loo-text').innerHTML = '';
   if (!r.ok) { $('loo-read').textContent = t('R could not run the leave-one-out analysis: {error}', { error: r.error }); return; }
   const L = r.value, f = lastFit, d = st.plot.digits ?? 2;
   const isProp = SM_NAME[f.sm] === 'Proportion';
@@ -1826,6 +1835,7 @@ async function drawLoo() {
       ? (base ? 'Leaving out <b>{studies}</b> makes the pooled result no longer statistically significant, so the conclusion depends on that study.' : 'Leaving out <b>{studies}</b> makes the pooled result statistically significant, so the conclusion depends on that study.')
       : (base ? 'Leaving out any one of these studies on its own makes the pooled result no longer statistically significant: <b>{studies}</b>. The conclusion depends on each of them.' : 'Leaving out any one of these studies on its own makes the pooled result statistically significant: <b>{studies}</b>. The conclusion depends on each of them.'),
     { studies: new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(flips.map(esc)) }) : t('No single study changes whether the result is statistically significant.'));
+  $('loo-text').innerHTML = articleBox(looText([Math.min(...n), Math.max(...n)], flips, base, wordsFor(f)));
   const H = [t('Omitting'), smName(f.sm), t('95% CI'), 'p', 'I²', 'τ²'].map(esc), withP = looHasP(f);   // one group has no p value
   const td = (j, v) => `<td data-l="${H[j]}">${v}</td>`;
   $('loo-table').innerHTML = `<thead><tr>${H.filter((_, j) => j !== 3 || withP).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
@@ -2284,7 +2294,7 @@ $('eng-pill').addEventListener('click', () => { location.hash = 'analyze'; });
     // Redraw everything built in code.
     drawHero(); renderKinds(); renderScnTabs(); renderGrid(); renderModel(); renderCustom(); renderCode(); renderExport();
     if (lastFit) renderSummary(); else if (noPool) renderNoPool(noPool.f, noPool.n); else renderEmpty();
-    $('egger').innerHTML = ''; $('loo-read').textContent = ''; $('loo-table').innerHTML = '';
+    $('egger').innerHTML = $('funnel-text').innerHTML = $('loo-text').innerHTML = ''; $('loo-read').textContent = ''; $('loo-table').innerHTML = '';
     markDirty(); renderVisiblePlot();
     applyLayout();
     onLang.forEach(fn => fn());

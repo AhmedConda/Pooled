@@ -15,7 +15,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/ggforest.js` | The ggplot2 forest plot, as R code (made from `tools/ggforest/ggforest.R`; see below). |
 | `assets/figure.js`, `assets/figure-page.js` | Several outcomes in one figure: what is in it and the R that draws it, and its section on the page. |
 | `assets/scenarios.js` | The ten data types (eight pairwise, two network), example data, plot themes and the R code builders. |
-| `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis. |
+| `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis, and the Baujat, Galbraith and L’Abbé plots. |
+| `assets/article.js` | The *Interpretation for your article* texts: one short paragraph for each analysis, saying only what the numbers support. |
 | `assets/tour.js` | What runs a guided tour: the card, the highlight, the steps, waiting for R. |
 | `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze, Convert and Graph Reader, with their example data and its source. |
 | `assets/practice.js` | The copy of a Convert tool or of Graph Reader that a tour shows, with a store of its own, so a tour never touches your table, figures or papers. |
@@ -67,6 +68,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/reader-page.js` | The list beside an open paper of the PDF Reader (off the site for now), with an *Add* button for each result. |
 | `assets/table.js` | Splits copied cells or a CSV file into rows; used by Analyze and by the extraction table. |
 | `tests/analyze.html` | Uses the Analyze page as a person would: pasting, nothing to pool, when Hartung-Knapp is used, which funnel plot test runs, exported scripts, and two published meta-analyses (BCG vaccine, aspirin). `?quick` runs the part without R. |
+| `tests/article.html` | The interpretation texts, with made-up numbers for every case, in three languages. Needs no R. |
 | `tests/results.html` | Checks that an old result is faded and marked when the data get an error, that one-group data show no p value, and that the side list on Learn stops above the footer. Needs no R. |
 | `tests/account.html` | Checks what the sign-in window says when a mail was sent, may not come, or cannot be sent. It answers in place of the account service; the Supabase library comes from the network. |
 | `tests/tour.html` | Checks that your own table and its link to a saved analysis come back after a guided tour, also when a reload cuts the tour off, that every tour's words are translated, and that every tour runs to its end. Needs no R. |
@@ -124,7 +126,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Theme › ggplot2 navy and red** (or **Layout › ggplot2** with your own colours) draws the forest plot with ggplot2 instead of `meta`'s `forest()`. All numbers still come from the `meta` result, and the exported R script holds the function that draws it.
 - **Axis:** worked out from the results. A very wide interval does not set the scale; it ends in an arrow and its numbers are given in full. *Axis from / to* and *Tick marks* override this.
 - **Several outcomes in one figure**, under the forest plot: add a plot, run the next outcome, add that too, then draw them one under another or in two columns, with or without one shared x-axis. Panels are copies, so add an analysis again after changing it. Each panel shows the same data as its plot alone: the columns, the decimals, the lines under it, and what you leave out under *Data shown*.
-- **To change the drawing itself**, edit `tools/ggforest/ggforest.R` (plain R, works on its own with `meta` and `ggplot2`), then run `py -3 tools/ggforest/build.py`.
+- **To change the drawing itself**, edit `tools/ggforest/ggforest.R` (plain R, works on its own with `meta` and `ggplot2`), then run `py -3 tools/ggforest/build.py`. The same goes for `tools/ggforest/names.R`, which keeps the names of studies apart on the other plots.
 
 ## Converting many studies at once
 

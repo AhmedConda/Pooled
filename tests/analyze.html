@@ -292,7 +292,7 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     await choose('binary', 'RR'); await show(BCG);
     check('first a normal result', /0\.49/.test($('p-summary').textContent), true);
     check('the interval beside τ is the one for τ', $('p-summary').textContent.match(/τ = [^,]*/)?.[0], 'τ = 0.5597; 95% CI 0.3460 to 1.0543');
-    await tab('funnel'); await until(() => $('egger').textContent); check('risk ratio: Egger', /^Egger’s test:/.test($('egger').textContent.trim()), true);
+    await tab('funnel'); await until(() => $('egger').textContent); check('risk ratio: Egger', /Egger’s test:/.test($('egger').textContent.trim()), true);
     await tab('summary'); await show(NONE); const text = $('p-summary').textContent;
     check('no study with events: nothing is described', /lower|higher|NA|NaN/.test(text), false); check('it says why', /None of the 3 studies can be pooled/.test(text), true);
     check('the status line agrees', /Nothing to pool/.test($('res-status').textContent), true);
@@ -334,12 +334,29 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
   await step('funnel plot test on the screen', async () => {
     const said = async want => { await tab('funnel'); await until(() => $('egger').textContent && want.test($('egger').textContent), 30000).catch(() => {}); return $('egger').textContent.trim(); };
     await choose('binary', 'OR'); await show(BCG);
-    const o = await said(/Harbord/); check('odds ratio: Harbord', /^Harbord’s test:/.test(o), true);
+    const o = await said(/Harbord/); check('odds ratio: Harbord', /Harbord’s test:/.test(o), true);
     const b = await R('{ b <- metabias(m, method.bias = "Harbord"); b$estimate[[1]] }'); check('with R’s number', o.includes(`bias ${b.toFixed(2).replace('-', '−')}`) || o.includes(`bias ${b.toFixed(2)}`), true);
     await tab('summary'); await show(BCG.slice(0, 5)); check('five trials: named, not run', /Harbord’s test is not run with 5 studies/.test(await said(/not run/)), true);
-    await tab('summary'); await choose('continuous', 'SMD'); await show(MEANS); check('SMD: Pustejovsky', /^Pustejovsky’s test:/.test(await said(/Pustejovsky/)), true);
+    await tab('summary'); await choose('continuous', 'SMD'); await show(MEANS); check('SMD: Pustejovsky', /Pustejovsky’s test:/.test(await said(/Pustejovsky/)), true);
     await tab('summary'); await choose('generic', 'OR'); await show(Array.from({ length: 11 }, (_, i) => [`G${i}`, (0.6 + i / 20).toFixed(2), (0.4 + i / 30).toFixed(2), (1 + i / 10).toFixed(2)]));
     check('ready-made odds ratios: explained, not run', /does not run a funnel plot test/.test(await said(/funnel plot test/)), true);
+  });
+  await step('the numbers in the text for an article are R’s', async () => {
+    const groups = BCG.map((r, i) => ({ ...table('binary', [r])[0], subgroup: i % 2 ? 'a' : 'b', cov: [44, 55, 42, 52, 13, 44, 19, 13, 27, 42, 18, 33, 33][i] })), st = setup('binary', { sm: 'RR', use_sub: true, use_cov: true, labels: { cov: 'Latitude' } });
+    const f = await N.fitModel(S.dataFrameCode('binary', groups, st), S.modelCode('binary', st)); check('the model with subgroups', f.ok ? '' : f.error, ''); check('has them', await R('!is.null(m$subgroup)'), true);
+    // Egger's test by hand: the regression of the effect on its standard error, weighted by 1 / variance
+    const hand = await R('{ x <- summary(lm(m$TE ~ m$seTE, weights = 1 / m$seTE^2))$coefficients; c(x[2, 1], x[2, 2], x[2, 4]) }'), E = await R('pooled_bias(m, "Egger")');
+    check('Egger ran', E.ran, true); near('its bias', E.bias, hand[0], 1e-6); near('its standard error', E.se_bias, hand[1], 1e-6); near('its p value', E.p, hand[2], 1e-6);
+    for (const sort of ['precision', 'cov']) { const C = await R(`{ ${S.cumCode({ ...st, plot: { ...st.plot, cum_sort: sort } })}; pooled_cum(m.cum, m) }`); check(`cumulative, by ${sort}: the names go with the numbers`, C.studlab, await R(`m$studlab[order(${sort === 'cov' ? 'm$data$cov' : 'm$seTE'})]`)); }
+  });
+  await step('the text for an article, on the screen', async () => {
+    await tab('summary'); await choose('binary', 'RR'); await show(BCG); await tab('funnel'); const text = id => until(() => D.querySelector(`#${id} .rtext p`)?.textContent, 60000);
+    check('funnel plot: Egger is named above it', [await until(() => D.querySelector('#egger h3')?.textContent, 60000), !!(D.querySelector('#egger').compareDocumentPosition($('funnel-text')) & 4)], ['Egger’s test', true]);
+    check('funnel plot', /^Egger’s test for funnel plot asymmetry \(13 studies\)/.test(await text('funnel-text')), true);
+    await tab('loo'); check('leave-one-out', /ranged from/.test(await text('loo-text')), true);
+    await tab('more'); check('Egger has a card under More analyses', !!D.querySelector('#more [data-act="funnel"]'), true);
+    for (const k of ['cum', 'tf', 'bau', 'gal', 'lab']) { const b = D.querySelector(`#more [data-pick="${k}"]`); check(`${k}: has a card`, !!b, true); if (!b) continue; const was = $('more-text')?.isConnected && $('more-text'); b.click(); await until(() => $('more-text') && $('more-text') !== was && $('more-text').textContent, 60000); const p = $('more-text').querySelector('.rtext p')?.textContent || ''; check(`${k}: a text and a button`, [p.length > 60, !!$('more-text').querySelector('[data-copy-results]'), /NaN|undefined|NA\b|[{}]/.test(p)], [true, true, false]); }
+    D.querySelector('#more [data-act="funnel"]').click(); await wait(300); check('the card opens the funnel plot', $('t-funnel').getAttribute('aria-selected'), 'true');
   });
   skip = part && part !== 4;
   // Axis settings stay when you change the kind of data or the measure, so R can be given ones it cannot draw.
@@ -428,9 +445,22 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     await N.fitModel(S.dataFrameCode('binary', rows, st()), S.modelCode('binary', st())); await R(`{ ${S.metaregCode(st())}; mr <<- mr; 1 }`);
     for (const [pos, place] of [[2, 'left'], [4, 'right'], [3, 'above'], [1, 'below']]) for (const size of [0.7, 1.2]) {
       const d = await N.plotSVG(S.bubbleCode(st({ bub_pos: pos, bub_labsize: size })), 7, 5.6); check(`names ${place}, size ${size}: drawn`, d.ok ? '' : d.error, ''); if (!d.ok) continue;
-      // the plot is 7 inches wide; the box of the graph runs from 1.02 inches to 0.42 inches before the right edge
+      // the plot is 7 inches wide; the box of the graph runs from 0.82 inches (4.1 lines) to 0.42 inches before the right edge
       const { r, w } = words(d.value, x => names.includes(x)); check(`names ${place}, size ${size}: every name is there`, r.length, names.length);
-      check(`names ${place}, size ${size}: none is cut off`, r.filter(x => x.left < w * 1.02 / 7 || x.right > w * (7 - 0.42) / 7).map(x => x.text), []);
+      check(`names ${place}, size ${size}: none is cut off`, r.filter(x => x.left < w * 0.82 / 7 || x.right > w * (7 - 0.42) / 7).map(x => x.text), []);
+    }
+  });
+  await step('names of studies keep apart', async () => {
+    const names = BCG.map(r => r[0]), rows = table('binary', BCG).map((r, i) => ({ ...r, cov: [44, 55, 42, 52, 13, 44, 19, 13, 27, 42, 18, 33, 33][i] }));
+    const st = setup('binary', { labels: { cov: 'Latitude' }, use_cov: true, plot: { ...S.PLOT_DEFAULTS, funnel_studlab: true, tf_studlab: true, bub_studlab: true, bau_names: 'all', gal_names: 'all', lab_studlab: true } });
+    await N.fitModel(S.dataFrameCode('binary', rows, st), S.modelCode('binary', st)); await R(`{ ${S.trimfillCode()}; tf <<- tf; ${S.metaregCode(st)}; mr <<- mr; 1 }`);
+    for (const [k, code, w, h] of [['funnel', S.funnelCode(st), 7, 5.6], ['trim-and-fill', S.trimfillFunnelCode(st), 7, 5.6], ['bubble', S.bubbleCode(st), 7, 5.6], ['Baujat', S.baujatCode(st), 6.4, 6.4], ['Galbraith', S.galbraithCode(st), 7, 5.6], ['L’Abbé', S.labbeCode(st), 6.4, 6.4]]) {
+      const d = await N.plotSVG(code, w, h); check(`${k}: drawn`, d.ok ? '' : d.error, ''); if (!d.ok) continue;
+      const { r, w: wide } = words(d.value, x => names.includes(x.replace('Filled: ', ''))); check(`${k}: every name is there`, names.every(n => r.some(x => x.text === n)), true);
+      check(`${k}: none is cut off`, r.filter(x => x.left < 0 || x.right > wide).map(x => x.text), []);
+      // The line height is about 13 px at this width. In L’Abbé most of these trials lie on one spot, so only the others must be free.
+      const line = wide / w * 0.13, hit = r.flatMap((a, i) => r.slice(i + 1).filter(b => a.left < b.right - 1 && b.left < a.right - 1 && Math.abs(a.top - b.top) < line * 0.75).map(b => `${a.text} / ${b.text}`));
+      if (k !== 'L’Abbé') check(`${k}: no two names on each other`, hit, []);
     }
   });
   await step('more analyses: the Customise panel', async () => {

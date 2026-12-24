@@ -339,8 +339,9 @@ translateHome();
       <div role="tabpanel" id="p-funnel" aria-labelledby="t-funnel" class="panel" hidden>
         <div class="plot-bench">
           <div class="plot-col">
-            <figure class="plate result-plate"><div class="plot-host" id="funnel-host"></div></figure>
             <div class="egger" id="egger"></div>
+            <figure class="plate result-plate"><div class="plot-host" id="funnel-host"></div></figure>
+            <div id="funnel-text" data-no-i18n></div>
             <p class="note-links"><a data-note="funnel" href="#learn/funnel" data-no-i18n></a></p>
           </div>
           <aside class="custom" id="funnel-custom" aria-label="Funnel plot settings"></aside>
@@ -356,6 +357,7 @@ translateHome();
               <button class="btn sm" type="button" id="b-loo-custom" aria-expanded="true" aria-controls="loo-custom">Customise</button>
             </div>
             <figure class="plate result-plate"><div class="plot-host" id="loo-host"></div></figure>
+            <div id="loo-text" data-no-i18n></div>
             <h3 class="sub-h">Leave-one-out results</h3>
             <div class="scroll"><table class="data stack" id="loo-table"></table></div>
           </div>

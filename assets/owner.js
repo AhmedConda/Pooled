@@ -1,8 +1,8 @@
-// Whose work is whose in one browser. Every account has its own My Data table, Analyze page and comparison, each under a key that ends in
-// the account's id, and its own figures (`by` in graph-store.js). Work done signed out has no owner. Nothing here leaves the browser.
+// Whose work is whose in one browser. Every account has its own My Data table, Analyze page, calculators and comparison, each under a
+// key that ends in the account's id, and its own figures (`by` in graph-store.js) and curves (ownStore in own-page.js). Work done signed out has no owner. Nothing here leaves the browser.
 import { figureStore } from './graph-store.js';
 
-const TABLE = 'pooled.extract', COMPARE = 'pooled.compare', HELD = 'pooled.compare-held', REFUSED = 'pooled.not-mine', ANALYZE = 'pooled.v1', LEFT = 'pooled.not-mine-analyze', DONE = 'pooled.owners', COLORS = 'pooled.colors';
+const TABLE = 'pooled.extract', COMPARE = 'pooled.compare', HELD = 'pooled.compare-held', REFUSED = 'pooled.not-mine', ANALYZE = 'pooled.v1', CONVERT = 'pooled.convert', LEFT = 'pooled.not-mine-analyze', DONE = 'pooled.owners', COLORS = 'pooled.colors';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const keyOf = (name, uid) => (uid ? `${name}.${uid}` : name);
@@ -13,9 +13,9 @@ function move(from, to) {
   try { localStorage.setItem(to, s); return true; } catch { if (was !== null) localStorage.setItem(to, was); localStorage.setItem(from, s); return false; }
 }
 
-// { read, write } for one account's table, Analyze page or comparison, or for work done signed out (uid '').
+// { read, write } for one account's table, Analyze page, calculators or comparison, or for work done signed out (uid '').
 const kept = name => uid => ({ read: () => read(keyOf(name, uid)), write: s => write(keyOf(name, uid), s) });
-export const tableStore = kept(TABLE), compareStore = kept(COMPARE), analyzeStore = kept(ANALYZE);
+export const tableStore = kept(TABLE), compareStore = kept(COMPARE), analyzeStore = kept(ANALYZE), convertStore = kept(CONVERT);
 export const isTable = key => !!key?.startsWith(TABLE);
 
 // Until 24 December 2026 a browser had one table and one set of figures for everybody. What was saved to an account goes to that account.
@@ -28,10 +28,11 @@ export async function settle() {
 }
 // The same for the Analyze page, before app.js reads it. Only someone signed in could link a table there to a saved analysis, so with a link it is theirs.
 export function settleAnalyze() { const user = Object.values(read(ANALYZE)?.cloud || {}).find(l => l?.user)?.user, to = user && keyOf(ANALYZE, user); if (user && localStorage.getItem(to) === null) move(ANALYZE, to); }
-// What someone signed in was asked about on Analyze and left there. mark: a short text for that work, so newer work is offered again.
+// What someone signed in was asked about on Analyze or Convert and left there: work is its text, so newer work is offered again.
 export const leave = (uid, work) => write(LEFT, { ...read(LEFT), [uid]: hash(work) }), left = (uid, work) => read(LEFT)?.[uid] === hash(work);
 // The work done signed out is taken away from there; back() returns it.
-export function takeAnalyze() { const s = localStorage.getItem(ANALYZE); localStorage.removeItem(ANALYZE); return () => { if (s !== null) localStorage.setItem(ANALYZE, s); }; }
+const take = name => () => { const s = localStorage.getItem(name); localStorage.removeItem(name); return () => { if (s !== null) localStorage.setItem(name, s); }; };
+export const takeAnalyze = take(ANALYZE), takeConvert = take(CONVERT);
 const mayHave = (from, to, full) => !full(read(to)) && move(from, to);
 function give(uid) { if (!mayHave(TABLE, keyOf(TABLE, uid), holds)) return false; mayHave(HELD, keyOf(COMPARE, uid), compares); return true; }
 
@@ -48,8 +49,8 @@ export async function claim(uid) {
 export const bring = uid => { if (compares(read(COMPARE))) mayHave(COMPARE, keyOf(COMPARE, uid), compares); };
 // The account was deleted.
 export async function forget(uid) {
-  for (const name of [TABLE, COMPARE, ANALYZE]) localStorage.removeItem(keyOf(name, uid));
-  const s = figureStore(undefined, () => uid); for (const r of await s.all()) await s.remove(r.id);
+  for (const name of [TABLE, COMPARE, ANALYZE, CONVERT]) localStorage.removeItem(keyOf(name, uid));
+  const s = figureStore(undefined, () => uid), own = (await import('./own-page.js')).ownStore(uid); for (const r of await s.all()) { await s.remove(r.id); own.put(r.id, null); } own.clear();
 }
 
 // The color of an account's circle, 0 to 7 (site.css). It comes from the id, so it is usually the same on every computer. When another account

@@ -387,6 +387,12 @@ const clash = s => ({ a: String(s).trim().replace(',', '.'), b: String(s).trim()
 // The Learn note behind each calculator.
 const NOTE = { iqr: 'medians', range: 'medians', five: 'medians', se: 'medians', ci: 'medians', change: 'baseline', corr: 'baseline', smd: 'measures', ratio: 'hazard', absolute: 'measures', hr: 'hazard', combine: 'several' };
 
+// Whether there are numbers in what a store kept, other than a calculator's example.
+export const typed = st => CARDS.some(c => {
+  const raw = st?.v?.[c.id], rows = st?.rows?.[c.id];
+  return (raw && typeof raw === 'object' && allBoxes(c, { ...raw }).some(([k, , kind, o]) => !['select', 'tick'].includes(kind) && typeof raw[k] === 'string' && raw[k].trim() && raw[k] !== o?.value && raw[k] !== c.eg?.[k]))
+    || (Array.isArray(rows) && rows.some(r => [r?.s, ...Object.values(r?.c || {})].some(x => typeof x === 'string' && x.trim())));
+});
 // maxRows: how many rows the table for many studies holds.
 export function initConvert({ host, t, copy, runR, store, note = () => '', save: saveFile = () => {}, maxRows }) {
   const T = (s, vars) => esc(t(s, vars && Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, Array.isArray(x) ? t(x[0]) : x]))));

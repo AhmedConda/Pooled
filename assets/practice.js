@@ -36,7 +36,7 @@ export function initPractice({ box, t, note, toast, copy, save, runR }) {
     async table() { return [await table((await example()).p)]; },
     async graph(eg = 'xy') {
       const { initGraph } = await import('./graph-page.js'), el = host('graph'); box.append(el); let p = (await example()).p;
-      const g = initGraph({ host: el, t, note, toast: quiet, copy, save, openTable: quiet, store: shelf(), own: { get: () => null, put: () => true }, table: { read: async () => p, take: async () => yours() } });
+      const g = initGraph({ host: el, t, note, toast: quiet, copy, save, openTable: quiet, store: shelf(), own: () => ({ get: () => null, put: () => true }), table: { read: async () => p, take: async () => yours() } });
       await g.show(); el.querySelector(eg === 'km' ? '[data-eg="km"]' : '[data-act="example"]:not([data-eg="km"])').click(); return [g];
     },
     curves() { return OPEN.graph('km'); },

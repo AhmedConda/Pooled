@@ -8,6 +8,7 @@
 // The account service is never reached: this page answers in its place. window.pageResult holds the outcome.
 import * as Own from '../assets/owner.js';
 import { figureStore } from '../assets/graph-store.js';
+import { ownStore } from '../assets/own-page.js';
 import { empty } from '../assets/extract.js';
 import { empty as noFigure } from '../assets/graph.js';
 let pass = 0; const fails = [];
@@ -44,15 +45,21 @@ await step('data from before, saved nowhere', async () => {
   set(`pooled.extract.${B}`, { p: empty(), at: {} }); check('whoever says yes gets it', [await Own.claim(B), Own.tableStore(B).read().p.studies[0].name, Own.hasUnowned(), Own.unowned(C)], [true, 'Nobody 2019', false, null]); check('with its figures and comparison', [await names(of(B)), await names(of(A)), !!Own.compareStore(B).read()], [['own-4'], [], true]);
   await Own.forget(B); check('deleting the account removes them from this browser', [Own.tableStore(B).read(), Own.compareStore(B).read(), await names(of(B))], [null, null, []]); await tidy();
 });
+await step('your own values beside a figure', async () => {
+  localStorage.clear(); const v = t => ({ rows: { t } }); ownStore().put('f', v('old')); ownStore().put('', v('loose'));
+  check('from before accounts had their own, they stay with the figure', [ownStore(A).get('f'), ownStore(A).get('')], [v('old'), null]); ownStore(A).put('f', v('new')); check('a change is the account’s own', [ownStore(A).get('f'), ownStore().get('f'), ownStore(B).get('f')], [v('new'), null, null]);
+  ownStore().put('own-1', v('old')); await of(A).put(figure('own-1')); await Own.forget(A); check('deleting the account removes them', [ownStore(A).get('f'), ownStore().get('own-1'), ownStore().get('')], [null, null, v('loose')]); await tidy();
+});
 await step('the colors', async () => {
   localStorage.clear(); const l = Object.values(WHO).map(Own.colorOf); check('three accounts, three colors', new Set(l).size, 3); check('the same every time', Object.values(WHO).map(Own.colorOf), l);
   const more = [...Array(5)].map((_, i) => Own.colorOf(`more-${i}`)); check('eight accounts, eight colors', new Set([...l, ...more]).size, 8); check('the ninth still gets one', Own.colorOf('ninth') >= 0 && Own.colorOf('ninth') < 8, true);
 });
 
 // The whole page, with people signing in and out.
-let frame, W, D; const $ = s => D.querySelector(s), $$ = s => [...D.querySelectorAll(s)], seen = e => !!e?.getClientRects().length;
+const broken = []; let frame, W, D; const $ = s => D.querySelector(s), $$ = s => [...D.querySelectorAll(s)], seen = e => !!e?.getClientRects().length;
 async function open(hash) {
   frame?.remove(); frame = document.createElement('iframe'); frame.src = `../index.html?lang=en&t=${Date.now()}${hash}`; document.getElementById('host').append(frame);
+  await until(() => frame.contentWindow.location.href !== 'about:blank'); frame.contentWindow.addEventListener('unhandledrejection', e => broken.push(String(e.reason)));
   await until(() => frame.contentDocument?.querySelector('#b-acct') && !frame.contentDocument.querySelector('#acct').hidden); W = frame.contentWindow; D = frame.contentDocument; const real = W.fetch;
   W.fetch = async (url, o = {}) => {
     const u = new URL(url?.url ?? url, W.location.href); if (!u.hostname.endsWith('.supabase.co')) return real.call(W, url, o); const say = x => new W.Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -114,14 +121,31 @@ await step('Save to account, signed out', async () => {
   await type('Quick 2025'); $('#b-cloud').click(); await until(() => $('#dlg-auth').open); $('#auth-email').value = 'cem@example.com'; $('#auth-pass').value = 'long-enough-1'; $('#auth-go').click(); await until(() => $('#acct').classList.contains('in')); await wait(100);
   check('it never replaces the account’s own without asking', [cell(), $('#dlg-name').open, asked(), page1('')], ['Quick 2024', false, true, 'Quick 2025']); await signOut(); await signIn('ada@example.com');
 });
+const num = k => $(`#convert [data-k="${k}"]`), typeIn = (k, v) => { const e = num(k); e.value = v; e.dispatchEvent(new W.Event('input', { bubbles: true })); }, offered = () => seen($('#cv-old')), calc = uid => get(uid ? `pooled.convert.${uid}` : 'pooled.convert')?.v.se?.se ?? null, shown = async v => until(() => num('se')?.value === v);
+await step('Convert', async () => {
+  W.location.hash = 'convert/calc/se'; await shown(''); typeIn('se', '1.11'); check('Ada’s number is Ada’s', [calc(A), calc('')], ['1.11', null]);
+  await signOut(); await shown(''); check('signing out empties the calculator that is open', D.querySelector('#convert').innerHTML.includes('1.11'), false); typeIn('se', '2.22'); check('Convert still works signed out', [calc(''), calc(A)], ['2.22', '1.11']);
+  await signIn('ben@example.com'); await shown(''); await until(offered); check('Ben is asked about it, without seeing it', [/typed without signing in/.test($('#cv-old').innerText), /replaces/.test($('#cv-old').innerText), $('#cv-old').innerText.includes('2.22')], [true, false, false]);
+  typeIn('se', '3.33'); $('#cv-old [data-old="yes"]').click(); await wait(50); check('Yes says first that it replaces what he typed since', [num('se').value, /replaces/.test($('#cv-old').innerText)], ['3.33', true]);
+  $('#cv-old [data-old="yes"]').click(); await shown('2.22'); check('then brings it', [calc(B), calc(''), offered()], ['2.22', null, false]); $('#toast-a').click(); await shown('3.33'); await until(offered); check('Undo puts both back', [calc(B), calc('')], ['3.33', '2.22']);
+  $('#cv-old [data-old="no"]').click(); check('No leaves it', [offered(), calc('')], [false, '2.22']); await signOut(); await shown('2.22'); await signIn('ada@example.com'); await shown('1.11'); check('Ada has hers back', offered() || await until(offered), true);
+  set('pooled.convert', { card: 'se', v: { se: { se: '' } }, rows: {} }); W.location.hash = 'convert'; await until(() => !offered()); check('empty calculators are not offered', offered(), false);
+});
+await step('your own curve in Graph Reader', async () => {
+  const own = uid => get(uid ? `pooled.own-curve.${uid}` : 'pooled.own-curve')?.['']?.rows.t ?? null, times = v => { const e = $('#own-t'); e.value = v; e.dispatchEvent(new W.Event('input', { bubbles: true })); }, alone = async () => { (await until(() => $('#gr-host [data-act="alone"]'))).click(); await until(() => $('#own-t')); };
+  W.location.hash = 'graph'; await alone(); times('0 11 22'); await signOut(); await until(() => !$('#own-t')); check('typed just before signing out, it is still Ada’s', [own(A), own('')], ['0 11 22', null]);
+  await alone(); check('and nobody else sees it', $('#own-t').value, ''); await signIn('ada@example.com'); W.location.hash = 'analyze'; W.location.hash = 'graph'; const back = await until(() => $('#gr-host [data-act="back"]')); back.click(); await alone(); check('she does', $('#own-t').value, '0 11 22');
+});
 await step('an analysis linked to an account before', async () => {
   const s = { v: 1, cloud: { binary: { id: 'a', title: 'x', user: C } } }; localStorage.removeItem(`pooled.v1.${C}`); set('pooled.v1', s); Own.settleAnalyze(); check('goes to that account', [get(`pooled.v1.${C}`).v, localStorage.getItem('pooled.v1')], [1, null]);
   set('pooled.v1', { v: 1 }); Own.settleAnalyze(); check('without a link it stays', !!localStorage.getItem('pooled.v1'), true); localStorage.removeItem('pooled.v1');
 });
 await step('opened again', async () => {
   await open('#analyze'); await until(() => seen($('#grid'))); check('Ada’s Analyze is there from the start', cell(), 'Guest 2023');
+  set('pooled.convert', { card: 'se', v: { se: { se: '4.44' } } }); await open('#convert'); await until(() => seen($('#cv-old'))); await wait(300); check('Convert opens at its top, where the question is', W.scrollY, 0); localStorage.removeItem('pooled.convert');
   await open('#data'); await until(() => $('.ex-it')); check('still signed in, My Data is there at once', gate(), false);
 });
+check('no errors on the way', broken, []);
 
 frame?.remove(); await tidy(); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
 document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));

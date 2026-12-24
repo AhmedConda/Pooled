@@ -296,7 +296,7 @@ function switchOwner() {
   saveNow(); owner = now; if (!was) Own.bring(owner);
   st = loadSaved(Own.analyzeStore(owner).read()) || freshState(); showState();
   extractor = comparer = null; for (const id of ['extract', 'cp-host']) $(id).replaceWith($(id).cloneNode(false));
-  if (was) grapher?.then(x => x?.clear()); project?.then(x => x?.switched());
+  restartConvert(); if (was) grapher?.then(x => x?.clear()); project?.then(x => x?.switched());
   const open = v => !document.querySelector(`[data-view=${v}]`).hidden;
   if (open('data')) showData(); if (open('compare')) showCompare(); if (open('graph') && !was) showGraph();
 }
@@ -319,8 +319,8 @@ const TABLE_AT = 'data';
 function showGraph(key) {
   const signIn = () => accountKit.needUser(t('Sign in or create a free account to add this to My Data. The figure stays open here.'), () => {});   // then Add is pressed again, and says first which numbers it would replace
   const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
-  grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
-    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(undefined, () => owner), table: { read: () => table(x => x.read()), take: async r => (signedOut() ? signIn() : table(x => x.take(r))) }, words: (...a) => import('./at-risk.js').then(x => x.readWords(...a)),
+  grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js'), import('./own-page.js')]).then(([m, s, o]) => m.initGraph({
+    host: $('gr-host'), t, note: noteLink, toast, copy: copyText, openTable: () => { location.hash = TABLE_AT; }, save: saveFile, store: s.figureStore(undefined, () => owner), own: () => o.ownStore(owner), table: { read: () => table(x => x.read()), take: async r => (signedOut() ? signIn() : table(x => x.take(r))) }, words: (...a) => import('./at-risk.js').then(x => x.readWords(...a)),
   })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   grapher.then(x => x?.show(key));
 }
@@ -359,13 +359,34 @@ function showCompare() {
   })).catch(() => { comparer = null; $('cp-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   comparer.then(x => x?.show());
 }
+let typed = null;   // convert-page.js: are there numbers in what was kept?
 function showConvert(key) {
-  converter ??= import('./convert-page.js').then(m => m.initConvert({
-    host: $('convert'), t, copy: copyText, save: saveFile, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
-    store: { read: () => JSON.parse(localStorage.getItem('pooled.convert')), write: s => localStorage.setItem('pooled.convert', JSON.stringify(s)) },
-  })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
+  const host = $('convert'), store = Own.convertStore(owner);
+  converter ??= import('./convert-page.js').then(m => { typed = m.typed; return m.initConvert({
+    host, store, t, copy: copyText, save: saveFile, note: noteLink, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)),
+  }); }).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   if (key) { const eg = tryCard === key; tryCard = null; converter.then(c => c?.open(key, eg)); }   // #convert/calc/hr opens that calculator
+  offerNumbers(); if (!typed) converter.then(offerNumbers);
 }
+// The calculators start again with what this person typed, in a new element.
+function restartConvert() {
+  converter = null; $('convert').replaceWith($('convert').cloneNode(false)); $('cv-old').hidden = true;
+  if (!document.querySelector('[data-view=convert]').hidden) showConvert(location.hash.split('/')[2]);
+}
+// Numbers typed signed out: whoever signs in says whether they are theirs, as on Analyze (offerWork).
+function offerNumbers() {
+  const s = owner && typed ? Own.convertStore('').read() : null, on = !!s && typed(s) && !Own.left(`${owner}/convert`, JSON.stringify([s.v, s.rows])); $('cv-old').hidden = !on;
+  $('cv-old').innerHTML = on ? askWhose(t('Is this yours? There are numbers in the calculators in this browser that were typed without signing in.'), typed(Own.convertStore(owner).read())) : ''; return s;
+}
+$('cv-old').addEventListener('click', e => {
+  const a = e.target.closest('[data-old]')?.dataset.old, said = $('cv-old').textContent, s = a && offerNumbers(); if (!s) return;
+  if (a === 'no') { Own.leave(`${owner}/convert`, JSON.stringify([s.v, s.rows])); offerNumbers(); return; }
+  if ($('cv-old').textContent !== said) return;   // something was typed since: now it says what would be replaced
+  const id = owner, mine = Own.convertStore(owner), before = mine.read(), back = Own.takeConvert();
+  try { mine.write(s); } catch { back(); return; }
+  restartConvert(); toast(t('Added to your calculators'), { label: t('Undo'), fn: () => { if (owner === id) { mine.write(before || {}); back(); restartConvert(); } } });
+});
+onLang.push(offerNumbers);
 // Once the open page is ready, fetch the code of the other pages, so that going to one does not wait for the network.
 const fetchPages = () => { if (!navigator.connection?.saveData) for (const f of ['convert-page', 'extract-page', 'graph-page', 'compare-page', ...(accountsOn() ? ['project-page'] : [])]) import(`./${f}.js`).catch(() => {}); };
 const whenIdle = () => (window.requestIdleCallback || setTimeout)(fetchPages);
@@ -569,7 +590,10 @@ function workLeft() {
 const clash = (w, types) => types.some(k => works(st, k)) || (w.figure && st.figure.panels.length > 0);
 function offerWork() {
   const w = workLeft(), box = $('an-old'), on = !!w && (w.types.length > 0 || w.figure) && !Own.left(owner, w.text); box.hidden = !on;
-  box.innerHTML = on ? `<p>${esc(t('Is this yours? There is work on Analyze in this browser that was done without signing in.'))}${clash(w, w.types) ? ` ${esc(t('Adding it replaces the work you have here now.'))}` : ''}</p><div class="tools"><button class="btn sm primary" type="button" data-old="yes">${esc(t('Yes, add it to my account'))}</button><button class="btn sm quiet" type="button" data-old="no">${esc(t('Not mine'))}</button></div>` : '';
+  box.innerHTML = on ? askWhose(t('Is this yours? There is work on Analyze in this browser that was done without signing in.'), clash(w, w.types)) : '';
+}
+function askWhose(text, replaces) {
+  return `<p>${esc(text)}${replaces ? ` ${esc(t('Adding it replaces the work you have here now.'))}` : ''}</p><div class="tools"><button class="btn sm primary" type="button" data-old="yes">${esc(t('Yes, add it to my account'))}</button><button class="btn sm quiet" type="button" data-old="no">${esc(t('Not mine'))}</button></div>`;
 }
 // Only the data types with work in them come; the others stay as this account had them.
 function takeWork(w, types) {
@@ -580,6 +604,7 @@ function takeWork(w, types) {
 $('an-old').addEventListener('click', e => {
   const a = e.target.closest('[data-old]')?.dataset.old, w = a && workLeft(); if (!w) return;
   if (a === 'no') { Own.leave(owner, w.text); offerWork(); return; }
+  const said = $('an-old').textContent; offerWork(); if ($('an-old').textContent !== said) return;   // something was typed since: now it says what would be replaced
   const id = owner, undo = takeWork(w, w.types); toast(t('Added to your Analyze page'), { label: t('Undo'), fn: () => { if (owner === id) undo(); } });
 });
 // Someone pressed Save to account and then signed in: the table that was on screen comes with them. false: there is nothing to save, or the account has one already.

@@ -7,10 +7,15 @@ import { svgToCanvas } from './raster.js';
 import { UNITS, unitOf, ratio, write } from './time-unit.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-// Kept by figure; the key '' is the curve drawn without one.
-export const ownStore = (name = 'pooled.own-curve') => {
-  const all = () => { try { return JSON.parse(localStorage.getItem(name)) || {}; } catch { return {}; } };
-  return { get: k => all()[k] || null, put(k, v) { const a = all(); if (v) a[k] = v; else delete a[k]; try { localStorage.setItem(name, JSON.stringify(a)); return true; } catch { return false; } } };
+// Kept by figure; the key '' is the curve drawn without one. uid: the account they belong to. Values typed beside a figure before accounts had
+// their own, or signed out, are found by whoever may open that figure, until they change them.
+export const ownStore = (uid = '', base = 'pooled.own-curve') => {
+  const mine = uid ? `${base}.${uid}` : base, all = n => { try { return JSON.parse(localStorage.getItem(n)) || {}; } catch { return {}; } };
+  const set = (n, k, v) => { const a = all(n); if (v) a[k] = v; else delete a[k]; localStorage.setItem(n, JSON.stringify(a)); };
+  return {
+    get: k => all(mine)[k] || (k && all(base)[k]) || null, clear: () => localStorage.removeItem(mine),
+    put(k, v) { try { set(mine, k, v); if (uid && k && all(base)[k]) set(base, k, null); return true; } catch { return false; } },
+  };
 };
 const none = (n = 2) => ({ t: '', g: Array.from({ length: n }, () => ({ name: '', v: '' })) }), nobody = (n = 2) => Array.from({ length: n }, () => ({ name: '', e: '', c: '' })), blank = n => ({ how: 'points', rows: none(n), who: nobody(n), out: [], unit: '', at: '', match: {} });
 const rowsOK = r => !!r && typeof r.t === 'string' && Array.isArray(r.g) && r.g.length > 0 && r.g.length <= MOST && r.g.every(g => typeof g?.name === 'string' && typeof g.v === 'string');
@@ -37,11 +42,12 @@ const SOURCE = ['Freireich et al., Blood 1963;21:699-716', 'https://doi.org/10.1
 // el: an empty element. key: the figure's key, or ''. study: null when there is no figure, or a function giving { names, colors: chosen for its lines, curves: read off the figure or null, at: the times
 // typed there, unit: of its time axis or '', up, main: its HR, pair }.
 // move({ t, rows }): put numbers at risk into the boxes of the figure's hazard ratio.
+// store: gives the ownStore of whoever is signed in now. What was typed goes to the one who typed it, also when they sign out at once.
 export function initOwn({ el, key, t, save, copy, toast, store, study = null, move = null }) {
   const T = (s, v) => esc(t(s, v)), $ = s => el.querySelector(s), iso = s => `\u2068${s}\u2069`, short = x => String(Number(x.toPrecision(3))), pc = s => (100 * s).toFixed(1);
-  let o = renew(store.get(key)); if (!sound(o)) o = blank(Math.min(MOST, study?.().names.length || 2)); let svg = '', eg = false, table = '', timer = 0;
+  let o = renew(store().get(key)); if (!sound(o)) o = blank(Math.min(MOST, study?.().names.length || 2)); let svg = '', eg = false, table = '', timer = 0;
   const has = o => [...o.who.flatMap(g => [g.e, g.c]), o.rows.t, ...o.rows.g.map(g => g.v)].some(x => x.trim()), groups = () => o.how === 'points' ? o.rows.g : o.who, group = j => S()?.names[j] || t('Group {letter}', { letter: letter(j) });
-  const keep = () => { clearTimeout(timer); timer = setTimeout(flush, 300); }, flush = () => { clearTimeout(timer); if (!timer) return; timer = 0; const ok = store.put(key, has(o) ? o : null), e = $('.own-save'); if (e) e.textContent = ok ? '' : t('This browser could not keep these values. They are gone when you close the page.'); };
+  let to = null; const keep = () => { clearTimeout(timer); to = store(); timer = setTimeout(flush, 300); }, flush = () => { clearTimeout(timer); if (!timer) return; timer = 0; const ok = to.put(key, has(o) ? o : null), e = $('.own-save'); if (e) e.textContent = ok ? '' : t('This browser could not keep these values. They are gone when you close the page.'); };
   const S = () => { const s = study?.(); return s?.curves.some(Boolean) ? s : null; };
 
   // o.unit is a key of time-unit.js. Before there was a choice it was typed by hand, so other words stay as one more choice.
@@ -51,7 +57,7 @@ export function initOwn({ el, key, t, save, copy, toast, store, study = null, mo
   function units(s) { const a = mine(), b = s?.unit || '', turn = UNITS.includes(a) && UNITS.includes(b) && a !== b; return { a, b, turn, k: turn ? ratio(a, b) : 1, unit: b || a }; }
 
   function form() {
-    const alone = !study, [, hint, sample] = HOW[o.how], before = !alone && !has(o) ? renew(store.get('')) : null;
+    const alone = !study, [, hint, sample] = HOW[o.how], before = !alone && !has(o) ? renew(store().get('')) : null;
     el.innerHTML = `<h3>${T(alone ? 'Draw a Kaplan-Meier curve' : 'Compare with your own curve')}</h3><p class="cv-hint own-lead">${T(alone ? 'Type or paste your values to see their curve. To compare it with a study’s curve, open the picture of that figure and read its lines first.' : 'Type or paste your own values. Pooled draws their curve over the one it read from this figure, and shows how far apart they are.')}</p>
       <div class="seg own-how" role="group" aria-label="${T('What do you have?')}">${Object.entries(HOW).map(([k, [l]]) => `<button type="button" data-own="how" data-k="${k}" aria-pressed="${k === o.how}">${T(l)}</button>`).join('')}</div>
       <div class="f own-text"><b class="own-l">${T('Your values')}</b><small class="cv-hint" id="own-h">${T(hint)}</small><div class="own-rows">${o.how === 'points' ? rowBoxes(sample) : whoBoxes(sample)}</div>${groups().length < MOST ? `<div class="own-more"><button class="btn sm" type="button" data-own="more">${T('Add another group')}</button></div>` : ''}<small class="cv-err" id="own-e" role="status"></small><small class="cv-err own-save" role="status"></small></div>
@@ -144,7 +150,7 @@ export function initOwn({ el, key, t, save, copy, toast, store, study = null, mo
   const ACT = {
     how(b) { o.how = b.dataset.k; o.out = []; eg = false; keep(); form(); $(`[data-own="how"][data-k="${o.how}"]`).focus(); },
     example() { o.how = 'patients'; o.who = structuredClone(EXAMPLE); o.came = null; o.out = []; o.unit = 'weeks'; eg = true; keep(); form(); $('[data-own="example"]').focus(); },
-    before() { const x = renew(store.get('')); o = { ...blank(), ...structuredClone(x), match: {} }; keep(); form(); $('#own-t').focus(); },
+    before() { const x = renew(store().get('')); o = { ...blank(), ...structuredClone(x), match: {} }; keep(); form(); $('#own-t').focus(); },
     leave(b) { const x = latest().odd[+b.dataset.i]; o.out.push({ line: x.line, text: x.text, g: x.g, e: x.e }); keep(); update(); }, back(b) { const x = latest().out[+b.dataset.i]; o.out = o.out.filter(y => y.line !== x.line || y.g !== x.g || y.e !== x.e); keep(); update(); },
     more() { groups().push(o.how === 'points' ? { name: '', v: '' } : nobody(1)[0]); keep(); form(); first(groups().length - 1).focus(); },
     less(b) { const j = +b.dataset.j; groups().splice(j, 1); o.out = []; keep(); form(); first(Math.min(j, groups().length - 1)).focus(); },

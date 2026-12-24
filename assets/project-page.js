@@ -114,7 +114,7 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
   }
   // Has another computer saved since?
   async function news(force) {
-    const p = (await table()).read(), l = linkOf(p); if (!l || (!force && Date.now() - looked < EVERY)) return; looked = Date.now();
+    const p = (await table())?.read(), l = p && linkOf(p); if (!l || (!force && Date.now() - looked < EVERY)) return; looked = Date.now();
     try { const r = await (await cloud()).version(p.key); if (!r) { delete all[p.key]; keep(); } else { newer = r.version !== l.version ? { key: p.key } : null; if (l.title !== r.title) { l.title = r.title; keep(); } } } catch { /* offline: ask again later */ }
   }
 

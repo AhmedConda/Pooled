@@ -45,8 +45,8 @@ const PICTURE = /^image\/(png|jpeg|webp|gif|bmp|avif)$/;
 
 // host: the element to fill. t: translate. toast: a short message. openTable(): go to the extraction table. save(name, data, type): download a file.
 // copy(text): put text on the clipboard. store: { list, get, put, remove } keeps the figures. table: { read, take } is the extraction table (both async); take gives false when nothing was added, because someone has to sign in first.
-// own: where the values of someone's own curves are kept (own-page.js). words(canvas, y): the words printed below y (at-risk.js, readWords); without it the numbers at risk are only typed.
-export function initGraph({ host, t, note = () => '', toast, openTable, save, store, table, copy, own = ownStore(), words: ocr = null }) {
+// own: gives where the values of someone's own curves are kept (own-page.js). words(canvas, y): the words printed below y (at-risk.js, readWords); without it the numbers at risk are only typed.
+export function initGraph({ host, t, note = () => '', toast, openTable, save, store, table, copy, own = () => ownStore(), words: ocr = null }) {
   const T = (s, v) => esc(t(s, v)), $ = s => host.querySelector(s);
   let f = null, id = null, image = null, pic = null;   // the open figure, its key in the store, its file, and the picture on a canvas
   let step = 'plot', sel = null, zoom = 1, tried = {}, problem = '', list = [], asking = null, kept = null, sent = false, past = [], timer = 0, unsaved = false, turn = 0, mag = glass(), looked = null, yours = null, alone = false, reading = '', tried1 = null, mend = '', way = null;   // mend: how the line of this group is being corrected, 'points' or 'pen'. way: the places the pen has passed.
@@ -414,7 +414,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     async alone() { alone = true; drawStart(); $('.own #own-t').focus(); },
     example, 'to-axis': () => toStep('axis'), 'to-points': () => toStep('points'), step: b => toStep(b.dataset.step), undo() { if (!past.length) return; f = JSON.parse(past.pop()); lastWhy = ''; later(); side(); results(); marks(); lens(null); $('[data-act="undo"]')?.focus(); },
     open: b => reopen(b.closest('[data-id]').dataset.id), remove(b) { asking = b.closest('[data-id]').dataset.id; drawStart(); $('[data-act="remove-no"]')?.focus(); }, 'remove-no'() { asking = null; drawStart(); },
-    async 'remove-yes'() { const k = asking; asking = null; try { await store.remove(k); own.put(k, null); } catch { problem = 'This figure could not be removed. Try again.'; } await start(); },
+    async 'remove-yes'() { const k = asking; asking = null; try { await store.remove(k); own().put(k, null); } catch { problem = 'This figure could not be removed. Try again.'; } await start(); },
     async back() { await flush(); yours?.flush(); alone = false; f = null; problem = ''; await start(); $('[data-file]')?.focus(); },
     async file() { const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(image); }); save(`${(f.name || 'figure').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'figure'}.pooled.json`, JSON.stringify({ pooledFigure: 1, f, image: data }), 'application/json'); },
     csv: () => save('pooled-graph.csv', `\ufeff${G.toCSV(f, t)}`, 'text/csv'), patients: () => save('pooled-patients.csv', `\ufeff${G.patientsCSV(f, t)}`, 'text/csv'), table: () => openTable(), send,

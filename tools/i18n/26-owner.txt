@@ -54,3 +54,11 @@ ar: أُضيف إلى صفحة التحليل لديك
 en: Your account already has work on Analyze in this browser, so nothing was saved yet.
 tr: Hesabınızın bu tarayıcıdaki Analiz sayfasında zaten bir çalışma var, bu yüzden henüz hiçbir şey kaydedilmedi.
 ar: لدى حسابك عمل بالفعل في صفحة التحليل في هذا المتصفح، لذلك لم يُحفظ شيء بعد.
+
+en: Is this yours? There are numbers in the calculators in this browser that were typed without signing in.
+tr: Bu sizin mi? Bu tarayıcıdaki hesaplayıcılarda giriş yapmadan yazılmış sayılar var.
+ar: هل هذا لك؟ توجد في حاسبات هذا المتصفح أرقام كُتبت دون تسجيل الدخول.
+
+en: Added to your calculators
+tr: Hesaplayıcılarınıza eklendi
+ar: أُضيفت إلى حاسباتك

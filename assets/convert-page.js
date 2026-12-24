@@ -3,6 +3,7 @@
 // tests/convert-page.html drives it with R's test cases. “Many at once” swaps the boxes for a table (many-rows.js).
 import * as C from './convert.js';
 import { initMany, columnsOf, isSetting } from './many-rows.js';
+import { abbreviations, abbrTips } from './abbr.js';
 
 // ---- reading numbers as people type them: 4.2, 4,2, 1,234.5, −3, ٤٫٥
 // null for an empty box, NaN for something that is not a number, 'ambiguous' for 1,234
@@ -389,7 +390,7 @@ const NOTE = { iqr: 'medians', range: 'medians', five: 'medians', se: 'medians',
 // maxRows: how many rows the table for many studies holds.
 export function initConvert({ host, t, copy, runR, store, note = () => '', save: saveFile = () => {}, maxRows }) {
   const T = (s, vars) => esc(t(s, vars && Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, Array.isArray(x) ? t(x[0]) : x]))));
-  const $ = s => host.querySelector(s);
+  const $ = s => host.querySelector(s), { mark, list } = abbreviations(t); abbrTips(host, list);
   let st = {}; try { st = store.read() || {}; } catch { /* nothing saved */ }
   if (!st.v || typeof st.v !== 'object') st.v = {};
   let card = CARDS.find(c => c.id === st.card) || CARDS[0];
@@ -410,7 +411,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '', save:
 
   // ---- drawing
   function boxHTML([k, label, kind, o = {}], raw) {
-    if (kind === 'tick') return `<label class="chk"><input type="checkbox" value="1" data-k="${k}"${raw[k] === '1' ? ' checked' : ''}> ${T(label)}</label>`;
+    if (kind === 'tick') return `<label class="chk"><input type="checkbox" value="1" data-k="${k}"${raw[k] === '1' ? ' checked' : ''}> <span>${T(label)}</span></label>`;
     const id = `cv-${k}`, about = `${o.hint ? `${id}-h ` : ''}${id}-e`;
     let field;
     if (kind === 'select') {
@@ -437,7 +438,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '', save:
     const r = card.many?.get?.(a.r, t) || a.r, out = Object.fromEntries(Object.entries({ ...v, ...r }).filter(([, x]) => isNum(x) || typeof x === 'string').map(([k, x]) => [k, isNum(x) ? show(x) : x]));
     return { state: 'ok', out, notes: ((card.many?.notes || card.notes)?.(a.r, v, raw) || []).map(([kind, text, vars]) => ({ kind, text: T(text, vars), minor: kind === 'info' && (!!vars || text === NO_SKEW) })) };   // minor: only worth saying when it is true of every row
   }
-  const many = initMany({ t, esc, copy, save: saveFile, store: () => save(), max: maxRows, now: () => {
+  const many = initMany({ t, esc, mark, copy, save: saveFile, store: () => save(), max: maxRows, now: () => {
     const raw = rawOf(card), outs = card.many?.out?.(raw) || card.out(raw);
     return { card, raw, rows: listOfRows(), outs, copy: card.many?.out && !card.copy ? outs.map(o => o[0]) : card.copy || outs.map(o => o[0]), settings: allBoxes(card, raw).filter(b => b[2] === 'select' && isSetting(b)), need: card.need?.(raw), about: card.many?.about?.(raw) || [], work: workRow, starting };
   } });
@@ -460,7 +461,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '', save:
       if (!b.legend) return inner;
       return `<fieldset class="cv-set"${b.row === undefined ? '' : ` data-row="${b.row}"`}><legend>${T(b.legend, b.n ? { n: b.n } : undefined)}</legend>${inner}${rows > 2 ? `<button class="btn sm quiet" type="button" data-act="remove" data-j="${b.row}" aria-label="${T('Remove group {n}', { n: b.n })}">${T('Remove')}</button>` : ''}</fieldset>`;
     };
-    $('.cv-main').innerHTML = `<section class="card cv-card" data-id="${card.id}" aria-labelledby="cv-h">
+    $('.cv-main').innerHTML = mark(`<section class="card cv-card" data-id="${card.id}" aria-labelledby="cv-h">
       <div class="card-h"><h2 id="cv-h">${T(card.title)} <span class="cv-to"><i aria-hidden="true"></i>${T(card.to)}</span></h2><div class="tools"><button class="btn sm" type="button" data-act="example">${T('Example')}</button>${st.many ? `<button class="btn sm quiet" type="button" data-mr="undo" data-act="undo">${T('Undo')}</button>` : ''}<button class="btn sm quiet" type="button" data-act="clear">${T('Clear')}</button></div></div>
       <p class="hint">${T(card.lead)}</p>${NOTE[card.id] ? note(NOTE[card.id]) : ''}
       <div class="seg cv-mode" role="group" aria-label="${T('How many to convert')}">${[['one', 'One at a time'], ['many', 'Many at once']].map(([m, label]) => `<button type="button" data-mode="${m}" aria-pressed="${(m === 'many') === !!st.many}">${T(label)}</button>`).join('')}</div>
@@ -469,16 +470,16 @@ export function initConvert({ host, t, copy, runR, store, note = () => '', save:
       ${how.length ? `<div class="cv-row cv-how">${how.map(x => boxHTML(x, raw)).join('')}</div>` : ''}
       ${st.many ? `${boxes.length || how.length ? `<p class="cv-hint">${T('These choices count for every row.')}</p>` : ''}<div class="mr"></div>` : ''}
       <details class="cv-why"${st.why ? ' open' : ''}><summary>${T(how.length ? 'Why this method?' : 'How it is worked out')}</summary><div class="cv-why-t"></div></details>
-      ${st.many ? '' : '<div class="cv-out" aria-live="polite"></div>'}</section>`;
+      ${st.many ? '' : '<div class="cv-out" aria-live="polite"></div>'}</section>`);
     host.querySelectorAll('button[data-card]').forEach(b => { if (b.dataset.card === card.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     $('[data-pick]').value = card.id;
     if (st.many) { many.draw($('.mr')); many.tools(); whyText(raw); } else update();
   }
   function draw() {
-    host.innerHTML = `<div class="cv">
+    host.innerHTML = mark(`<div class="cv">
       <nav class="cv-menu" aria-label="${T('Conversions')}">${GROUPS.map(g => `<p class="tg-h">${T(g)}</p>${CARDS.filter(c => c.group === g).map(c => `<button type="button" data-card="${c.id}"><span>${T(c.title)}</span><small>${T(c.to)}</small></button>`).join('')}`).join('')}</nav>
       <div class="f cv-pick"><label for="cv-pick">${T('What does the paper give?')}</label><select id="cv-pick" data-pick>${GROUPS.map(g => `<optgroup label="${T(g)}">${CARDS.filter(c => c.group === g).map(c => `<option value="${c.id}">${T(c.title)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-      <div class="cv-main"></div></div>`;
+      <div class="cv-main"></div></div>`);
     drawCard();
   }
 
@@ -499,12 +500,12 @@ export function initConvert({ host, t, copy, runR, store, note = () => '', save:
     }
     return { wait: true };
   }
-  const whyText = (raw, r) => { $('.cv-why-t').innerHTML = card.why(raw, r).map(x => `<p>${T(x)}</p>`).join(''); };
+  const whyText = (raw, r) => { $('.cv-why-t').innerHTML = mark(card.why(raw, r).map(x => `<p>${T(x)}</p>`).join('')); };
   function update() {
     if (st.many) return many.update();
     const raw = rawOf(card), v = values(raw), wrong = problems(card, raw, v), a = answer(raw, v, wrong);
     for (const el of host.querySelectorAll('[data-err]')) {
-      const k = el.dataset.err, msg = wrong[k] && done.has(k) ? T(...wrong[k]) : '', box = $(`[data-k="${k}"]`);
+      const k = el.dataset.err, msg = wrong[k] && done.has(k) ? mark(T(...wrong[k])) : '', box = $(`[data-k="${k}"]`);
       if (el.innerHTML !== msg) el.innerHTML = msg;
       if (msg) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
     }
@@ -512,7 +513,7 @@ export function initConvert({ host, t, copy, runR, store, note = () => '', save:
     const cells = card.out(raw, a.r).map(([k, label, plain]) => `<div><dt>${plain ? `<bdi dir="ltr">${esc(label)}</bdi>` : T(label)}</dt><dd data-out="${k}" dir="ltr">${a.r ? show(a.r[k]) : ''}</dd></div>`).join('');
     const say = a.wait ? `<p class="cv-wait">${T(starting ? 'Working in R… The first time takes up to a minute.' : 'Working in R…')}</p>` : a.bad ? `<p class="cv-note warn">${T(a.bad)}</p>${a.retry ? `<button class="btn sm" type="button" data-act="retry">${T('Try again')}</button>` : ''}` : a.r ? '' : `<p class="cv-wait">${T(card.need?.(raw) || 'The result appears here once the boxes are filled in.')}</p>`;
     const notes = () => (card.notes?.(a.r, v, raw) || []).map(([kind, text, vars]) => `<p class="cv-note ${kind}">${T(text, vars)}</p>`).join(''), more = () => card.extra?.(a.r, v, T, raw) || '';   // a card whose answer is a table shows it first
-    const html = `<div class="cv-res${a.r ? '' : ' cv-none'}">${cells ? `<dl>${cells}</dl>` : ''}${a.r ? `<button class="btn sm" type="button" data-act="copy">${T('Copy')}</button>` : ''}</div>${say}${a.r ? (card.text ? more() + notes() : notes() + more()) : ''}`;
+    const html = mark(`<div class="cv-res${a.r ? '' : ' cv-none'}">${cells ? `<dl>${cells}</dl>` : ''}${a.r ? `<button class="btn sm" type="button" data-act="copy">${T('Copy')}</button>` : ''}</div>${say}${a.r ? (card.text ? more() + notes() : notes() + more()) : ''}`);
     if ($('.cv-out').innerHTML !== html) $('.cv-out').innerHTML = html;
     latest = a.r && card.text ? card.text(a.r, raw) : a.r ? (card.copy || card.out(raw, a.r).map(o => o[0])).map(k => a.r[k] ?? v[k]).filter(isNum).map(show).join('\t') : '';
   }

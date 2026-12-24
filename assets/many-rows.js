@@ -156,7 +156,7 @@ const csvCell = v => (/[",;\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
 // el: the element to fill. now: { card, raw, rows, settings, work(cells) } for the calculator that is open. rows is the saved list itself.
 // work gives { state: 'ok' | 'need' | 'bad' | 'wait', bad: { box: message }, text, retry, notes, out }.
-export function initMany({ t, esc, copy, save, store, now, max = MAX }) {
+export function initMany({ t, esc, mark: abbr, copy, save, store, now, max = MAX }) {
   const T = (s, v) => esc(t(s, v)), undo = new Map();
   let el = null, x = null, cols = [], outs = [], state = [], typing = -1, before = null, said = '';
   const $ = s => el.querySelector(s), blank = () => ({ s: '', c: {} }), empty = r => !r.s.trim() && !cols.some(c => (r.c[c.k] ?? '').trim());
@@ -169,10 +169,10 @@ export function initMany({ t, esc, copy, save, store, now, max = MAX }) {
     el = host; x = now(); cols = columnsOf(x.card, x.raw); outs = x.outs; whole(); const eg = example(cols), two = cols.some(c => c.legend);
     const top = []; for (const c of cols) { const l = c.legend ? t(c.legend, c.no ? { n: c.no } : undefined) : ''; if (top.at(-1)?.l === l) top.at(-1).n++; else top.push({ l, n: 1 }); }
     const over = two ? `<tr><td colspan="2"></td>${top.map(g => (g.l ? `<th scope="colgroup" colspan="${g.n}">${esc(g.l)}</th>` : `<td colspan="${g.n}"></td>`)).join('')}<th scope="colgroup" class="mr-r" colspan="${outs.length}">${T('Result')}</th><td colspan="2"></td></tr>` : '';
-    el.innerHTML = `<p class="hint">${T('One row per study. Type the numbers, or copy the cells in Excel, click the first cell here and paste.')}${eg ? ` ${T('A cell can also hold a result as printed, such as {x}.', { x: '\u0001' }).replace('\u0001', `<bdi dir="ltr">${eg}</bdi>`)}` : ''}</p>
+    el.innerHTML = abbr(`<p class="hint">${T('One row per study. Type the numbers, or copy the cells in Excel, click the first cell here and paste.')}${eg ? ` ${T('A cell can also hold a result as printed, such as {x}.', { x: '\u0001' }).replace('\u0001', `<bdi dir="ltr">${eg}</bdi>`)}` : ''}</p>
       <div class="table-wrap mr-wrap"><table class="grid mr-t"><thead>${over}<tr><th scope="col" class="mr-n"><span class="sr">${T('Row')}</span></th><th scope="col">${T('Study')}</th>${cols.map(c => `<th scope="col">${T(c.label)}</th>`).join('')}${outs.map(([, label, sign]) => `<th scope="col" class="mr-r">${sign ? `<bdi dir="ltr">${esc(label)}</bdi>` : T(label)}</th>`).join('')}<th><span class="sr">${T('Check')}</span></th><th><span class="sr">${T('Remove')}</span></th></tr></thead><tbody>${x.rows.map(rowHTML).join('')}</tbody></table></div>
-      <div class="mr-foot"><p class="mr-count" role="status"></p><div class="tools"><button class="btn sm primary" type="button" data-mr="copy">${T('Copy results')}</button><button class="btn sm" type="button" data-mr="csv">${T('Download CSV')}</button><label class="btn sm file">${T('Upload CSV')}<input type="file" accept=".csv,.tsv,.txt,text/csv" data-mr-file></label></div></div>
-      <p class="hint mr-src" hidden></p><div class="mr-said" role="status">${said}</div><div class="mr-notes"></div>`;
+      <div class="mr-foot"><p class="mr-count" role="status"></p><div class="tools"><button class="btn sm primary" type="button" data-mr="copy">${T('Copy results')}</button><button class="btn sm" type="button" data-mr="csv"><span>${T('Download CSV')}</span></button><label class="btn sm file"><span>${T('Upload CSV')}</span><input type="file" accept=".csv,.tsv,.txt,text/csv" data-mr-file></label></div></div>
+      <p class="hint mr-src" hidden></p><div class="mr-said" role="status">${said}</div><div class="mr-notes"></div>`);
     el.oninput = onInput; el.onchange = onChange; el.onkeydown = onKey; el.onclick = onClick; el.onpaste = onPaste;
     el.removeEventListener('focusin', onFocus); el.addEventListener('focusin', onFocus);
     update();
@@ -206,7 +206,7 @@ export function initMany({ t, esc, copy, save, store, now, max = MAX }) {
     const line = n => `<p class="cv-note ${n.kind === 'info' ? 'info' : 'warn'}${n.kind === 'err' ? ' mr-err' : ''}">${n.rows ? `<span class="mr-rows">${T(n.rows.length > 1 ? 'Rows {list}' : 'Row {n}', { list: '\u0001', n: '\u0001' }).replace('\u0001', go(n.rows))}:</span> ` : ''}${n.text}</p>`, rank = { err: 0, warn: 1, info: 2 };
     const busy = state.some(w => w.state === 'wait'), filled = state.filter(w => w.state !== 'empty').length, need = x.need && !ok.length ? `<p class="cv-note warn">${T(x.need)}</p>` : '';
     const html = need + (retry ? `<button class="btn sm" type="button" data-act="retry">${T('Try again')}</button>` : '') + some.sort((a, b) => rank[a.kind] - rank[b.kind]).map(line).join('') + [...(under ? [{ kind: 'info', text: T('A p value typed as “< 0.001” is used as 0.001, which errs on the cautious side.') }] : []), ...all.map(({ kind, text }) => ({ kind, text })).sort((a, b) => rank[a.kind] - rank[b.kind]), ...x.about.map(text => ({ kind: 'info', text: T(text) }))].map(n => (ok.length ? line(n) : '')).join('');
-    if ($('.mr-notes').innerHTML !== html) $('.mr-notes').innerHTML = html;
+    const named = abbr(html); if ($('.mr-notes').innerHTML !== named) $('.mr-notes').innerHTML = named;
     const count = busy ? `${t(x.starting ? 'Working in R… The first time takes up to a minute.' : 'Working in R…')} ` : ''; $('.mr-count').textContent = filled ? count + t('{n} of {m} converted', { n: ok.length, m: filled }) : '';
     for (const b of ['copy', 'csv']) $(`[data-mr="${b}"]`).disabled = !ok.length || busy;
     const eg = isEg(), src = $('.mr-src'); src.hidden = !eg; if (eg) src.innerHTML = eg.source ? T('Example numbers from {source}', { source: '\u0001' }).replace('\u0001', `<a href="${esc(eg.source[1])}" target="_blank" rel="noopener"><bdi>${esc(eg.source[0])}</bdi></a>`) : T('The numbers here are samples, not from a study.');
@@ -234,7 +234,7 @@ export function initMany({ t, esc, copy, save, store, now, max = MAX }) {
     const c = cols.find(c => c.k === k), has = c && groupsOf(cols).get(c.g), got = has && readCell(x.rows[i].c[k], has, x.raw); if (!got) return false;
     if (!(k in got)) x.rows[i].c[k] = ''; Object.assign(x.rows[i].c, got); for (const q in got) { const b = at(i, q); if (b) b.value = got[q]; } if (!(k in got)) at(i, k).value = ''; return true;
   }
-  const say = s => { said = s; const b = $('.mr-said'); if (b) b.innerHTML = s; };
+  const say = s => { said = s; const b = $('.mr-said'); if (b) b.innerHTML = abbr(s); };
   function onFocus(e) { if (e.target.dataset.i !== undefined && 'c' in e.target.dataset) before = snap(); }
   function onInput(e) {
     const { i, c } = e.target.dataset; if (c === undefined || i === undefined) return; const r = x.rows[+i]; if (c) r.c[c] = e.target.value; else r.s = e.target.value;

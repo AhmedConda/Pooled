@@ -204,10 +204,6 @@ en: Empty
 tr: Boş
 ar: فارغة
 
-en: Type it in
-tr: Yazın
-ar: اكتبها
-
 en: Remove this column
 tr: Bu sütunu kaldır
 ar: إزالة هذا العمود
@@ -215,18 +211,6 @@ ar: إزالة هذا العمود
 en: Column removed. Undo brings it back.
 tr: Sütun kaldırıldı. Geri al, sütunu geri getirir.
 ar: أُزيل العمود. يعيده «تراجع».
-
-en: Add a column, such as Funding
-tr: Bir sütun ekleyin, örneğin Finansman
-ar: أضف عمودًا، مثل التمويل
-
-en: Hide empty columns
-tr: Boş sütunları gizle
-ar: إخفاء الأعمدة الفارغة
-
-en: Show empty columns ({n})
-tr: Boş sütunları göster ({n})
-ar: إظهار الأعمدة الفارغة ({n})
 
 en: Country
 tr: Ülke
@@ -277,9 +261,9 @@ en: Add puts a result in your data, with its page and its place in the paper as 
 tr: Ekle, sonucu sayfası ve makaledeki yeriyle birlikte verilerinize yazar. Burada kan basıncındaki değişim eklendi.
 ar: يضع زر «أضف» النتيجة في بياناتك مع صفحتها وموضعها في البحث مصدرًا لها. هنا أُضيف التغير في ضغط الدم.
 
-en: Study details has one row per study, for things such as the country and the design. Type in the boxes, and add, rename or remove columns.
-tr: Çalışma bilgileri tablosunda her çalışma bir satırdır; ülke ve tasarım gibi bilgiler burada durur. Kutulara yazın; sütun ekleyin, yeniden adlandırın veya kaldırın.
-ar: في «تفاصيل الدراسات» صف واحد لكل دراسة، لأمور مثل البلد والتصميم. اكتب في الخانات، وأضف الأعمدة أو أعد تسميتها أو أزلها.
+en: This is the table of one outcome, with the columns of your sheet. Type in the boxes, drag a study by its dots, and rename or remove a column above its name.
+tr: Bu, sayfanızın sütunlarıyla tek bir sonucun tablosudur. Kutulara yazın, bir çalışmayı noktalarından sürükleyin, sütunu adının üstünden yeniden adlandırın veya kaldırın.
+ar: هذا جدول نتيجة واحدة بأعمدة ورقتك. اكتب في الخانات، واسحب الدراسة من نقاطها، وأعد تسمية العمود أو أزله من فوق اسمه.
 
 en: Paste a sheet you already have, or add an outcome and type the numbers yourself.
 tr: Elinizdeki bir tabloyu yapıştırın ya da bir sonlanım ekleyip sayıları kendiniz yazın.

@@ -49,12 +49,11 @@ export function infoIn(p, s, f, outs) {
   const mine = outs.filter(o => o.fields?.includes(f)).map(o => o.id), l = [...new Set(p.rows.filter(r => r.study === s.name && mine.includes(r.outcome)).map(r => r.info?.[f] || '').filter(Boolean))];
   return l.length ? l : [s.info[f]].filter(Boolean);
 }
-export const fieldsOf = (p, outs) => (outs.length && outs.every(o => o.fields) ? p.fields.filter(f => outs.some(o => o.fields.includes(f))) : p.fields);
-// Writes in one row, or for a study in all these outcomes, and takes along the places that said the same.
-export function setInfo(p, s, f, text, outs, row) {
-  const was = row ? row.info?.[f] || '' : infoIn(p, s, f, outs)[0] || '';
-  for (const r of row ? [row] : p.rows.filter(r => r.study === s.name && outs.some(o => o.id === r.outcome && o.fields?.includes(f)))) if (row || (r.info?.[f] || '') === was) (r.info ??= {})[f] = text;
-  if (s && (s.info[f] || '') === was) s.info[f] = text;
+// The columns of these outcomes' sheets, and the details that belong to no sheet of results.
+export const fieldsOf = (p, outs) => (outs.length && outs.every(o => o.fields) ? p.fields.filter(f => outs.some(o => o.fields.includes(f)) || !usedBy(p, f)) : p.fields);
+// Writes in one row, and for the study as a whole when that said the same.
+export function setInfo(p, s, f, text, row) {
+  const was = row.info?.[f] || ''; (row.info ??= {})[f] = text; if (s && (s.info[f] || '') === was) s.info[f] = text;
 }
 const swapKey = (x, from, to) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k === from ? to : k, v]));
 const usedBy = (p, f) => p.outcomes.some(o => o.fields?.includes(f));
@@ -76,15 +75,6 @@ export function dropField(p, f, outs) {
 export function step(list, x, by, among = () => true) {
   const l = list.filter(among), y = l[l.indexOf(x) + by]; if (!y) return;
   list.splice(list.indexOf(x), 1); list.splice(list.indexOf(y) + (by > 0 ? 1 : 0), 0, x);
-}
-// Moves a study past its neighbour among those shown, and in each of these outcomes that has both, its rows past the neighbour's. Other rows keep their order.
-export function stepStudy(p, s, by, shown = p.studies, outs = p.outcomes) {
-  const l = p.studies.filter(x => shown.includes(x)), y = l[l.indexOf(s) + by]; if (!y) return; step(p.studies, s, by, x => shown.includes(x));
-  for (const o of outs) {
-    const l = p.rows.filter(r => r.outcome === o.id), mine = l.filter(r => r.study === s.name), theirs = l.filter(r => r.study === y.name), edge = by < 0 ? theirs[0] : theirs.at(-1);
-    if (!edge || mine.every(r => (l.indexOf(r) - l.indexOf(edge)) * by > 0)) continue;
-    p.rows = p.rows.filter(r => !mine.includes(r)); p.rows.splice(p.rows.indexOf(edge) + (by > 0 ? 1 : 0), 0, ...mine);
-  }
 }
 export const armsOf = (p, o) => { const r = refOf(p, o); return p.arms.filter(a => a !== r); };
 // The arms an outcome shows: those with numbers and those asked for (o.cols), or the first ones while there are none. An arm only other outcomes use stays away.

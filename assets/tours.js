@@ -245,7 +245,7 @@ const CONVERT = {
   extract: {
     title: 'My Data', tool: 'table', at: 'data', source: ASTHMA, steps: [
       { el: part('.ex-list'), wait: part('.ex-list'), do: h => h.part(''), cap: 'Everything you have is in this list. Press an outcome to open its table. All studies and each file show or hide what is under them. Add data puts more in.' },
-      { el: part('.ex-wrap'), wait: part('.ex-wrap'), do: h => h.part('studies'), cap: 'Study details has one row per study, for things such as the country and the design. Type in the boxes, and add, rename or remove columns.' },
+      { el: part('.ex-wrap'), wait: part('.ex-wrap'), do: h => h.part('table'), cap: 'This is the table of one outcome, with the columns of your sheet. Type in the boxes, drag a study by its dots, and rename or remove a column above its name.' },
       { el: part('.ex-src'), wait: part('.ex-src'), do: h => { h.part('table'); sourceForm(true); }, cap: 'Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.' },
       { el: part('.ck-box'), wait: part('.ck-box'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Pooled checks the numbers while you work, for example for an SE entered as an SD. If something looks wrong, it is listed here with the reason.' },
       { el: part('.ex-it.on .ex-do'), wait: part('.ex-it.on .ex-do'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Analyze sends an outcome to the Analyze page. Download gives you a spreadsheet, an R script or a Word report. The dots drag it, and the bin deletes it.' },

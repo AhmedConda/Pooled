@@ -7,7 +7,7 @@
 //   marked in the table (row.use) is taken, else the first.
 //   why: what keeps a row out: 'time' (another row of the study is used), 'convert' (still as the paper prints it), 'missing', 'unread', 'sd0', 'small', 'events' or 'limits'
 // opts: { arm: an arm's name for the reader, t: translate, control: the arm to compare with, subgroup: a study detail, csv: the name of the CSV file the R script reads }
-import { KEYS, same, armOf, filled, refOf, infoOf } from './extract.js';
+import { KEYS, same, armOf, filled, refOf, infoOf, fieldsOf } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { CHECKS, runChecks, rIn } from './checks.js';
 import { change } from './convert.js';
@@ -65,10 +65,10 @@ export function choose(p, id) {
   for (const r of p.rows) if (r.outcome === row.outcome && r.study === row.study) delete r.use;
   row.use = 'yes';
 }
-// Study details that split the studies of an analysis into groups: short, and shared by some.
+// The columns of its sheet, and details of the studies, that split the studies of an analysis into groups: short, and shared by some.
 export function groupings(p, a) {
   const rows = a.rows.filter(r => r.use).map(r => r.row);
-  return p.fields.filter(f => { const v = rows.map(r => plain(infoOf(p, r, f))); const n = new Set(v.filter(Boolean)).size; return n > 1 && n < v.filter(Boolean).length && v.every(x => x.length <= 40); });
+  return fieldsOf(p, [a.outcome]).filter(f => { const v = rows.map(r => plain(infoOf(p, r, f))); const n = new Set(v.filter(Boolean)).size; return n > 1 && n < v.filter(Boolean).length && v.every(x => x.length <= 40); });
 }
 
 // ---- change scores whose r was assumed: the SD again at other values of r

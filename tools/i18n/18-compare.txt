@@ -206,9 +206,65 @@ en: Change
 tr: Değiştir
 ar: تغيير
 
-en: Sheet to compare
-tr: Karşılaştırılacak sayfa
-ar: الورقة المراد مقارنتها
+en: Sheets to compare
+tr: Karşılaştırılacak sayfalar
+ar: الأوراق المراد مقارنتها
+
+en: Outcomes to compare
+tr: Karşılaştırılacak sonuçlar
+ar: النتائج المراد مقارنتها
+
+en: All sheets
+tr: Tüm sayfalar
+ar: كل الأوراق
+
+en: All outcomes
+tr: Tüm sonuçlar
+ar: كل النتائج
+
+en: Hidden in Excel
+tr: Excel’de gizli
+ar: مخفية في Excel
+
+en: Choose at least one sheet.
+tr: En az bir sayfa seçin.
+ar: اختر ورقة واحدة على الأقل.
+
+en: Choose at least one outcome.
+tr: En az bir sonuç seçin.
+ar: اختر نتيجة واحدة على الأقل.
+
+en: Sheet shown below
+tr: Aşağıda gösterilen sayfa
+ar: الورقة المعروضة أدناه
+
+en: Match the sheets
+tr: Sayfaları eşleştirin
+ar: طابِق الأوراق
+
+en: These sheets in {a} have no sheet of the same name in {b}. Choose what each one is there.
+tr: {a} içindeki bu sayfaların {b} içinde aynı adlı bir karşılığı yok. Her birinin oradaki karşılığını seçin.
+ar: هذه الأوراق في {a} ليس لها ورقة بالاسم نفسه في {b}. اختر ما يقابل كلًّا منها هناك.
+
+en: Not in the other file
+tr: Öteki dosyada yok
+ar: غير موجودة في الملف الآخر
+
+en: Sheets in {x} without a match, so not compared and not in the agreed file: {l}
+tr: {x} dosyasında eşi olmayan, bu yüzden karşılaştırılmayan ve üzerinde anlaşılan dosyada bulunmayan sayfalar: {l}
+ar: أوراق في {x} بلا مقابل، لذا لم تُقارَن وليست في الملف المتفق عليه: {l}
+
+en: Pooled finds no results it knows in these sheets, so they are not compared: {l}
+tr: Pooled bu sayfalarda tanıdığı bir sonuç bulamadı; bu yüzden karşılaştırılmadılar: {l}
+ar: لا يجد Pooled في هذه الأوراق نتائج يعرفها، لذا لا تُقارَن: {l}
+
+en: Names to match: {n}
+tr: Eşleştirilecek ad: {n}
+ar: أسماء للمطابقة: {n}
+
+en: To settle: {n}
+tr: Karara bağlanacak: {n}
+ar: بقي للحسم: {n}
 
 en: Formulas in this file without a saved result: {n}. Their cells look empty here. Open the file in Excel, save it, then open it again.
 tr: Bu dosyada sonucu kaydedilmemiş formül sayısı: {n}. Hücreleri burada boş görünür. Dosyayı Excel’de açıp kaydedin, sonra yeniden açın.

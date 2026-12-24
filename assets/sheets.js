@@ -8,8 +8,9 @@
 //   units: { type: 'cell', study, arm: what tells the row apart, key: the column, a, b, is, line, col } for a cell, or
 //     { type: 'row', … } for a row that one sheet has and the other does not. A column that only one has is no difference: it is in only.
 //   lines: the rows to show, [item of a, item of b]. cols: the columns to show, [column of a, column of b].
+// pairBooks(a, b, said) → [[sheet of a, sheet of b]]. bookTable({ book, on }, …) → the sheets of a file as one Pooled table.
 // agreedSheet(a, b, links, choices) → { rows, heads, merges, body, who }, a sheet of its own. differences(r, choices, …) → the list of them, as rows.
-import { same, studyKey } from './extract.js';
+import { same, studyKey, readSheet, merge, empty } from './extract.js';
 import { near, value } from './compare.js';
 import { readNumber } from './convert-page.js';
 
@@ -150,6 +151,26 @@ export function asText(s) {
   const L = layout(s), mine = c => c.id === L.who || c.id === L.year, deep = L.body - L.top > 1, place = c => (mine(c) ? 0 : !deep ? 2 : TIME.test(` ${same(c.name)} `) ? 1 : c.name.includes(' · ') ? 2 : 3), cols = L.cols.map(c => [place(c), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const cell = c => (/[\t\n"]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c), line = l => l.map(cell).join('\t');
   return [...s.rows.slice(L.top, L.body).map(r => line(cols.map(c => r[c.id] || ''))), ...L.items.map(x => line(cols.map(c => x.cells[c.id])))].join('\n');
+}
+// ---- files with several sheets
+// Which sheet goes with which: those a person said, then those of the same name. One on each side needs no name. said: { '0/name of a': name of b },
+// { '1/name of b': name of a }, or '-' for "not in the other file".
+export function pairBooks(a, b, said = {}) {
+  if (a.length === 1 && b.length === 1) return [[a[0], b[0]]]; const out = [], told = (x, y) => said[`0/${x.name}`] === y.name || said[`1/${y.name}`] === x.name, no = (x, y) => said[`0/${x.name}`] === '-' || said[`1/${y.name}`] === '-';
+  for (const fits of [told, (x, y) => !no(x, y) && same(x.name) === same(y.name)]) for (const x of a) if (!out.some(p => p[0] === x)) { const y = b.find(y => !out.some(p => p[1] === y) && fits(x, y)); if (y) out.push([x, y]); }
+  return out.sort((p, q) => a.indexOf(p[0]) - a.indexOf(q[0]));
+}
+const reads = new WeakMap(), readOf = s => { let r = reads.get(s); if (!r) { try { r = readSheet(asText(s)); } catch { r = { kind: null, skipped: [] }; } reads.set(s, r); } return r; };
+// Every sheet with results is read, chosen or not, so that the ids stay the same when another one is chosen. Outcomes are named as on My Data: after
+// their sheet. name: for the outcome of a file with one sheet. → { p, ids: { sheet: its outcomes }, none: chosen sheets with nothing in them Pooled knows, details, skipped }
+export function bookTable({ book, on }, { name, file }) {
+  const out = { p: empty(), ids: {}, none: [], details: false, skipped: [] }, one = book.length === 1;
+  for (const s of book) {
+    const r = readOf(s), mine = on.includes(s.name), many = r.outcomes?.length > 1; if (!r.kind) { if (mine) out.none.push(s.name); continue; } if (r.kind === 'studies') { if (!mine) continue; out.details = true; }
+    const n = out.p.outcomes.length, read = one || r.kind === 'studies' ? r : { ...r, order: r.order || [], outcomes: r.outcomes.map(o => ({ ...o, name: many ? [s.name, o.name].filter(Boolean).join(' · ') : s.name })) };
+    out.p = merge(out.p, read, one ? { name } : { file: r.kind === 'outcomes' ? file : undefined }).p; out.ids[s.name] = out.p.outcomes.slice(n).map(o => o.id); if (mine) out.skipped.push(...r.skipped);
+  }
+  return out;
 }
 // The headings of a sheet in its own order, without the study, the year and the time.
 export const headsOf = s => { const L = layout(s); return L.cols.filter(c => c.id !== L.who && c.id !== L.year && !TIME.test(` ${same(c.name)} `)).map(c => same(c.name)); };

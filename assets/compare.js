@@ -9,8 +9,9 @@
 //     key 'raw': a result still as the paper prints it, with a and b in words. When only one of the two has turned it into numbers, that is
 //     one question, printed or converted, so an agreed cell never holds numbers beside printed ones they did not come from.
 //   others: scales and study details of what both tables have, in the same form. counts: of numbers only.
+// part(p, ids) → the part of a table that is compared: these outcomes, their studies, and what their own sheets say about each study.
 // agreed(a, b, links, choices, { titles, today, t, arm }) → a new table. choices: { unit id: { pick: 'a' | 'b' | 'own' | 'none', v, why } }
-import { KEYS, same as plainName, studyKey, filled, wrong, nextId, empty, refOf } from './extract.js';
+import { KEYS, same as plainName, studyKey, filled, wrong, nextId, empty, refOf, infoIn } from './extract.js';
 import { readNumber } from './convert-page.js';
 import { runChecks } from './checks.js';
 import { waiting, partsOf, rawText, resultText } from './printed.js';
@@ -22,6 +23,14 @@ const RESULT = ['mean', 'sd', 'event'], sameRaw = (x, y) => !!x && !!y && x.type
 // Whether the printed numbers are what is compared, and the words for each side.
 const printed = (ca, cb, kind) => { if (![ca, cb].some(waiting)) return null; const say = c => (c && (waiting(c) || RESULT.some(k => c[k])) ? resultText(c, kind) : ''); return { a: say(ca), b: say(cb), same: [ca, cb].every(waiting) && sameRaw(ca.raw, cb.raw) }; };
 const alike = (a, b) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
+
+// every: also the studies that have rows in other outcomes only.
+export function part(p, ids, every = false) {
+  const outcomes = p.outcomes.filter(o => ids.includes(o.id)), rows = p.rows.filter(r => ids.includes(r.outcome)), has = l => new Set(l.map(r => r.study)), mine = has(rows), any = has(p.rows), said = (l, f) => l.some(o => o.fields?.includes(f));
+  const fields = p.fields.filter(f => said(outcomes, f) || !said(p.outcomes, f)), about = s => Object.fromEntries(fields.map(f => [f, infoIn(p, s, f, outcomes).join('\n')]).filter(x => x[1]));
+  const arms = outcomes.length === p.outcomes.length ? p.arms : p.arms.filter(a => rows.some(r => filled(r.cells[a.id])) || outcomes.some(o => o.ref === a.id));   // an arm only other outcomes have is not asked about
+  return { ...p, arms: arms.length ? arms : p.arms, outcomes, rows, fields, studies: p.studies.filter(s => every || mine.has(s.name) || !any.has(s.name)).map(s => ({ ...s, info: about(s) })) };
+}
 
 // ---- does one name look like the other? Only to decide what to ask.
 function apart(a, b) { let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
@@ -106,6 +115,9 @@ export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) =>
   const m = match(a, b, links), all = new Map([...r.units, ...r.others].map(u => [u.id, u])), get = (...id) => { const u = all.get(JSON.stringify(id)); return u ? value(u, choices[u.id]) : ''; };
   const p = { ...empty(), seq: 0 }, ids = [{}, {}], dated = {}, made = (letter, x, y) => { const id = nextId(p, letter); if (x) ids[0][x.id] = id; if (y) ids[1][y.id] = id; return id; };
   p.outcomes = m.outcomes.map(([x, y]) => { const o = { id: made('o', x, y), name: (x || y).name, kind: (x || y).kind, ...((x || y).sm ? { sm: (x || y).sm } : {}) }; for (const k of ['min', 'max']) { const v = x && y ? get('scale', x.id, y.id, k) : (x || y)[k]; if (v) o[k] = v; } return o; });
+  // An outcome stays under its file, with the columns of its sheet.
+  const fields = fieldsOf(a, b), inA = new Map(fields.map(([x, y]) => [y, x || y])), files = [...new Set(a.outcomes.map(o => o.file).filter(Boolean))], lines = [];
+  m.outcomes.forEach(([x, y], i) => { const o = p.outcomes[i], file = x?.file || (files.length === 1 ? files[0] : y?.file), l = x?.fields || []; if (file) o.file = file; if (x?.fields || y?.fields) o.fields = [...l, ...(y?.fields || []).map(f => f && inA.get(f)).filter(f => !l.includes(f))]; });
   p.arms = m.arms.map(([x, y]) => ({ id: made('a', x, y), name: (x || y).name }));
   m.outcomes.forEach(([x, y], i) => { const ref = x?.ref ? ids[0][x.ref] : y?.ref ? ids[1][y.ref] : null; if (ref) p.outcomes[i].ref = ref; });
 
@@ -128,10 +140,15 @@ export function agreed(a, b, links, choices, { titles, today, t = (s, v = {}) =>
       const kept = !cell.raw && [['a', ca], ['b', cb]].find(([s, c]) => from.has(s) && c?.raw && !waiting(c) && KEYS[o.kind].every(k => equal(c[k] ?? '', cell[k] ?? '', k === 'n' || k === 'event'))); if (kept) cell.raw = { ...kept[1].raw };   // all its numbers are still that table's
       if (!filled(cell)) return; const src = sources(cell, KEYS[o.kind], from, ca, cb); if (notes.length) src.agreed = [src.agreed, ...notes].filter(Boolean).join(' '); if (Object.keys(src).length) cell.src = src; row.cells[arm] = cell;
     });
-    if (Object.keys(row.cells).length) p.rows.push(row);
+    if (Object.keys(row.cells).length) { p.rows.push(row); lines.push([row, sa, sb, x, y]); }
   }
   // What only one table has stays when any of its numbers does, or when it had no numbers to leave out.
-  const fields = fieldsOf(a, b); p.fields = fields.map(([x, y]) => x || y);
+  p.fields = fields.map(([x, y]) => x || y);
+  for (const [row, sa, sb, x, y] of lines) {   // what each row's own sheet says about the study
+    const mine = p.outcomes.find(o => o.id === row.outcome).fields, info = {};
+    for (const [fa, fb] of fields) if (mine?.includes(fa || fb)) { const u = sa && sb && all.get(JSON.stringify(['info', sa.name, sb.name, fa || fb])), c = u && u.is !== 'same' ? choices[u.id] : null, va = x?.info?.[fa] || '', vb = y?.info?.[fb] || '', v = !c ? va || vb : c.pick === 'a' ? va : c.pick === 'b' ? vb : value(u, c); if (v) info[fa || fb] = v; }
+    if (Object.keys(info).length) row.info = info;
+  }
   for (const [sa, sb] of m.studies) {
     const { name } = sa || sb; if (!(sa && sb) && !p.rows.some(x => x.study === name) && r.units.some(u => u.study === name && u.is === (sa ? 'a' : 'b'))) continue;
     const info = {}; for (const [fa, fb] of fields) { const v = sa && sb ? get('info', sa.name, sb.name, fa || fb) : (sa || sb).info[sa ? fa : fb]; if (v) info[fa || fb] = v; } p.studies.push({ name, info });

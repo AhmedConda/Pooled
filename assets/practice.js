@@ -9,7 +9,7 @@ const shelf = () => {   // as figureStore in graph-store.js
 const BAD = 'This page could not load. Check your connection and reload.';
 
 export function initPractice({ box, t, note, toast, copy, save, runR }) {
-  let on = false, turn = 0, done = false, bad = false, tools = [], tab = '', go = () => {};   // tab: what is open in the list of Your data ('' for nothing, 'studies', 'table')
+  let on = false, turn = 0, done = false, bad = false, tools = [], tab = '', go = () => {};   // tab: what is open in the list of My Data ('' for nothing, 'studies', 'table')
   const quiet = () => {}, $ = s => box.querySelector(s);
   const yours = () => toast(t('This is the tour’s own copy. Close the tour to work on your table.'));
 

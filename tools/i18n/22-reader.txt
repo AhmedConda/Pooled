@@ -167,10 +167,10 @@ en: Something else
 tr: Başka bir şey
 ar: شيء آخر
 
-# Your data
-en: Your data
-tr: Verileriniz
-ar: بياناتك
+# My Data
+en: My Data
+tr: Verilerim
+ar: بياناتي
 
 en: All outcomes and study details
 tr: Tüm sonlanımlar ve çalışma bilgileri

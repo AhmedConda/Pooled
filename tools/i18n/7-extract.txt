@@ -128,18 +128,6 @@ en: {k} of {n}
 tr: {k} / {n}
 ar: {k} من {n}
 
-en: Move up
-tr: Yukarı taşı
-ar: نقل إلى الأعلى
-
-en: Move down
-tr: Aşağı taşı
-ar: نقل إلى الأسفل
-
-en: Move or delete
-tr: Taşı veya sil
-ar: نقل أو حذف
-
 en: Remove this row
 tr: Bu satırı kaldır
 ar: أزل هذا الصف
@@ -187,10 +175,6 @@ ar: احذف هذه الدراسة
 en: Row removed. Undo brings it back.
 tr: Satır kaldırıldı. Geri al ile geri getirebilirsiniz.
 ar: أُزيل الصف. يمكنك استعادته بالتراجع.
-
-en: Arm removed from every outcome. Undo brings it back.
-tr: Kol tüm sonlanımlardan kaldırıldı. Geri al ile geri getirebilirsiniz.
-ar: أُزيل الذراع من كل النتائج. يمكنك استعادته بالتراجع.
 
 en: Outcome deleted. Undo brings it back.
 tr: Sonlanım silindi. Geri al ile geri getirebilirsiniz.
@@ -349,6 +333,82 @@ en: Everything you have is in this list. Press a name to open it, and press it a
 tr: Elinizdeki her şey bu listededir. Açmak için bir ada, kapatmak için yeniden aynı ada basın. Yeni veri eklemenin yolları Veri ekle menüsündedir.
 ar: كل ما لديك موجود في هذه القائمة. اضغط على اسم لفتحه، واضغط عليه مرة أخرى لإغلاقه. وفي قائمة «أضف بيانات» طرق إضافة المزيد.
 
-en: Analyze sends an outcome to the Analyze page. Download gives you a spreadsheet, an R script or a Word report. The arrows move it, and the bin deletes it.
-tr: Analiz, sonlanımı Analiz sayfasına gönderir. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız. Oklar onu taşır, çöp kutusu siler.
-ar: زر «التحليل» ينقل النتيجة إلى صفحة التحليل، وزر «تنزيل» يمنحك جدول بيانات أو نص R أو تقريرًا بصيغة Word. السهمان يغيّران مكانها، وسلة المهملات تحذفها.
+en: Analyze sends an outcome to the Analyze page. Download gives you a spreadsheet, an R script or a Word report. The dots drag it, and the bin deletes it.
+tr: Analiz, sonlanımı Analiz sayfasına gönderir. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız. Noktalardan tutup sürükleyin, çöp kutusuyla silin.
+ar: زر «التحليل» ينقل النتيجة إلى صفحة التحليل، وزر «تنزيل» يمنحك جدول بيانات أو نص R أو تقريرًا بصيغة Word. اسحبها من النقاط، واحذفها بسلة المهملات.
+
+en: Each sheet becomes an outcome under this file.
+tr: Her sayfa, bu dosyanın altında bir sonlanım olur.
+ar: تصبح كل ورقة نتيجةً تحت هذا الملف.
+
+en: A file with this name is already here, so its numbers are updated.
+tr: Bu adda bir dosya zaten var; bu yüzden onun sayıları güncellenir.
+ar: يوجد ملف بهذا الاسم بالفعل، لذلك ستُحدَّث أرقامه.
+
+en: No table found in this sheet.
+tr: Bu sayfada tablo bulunamadı.
+ar: لم يُعثر على جدول في هذه الورقة.
+
+en: Move {name}
+tr: Taşı: {name}
+ar: نقل {name}
+
+en: Drag to move, or use the arrow keys
+tr: Taşımak için sürükleyin ya da ok tuşlarını kullanın
+ar: اسحب للنقل، أو استخدم مفاتيح الأسهم
+
+en: Column name
+tr: Sütun adı
+ar: اسم العمود
+
+en: Add a column
+tr: Sütun ekle
+ar: أضف عمودًا
+
+en: New column
+tr: Yeni sütun
+ar: عمود جديد
+
+en: Show the time points
+tr: Zaman noktalarını göster
+ar: إظهار النقاط الزمنية
+
+en: Hide the time points
+tr: Zaman noktalarını gizle
+ar: إخفاء النقاط الزمنية
+
+en: Show the sources
+tr: Kaynakları göster
+ar: إظهار المصادر
+
+en: Hide the sources
+tr: Kaynakları gizle
+ar: إخفاء المصادر
+
+en: Another column already has this name.
+tr: Bu adda başka bir sütun zaten var.
+ar: يوجد عمود آخر بهذا الاسم.
+
+en: Other outcomes
+tr: Diğer sonlanımlar
+ar: نتائج أخرى
+
+en: 1 file
+tr: 1 dosya
+ar: ملف واحد
+
+en: {n} files
+tr: {n} dosya
+ar: عدد الملفات: {n}
+
+en: Delete this file
+tr: Bu dosyayı sil
+ar: حذف هذا الملف
+
+en: File deleted, with its outcomes. Undo brings it back.
+tr: Dosya, sonlanımlarıyla birlikte silindi. Geri al ile geri getirebilirsiniz.
+ar: حُذف الملف مع نتائجه. يمكنك استعادته بالتراجع.
+
+en: The sheets differ here, so look in the table of each outcome:
+tr: Sayfalar burada farklı bilgi veriyor; her sonlanımın kendi tablosuna bakın:
+ar: تختلف الأوراق هنا، لذا انظر في جدول كل نتيجة:

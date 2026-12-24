@@ -42,7 +42,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/abbr.js` | The full names of the abbreviations on the Convert page, shown on pointing, on a tap or with the Tab key. A new abbreviation goes in its list and in `tools/i18n/24-abbr.txt`. |
 | `assets/many-rows.js` | *Many at once* on the Convert calculators: the table with one study per row, and the reader that matches a pasted table's columns to it. `MAX` is the number of rows it holds. |
 | `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
-| `assets/extract-page.js` | The *Your data* page (`#data`): one table of studies, their details and their results (the old *Extraction table* and *Study details* tabs of Convert). Saved in the browser as `pooled.extract`. |
+| `assets/extract-page.js` | The *My Data* page (`#data`): one table of studies, their details and their results (the old *Extraction table* and *Study details* tabs of Convert). Saved in the browser as `pooled.extract`. |
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
 | `assets/checks.js` | The ten checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
 | `assets/export.js` | Turns the extraction table into analyses, and those into the CSV, the Excel file (written here, no library), the R script and rows for Analyze. |
@@ -145,8 +145,8 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Reading a paper (PDF Reader), off the site for now
 
-- **Off the site since December 2026,** because text copied or read from papers comes with too many errors. `#pdf` and the older links now open *Your data*. The `pdf-*.js` files, `reader-page.js` and their tests stay, so the page can come back: revert the commit “Take the PDF Reader off the site”. Papers people had opened are still in their own browser (`pooled-papers`). The rest of this section says how it works when it is on.
-- **The PDF Reader page (`#pdf`):** open a paper and Pooled lists every result it finds in the tables and in the sentences. *Not in a table* marks a result that only a sentence gives. *Add* puts it in *Your data* with its page and its words.
+- **Off the site since December 2026,** because text copied or read from papers comes with too many errors. `#pdf` and the older links now open *My Data*. The `pdf-*.js` files, `reader-page.js` and their tests stay, so the page can come back: revert the commit “Take the PDF Reader off the site”. Papers people had opened are still in their own browser (`pooled-papers`). The rest of this section says how it works when it is on.
+- **The PDF Reader page (`#pdf`):** open a paper and Pooled lists every result it finds in the tables and in the sentences. *Not in a table* marks a result that only a sentence gives. *Add* puts it in *My Data* with its page and its words.
 - **One click or a question:** *Add* works at once only when the groups, the numbers and n are all printed. Otherwise a short form shows what is open and how a number was worked out (a median, a CI, a percentage).
 - **As printed, or converted:** a median, SE, CI or percentage goes in as the paper prints it, in `raw` of its cell (`printed.js`), with no mean and SD. *Convert* turns one result or all of them into a mean and SD (or events) with the calculator's formulas, and keeps the printed numbers, so there is a way back. The switch *Convert into mean and SD automatically* does it on adding; it is off at first and kept in this browser (`pooled.convert-auto`).
 - **What is not converted stays out of the analysis,** and Pooled says so beside a button that converts it. The downloads have the printed numbers under `as_printed`, the report lists them, and Extraction Comparison treats a printed and a converted result as one difference to settle.
@@ -154,7 +154,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **A cell that goes on in the next line** is put back together by its open bracket (`grow` in `pdf-table.js`). A result with a part still missing is refused (`cut`), and its row is never added with one click. Every question about a number in brackets ends with *Something else*.
 - **IQR, SD or SE?** The row and the notes under the table decide; when they are silent, what the paper's text says of its numbers (`saidOfNumbers`), if that leaves one reading. The form shows that sentence.
 - **How often it is right** (December 2026, against the publisher's own XML of open-access papers): 96% of table cells in the 14 trials it was built on, 81% in 52 papers it had not seen.
-- **By hand:** choose a cell in *Your data*, then click the number in the paper. It goes in with its page, table and row as the source, and the next empty cell is chosen. *Show in the paper* in a source goes back to the number.
+- **By hand:** choose a cell in *My Data*, then click the number in the paper. It goes in with its page, table and row as the source, and the next empty cell is chosen. *Show in the paper* in a source goes back to the number.
 - **Whole results:** select words such as *4 (IQR 2–6)* and Pooled reads them with the same reader as pasted text.
 - **Where the marks are:** in `marks` of the extraction table, not in the sources, so older versions of the page can still open the table. A mark counts only while the cell holds the number that was clicked.
 - **Limits:** scanned pages have no text to click. The PDF never leaves the browser.
@@ -192,12 +192,15 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **Limits, for every plan:** 50 projects, 4 MB for each table, 100 figures in a project, 5 MB a picture, 50 MB and 500 pictures for each person. They are in `supabase/projects.sql`; the page's own copies are in `LIMITS` and the messages in `project-page.js`.
 - **Pictures** are named by their SHA-256, so an unchanged one is sent once. Deleting a project removes the ones no other project uses, once Undo is no longer offered; any left over go the next time the list is opened, once they are a day old. Deleting an account removes them all first, through the Storage API, and stops if any is left: `delete_my_account()` cannot remove them.
 
-## Your data
+## My Data
 
-- **The list:** a line for everything and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
+- **Where it is:** in the account menu at the top, for everyone. Without an account the menu has *Sign in or create an account* and *My Data*; the footer links to it too.
+- **The list:** a line for everything, one for each Excel file, and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
+- **Excel files:** the file is a line, and each of its sheets is an outcome under it, named after the sheet (`file` on the outcome). Outcomes pasted or typed here have no `file`; beside files they stand under *Other outcomes*. The same name in two files is two outcomes.
+- **Columns:** a table shows the columns its sheet had, in that order (`fields` on the outcome), and only the arms that hold numbers (`armsShown` in `extract.js`). *Columns* under the table adds one, and shows or hides the time points and the sources (`cols` on the outcome). The pencil renames a column and the cross removes it, in that sheet only. When two sheets say different things about a study, the row keeps its own words (`info` on the row, `setInfo`), and the table of the whole file leaves that column out and says so.
 - **Analyze** on a line sends that outcome. When there is a choice to make first (a comparison, or which row of a study counts), the line opens at the choice instead, and Analyze is pressed again.
 - **Download** on an outcome's line holds that outcome only (`only` in `extract.js`), in files named after it; its R script reads its own CSV. On the first line it holds the whole table.
-- **Arrows and the bin:** on an outcome's line they move or delete that outcome; at the end of a table row they do the same for the row, and under *All outcomes and study details* for the study. Moving a study there also moves its rows past its neighbour's in every outcome that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
+- **The dots and the bin:** drag a file, an outcome, a row or a study by its dots, or focus the dots and use the arrow keys (`moveBy` in `extract-page.js`). A drag only shifts what is seen; the table changes once, when it is let go. Moving a study in a table of several outcomes also moves its rows past its neighbour's in every outcome shown that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
 
 ## Pasting into the extraction table
 

@@ -39,7 +39,7 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
       g.rows.slice(0, SEE).map(r => `<tr>${r.map((v, i) => (i ? `<td>${cell(v)}</td>` : `<th scope="row" class="cp-first">${v ? cell(v) : T('No study name')}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>${n > SEE ? `<p class="hint">${T('The first {k} of {n} rows are shown.', { k: SEE, n })}</p>` : ''}`;
   }
   // A Pooled table can hold only the names of the studies, before anyone has typed a result.
-  const bareNote = s => (s.table && !sizeOf(s.table).numbers ? `<p class="cv-note warn">${T('This table has no results yet, only its studies. Add results to it, or choose another table.')} <a href="#${home}">${T('Open your data')}</a></p>` : '');
+  const bareNote = s => (s.table && !sizeOf(s.table).numbers ? `<p class="cv-note warn">${T('This table has no results yet, only its studies. Add results to it, or choose another table.')} <a href="#${home}">${T('Open My Data')}</a></p>` : '');
   // Two sheets are shown as one table further down, so there each one is folded away.
   const seeHTML = i => { const s = st.sides[i], open = see[i] ?? !sheets(); return `<details class="cv-why cp-look" data-look${open ? ' open' : ''}><summary>${T('The table')}</summary>${rowsHTML({ ...s, title: title(i) })}</details>`; };
 

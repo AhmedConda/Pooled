@@ -32,26 +32,79 @@ export const studyKey = s => [same(s), ...(tidy(s).match(/[*#†‡§¶^~]/g) ||
 export const findStudy = (p, name) => p.studies.find(s => studyKey(s.name) === studyKey(name));
 export const filled = c => !!c && (NUMS.some(k => c[k]) || !!c.raw);
 // Two outcomes may share a name when they hold different things.
-export const outcomeLike = (p, { name, kind, sm }, not) => p.outcomes.find(x => x !== not && x.kind === kind && x.sm === sm && same(x.name) === same(name));
+// When the one asked about says which file it is from, only that file counts: { file: undefined } is what was typed or pasted here.
+export const outcomeLike = (p, q, not) => p.outcomes.find(x => x !== not && x.kind === q.kind && x.sm === q.sm && same(x.name) === same(q.name) && (!('file' in q) || x.file === q.file));
 // The arm a ratio compares with, or null, and the arms an outcome has numbers for.
 export const refOf = (p, o) => (o?.kind === 'ratio' && p.arms.length > 1 && p.arms.find(a => a.id === o.ref)) || null;
-// The table with one outcome only: its rows, and the studies in them.
-export function only(p, id) { const rows = p.rows.filter(r => r.outcome === id), names = new Set(rows.map(r => r.study)); return { ...p, outcomes: p.outcomes.filter(o => o.id === id), rows, studies: p.studies.filter(s => names.has(s.name)) }; }
+// The table with these outcomes only: their rows, the studies in them and, when they came from a sheet, the columns of that sheet.
+export function only(p, ids) {
+  const outcomes = p.outcomes.filter(o => ids.includes(o.id)), rows = p.rows.filter(r => ids.includes(r.outcome)), names = new Set(rows.map(r => r.study)), fields = fieldsOf(p, outcomes);
+  return { ...p, outcomes, rows, fields, studies: p.studies.filter(s => names.has(s.name)).map(s => ({ ...s, info: Object.fromEntries(fields.map(f => [f, infoIn(p, s, f, outcomes).join('\n')]).filter(x => x[1])) })) };
+}
+// ---- the other columns of a sheet, such as age. o.fields: their names in the order of the sheet, with '' where the numbers are. row.info: what a row
+// says in them. Two sheets may say different things about one study, so each keeps its own; study.info is for the study as a whole.
+export const infoOf = (p, row, f) => (p.outcomes.find(o => o.id === row.outcome)?.fields?.includes(f) ? row.info?.[f] || '' : p.studies.find(s => s.name === row.study)?.info[f] || '');
+// What these outcomes say about a study: one text, or more when their sheets differ.
+export function infoIn(p, s, f, outs) {
+  const mine = outs.filter(o => o.fields?.includes(f)).map(o => o.id), l = [...new Set(p.rows.filter(r => r.study === s.name && mine.includes(r.outcome)).map(r => r.info?.[f] || '').filter(Boolean))];
+  return l.length ? l : [s.info[f]].filter(Boolean);
+}
+export const fieldsOf = (p, outs) => (outs.length && outs.every(o => o.fields) ? p.fields.filter(f => outs.some(o => o.fields.includes(f))) : p.fields);
+// Writes in one row, or for a study in all these outcomes, and takes along the places that said the same.
+export function setInfo(p, s, f, text, outs, row) {
+  const was = row ? row.info?.[f] || '' : infoIn(p, s, f, outs)[0] || '';
+  for (const r of row ? [row] : p.rows.filter(r => r.study === s.name && outs.some(o => o.id === r.outcome && o.fields?.includes(f)))) if (row || (r.info?.[f] || '') === was) (r.info ??= {})[f] = text;
+  if (s && (s.info[f] || '') === was) s.info[f] = text;
+}
+const swapKey = (x, from, to) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k === from ? to : k, v]));
+const usedBy = (p, f) => p.outcomes.some(o => o.fields?.includes(f));
+// Renames a column in these outcomes, and for the studies as a whole when no other outcome has it. false: the name is taken.
+export function renameField(p, from, to, outs) {
+  const taken = l => l.some(f => f && f !== from && same(f) === same(to)), all = outs.length === p.outcomes.length; if (outs.some(o => taken(o.fields || [])) || (all && taken(p.fields))) return false;
+  for (const o of outs) if (o.fields) { o.fields = o.fields.map(f => (f === from ? to : f)); for (const r of p.rows) if (r.outcome === o.id && r.info) r.info = swapKey(r.info, from, to); }
+  const keep = !all && usedBy(p, from), hit = p.fields.find(f => f !== from && same(f) === same(to)), i = p.fields.indexOf(from);
+  if (hit) for (const o of outs) if (o.fields) { o.fields = o.fields.map(f => (f === to ? hit : f)); for (const r of p.rows) if (r.outcome === o.id && r.info) r.info = swapKey(r.info, to, hit); }
+  if (!hit) p.fields.splice(i, keep ? 0 : 1, to); else if (!keep) p.fields.splice(i, 1);
+  for (const s of p.studies) if (from in s.info) { if (!hit && !keep) s.info = swapKey(s.info, from, to); else { s.info[hit || to] ||= s.info[from]; if (!keep) delete s.info[from]; } }
+  return true;
+}
+export function dropField(p, f, outs) {
+  for (const o of outs) if (o.fields) { o.fields = o.fields.filter(x => x !== f); for (const r of p.rows) if (r.outcome === o.id && r.info) delete r.info[f]; }
+  if (outs.length < p.outcomes.length && usedBy(p, f)) return; p.fields = p.fields.filter(x => x !== f); for (const s of p.studies) delete s.info[f];
+}
 // Moves x one place up (by = -1) or down (1) among the items of the list that pass "among".
 export function step(list, x, by, among = () => true) {
   const l = list.filter(among), y = l[l.indexOf(x) + by]; if (!y) return;
   list.splice(list.indexOf(x), 1); list.splice(list.indexOf(y) + (by > 0 ? 1 : 0), 0, x);
 }
-// Moves a study past its neighbour, and in each outcome that has both, its rows past the neighbour's. Other rows keep their order.
-export function stepStudy(p, s, by) {
-  const y = p.studies[p.studies.indexOf(s) + by]; if (!y) return; step(p.studies, s, by);
-  for (const o of p.outcomes) {
+// Moves a study past its neighbour among those shown, and in each of these outcomes that has both, its rows past the neighbour's. Other rows keep their order.
+export function stepStudy(p, s, by, shown = p.studies, outs = p.outcomes) {
+  const l = p.studies.filter(x => shown.includes(x)), y = l[l.indexOf(s) + by]; if (!y) return; step(p.studies, s, by, x => shown.includes(x));
+  for (const o of outs) {
     const l = p.rows.filter(r => r.outcome === o.id), mine = l.filter(r => r.study === s.name), theirs = l.filter(r => r.study === y.name), edge = by < 0 ? theirs[0] : theirs.at(-1);
     if (!edge || mine.every(r => (l.indexOf(r) - l.indexOf(edge)) * by > 0)) continue;
     p.rows = p.rows.filter(r => !mine.includes(r)); p.rows.splice(p.rows.indexOf(edge) + (by > 0 ? 1 : 0), 0, ...mine);
   }
 }
 export const armsOf = (p, o) => { const r = refOf(p, o); return p.arms.filter(a => a !== r); };
+// The arms an outcome shows: those with numbers and those asked for (o.cols), or the first ones while there are none. An arm only other outcomes use stays away.
+export function armsShown(p, o) {
+  const l = armsOf(p, o), out = l.filter(a => o.cols?.[a.id] || p.rows.some(r => r.outcome === o.id && filled(r.cells[a.id]))); return out.length ? out : l.slice(0, o.kind === 'ratio' ? 1 : 2);
+}
+// The numbers of one arm of a row become those of another, with the places they were taken from.
+function moveCell(p, r, from, to) {
+  if (!r.cells[from]) return; r.cells[to] = r.cells[from]; delete r.cells[from];
+  for (const l of [p.marks, p.dated]) for (const k of Object.keys(l || {})) if (k === `${r.id}/${from}` || k.startsWith(`${r.id}/${from}/`)) { l[k.replace(`${r.id}/${from}`, `${r.id}/${to}`)] = l[k]; delete l[k]; }
+}
+// Renames an arm in the outcomes of one file. Another file that shares the arm keeps its name. false: the name is taken.
+export function renameArm(p, id, name, file) {
+  const outs = p.outcomes.filter(o => o.file === file).map(o => o.id), uses = (a, mine) => p.rows.some(r => outs.includes(r.outcome) === mine && filled(r.cells[a])), a = p.arms.find(x => x.id === id), hit = p.arms.find(x => x !== a && same(x.name) === same(name));
+  if (hit && (uses(hit.id, true) || p.outcomes.some(o => outs.includes(o.id) && o.ref === hit.id))) return false;
+  if (!hit && !uses(id, false)) { a.name = name; return true; }
+  const to = hit?.id || nextId(p, 'a'); if (!hit) p.arms.splice(p.arms.indexOf(a), 0, { id: to, name });
+  for (const r of p.rows) if (outs.includes(r.outcome)) { delete r.cells[to]; moveCell(p, r, id, to); }
+  for (const o of p.outcomes) if (outs.includes(o.id)) { if (o.ref === id) o.ref = to; if (o.cols && id in o.cols) o.cols = swapKey(o.cols, id, to); } return true;
+}
 const firstRef = p => (p.arms.length > 1 ? (p.arms.find(a => armOf(a.name) === 1) || p.arms[1]).id : undefined);
 export function newOutcome(p, { name, kind, sm }) { const o = { id: nextId(p, 'o'), name, kind, ...(kind === 'ratio' ? { sm, ...(firstRef(p) ? { ref: firstRef(p) } : {}) } : {}) }; p.outcomes.push(o); return o; }
 // Another arm to compare with. With two arms the numbers stay as typed and are read the other way round. With more, what they
@@ -59,10 +112,7 @@ export function newOutcome(p, { name, kind, sm }) { const o = { id: nextId(p, 'o
 export function canCompare(p, o, id) { const has = a => p.rows.some(r => r.outcome === o.id && filled(r.cells[a.id])), old = refOf(p, o); return old?.id === id || (old && p.arms.length === 2) || !(old ? p.arms.some(has) : has({ id })); }
 export function compareWith(p, o, id) {
   if (!canCompare(p, o, id)) return false; const old = refOf(p, o); o.ref = id; if (!old || old.id === id) return true;
-  for (const r of p.rows) if (r.outcome === o.id && r.cells[id]) {
-    r.cells[old.id] = r.cells[id]; delete r.cells[id];
-    for (const l of [p.marks, p.dated]) for (const k of Object.keys(l || {})) if (k === `${r.id}/${id}` || k.startsWith(`${r.id}/${id}/`)) { l[k.replace(`${r.id}/${id}`, `${r.id}/${old.id}`)] = l[k]; delete l[k]; }
-  }
+  for (const r of p.rows) if (r.outcome === o.id) moveCell(p, r, id, old.id);
   return true;
 }
 // Once a number is changed, how the old one was worked out no longer holds.
@@ -155,9 +205,11 @@ export function readSheet(text, as) {
     for (const g of groups) Object.assign(g, three ? { outcome: g.above, arm: armOf(g.label), armName: armOf(g.label) === null || PLACEBO.includes(same(g.label)) ? g.label : null } : splitArm(g.label) || { arm: null });
     if (three) for (const o of new Set(groups.map(g => g.outcome))) { const l = groups.filter(g => g.outcome === o); if (l.some(g => g.arm === null) || new Set(l.map(g => g.arm)).size < l.length) l.forEach((g, i) => { g.arm = i; }); }
     const open = g => g.arm === null;
+    const known = new Map();   // an arm keeps its place in every outcome, and a third one gets a place of its own
     for (const g of groups.filter(open)) {   // "Nausea metoclopramide" next to "Nausea placebo"
       const mate = groups.find(x => !open(x) && x.outcome && x.kind === g.kind && same(g.label).startsWith(`${same(x.outcome)} `));
-      if (mate) Object.assign(g, { outcome: mate.outcome, arm: 0, armName: unlink(g.label.slice(mate.outcome.length)) });
+      if (!mate) continue; const armName = unlink(g.label.slice(mate.outcome.length)).replace(/^for (?=.)/i, ''), taken = groups.filter(x => !open(x) && x.kind === g.kind && same(x.outcome) === same(mate.outcome)).map(x => x.arm);
+      let arm = known.get(same(armName)) ?? 0; while (taken.includes(arm)) arm++; known.set(same(armName), arm); Object.assign(g, { outcome: mate.outcome, arm, armName });
     }
     for (let i = 0; i < groups.length; i++) {   // or arms told apart only by the words that differ
       if (!open(groups[i])) continue;
@@ -190,15 +242,16 @@ export function readSheet(text, as) {
       if (v(who)) cur = tidy(`${v(who)} ${v(year)}`);
       if (!cur) { if (r.some(Boolean)) skipped.add(r.filter(Boolean).slice(0, 3).join(' · ')); continue; }
       let st = studies.find(s => studyKey(s.name) === studyKey(cur)); if (!st) studies.push(st = { name: cur, info: {} });
-      const time = tidy(when.map(v).filter(Boolean).join(' · '));
+      const time = tidy(when.map(v).filter(Boolean).join(' · ')), info = {}; for (const c of other) if (v(c)) { const f = tidy(heads(c)) || 'Notes'; info[f] = info[f] ? `${info[f]}\n${v(c)}` : v(c); }
       outcomes.forEach((o, i) => {
         const cells = []; for (const g of every) if (g.o === i) { const c = {}; for (const k of KEYS[o.kind]) if (v(g.keys[k])) c[k] = v(g.keys[k]); cells[g.arm] = c; }
-        if (cells.some(filled)) rows.push({ study: st.name, time, outcome: i, cells: Array.from(cells, c => c || {}) });
+        if (cells.some(filled)) rows.push({ study: st.name, time, outcome: i, cells: Array.from(cells, c => c || {}), ...(Object.keys(info).length ? { info } : {}) });
       });
       for (const c of other) if (v(c)) { const f = tidy(heads(c)) || 'Notes', text = time ? `${time}: ${v(c)}` : v(c); if (!fields.includes(f)) fields.push(f); st.info[f] = st.info[f] ? `${st.info[f]}\n${text}` : text; }
     }
-    return { kind: 'outcomes', outcomes, rows, arms: Array.from(arms, a => a || null), studies, fields, skipped: [...skipped] };
+    return { kind: 'outcomes', outcomes, rows, arms: Array.from(arms, a => a || null), studies, fields, ...orderOf(fields, other.filter(c => c < first).map(c => tidy(heads(c)) || 'Notes')), skipped: [...skipped] };
   }
+  function orderOf(fields, before) { return fields.length ? { order: [...fields.filter(f => before.includes(f)), '', ...fields.filter(f => !before.includes(f))] } : {}; }
   // One row for each arm: a column names the arm, and some study has two of them.
   function armColumn(groups) {
     if (groups.some(g => g.above || splitArm(g.label))) return null; const heads = c => same(Array.from({ length: sub + 1 }, (_, r) => at(r, c)).filter(Boolean).join(' ')), mine = groups.flatMap(g => g.cols), rest = cols.filter(c => !mine.includes(c));
@@ -237,9 +290,9 @@ export function readSheet(text, as) {
     for (const st of studies) {
       if (!few) note(st, 'Arms', st.arms.map(n => `${arms[placeOf(st, n)]}: ${n}`).join('\n'));
       for (const c of other) { const l = lines.filter(x => x.st === st && x.r[c]); if (l.length) note(st, label(c) || 'Notes', new Set(l.map(x => x.r[c])).size === 1 ? l[0].r[c] : l.map(x => `${x.name}${x.time ? `, ${x.time}` : ''}: ${x.r[c]}`).join('\n')); }
-      delete st.arms;
+      delete st.arms; for (const x of rows) if (x.study === st.name && Object.keys(st.info).length) x.info = { ...st.info };
     }
-    return { kind: 'outcomes', outcomes, rows, arms, studies, fields, skipped: [...skipped], byName: true, ...(few ? {} : { folded: names.length }) };
+    return { kind: 'outcomes', outcomes, rows, arms, studies, fields, ...orderOf(fields, other.filter(c => c < Math.min(...groups.flatMap(g => g.cols))).map(c => label(c) || 'Notes')), skipped: [...skipped], byName: true, ...(few ? {} : { folded: names.length }) };
   }
   function readStudies() {
     const two = sub > 0, body = table.slice(two ? sub + 1 : 1), names = []; let top = '';
@@ -292,14 +345,16 @@ function splitRatios(table) {
 }
 
 // ---- adding what was read to a table. Pasted numbers fill in and replace; blanks never wipe.
-// → { p, numbers, replaced, newOutcomes, newStudies, first }. name: for an outcome the sheet does not name.
-export function merge(old, read, { name = '' } = {}) {
+// → { p, numbers, replaced, newOutcomes, newStudies, first }. name: for an outcome the sheet does not name. file: the file the sheet is from.
+export function merge(old, read, { name = '', file } = {}) {
   const p = structuredClone(old), out = { p, numbers: 0, replaced: 0, newOutcomes: 0, newStudies: [], first: null };
   const fresh = !p.rows.length;
   // Arms named row by row go to the arm of that name, or to a new one. Otherwise the first arm of the sheet is the first of the table.
   const known = n => p.arms.findIndex(a => same(a.name) === same(n)), byName = read.byName && !fresh && (read.arms.length !== 2 || p.arms.length !== 2 || read.arms.some(n => known(n) >= 0));
-  const to = read.arms.map((n, i) => { if (!byName) return i; const k = known(n); return k < 0 ? p.arms.push({ id: nextId(p, 'a'), name: n }) - 1 : k; });
-  if (!byName) read.arms.forEach((n, i) => { if (!p.arms[i]) p.arms[i] = { id: nextId(p, 'a'), name: n || `Arm ${i + 1}` }; else if (n && fresh) p.arms[i].name = n; });
+  // In a second file the arms are those with the same names, wherever they are in the table.
+  const own = !!file && !fresh && !byName, plainName = (n, i) => n || ['Intervention', 'Control'][i] || `Arm ${i + 1}`;
+  const to = read.arms.map((n, i) => { if (own) { const k = known(plainName(n, i)); return k < 0 ? p.arms.push({ id: nextId(p, 'a'), name: plainName(n, i) }) - 1 : k; } if (!byName) return i; const k = known(n); return k < 0 ? p.arms.push({ id: nextId(p, 'a'), name: n }) - 1 : k; });
+  if (!byName && !own) read.arms.forEach((n, i) => { if (!p.arms[i]) p.arms[i] = { id: nextId(p, 'a'), name: n || `Arm ${i + 1}` }; else if (n && fresh) p.arms[i].name = n; });
   // A mark that only the sheet or only the table has is a footnote, as long as one study alone can be meant.
   const loose = s => { const l = [read, old].map(x => x.studies.filter(y => same(y.name) === same(s.name))), hit = l[1][0]; return l.every(x => x.length === 1) && [s, hit].some(x => studyKey(x.name) === same(x.name)) ? findStudy(p, hit.name) : undefined; };
   const into = new Map(read.studies.map(s => [s.name, findStudy(p, s.name) || loose(s)]));
@@ -308,14 +363,16 @@ export function merge(old, read, { name = '' } = {}) {
     for (const [f, text] of Object.entries(s.info)) {
       const was = st.info[f];
       if (!was) st.info[f] = text;
+      else if (file && read.kind === 'outcomes') continue;   // each row keeps its own
       else if (read.kind === 'outcomes' || /^notes?\b/i.test(f)) { if (!was.includes(text)) st.info[f] = `${was}\n${text}`; }
       else if (was !== text) { st.info[f] = text; out.replaced++; }
     }
   }
   for (const f of read.fields) if (!p.fields.includes(f)) p.fields.push(f);
   const ids = read.outcomes.map(o => {
-    const label = o.name || tidy(name); let hit = outcomeLike(p, { ...o, name: label });
-    if (!hit) { hit = newOutcome(p, { ...o, name: label }); out.newOutcomes++; } return hit.id;
+    const label = o.name || tidy(name); let hit = outcomeLike(p, { ...o, name: label, file });
+    if (!hit) { hit = newOutcome(p, { ...o, name: label }); if (file) hit.file = file; out.newOutcomes++; }
+    if (read.order) hit.fields = hit.fields ? [...hit.fields, ...read.order.filter(f => !hit.fields.includes(f))] : [...read.order]; return hit.id;
   });
   out.first = ids[0] ?? null;
   const seen = {};
@@ -326,6 +383,7 @@ export function merge(old, read, { name = '' } = {}) {
       row = { id: nextId(p, 'r'), study, outcome, time: r.time, cells: {} };
       const last = p.rows.findLastIndex(x => x.study === study && x.outcome === outcome); p.rows.splice(last < 0 ? p.rows.length : last + 1, 0, row);
     }
+    if (r.info) row.info = { ...row.info, ...r.info };
     const o = p.outcomes.find(x => x.id === outcome), place = i => (o.kind === 'ratio' ? armsOf(p, o)[i] : p.arms[to[i] ?? i]).id;
     r.cells.forEach((c, i) => { const cell = row.cells[place(i)] ??= {}; for (const k in c) { out.numbers++; if ((cell[k] && cell[k] !== c[k]) || (cell.raw && k !== 'n' && cell[k] !== c[k])) { out.replaced++; typedOver(cell, k); } cell[k] = c[k]; } });
   }
@@ -424,8 +482,8 @@ export function renameStudy(p, from, to) {
 // What was saved, or null if it is not a table this version understands.
 export function valid(p) {
   const text = x => typeof x === 'string', list = (l, ok) => Array.isArray(l) && l.every(x => x && ok(x)), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && (p.key === undefined || text(p.key)) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max, o.ref].every(x => x === undefined || text(x)) && (o.kind === 'ratio' ? !!RATIOS[o.sm] : o.sm === undefined))
+  const ok = obj(p) && p.v === 1 && Number.isInteger(p.seq) && (p.key === undefined || text(p.key)) && list(p.arms, a => text(a.id) && text(a.name)) && p.arms.length && list(p.outcomes, o => text(o.id) && text(o.name) && KEYS[o.kind] && [o.min, o.max, o.ref, o.file].every(x => x === undefined || text(x)) && (o.fields === undefined || (Array.isArray(o.fields) && o.fields.every(text))) && (o.cols === undefined || (obj(o.cols) && Object.values(o.cols).every(x => typeof x === 'boolean'))) && (o.kind === 'ratio' ? !!RATIOS[o.sm] : o.sm === undefined))
     && list(p.studies, s => text(s.name) && obj(s.info) && Object.values(s.info).every(text)) && list(p.fields, text) && (p.kept === undefined || (obj(p.kept) && Object.values(p.kept).every(text)))
-    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && NUMS.every(k => c[k] === undefined || text(c[k])) && (c.raw === undefined || (obj(c.raw) && !!rawOf(c.raw) && Object.values(c.raw).every(text))) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
+    && list(p.rows, r => text(r.id) && text(r.study) && text(r.time) && p.outcomes.some(o => o.id === r.outcome) && (r.info === undefined || (obj(r.info) && Object.values(r.info).every(text))) && obj(r.cells) && Object.values(r.cells).every(c => obj(c) && NUMS.every(k => c[k] === undefined || text(c[k])) && (c.raw === undefined || (obj(c.raw) && !!rawOf(c.raw) && Object.values(c.raw).every(text))) && (c.src === undefined || (obj(c.src) && Object.values(c.src).every(text)))));
   return ok ? p : null;
 }

@@ -10,9 +10,9 @@ export const WHY = { kind: 'That file is not a Pooled table file.', analysis: 'T
 
 const some = (x, keys) => Object.fromEntries(keys.filter(k => x[k] !== undefined && x[k] !== '').map(k => [k, x[k]]));
 function bare(p) {
-  const rows = p.rows.map(r => ({ id: r.id, study: r.study, outcome: r.outcome, time: r.time, ...(r.use ? { use: 'yes' } : {}), cells: Object.fromEntries(Object.entries(r.cells).map(([a, c]) => { const src = c.src && some(c.src, SRC); return [a, { ...some(c, NUMS), ...(c.raw ? { raw: rawOf(c.raw) } : {}), ...(src && Object.keys(src).length ? { src } : {}) }]; })) }));
+  const rows = p.rows.map(r => ({ id: r.id, study: r.study, outcome: r.outcome, time: r.time, ...(r.use ? { use: 'yes' } : {}), ...(r.info ? { info: { ...r.info } } : {}), cells: Object.fromEntries(Object.entries(r.cells).map(([a, c]) => { const src = c.src && some(c.src, SRC); return [a, { ...some(c, NUMS), ...(c.raw ? { raw: rawOf(c.raw) } : {}), ...(src && Object.keys(src).length ? { src } : {}) }]; })) }));
   const dated = Object.fromEntries(Object.entries(p.dated || {}).filter(([, e]) => typeof e?.v === 'string' && /^\d{4}-\d\d-\d\d$/.test(e.on)).map(([k, e]) => [k, { v: e.v, on: e.on }]));
-  return { v: 1, seq: p.seq, arms: p.arms.map(a => ({ id: a.id, name: a.name })), outcomes: p.outcomes.map(o => ({ id: o.id, name: o.name, kind: o.kind, ...some(o, ['min', 'max', 'sm', 'ref']) })), rows, studies: p.studies.map(s => ({ name: s.name, info: { ...s.info } })), fields: [...p.fields], ...(p.kept ? { kept: { ...p.kept } } : {}), ...(Object.keys(dated).length ? { dated } : {}) };
+  return { v: 1, seq: p.seq, arms: p.arms.map(a => ({ id: a.id, name: a.name })), outcomes: p.outcomes.map(o => ({ id: o.id, name: o.name, kind: o.kind, ...some(o, ['min', 'max', 'sm', 'ref', 'file']), ...(o.fields ? { fields: [...o.fields] } : {}), ...(o.cols ? { cols: { ...o.cols } } : {}) })), rows, studies: p.studies.map(s => ({ name: s.name, info: { ...s.info } })), fields: [...p.fields], ...(p.kept ? { kept: { ...p.kept } } : {}), ...(Object.keys(dated).length ? { dated } : {}) };
 }
 export const tableFile = p => JSON.stringify({ pooled_table: 1, saved: new Date().toISOString(), table: bare(p) }, null, 1);
 

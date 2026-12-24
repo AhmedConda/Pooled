@@ -40,9 +40,9 @@ en: If a study gives the SD at the start, at the end and of the change, Pooled c
 tr: Bir çalışma başlangıçtaki, sondaki ve değişimin SS’sini veriyorsa Pooled o çalışmanın r değerini hesaplayabilir; bunu benzer çalışmalarda kullanabilirsiniz. Aksi hâlde r bir varsayımdır. Pooled yaygın bir seçim olan 0,5 ile başlar, ancak hiçbir değer her sonuç için doğru değildir.
 ar: إذا ذكرت دراسة الانحراف المعياري في البداية وفي النهاية وللتغيّر، استطاع Pooled حساب r الخاص بها، ويمكنك استخدامه للدراسات المشابهة. وإلا فإن r افتراض. يبدأ Pooled بالقيمة 0.5، وهي اختيار شائع، لكن لا توجد قيمة واحدة تصلح لكل نتيجة.
 
-en: What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from Your data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.
-tr: Ne yapmalı: randomize bir çalışmada çoğu zaman bunun yerine son değerleri karşılaştırarak sorundan kaçınabilirsiniz. r’yi varsayıyorsanız bunu belirtin ve analizi 0,2, 0,5 ve 0,8 ile yineleyin; Verileriniz sayfasından indirdiğiniz R betiği bunu sizin için yapar. Değişimleri ve son değerleri ortalama farkı olarak birlikte havuzlayabilirsiniz, ancak standartlaştırılmış ortalama farkı olarak havuzlayamazsınız.
-ar: ما العمل: في التجربة العشوائية يمكنك غالبًا تجنّب المشكلة بمقارنة القيم النهائية بدلًا من التغيّر. وإذا افترضت قيمة r فاذكر ذلك، وأعد التحليل بالقيم 0.2 و0.5 و0.8؛ ونص R الذي تنزّله من صفحة «بياناتك» يفعل ذلك نيابة عنك. ويمكنك تجميع التغيّرات والقيم النهائية معًا على شكل فروق متوسطات، لكن ليس على شكل فروق معيارية بين المتوسطات.
+en: What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from My Data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.
+tr: Ne yapmalı: randomize bir çalışmada çoğu zaman bunun yerine son değerleri karşılaştırarak sorundan kaçınabilirsiniz. r’yi varsayıyorsanız bunu belirtin ve analizi 0,2, 0,5 ve 0,8 ile yineleyin; Verilerim sayfasından indirdiğiniz R betiği bunu sizin için yapar. Değişimleri ve son değerleri ortalama farkı olarak birlikte havuzlayabilirsiniz, ancak standartlaştırılmış ortalama farkı olarak havuzlayamazsınız.
+ar: ما العمل: في التجربة العشوائية يمكنك غالبًا تجنّب المشكلة بمقارنة القيم النهائية بدلًا من التغيّر. وإذا افترضت قيمة r فاذكر ذلك، وأعد التحليل بالقيم 0.2 و0.5 و0.8؛ ونص R الذي تنزّله من صفحة «بياناتي» يفعل ذلك نيابة عنك. ويمكنك تجميع التغيّرات والقيم النهائية معًا على شكل فروق متوسطات، لكن ليس على شكل فروق معيارية بين المتوسطات.
 
 en: Hazard ratios from papers and curves
 tr: Makalelerden ve eğrilerden hazard oranları
@@ -528,9 +528,9 @@ en: The numbers you need can be in a table, in a sentence or only in a figure. M
 tr: Gereken sayılar bir tabloda, bir cümlede ya da yalnızca bir şekilde olabilir. Birçok sonuç bu yerlerin yalnızca birinde yer alır; bu yüzden makalenin tamamını, eklerini ve aynı çalışmanın diğer yayınlarını okuyun. Kaç makale anlatırsa anlatsın, bir çalışma bir kez sayılır.
 ar: قد تكون الأرقام التي تحتاجها في جدول أو في جملة أو في شكل فقط. وكثير من النتائج لا يُذكر إلا في موضع واحد منها، لذا اقرأ الورقة كاملة وملحقاتها وأي تقرير آخر عن الدراسة نفسها. تُحسب الدراسة مرة واحدة مهما كان عدد الأوراق التي تصفها.
 
-en: In Your data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.
-tr: Verileriniz sayfasında her sayı kaynağını saklayabilir: makalenin sayfası, tablosu ve kendi ifadesi. Böylece çalışmanızı kontrol eden kişi sayıyı hemen bulur.
-ar: في صفحة «بياناتك» يمكن أن يحتفظ كل رقم بمصدره: الصفحة والجدول ونص البحث نفسه. وبذلك يجده من يراجع عملك فورًا.
+en: In My Data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.
+tr: Verilerim sayfasında her sayı kaynağını saklayabilir: makalenin sayfası, tablosu ve kendi ifadesi. Böylece çalışmanızı kontrol eden kişi sayıyı hemen bulur.
+ar: في صفحة «بياناتي» يمكن أن يحتفظ كل رقم بمصدره: الصفحة والجدول ونص البحث نفسه. وبذلك يجده من يراجع عملك فورًا.
 
 en: What to do: before you add a result, check in the paper which group and time point it belongs to, whether the number beside it is an SD, an SE or the quartiles (IQR), and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.
 tr: Ne yapmalı: bir sonucu eklemeden önce hangi gruba ve zaman noktasına ait olduğunu, yanındaki sayının SS mi, SH mi yoksa çeyrekler (IQR) mi olduğunu ve kaç kişinin analiz edildiğini makaleden kontrol edin. Bu sayı, randomize edilenlerden az olabilir. Gereken bir sonuç yoksa yazarlara sorun.

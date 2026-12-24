@@ -151,4 +151,6 @@ export function asText(s) {
   const cell = c => (/[\t\n"]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c), line = l => l.map(cell).join('\t');
   return [...s.rows.slice(L.top, L.body).map(r => line(cols.map(c => r[c.id] || ''))), ...L.items.map(x => line(cols.map(c => x.cells[c.id])))].join('\n');
 }
+// The headings of a sheet in its own order, without the study, the year and the time.
+export const headsOf = s => { const L = layout(s); return L.cols.filter(c => c.id !== L.who && c.id !== L.year && !TIME.test(` ${same(c.name)} `)).map(c => same(c.name)); };
 const TIME = /(?:^| )(?:time|timepoint|time point|week|weeks|day|days|month|months|hour|hours|visit|follow|followup|zaman|hafta|gun|ay|الوقت|الزمن|المتابعة)(?: |$)/;

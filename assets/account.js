@@ -107,22 +107,19 @@ function paint() {
   wrap.hidden = false;
   const btn = $('b-acct');
   wrap.classList.toggle('in', Boolean(user));
-  wrap.querySelector('.acct-in-t').textContent = t('Sign in');
+  wrap.querySelector('.acct-in-t').textContent = t('Account');
+  for (const el of wrap.querySelectorAll('[data-for]')) el.hidden = (el.dataset.for === 'in') !== Boolean(user);
   if (user) {
     const ch = (user.email || '?').trim()[0]?.toLocaleUpperCase() || '?';
     $('acct-av').textContent = ch;
     btn.setAttribute('aria-label', t('Account: {email}', { email: user.email }));
     btn.title = user.email;
-    btn.setAttribute('aria-haspopup', 'menu');
     $('acct-email').textContent = user.email;
     $('acct-plan').textContent = plan === 'pro' ? t('Pro plan') : t('Free plan');
     $('acct-plan').classList.toggle('pro', plan === 'pro');
   } else {
-    btn.setAttribute('aria-label', t('Sign in'));
-    btn.title = t('Sign in or create an account');
-    btn.removeAttribute('aria-haspopup');
-    btn.setAttribute('aria-expanded', 'false');
-    wrap.classList.remove('open');
+    btn.setAttribute('aria-label', t('Account'));
+    btn.title = t('Account');
   }
   host.paintCloud?.();
   if (user?.id !== told) { told = user?.id; host.accountChanged?.(); }
@@ -131,16 +128,15 @@ let told;                  // who the rest of the page was last told is signed i
 
 function menuSetup() {
   const wrap = $('acct'), btn = $('b-acct'), menu = $('acct-menu');
-  const items = () => [...menu.querySelectorAll('[role=menuitem]')];
+  const items = () => [...menu.querySelectorAll('[role=menuitem]:not([hidden])')];
   const isOpen = () => wrap.classList.contains('open');
   const open = at => {
     wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(() => { const it = items(); it[((at ?? 0) + it.length) % it.length]?.focus(); });
   };
   const close = refocus => { if (!isOpen()) return; wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus(); };
-  btn.addEventListener('click', () => { if (!user) { openAuth('signin'); return; } isOpen() ? close(true) : open(); });
+  btn.addEventListener('click', () => { isOpen() ? close(true) : open(); });
   btn.addEventListener('keydown', e => {
-    if (!user) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); open(0); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); open(items().length - 1); }
   });
@@ -155,8 +151,8 @@ function menuSetup() {
   addEventListener('hashchange', () => close(false));
   menu.addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a) return;
-    close(false);
-    if (a.dataset.act === 'signout') signOut();
+    close(a.dataset.act === 'signin');   // the dialog gives the focus back to the button
+    if (a.dataset.act === 'signin') openAuth('signin'); else signOut();
   });
   // Load Supabase while the pointer heads for the button, so the dialog is ready on click.
   btn.addEventListener('pointerenter', () => client().catch(() => {}), { once: true });

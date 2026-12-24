@@ -1765,3 +1765,10 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
   .mast nav .nav-s{display:inline}
 }
 @media(max-width:380px){.mast nav a{padding:0 4px;font-size:13.5px}}
+
+/* Abbreviations on the Convert page: the full name shows on pointing, on a tap or with the Tab key (abbr.js) */
+.cv abbr{text-decoration:underline dotted 1px color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;cursor:help}
+.cv button abbr,.cv .chk abbr{cursor:inherit}
+.abbr-tip{position:fixed;z-index:90;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:8px 12px;border-radius:var(--r);background:var(--ink);color:var(--paper);font:400 14px/1.45 var(--sans);opacity:0;pointer-events:none}
+.abbr-tip.on{opacity:1}
+.abbr-tip p{margin:0}

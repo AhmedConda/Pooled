@@ -233,6 +233,30 @@ await step('methods in R', async () => {
   rReply = async () => { throw new Error('offline'); }; type('q3', '9'); await tick(); await tick(); check('so is R not starting', /could not/.test($('.cv-card').textContent), true);
   type('mean_by', 'bc'); fill({ q1: 0 }); check('Box-Cox needs positive numbers', /above 0/.test($('.cv-card').textContent) && !out('mean'), true); type('mean_by', 'luo');
 });
+// ---- abbreviations show their full names
+await step('abbreviations', () => {
+  const tip = () => [...document.querySelectorAll('.abbr-tip.on p')].map(p => p.textContent).join('; ');
+  const fire = (el, type, pointerType = 'mouse') => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType }));
+  const abbr = (text, within = '.cv-card') => $$(`${within} abbr`).find(e => e.textContent === text), key = k => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+  const bare = () => { const w = document.createTreeWalker($('.cv'), NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) if (!w.currentNode.parentElement.closest('abbr, select')) out.push(...(w.currentNode.data.match(/\b(?:[A-Z]{2,}|RoM)s?\b/g) || [])); return out.join(); };
+  const apart = new Set(), flex = () => $$('abbr').forEach(e => { if (/flex|grid/.test(getComputedStyle(e.parentElement).display)) apart.add(e.parentElement.textContent); });
+  saved = {}; start(); for (const id of CARDS) { pick(id); $('[data-act="example"]').click(); flex(); check(`${id}: every abbreviation has a full name`, bare(), ''); $('[data-mode="many"]').click(); flex(); check(`${id}: and in the table for many`, bare(), ''); $('[data-mode="one"]').click(); }
+  check('no gaps open around an abbreviation', [...apart].join(' | '), '');
+  pick('hr'); fire(abbr('CI'), 'pointerover'); check('pointing shows it', tip(), 'CI = confidence interval'); fire($('.cv-card h2'), 'pointerover'); check('and moving away hides it', tip(), '');
+  fire(abbr('SDs', '.cv-menu'), 'pointerover'); check('in the list of calculators too, and for several', tip(), 'SD = standard deviation');
+  pick('ratio'); type('sm', 'GMR'); fire($('[data-k="sm"]'), 'pointerover'); check('a menu names what is chosen', tip(), 'GMR = geometric mean ratio'); check('the menu itself is left alone', $$('option abbr').length, 0);
+  pick('hr'); const was = $('[data-k="t_ci"]').checked, l = abbr('CI', '.chk'); fire(l, 'pointerdown', 'touch'); fire(l, 'pointerover', 'touch'); check('a touch waits for the tap', tip(), ''); l.click(); check('a tap shows it', tip(), 'CI = confidence interval'); check('and still ticks the box', $('[data-k="t_ci"]').checked, !was); fire(document.body, 'pointerdown', 'touch'); check('a tap elsewhere hides it', tip(), '');
+  pick('se'); const n = abbr('n', 'label[for="cv-n"]'); fire(n, 'pointerdown', 'touch'); check('a tap on the name of a box does not open the keyboard', n.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), false); check('but shows the name', tip(), 'n = number of people');
+  fire(document.body, 'pointerdown'); $('[data-k="n"]').focus(); check('a click into a box stays quiet', tip(), ''); $('[data-k="n"]').blur();
+  key('Tab'); $('[data-k="dir"]').focus(); check('the Tab key shows them', tip(), 'SE = standard error; SD = standard deviation'); key('Escape'); check('Escape hides them', tip(), '');
+  key('Tab'); $('[data-k="n"]').focus(); check('for a box too', tip(), 'n = number of people'); type('n', '30', false); check('typing hides it', tip(), ''); fire(document.body, 'pointerdown');
+});
+await step('abbreviations in Turkish and Arabic', () => {
+  for (const [d, text, want] of [[tr, 'GA', 'GA = güven aralığı'], [ar, 'HR', 'HR = نسبة المخاطر']]) {
+    const el = host.appendChild(document.createElement('div')); initConvert({ host: el, t: s => d[s] ?? s, copy: () => {}, runR: async () => ({}), store: { read: () => ({ card: 'hr' }), write: () => {} } });
+    const a = [...el.querySelectorAll('.cv-card abbr')].find(e => e.textContent === text); a.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); check(`${text} in its own language`, document.querySelector('.abbr-tip').textContent, want); el.remove();
+  }
+});
 // Every text used so far has a Turkish and an Arabic translation. R's method names and symbols are the same everywhere.
 const SAME = new Set(['HR', 'V', 'O − E', 'n', 'r', 'IQR', 'Q1', 'Q3', 'SMD', 'Cohen’s d', 'Hedges’ g', 'RoM', 'TP', 'FP', 'FN', 'TN', 'NNT']);
 for (const [l, d] of [['Turkish', tr], ['Arabic', ar]]) { const none = [...used].filter(s => d[s] == null && !SAME.has(s)); check(`${l} translations`, none, [], !none.length && used.size > 150); }

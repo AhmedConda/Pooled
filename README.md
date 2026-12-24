@@ -38,6 +38,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests.html` | 70 checks: Pooled's numbers against hand-written meta and netmeta calls, and each exported script rerun. Add `?net` to run only the 10 network checks (with `?cdn` on localhost), or open `?part=1/3`, `2/3` and `3/3` together to finish sooner. |
 | `assets/convert.js` | The Convert page's conversions as plain functions. Impossible input returns `{ error: code }`, never a number. |
 | `assets/convert-page.js` | The Convert page: one card per conversion, its method menus, messages and results. The McGrath and Cai methods run in R (`estmeansd`), only when picked. |
+| `assets/abbr.js` | The full names of the abbreviations on the Convert page, shown on pointing, on a tap or with the Tab key. A new abbreviation goes in its list and in `tools/i18n/24-abbr.txt`. |
 | `assets/many-rows.js` | *Many at once* on the Convert calculators: the table with one study per row, and the reader that matches a pasted table's columns to it. `MAX` is the number of rows it holds. |
 | `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
 | `assets/extract-page.js` | The *Your data* page (`#data`): one table of studies, their details and their results (the old *Extraction table* and *Study details* tabs of Convert). Saved in the browser as `pooled.extract`. |

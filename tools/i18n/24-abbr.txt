@@ -1,0 +1,114 @@
+# Abbreviations on the Convert page and their full names (assets/abbr.js).
+# Before the =, each line has the abbreviation that its own language uses.
+
+en: SD = standard deviation
+tr: SS = standart sapma
+ar: SD = الانحراف المعياري
+
+en: SE = standard error
+tr: SH = standart hata
+ar: SE = الخطأ المعياري
+
+en: SEM = standard error of the mean
+tr: SEM = ortalamanın standart hatası
+ar: SEM = الخطأ المعياري للمتوسط
+
+en: CI = confidence interval
+tr: GA = güven aralığı
+ar: CI = فترة الثقة
+
+en: IQR = interquartile range
+tr: IQR = çeyrekler arası aralık
+ar: IQR = المدى الربيعي
+
+en: Q1 = first quartile
+tr: Q1 = birinci çeyrek
+ar: Q1 = الربيع الأول
+
+en: Q3 = third quartile
+tr: Q3 = üçüncü çeyrek
+ar: Q3 = الربيع الثالث
+
+en: n = number of people
+tr: n = kişi sayısı
+ar: n = عدد الأشخاص
+
+en: r = correlation coefficient
+tr: r = korelasyon katsayısı
+ar: r = معامل الارتباط
+
+en: p = probability of a result at least this extreme if there were no real effect
+tr: p = gerçek bir etki olmasaydı en az bu kadar uç bir sonuç görme olasılığı
+ar: p = احتمال الحصول على نتيجة متطرفة بهذا القدر على الأقل لو لم يكن هناك تأثير حقيقي
+
+en: HR = hazard ratio
+tr: HR = hazard oranı
+ar: HR = نسبة المخاطر
+
+en: OR = odds ratio
+tr: OR = odds oranı
+ar: OR = نسبة الأرجحية
+
+en: RR = risk ratio
+tr: RR = risk oranı
+ar: RR = نسبة الخطر
+
+en: IRR = incidence rate ratio
+tr: IRR = insidans hızı oranı
+ar: IRR = نسبة معدلات الحدوث
+
+en: GMR = geometric mean ratio
+tr: GMR = geometrik ortalama oranı
+ar: GMR = نسبة المتوسطات الهندسية
+
+en: RoM = ratio of means
+tr: RoM = ortalamaların oranı
+ar: RoM = نسبة المتوسطات
+
+en: SMD = standardised mean difference
+tr: SMD = standartlaştırılmış ortalama fark
+ar: SMD = الفرق المعياري بين المتوسطات
+
+en: RD = risk difference
+tr: RD = risk farkı
+ar: RD = فرق الخطر
+
+en: NNT = number needed to treat
+tr: NNT = tedavi edilmesi gereken kişi sayısı
+ar: NNT = العدد اللازم علاجه
+
+en: CR = control risk
+tr: CR = kontrol riski
+ar: CR = خطر الضابطة
+
+en: ln = natural logarithm
+tr: ln = doğal logaritma
+ar: ln = اللوغاريتم الطبيعي
+
+en: O − E = observed minus expected events
+tr: O − E = gözlenen eksi beklenen olay sayısı
+ar: O − E = الأحداث المرصودة ناقص المتوقعة
+
+en: V = variance of O − E
+tr: V = O − E’nin varyansı
+ar: V = تباين ⁦O − E⁩
+
+en: TP = true positives
+tr: TP = doğru pozitifler
+ar: TP = النتائج الإيجابية الصحيحة
+
+en: FP = false positives
+tr: FP = yanlış pozitifler
+ar: FP = النتائج الإيجابية الخاطئة
+
+en: FN = false negatives
+tr: FN = yanlış negatifler
+ar: FN = النتائج السلبية الخاطئة
+
+en: TN = true negatives
+tr: TN = doğru negatifler
+ar: TN = النتائج السلبية الصحيحة
+
+en: CSV = comma-separated values, a table that Excel opens
+tr: CSV = virgülle ayrılmış değerler, Excel’in açtığı bir tablo
+ar: CSV = قيم مفصولة بفواصل، وهو جدول يفتحه Excel

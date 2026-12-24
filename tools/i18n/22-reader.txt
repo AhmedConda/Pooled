@@ -11,8 +11,8 @@ en: Graph
 tr: Grafik
 ar: الرسوم
 
-en: Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.
-tr: Makaleler çoğu zaman medyan, standart hata veya p değeri verir. Bunları meta-analizin gerektirdiği ortalama ve SS değerlerine çevirin: makalenin verdiğini seçin, sayıları yazın ve sonucu kopyalayın.
+en: Papers often give medians, standard errors or p values. Turn them into the means and standard deviations (SDs) a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.
+tr: Makaleler çoğu zaman medyan, standart hata veya p değeri verir. Bunları meta-analizin gerektirdiği ortalama ve standart sapma (SS) değerlerine çevirin: makalenin verdiğini seçin, sayıları yazın ve sonucu kopyalayın.
 ar: كثيرًا ما تذكر الأبحاث الوسيط أو الخطأ المعياري أو قيمة p. حوّلها إلى المتوسط والانحراف المعياري اللذين يحتاج إليهما التحليل التلوي: اختر ما يذكره البحث، واكتب الأرقام، وانسخ النتيجة.
 
 en: One table for all your studies: their details, their results and where each number came from. Graph Reader can add to it.

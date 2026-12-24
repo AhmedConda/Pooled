@@ -55,6 +55,21 @@ await step('Extraction Comparison', async () => {
   $('#tours-compare [data-tour="compare"]').click(); await until(() => !$('.tour').hidden && $('#practice .cp-sides'));
   check('the tour plays on this page', [W.location.hash, $('[data-view=compare]').contains($('#practice'))], ['#compare', true]); $('[data-t="close"]').click(); await wait(200);
 });
+await step('going from page to page', async () => {
+  await open('');
+  const code = ['convert-page', 'extract-page', 'graph-page', 'compare-page'], here = () => code.filter(f => W.performance.getEntriesByType('resource').some(r => r.name.endsWith(`/${f}.js`)));
+  await until(() => here().length === code.length); check('the code of the other pages comes before anyone goes there', [here(), shown()], [code, ['home']]);
+  const fades = () => W.getComputedStyle($('.view:not([hidden])')).animationName, calm = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  check('the first page does not fade in', fades(), 'none');
+  W.location.hash = 'about'; await until(() => shown()[0] === 'about'); check('the next one does', fades(), calm ? 'none' : 'fade');
+  W.location.hash = ''; await until(() => shown()[0] === 'home'); check('the home plot does not draw itself again', [...new Set($$('.hero-plot *').map(e => W.getComputedStyle(e).animationName))], ['none']);
+  for (const l of ['en', 'tr', 'ar']) {
+    await open('#about', l); const { t } = await W.eval(`import('${new URL('../assets/i18n.js', location)}')`), left = () => $('.mast nav').getBoundingClientRect().left, at = left();
+    const moves = ['Starting R', 'Installing meta', 'Loading meta', 'R ready', 'R failed'].filter(w => { $('#eng-pill-text').textContent = `${t(w)}${/ing /.test(w) ? '…' : ''}`; return Math.abs(left() - at) > .5; });
+    check(`the menu keeps its place while R starts (${l})`, moves, []);
+  }
+  await open('#learn'); W.location.hash = 'learn/funnel'; await wait(200); check('from note to note nothing fades', fades(), 'none');
+});
 await step('the example opens on its plot', async () => {
   await open(''); $('[data-intent=example]').click(); await until(() => $('#forest-host .quick svg, #forest-host > svg'));
   check('Try an example shows the forest plot', [W.location.hash, $('#t-forest').getAttribute('aria-selected'), $('#p-forest').hidden], ['#analyze', 'true', false]);

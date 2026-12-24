@@ -2221,7 +2221,7 @@ export default {
  "Loading the netmeta package (first time only)…": "netmeta paketi yükleniyor (yalnızca ilk kez)…",
  "Computed by netmeta {v} in {s} s · {k} studies, {n} treatments": "netmeta {v} ile {s} sn’de hesaplandı · {k} çalışma, {n} tedavi",
  "Network meta-analysis": "Ağ meta-analizi",
- "The first network analysis loads the netmeta package into R, which takes about 15 seconds. After that, results update as you type.": "İlk ağ analizi netmeta paketini R’a yükler; bu yaklaşık 15 saniye sürer. Sonrasında sonuçlar siz yazdıkça güncellenir.",
+ "The first network analysis loads the netmeta package into R, which takes a few seconds. After that, results update as you type.": "İlk ağ analizi netmeta paketini R’a yükler; bu birkaç saniye sürer. Sonrasında sonuçlar siz yazdıkça güncellenir.",
  "I², heterogeneity": "I², heterojenlik",
  "Subgroups": "Alt gruplar",
  "<b>Test for subgroup differences:</b> Q = {q}, df = {df}, {p}.": "<b>Alt gruplar arası fark testi:</b> Q = {q}, sd = {df}, {p}.",

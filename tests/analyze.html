@@ -517,6 +517,16 @@ if (!new URLSearchParams(location.search).has('quick')) await step('with R', asy
     check('on the screen: Summary', /24 studies of 4 treatments.*P-score/.test(await text('#p-summary')), true); check('which no longer sees disagreement', /disagree somewhere/.test($('p-summary').textContent), false);
     for (const [k, want] of [['netgraph', /Every pair of treatments/], ['league', /Of the 6 pairs/], ['split', /node-splitting for 6.*p = 0\.70.*low power/]]) { await tab(k); check(`on the screen: ${k}`, want.test(await text(`#${k}-text`)), true); }
   });
+  // The page keeps answers that netmeta asks for again and again: every number must stay what netmeta gives by itself.
+  if (new URLSearchParams(location.search).has('net')) for (const [scn, over] of [['netbin', { sm: 'OR' }], ['netcont', { sm: 'MD', method_tau: 'DL', common: true }]]) await step(`networks: the quick way gives the same, ${scn}`, async () => {
+    await N.ensurePackages(['netmeta']);
+    const st = setup(scn, { ref: '', ...over }), T = table(scn, S.SCENARIOS[scn].example.rows);
+    const v = await R(`{ ${S.dataFrameCode(scn, T, st)}; f <- function() { ${S.netCode(scn, st, T)}; list(nm, pooled_net(nm)) }
+      seen <- function() list(meta:::gs, get("gs", parent.env(asNamespace("netmeta"))), get("metagen", parent.env(asNamespace("netmeta")))); was <- seen()
+      quick <- system.time(b <- pooled_once(f()))[[3]]; plain <- system.time(a <- f())[[3]]; try(pooled_once(stop("no")), silent = TRUE)
+      list(same = identical(a, b), back = identical(was, seen()), quicker = quick < plain) }`);
+    check('every part of the result', [v.same].flat(), [true]); check('meta is as it was, also after an error', [v.back].flat(), [true]); check('and it is quicker', [v.quicker].flat(), [true]);
+  });
   if (new URLSearchParams(location.search).has('net')) await step('trial sequential: the numbers on the axis', async () => {
     await N.ensurePackages(['RTSA']);
     const st = (over = {}) => setup('binary', { sm: 'RR', plot: { ...S.PLOT_DEFAULTS, ...over } });

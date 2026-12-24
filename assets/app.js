@@ -1248,7 +1248,7 @@ function clearPlots(plotText, moreText) {
 async function run() {
   if (location.hash !== '#analyze') return;
   const v = validate();
-  if (!v.ok && isBlank(rows(), COLS())) { clearResults(); return; }
+  if (!v.ok && isBlank(rows(), COLS())) { clearResults(); if (isNet()) warmNet(); return; }
   if (!v.ok) { setStatus(() => t('Fix the items marked in red to run the analysis.')); runId++; stale(!!lastFit, !!lastFit); if (!lastFit) renderEmpty(); return; }
   const id = ++runId;
   const scn = st.scn, m = clone(cur());
@@ -1291,6 +1291,8 @@ async function run() {
   }
 }
 
+// An empty network table: load what the first analysis needs while the person fills it in. Matrix alone takes two seconds.
+const warmNet = () => ensurePackages(['netmeta']).then(() => runR('loadNamespace("Matrix"); TRUE')).catch(() => {});   // runNet says what went wrong
 // A network: netmeta loads the first time, then the model runs like any other.
 async function runNet(id, scn, m, v, t0) {
   try {
@@ -1300,7 +1302,7 @@ async function runNet(id, scn, m, v, t0) {
     await ensurePackages(['netmeta']);
     if (id !== runId) return;
     setStatus(() => t('Running in R…'), true);
-    const code = `${dataFrameCode(scn, v.rows, m)}\n${netCode(scn, m, v.rows)}\nnm <<- nm\ndat <<- dat\npooled_net(nm)`;
+    const code = `${dataFrameCode(scn, v.rows, m)}\npooled_once({\n${netCode(scn, m, v.rows)}\nnm <<- nm\ndat <<- dat\npooled_net(nm)\n})`;
     const fit = await runR(code);
     if (id !== runId) return;
     stale(false);
@@ -1318,7 +1320,7 @@ async function runNet(id, scn, m, v, t0) {
   }
 }
 function renderNetWaiting() {
-  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Network meta-analysis')}</h2><p>${t('The first network analysis loads the netmeta package into R, which takes about 15 seconds. After that, results update as you type.')}</p></div>`;
+  $('p-summary').innerHTML = `<div class="empty"><h2>${t('Network meta-analysis')}</h2><p>${t('The first network analysis loads the netmeta package into R, which takes a few seconds. After that, results update as you type.')}</p></div>`;
 }
 
 // ---------------------------------------------------------------- summary

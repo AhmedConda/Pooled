@@ -286,6 +286,30 @@ pooled_tsa <- function(x, random = TRUE) {
 }
 
 # ---------------------------------------------------------------- network meta-analysis (netmeta)
+# netmeta() repeats the same small metagen() fits dozens of times, and meta looks up its settings hundreds of times: 11 of 12
+# seconds in the browser. While `expr` runs, each answer is kept and given again when the same question comes back, so every
+# number stays the one netmeta gives. The exported R script does not use this.
+pooled_once <- function(expr) {
+  swap <- function(name, make, env) {
+    old <- get(name, env); put <- function(f) { unlockBinding(name, env); assign(name, f, env); lockBinding(name, env) }
+    put(make(old)); function() put(old)
+  }
+  settings <- function(gs) { kept <- list(); function(x = NULL, unname = NULL) {
+    if (!is.character(x) || length(x) != 1 || !is.null(unname)) return(gs(x, unname))
+    if (is.null(kept[[x]])) kept[[x]] <<- list(gs(x))
+    kept[[x]][[1]]
+  } }
+  fits <- function(metagen) { asked <- got <- list(); function(...) {
+    a <- list(...)
+    for (i in seq_along(asked)) if (identical(asked[[i]], a)) return(got[[i]])
+    fit <- metagen(...); n <- length(asked) + 1; asked[[n]] <<- a; got[[n]] <<- fit; fit
+  } }
+  back <- list(); on.exit(for (f in back) f())
+  meta <- asNamespace("meta"); net <- parent.env(asNamespace("netmeta"))   # netmeta sees meta through its imports
+  back[[1]] <- swap("gs", settings, meta); back[[2]] <- swap("gs", settings, net); back[[3]] <- swap("metagen", fits, net)
+  expr
+}
+
 pooled_net <- function(nm) {
   rnd <- isTRUE(nm$random[1])
   rel <- meta:::is_relative_effect(nm$sm)

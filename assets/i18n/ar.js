@@ -2227,7 +2227,7 @@ export default {
  "Loading the netmeta package (first time only)…": "جارٍ تحميل حزمة netmeta (في المرة الأولى فقط)…",
  "Computed by netmeta {v} in {s} s · {k} studies, {n} treatments": "حُسب بواسطة netmeta {v} في {s} ث · {k} دراسة، {n} علاجات",
  "Network meta-analysis": "التحليل التلوي الشبكي",
- "The first network analysis loads the netmeta package into R, which takes about 15 seconds. After that, results update as you type.": "يحمّل أول تحليل شبكي حزمة netmeta في R، ويستغرق ذلك نحو 15 ثانية. بعد ذلك تتحدث النتائج أثناء الكتابة.",
+ "The first network analysis loads the netmeta package into R, which takes a few seconds. After that, results update as you type.": "يحمّل أول تحليل شبكي حزمة netmeta في R، ويستغرق ذلك بضع ثوانٍ. بعد ذلك تتحدث النتائج أثناء الكتابة.",
  "I², heterogeneity": "I²، عدم التجانس",
  "Subgroups": "المجموعات الفرعية",
  "<b>Test for subgroup differences:</b> Q = {q}, df = {df}, {p}.": "<b>اختبار الفروق بين المجموعات الفرعية:</b> Q = {q}، درجات الحرية = {df}، {p}.",

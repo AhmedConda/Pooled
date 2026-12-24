@@ -1,9 +1,9 @@
 # Saved projects: the extraction table with its figures, in the account (assets/project-page.js).
 # Each entry: en (exact English key), tr, ar. Keep {placeholders} and HTML tags.
 
-en: Projects
-tr: Projeler
-ar: المشاريع
+en: Saved projects
+tr: Kayıtlı projeler
+ar: المشاريع المحفوظة
 
 en: Figures
 tr: Şekiller
@@ -16,14 +16,6 @@ ar: جداول الاستخراج مع أشكالها.
 en: Loading your projects…
 tr: Projeleriniz yükleniyor…
 ar: جارٍ تحميل مشاريعك…
-
-en: No projects yet. Open your extraction table and choose Save to account.
-tr: Henüz proje yok. Veri çıkarma tablonuzu açın ve Hesaba kaydet’i seçin.
-ar: لا توجد مشاريع بعد. افتح جدول الاستخراج واختر «احفظ في الحساب».
-
-en: Open a saved project
-tr: Kayıtlı bir proje aç
-ar: افتح مشروعًا محفوظًا
 
 en: Rename project
 tr: Projeyi yeniden adlandır
@@ -149,9 +141,9 @@ en: There is no room left for pictures in your account. Delete a project you no 
 tr: Hesabınızda resimler için yer kalmadı. Artık gerekmeyen bir projeyi silin ve bir dakika sonra yeniden deneyin.
 ar: لم يبقَ في حسابك متسع للصور. احذف مشروعًا لم تعد تحتاج إليه، ثم حاول مجددًا بعد دقيقة.
 
-en: You have reached the limit of 50 saved projects. Delete some in My analyses to save more.
-tr: 50 kayıtlı proje sınırına ulaştınız. Daha fazlasını kaydetmek için Analizlerim’den bazılarını silin.
-ar: بلغت الحد الأقصى وهو 50 مشروعًا محفوظًا. احذف بعضها من تحليلاتي لتحفظ المزيد.
+en: You have reached the limit of 50 saved projects. Delete some in My Data to save more.
+tr: 50 kayıtlı proje sınırına ulaştınız. Daha fazlasını kaydetmek için Verilerim’den bazılarını silin.
+ar: بلغت الحد الأقصى وهو 50 مشروعًا محفوظًا. احذف بعضها من بياناتي لتحفظ المزيد.
 
 en: Saved projects are not available yet.
 tr: Kayıtlı projeler henüz kullanıma açılmadı.

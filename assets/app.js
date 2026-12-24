@@ -251,7 +251,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   showNavLink(); paintToolTours();
   document.title = pageTitle();
-  if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
+  if (view === 'library') renderLibrary();
   if (view === 'profile') renderProfile();
   if (view === 'convert') showConvert(key);
   if (view === 'data') showData();
@@ -277,10 +277,10 @@ function showNote(note, glide) {
   document.fonts?.ready.then(() => { if (Math.abs(scrollY - at) < 2 && noteAt() === note) note.scrollIntoView(); });
 }
 addEventListener('hashchange', route);
-// Saved projects (project-page.js): the extraction table and its figures in the account. Loaded with the table or My analyses.
+// Saved projects (project-page.js): the extraction table and its figures in the account. Loaded with the table.
 let project = null;
 const saved = fn => { if (!accountsOn()) return Promise.resolve(); project ??= Promise.all([import('./project-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initProjects({
-  bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; }, table: extraction, figures: s.figureStore(), graph: async () => (await grapher) || null, account: accountKit,
+  bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; scrollTo({ top: 0 }); }, table: extraction, figures: s.figureStore(), graph: async () => (await grapher) || null, account: accountKit,
   links: { read: () => JSON.parse(localStorage.getItem('pooled.projects')), write: l => localStorage.setItem('pooled.projects', JSON.stringify(l)) },
 })).catch(() => { project = null; }); return project.then(x => x && fn(x)); };
 // The tools on Convert, My Data and Graph Reader. Each part loads the first time it is opened.
@@ -301,7 +301,7 @@ function showGraph(key) {
   grapher.then(x => x?.show(key));
 }
 // The My Data page: the extraction table.
-function showData() { extraction().then(x => { x?.show(); if (x) saved(y => y.show()); }); }
+function showData() { extraction().then(x => { x?.show(); if (x) saved(y => { y.renderList(); return y.show(); }); }); }
 // The analyses saved to the account, and the table of one as a sheet, without opening it.
 async function savedAnalyses() {
   if (!accountsOn() || !accountKit.user()) return null;
@@ -864,7 +864,7 @@ initAccount({
   whenExact: fn => exactWaiters.push(fn),
   scn: () => st.scn,
   paintCloud,
-  accountChanged: () => { project?.then(x => x?.signedOut()); if (location.hash === '#library') saved(x => x.renderList()); },
+  accountChanged: () => { project?.then(x => x?.signedOut()); if (location.hash === '#data') saved(x => x.renderList()); },
   // Fails when the code for it could not load, so that the account is not deleted without its pictures.
   beforeDelete: async () => { let ran = false; const any = await saved(x => { ran = true; return x.wipe(); }); if (!ran) throw new Error('not loaded'); return any; },
 });

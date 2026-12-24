@@ -57,7 +57,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/time-unit.js` | Units of time (hours to years) in the graph reader: reads "24 h", "6 ay" or "3 أيام", writes them in the page's language, and turns one unit into another. |
 | `assets/graph-page.js` | The Graph Reader page (`#graph`; the old `#convert/graph` goes there): axis, points, magnifier, and sending the numbers to the extraction table. |
 | `assets/graph-store.js` | Keeps the figures in the browser's own database (`pooled-figures`). |
-| `assets/project.js`, `assets/project-page.js` | Saved projects: what is saved and how two copies are compared, and the line above the extraction table with the list under My analyses. |
+| `assets/project.js`, `assets/project-page.js` | Saved projects: what is saved and how two copies are compared, and the line above the extraction table with the list under it. |
 | `assets/pdf-text.js` | Finds the numbers on a page of a PDF, with their table and the words around them. No page code. |
 | `assets/pdf-page.js` | The open paper of the PDF Reader (off the site for now): it reads every page for the list, marks a result where it is printed, and a click on a number puts it in the chosen cell. PDF.js 6.5.438 (Apache-2.0) comes from jsDelivr when a paper is first opened; papers are kept in the browser's own database (`pooled-papers`). |
 | `assets/pdf-glyph.js` | Works out a sign (±, −, ≤) that a PDF draws but does not name, from the shape of the letter. |
@@ -184,7 +184,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 
 ## Saved projects
 
-- **Save to account**, above the extraction table, saves the whole table with its figures. *My analyses* lists projects: open, rename, delete with Undo. Saving happens only when you press the button.
+- **Save to account**, above the extraction table, saves the whole table with its figures. Under the table on *My Data*, *Saved projects* lists them: open, rename, delete with Undo. *My analyses* lists analyses only. Saving happens only when you press the button.
 - **What is in one:** the table (`p` in `extract.js`), each figure's clicks and picture, and where each number was in its paper. Rebuilt patients are worked out again from the curves, with the same result. PDFs are never uploaded; on another computer, *Show in the paper* asks for the file, and knows it by its fingerprint.
 - **Which figures:** the ones the table's numbers came from, and any made in this browser that no other project has.
 - **A page of a paper** sent to the graph reader is a picture of the whole page, so only the part around the clicks is uploaded (`around` in `project.js`).
@@ -195,12 +195,12 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 ## My Data
 
 - **Where it is:** in the account menu at the top, for everyone. Without an account the menu has *Sign in or create an account* and *My Data*; the footer links to it too.
-- **The list:** a line for everything, one for each Excel file, and one for each outcome (`lineHTML` in `extract-page.js`). A name opens its table under its line; one is open at a time, and at first none is.
+- **The list:** a line for everything, one for each Excel file, and one for each outcome (`lineHTML` in `extract-page.js`). An outcome's name opens its table under its line; one is open at a time, and at first none is. *All studies* and a file open no table: they hide or show the lines under them, and the browser remembers which are hidden (`folded`). *Study details*, on the first line, has one row per study with what is known about it (`studiesHTML`).
 - **Excel files:** the file is a line, and each of its sheets is an outcome under it, named after the sheet (`file` on the outcome). Outcomes pasted or typed here have no `file`; beside files they stand under *Other outcomes*. The same name in two files is two outcomes.
-- **Columns:** a table shows the columns its sheet had, in that order (`fields` on the outcome), and only the arms that hold numbers (`armsShown` in `extract.js`). *Columns* under the table adds one, and shows or hides the time points and the sources (`cols` on the outcome). The pencil renames a column and the cross removes it, in that sheet only. When two sheets say different things about a study, the row keeps its own words (`info` on the row, `setInfo`), and the table of the whole file leaves that column out and says so.
+- **Columns:** a table shows the columns its sheet had, in that order (`fields` on the outcome), and only the arms that hold numbers (`armsShown` in `extract.js`). *Columns* under the table adds one, and shows or hides the time points and the sources (`cols` on the outcome). The pencil renames a column and the cross removes it, in that sheet only. When two sheets say different things about a study, the row keeps its own words (`info` on the row, `setInfo`), and *Study details* leaves that column out and says so.
 - **Analyze** on a line sends that outcome. When there is a choice to make first (a comparison, or which row of a study counts), the line opens at the choice instead, and Analyze is pressed again.
 - **Download** on an outcome's line holds that outcome only (`only` in `extract.js`), in files named after it; its R script reads its own CSV. On the first line it holds the whole table.
-- **The dots and the bin:** drag a file, an outcome, a row or a study by its dots, or focus the dots and use the arrow keys (`moveBy` in `extract-page.js`). A drag only shifts what is seen; the table changes once, when it is let go. Moving a study in a table of several outcomes also moves its rows past its neighbour's in every outcome shown that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
+- **The dots and the bin:** drag a file, an outcome, a row or a study by its dots, or focus the dots and use the arrow keys (`moveBy` in `extract-page.js`). A drag only shifts what is seen; the table changes once, when it is let go. Moving a study in *Study details* also moves its rows past its neighbour's in every outcome that has both (`stepStudy` in `extract.js`). Analyze and the downloads follow the order of the rows. Undo takes any of it back.
 
 ## Pasting into the extraction table
 

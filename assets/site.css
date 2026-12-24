@@ -883,7 +883,7 @@ table.league td.up{color:var(--mute)}
 .tour-src{margin:-6px 0 12px;font:13px/1.4 var(--sans);color:var(--mute)}
 .touring .res-chip{display:none!important}
 /* A tour on Convert shows its own copy of the tool (practice.js) in place of yours. */
-.practising :is(#extract,#convert,#project,#ex-split,#gr-host,#compare,.cv-tours){display:none!important}
+.practising :is(#extract,#lib-projects,#convert,#project,#ex-split,#gr-host,#compare,.cv-tours){display:none!important}
 /* During a tour a plot is no taller than the window leaves room for, so all of it shows at once. */
 .touring .results .plot-host svg{max-height:max(320px,calc(100vh - 200px))}
 @media(max-width:639px){.touring body{padding-bottom:50vh}}
@@ -1626,28 +1626,14 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .ex-get>div{width:min(390px,calc(100vw - 48px))}
 .ex-get>div>button{min-height:0;padding:7px 12px}
 @media (max-width:600px){.ex-line{flex-wrap:wrap}.ex-line h3{flex-basis:100%}.ex-name{padding-bottom:4px}.ex-list{--in:14px}.ex-line:has(>.ex-grip) h3{flex-basis:calc(100% - 60px)}.ex-do{position:relative;width:100%;padding:0 0 12px;padding-inline-start:22px}.ex-get{position:static}.ex-get>div{inset-inline:0;width:auto}.ex-todo{order:1;line-height:32px}}
-.ex-all{width:auto;min-width:100%}
 .ex-wrap:has(>.ex-all){border:1px solid var(--rule);overflow:auto}
+.ex-all{width:auto;min-width:100%}
 .ex-all th{white-space:normal;vertical-align:bottom;text-align:start}
-.ex-all thead tr:first-child th{position:static;border-bottom:0}
-.ex-all thead tr:nth-child(2) th{position:static;border-bottom:1px solid var(--rule)}
-.ex-all thead th[rowspan]{border-bottom:1px solid var(--rule)}
-.ex-all .ex-ah,.ex-all .ex-first,.ex-all .ex-r:has(+.ex-r){border-inline-start:1px solid var(--rule-2)}
-.ex-all .ex-ah{color:var(--ink);font-size:14px}
-.ex-all .ex-ah small{display:block;color:var(--mute);font-weight:400}
 .ex-all .ex-st{position:sticky;inset-inline-start:0;z-index:1;background:var(--paper)}
 .ex-all .ex-st input{width:100%;min-width:112px;text-overflow:ellipsis;font-family:var(--sans)}
-.ex-all .ex-ah .linkish{text-align:start}
 .ex-fi textarea{display:block;width:100%;min-width:76px;min-height:40px;max-height:120px;padding:9px 8px;border:0;background:transparent;color:var(--ink);font:14.5px/1.4 var(--sans);resize:none}
 @supports (field-sizing:content){.ex-fi textarea{field-sizing:content}}
 .ex-fi textarea:focus{outline:2px solid var(--acc);outline-offset:-2px}
-.ex-r button{display:block;width:100%;min-height:40px;padding:8px 10px;border:0;background:none;color:var(--ink);font:14.5px/1.4 var(--sans);font-variant-numeric:tabular-nums;text-align:start;cursor:pointer}
-.ex-r button:hover{background:var(--acc-soft)}
-.ex-r button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.ex-r span{display:block}
-.ex-r small,.ex-r .no{color:var(--mute)}
-.ex-r .new{animation:ex-new 2.4s ease-out}
-@keyframes ex-new{from{background:color-mix(in srgb,var(--acc) 26%,transparent)}}
 .ex-x{width:24px;height:24px;padding:5px;border:0;background:none;color:var(--mute);vertical-align:middle;cursor:pointer}
 .ex-x svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .ex-x:hover{color:var(--acc)}
@@ -1659,7 +1645,6 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
   .rd-grid .rd-b .btn{min-width:44px;padding:0 8px}.rd-grid .rd-b .rd-done{font-size:0;gap:0}
   .rd-only{min-height:44px}.ex-x,.ex-ht .ex-x{width:44px;height:44px;padding:15px}
 }
-@media (prefers-reduced-motion:reduce){.ex-r .new{animation:none}}
 .pd{padding:16px}
 .pd-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .pd-top h2{flex:1;margin:0;font-size:23px}

@@ -281,9 +281,9 @@ tr: Sayılar olduğu gibi kalır. Yalnızca okunma yönleri değişir.
 ar: تبقى الأرقام كما هي، ويتغير فقط الاتجاه الذي تُقرأ به.
 
 # The list on Your data (December 2026)
-en: Press a name to open it.
-tr: Açmak için bir ada basın.
-ar: اضغط على اسم لفتحه.
+en: Press a name to open or close it.
+tr: Açmak veya kapatmak için bir ada basın.
+ar: اضغط على اسم لفتحه أو إغلاقه.
 
 en: Add data
 tr: Veri ekle
@@ -329,9 +329,9 @@ en: There is a choice to make first. Check it here, then press Analyze again.
 tr: Önce yapılacak bir seçim var. Burada kontrol edin, sonra yeniden Analiz’e basın.
 ar: هناك اختيار مطلوب أولًا. راجعه هنا ثم اضغط «التحليل» مرة أخرى.
 
-en: Everything you have is in this list. Press a name to open it, and press it again to close it. Add data has the ways to put more in.
-tr: Elinizdeki her şey bu listededir. Açmak için bir ada, kapatmak için yeniden aynı ada basın. Yeni veri eklemenin yolları Veri ekle menüsündedir.
-ar: كل ما لديك موجود في هذه القائمة. اضغط على اسم لفتحه، واضغط عليه مرة أخرى لإغلاقه. وفي قائمة «أضف بيانات» طرق إضافة المزيد.
+en: Everything you have is in this list. Press an outcome to open its table. All studies and each file show or hide what is under them. Add data puts more in.
+tr: Elinizdeki her şey bu listededir. Tablosunu açmak için bir sonuca basın. Tüm çalışmalar ve her dosya, altındakileri gösterir veya gizler. Veri ekle ile yenisini ekleyin.
+ar: كل ما لديك موجود في هذه القائمة. اضغط على نتيجة لفتح جدولها. أما «كل الدراسات» وكل ملف فيُظهران ما تحتهما أو يخفيانه. وأضف المزيد من «أضف بيانات».
 
 en: Analyze sends an outcome to the Analyze page. Download gives you a spreadsheet, an R script or a Word report. The dots drag it, and the bin deletes it.
 tr: Analiz, sonlanımı Analiz sayfasına gönderir. İndir ile bir tablo dosyası, R betiği ya da Word raporu alırsınız. Noktalardan tutup sürükleyin, çöp kutusuyla silin.

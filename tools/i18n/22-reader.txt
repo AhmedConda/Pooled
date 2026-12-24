@@ -277,9 +277,9 @@ en: Add puts a result in your data, with its page and its place in the paper as 
 tr: Ekle, sonucu sayfası ve makaledeki yeriyle birlikte verilerinize yazar. Burada kan basıncındaki değişim eklendi.
 ar: يضع زر «أضف» النتيجة في بياناتك مع صفحتها وموضعها في البحث مصدرًا لها. هنا أُضيف التغير في ضغط الدم.
 
-en: One row per study: its details first, such as the country and the design, and then its results. Press a result to change it or to see where it came from.
-tr: Her çalışma bir satırdır: önce ülke ve tasarım gibi bilgileri, sonra sonuçları. Değiştirmek veya nereden geldiğini görmek için bir sonuca basın.
-ar: صف واحد لكل دراسة: تفاصيلها أولًا، مثل البلد والتصميم، ثم نتائجها. اضغط على نتيجة لتغييرها أو لمعرفة مصدرها.
+en: Study details has one row per study, for things such as the country and the design. Type in the boxes, and add, rename or remove columns.
+tr: Çalışma bilgileri tablosunda her çalışma bir satırdır; ülke ve tasarım gibi bilgiler burada durur. Kutulara yazın; sütun ekleyin, yeniden adlandırın veya kaldırın.
+ar: في «تفاصيل الدراسات» صف واحد لكل دراسة، لأمور مثل البلد والتصميم. اكتب في الخانات، وأضف الأعمدة أو أعد تسميتها أو أزلها.
 
 en: Paste a sheet you already have, or add an outcome and type the numbers yourself.
 tr: Elinizdeki bir tabloyu yapıştırın ya da bir sonlanım ekleyip sayıları kendiniz yazın.

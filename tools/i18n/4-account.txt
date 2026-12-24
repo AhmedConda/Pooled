@@ -441,9 +441,9 @@ en: Deleting your data
 tr: Verilerinizi silmek
 ar: حذف بياناتك
 
-en: Delete any saved analysis or project from My analyses, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My analyses again, a day or more after they were saved.
-tr: Kayıtlı herhangi bir analizi veya projeyi Analizlerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız ve içine kaydedilen her şey bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Analizlerim’i yeniden açtığınızda kaldırılırlar.
-ar: احذف أي تحليل أو مشروع محفوظ من تحليلاتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه دفعة واحدة ولا يمكن استعادته. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك تحليلاتي مجددًا، بعد يوم أو أكثر من حفظها.
+en: Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.
+tr: Kayıtlı herhangi bir analizi Analizlerim’den, kayıtlı herhangi bir projeyi Verilerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız ve içine kaydedilen her şey bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Verilerim’i yeniden açtığınızda kaldırılırlar.
+ar: احذف أي تحليل محفوظ من تحليلاتي وأي مشروع محفوظ من بياناتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه دفعة واحدة ولا يمكن استعادته. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك بياناتي مجددًا، بعد يوم أو أكثر من حفظها.
 
 en: Questions
 tr: Sorular

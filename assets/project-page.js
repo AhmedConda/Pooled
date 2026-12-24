@@ -1,12 +1,12 @@
 // Saving the extraction table and its figures to the account: the line above the table, the questions when two copies differ,
-// and the list of projects under My analyses. What is saved, and how, is in project.js.
+// and the list of projects under it. What is saved, and how, is in project.js.
 import * as P from './project.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const WHY = {
   size: 'This project is too large to save. The limit is 4 MB, without its pictures.', figures: 'A project can hold up to 100 figures. Remove some in Graph Reader, then save again.',
   picture: 'A picture is too large to save. Use a smaller screenshot of the figure.', room: 'There is no room left for pictures in your account. Delete a project you no longer need, then try again in a minute.',
-  quota: 'You have reached the limit of 50 saved projects. Delete some in My analyses to save more.', missing: 'Saved projects are not available yet.',
+  quota: 'You have reached the limit of 50 saved projects. Delete some in My Data to save more.', missing: 'Saved projects are not available yet.',
   damaged: 'This project is damaged and cannot be opened.', newer: 'This project was saved by a newer Pooled. Reload the page, then open it again.', gone: 'This project is no longer in your account.', store: 'This browser had no room for the figures, so the project was not opened.',
 };
 const GRACE = 10000;   // how long the pictures of a deleted project wait: longer than Undo is offered (toast in app.js)
@@ -33,9 +33,9 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
   }
   function draw(p, link, full) {
     const b = (act, label, cls = '') => `<button class="btn sm${cls}" type="button" data-pj="${act}"${busy ? ' disabled' : ''}>${T(label)}</button>`;
-    const html = busy ? `<p role="status"><span class="spin" aria-hidden="true"></span>${T(busy)}</p>` : link ? `<p role="status">${t('In My analyses as {title}', { title: `<a href="#library"><bdi>${esc(link.title)}</bdi></a>` })} · <span${dirty ? ' class="pj-un"' : ''}>${T(dirty ? 'Unsaved changes' : 'All changes saved')}</span></p><div class="tools">${dirty ? b('save', 'Save changes', ' primary') : ''}${b('new', 'Save as a new project', ' quiet')}</div>${
+    const html = busy ? `<p role="status"><span class="spin" aria-hidden="true"></span>${T(busy)}</p>` : link ? `<p role="status">${t('Saved to your account as “{title}”', { title: `<bdi>${esc(link.title)}</bdi>` })} · <span${dirty ? ' class="pj-un"' : ''}>${T(dirty ? 'Unsaved changes' : 'All changes saved')}</span></p><div class="tools">${dirty ? b('save', 'Save changes', ' primary') : ''}${b('new', 'Save as a new project', ' quiet')}</div>${
       newer ? `<p class="cv-note warn">${T(dirty ? 'A newer version was saved on another computer, and this copy has changes of its own.' : 'A newer version was saved on another computer.')} ${dirty ? b('differ', 'Choose which to keep') : b('newer', 'Open the newer version')}</p>` : ''}`
-      : full ? `<p>${T('This table is only in this browser.')}</p><div class="tools">${b('save', 'Save to account')}</div>` : me() ? `<p><a href="#library">${T('Open a saved project')}</a></p>` : '';
+      : full ? `<p>${T('This table is only in this browser.')}</p><div class="tools">${b('save', 'Save to account')}</div>` : '';
     bar.hidden = !html; if (html === drawn) return; const at = bar.contains(document.activeElement) && document.activeElement.dataset.pj; bar.innerHTML = drawn = html; if (at) (bar.querySelector(`[data-pj="${at}"]`) || bar.querySelector('button,a'))?.focus();
   }
   const refresh = () => run(look).catch(() => {});
@@ -52,7 +52,7 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
 
   // ---- saving
   // now: the mark of what was saved, so that anything changed since, even while it was being saved, still counts as unsaved.
-  const link = async (x, title, version, now) => { all[x.read().key] = { user: me(), title, version, mark: now }; keep(); shown = null; newer = null; };
+  const link = async (x, title, version, now) => { all[x.read().key] = { user: me(), title, version, mark: now }; keep(); newer = null; renderList(true); };
   // What each figure looked like when it was saved, here and in the account, so that opening never overwrites a change nobody saved.
   const stamp = async (key, own, doc) => { for (const r of own) await figures.put({ id: r.id, project: key, sent: { here: await P.mark(r.f), there: await P.mark(doc.figures.find(f => f.id === r.id).f) } }); };
   // → true once it is in the account.
@@ -118,16 +118,16 @@ export function initProjects({ bar, list, t, toast, go, table, figures, graph, l
     try { const r = await (await cloud()).version(p.key); if (!r) { delete all[p.key]; keep(); } else { newer = r.version !== l.version ? { key: p.key } : null; if (l.title !== r.title) { l.title = r.title; keep(); } } } catch { /* offline: ask again later */ }
   }
 
-  // ---- the list, under My analyses
+  // ---- the list, under the table
   let drawing = 0;
   async function renderList(again) {
-    if (!me()) { list.innerHTML = ''; return; } if (again) shown = null; const mine = ++drawing; if (!shown) list.innerHTML = `<h2>${T('Projects')}</h2><div class="lib-load" role="status"><span class="spin" aria-hidden="true"></span>${T('Loading your projects…')}</div>`;
+    if (!me()) { list.innerHTML = ''; return; } if (again) shown = null; const mine = ++drawing; if (!shown) list.innerHTML = `<h2>${T('Saved projects')}</h2><div class="lib-load" role="status"><span class="spin" aria-hidden="true"></span>${T('Loading your projects…')}</div>`;
     try { if (!shown) { const api = await cloud(), l = await api.list(); if (mine !== drawing) return; shown = l; if (swept !== me()) { swept = me(); api.sweep(l).catch(() => {}); } } } catch (e) {
-      if (mine === drawing) list.innerHTML = `<h2>${T('Projects')}</h2><div class="lib-empty"><p>${esc(WHY[e.why] ? t(WHY[e.why]) : account.explain(e.cause || e))}</p>${e.why === 'missing' ? '' : `<button class="btn" type="button" data-pj="retry">${T('Try again')}</button>`}</div>`; return;
+      if (mine === drawing) list.innerHTML = `<h2>${T('Saved projects')}</h2><div class="lib-empty"><p>${esc(WHY[e.why] ? t(WHY[e.why]) : account.explain(e.cause || e))}</p>${e.why === 'missing' ? '' : `<button class="btn" type="button" data-pj="retry">${T('Try again')}</button>`}</div>`; return;
     }
     const icon = (act, label, title, d) => `<button class="ico" type="button" data-pj="${act}" aria-label="${T(label, { title })}" title="${T(act === 'rename' ? 'Rename' : 'Delete')}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg></button>`, n = (label, k) => `<span>${T(label)}: <bdi>${k}</bdi></span>`;
-    list.innerHTML = `<h2>${T('Projects')}</h2><p class="lib-count">${T('Extraction tables with their figures.')} ${T('{n} of {cap} saved', { n: shown.length, cap: P.LIMITS.projects })}</p>${shown.length ? `<ol class="lib-list">${shown.map(r => `<li class="lib-row" data-id="${esc(r.id)}"><button class="lib-open" type="button" data-pj="open"><span class="lib-title"><bdi>${esc(r.title)}</bdi></span><span class="lib-meta">${n('Studies', r.studies)}${n('Outcomes', r.outcomes)}${n('Figures', r.figures)}</span></button><span class="lib-date">${esc(account.when(r.updated_at))}</span><span class="lib-acts">${
-      icon('rename', 'Rename {title}', r.title, 'M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3')}${icon('delete', 'Delete {title}', r.title, 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10')}</span></li>`).join('')}</ol>` : `<div class="lib-empty"><p>${T('No projects yet. Open your extraction table and choose Save to account.')}</p><a class="btn" href="#convert/table">${T('Open the extraction table')}</a></div>`}`;
+    list.innerHTML = !shown.length ? '' : `<h2>${T('Saved projects')}</h2><p class="lib-count">${T('Extraction tables with their figures.')} ${T('{n} of {cap} saved', { n: shown.length, cap: P.LIMITS.projects })}</p><ol class="lib-list">${shown.map(r => `<li class="lib-row" data-id="${esc(r.id)}"><button class="lib-open" type="button" data-pj="open"><span class="lib-title"><bdi>${esc(r.title)}</bdi></span><span class="lib-meta">${n('Studies', r.studies)}${n('Outcomes', r.outcomes)}${n('Figures', r.figures)}</span></button><span class="lib-date">${esc(account.when(r.updated_at))}</span><span class="lib-acts">${
+      icon('rename', 'Rename {title}', r.title, 'M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3')}${icon('delete', 'Delete {title}', r.title, 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10')}</span></li>`).join('')}</ol>`;
   }
   async function rename(id) {
     const r = shown.find(r => r.id === id), v = await account.askName(t('Rename project'), t('Rename'), r.title); if (!v || v === r.title) return;

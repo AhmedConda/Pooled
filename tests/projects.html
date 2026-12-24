@@ -66,7 +66,7 @@ async function computer(name, uid) {
 const A = await computer('one', ANN), B = await computer('two', ANN), strip = p => { const { key, ...rest } = p; return rest; };
 let first;
 await step('the first save', async () => {
-  await A.refresh(); check('an empty table offers what is saved', [!!A.$('.bar [data-pj="save"]'), !!A.$('.bar a[href="#library"]')], [false, true]);
+  await A.refresh(); check('an empty table has nothing to save, and no list without projects', [!!A.$('.bar [data-pj="save"]'), (await A.projects.renderList(), A.$('.list').innerHTML)], [false, '']);
   A.paste(SHEET); await A.settled(); check('a table can be saved', !!A.$('.bar [data-pj="save"]'), true);
   const p = A.table.read(); p.fields.push('Notes'); p.studies[0].info.Notes = 'sign lost: \u00005'; p.rows[0].cells.a.src = { page: '4', fig: 'fig-xy' }; p.marks = { [`${p.rows[0].id}/a/mean`]: { doc: 'abc123', name: 'Ash paper', page: 4, label: '4', turn: 0, x: 1, y: 2, w: 3, h: 4, place: 'Table 2', line: 'Pain 3.1', v: '3.1' } };
   await A.figures.put({ id: 'fig-xy', name: 'Figure 2', changed: 1, image: await picture(), f: xy() }); await A.figures.put({ id: 'fig-km', name: 'Figure 3', changed: 2, image: await picture(400, 300, '#a33'), f: kmFig() });

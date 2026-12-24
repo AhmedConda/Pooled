@@ -242,11 +242,12 @@ function pageTitle() {
 }
 // Old addresses, in people's bookmarks: tools that used to be tabs of Convert, and the PDF Reader, whose table is now a page of its own.
 const MOVED = [['#convert/graph', '#graph'], ['#convert/table', '#data'], ['#convert/studies', '#data'], ['#pdf', '#data'], ['#convert/compare', '#compare']];
-function route() {
+function route(e) {
   for (const [was, now] of MOVED) if (location.hash === was || location.hash.startsWith(`${was}/`)) history.replaceState(history.state, '', now + location.hash.slice(was.length));
   const stay = !document.querySelector('[data-view=learn]').hidden;   // moving between notes glides; arriving jumps
   const [h, part, key] = location.hash.slice(1).split('/');
   const view = VIEWS.includes(h) ? h : 'home';
+  if (e && document.querySelector(`.view[data-view=${view}]`).hidden) document.documentElement.classList.add('moved');   // from now on a page fades in (site.css); the first one does not
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   showNavLink(); paintToolTours();
@@ -327,6 +328,10 @@ function showConvert(key) {
   })).catch(() => { converter = null; $('convert').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   if (key) { const eg = tryCard === key; tryCard = null; converter.then(c => c?.open(key, eg)); }   // #convert/calc/hr opens that calculator
 }
+// Once the open page is ready, fetch the code of the other pages, so that going to one does not wait for the network.
+const fetchPages = () => { if (!navigator.connection?.saveData) for (const f of ['convert-page', 'extract-page', 'graph-page', 'compare-page', ...(accountsOn() ? ['project-page'] : [])]) import(`./${f}.js`).catch(() => {}); };
+const whenIdle = () => (window.requestIdleCallback || setTimeout)(fetchPages);
+if (document.readyState === 'complete') whenIdle(); else addEventListener('load', whenIdle, { once: true });
 // The site in two tabs: each takes over what the other saved, or its next save would undo it. Coming back to a tab checks again,
 // because a sleeping tab can miss the message.
 const otherTab = () => extractor?.then(x => x?.sync());

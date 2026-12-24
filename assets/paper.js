@@ -284,14 +284,3 @@ export function toCell(r, kind, n, sm) {
   if (x.skew.skewed) notes.push(['skewed']);
   return done({ mean: show(x.mean.luo), sd: show(x.sd[sd]), n: size }, type === 'five' ? 'Luo / Shi' : 'Luo / Wan', [[{ iqr: 'From the median and IQR: mean by Luo 2018, SD by Wan 2014.', range: 'From the median and range: mean by Luo 2018, SD by Wan 2014.', five: 'From the median, IQR and range: mean by Luo 2018, SD by Shi 2020.' }[type], {}]]);
 }
-// The Convert card for it, with its boxes filled in, or null when there is nothing to convert.
-export function toCard(r) {
-  if (r.state !== 'ok') return null;
-  const { type, v } = r, of = (...keys) => Object.fromEntries(keys.map(k => [k, v[k] ?? ''])), two = { n1: '', n2: '' };
-  return {
-    iqr: () => ({ id: 'iqr', raw: of('n', 'q1', 'med', 'q3') }), range: () => ({ id: 'range', raw: of('n', 'min', 'med', 'max') }), five: () => ({ id: 'five', raw: of('n', 'min', 'q1', 'med', 'q3', 'max') }),
-    meanse: () => ({ id: 'se', raw: { dir: 'sd', ...of('se', 'n') } }), meanci: () => ({ id: 'ci', raw: of('n', 'lower', 'upper', 'level') }),
-    ratio: () => ({ id: 'ratio', raw: of('sm', 'est', 'lower', 'upper', 'level') }), diffci: () => ({ id: 'ci_sd', raw: { ...of('lower', 'upper', 'level'), ...two } }),
-    diffp: () => ({ id: 'p_sd', raw: { ...of('md', 'p'), ...two } }), p: () => ({ id: 'p_smd', raw: { ...of('p'), ...two } }), pct: () => ({ id: 'events', raw: of('pct', 'n') }),
-  }[type]?.() || null;
-}

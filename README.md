@@ -42,7 +42,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
 | `assets/checks.js` | The ten checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
 | `assets/export.js` | Turns the extraction table into analyses, and those into the CSV, the Excel file (written here, no library), the R script and rows for Analyze. |
-| `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the Convert page's calculator and in the extraction table's source form. |
+| `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the PDF Reader's results and in the extraction table's source form. |
 | `assets/printed.js` | A result kept as the paper prints it (median, SE, CI, percentage): what is stored, how it reads in words, converting it and going back. |
 | `assets/graph.js` | The graph reader's sums: from places in a picture to means and SDs. No page code. Written from scratch; no WebPlotDigitizer code. |
 | `assets/patients.js` | Rebuilds each group's patients from its survival curve and numbers at risk (Guyot 2012), and fits the Cox model. Written from the paper. |

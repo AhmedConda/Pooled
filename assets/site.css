@@ -1060,14 +1060,9 @@ table.league td.up{color:var(--mute)}
 .ex-grid input.ck-on{box-shadow:inset 0 -2px 0 var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
 
 /* What the paper says, and what Pooled made of it */
-.cv-paper{padding:clamp(16px,2.2vw,26px);margin-bottom:clamp(20px,2.6vw,34px)}
-.cv-paper label{font:500 clamp(20px,2vw,24px)/1.3 var(--serif);color:var(--ink)}
-.cv-paper textarea{font:16px/1.5 var(--sans);min-height:48px;resize:vertical}
-@supports (field-sizing:content){.cv-paper textarea,.ex .ex-src textarea{field-sizing:content;max-height:240px}}
-[dir="rtl"] .cv-paper textarea{text-align:right}
+@supports (field-sizing:content){.ex .ex-src textarea{field-sizing:content;max-height:240px}}
 .pb{grid-column:1/-1}
 .pb:empty{display:none}
-.cv-paper .pb{margin-top:18px}
 .pb .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pb>.btn{margin-top:10px}
 @media (max-width:720px){.pb .btn{min-height:44px}}

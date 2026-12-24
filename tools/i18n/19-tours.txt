@@ -322,13 +322,9 @@ en: The numbers here are samples, not from a study.
 tr: Buradaki sayılar örnektir, bir çalışmadan alınmamıştır.
 ar: الأرقام هنا للتجربة فقط، وليست من دراسة.
 
-en: Type or paste a result as the paper prints it, such as 4 (2–6). Pooled reads it, and asks when it could mean two things.
-tr: Bir sonucu makalede yazdığı gibi yazın veya yapıştırın, örneğin 4 (2–6). Pooled onu okur; iki anlama gelebiliyorsa size sorar.
-ar: اكتب النتيجة أو الصقها كما وردت في البحث، مثل 4 (2–6). يقرؤها Pooled ويسألك إذا احتملت أكثر من معنى.
-
-en: Or choose a calculator yourself. Each one says what the paper gives and what you get.
-tr: Ya da hesaplayıcıyı kendiniz seçin. Her biri, makalede ne olduğunu ve sizin ne elde edeceğinizi söyler.
-ar: أو اختر الحاسبة بنفسك. توضّح كل حاسبة ما يذكره البحث وما ستحصل عليه.
+en: Choose a calculator. Each one says what the paper gives and what you get.
+tr: Bir hesaplayıcı seçin. Her biri, makalede ne olduğunu ve sizin ne elde edeceğinizi söyler.
+ar: اختر حاسبة. توضّح كل حاسبة ما يذكره البحث وما ستحصل عليه.
 
 en: Fill in what the paper gives. Here the Example button has filled in sample numbers.
 tr: Makalede verilenleri doldurun. Burada Örnek düğmesi örnek sayıları doldurdu.

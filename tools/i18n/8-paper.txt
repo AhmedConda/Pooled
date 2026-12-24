@@ -1,26 +1,6 @@
-en: Type or paste a result, such as 4 (2–6) or HR 0.72 (95% CI 0.55–0.94). Pooled finds the right calculator and fills it in. Or choose one yourself below.
-tr: 4 (2–6) veya HR 0.72 (95% CI 0.55–0.94) gibi bir sonuç yazın veya yapıştırın. Pooled doğru hesaplayıcıyı bulup doldurur. İsterseniz aşağıdan kendiniz seçin.
-ar: اكتب نتيجة أو الصقها، مثل ⁦4 (2–6)⁩ أو ⁦HR 0.72 (95% CI 0.55–0.94)⁩. يجد Pooled الحاسبة المناسبة ويملؤها. أو اختر واحدة بنفسك أدناه.
-
 en: Paste the result as printed, such as 4 (2–6) or 12/40 (30%). Pooled reads the numbers and keeps your words.
 tr: Sonucu basıldığı gibi yapıştırın, örneğin 4 (2–6) veya 12/40 (30%). Pooled sayıları okur ve metni saklar.
 ar: الصق النتيجة كما طُبعت، مثل ⁦4 (2–6)⁩ أو ⁦12/40 (30%)⁩. يقرأ Pooled الأرقام ويحتفظ بالنص.
-
-en: This is already a mean and SD, so there is nothing to convert.
-tr: Bu zaten bir ortalama ve SS; dönüştürülecek bir şey yok.
-ar: هذا متوسط وانحراف معياري بالفعل، فلا شيء يحتاج إلى تحويل.
-
-en: This is already events and a total, so there is nothing to convert.
-tr: Bu zaten olay ve toplam sayısı; dönüştürülecek bir şey yok.
-ar: هذه أحداث ومجموع بالفعل، فلا شيء يحتاج إلى تحويل.
-
-en: This is a number of events. All it still needs is the group’s total.
-tr: Bu bir olay sayısı. Tek eksiği grubun toplamı.
-ar: هذا عدد أحداث، ولا ينقصه إلا العدد الكلي للمجموعة.
-
-en: Fill in the calculator
-tr: Hesaplayıcıyı doldur
-ar: املأ الحاسبة
 
 en: Change my answer
 tr: Yanıtımı değiştir

@@ -238,8 +238,7 @@ const ASTHMA = ['Gibson et al., Cochrane Database Syst Rev 2002, CD001117', 'htt
 const CONVERT = {
   calculator: {
     title: 'Calculator', tool: 'calc', at: 'calc', source: ['The numbers here are samples, not from a study.'], steps: [
-      { el: part('.cv-paper'), wait: part('.cv-paper'), do: () => set('[data-paper]', '4 (2–6)', 'input'), cap: 'Type or paste a result as the paper prints it, such as 4 (2–6). Pooled reads it, and asks when it could mean two things.' },
-      { el: () => part('.cv-menu')() || part('.cv-pick')(), wait: part('.cv-main'), cap: 'Or choose a calculator yourself. Each one says what the paper gives and what you get.' },
+      { el: () => part('.cv-menu')() || part('.cv-pick')(), wait: part('.cv-main'), cap: 'Choose a calculator. Each one says what the paper gives and what you get.' },
       { el: part('.cv-card'), wait: part('.cv-card'), do: () => { if (!one('.cv-card input[data-k]').value) press('.cv-card [data-act="example"]'); }, cap: 'Fill in what the paper gives. Here the Example button has filled in sample numbers.' },
       { el: part('.cv-out'), wait: part('.cv-out'), cap: 'The result changes as you type. Copy takes it to your table, and a note appears when the numbers do not fit together.' },
       { el: part('.cv-mode'), wait: part('.cv-mode'), cap: 'Several studies to convert? Choose Many at once and paste them from Excel. Every row gets its result beside it.' },

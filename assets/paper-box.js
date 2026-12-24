@@ -1,5 +1,5 @@
 // Shows what assets/paper.js made of the words from a paper: the numbers it read, the question it has,
-// or why it cannot use them. Used by the Convert page's calculator and by the extraction table.
+// or why it cannot use them. Used by the PDF Reader and by the extraction table.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const LABEL = {

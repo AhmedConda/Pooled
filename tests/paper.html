@@ -291,21 +291,6 @@ cell('one person has no SD', '5.2 ± 0.4 SE', 'mean', '1', 'needs n');
 cell('an SD of 0', '0 ± 0 SD', 'mean', '29', 'mean=0 sd=0 sd_zero');
 check('skewed numbers are flagged', (() => { try { return P.toCell(P.readPaper('median 1 (IQR 0–9), n=60'), 'mean', '').notes.map(x => x[0]); } catch (e) { return e.message; } })(), ['skewed']);
 
-// ---- to the card that converts it
-const card = (text, want, answers = {}) => { let got; try { const c = P.toCard(P.readPaper(text, { answers })); got = c && [c.id, ...Object.entries(c.raw).map(([k, x]) => `${k}=${x}`)].join(' '); } catch (e) { got = `crashed: ${e.message}`; } check(`card for ${text}`, got, want); };
-card('median 4, IQR 2 to 6, n 30', 'iqr n=30 q1=2 med=4 q3=6');
-card('median 5 (range 1–11)', 'range n= min=1 med=5 max=11');
-card('median 10 (IQR 7–14, range 2–19), n=41', 'five n=41 min=2 q1=7 med=10 q3=14 max=19');
-card('5.2 ± 0.4 SE, n=24', 'se dir=sd se=0.4 n=24');
-card('mean 5.2 (95% CI 4.1 to 6.3), n=25', 'ci n=25 lower=4.1 upper=6.3 level=95');
-card('HR 0.72 (95% CI 0.55–0.94)', 'ratio sm=HR est=0.72 lower=0.55 upper=0.94 level=95');
-card('MD 1.4 (95% CI 0.2 to 2.6)', 'ci_sd lower=0.2 upper=2.6 level=95 n1= n2=');
-card('mean difference 1.2, p = 0.03', 'p_sd md=1.2 p=0.03 n1= n2=');
-card('p = 0.03', 'p_smd p=0.03 n1= n2=');
-card('30% of 40 patients', 'events pct=30 n=40');
-card('12/40', null);
-card('5.2 ± 1.1 SD', null);
-
 document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
 for (const f of fails) { const r = document.getElementById('t').insertRow(); for (const x of f) r.insertCell().textContent = x; }
 window.pageResult = { pass, fails };

@@ -209,7 +209,7 @@ const TOOLS = {
   },
 };
 
-// ---- the tours of Convert, PDF Reader, Graph Reader and Extraction Comparison. Each shows a copy of the tool (practice.js) with an example in it.
+// ---- the tours of Convert, Your data, Graph Reader and Extraction Comparison. Each shows a copy of the tool (practice.js) with an example in it.
 //   tool: what practice.js opens. at: the tool's place (TOOL_AT in app.js). source: where the numbers come from, or [a line that says they are made up].
 const $$ = s => [...document.querySelectorAll(`#practice ${s}`)], one = s => $$(s)[0];
 const part = s => () => $$(s).find(e => e.getClientRects().length);
@@ -228,9 +228,6 @@ const LINES = [[702.6, 184.1], [675.3, 227.4]];   // a clear place on each curve
 // Survival in the same trial, worked out from its patients (colon, in R's survival package).
 const OWN = ['12 24 36 48 60', '91.8 80.3 74.3 68.1 63.4', '92.4 76.1 65.3 56.4 52.6'];
 const tapLines = () => { press('[data-step="points"]'); const el = one('.gr-pic'); if (el && !one('.gr-main')) tap(el, LINES, el.width, el.height); };
-// The change in blood pressure, the last row of the last table in the example paper.
-const LAST = '.rd-t:last-of-type', BP = `${LAST} tr[data-key]:last-child`;
-const point = () => { if (!one(`${BP}.on`)) press(`${BP} [data-rd="show"]`); };
 const sourceForm = show => { if (Boolean(one('.ex-src')) !== show) press(show ? '.ex-grid [data-act="source"]' : '[data-act="src-done"]'); };
 const settle = () => { for (let n = $$('.cp-cell:not(.ok)').length; n > 0; n--) { one('.cp-cell:not(.ok)').click(); press('.cp-settle input[value="a"]'); } };
 const ASTHMA = ['Gibson et al., Cochrane Database Syst Rev 2002, CD001117', 'https://doi.org/10.1002/14651858.CD001117'];
@@ -245,23 +242,13 @@ const CONVERT = {
       { el: part('.cv-why'), wait: part('.cv-why'), open: true, cap: 'Open this to see how the result is worked out and which paper the method comes from. You can cite it in your methods.' },
     ],
   },
-  paper: {
-    title: 'Reading a paper', tool: 'paper', at: 'pdf', source: ['The paper here is made up, to try this with.'], steps: [
-      { el: part('.pd'), wait: part('.pd-page'), cap: 'Open the PDF of a study. It stays in this browser and is not uploaded.' },
-      { el: part('.rd-set'), wait: part('.rd-set'), cap: 'Pooled suggests the name of the study, and which group is the intervention and which the control. Check both, and change them here if needed.' },
-      { el: part(LAST), wait: part('.rd-tabs'), do: () => { press('[data-rd="tab"][data-k="tables"]'); point(); }, cap: 'These are the results in the tables of the paper. Press one, and the paper beside it shows where it is.' },
-      { el: part('.rd-text'), wait: part('.rd-tabs'), do: () => press('[data-rd="tab"][data-k="text"]'), cap: 'These come from the sentences. “Not in a table” marks a result you would miss if you read only the tables.' },
-      { el: part('.ex-all'), wait: part('.rd-tabs'), do: () => { press('[data-rd="tab"][data-k="tables"]'); if (!one('.ex-all')) press(`${BP} [data-rd="add"]`); }, cap: 'Add puts a result in your data, with its page and its place in the paper as the source. Here the change in blood pressure was added.' },
-      { el: part('[data-pd="graph"]'), wait: part('[data-pd="graph"]'), cap: 'If the result is only in a figure, this button sends the page to Graph Reader.' },
-    ],
-  },
   extract: {
-    title: 'Your data', tool: 'table', at: 'pdf', source: ASTHMA, steps: [
+    title: 'Your data', tool: 'table', at: 'data', source: ASTHMA, steps: [
+      { el: part('.ex-list'), wait: part('.ex-list'), do: h => h.part(''), cap: 'Everything you have is in this list. Press a name to open it, and press it again to close it. Add data has the ways to put more in.' },
       { el: part('.ex-wrap'), wait: part('.ex-wrap'), do: h => h.part('studies'), cap: 'One row per study: its details first, such as the country and the design, and then its results. Press a result to change it or to see where it came from.' },
-      { el: part('.ex-top'), wait: part('.ex-top'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Show one outcome to type its numbers yourself. More has the rest, such as pasting a sheet you already have.' },
       { el: part('.ex-src'), wait: part('.ex-src'), do: h => { h.part('table'); sourceForm(true); }, cap: 'Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.' },
       { el: part('.ck-box'), wait: part('.ck-box'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Pooled checks the numbers while you work, for example for an SE entered as an SD. If something looks wrong, it is listed here with the reason.' },
-      { el: part('.xp'), wait: part('.xp'), do: h => { h.part('table'); sourceForm(false); }, cap: 'When an outcome is ready, one click sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.' },
+      { el: part('.ex-it.on .ex-do'), wait: part('.ex-it.on .ex-do'), do: h => { h.part('table'); sourceForm(false); }, cap: 'Each outcome has its own buttons. Analyze sends it to the Analyze page. Download gives you a spreadsheet, an R script or a report in Word.' },
     ],
   },
   graph: {
@@ -301,5 +288,5 @@ export function tourFor(tab, scn, more) {
   if (SCENARIOS[scn].network) return { summary: scn, code: 'export', export: 'export' }[tab] || 'network';
   return { summary: scn, more: more || null, code: 'export' }[tab] ?? (tab === 'more' ? null : tab);
 }
-// The tours of a tool: calc, pdf, graph or compare.
-export const toolTours = at => ({ calc: ['calculator'], pdf: ['paper', 'extract'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);
+// The tours of a tool: calc, data, graph or compare.
+export const toolTours = at => ({ calc: ['calculator'], data: ['extract'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);

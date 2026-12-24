@@ -35,13 +35,14 @@ await step('Graph Reader', async () => {
   check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#graph"]`)?.innerText), ['Graph Reader', 'Graph Reader']);
   W.location.hash = 'convert'; await until(() => $('#convert .card')); check('Convert is still there', [shown(), marked(), $('#tours-convert [data-tour]').dataset.tour], [['convert'], ['convert'], 'calculator']);
 });
-await step('PDF Reader', async () => {
-  await open('#pdf'); await until(() => $('#paper .pd') && $('#extract .ex'));
-  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['pdf'], ['pdf'], 'PDF Reader', 'PDF Reader · Pooled']);
-  check('its tours are on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['paper', 'extract']);
-  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#pdf"]`)?.innerText), ['PDF Reader', 'PDF Reader']);
-  check('no link uses the old addresses', $$('a[href^="#convert/table"], a[href^="#convert/studies"]').length, 0);
-  for (const a of ['table', 'studies']) { await open(`#convert/${a}`); await until(() => $('#paper .pd')); check(`#convert/${a} goes there`, [W.location.hash, shown()], ['#pdf', ['pdf']]); }
+await step('Your data', async () => {
+  await open('#data'); await until(() => $('#extract .ex'));
+  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['data'], ['data'], 'Your data', 'Your data · Pooled']);
+  check('its tour is on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['extract']);
+  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#data"]`)?.innerText), ['Your data', 'Your data']);
+  check('no link uses the old addresses', $$('a[href^="#convert/table"], a[href^="#convert/studies"], a[href^="#pdf"]').length, 0);
+  check('nothing names the PDF Reader, which is off the site', /PDF Reader/.test(D.body.textContent), false);
+  for (const a of ['convert/table', 'convert/studies', 'pdf']) { await open(`#${a}`); await until(() => $('#extract .ex')); check(`#${a} goes there`, [W.location.hash, shown()], ['#data', ['data']]); }
 });
 await step('Extraction Comparison', async () => {
   await open('#compare'); await until(() => $('#cp-host .cp-sides'));
@@ -53,6 +54,27 @@ await step('Extraction Comparison', async () => {
   await open('#convert/compare'); await until(() => $('#cp-host .cp-sides')); check('the old address goes there', [W.location.hash, shown()], ['#compare', ['compare']]);
   $('#tours-compare [data-tour="compare"]').click(); await until(() => !$('.tour').hidden && $('#practice .cp-sides'));
   check('the tour plays on this page', [W.location.hash, $('[data-view=compare]').contains($('#practice'))], ['#compare', true]); $('[data-t="close"]').click(); await wait(200);
+});
+await step('the example opens on its plot', async () => {
+  await open(''); $('[data-intent=example]').click(); await until(() => $('#forest-host .quick svg, #forest-host > svg'));
+  check('Try an example shows the forest plot', [W.location.hash, $('#t-forest').getAttribute('aria-selected'), $('#p-forest').hidden], ['#analyze', 'true', false]);
+  const cells = () => $$('#grid input').map(i => i.value).join('|'), own = $('#grid input'); own.value = 'My own study'; own.dispatchEvent(new Event('input', { bubbles: true })); await wait(400); const mine = cells();
+  check('the table took the change', mine.includes('My own study'), true);
+  W.location.hash = 'analyze/binary/example'; await until(() => W.location.hash === '#analyze'); await wait(200); check('it never replaces your own table', cells(), mine);
+});
+await step('guide pages', async () => {
+  const read = async u => { const r = await fetch(u); check(`${u} is there`, r.ok, true); return new DOMParser().parseFromString(await r.text(), u.endsWith('.xml') ? 'text/xml' : 'text/html'); };
+  for (const l of ['en', 'tr', 'ar']) {
+    await open('', l); const links = $$('#foot-guides a'); check(`${l}: four guides in the footer`, links.length, 4);
+    for (const a of links) {
+      const p = await read(a.href), at = a.getAttribute('href');
+      check(`${at} speaks ${l}`, [p.documentElement.lang, p.documentElement.dir, p.querySelectorAll('h1').length], [l, l === 'ar' ? 'rtl' : 'ltr', 1]);
+      check(`${at}: its picture is there`, (await Promise.all([...p.querySelectorAll('img')].map(i => fetch(new URL(i.getAttribute('src'), location.origin)).then(r => r.ok)))).every(Boolean), true);
+      check(`${at}: every tool it links to exists`, [...p.querySelectorAll('a[href*="#"]')].map(x => x.getAttribute('href').split('#')[1].split('/')[0]).filter(v => !$(`[data-view="${v}"]`)), []);
+    }
+  }
+  const locs = [...(await read(new URL('../sitemap.xml', location.href).href)).querySelectorAll('loc')].map(x => new URL(x.textContent).pathname);
+  check('the sitemap has the home page and every guide', locs.length, 13); check('each address in it opens', (await Promise.all(locs.map(p => fetch(p).then(r => r.ok)))).every(Boolean), true);
 });
 await step('old addresses', async () => {
   await open('#convert/graph'); await until(() => $('.gr-start')); check('from outside', [W.location.hash, shown(), $$('#tours-graph [data-tour]').length], ['#graph', ['graph'], 2]);

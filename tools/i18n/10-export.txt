@@ -2,14 +2,6 @@ en: Use these results
 tr: Bu sonuçları kullan
 ar: استخدام هذه النتائج
 
-en: 1 study is ready to analyze
-tr: 1 çalışma analize hazır
-ar: دراسة واحدة جاهزة للتحليل
-
-en: {n} studies are ready to analyze
-tr: {n} çalışma analize hazır
-ar: عدد الدراسات الجاهزة للتحليل: {n}
-
 en: Compare with
 tr: Şununla karşılaştır
 ar: المقارنة مع
@@ -82,29 +74,13 @@ en: Replace it
 tr: Değiştir
 ar: استبدال
 
-en: Analyze this outcome
-tr: Bu sonlanımı analiz et
-ar: تحليل هذه النتيجة
-
 en: Excel file
 tr: Excel dosyası
 ar: ملف Excel
 
-en: A sheet for each outcome, then every result with its source, and the study details.
-tr: Her sonlanım için bir sayfa, ardından kaynaklarıyla birlikte tüm sonuçlar ve çalışma ayrıntıları.
-ar: ورقة لكل نتيجة، ثم كل الأرقام مع مصادرها، ثم تفاصيل الدراسات.
-
 en: CSV file
 tr: CSV dosyası
 ar: ملف CSV
-
-en: Every outcome in one table, with the column names R’s meta package expects.
-tr: Tüm sonlanımlar tek tabloda, R'nin meta paketinin beklediği sütun adlarıyla.
-ar: كل النتائج في جدول واحد، بأسماء الأعمدة التي تتوقعها حزمة meta في R.
-
-en: Runs every outcome from the CSV file. Keep both files in one folder.
-tr: CSV dosyasındaki her sonlanımı çalıştırır. İki dosyayı aynı klasörde tutun.
-ar: يشغّل تحليل كل نتيجة من ملف CSV. احفظ الملفين في مجلد واحد.
 
 en: 1 check is still open in your table. It is noted in the files, next to its numbers.
 tr: Tablonuzda 1 kontrol hâlâ açık. Dosyalarda ilgili sayıların yanında belirtilir.
@@ -225,10 +201,6 @@ ar: عدد الدراسات المضافة من جدول الاستخراج: {n}
 en: Extraction report
 tr: Veri çıkarma raporu
 ar: تقرير الاستخراج
-
-en: A Word file for your Methods section and reviewers: where each number came from, how it was worked out, and which have no source.
-tr: Yöntem bölümünüz ve hakemler için bir Word dosyası: her sayının nereden geldiği, nasıl hesaplandığı ve hangilerinin kaynağı olmadığı.
-ar: ملف Word لقسم الطرق وللمحكّمين: مصدر كل رقم، وكيف حُسب، والأرقام التي لا مصدر لها.
 
 en: Data extraction report
 tr: Veri çıkarma raporu

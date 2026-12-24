@@ -35,6 +35,8 @@ export const filled = c => !!c && (NUMS.some(k => c[k]) || !!c.raw);
 export const outcomeLike = (p, { name, kind, sm }, not) => p.outcomes.find(x => x !== not && x.kind === kind && x.sm === sm && same(x.name) === same(name));
 // The arm a ratio compares with, or null, and the arms an outcome has numbers for.
 export const refOf = (p, o) => (o?.kind === 'ratio' && p.arms.length > 1 && p.arms.find(a => a.id === o.ref)) || null;
+// The table with one outcome only: its rows, and the studies in them.
+export function only(p, id) { const rows = p.rows.filter(r => r.outcome === id), names = new Set(rows.map(r => r.study)); return { ...p, outcomes: p.outcomes.filter(o => o.id === id), rows, studies: p.studies.filter(s => names.has(s.name)) }; }
 export const armsOf = (p, o) => { const r = refOf(p, o); return p.arms.filter(a => a !== r); };
 const firstRef = p => (p.arms.length > 1 ? (p.arms.find(a => armOf(a.name) === 1) || p.arms[1]).id : undefined);
 export function newOutcome(p, { name, kind, sm }) { const o = { id: nextId(p, 'o'), name, kind, ...(kind === 'ratio' ? { sm, ...(firstRef(p) ? { ref: firstRef(p) } : {}) } : {}) }; p.outcomes.push(o); return o; }

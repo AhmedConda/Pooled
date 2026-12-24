@@ -87,12 +87,12 @@ await step('the Convert tours', async () => {
   localStorage.setItem('pooled.extract', mine); const figures = async () => { const m = await import('../assets/graph-store.js'); return [(await m.figureStore().list()).length, (await m.figureStore('pooled-papers').list()).length]; }, stored = await figures();
   const all = s => [...D.querySelectorAll(`#practice ${s}`)].filter(e => e.getClientRects().length), text = s => all(s).map(e => e.textContent.trim());
   const LOOK = {
-    calculator: () => text('.cv-out').some(x => x.includes('3.09598')), extract: () => all('.xp').length,
-    paper: () => text('.ex-all .ex-r').join(' | '), compare: () => text('.cp-done').join(),
+    calculator: () => text('.cv-out').some(x => x.includes('3.09598')), extract: () => all('.ex-it').length,
+    compare: () => text('.cp-done').join(),
     graph: () => all('.gr-out tbody tr').map(r => [r.querySelector('select').selectedOptions[0].textContent, ...['mean', 'sd'].map(k => Math.round(+r.querySelector(`[data-v="${k}"]`).textContent))].join(' ')), curves: () => text('.gr-main b').join(),
   };
   for (const [id, T] of Object.entries(TOURS).filter(([, T]) => T.tool)) {
-    const own = ['pdf', 'graph', 'compare'].includes(T.at), line = own ? `#tours-${T.at}` : '#tours-convert';
+    const own = ['data', 'graph', 'compare'].includes(T.at), line = own ? `#tours-${T.at}` : '#tours-convert';
     W.location.hash = own ? T.at : 'convert'; await until(() => $(`${line} [data-tour="${id}"]`)); await wait(300);
     $(`${line} [data-tour="${id}"]`).click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 '));
     for (let n = 0; n < T.steps.length; n++) {
@@ -102,11 +102,11 @@ await step('the Convert tours', async () => {
     got[id] = LOOK[id](); $('[data-t="prev"]').click(); await wait(100); $('[data-t="next"]').click(); await wait(100); if (JSON.stringify(LOOK[id]()) !== JSON.stringify(got[id])) lost.push(`${id} changes when you go back`);
     $('[data-t="next"]').click(); await wait(150); if (!$('.tour').hidden || !$('#practice').hidden || D.documentElement.classList.contains('practising')) lost.push(`${id} does not finish`); if (D.activeElement?.dataset.tour !== id) lost.push(`${id} loses your place`);
   }
-  check('every step lights something up', lost, []); check('the calculator shows its sample', got.calculator, true); check('one result of the paper is added', got.paper, '-8.4 (6.25), 42 | -2.1 (5.90), 41');
+  check('every step lights something up', lost, []); check('the calculator shows its sample', got.calculator, true);
   check('the graph gives the two groups', got.graph, ['Beat the Blues 22 11', 'Usual care 24 8']); check('the curves give the hazard ratio', /^HR 0\.(69|70)/.test(got.curves), true); check('both differences are settled', got.compare, '2 of 2 settled');
   await wait(500); check('your table is untouched', JSON.parse(localStorage.getItem('pooled.extract')).p.studies.map(s => s.name), ['Mine 2020']); check('and so are your figures and papers', await figures(), stored);
   check('nothing else is saved', Object.keys(localStorage).filter(k => /convert|compare/.test(k)), []);
-  W.location.hash = 'pdf'; await wait(300); $('#tours-pdf [data-tour="extract"]').click(); await wait(600); W.location.hash = 'learn'; await wait(200); check('leaving the page ends it', [$('.tour').hidden, $('#practice').hidden], [true, true]);
+  W.location.hash = 'data'; await wait(300); $('#tours-data [data-tour="extract"]').click(); await wait(600); W.location.hash = 'learn'; await wait(200); check('leaving the page ends it', [$('.tour').hidden, $('#practice').hidden], [true, true]);
 });
 await step('lists of tours', async () => {
   const on = [...D.querySelectorAll('.tool-tours [data-tour]')].map(b => b.dataset.tour), short = Object.keys(TOURS).filter(id => !SCENARIOS[id]);

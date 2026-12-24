@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Median and IQR to mean and SD calculator | Pooled</title>
+<meta name="description" content="Turn a median with its IQR or range into the mean and SD your meta-analysis needs. Luo 2018 and Wan 2014, with a check for skewed data. Free.">
+<meta property="og:title" content="Median and IQR to mean and SD calculator">
+<meta property="og:description" content="Turn a median with its IQR or range into the mean and SD your meta-analysis needs. Luo 2018 and Wan 2014, with a check for skewed data. Free.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=en"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="Language"><a href="/median-iqr-to-mean-sd/" lang="en" hreflang="en" aria-current="page">English</a><a href="/tr/median-iqr-to-mean-sd/" lang="tr" hreflang="tr">Türkçe</a><a href="/ar/median-iqr-to-mean-sd/" lang="ar" hreflang="ar">العربية</a></nav>
+</header>
+<main>
+<h1>Turn a median and IQR into a mean and SD</h1>
+<p class="lede">Some papers give a median with its quartiles, and your meta-analysis needs a mean and SD. Pooled estimates both and warns you when the numbers look too skewed for it.</p>
+<a class="btn" href="/?lang=en#convert/calc/iqr">Open the calculator</a>
+<p class="fine">Free, with no account. Your data stays in your browser.</p>
+<p class="out"><b><bdi>10.71 ± 7.59</bdi></b> <span>Mean and SD of 60 patients with a median of 10 and quartiles of 6 and 16. These numbers are made up to show the sums.</span></p>
+<h2>How to do it</h2>
+<ol>
+<li>Type the number of patients, the median and the two quartiles.</li>
+<li>Read the mean and the SD, and the note on whether the data look skewed.</li>
+<li>If you have many studies, choose “Many at once” and paste one row per study from Excel.</li>
+</ol>
+<h2>The sums</h2>
+<p>The mean is that of Luo 2018. It weighs the quartiles against the median by sample size: <code>w = 0.7 + 0.39/n</code> and <code>mean = w × (Q1 + Q3)/2 + (1 − w) × median</code>. The SD is that of Wan 2014, which divides the distance between the quartiles by a number that depends on the sample size.</p>
+<h2>Range instead of quartiles?</h2>
+<p>There is a calculator for a median with its <a href="/?lang=en#convert/calc/range">smallest and largest value</a>, and one for a median with <a href="/?lang=en#convert/calc/five">both the quartiles and the range</a>. For skewed data you can switch to quantile estimation (McGrath 2020), which runs in R.</p>
+<h2>What to watch for</h2>
+<p>These are estimates, and they assume the data are roughly symmetric. Papers often report a median because the data are not. Say in your methods which studies were converted and how, and repeat the analysis without them.</p>
+<h2>More guides</h2>
+<ul class="next"><li><a href="/hazard-ratio-from-kaplan-meier-curve/">Hazard ratio from a survival curve</a></li><li><a href="/forest-plot-maker/">Forest plot maker</a></li><li><a href="/network-meta-analysis/">Network meta-analysis online</a></li></ul>
+</main>
+<footer><a href="/?lang=en">Pooled: free meta-analysis in your browser</a><a href="/?lang=en#about">How Pooled is checked</a></footer>
+</body>
+</html>

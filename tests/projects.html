@@ -58,7 +58,7 @@ async function computer(name, uid) {
     account: { user: () => pc.uid && { id: pc.uid }, client: async () => pc.sb, needUser: (why, then) => { if (pc.uid) return true; pc.waiting = then; return false; }, askName: async (h, l, d) => { names++; pc.offered = d; return pc.title || null; }, explain: e => `Error: ${e.message}`, when: () => 'now' } });
   pc.$ = $; pc.bar = () => $('.bar').textContent; pc.act = async (a, scope = '.bar') => { (await until(() => $(`${scope} [data-pj="${a}"]:not([disabled])`))).click(); }; pc.last = () => pc.toasts.at(-1)?.[0] || '';
   pc.paste = s => { pc.table.show('table'); $('.host [data-act="paste"]').click(); const x = $('[data-paste]'); x.value = s; x.dispatchEvent(new Event('input', { bubbles: true })); $('[data-act="paste-ok"]').click(); };
-  pc.cell = (i, f) => $(`.host tr[data-row]:nth-of-type(${i + 1}) [data-f="${f}"]`) || [...el.querySelectorAll('.host tr[data-row]')][i].querySelector(`[data-f="${f}"]`); pc.type = (i, f, v) => { const x = pc.cell(i, f); x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); };
+  pc.cell = (i, f) => { if (!$('.host tr[data-row]')) pc.table.show('table'); return $(`.host tr[data-row]:nth-of-type(${i + 1}) [data-f="${f}"]`) || [...el.querySelectorAll('.host tr[data-row]')][i].querySelector(`[data-f="${f}"]`); }; pc.type = (i, f, v) => { const x = pc.cell(i, f); x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); };
   pc.settled = async () => { await pc.projects.idle(); }; pc.choose = async v => { (await until(() => document.querySelector(`dialog[open] [data-choose="${v}"]`))).click(); }; pc.asked = () => until(() => document.querySelector('dialog[open].pj-ask')?.textContent);
   pc.refresh = async () => { await pc.projects.show(true); await pc.settled(); }; pc.open = async i => { await pc.projects.renderList(); [...el.querySelectorAll('.list [data-pj="open"]')][i].click(); };
   await pc.settled(); return pc;
@@ -82,7 +82,7 @@ await step('another tab of the same browser', async () => {
 });
 await step('another computer', async () => {
   await B.projects.renderList(); check('listed', /Pain review/.test(B.$('.list').textContent), true); await B.open(0); await until(() => B.table.read().rows.length === 2); await B.settled();
-  check('the same table', await P.mark(P.clean(strip(B.table.read()))), await P.mark(P.clean(strip(A.table.read())))); check('goes to it', B.went, 'pdf'); check('nothing left to save', /All changes saved/.test(B.bar()), true);
+  check('the same table', await P.mark(P.clean(strip(B.table.read()))), await P.mark(P.clean(strip(A.table.read())))); check('goes to it', B.went, 'data'); check('nothing left to save', /All changes saved/.test(B.bar()), true);
   const [a, b] = [await A.figures.get('fig-km'), await B.figures.get('fig-km')]; check('the figure and its clicks', await P.mark(b.f), await P.mark(a.f)); check('and its picture', [b.image.size, b.image.type], [a.image.size, 'image/png']);
   const [ra, rb] = [G.survival(a.f), G.survival(b.f)]; check('there are rebuilt patients', ra.patients?.map(x => x.time.length), [100, 100]); check('the same ones, person by person', G.patientsCSV(b.f, t), G.patientsCSV(a.f, t)); check('and the same HR', [rb.main.id, rb.main.hr, rb.main.se], ['km', ra.main.hr, ra.main.se]);
   check('the place in the paper', X.marksIn(B.table.read(), 'abc123').map(m => [m.page, m.v]), [[4, '3.1']]);

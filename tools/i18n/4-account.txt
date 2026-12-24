@@ -433,9 +433,9 @@ en: Other services the page uses
 tr: Sayfanın kullandığı diğer hizmetler
 ar: خدمات أخرى تستخدمها الصفحة
 
-en: Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code (including PDF.js, when you open a paper, and Tesseract.js, when you read survival curves) from jsDelivr and the R-universe/webR repositories. They do not see your data.
-tr: Çoğu web sitesi gibi sayfa da bazı dosyaları başka hizmetlerden yükler ve bu hizmetler bu sırada IP adresinizi görür: yazı tipleri Google Fonts’tan; R, paketleri ve program kodu (makale açtığınızda PDF.js, sağkalım eğrisi okuduğunuzda Tesseract.js dahil) jsDelivr ile R-universe/webR depolarından gelir. Bu hizmetler verilerinizi görmez.
-ar: كمعظم المواقع، تحمّل الصفحة ملفات من خدمات أخرى ترى عنوان IP الخاص بك عند ذلك: الخطوط من Google Fonts، وR وحزمه والشيفرة البرمجية (ومنها PDF.js عند فتح بحث، وTesseract.js عند قراءة منحنيات البقاء) من jsDelivr ومستودعات R-universe/webR. لا ترى هذه الخدمات بياناتك.
+en: Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code (including Tesseract.js, when you read survival curves) from jsDelivr and the R-universe/webR repositories. They do not see your data.
+tr: Çoğu web sitesi gibi sayfa da bazı dosyaları başka hizmetlerden yükler ve bu hizmetler bu sırada IP adresinizi görür: yazı tipleri Google Fonts’tan; R, paketleri ve program kodu (sağkalım eğrisi okuduğunuzda Tesseract.js dahil) jsDelivr ile R-universe/webR depolarından gelir. Bu hizmetler verilerinizi görmez.
+ar: كمعظم المواقع، تحمّل الصفحة ملفات من خدمات أخرى ترى عنوان IP الخاص بك عند ذلك: الخطوط من Google Fonts، وR وحزمه والشيفرة البرمجية (ومنها Tesseract.js عند قراءة منحنيات البقاء) من jsDelivr ومستودعات R-universe/webR. لا ترى هذه الخدمات بياناتك.
 
 en: Deleting your data
 tr: Verilerinizi silmek

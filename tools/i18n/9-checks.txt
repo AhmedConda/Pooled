@@ -62,10 +62,6 @@ en: Check again
 tr: Yeniden kontrol et
 ar: راجعها من جديد
 
-en: Other outcomes to check:
-tr: Kontrol edilecek diğer sonlanımlar:
-ar: نتائج أخرى تحتاج إلى مراجعة:
-
 en: Is this a score, such as 0 to 10? Set its lowest and highest value, and Pooled checks that the numbers fit.
 tr: Bu, 0–10 gibi bir puan mı? En düşük ve en yüksek değerini girin; Pooled sayıların uyup uymadığını kontrol eder.
 ar: هل هذه درجة، مثل من 0 إلى 10؟ حدد أقل قيمة وأعلى قيمة لها، فيتحقق Pooled من ملاءمة الأرقام.

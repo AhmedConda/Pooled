@@ -7,9 +7,13 @@ en: Open a picture of the figure, mark its axis and click each curve. Pooled fol
 tr: Şeklin resmini açın, eksenini işaretleyin ve her eğriye tıklayın. Pooled çizgileri izler, risk altındaki sayıları okur ve hazard oranını hesaplar.
 ar: افتح صورة الشكل، وحدّد محوره، ثم انقر على كل منحنى. يتتبّع Pooled الخطوط ويقرأ أعداد المعرّضين للخطر ويحسب نسبة المخاطر.
 
-en: 95% CI 0.55 to 0.88, read from this picture
-tr: %95 GA 0,55 – 0,88, bu resimden okundu
-ar: فترة الثقة 95%: من 0.55 إلى 0.88، قُرئت من هذه الصورة
+en: 95% CI 0.55 to 0.88, read from this picture. The patients’ own data give 0.69 (0.55 to 0.87).
+tr: %95 GA 0,55 – 0,88, bu resimden okundu. Hastaların kendi verileri 0,69 (0,55 – 0,87) verir.
+ar: فترة الثقة 95%: من 0.55 إلى 0.88، قُرئت من هذه الصورة. وتعطي بيانات المرضى نفسها 0.69 (من 0.55 إلى 0.87).
+
+en: Survival after surgery for colon cancer, with chemotherapy and without.
+tr: Kolon kanseri ameliyatından sonra sağkalım, kemoterapiyle ve kemoterapisiz.
+ar: البقاء بعد جراحة سرطان القولون، مع العلاج الكيميائي ومن دونه.
 
 en: Survival curves of two groups over 96 months, with the numbers at risk printed below them
 tr: İki grubun 96 aylık sağkalım eğrileri ve altında yazılı risk altındaki sayılar

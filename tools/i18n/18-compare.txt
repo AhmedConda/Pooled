@@ -6,10 +6,6 @@ en: Table file
 tr: Tablo dosyası
 ar: ملف الجدول
 
-en: The whole table with its sources, to share with a colleague, compare with theirs, or open again in Pooled.
-tr: Kaynaklarıyla birlikte tablonun tamamı: bir meslektaşınızla paylaşmak, onunkiyle karşılaştırmak veya Pooled’da yeniden açmak için.
-ar: الجدول كاملًا مع مصادره، لمشاركته مع زميل أو مقارنته بجدوله أو فتحه من جديد في Pooled.
-
 en: Table opened. Undo brings back the one before.
 tr: Tablo açıldı. Geri al, önceki tabloyu geri getirir.
 ar: فُتح الجدول. يعيد «تراجع» الجدول السابق.

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ücretsiz çevrimiçi orman grafiği (forest plot) | Pooled</title>
+<meta name="description" content="Çalışmalarınızı yapıştırın; R orman grafiğini havuzlanmış sonuç, ağırlıklar ve heterojenlikle çizsin. PNG, SVG, PDF, TIFF. Ücretsiz, kodsuz.">
+<meta property="og:title" content="Ücretsiz çevrimiçi orman grafiği (forest plot)">
+<meta property="og:description" content="Çalışmalarınızı yapıştırın; R orman grafiğini havuzlanmış sonuç, ağırlıklar ve heterojenlikle çizsin. PNG, SVG, PDF, TIFF. Ücretsiz, kodsuz.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/tr/forest-plot-maker/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/tr/forest-plot-maker/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/forest-plot-maker/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/forest-plot-maker/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/forest-plot-maker/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/forest-plot-maker/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=tr"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="Dil"><a href="/forest-plot-maker/" lang="en" hreflang="en">English</a><a href="/tr/forest-plot-maker/" lang="tr" hreflang="tr" aria-current="page">Türkçe</a><a href="/ar/forest-plot-maker/" lang="ar" hreflang="ar">العربية</a></nav>
+</header>
+<main>
+<h1>Tablonuzdan orman grafiği oluşturun</h1>
+<p class="lede">Çalışmalarınızı Excel’den veya Google E-Tablolar’dan yapıştırın. R, orman grafiğini tarayıcınızda havuzlanmış sonuç, ağırlıklar ve heterojenlikle birlikte çizer. Kod yazmazsınız.</p>
+<a class="btn" href="/?lang=tr#analyze/binary/example">Bu örneği aç</a>
+<p class="fine">Ücretsiz, hesap gerekmez. Verileriniz tarayıcınızda kalır.</p>
+<figure><img src="/assets/guides/forest.svg" width="670" height="265" alt="Yedi çalışmanın orman grafiği, havuzlanmış risk oranı 0,81"><figcaption>Kritik durumdaki COVID-19 hastalarında 28 gün içinde ölüm, steroid verilen ve verilmeyenler. Veri: <a href="https://doi.org/10.1001/jama.2020.17023">WHO REACT, JAMA 2020</a>. Pooled ile çizildi.</figcaption></figure>
+<p class="out"><b><bdi>RR 0.81</bdi></b> <span>%95 GA 0,68 – 0,95, rastgele etkiler, yedi çalışma, I² %29,7</span></p>
+<h2>Nasıl yapılır?</h2>
+<ol>
+<li>Veri türünüzü seçin: olaylar, ortalamalar, hazard oranları, oranlar, korelasyonlar veya hızlar.</li>
+<li>Tablonuzu çalışma başına bir satır olacak şekilde yapıştırın ya da bir Excel dosyası açın.</li>
+<li>Orman grafiği sekmesini açın. JAMA veya RevMan 5 gibi bir tema ve gösterilecek sütunları seçin.</li>
+<li>Grafiği PNG, SVG, PDF veya TIFF olarak, aynı grafiği çizen R betiğiyle birlikte indirin.</li>
+</ol>
+<h2>Nasıl okunur?</h2>
+<p>Her kare bir çalışmadır; büyüklüğü çalışmanın ağırlığını gösterir. İçinden geçen çizgi %95 güven aralığıdır. Elmas havuzlanmış sonuçtur. Bir çizgi veya elmas 1’i geçiyorsa veriler, fark olmamasıyla da uyumludur.</p>
+<h2>Arkasındaki yöntem</h2>
+<p>Pooled, R’ın meta paketini çalıştırır. Ortak etki veya rastgele etkiler modelini siz seçersiniz. Rastgele etkiler modeli, değiştirmediğiniz sürece REML kullanır; isterseniz Hartung-Knapp da vardır.</p>
+<h2>Diğer kılavuzlar</h2>
+<ul class="next"><li><a href="/tr/hazard-ratio-from-kaplan-meier-curve/">Sağkalım eğrisinden hazard oranı</a></li><li><a href="/tr/median-iqr-to-mean-sd/">Medyandan ortalama ve SS’ye</a></li><li><a href="/tr/network-meta-analysis/">Çevrimiçi ağ meta-analizi</a></li></ul>
+</main>
+<footer><a href="/?lang=tr">Pooled: tarayıcınızda ücretsiz meta-analiz</a><a href="/?lang=tr#about">Pooled nasıl kontrol ediliyor?</a></footer>
+</body>
+</html>

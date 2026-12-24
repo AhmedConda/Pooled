@@ -14,7 +14,7 @@ const NO_ROOM = 'This browser has no room to keep the comparison. Finish it befo
 
 // save(name, data, type): download a file. at: the address of the extraction table. lang(): the language of the page. table(): { read(), replace(p) }, the extraction table. projects(): { list(), table(id) } when signed in, else null. analyses(): { list(), sheet(id) }, the same for saved analyses.
 // account: { signIn(then), when(date) }, or none where there are no accounts.
-export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, at: home = 'pdf', lang = () => document.documentElement.lang }) {
+export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, at: home = 'data', lang = () => document.documentElement.lang }) {
   const T = (s, v) => esc(t(s, v)), B = s => `<bdi${/\p{L}/u.test(s) ? '' : ' dir="ltr"'}>${esc(s)}</bdi>`, $ = s => host.querySelector(s);
   let st = fresh(), errors = ['', ''], pick = [null, null], see = [null, null], shown = STEP, asking = false, all = false, r = null, room = true, books = [null, null], view = 'all', rows = ROWS, sel = null, note = '';
   try { const old = store.read(); if (Array.isArray(old?.sides)) { st = { ...fresh(), ...old }; st.sides = [0, 1].map(i => { const s = old.sides[i]; return !s ? null : s.sheet ? { title: String(s.title), sheet: { ...s.sheet, rows: s.sheet.rows.map(r => r.map(String)) } } : { title: String(s.title), table: readTable(s.table) }; }); } } catch { st = fresh(); }

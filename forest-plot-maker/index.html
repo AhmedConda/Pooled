@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forest plot maker, free online | Pooled</title>
+<meta name="description" content="Paste your studies and get a forest plot drawn by R, with the pooled result, weights and heterogeneity. Download PNG, SVG, PDF or TIFF. Free, no code.">
+<meta property="og:title" content="Forest plot maker, free online">
+<meta property="og:description" content="Paste your studies and get a forest plot drawn by R, with the pooled result, weights and heterogeneity. Download PNG, SVG, PDF or TIFF. Free, no code.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/forest-plot-maker/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/forest-plot-maker/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/forest-plot-maker/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/forest-plot-maker/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/forest-plot-maker/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/forest-plot-maker/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=en"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="Language"><a href="/forest-plot-maker/" lang="en" hreflang="en" aria-current="page">English</a><a href="/tr/forest-plot-maker/" lang="tr" hreflang="tr">Türkçe</a><a href="/ar/forest-plot-maker/" lang="ar" hreflang="ar">العربية</a></nav>
+</header>
+<main>
+<h1>Make a forest plot from your table</h1>
+<p class="lede">Paste your studies from Excel or Google Sheets. R draws the forest plot in your browser, with the pooled result, the weights and the heterogeneity. You write no code.</p>
+<a class="btn" href="/?lang=en#analyze/binary/example">Open this example</a>
+<p class="fine">Free, with no account. Your data stays in your browser.</p>
+<figure><img src="/assets/guides/forest.svg" width="670" height="265" alt="Forest plot of seven trials with a pooled risk ratio of 0.81"><figcaption>Deaths within 28 days in critically ill COVID-19 patients, steroids or no steroids. Data: <a href="https://doi.org/10.1001/jama.2020.17023">WHO REACT, JAMA 2020</a>. Drawn by Pooled.</figcaption></figure>
+<p class="out"><b><bdi>RR 0.81</bdi></b> <span>95% CI 0.68 to 0.95, random effects, seven trials, I² 29.7%</span></p>
+<h2>How to do it</h2>
+<ol>
+<li>Choose your type of data: events, means, hazard ratios, proportions, correlations or rates.</li>
+<li>Paste your table, one row per study, or open an Excel file.</li>
+<li>Open the Forest plot tab. Choose a theme, such as JAMA or RevMan 5, and the columns to show.</li>
+<li>Download the plot as PNG, SVG, PDF or TIFF, and the R script that draws the same plot.</li>
+</ol>
+<h2>How to read it</h2>
+<p>Each square is one study, and its size is the weight of that study. The line through it is the 95% confidence interval. The diamond is the pooled result. Where a line or the diamond crosses 1, the data are also compatible with no difference.</p>
+<h2>The method behind it</h2>
+<p>Pooled runs the R package meta. You choose the common-effect or the random-effects model. The random-effects model uses REML unless you change it, and Hartung-Knapp is there when you want it.</p>
+<h2>More guides</h2>
+<ul class="next"><li><a href="/hazard-ratio-from-kaplan-meier-curve/">Hazard ratio from a survival curve</a></li><li><a href="/median-iqr-to-mean-sd/">Median to mean and SD</a></li><li><a href="/network-meta-analysis/">Network meta-analysis online</a></li></ul>
+</main>
+<footer><a href="/?lang=en">Pooled: free meta-analysis in your browser</a><a href="/?lang=en#about">How Pooled is checked</a></footer>
+</body>
+</html>

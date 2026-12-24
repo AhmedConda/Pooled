@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رسم مخطط الغابة (forest plot) مجانًا عبر الإنترنت | Pooled</title>
+<meta name="description" content="الصق دراساتك واحصل على مخطط غابة يرسمه R مع النتيجة المجمّعة والأوزان وعدم التجانس. نزّله PNG أو SVG أو PDF أو TIFF. مجانًا ومن دون كود.">
+<meta property="og:title" content="رسم مخطط الغابة (forest plot) مجانًا عبر الإنترنت">
+<meta property="og:description" content="الصق دراساتك واحصل على مخطط غابة يرسمه R مع النتيجة المجمّعة والأوزان وعدم التجانس. نزّله PNG أو SVG أو PDF أو TIFF. مجانًا ومن دون كود.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/ar/forest-plot-maker/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/ar/forest-plot-maker/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/forest-plot-maker/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/forest-plot-maker/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/forest-plot-maker/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/forest-plot-maker/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;family=Noto+Naskh+Arabic:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=ar"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="اللغة"><a href="/forest-plot-maker/" lang="en" hreflang="en">English</a><a href="/tr/forest-plot-maker/" lang="tr" hreflang="tr">Türkçe</a><a href="/ar/forest-plot-maker/" lang="ar" hreflang="ar" aria-current="page">العربية</a></nav>
+</header>
+<main>
+<h1>ارسم مخطط الغابة من جدولك</h1>
+<p class="lede">الصق دراساتك من Excel أو Google Sheets. يرسم R مخطط الغابة في متصفحك مع النتيجة المجمّعة والأوزان وعدم التجانس، ومن دون أن تكتب أي كود.</p>
+<a class="btn" href="/?lang=ar#analyze/binary/example">افتح هذا المثال</a>
+<p class="fine">مجاني ومن دون حساب. تبقى بياناتك في متصفحك.</p>
+<figure><img src="/assets/guides/forest.svg" width="670" height="265" alt="مخطط الغابة لسبع تجارب، نسبة الخطر المجمّعة 0.81"><figcaption>الوفيات خلال 28 يومًا لدى مرضى كوفيد-19 ذوي الحالات الحرجة، مع الستيرويدات أو من دونها. البيانات: <a href="https://doi.org/10.1001/jama.2020.17023">WHO REACT، JAMA 2020</a>. رسمه Pooled.</figcaption></figure>
+<p class="out"><b><bdi>RR 0.81</bdi></b> <span>فترة الثقة 95%: من 0.68 إلى 0.95، التأثيرات العشوائية، سبع تجارب، I² ‏29.7%</span></p>
+<h2>كيف تفعل ذلك؟</h2>
+<ol>
+<li>اختر نوع بياناتك: أحداث أو متوسطات أو نسب مخاطر أو نسب أو ارتباطات أو معدلات.</li>
+<li>الصق جدولك، صفًا لكل دراسة، أو افتح ملف Excel.</li>
+<li>افتح تبويب مخطط الغابة، واختر مظهرًا مثل JAMA أو RevMan 5 والأعمدة التي تريد عرضها.</li>
+<li>نزّل المخطط بصيغة PNG أو SVG أو PDF أو TIFF، مع نص R الذي يرسم المخطط نفسه.</li>
+</ol>
+<h2>كيف تقرؤه؟</h2>
+<p>كل مربع دراسة واحدة، وحجمه هو وزنها، والخط المار به فترة الثقة 95%. أما المعيّن فهو النتيجة المجمّعة. وإذا عبر الخط أو المعيّن الرقم 1 فالبيانات متوافقة أيضًا مع عدم وجود فرق.</p>
+<h2>الطريقة المستخدمة</h2>
+<p>يشغّل Pooled حزمة meta في R. تختار أنت نموذج التأثير المشترك أو التأثيرات العشوائية. ويستخدم نموذج التأثيرات العشوائية REML ما لم تغيّره، ويتوفر Hartung-Knapp عند الطلب.</p>
+<h2>أدلة أخرى</h2>
+<ul class="next"><li><a href="/ar/hazard-ratio-from-kaplan-meier-curve/">نسبة المخاطر من منحنى البقاء</a></li><li><a href="/ar/median-iqr-to-mean-sd/">من الوسيط إلى المتوسط والانحراف المعياري</a></li><li><a href="/ar/network-meta-analysis/">التحليل التلوي الشبكي عبر الإنترنت</a></li></ul>
+</main>
+<footer><a href="/?lang=ar">Pooled: تحليل تلوي مجاني في متصفحك</a><a href="/?lang=ar#about">كيف نتحقق من Pooled؟</a></footer>
+</body>
+</html>

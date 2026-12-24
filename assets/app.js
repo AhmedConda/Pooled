@@ -231,16 +231,16 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'convert', 'pdf', 'graph', 'compare', 'learn', 'about', 'library', 'profile', 'privacy'];
-const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ pdf: 'PDF Reader', graph: 'Graph Reader', compare: 'Extraction Comparison', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+const VIEWS = ['home', 'analyze', 'convert', 'data', 'graph', 'compare', 'learn', 'about', 'library', 'profile', 'privacy'];
+const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ data: 'Your data', graph: 'Graph Reader', compare: 'Extraction Comparison', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 // A Learn note has its own address, #learn/funnel, and its own title.
 const noteAt = () => { const [h, id] = location.hash.slice(1).split('/'); return h === 'learn' && id ? document.querySelector(`.doc article[id="${CSS.escape(id)}"]`) : null; };
 function pageTitle() {
   const v = location.hash.slice(1).split('/')[0], h2 = noteAt()?.querySelector('h2');
   return h2 ? `${h2.textContent} · Pooled` : viewTitle(VIEWS.includes(v) ? v : 'home');
 }
-// Tools that used to be tabs of Convert: their old addresses, in people's bookmarks, go to the new page.
-const MOVED = [['#convert/graph', '#graph'], ['#convert/table', '#pdf'], ['#convert/studies', '#pdf'], ['#convert/compare', '#compare']];
+// Old addresses, in people's bookmarks: tools that used to be tabs of Convert, and the PDF Reader, whose table is now a page of its own.
+const MOVED = [['#convert/graph', '#graph'], ['#convert/table', '#data'], ['#convert/studies', '#data'], ['#pdf', '#data'], ['#convert/compare', '#compare']];
 function route() {
   for (const [was, now] of MOVED) if (location.hash === was || location.hash.startsWith(`${was}/`)) history.replaceState(history.state, '', now + location.hash.slice(was.length));
   const stay = !document.querySelector('[data-view=learn]').hidden;   // moving between notes glides; arriving jumps
@@ -253,7 +253,7 @@ function route() {
   if (view === 'library') { renderLibrary(); saved(x => x.renderList()); }
   if (view === 'profile') renderProfile();
   if (view === 'convert') showConvert(key);
-  if (view === 'pdf') showPdf();
+  if (view === 'data') showData();
   if (view === 'graph') showGraph(part);
   if (view === 'compare') showCompare();
   if (view === 'analyze' && SCENARIOS[part]) { history.replaceState(history.state, '', '#analyze'); openType(part, key === 'example'); }   // #analyze/netbin/example, from the pages in tools/guides
@@ -282,29 +282,16 @@ const saved = fn => { if (!accountsOn()) return Promise.resolve(); project ??= P
   bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; }, table: extraction, figures: s.figureStore(), graph: async () => (await grapher) || null, account: accountKit,
   links: { read: () => JSON.parse(localStorage.getItem('pooled.projects')), write: l => localStorage.setItem('pooled.projects', JSON.stringify(l)) },
 })).catch(() => { project = null; }); return project.then(x => x && fn(x)); };
-// The paper on the PDF Reader page (pdf-page.js), with the list of its results (reader-page.js).
-let reader = null, found = null;
-const paper = {
-  isOpen: () => !!reader?.isOpen(), refresh: () => { reader?.refresh(); found?.refresh(); },
-  async open(mark) {
-    try {
-      const [m, l, s, table] = await Promise.all([import('./pdf-page.js'), import('./reader-page.js'), import('./graph-store.js'), extraction()]); if (!table) return;
-      found ??= l.initReader({ host: $('found'), t, toast, table: () => table, show: (x, go) => reader.show(x, go) });
-      reader ??= m.initPaper({ host: $('paper'), split: $('ex-split'), t, toast, store: s.figureStore('pooled-papers'), table, reader: found, graph: async ({ file, page }) => { location.hash = 'graph'; await new Promise(r => setTimeout(r)); (await grapher)?.add(file, page); } });
-      reader.open(mark);
-    } catch { toast(t('This page could not load. Check your connection and reload.')); }
-  },
-};
-// The tools on Convert, PDF Reader and Graph Reader. Each part loads the first time it is opened.
+// The tools on Convert, Your data and Graph Reader. Each part loads the first time it is opened.
 let tryCard = null;   // a calculator opened from a note's Try it button, which fills in its example
 let converter = null, extractor = null, grapher = null, comparer = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
-  host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = to; }, save: saveFile, analyze: fromExtraction, paper, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
+  host: $('extract'), t, note: noteLink, toast, go: to => { location.hash = to; }, save: saveFile, analyze: fromExtraction, project: accountsOn() ? { changed: () => project?.then(x => x?.changed()), leaving: k => saved(x => x.leaving(k)) } : null,
   store: { read: () => JSON.parse(localStorage.getItem('pooled.extract')), write: s => localStorage.setItem('pooled.extract', JSON.stringify(s)) },
   auto: { read: () => localStorage.getItem('pooled.convert-auto') === 'on', write: on => localStorage.setItem('pooled.convert-auto', on ? 'on' : 'off') },
 })).catch(() => { extractor = null; $('extract').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
 // The Graph Reader page (graph-page.js). key: a saved figure to open. Its numbers go to the extraction table, wherever that is (TABLE_AT).
-const TABLE_AT = 'pdf';
+const TABLE_AT = 'data';
 function showGraph(key) {
   const table = async fn => { const x = await extraction(); if (!x) throw new Error('no table'); return fn(x); };
   grapher ??= Promise.all([import('./graph-page.js'), import('./graph-store.js')]).then(([m, s]) => m.initGraph({
@@ -312,8 +299,8 @@ function showGraph(key) {
   })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   grapher.then(x => x?.show(key));
 }
-// The PDF Reader page: the paper, what was found in it, and the extraction table under them.
-function showPdf() { extraction().then(x => { x?.show(); if (x) saved(y => y.show()); }); if (!reader) paper.open(); }
+// The Your data page: the extraction table.
+function showData() { extraction().then(x => { x?.show(); if (x) saved(y => y.show()); }); }
 // The analyses saved to the account, and the table of one as a sheet, without opening it.
 async function savedAnalyses() {
   if (!accountsOn() || !accountKit.user()) return null;
@@ -344,7 +331,7 @@ function showConvert(key) {
 const otherTab = () => extractor?.then(x => x?.sync());
 addEventListener('storage', e => { if (e.key === 'pooled.extract') otherTab(); if (e.key === 'pooled.projects') project?.then(x => x?.relink()); });
 for (const e of ['focus', 'pageshow']) addEventListener(e, otherTab); document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); });
-onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); comparer?.then(x => x?.redraw()); reader?.redraw(); found?.redraw(); project?.then(x => x?.redraw()); });
+onLang.push(() => { converter?.then(c => c?.redraw()); extractor?.then(x => x?.redraw()); grapher?.then(x => x?.redraw()); comparer?.then(x => x?.redraw()); project?.then(x => x?.redraw()); });
 document.addEventListener('click', e => {
   const ex = e.target.closest('[data-example]');
   if (ex) { setScenario(ex.dataset.example); if (ex.dataset.intent === 'example') { loadExample(); showPlot(); } }
@@ -1607,8 +1594,8 @@ onLang.push(() => learn.relabel());
 const practice = initPractice({ box: $('practice'), t, note: noteLink, toast, copy: copyText, save: saveFile, runR: code => ensurePackages(['estmeansd']).then(() => runR(code)) });
 onLang.push(practice.redraw);
 // The tool that is open, or null.
-const toolAt = () => { const h = location.hash.slice(1).split('/')[0]; return ['pdf', 'graph', 'compare'].includes(h) ? h : h === 'convert' ? 'calc' : null; };
-const TOOL_AT = { calc: 'convert', pdf: 'pdf', graph: 'graph', compare: 'compare' };   // where a tour finds its tool
+const toolAt = () => { const h = location.hash.slice(1).split('/')[0]; return ['data', 'graph', 'compare'].includes(h) ? h : h === 'convert' ? 'calc' : null; };
+const TOOL_AT = { calc: 'convert', data: 'data', graph: 'graph', compare: 'compare' };   // where a tour finds its tool
 // "Show me how" above a tool: the tours of the one that is open.
 const toursLine = () => document.querySelector(`[data-view="${location.hash.slice(1).split('/')[0]}"] .cv-tours`);
 function paintToolTours() {

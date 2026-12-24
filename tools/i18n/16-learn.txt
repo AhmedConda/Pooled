@@ -40,9 +40,9 @@ en: If a study gives the SD at the start, at the end and of the change, Pooled c
 tr: Bir çalışma başlangıçtaki, sondaki ve değişimin SS’sini veriyorsa Pooled o çalışmanın r değerini hesaplayabilir; bunu benzer çalışmalarda kullanabilirsiniz. Aksi hâlde r bir varsayımdır. Pooled yaygın bir seçim olan 0,5 ile başlar, ancak hiçbir değer her sonuç için doğru değildir.
 ar: إذا ذكرت دراسة الانحراف المعياري في البداية وفي النهاية وللتغيّر، استطاع Pooled حساب r الخاص بها، ويمكنك استخدامه للدراسات المشابهة. وإلا فإن r افتراض. يبدأ Pooled بالقيمة 0.5، وهي اختيار شائع، لكن لا توجد قيمة واحدة تصلح لكل نتيجة.
 
-en: What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download with your data in PDF Reader does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.
-tr: Ne yapmalı: randomize bir çalışmada çoğu zaman bunun yerine son değerleri karşılaştırarak sorundan kaçınabilirsiniz. r’yi varsayıyorsanız bunu belirtin ve analizi 0,2, 0,5 ve 0,8 ile yineleyin; PDF Okuyucu’da verilerinizle birlikte indirdiğiniz R betiği bunu sizin için yapar. Değişimleri ve son değerleri ortalama farkı olarak birlikte havuzlayabilirsiniz, ancak standartlaştırılmış ortalama farkı olarak havuzlayamazsınız.
-ar: ما العمل: في التجربة العشوائية يمكنك غالبًا تجنّب المشكلة بمقارنة القيم النهائية بدلًا من التغيّر. وإذا افترضت قيمة r فاذكر ذلك، وأعد التحليل بالقيم 0.2 و0.5 و0.8؛ ونص R الذي تنزّله مع بياناتك من قارئ PDF يفعل ذلك نيابة عنك. ويمكنك تجميع التغيّرات والقيم النهائية معًا على شكل فروق متوسطات، لكن ليس على شكل فروق معيارية بين المتوسطات.
+en: What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from Your data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.
+tr: Ne yapmalı: randomize bir çalışmada çoğu zaman bunun yerine son değerleri karşılaştırarak sorundan kaçınabilirsiniz. r’yi varsayıyorsanız bunu belirtin ve analizi 0,2, 0,5 ve 0,8 ile yineleyin; Verileriniz sayfasından indirdiğiniz R betiği bunu sizin için yapar. Değişimleri ve son değerleri ortalama farkı olarak birlikte havuzlayabilirsiniz, ancak standartlaştırılmış ortalama farkı olarak havuzlayamazsınız.
+ar: ما العمل: في التجربة العشوائية يمكنك غالبًا تجنّب المشكلة بمقارنة القيم النهائية بدلًا من التغيّر. وإذا افترضت قيمة r فاذكر ذلك، وأعد التحليل بالقيم 0.2 و0.5 و0.8؛ ونص R الذي تنزّله من صفحة «بياناتك» يفعل ذلك نيابة عنك. ويمكنك تجميع التغيّرات والقيم النهائية معًا على شكل فروق متوسطات، لكن ليس على شكل فروق معيارية بين المتوسطات.
 
 en: Hazard ratios from papers and curves
 tr: Makalelerden ve eğrilerden hazard oranları
@@ -507,7 +507,7 @@ en: n is the number of patients. A trial in Parkinson’s disease (Guttman 1997,
 tr: n, hasta sayısıdır. Parkinson hastalığında bir çalışma (Guttman 1997; kaynak: Franchini ve ark., Research Synthesis Methods 2012).
 ar: n هو عدد المرضى. تجربة في مرض باركنسون (Guttman 1997، نقلًا عن Franchini وآخرين، Research Synthesis Methods 2012).
 
-# Notes on the PDF Reader, Graph Reader, Extraction Comparison, many studies at once and figures (December 2026)
+# Notes on Your data, Graph Reader, Extraction Comparison, many studies at once and figures (December 2026)
 en: Open {page}
 tr: {page} sayfasını aç
 ar: افتح {page}
@@ -528,9 +528,9 @@ en: The numbers you need can be in a table, in a sentence or only in a figure. M
 tr: Gereken sayılar bir tabloda, bir cümlede ya da yalnızca bir şekilde olabilir. Birçok sonuç bu yerlerin yalnızca birinde yer alır; bu yüzden makalenin tamamını, eklerini ve aynı çalışmanın diğer yayınlarını okuyun. Kaç makale anlatırsa anlatsın, bir çalışma bir kez sayılır.
 ar: قد تكون الأرقام التي تحتاجها في جدول أو في جملة أو في شكل فقط. وكثير من النتائج لا يُذكر إلا في موضع واحد منها، لذا اقرأ الورقة كاملة وملحقاتها وأي تقرير آخر عن الدراسة نفسها. تُحسب الدراسة مرة واحدة مهما كان عدد الأوراق التي تصفها.
 
-en: PDF Reader lists the results it finds in a paper’s tables and sentences, and marks those that are in no table. You choose which ones to add, and each keeps its page as the source. It reads by fixed rules, and it can be wrong: in 52 papers it had not seen before, it read 81% of the table cells correctly. It cannot read scanned pages.
-tr: PDF Okuyucu, makalenin tablolarında ve cümlelerinde bulduğu sonuçları listeler ve hiçbir tabloda olmayanları işaretler. Hangilerini ekleyeceğinizi siz seçersiniz; her sonuç, kaynağı olarak sayfasını saklar. Sabit kurallarla okur ve yanılabilir: daha önce görmediği 52 makalede tablo hücrelerinin %81’ini doğru okudu. Taranmış sayfaları okuyamaz.
-ar: يعرض قارئ PDF النتائج التي يجدها في جداول الورقة وجملها، ويضع علامة على ما لا يرد في أي جدول. تختار أنت ما تضيفه، وتحتفظ كل نتيجة بصفحتها مصدرًا لها. وهو يقرأ بقواعد ثابتة وقد يخطئ: ففي 52 ورقة لم يرها من قبل، قرأ 81% من خلايا الجداول قراءة صحيحة. ولا يستطيع قراءة الصفحات الممسوحة ضوئيًا.
+en: In Your data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.
+tr: Verileriniz sayfasında her sayı kaynağını saklayabilir: makalenin sayfası, tablosu ve kendi ifadesi. Böylece çalışmanızı kontrol eden kişi sayıyı hemen bulur.
+ar: في صفحة «بياناتك» يمكن أن يحتفظ كل رقم بمصدره: الصفحة والجدول ونص البحث نفسه. وبذلك يجده من يراجع عملك فورًا.
 
 en: What to do: before you add a result, check in the paper which group and time point it belongs to, whether the number beside it is an SD, an SE or the quartiles (IQR), and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.
 tr: Ne yapmalı: bir sonucu eklemeden önce hangi gruba ve zaman noktasına ait olduğunu, yanındaki sayının SS mi, SH mi yoksa çeyrekler (IQR) mi olduğunu ve kaç kişinin analiz edildiğini makaleden kontrol edin. Bu sayı, randomize edilenlerden az olabilir. Gereken bir sonuç yoksa yazarlara sorun.
@@ -648,13 +648,13 @@ en: A result in a table. The heading of its column and the notes under the table
 tr: Tablodaki bir sonuç. Sütun başlığı ve tablonun altındaki notlar, hangi gruba ait olduğunu ve ± işaretinin ne anlama geldiğini söyler.
 ar: نتيجة في جدول. يبيّن عنوان عمودها والملاحظات أسفل الجدول المجموعة التي تنتمي إليها ومعنى ±.
 
-en: A result that only a sentence gives. Pooled marks it “Not in a table”.
-tr: Yalnızca bir cümlede verilen sonuç. Pooled onu “Tabloda yok” diye işaretler.
-ar: نتيجة لا ترد إلا في جملة. يضع Pooled عليها علامة «ليست في جدول».
+en: A result that only a sentence gives. It is easy to miss when you read only the tables.
+tr: Yalnızca bir cümlede verilen sonuç. Yalnızca tabloları okursanız kolayca gözden kaçar.
+ar: نتيجة لا ترد إلا في جملة. ومن السهل أن تفوتك إذا قرأت الجداول وحدها.
 
-en: Every result you add keeps its page, so anyone can find it in the paper again.
-tr: Eklediğiniz her sonuç sayfasını saklar, böylece herkes onu makalede yeniden bulabilir.
-ar: تحتفظ كل نتيجة تضيفها بصفحتها، فيمكن لأي شخص أن يجدها في الورقة مجددًا.
+en: Keep the page of every result, so anyone can find it in the paper again.
+tr: Her sonucun sayfasını kaydedin, böylece herkes onu makalede yeniden bulabilir.
+ar: احتفظ برقم صفحة كل نتيجة، ليتمكن أي شخص من إيجادها في الورقة مجددًا.
 
 en: Two numbers on the axis, here 0 and 30, set the scale.
 tr: Eksendeki iki sayı, burada 0 ve 30, ölçeği belirler.

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaplan-Meier eğrisinden hazard oranı, ücretsiz | Pooled</title>
+<meta name="description" content="Kaplan-Meier sağkalım eğrisini resimden okuyun, hazard oranını %95 güven aralığıyla alın. Ücretsiz, tarayıcınızda, kod yazmadan.">
+<meta property="og:title" content="Kaplan-Meier eğrisinden hazard oranı, ücretsiz">
+<meta property="og:description" content="Kaplan-Meier sağkalım eğrisini resimden okuyun, hazard oranını %95 güven aralığıyla alın. Ücretsiz, tarayıcınızda, kod yazmadan.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/tr/hazard-ratio-from-kaplan-meier-curve/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/tr/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/hazard-ratio-from-kaplan-meier-curve/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=tr"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="Dil"><a href="/hazard-ratio-from-kaplan-meier-curve/" lang="en" hreflang="en">English</a><a href="/tr/hazard-ratio-from-kaplan-meier-curve/" lang="tr" hreflang="tr" aria-current="page">Türkçe</a><a href="/ar/hazard-ratio-from-kaplan-meier-curve/" lang="ar" hreflang="ar">العربية</a></nav>
+</header>
+<main>
+<h1>Sağkalım eğrisinden hazard oranını alın</h1>
+<p class="lede">Makalede Kaplan-Meier şekli var ama hazard oranı yok. Pooled eğrileri şeklin resminden okur ve hazard oranını %95 güven aralığıyla hesaplar.</p>
+<a class="btn" href="/?lang=tr#graph">Grafik Okuyucu’yu aç</a>
+<p class="fine">Ücretsiz, hesap gerekmez. Verileriniz tarayıcınızda kalır.</p>
+<figure><img src="/assets/km-example.png" width="760" height="560" alt="İki grubun 96 aylık sağkalım eğrileri ve altında yazılı risk altındaki sayılar"><figcaption>Kolon kanseri ameliyatından sonra sağkalım, kemoterapiyle ve kemoterapisiz. <a href="https://doi.org/10.1056/NEJM199002083220602">Moertel ve ark., N Engl J Med 1990</a> verilerinden çizildi.</figcaption></figure>
+<p class="out"><b><bdi>HR 0.69</bdi></b> <span>%95 GA 0,55 – 0,88, bu resimden okundu. Hastaların kendi verileri 0,69 (0,55 – 0,87) verir.</span></p>
+<h2>Nasıl yapılır?</h2>
+<ol>
+<li>Şeklin ekran görüntüsünü alıp Grafik Okuyucu’ya yapıştırın ya da resmi açın.</li>
+<li>Eksenleri işaretleyin; böylece Pooled her noktanın hangi zamanı ve hangi sağkalımı gösterdiğini bilir.</li>
+<li>Her eğriye tıklayın. Pooled çizgiyi izler; istediğiniz bölümünü düzeltebilirsiniz.</li>
+<li>Pooled’ın şeklin altından okuduğu risk altındaki sayıları kontrol edin ya da kendiniz yazın.</li>
+<li>Hazard oranını ve güven aralığını meta-analizinize taşıyın.</li>
+</ol>
+<h2>Önce yazılı bir sayı arayın</h2>
+<p>Makale hazard oranını güven aralığıyla veriyorsa onu kullanın. Sonraki en iyi kaynaklar log-rank sonuçları ya da olay sayısı veya p değeriyle verilen hazard oranıdır. <a href="/?lang=tr#convert/calc/hr">Hazard oranı hesaplayıcısı</a> bunlarla çalışır (Tierney 2007). Eğri son çaredir.</p>
+<h2>Nasıl çalışır?</h2>
+<p>Pooled, Guyot 2012 yöntemini kullanır. Eğriler ve risk altındaki sayılar yeniden bir hasta listesine çevrilir; her hastanın bir süresi vardır ve olayı yaşamış ya da yaşamamıştır. Hazard oranı bu listeye uygulanan Cox modelinden gelir.</p>
+<h2>Nelere dikkat etmeli?</h2>
+<p>Hasta listesi yaklaşıktır; bu yüzden sonuç şeklin netliğine ve risk altındaki sayılara bağlıdır. Şeklin bulabildiğiniz en büyük kopyasını kullanın ve yöntem bölümünde hazard oranının eğriden okunduğunu belirtin.</p>
+<h2>Diğer kılavuzlar</h2>
+<ul class="next"><li><a href="/tr/median-iqr-to-mean-sd/">Medyandan ortalama ve SS’ye</a></li><li><a href="/tr/forest-plot-maker/">Orman grafiği oluşturma</a></li><li><a href="/tr/network-meta-analysis/">Çevrimiçi ağ meta-analizi</a></li></ul>
+</main>
+<footer><a href="/?lang=tr">Pooled: tarayıcınızda ücretsiz meta-analiz</a><a href="/?lang=tr#about">Pooled nasıl kontrol ediliyor?</a></footer>
+</body>
+</html>

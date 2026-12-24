@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحويل الوسيط والمدى الربيعي إلى المتوسط والانحراف المعياري | Pooled</title>
+<meta name="description" content="حوّل الوسيط مع المدى الربيعي أو المدى إلى المتوسط والانحراف المعياري اللازمين لتحليلك التلوي. Luo 2018 وWan 2014 مع فحص للالتواء. مجانًا.">
+<meta property="og:title" content="تحويل الوسيط والمدى الربيعي إلى المتوسط والانحراف المعياري">
+<meta property="og:description" content="حوّل الوسيط مع المدى الربيعي أو المدى إلى المتوسط والانحراف المعياري اللازمين لتحليلك التلوي. Luo 2018 وWan 2014 مع فحص للالتواء. مجانًا.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/ar/median-iqr-to-mean-sd/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/ar/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;family=Noto+Naskh+Arabic:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=ar"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="اللغة"><a href="/median-iqr-to-mean-sd/" lang="en" hreflang="en">English</a><a href="/tr/median-iqr-to-mean-sd/" lang="tr" hreflang="tr">Türkçe</a><a href="/ar/median-iqr-to-mean-sd/" lang="ar" hreflang="ar" aria-current="page">العربية</a></nav>
+</header>
+<main>
+<h1>حوّل الوسيط والمدى الربيعي إلى متوسط وانحراف معياري</h1>
+<p class="lede">تذكر بعض الأبحاث الوسيط مع الربيعيّين، بينما يحتاج تحليلك التلوي إلى المتوسط والانحراف المعياري. يقدّر Pooled الاثنين وينبّهك عندما تبدو الأرقام ملتوية أكثر مما يسمح بذلك.</p>
+<a class="btn" href="/?lang=ar#convert/calc/iqr">افتح الحاسبة</a>
+<p class="fine">مجاني ومن دون حساب. تبقى بياناتك في متصفحك.</p>
+<p class="out"><b><bdi>10.71 ± 7.59</bdi></b> <span>المتوسط والانحراف المعياري لـ 60 مريضًا وسيطهم 10 وربيعيّاهم 6 و16. هذه الأرقام مختلقة لتوضيح الحساب.</span></p>
+<h2>كيف تفعل ذلك؟</h2>
+<ol>
+<li>اكتب عدد المرضى والوسيط والربيعيّين.</li>
+<li>اقرأ المتوسط والانحراف المعياري، والملاحظة التي تبيّن هل تبدو البيانات ملتوية.</li>
+<li>إذا كانت لديك دراسات كثيرة فاختر «عدة نتائج معًا»، والصق من Excel صفًا لكل دراسة.</li>
+</ol>
+<h2>الحساب</h2>
+<p>يُحسب المتوسط بطريقة Luo 2018 التي ترجّح الربيعيّين والوسيط بحسب حجم العينة: <code>w = 0.7 + 0.39/n</code> و<code>mean = w × (Q1 + Q3)/2 + (1 − w) × median</code>. ويُحسب الانحراف المعياري بطريقة Wan 2014 التي تقسم الفرق بين الربيعيّين على رقم يعتمد على حجم العينة.</p>
+<h2>المدى بدل الربيعيّين؟</h2>
+<p>توجد حاسبة للوسيط مع <a href="/?lang=ar#convert/calc/range">أصغر قيمة وأكبر قيمة</a>، وأخرى للوسيط مع <a href="/?lang=ar#convert/calc/five">الربيعيّين والمدى معًا</a>. وللبيانات الملتوية يمكنك اختيار تقدير الكميّات (McGrath 2020) الذي يعمل في R.</p>
+<h2>ما الذي تنتبه له؟</h2>
+<p>هذه تقديرات تفترض أن البيانات متماثلة تقريبًا، وكثيرًا ما تذكر الأبحاث الوسيط لأنها ليست كذلك. اذكر في قسم الطرائق الدراسات التي حوّلتها وكيف حوّلتها، وأعد التحليل من دونها.</p>
+<h2>أدلة أخرى</h2>
+<ul class="next"><li><a href="/ar/hazard-ratio-from-kaplan-meier-curve/">نسبة المخاطر من منحنى البقاء</a></li><li><a href="/ar/forest-plot-maker/">رسم مخطط الغابة</a></li><li><a href="/ar/network-meta-analysis/">التحليل التلوي الشبكي عبر الإنترنت</a></li></ul>
+</main>
+<footer><a href="/?lang=ar">Pooled: تحليل تلوي مجاني في متصفحك</a><a href="/?lang=ar#about">كيف نتحقق من Pooled؟</a></footer>
+</body>
+</html>

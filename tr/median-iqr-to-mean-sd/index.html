@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medyan ve IQR’den ortalama ve SS hesaplama | Pooled</title>
+<meta name="description" content="IQR veya aralıkla verilen medyanı, meta-analizinizin gerektirdiği ortalama ve SS’ye çevirin. Luo 2018, Wan 2014 ve çarpıklık kontrolü. Ücretsiz.">
+<meta property="og:title" content="Medyan ve IQR’den ortalama ve SS hesaplama">
+<meta property="og:description" content="IQR veya aralıkla verilen medyanı, meta-analizinizin gerektirdiği ortalama ve SS’ye çevirin. Luo 2018, Wan 2014 ve çarpıklık kontrolü. Ücretsiz.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/tr/median-iqr-to-mean-sd/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/tr/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/median-iqr-to-mean-sd/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/median-iqr-to-mean-sd/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=tr"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="Dil"><a href="/median-iqr-to-mean-sd/" lang="en" hreflang="en">English</a><a href="/tr/median-iqr-to-mean-sd/" lang="tr" hreflang="tr" aria-current="page">Türkçe</a><a href="/ar/median-iqr-to-mean-sd/" lang="ar" hreflang="ar">العربية</a></nav>
+</header>
+<main>
+<h1>Medyan ve IQR’yi ortalama ve SS’ye çevirin</h1>
+<p class="lede">Bazı makaleler medyanı çeyrekleriyle verir, meta-analiziniz ise ortalama ve SS ister. Pooled ikisini de tahmin eder ve sayılar bunun için fazla çarpık görünüyorsa sizi uyarır.</p>
+<a class="btn" href="/?lang=tr#convert/calc/iqr">Hesaplayıcıyı aç</a>
+<p class="fine">Ücretsiz, hesap gerekmez. Verileriniz tarayıcınızda kalır.</p>
+<p class="out"><b><bdi>10.71 ± 7.59</bdi></b> <span>Medyanı 10, çeyrekleri 6 ve 16 olan 60 hastanın ortalaması ve SS’si. Sayılar, hesabı göstermek için uydurulmuştur.</span></p>
+<h2>Nasıl yapılır?</h2>
+<ol>
+<li>Hasta sayısını, medyanı ve iki çeyreği yazın.</li>
+<li>Ortalamayı, SS’yi ve verilerin çarpık görünüp görünmediğini söyleyen notu okuyun.</li>
+<li>Çok sayıda çalışmanız varsa “Toplu”yu seçin ve Excel’den çalışma başına bir satır yapıştırın.</li>
+</ol>
+<h2>Hesap</h2>
+<p>Ortalama Luo 2018 yöntemiyle bulunur. Çeyrekleri ve medyanı örneklem büyüklüğüne göre ağırlıklandırır: <code>w = 0.7 + 0.39/n</code> ve <code>ortalama = w × (Q1 + Q3)/2 + (1 − w) × medyan</code>. SS ise Wan 2014 yöntemiyle, çeyrekler arasındaki farkın örneklem büyüklüğüne bağlı bir sayıya bölünmesiyle bulunur.</p>
+<h2>Çeyrek yerine aralık mı var?</h2>
+<p><a href="/?lang=tr#convert/calc/range">En küçük ve en büyük değeriyle</a> verilen medyan için de, <a href="/?lang=tr#convert/calc/five">hem çeyrekleri hem aralığıyla</a> verilen medyan için de birer hesaplayıcı var. Çarpık verilerde R’da çalışan kantil tahminine (McGrath 2020) geçebilirsiniz.</p>
+<h2>Nelere dikkat etmeli?</h2>
+<p>Bunlar tahmindir ve verilerin yaklaşık simetrik olduğunu varsayar. Makaleler çoğu zaman medyanı, veriler simetrik olmadığı için bildirir. Yöntem bölümünde hangi çalışmaların nasıl dönüştürüldüğünü yazın ve analizi onlar olmadan yineleyin.</p>
+<h2>Diğer kılavuzlar</h2>
+<ul class="next"><li><a href="/tr/hazard-ratio-from-kaplan-meier-curve/">Sağkalım eğrisinden hazard oranı</a></li><li><a href="/tr/forest-plot-maker/">Orman grafiği oluşturma</a></li><li><a href="/tr/network-meta-analysis/">Çevrimiçi ağ meta-analizi</a></li></ul>
+</main>
+<footer><a href="/?lang=tr">Pooled: tarayıcınızda ücretsiz meta-analiz</a><a href="/?lang=tr#about">Pooled nasıl kontrol ediliyor?</a></footer>
+</body>
+</html>

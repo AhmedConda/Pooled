@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Written by tools/guides/build.py from tools/guides/text.py: do not edit by hand. -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazard ratio from a Kaplan-Meier curve, free online | Pooled</title>
+<meta name="description" content="Read a Kaplan-Meier survival curve from a picture and get the hazard ratio with its 95% confidence interval. Free, in your browser, with no code.">
+<meta property="og:title" content="Hazard ratio from a Kaplan-Meier curve, free online">
+<meta property="og:description" content="Read a Kaplan-Meier survival curve from a picture and get the hazard ratio with its 95% confidence interval. Free, in your browser, with no code.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pooled">
+<meta property="og:url" content="https://pooled-app.github.io/hazard-ratio-from-kaplan-meier-curve/">
+<meta property="og:image" content="https://pooled-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pooled-app.github.io/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="en" href="https://pooled-app.github.io/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="tr" href="https://pooled-app.github.io/tr/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="ar" href="https://pooled-app.github.io/ar/hazard-ratio-from-kaplan-meier-curve/">
+<link rel="alternate" hreflang="x-default" href="https://pooled-app.github.io/hazard-ratio-from-kaplan-meier-curve/">
+<meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<link rel="stylesheet" href="/assets/guides/guide.css">
+<script>
+/* Light or dark: apply the saved choice before the page draws, so it never flashes. */
+(function () { try { var m = localStorage.getItem('pooled.mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m; } catch (e) {} })();
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="/?lang=en"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</a>
+<nav aria-label="Language"><a href="/hazard-ratio-from-kaplan-meier-curve/" lang="en" hreflang="en" aria-current="page">English</a><a href="/tr/hazard-ratio-from-kaplan-meier-curve/" lang="tr" hreflang="tr">Türkçe</a><a href="/ar/hazard-ratio-from-kaplan-meier-curve/" lang="ar" hreflang="ar">العربية</a></nav>
+</header>
+<main>
+<h1>Get the hazard ratio from a survival curve</h1>
+<p class="lede">The paper prints a Kaplan-Meier figure but no hazard ratio. Pooled reads the curves from a picture of that figure and works out the hazard ratio with its 95% confidence interval.</p>
+<a class="btn" href="/?lang=en#graph">Open Graph Reader</a>
+<p class="fine">Free, with no account. Your data stays in your browser.</p>
+<figure><img src="/assets/km-example.png" width="760" height="560" alt="Survival curves of two groups over 96 months, with the numbers at risk printed below them"><figcaption>Survival after surgery for colon cancer, with chemotherapy and without. Drawn from the data of <a href="https://doi.org/10.1056/NEJM199002083220602">Moertel et al., N Engl J Med 1990</a>.</figcaption></figure>
+<p class="out"><b><bdi>HR 0.69</bdi></b> <span>95% CI 0.55 to 0.88, read from this picture. The patients’ own data give 0.69 (0.55 to 0.87).</span></p>
+<h2>How to do it</h2>
+<ol>
+<li>Take a screenshot of the figure and paste it into Graph Reader, or open the picture.</li>
+<li>Mark the axes, so that Pooled knows which time and which survival each point stands for.</li>
+<li>Click each curve. Pooled follows the line, and you can correct any part of it.</li>
+<li>Check the numbers at risk that Pooled reads below the figure, or type them.</li>
+<li>Take the hazard ratio and its confidence interval to your meta-analysis.</li>
+</ol>
+<h2>Look for a printed number first</h2>
+<p>If the paper prints a hazard ratio with its confidence interval, use that. Next best are log-rank results, or a hazard ratio with the number of events or a p value. The <a href="/?lang=en#convert/calc/hr">hazard ratio calculator</a> works from those (Tierney 2007). A curve is the last resort.</p>
+<h2>How it works</h2>
+<p>Pooled uses the method of Guyot 2012. The curves and the numbers at risk are turned back into a list of patients, each with a time and with or without the event. A Cox model on that list gives the hazard ratio.</p>
+<h2>What to watch for</h2>
+<p>The list of patients is approximate, so the result depends on a clear figure and on the numbers at risk. Use the largest copy of the figure you can find, and say in your methods that the hazard ratio was read from the curve.</p>
+<h2>More guides</h2>
+<ul class="next"><li><a href="/median-iqr-to-mean-sd/">Median to mean and SD</a></li><li><a href="/forest-plot-maker/">Forest plot maker</a></li><li><a href="/network-meta-analysis/">Network meta-analysis online</a></li></ul>
+</main>
+<footer><a href="/?lang=en">Pooled: free meta-analysis in your browser</a><a href="/?lang=en#about">How Pooled is checked</a></footer>
+</body>
+</html>

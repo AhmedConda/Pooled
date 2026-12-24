@@ -8,6 +8,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 |---|---|
 | `index.html` | The whole site: Home, Analyze, Convert, Graph Reader, Learn, About, My analyses and Privacy (hash routes). |
 | `assets/account.js` | Accounts: sign-in, sign-up, password reset, saving to the account, My analyses. Off unless `assets/config.js` names a Supabase project. |
+| `assets/vendor/` | Supabase's own sign-in library, unchanged (`dist/umd/supabase.js` of the npm package) and its licence. Kept here because it holds people's sessions. New version: replace the file, and its name in `account.js`. |
 | `assets/config.js` | The Supabase project address, its publishable key, and whether Google sign-in is shown. |
 | `supabase/schema.sql` | The database: tables, access rules (row-level security), per-plan limits, account deletion. Run once in Supabase (not uploaded). |
 | `supabase/projects.sql` | The same for saved projects: their table, the private bucket for figure pictures, access rules and limits. Run after `schema.sql`. |
@@ -70,7 +71,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `tests/analyze.html` | Uses the Analyze page as a person would: pasting, nothing to pool, when Hartung-Knapp is used, which funnel plot test runs, exported scripts, and two published meta-analyses (BCG vaccine, aspirin). `?quick` runs the part without R. |
 | `tests/article.html` | The interpretation texts, with made-up numbers for every case, in three languages. Needs no R. |
 | `tests/results.html` | Checks that an old result is faded and marked when the data get an error, that one-group data show no p value, and that the side list on Learn stops above the footer. Needs no R. |
-| `tests/account.html` | Checks what the sign-in window says when a mail was sent, may not come, or cannot be sent. It answers in place of the account service; the Supabase library comes from the network. |
+| `tests/account.html` | Checks what the sign-in window says when a mail was sent, may not come, or cannot be sent. It answers in place of the account service; the Supabase library is the site's own copy. |
 | `tests/tour.html` | Checks that your own table and its link to a saved analysis come back after a guided tour, also when a reload cuts the tour off, that every tour's words are translated, and that every tour runs to its end. Needs no R. |
 | `tests/convert.html` | Checks every conversion against R's answers and that bad input is refused. Add `?r&cdn=1` to check the methods that run in R too. |
 | `tests/convert-page.html` | Types R's cases into the page and checks the results, the messages, what is saved, and that every text has Turkish and Arabic. |
@@ -250,7 +251,7 @@ Accounts are optional for visitors: the whole tool works signed out. When `asset
 
 A saved analysis is the same document as a `.pooled.json` file, one row per analysis in the `analyses` table, plus a title, data type, number of studies and the result line (for example `RR 0.81 [0.68; 0.95]`). Opening one goes through the same checks as opening a file, so raw R code (`extra`, `loo_extra`) is never applied from the account either.
 
-Who can see what is enforced by the database (`supabase/schema.sql`), not by the page: each signed-in person can only read, change and delete their own rows; signed-out visitors can do nothing. The `plan` column (`free` or `pro`) can only be changed from the Supabase dashboard or a server function with the secret key; the free plan keeps up to 200 analyses, pro 5,000 (change the numbers in `analyses_quota`).
+Who can see what is enforced by the database (`supabase/schema.sql`), not by the page: each signed-in person can only read, change and delete their own rows; signed-out visitors can do nothing. The `plan` column (`free` or `pro`) can only be changed from the Supabase dashboard or a server function with the secret key; the free plan keeps up to 200 analyses, pro 5,000 (change the numbers in `analyses_quota`, and `CAP` in `assets/account.js`, which only shows them).
 
 Setting up a project:
 
@@ -263,6 +264,16 @@ Setting up a project:
 7. Before real users arrive: Supabase's built-in mailer sends only a few emails an hour. Connect a mail service (for example Resend) under Authentication › Emails › SMTP Settings.
 
 Charging later: give paying users `plan = 'pro'` from a server function that your payment provider calls (a webhook), and check `plan` in the page for paid features.
+
+## What the page may load
+
+`index.html` starts with a rule (Content-Security-Policy) that lists every address the page may load code, fonts and data from. The browser refuses the rest, so text slipped into the page cannot run as code. Under it, the `importmap` holds a fingerprint of each outside library that runs in the page itself (webR, PDF.js, Tesseract.js): a changed file is refused.
+
+- **Changed a script written inside `index.html`, a library's version or the Supabase project?** Change the rule and the fingerprint too. `node tools/test.mjs pages` says what is wrong and prints the new code for a script. For a library: `curl -s <address> | openssl dgst -sha384 -binary | base64`.
+- **A new outside address** works only once it is in the rule. An element with `onclick=` or a `javascript:` link never works: use `addEventListener`.
+- `'unsafe-eval'` is there because webR does not start without it. Pooled's own code must not use `eval` or `new Function`.
+- Background workers (R's, PDF.js's and Tesseract's) are held to the list of addresses but not to fingerprints. They cannot see the saved session.
+- GitHub Pages sends no headers of our choosing, so the rule cannot stop other sites from showing Pooled in a frame.
 
 ## Put it online
 

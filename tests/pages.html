@@ -25,6 +25,17 @@ async function open(hash, lang = 'en', width = 1280) {
 }
 const shown = () => $$('.view').filter(v => !v.hidden).map(v => v.dataset.view), marked = () => $$('.mast nav [aria-current]').map(a => a.dataset.nav);
 
+await step('what the page may load', async () => {   // the rule at the top of index.html. A wrong code there stops that script on the live site.
+  const text = f => fetch(`../${f}`).then(r => r.text()), page = new DOMParser().parseFromString(await text('index.html'), 'text/html'), rule = page.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  for (const x of page.querySelectorAll('script:not([src])')) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x.textContent)), code = `'sha256-${btoa(String.fromCharCode(...new Uint8Array(b)))}'`; check(`the rule needs ${code} for the script that starts "${x.textContent.trim().slice(0, 50)}"`, rule.includes(code), true); }
+  check('the rule comes before every script', !!(page.querySelector('meta[http-equiv="Content-Security-Policy"]').compareDocumentPosition(page.querySelector('script')) & 4), true);
+  const known = Object.keys(JSON.parse(page.querySelector('script[type=importmap]').textContent).integrity);
+  for (const [f, lib, files] of [['engine', 'webr', 1], ['pdf-page', 'pdfjs-dist', 2], ['at-risk', 'tesseract.js', 1], ['at-risk', 'tesseract.js-core', 0]]) {
+    const at = new RegExp(`${lib.replace('.', '\\.')}@[\\d.]+\\d`).exec(await text(`assets/${f}.js`))[0]; check(`${at}, as in ${f}.js, is in the rule`, rule.includes(`/npm/${at}/`), true); check(`${at} has its codes in the importmap`, known.filter(u => u.includes(`/npm/${at}/`)).length, files);
+  }
+  check('the account service is in the rule', rule.includes((await import('../assets/config.js')).SUPABASE_URL), true);
+  await open(''); const ran = () => W.eval('window.slipped'); D.body.insertAdjacentHTML('beforeend', '<img src="x:" onerror="window.slipped = 1">'); const x = D.createElement('script'); x.textContent = 'window.slipped = 2'; D.body.append(x); await wait(300); check('text slipped into the page does not run', ran(), undefined);
+});
 await step('Graph Reader', async () => {
   await open('#graph'); await until(() => $('.gr-start'));
   check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['graph'], ['graph'], 'Graph Reader', 'Graph Reader · Pooled']);

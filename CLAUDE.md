@@ -18,6 +18,7 @@ README.md says what each file is. Open only the section you need; it is long.
 
 ## Easy to miss
 - Every visible text needs English, Turkish and Arabic, and has to work right to left, in dark mode and at phone width.
+- Outside code and addresses, and scripts written inside `index.html`, must match the rule at its top (README, "What the page may load"), or the live site refuses them.
 - `app.js`, `site.css` and the `i18n` files are 100 to 300 KB. Search them and read the lines around a match, not the whole file.
 - `main` is the live site: a push to it publishes at once. Work on a branch.
 - This repository is public. No review data, papers, names or secrets.

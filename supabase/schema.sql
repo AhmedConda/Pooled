@@ -83,13 +83,15 @@ drop trigger if exists analyses_touch on public.analyses;
 create trigger analyses_touch before insert or update on public.analyses
   for each row execute function public.analyses_touch();
 
--- A cap per user, so one account cannot fill the free database. Raise it for paid plans later.
+-- A cap per user, so one account cannot fill the free database. To change a plan's number, change it here and in CAP in
+-- assets/account.js. People already over a lower number keep what they saved; they only cannot add more.
 create or replace function public.analyses_quota()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   n   integer;
   cap integer;
 begin
+  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 1));   -- one at a time, so saves at once cannot pass together
   select case when p.plan = 'pro' then 5000 else 200 end into cap
     from public.profiles p where p.id = new.user_id;
   select count(*) into n from public.analyses a where a.user_id = new.user_id;

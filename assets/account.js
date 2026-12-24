@@ -4,9 +4,11 @@
 import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_SIGN_IN } from './config.js';
 import { t, getLang } from './i18n.js';
 
-const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+// Supabase's own file (dist/umd/supabase.js in the npm package), unchanged. Kept on this site: it holds each person's session.
+const SDK = new URL('./vendor/supabase-js-2.120.1.js', import.meta.url).href;
 const STORE = 'pooled.auth';
 const MIN_PW = 8;
+const CAP = { free: 200, pro: 5000 };   // saved analyses on each plan. The database decides: analyses_quota in supabase/schema.sql has the same numbers.
 export const accountsOn = () => Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
@@ -23,9 +25,14 @@ let mode = 'signin';       // auth dialog: signin | signup | forgot | newpass | 
 let sentTo = '', sentFor = 'signup';   // the address the last link went to, and what for: signup | forgot
 
 // ---------------------------------------------------------------- the Supabase client, loaded only when needed
+const loadSDK = () => new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = SDK;
+  s.onload = () => ok(window.supabase); s.onerror = () => { s.remove(); no(new Error('Failed to fetch the account library')); };
+  document.head.append(s);
+});
 function client() {
   if (sb) return Promise.resolve(sb);
-  sbLoading ??= import(SDK).then(({ createClient }) => {
+  sbLoading ??= loadSDK().then(({ createClient }) => {
     sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: STORE },
     });
@@ -429,7 +436,7 @@ export async function renderLibrary() {
 function drawList() {
   const root = $('lib-root');
   const names = TYPE_NAMES();
-  const cap = plan === 'pro' ? 5000 : 200;
+  const cap = CAP[plan];
   const q = query.trim().toLocaleLowerCase(getLang());
   const shown = q ? list.filter(a => (a.title + ' ' + (a.summary || '') + ' ' + (names[a.type] || '')).toLocaleLowerCase(getLang()).includes(q)) : list;
   const rows = shown.map(a => `
@@ -494,7 +501,7 @@ function drawAccountBox() {
   const u = user || storedUser();
   box.hidden = !u;
   if (!u) return;
-  const cap = plan === 'pro' ? 5000 : 200;
+  const cap = CAP[plan];
   $('lib-acc-used').innerHTML = list ? `${esc(t('{n} of {cap} saved', { n: list.length, cap }))} · <a href="#library">${esc(t('My analyses'))}</a>` : `<a href="#library">${esc(t('My analyses'))}</a>`;
   $('lib-acc-email').textContent = u.email;
   $('lib-acc-plan').textContent = plan === 'pro' ? t('Pro plan') : t('Free plan');

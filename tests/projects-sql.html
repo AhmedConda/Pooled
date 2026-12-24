@@ -88,6 +88,16 @@ await step('the types of a saved analysis', async () => {
   await db.exec("delete from public.analyses; alter table public.analyses drop constraint analyses_type_check, add constraint analyses_type_check check (type in ('binary', 'continuous', 'proportion', 'mean', 'generic'))");
   await db.exec(await file('../supabase/schema.sql')); check('also in a database made earlier, once the script is run again', await all(), [1, 1, 1, 1, 1, 1, '23514']);
 });
+await step('who sees a saved analysis, and how many fit', async () => {
+  await db.exec('delete from public.analyses'); const save = who => as(who, "insert into public.analyses (title, type, doc) values ('Mine', 'binary', '{}')");
+  await save(A); check('another person cannot read it', await as(B, 'select * from public.analyses'), []); check('nor change it', await as(B, "update public.analyses set title = 'x'"), 0); check('nor delete it', await as(B, 'delete from public.analyses'), 0);
+  check('nor save under another name', (await as(B, "insert into public.analyses (user_id, title, type, doc) values ($1, 'x', 'binary', '{}')", [A])).error, '42501'); check('a visitor cannot read it', (await as(null, 'select * from public.analyses')).error, '42501');
+  check('nobody can give themselves Pro', (await as(B, "update public.profiles set plan = 'pro'")).error, '42501');
+  const page = (await file('../assets/account.js')).match(/const CAP = \{ free: (\d+), pro: (\d+) \}/).slice(1).map(Number), many = n => db.query("insert into public.analyses (user_id, title, type, doc) select $1, 'n', 'binary', '{}' from generate_series(1, $2::int)", [B, n]);
+  await many(page[0]); check('the free plan holds as many as the page says', (await save(B)).error, 'P0001'); check('a full account can still save changes', await as(B, "update public.analyses set title = 'new'"), page[0]);
+  await db.query("update public.profiles set plan = 'pro' where id = $1", [B]); check('Pro holds more', await save(B), 1); await many(page[1] - page[0] - 1); check('as many as the page says', (await save(B)).error, 'P0001');
+  check('saves of one person wait for each other', /pg_advisory_xact_lock/.test((await db.query("select prosrc from pg_proc where proname = 'analyses_quota'")).rows[0].prosrc), true);
+});
 await step('deleting an account', async () => {
   await as(A, 'select public.delete_my_account()'); check('takes the projects with it', (await db.query('select count(*)::int n from public.projects where user_id = $1', [A])).rows[0].n, 0); check('and only those', (await db.query('select count(*)::int n from public.projects')).rows[0].n, 50);
 });

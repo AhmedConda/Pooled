@@ -24,6 +24,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<!-- What this page may load and run. Anything else is refused by the browser, so text slipped into the page cannot run as code.
+     'unsafe-eval' is there because R (webR) does not start without it. No code of Pooled uses eval.
+     Changed one of the scripts written in this page, or a library's version? Its code here (sha256-…, or sha384-… in the importmap) has to change too:
+     tests/pages.html says which one and prints the new code. README, "What the page may load". -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-trFzQzd4GeDed/FqB0vGGsc9h+5g0ydRSPSD3pnU57s=' 'sha256-hHLZthNkGbc7/m+GGzlhVzeE1wVBkpNxiDimpzRh+Jo=' 'sha256-d8EAnP63zu7Qlqt8T4kxavIMuMim552kHIIH78zvEK8=' 'unsafe-eval' blob: https://cdn.jsdelivr.net/npm/webr@0.6.1/ https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/; worker-src 'self' blob:; connect-src 'self' blob: data: https://oymkrqhxyznjfiyuolie.supabase.co https://cdn.jsdelivr.net https://repo.r-wasm.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' blob: data:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'">
+<script type="importmap">
+{"integrity": {
+  "https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/webr.js": "sha384-hVVb9SM9V0PokFivGXRjnKUepaCT0IW0RBVRKPkFvufM1tpmwWyaPzS8w3b9nfza",
+  "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs": "sha384-8Nzt4NtLKsO5Ksqwrdc+JzLh0297H8590bi0lcBPKcMRxReio/DNZsRsiBMZydqe",
+  "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs": "sha384-h2OX4gf3I6e1sZFfB/7wpAKzqaygzUba1e7GWT5x1gZqWrNDRIrSERQHlEFPSfu+",
+  "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js": "sha384-fDdNU3AFf+hEiUiSjD96lSEFawtCYOWQFSrFyHZOkX2jhwuUQKiSOAgWNfuKg4B6"
+}}
+</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

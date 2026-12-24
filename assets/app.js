@@ -13,7 +13,7 @@ import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
 import { parseTable, isHeader, namedGroups, plainNumber, unclearComma, sameNames, linkedGroups } from './table.js';
-import { initAccount, saveToAccount, renderLibrary, renderProfile, dataGate, accountsOn, accountKit } from './account.js';
+import { initAccount, saveToAccount, renderLibrary, renderProfile, dataGate, accountsOn, accountKit, storedUser } from './account.js';
 import * as Own from './owner.js';
 
 {
@@ -117,9 +117,9 @@ function exampleRows(scn) {
 const BLANK_ROWS = 5;
 function blankRows(scn, m) { return Array.from({ length: BLANK_ROWS }, () => Object.fromEntries(colsOf(scn, m || {}).map(c => [c.key, '']))); }
 // Is the table still exactly the example? Extra columns and labels may differ.
-function isExample(k = st.scn) {
+function isExample(k = st.scn, s = st) {
   const cols = SCENARIOS[k].cols, text = L => JSON.stringify(L.map(r => cols.map(c => String(r[c.key] ?? ''))));
-  return text(st.data[k].filter(r => !isBlank([r], cols))) === text(exampleRows(k));
+  return text(s.data[k].filter(r => !isBlank([r], cols))) === text(exampleRows(k));
 }
 // Under the example table: what it is and the paper it comes from. Gone once the table is yours.
 function drawSource() {
@@ -155,8 +155,6 @@ function freshState() {
   }
   return st;
 }
-let S0 = freshState();
-const KEY = 'pooled.v1';
 // Plot settings from outside (an opened file, a theme file, this browser's storage) are checked here:
 // known keys only, the same type as the default, colours as #rrggbb, sane lengths. Anything else is dropped,
 // so a crafted file can neither break the page's HTML nor slip text into R where a number belongs.
@@ -179,10 +177,9 @@ function cleanPlot(obj, { keepRaw = false } = {}) {
   }
   return out;
 }
-function loadSaved() {
+// raw: an Analyze page as persist() saved it. null when there is none.
+function loadSaved(raw) {
   try {
-    const hot = window.claude?.hot?.data;
-    const raw = hot && hot.pooled ? hot.pooled : JSON.parse(localStorage.getItem(KEY) || 'null');
     if (raw && raw.v === 1) {
       const base = freshState();
       for (const k of SKEYS) {
@@ -220,12 +217,15 @@ function loadSaved() {
   } catch { /* storage unavailable */ }
   return null;
 }
-let st = loadSaved() || S0;
+// The account whose work the page holds, '' when signed out. The Analyze page, My Data, the figures and the comparison are each account's own (owner.js).
+let owner = '';
+if (accountsOn()) { try { Own.settleAnalyze(); } catch { /* storage unavailable */ } owner = storedUser()?.id || ''; }
+let st = loadSaved(window.claude?.hot?.data?.pooled || Own.analyzeStore(owner).read()) || freshState();
 // While a guided tour shows its example, your own table is kept here, and it is what gets saved: a reload in the middle of
 // a tour must bring back your data, not the example.
 let tourSaved = null;
 const toKeep = () => { if (!tourSaved) return st; const { k, data, model, pick, ...own } = tourSaved; return { ...st, ...own, data: { ...st.data, [k]: data }, model: { ...st.model, [k]: model } }; };
-const persist = debounce(() => { try { localStorage.setItem(KEY, JSON.stringify(toKeep())); } catch { /* fine */ } }, 400);
+const saveNow = () => { try { Own.analyzeStore(owner).write(toKeep()); return true; } catch { return false; } }, persist = debounce(saveNow, 400);
 try { window.claude?.hot?.snapshot?.(() => ({ pooled: toKeep() })); } catch { /* not in claude.ai */ }
 
 const cur = () => st.model[st.scn];
@@ -287,14 +287,14 @@ function showNote(note, glide) {
   document.fonts?.ready.then(() => { if (Math.abs(scrollY - at) < 2 && noteAt() === note) note.scrollIntoView(); });
 }
 addEventListener('hashchange', route);
-// The account whose work the page holds, '' when signed out. My Data, the figures and the comparison are each account's own (owner.js).
-let owner = '';
 const signedOut = () => accountsOn() && !owner;
 // Someone signed in or out. The table and the comparison start again for the new person, in new elements: what the old ones still have to
 // save goes to the person it belongs to.
 function switchOwner() {
-  const was = owner; owner = accountKit.user()?.id || ''; if (was === owner) return;
-  if (!was) Own.bring(owner);
+  const was = owner, now = accountKit.user()?.id || ''; if (was === now) return;
+  if (tour.active) tour.close();   // it holds the table of the person who started it
+  saveNow(); owner = now; if (!was) Own.bring(owner);
+  st = loadSaved(Own.analyzeStore(owner).read()) || freshState(); showState();
   extractor = comparer = null; for (const id of ['extract', 'cp-host']) $(id).replaceWith($(id).cloneNode(false));
   if (was) grapher?.then(x => x?.clear()); project?.then(x => x?.switched());
   const open = v => !document.querySelector(`[data-view=${v}]`).hidden;
@@ -553,6 +553,43 @@ const undoStack = [];
 const snap = () => clone({ rows: rows(), model: cur() });
 function pushHistory() { undoStack.push(snap()); if (undoStack.length > 60) undoStack.shift(); updateUndo(); }
 function updateUndo() { $('b-undo').disabled = !undoStack.length; }
+// ---- the Analyze page of each account (owner.js)
+// Another Analyze page takes the place of this one.
+function showState() {
+  $('toast').classList.remove('on', 'act');   // its Undo could bring back someone else's table
+  runId++; renderEmpty(); applyLayout(); syncCustomToggles(); more.reset(); figure.reset(); setScenario(st.scn); if (document.querySelector('[data-view=analyze]').hidden) clearTimeout(schedT);   // route() starts R when the page is opened
+  offerWork();
+}
+const filled = (s, k) => !isBlank(s.data[k], colsOf(k, s.model[k])), works = (s, k) => filled(s, k) && !isExample(k, s);
+// What was done signed out: { s, types, figure, text }, or null. Whoever signs in says whether it is theirs.
+function workLeft() {
+  const s = owner && loadSaved(Own.analyzeStore('').read()); if (!s) return null;
+  const types = SKEYS.filter(k => works(s, k)), figure = s.figure.panels.length > 0; return { s, types, figure, text: JSON.stringify([types.map(k => s.data[k]), figure && s.figure]) };
+}
+const clash = (w, types) => types.some(k => works(st, k)) || (w.figure && st.figure.panels.length > 0);
+function offerWork() {
+  const w = workLeft(), box = $('an-old'), on = !!w && (w.types.length > 0 || w.figure) && !Own.left(owner, w.text); box.hidden = !on;
+  box.innerHTML = on ? `<p>${esc(t('Is this yours? There is work on Analyze in this browser that was done without signing in.'))}${clash(w, w.types) ? ` ${esc(t('It takes the place of what you have here now.'))}` : ''}</p><div class="tools"><button class="btn sm primary" type="button" data-old="yes">${esc(t('Yes, add it to my account'))}</button><button class="btn sm quiet" type="button" data-old="no">${esc(t('Not mine'))}</button></div>` : '';
+}
+// Only the data types with work in them come; the others stay as this account had them.
+function takeWork(w, types) {
+  const of = (a, b) => ({ ...a, ...Object.fromEntries(types.map(k => [k, b?.[k]])) }), s = w.s, before = st, back = Own.takeAnalyze();
+  st = { ...st, scn: types.includes(s.scn) || !types.length ? s.scn : types[0], plot: s.plot, data: of(st.data, s.data), model: of(st.model, s.model), cloud: of(st.cloud, s.cloud), figure: w.figure ? s.figure : st.figure };
+  if (!saveNow()) back(); showState(); return () => { st = before; saveNow(); back(); showState(); };
+}
+$('an-old').addEventListener('click', e => {
+  const a = e.target.closest('[data-old]')?.dataset.old, w = a && workLeft(); if (!w) return;
+  if (a === 'no') { Own.leave(owner, w.text); offerWork(); return; }
+  const id = owner, undo = takeWork(w, w.types); toast(t('Added to your Analyze page'), { label: t('Undo'), fn: () => { if (owner === id) undo(); } });
+});
+// Someone pressed Save to account and then signed in: the table that was on screen comes with them. false: there is nothing to save, or the account has one already.
+function takeOpen() {
+  const w = workLeft(), k = w?.s.scn; if (!w || !filled(w.s, k)) return false; const types = [...new Set([k, ...w.types])];
+  if (clash(w, types)) { toast(t('Your account already has work on Analyze in this browser, so nothing was saved yet.')); return false; }
+  takeWork(w, types); setScenario(k); return true;
+}
+onLang.push(offerWork);
+
 $('b-undo').addEventListener('click', () => {
   if (!undoStack.length) return;
   const s = undoStack.pop(); st.data[st.scn] = s.rows; Object.assign(cur(), s.model);
@@ -891,7 +928,7 @@ function paintCloud(state) {
 }
 $('b-cloud').addEventListener('click', () => saveToAccount(false));
 $('cloud-state').addEventListener('click', e => { if (e.target.id === 'b-cloud-new') saveToAccount(true); });
-if (accountsOn()) Own.settle().catch(() => {});
+if (accountsOn()) Own.settle().catch(() => {}).then(() => { if (owner) Own.bring(owner); });
 initAccount({
   toast, onLang: fn => onLang.push(fn),
   analysis: analysisFile,
@@ -901,7 +938,7 @@ initAccount({
   typeNames: () => Object.fromEntries(SKEYS.map(k => [k, t(SCENARIOS[k].name)])),
   getLink: uid => { const l = st.cloud?.[st.scn]; return l && l.user === uid ? l : null; },
   setLink: l => { (st.cloud ||= {})[st.scn] = l; persist(); paintCloud(); },
-  clearLinks: () => { st.cloud = {}; persist(); paintCloud(); },
+  takeOpen,
   unlink: id => { for (const k of SKEYS) if (st.cloud?.[k]?.id === id) delete st.cloud[k]; persist(); paintCloud(); },
   renameLink: (id, title) => { for (const k of SKEYS) if (st.cloud?.[k]?.id === id) st.cloud[k].title = title; persist(); paintCloud(); },
   openDoc: (doc, title, link) => openAnalysis(doc, title, link),
@@ -2365,6 +2402,7 @@ renderScnTabs(); renderGrid(); renderModel(); renderCustom(); renderEmpty(); ren
 syncCustomToggles();
 syncTabs();
 selectTab(st.tab || 'summary');
+offerWork();
 route();
 document.documentElement.classList.remove('i18n-wait');
 addEventListener('claude:export', e => {

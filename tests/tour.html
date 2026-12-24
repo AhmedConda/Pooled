@@ -18,14 +18,14 @@ const until = async (fn, ms = 15000) => { for (const t0 = Date.now(); Date.now()
 const kept = { ...localStorage };
 localStorage.clear(); localStorage.setItem('pooled.lang', 'en');
 // My Data has a tour only for someone signed in: a made-up session.
-const ME = '11111111-1111-4111-8111-111111111111', TABLE = `pooled.extract.${ME}`;
+const ME = '11111111-1111-4111-8111-111111111111', TABLE = `pooled.extract.${ME}`, PAGE = `pooled.v1.${ME}`;
 localStorage.setItem('pooled.auth', JSON.stringify({ access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36e5, user: { id: ME, email: 'ada@example.com', app_metadata: { provider: 'email', providers: ['email'] } } }));
 let frame, D;
 const open = async () => {
   frame?.remove(); frame = document.createElement('iframe'); frame.src = `../index.html?t=${Date.now()}#analyze`; document.getElementById('host').append(frame);
   await until(() => frame.contentDocument?.querySelector('#grid input')); D = frame.contentDocument; await wait(300);
 };
-const $ = s => D.querySelector(s), first = () => $('#grid input').value, saved = () => JSON.parse(localStorage.getItem('pooled.v1'));
+const $ = s => D.querySelector(s), first = () => $('#grid input').value, saved = () => JSON.parse(localStorage.getItem(PAGE));
 const begin = async (k = 'binary') => { $(`[data-tour="${k}"]`).click(); await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 ')); await wait(600); };   // longer than the page waits before saving
 const type = async v => { const x = $('#grid input'); x.value = v; x.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true })); await wait(600); };
 const link = { id: 'a1', title: 'Mine', user: 'u1' };
@@ -47,7 +47,7 @@ await step('cut off by a reload', async () => {
   await begin('netbin'); await open(); check('on the type of data you had open', [saved().scn, first()], ['binary', 'Mine 2020']);
 });
 await step('a saved analysis', async () => {
-  frame.remove(); localStorage.setItem('pooled.v1', JSON.stringify({ ...saved(), cloud: { binary: link } })); await open();
+  frame.remove(); localStorage.setItem(PAGE, JSON.stringify({ ...saved(), cloud: { binary: link } })); await open();
   await begin(); await open(); check('its link survives a reload', saved().cloud, { binary: link });
   await begin();
   $('[data-t="close"]').click(); await wait(600); check('and after the tour', saved().cloud, { binary: link });
@@ -70,10 +70,10 @@ await step('the tours', async () => {
 await step('each tour, before R is there', async () => {
   const W = frame.contentWindow, lost = [], changed = [];
   for (const [id, T] of Object.entries(TOURS).filter(([, T]) => !T.tool)) {
-    const before = localStorage.getItem('pooled.v1'), b = D.createElement('button'); b.dataset.tour = id; D.body.append(b); b.click(); b.remove();
+    const before = localStorage.getItem(PAGE), b = D.createElement('button'); b.dataset.tour = id; D.body.append(b); b.click(); b.remove();
     await until(() => !$('.tour').hidden && $('.tour-n').textContent.startsWith('1 ')); $('[data-t="play"]').hidden || /Pause/.test($('[data-t="play"]').textContent) && $('[data-t="play"]').click();
     for (let n = 0; n < T.steps.length; n++) { const x = T.steps[n]; await wait(30); if (!x.wait && !x.do && !(T.more && x.tab === 'more') && $('.tour-spot').style.opacity !== '1') lost.push(`${id} ${n + 1}`); if (n < T.steps.length - 1) $('[data-t="next"]').click(); }
-    await wait(450); $('[data-t="next"]').click(); await wait(450); if (localStorage.getItem('pooled.v1') !== before) changed.push(id);
+    await wait(450); $('[data-t="next"]').click(); await wait(450); if (localStorage.getItem(PAGE) !== before) changed.push(id);
     if (!$('.tour').hidden) lost.push(`${id} does not finish`);
   }
   check('every step on Analyze that needs no R lights something up', lost, []); check('nothing you saved is changed by any of them', changed, []); void W;

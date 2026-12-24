@@ -222,6 +222,7 @@ translateHome();
         <label class="btn sm quiet file" title="Import an analysis file (Ctrl+O), or drop it on this page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6 7.5l4-4 4 4M4 15.5h12"/></svg>Import analysis<input type="file" id="f-open" accept=".json,application/json"></label>
       </div>
       <p class="cloud-state cloud-only" id="cloud-state" data-no-i18n hidden></p>
+      <div class="pj-bar an-old" id="an-old" data-no-i18n hidden></div>
     </div>
     <div class="an-tools">
       <div class="seg scroll" role="tablist" aria-label="Data type" id="scn-tabs"></div>
@@ -844,7 +845,7 @@ translateHome();
       <p>The analysis runs in R inside your browser. Your table, settings and plots are not sent to any server. A draft is kept on this device so a reload does not lose your work; clearing your browser’s site data removes it. Papers you open on the Convert page also stay on this device, until you remove them there. So do figures, unless you save a project to your account.</p>
 
       <h2>With an account</h2>
-      <p>We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser, where each account has its own My Data.</p>
+      <p>We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser, where each account has its own My Data and its own Analyze page.</p>
       <p>A project holds your extraction table and the pictures of its figures. It never holds the papers, only the page and place of each number. From a figure you read on a page of a paper, only the part around the graph is saved.</p>
       <p>Accounts, saved analyses and projects are held by Supabase, our database provider. The database only lets you read, change or delete your own; nobody else signed in to Pooled can see them.</p>
       <p>If you sign in with Google, Google tells us your email address and name. We do not get your Google password or access to anything else in your Google account.</p>

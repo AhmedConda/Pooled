@@ -47,7 +47,7 @@ function client() {
 }
 
 // The session saved on this device, read without loading Supabase, so the header is right at once.
-function storedUser() {
+export function storedUser() {
   try {
     const j = JSON.parse(localStorage.getItem(STORE) || 'null');
     const u = j?.user || j?.currentSession?.user;
@@ -79,7 +79,7 @@ function onAuth(ev, session) {
     if (pending) { const p = pending; pending = null; p(); }
     refreshPages();
   }
-  if (!user && was) { list = null; plan = 'free'; host.clearLinks?.(); refreshPages(); }
+  if (!user && was) { list = null; plan = 'free'; refreshPages(); }
   paint();
 }
 
@@ -172,7 +172,7 @@ function menuSetup() {
 async function signOut() {
   try { const c = await client(); await c.auth.signOut({ scope: 'local' }); } catch { /* signed out on this device anyway */ }
   try { localStorage.removeItem(STORE); } catch { /* fine */ }
-  user = null; list = null; plan = 'free'; host.clearLinks?.();
+  user = null; list = null; plan = 'free';
   paint();
   refreshPages();
   host.toast(t('Signed out'));
@@ -356,7 +356,7 @@ function askName(title, label, name = host.defaultTitle()) {
 let saving = false;
 export async function saveToAccount(asNew = false) {
   if (saving) return;
-  if (!await needUser(t('Sign in or create a free account to keep this analysis.'), () => saveToAccount(asNew))) return;
+  if (!await needUser(t('Sign in or create a free account to keep this analysis.'), () => { if (host.takeOpen()) saveToAccount(asNew); })) return;   // the table on screen comes along first
   const link = asNew ? null : host.getLink(user.id);
   let title = link?.title;
   if (!link) {
@@ -592,7 +592,7 @@ async function deleteAccount() {
     if (error) throw error;
     await c.auth.signOut({ scope: 'local' }).catch(() => {});
     try { localStorage.removeItem(STORE); } catch { /* fine */ }
-    user = null; list = null; plan = 'free'; host.clearLinks?.();
+    user = null; list = null; plan = 'free';
     paint(); host.deleted(gone); renderLibrary(); renderProfile();
     host.toast(t('Your account and everything saved in it are deleted.'));
   } catch (err) { if (wiped) host.toast(t('The pictures in your projects were removed, but deleting your account did not finish. Try again.'), again); else host.toast(explain(err)); }

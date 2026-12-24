@@ -409,9 +409,9 @@ en: With an account
 tr: Hesapla
 ar: مع حساب
 
-en: We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser, where each account has its own My Data.
-tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve projeleri ve planınızı saklarız. Kaydetmedikleriniz yalnızca tarayıcınızda kalır; orada her hesabın kendi Verilerim sayfası vardır.
-ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات والمشاريع التي تختار حفظها في حسابك، وخطتك. أما ما لا تحفظه فيبقى في متصفحك فقط، حيث لكل حساب بياناته الخاصة في صفحة بياناتي.
+en: We store your email address, your password in hashed form (never readable, even by us), the analyses and projects you choose to save to your account, and your plan. What you do not save stays only in your browser, where each account has its own My Data and its own Analyze page.
+tr: E-posta adresinizi, parolanızı karma (hash) biçiminde (bizim tarafımızdan bile okunamaz), hesabınıza kaydetmeyi seçtiğiniz analizleri ve projeleri ve planınızı saklarız. Kaydetmedikleriniz yalnızca tarayıcınızda kalır; orada her hesabın kendi Verilerim ve Analiz sayfaları vardır.
+ar: نخزّن بريدك الإلكتروني، وكلمة مرورك بصيغة مُعمّاة (hash) لا يمكن قراءتها حتى من قِبلنا، والتحليلات والمشاريع التي تختار حفظها في حسابك، وخطتك. أما ما لا تحفظه فيبقى في متصفحك فقط، حيث لكل حساب صفحة بياناتي وصفحة تحليل خاصتان به.
 
 en: Accounts, saved analyses and projects are held by Supabase, our database provider. The database only lets you read, change or delete your own; nobody else signed in to Pooled can see them.
 tr: Hesaplar, kayıtlı analizler ve projeler, veritabanı sağlayıcımız Supabase’de tutulur. Veritabanı yalnızca kendi kayıtlarınızı okumanıza, değiştirmenize veya silmenize izin verir; Pooled’a giriş yapmış başka hiç kimse onları göremez.

@@ -96,7 +96,30 @@ await step('Compare', async () => {
   await signIn('ada@example.com', $('[data-act="sign-in"]')); await until(() => $('[data-tbl="here"]')); check('after signing in, Ada’s table is', $$('[data-tbl]').length, 1); await until(() => $('[data-act="use-it"]:enabled')); $('[data-act="use-it"]').click(); await until(() => $('[data-side="0"] [data-title]'));
   await signOut(); await until(() => $$('#cp-host .cp-drop').length === 2); check('it leaves with her', localStorage.getItem('pooled.compare'), null); await signIn('ada@example.com'); await until(() => $('[data-side="0"] [data-title]')); check('and comes back with her', $$('#cp-host .cp-drop').length, 1);
 });
+const cell = () => $('#grid input').value, type = async v => { const x = $('#grid input'); x.value = v; x.dispatchEvent(new W.Event('input', { bubbles: true })); await wait(500); }, asked = () => seen($('#an-old')), page1 = uid => get(uid ? `pooled.v1.${uid}` : 'pooled.v1')?.data.binary[0]?.studlab ?? null;
+await step('Analyze', async () => {
+  W.location.hash = 'analyze'; await until(() => seen($('#grid'))); check('Ada starts with an empty table', [cell(), asked()], ['', false]); await type('Ada 2021'); W.eval("document.querySelector('[data-layout=side]').click()");
+  await signOut(); check('signing out empties it at once, and Analyze still works', [cell(), D.body.textContent.includes('Ada 2021'), $('#b-undo').disabled, $('[data-layout="stack"]').getAttribute('aria-pressed')], ['', false, true, 'true']);
+  await type('Guest 2022'); check('what is typed signed out is kept apart', [page1(''), page1(A)], ['Guest 2022', 'Ada 2021']);
+  await signIn('ben@example.com'); check('Ben has his own empty table, and is asked about the other', [cell(), asked(), /takes the place/.test($('#an-old').innerText), $('#an-old').innerText.includes('Guest')], ['', true, false, false]);
+  $('#an-old [data-old="no"]').click(); check('No leaves it', [asked(), page1('')], [false, 'Guest 2022']); await signOut(); check('where it was', cell(), 'Guest 2022'); await signIn('ben@example.com'); check('and he is not asked again', asked(), false); await signOut();
+  await type('Guest 2023'); await signIn('ben@example.com'); check('unless it changed', asked(), true); await signOut();
+  await signIn('ada@example.com'); check('Ada has her table back, and is told what Yes would do', [cell(), $('[data-layout="side"]').getAttribute('aria-pressed'), asked(), /takes the place/.test($('#an-old').innerText)], ['Ada 2021', 'true', true, true]);
+  $('#an-old [data-old="yes"]').click(); await wait(50); check('Yes brings it', [cell(), page1(A), page1(''), asked()], ['Guest 2023', 'Guest 2023', null, false]); $('#toast-a').click(); await wait(50); check('Undo puts both back', [cell(), page1(A), page1(''), asked()], ['Ada 2021', 'Ada 2021', 'Guest 2023', true]);
+  $('#an-old [data-old="yes"]').click(); await wait(50); await signOut(); check('nothing of it is left for the next person', [cell(), D.body.textContent.includes('Guest 2023'), $('#toast').classList.contains('act')], ['', false, false]);
+});
+await step('Save to account, signed out', async () => {
+  await type('Quick 2024'); $('#b-cloud').click(); await until(() => $('#dlg-auth').open); $('#auth-email').value = 'cem@example.com'; $('#auth-pass').value = 'long-enough-1'; $('#auth-go').click(); await until(() => $('#dlg-name').open);
+  check('the table on screen comes along, and is what is saved', [cell(), page1(C), page1(''), asked()], ['Quick 2024', 'Quick 2024', null, false]); $('#dlg-name').close('cancel'); await signOut();
+  await type('Quick 2025'); $('#b-cloud').click(); await until(() => $('#dlg-auth').open); $('#auth-email').value = 'cem@example.com'; $('#auth-pass').value = 'long-enough-1'; $('#auth-go').click(); await until(() => $('#acct').classList.contains('in')); await wait(100);
+  check('it never replaces the account’s own without asking', [cell(), $('#dlg-name').open, asked(), page1('')], ['Quick 2024', false, true, 'Quick 2025']); await signOut(); await signIn('ada@example.com');
+});
+await step('an analysis linked to an account before', async () => {
+  const s = { v: 1, cloud: { binary: { id: 'a', title: 'x', user: C } } }; localStorage.removeItem(`pooled.v1.${C}`); set('pooled.v1', s); Own.settleAnalyze(); check('goes to that account', [get(`pooled.v1.${C}`).v, localStorage.getItem('pooled.v1')], [1, null]);
+  set('pooled.v1', { v: 1 }); Own.settleAnalyze(); check('without a link it stays', !!localStorage.getItem('pooled.v1'), true); localStorage.removeItem('pooled.v1');
+});
 await step('opened again', async () => {
+  await open('#analyze'); await until(() => seen($('#grid'))); check('Ada’s Analyze is there from the start', cell(), 'Guest 2023');
   await open('#data'); await until(() => $('.ex-it')); check('still signed in, My Data is there at once', gate(), false);
 });
 

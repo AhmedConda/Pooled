@@ -1,4 +1,4 @@
-// The extraction table on the PDF Reader page, "Your data": all studies at once with their details and results, or one outcome at
+// The extraction table on the My Data page: all studies at once with their details and results, or one outcome at
 // a time with a source for each arm's numbers, and pasting from a spreadsheet. The data and the reader are in extract.js.
 import * as X from './extract.js';
 import { readPaper } from './paper.js';
@@ -98,7 +98,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, auto: 
   function draw() {
     const none = !p.outcomes.length && !p.studies.length, was = $('.ex-wrap'), y = was?.scrollTop || 0, x = was?.scrollLeft || 0;
     flags = runChecks(p, { arm: armName, t });
-    host.innerHTML = `<section class="card ex"><h2 class="sr">${T('Your data')}</h2>${panel ? panelHTML() : ''}${none ? (panel ? '' : emptyHTML()) : listHTML()}<p class="cv-err ex-save" role="status"></p></section>`;
+    host.innerHTML = `<section class="card ex"><h2 class="sr">${T('My Data')}</h2>${panel ? panelHTML() : ''}${none ? (panel ? '' : emptyHTML()) : listHTML()}<p class="cv-err ex-save" role="status"></p></section>`;
     const wrap = $('.ex-wrap'); if (wrap) { wrap.scrollTop = y; wrap.scrollLeft = x; }
     if (saveFailed) save();
     if (panel?.paste !== undefined) found();

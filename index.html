@@ -60,7 +60,6 @@ translateHome();
     <nav aria-label="Main">
       <a href="#analyze" data-nav="analyze">Analyze</a>
       <a href="#convert" data-nav="convert">Convert</a>
-      <a href="#data" data-nav="data"><span class="nav-l">Your data</span><span class="nav-s">Data</span></a>
       <a href="#graph" data-nav="graph"><span class="nav-l">Graph Reader</span><span class="nav-s">Graph</span></a>
       <a href="#compare" data-nav="compare">Compare</a>
       <a href="#learn" data-nav="learn">Learn</a>
@@ -84,20 +83,22 @@ translateHome();
       <svg class="i-dark" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z"/></svg>
     </button>
     <div class="acct" id="acct" hidden>
-      <button class="acct-btn" id="b-acct" data-no-i18n type="button" aria-expanded="false" aria-controls="acct-menu" aria-label="Sign in" title="Sign in or create an account">
+      <button class="acct-btn" id="b-acct" data-no-i18n type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="acct-menu" aria-label="Account" title="Account">
         <svg class="acct-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>
-        <span class="acct-in-t">Sign in</span>
+        <span class="acct-in-t">Account</span>
         <span class="acct-av" id="acct-av" aria-hidden="true" data-no-i18n></span>
       </button>
       <div class="acct-menu" id="acct-menu" role="menu" aria-label="Account">
-        <div class="acct-who">
+        <div class="acct-who" data-for="in">
           <span class="acct-email" id="acct-email" data-no-i18n></span>
           <span class="acct-plan" id="acct-plan" data-no-i18n>Free plan</span>
         </div>
-        <a class="acct-it" role="menuitem" href="#profile" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Profile</a>
-        <a class="acct-it" role="menuitem" href="#library" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M8 10h5M8 13h5"/></svg>My analyses</a>
-        <a class="acct-it" role="menuitem" href="#privacy" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/></svg>Privacy</a>
-        <button class="acct-it" role="menuitem" type="button" data-act="signout" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6.5L15.5 10 12 13.5M15.5 10H8"/></svg>Sign out</button>
+        <button class="acct-it" role="menuitem" type="button" data-act="signin" data-for="out" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Sign in or create an account</button>
+        <a class="acct-it" role="menuitem" href="#profile" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Profile</a>
+        <a class="acct-it" role="menuitem" href="#data" data-nav="data" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM3 8h14M3 12h14M8 8v8"/></svg>My Data</a>
+        <a class="acct-it" role="menuitem" href="#library" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M8 10h5M8 13h5"/></svg>My analyses</a>
+        <a class="acct-it" role="menuitem" href="#privacy" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/></svg>Privacy</a>
+        <button class="acct-it" role="menuitem" type="button" data-act="signout" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6.5L15.5 10 12 13.5M15.5 10H8"/></svg>Sign out</button>
       </div>
     </div>
     <button class="eng" id="eng-pill" type="button" aria-live="polite" title="R engine status">
@@ -408,9 +409,9 @@ translateHome();
   </div>
 </section>
 
-<section class="view" data-view="data" aria-labelledby="data-h" hidden>
+<section class="view" data-view="data" aria-labelledby="mydata-h" hidden>
   <div class="band cv-band">
-    <h1 id="data-h">Your data</h1>
+    <h1 id="mydata-h">My Data</h1>
     <p class="lede">One table for all your studies: their details, their results and where each number came from. Graph Reader can add to it.</p>
     <p class="cv-tours" id="tours-data" data-no-i18n></p>
     <div class="pj-bar" id="project" data-no-i18n hidden></div>
@@ -677,7 +678,7 @@ translateHome();
       <article id="from-paper">
         <h2>Finding results in a paper</h2>
         <p>The numbers you need can be in a table, in a sentence or only in a figure. Many results are printed in just one of these places, so read the whole paper, its supplement and any other report of the same study. A study counts once, however many papers describe it.</p>
-        <p>In Your data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.</p>
+        <p>In My Data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.</p>
         <p class="do">What to do: before you add a result, check in the paper which group and time point it belongs to, whether the number beside it is an SD, an SE or the quartiles (IQR), and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.</p>
       </article>
       <article id="from-graph">
@@ -702,7 +703,7 @@ translateHome();
         <h2>Change from baseline</h2>
         <p>Some papers give the mean and SD at the start and at the end, but not the SD of the change. That SD depends on the correlation, r: how closely each person’s two measurements go together. The higher r is, the smaller the SD of the change, and the more weight the study gets.</p>
         <p>If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome.</p>
-        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from Your data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
+        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from My Data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
       </article>
       <article id="hazard">
         <h2>Hazard ratios from papers and curves</h2>
@@ -847,7 +848,7 @@ translateHome();
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data">Your data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data">My Data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
     <nav class="foot-guides" id="foot-guides" aria-label="Guides"><a href="hazard-ratio-from-kaplan-meier-curve/">Hazard ratio from a survival curve</a><a href="median-iqr-to-mean-sd/">Median to mean and SD</a><a href="forest-plot-maker/">Forest plot maker</a><a href="network-meta-analysis/">Network meta-analysis online</a></nav>
   </div>
 </footer>

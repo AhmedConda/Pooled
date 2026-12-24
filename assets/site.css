@@ -698,6 +698,8 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .acct-it{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 15px/1.2 var(--sans);text-decoration:none;text-align:start;cursor:pointer;transition:background .12s}
 .acct-it:hover,.acct-it:focus-visible{background:var(--sheet);outline:none}
 .acct-it:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
+.acct-it[hidden],.acct-who[hidden]{display:none}
+.acct-it[aria-current]{color:var(--acc)}
 .acct-it svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .acct-it[data-act=signout]{margin-top:4px;border-top:1px solid var(--rule-2);border-radius:0 0 8px 8px;padding-top:2px}
 @media(prefers-reduced-motion:reduce){.acct-menu{transition:none}}

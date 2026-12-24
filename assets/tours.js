@@ -209,7 +209,7 @@ const TOOLS = {
   },
 };
 
-// ---- the tours of Convert, Your data, Graph Reader and Extraction Comparison. Each shows a copy of the tool (practice.js) with an example in it.
+// ---- the tours of Convert, My Data, Graph Reader and Extraction Comparison. Each shows a copy of the tool (practice.js) with an example in it.
 //   tool: what practice.js opens. at: the tool's place (TOOL_AT in app.js). source: where the numbers come from, or [a line that says they are made up].
 const $$ = s => [...document.querySelectorAll(`#practice ${s}`)], one = s => $$(s)[0];
 const part = s => () => $$(s).find(e => e.getClientRects().length);
@@ -243,7 +243,7 @@ const CONVERT = {
     ],
   },
   extract: {
-    title: 'Your data', tool: 'table', at: 'data', source: ASTHMA, steps: [
+    title: 'My Data', tool: 'table', at: 'data', source: ASTHMA, steps: [
       { el: part('.ex-list'), wait: part('.ex-list'), do: h => h.part(''), cap: 'Everything you have is in this list. Press a name to open it, and press it again to close it. Add data has the ways to put more in.' },
       { el: part('.ex-wrap'), wait: part('.ex-wrap'), do: h => h.part('studies'), cap: 'One row per study: its details first, such as the country and the design, and then its results. Press a result to change it or to see where it came from.' },
       { el: part('.ex-src'), wait: part('.ex-src'), do: h => { h.part('table'); sourceForm(true); }, cap: 'Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.' },

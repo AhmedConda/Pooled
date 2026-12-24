@@ -35,11 +35,11 @@ await step('Graph Reader', async () => {
   check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#graph"]`)?.innerText), ['Graph Reader', 'Graph Reader']);
   W.location.hash = 'convert'; await until(() => $('#convert .card')); check('Convert is still there', [shown(), marked(), $('#tours-convert [data-tour]').dataset.tour], [['convert'], ['convert'], 'calculator']);
 });
-await step('Your data', async () => {
+await step('My Data', async () => {
   await open('#data'); await until(() => $('#extract .ex'));
-  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['data'], ['data'], 'Your data', 'Your data · Pooled']);
+  check('it is a page of its own', [shown(), marked(), $('.view:not([hidden]) h1').textContent, D.title], [['data'], [], 'My Data', 'My Data · Pooled']); check('marked in the account menu', $('#acct-menu [aria-current]')?.textContent, 'My Data');
   check('its tour is on it', $$('.view:not([hidden]) .cv-tours [data-tour]').map(b => b.dataset.tour), ['extract']);
-  check('the menu and the footer name it', ['.mast nav', '.foot nav'].map(s => $(`${s} a[href="#data"]`)?.innerText), ['Your data', 'Your data']);
+  check('the account menu and the footer name it, the top menu does not', ['#acct-menu', '.foot nav', '.mast nav'].map(s => $(`${s} a[href="#data"]`)?.textContent), ['My Data', 'My Data', undefined]);
   check('no link uses the old addresses', $$('a[href^="#convert/table"], a[href^="#convert/studies"], a[href^="#pdf"]').length, 0);
   check('nothing names the PDF Reader, which is off the site', /PDF Reader/.test(D.body.textContent), false);
   for (const a of ['convert/table', 'convert/studies', 'pdf']) { await open(`#${a}`); await until(() => $('#extract .ex')); check(`#${a} goes there`, [W.location.hash, shown()], ['#data', ['data']]); }
@@ -117,7 +117,7 @@ await step('the header on a phone', async () => {
   check('scrolled, only the links stay', [m.bottom <= 50, n.top >= -1, n.height >= 40], [true, true, true]);
   check('the space kept for it is its height', Math.abs(parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--mast')) - m.bottom) <= 1, true);
 });
-await step('Your data on a phone', async () => {
+await step('My Data on a phone', async () => {
   await open('#data', 'en', 390); (await until(() => $('#extract [data-act="example"]'))).click(); (await until(() => $('.ex-it:nth-child(2) .ex-name'))).click(); await until(() => $('.ex-grid td.x'));
   const covered = $$('#extract .ex-bin, #extract .ex-grip:enabled, #extract .ex-grid td.x button').filter(b => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return !b.contains(D.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
   check('nothing lies over the grips, the bin and the cross', [$$('#extract .ex-grid td.x button').length, $$('#extract .ex-grid .ex-grip').length, covered.map(b => b.className)], [3, 3, []]);

@@ -179,10 +179,6 @@ en: Side by side
 tr: Yan yana
 ar: جنبًا إلى جنب
 
-en: Data
-tr: Veriler
-ar: البيانات
-
 en: Example
 tr: Örnek
 ar: مثال

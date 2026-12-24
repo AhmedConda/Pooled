@@ -232,7 +232,7 @@ const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
 const VIEWS = ['home', 'analyze', 'convert', 'data', 'graph', 'compare', 'learn', 'about', 'library', 'profile', 'privacy'];
-const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ data: 'Your data', graph: 'Graph Reader', compare: 'Extraction Comparison', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
+const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ data: 'My Data', graph: 'Graph Reader', compare: 'Extraction Comparison', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 // A Learn note has its own address, #learn/funnel, and its own title.
 const noteAt = () => { const [h, id] = location.hash.slice(1).split('/'); return h === 'learn' && id ? document.querySelector(`.doc article[id="${CSS.escape(id)}"]`) : null; };
 function pageTitle() {
@@ -282,7 +282,7 @@ const saved = fn => { if (!accountsOn()) return Promise.resolve(); project ??= P
   bar: $('project'), list: $('lib-projects'), t, toast, go: to => { location.hash = to; }, table: extraction, figures: s.figureStore(), graph: async () => (await grapher) || null, account: accountKit,
   links: { read: () => JSON.parse(localStorage.getItem('pooled.projects')), write: l => localStorage.setItem('pooled.projects', JSON.stringify(l)) },
 })).catch(() => { project = null; }); return project.then(x => x && fn(x)); };
-// The tools on Convert, Your data and Graph Reader. Each part loads the first time it is opened.
+// The tools on Convert, My Data and Graph Reader. Each part loads the first time it is opened.
 let tryCard = null;   // a calculator opened from a note's Try it button, which fills in its example
 let converter = null, extractor = null, grapher = null, comparer = null;
 const extraction = () => extractor ??= import('./extract-page.js').then(m => m.initExtract({
@@ -299,7 +299,7 @@ function showGraph(key) {
   })).catch(() => { grapher = null; $('gr-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   grapher.then(x => x?.show(key));
 }
-// The Your data page: the extraction table.
+// The My Data page: the extraction table.
 function showData() { extraction().then(x => { x?.show(); if (x) saved(y => y.show()); }); }
 // The analyses saved to the account, and the table of one as a sheet, without opening it.
 async function savedAnalyses() {

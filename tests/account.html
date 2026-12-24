@@ -24,8 +24,13 @@ W.fetch = async (url, o = {}) => {
 };
 const send = async (email, pass) => { $('auth-email').value = email; if (pass) $('auth-pass').value = pass; const n = calls.length; $('auth-go').click(); await until(() => calls.length > n && !$('auth-go').disabled); }, text = id => $(id).textContent.replace(/\s+/g, ' ').trim(), toast = re => until(() => re.test(D.body.innerText));
 
+await step('the menu without an account', async () => {
+  const items = () => [...D.querySelectorAll('#acct-menu [role=menuitem]')].filter(x => x.offsetParent).map(x => x.textContent.trim()), key = k => D.activeElement.dispatchEvent(new W.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  $('b-acct').click(); await until(() => D.activeElement?.closest('#acct-menu')); check('sign in, and My Data', [items(), text('acct-email')], [['Sign in or create an account', 'My Data'], '']); key('ArrowDown'); check('the arrows go through both', D.activeElement.textContent.trim(), 'My Data'); key('ArrowDown'); check('and round', D.activeElement.textContent.trim(), 'Sign in or create an account');
+  key('Escape'); check('Escape closes it', [$('b-acct').getAttribute('aria-expanded'), D.activeElement.id], ['false', 'b-acct']); $('b-acct').click(); D.querySelector('#acct-menu [href="#data"]').click(); await until(() => !D.querySelector('[data-view=data]').hidden); check('My Data opens without an account, and the menu closes', [W.location.hash, $('b-acct').getAttribute('aria-expanded')], ['#data', 'false']); W.location.hash = 'library'; await wait(100);
+});
 await step('creating an account', async () => {
-  $('b-acct').click(); await until(() => $('dlg-auth').open); D.querySelector('#auth-tabs [data-m="signup"]').click();
+  $('b-acct').click(); D.querySelector('[data-act="signin"]').click(); await until(() => $('dlg-auth').open); D.querySelector('#auth-tabs [data-m="signup"]').click();
   refuse = 'email_address_not_authorized'; await send('new@example.com', 'long-enough-1'); check('no mail can be sent to this address: it says what to do', text('auth-err'), 'Pooled cannot send mail to this address at the moment. Continue with Google instead.');
   refuse = null; await send('new@example.com', 'long-enough-1'); check('it does not promise a link', text('auth-sent-p'), 'If new@example.com is new to Pooled, we sent it a link. Open it on this device to finish. It can take a minute to arrive; check your spam folder too.');
   check('it says why none may come', [$('auth-sent-why').hidden, text('auth-sent-why')], [false, 'No mail? You may already have an account. Go back and sign in with your password or with Google.']);

@@ -1203,7 +1203,7 @@ table.league td.up{color:var(--mute)}
   .ex-sb{border:1px dashed var(--rule);border-radius:var(--r);min-height:44px}
   .ex-sb.has{border-style:solid}
   .ex-sb span{max-width:none}
-  .ex-grid tr[data-row] td.x{position:absolute;top:12px;inset-inline-end:0;padding:0}
+  .ex-grid tr[data-row] td.x{position:absolute;z-index:2;top:12px;inset-inline-end:0;padding:0}
   .ex-grid td.x button{width:44px;height:44px}
   .ex-grid .ex-srow,.ex-grid .ex-srow td{display:block}
   .ex-src{max-width:none}

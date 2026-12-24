@@ -60,7 +60,7 @@ translateHome();
     <nav aria-label="Main">
       <a href="#analyze" data-nav="analyze">Analyze</a>
       <a href="#convert" data-nav="convert">Convert</a>
-      <a href="#pdf" data-nav="pdf"><span class="nav-l">PDF Reader</span><span class="nav-s">PDF</span></a>
+      <a href="#data" data-nav="data"><span class="nav-l">Your data</span><span class="nav-s">Data</span></a>
       <a href="#graph" data-nav="graph"><span class="nav-l">Graph Reader</span><span class="nav-s">Graph</span></a>
       <a href="#compare" data-nav="compare">Compare</a>
       <a href="#learn" data-nav="learn">Learn</a>
@@ -146,11 +146,10 @@ translateHome();
     <div class="wrap split">
       <div>
         <h2>The paper doesn’t give the numbers you need?</h2>
-        <p>Papers often report a median, a hazard ratio or only a figure. Convert turns them into numbers you can pool, and tells you which method it used. PDFs never leave your computer.</p>
+        <p>Papers often report a median, a hazard ratio or only a figure. Convert turns them into numbers you can pool, and tells you which method it used.</p>
         <a class="btn ghost" href="#convert">Open Convert</a>
       </div>
       <ul class="conv-list">
-        <li><a href="#pdf"><b>Read a paper’s PDF</b><span>Pooled lists the results in its tables and sentences. You add the ones you need.</span></a></li>
         <li><a href="#graph"><b>Read a graph</b><span>Get means and SDs from a plot, or a hazard ratio from survival curves.</span></a></li>
         <li><a href="#convert"><b>Turn medians into means</b><span>Also SDs from standard errors, confidence intervals and ranges.</span></a></li>
       </ul>
@@ -397,12 +396,11 @@ translateHome();
   </div>
 </section>
 
-<section class="view" data-view="pdf" aria-labelledby="pdf-h" hidden>
+<section class="view" data-view="data" aria-labelledby="data-h" hidden>
   <div class="band cv-band">
-    <h1 id="pdf-h">PDF Reader</h1>
-    <p class="lede">Open a study. Pooled lists the results in its tables and in its sentences, and you add the ones you need to your data.</p>
-    <p class="cv-tours" id="tours-pdf" data-no-i18n></p>
-    <div class="ex-split" id="ex-split" data-no-i18n><div id="paper"></div><div id="found" hidden></div></div>
+    <h1 id="data-h">Your data</h1>
+    <p class="lede">One table for all your studies: their details, their results and where each number came from. Graph Reader can add to it.</p>
+    <p class="cv-tours" id="tours-data" data-no-i18n></p>
     <div class="pj-bar" id="project" data-no-i18n hidden></div>
     <div id="extract" data-no-i18n></div>
   </div>
@@ -667,7 +665,7 @@ translateHome();
       <article id="from-paper">
         <h2>Finding results in a paper</h2>
         <p>The numbers you need can be in a table, in a sentence or only in a figure. Many results are printed in just one of these places, so read the whole paper, its supplement and any other report of the same study. A study counts once, however many papers describe it.</p>
-        <p>PDF Reader lists the results it finds in a paper’s tables and sentences, and marks those that are in no table. You choose which ones to add, and each keeps its page as the source. It reads by fixed rules, and it can be wrong: in 52 papers it had not seen before, it read 81% of the table cells correctly. It cannot read scanned pages.</p>
+        <p>In Your data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.</p>
         <p class="do">What to do: before you add a result, check in the paper which group and time point it belongs to, whether the number beside it is an SD, an SE or the quartiles (IQR), and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.</p>
       </article>
       <article id="from-graph">
@@ -692,7 +690,7 @@ translateHome();
         <h2>Change from baseline</h2>
         <p>Some papers give the mean and SD at the start and at the end, but not the SD of the change. That SD depends on the correlation, r: how closely each person’s two measurements go together. The higher r is, the smaller the SD of the change, and the more weight the study gets.</p>
         <p>If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome.</p>
-        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download with your data in PDF Reader does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
+        <p class="do">What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from Your data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.</p>
       </article>
       <article id="hazard">
         <h2>Hazard ratios from papers and curves</h2>
@@ -820,7 +818,7 @@ translateHome();
       <p>No advertising, no tracking or analytics scripts, and we do not sell or share your data. Pooled sets no cookies; your session and preferences are kept in your browser’s local storage.</p>
 
       <h2>Other services the page uses</h2>
-      <p>Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code (including PDF.js, when you open a paper, and Tesseract.js, when you read survival curves) from jsDelivr and the R-universe/webR repositories. They do not see your data.</p>
+      <p>Like most websites, the page loads files from other services, which see your IP address when it does: fonts from Google Fonts, and R, its packages and program code (including Tesseract.js, when you read survival curves) from jsDelivr and the R-universe/webR repositories. They do not see your data.</p>
 
       <h2>Deleting your data</h2>
       <p>Delete any saved analysis or project from My analyses, or delete your whole account under Profile: your account and everything saved in it are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My analyses again, a day or more after they were saved.</p>
@@ -837,7 +835,7 @@ translateHome();
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#pdf">PDF Reader</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data">Your data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
   </div>
 </footer>
 

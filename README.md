@@ -38,11 +38,11 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/convert-page.js` | The Convert page: one card per conversion, its method menus, messages and results. The McGrath and Cai methods run in R (`estmeansd`), only when picked. |
 | `assets/many-rows.js` | *Many at once* on the Convert calculators: the table with one study per row, and the reader that matches a pasted table's columns to it. `MAX` is the number of rows it holds. |
 | `assets/extract.js` | The extraction table's data (study × outcome × time point × arm) and the reader that turns a pasted spreadsheet into it. |
-| `assets/extract-page.js` | *Your data* on the PDF Reader page: one table of studies, their details and their results (the old *Extraction table* and *Study details* tabs of Convert). Saved in the browser as `pooled.extract`. |
+| `assets/extract-page.js` | The *Your data* page (`#data`): one table of studies, their details and their results (the old *Extraction table* and *Study details* tabs of Convert). Saved in the browser as `pooled.extract`. |
 | `assets/paper.js` | Reads a result as a paper prints it, such as `4 (2–6)` or `HR 0.72 (95% CI 0.55–0.94)`. Plain rules: it returns the numbers, a question when the words do not settle what they are, or why it cannot use them. |
 | `assets/checks.js` | The ten checks on extracted numbers (SDs that look like SEs, group sizes that disagree, repeated results and so on) and the reasons for keeping a flagged number. |
 | `assets/export.js` | Turns the extraction table into analyses, and those into the CSV, the Excel file (written here, no library), the R script and rows for Analyze. |
-| `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the PDF Reader's results and in the extraction table's source form. |
+| `assets/paper-box.js` | Shows that reading, its questions and its reasons, in the extraction table's source form and in the PDF Reader's results (off the site for now). |
 | `assets/printed.js` | A result kept as the paper prints it (median, SE, CI, percentage): what is stored, how it reads in words, converting it and going back. |
 | `assets/graph.js` | The graph reader's sums: from places in a picture to means and SDs. No page code. Written from scratch; no WebPlotDigitizer code. |
 | `assets/patients.js` | Rebuilds each group's patients from its survival curve and numbers at risk (Guyot 2012), and fits the Cox model. Written from the paper. |
@@ -55,13 +55,13 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/graph-store.js` | Keeps the figures in the browser's own database (`pooled-figures`). |
 | `assets/project.js`, `assets/project-page.js` | Saved projects: what is saved and how two copies are compared, and the line above the extraction table with the list under My analyses. |
 | `assets/pdf-text.js` | Finds the numbers on a page of a PDF, with their table and the words around them. No page code. |
-| `assets/pdf-page.js` | The open paper on the PDF Reader page: it reads every page for the list, marks a result where it is printed, and a click on a number puts it in the chosen cell. PDF.js 6.5.438 (Apache-2.0) comes from jsDelivr when a paper is first opened; papers are kept in the browser's own database (`pooled-papers`). |
+| `assets/pdf-page.js` | The open paper of the PDF Reader (off the site for now): it reads every page for the list, marks a result where it is printed, and a click on a number puts it in the chosen cell. PDF.js 6.5.438 (Apache-2.0) comes from jsDelivr when a paper is first opened; papers are kept in the browser's own database (`pooled-papers`). |
 | `assets/pdf-glyph.js` | Works out a sign (±, −, ≤) that a PDF draws but does not name, from the shape of the letter. |
 | `assets/pdf-table.js` | Finds the tables of a paper and works out their rows and columns. No page code. |
 | `assets/pdf-results.js` | What those tables say: the groups, how many people each has, and each row's result for each group. |
 | `assets/pdf-prose.js` | Finds the results a paper writes in its sentences, and says which of them stand in none of its tables. |
 | `assets/pdf-about.js` | A paper's study name, design and registration number. |
-| `assets/reader-page.js` | The list beside an open paper on the PDF Reader page (`#pdf`), with an *Add* button for each result. |
+| `assets/reader-page.js` | The list beside an open paper of the PDF Reader (off the site for now), with an *Add* button for each result. |
 | `assets/table.js` | Splits copied cells or a CSV file into rows; used by Analyze and by the extraction table. |
 | `tests/analyze.html` | Uses the Analyze page as a person would: pasting, nothing to pool, when Hartung-Knapp is used, which funnel plot test runs, exported scripts, and two published meta-analyses (BCG vaccine, aspirin). `?quick` runs the part without R. |
 | `tests/results.html` | Checks that an old result is faded and marked when the data get an error, that one-group data show no p value, and that the side list on Learn stops above the footer. Needs no R. |
@@ -138,9 +138,10 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 - **How it is checked:** against `meta` where it has the method, against the formulas worked out a second way, and against a Cox model on a real trial (`survival::colon`), where every event method comes within 2%. Method 11 gives the same HR and SE as the MRC CTU spreadsheet.
 - **Curves:** methods 10 to 12, and patients rebuilt from the curves, are in the graph reader (see below).
 
-## Reading a paper (PDF Reader)
+## Reading a paper (PDF Reader), off the site for now
 
-- **The PDF Reader page (`#pdf`):** open a paper and Pooled lists every result it finds in the tables and in the sentences. *Not in a table* marks a result that only a sentence gives. *Add* puts it in *Your data* with its page and its words. The old links `#convert/table` and `#convert/studies` go there.
+- **Off the site since December 2026,** because text copied or read from papers comes with too many errors. `#pdf` and the older links now open *Your data*. The `pdf-*.js` files, `reader-page.js` and their tests stay, so the page can come back: revert the commit “Take the PDF Reader off the site”. Papers people had opened are still in their own browser (`pooled-papers`). The rest of this section says how it works when it is on.
+- **The PDF Reader page (`#pdf`):** open a paper and Pooled lists every result it finds in the tables and in the sentences. *Not in a table* marks a result that only a sentence gives. *Add* puts it in *Your data* with its page and its words.
 - **One click or a question:** *Add* works at once only when the groups, the numbers and n are all printed. Otherwise a short form shows what is open and how a number was worked out (a median, a CI, a percentage).
 - **As printed, or converted:** a median, SE, CI or percentage goes in as the paper prints it, in `raw` of its cell (`printed.js`), with no mean and SD. *Convert* turns one result or all of them into a mean and SD (or events) with the calculator's formulas, and keeps the printed numbers, so there is a way back. The switch *Convert into mean and SD automatically* does it on adding; it is off at first and kept in this browser (`pooled.convert-auto`).
 - **What is not converted stays out of the analysis,** and Pooled says so beside a button that converts it. The downloads have the printed numbers under `as_printed`, the report lists them, and Extraction Comparison treats a printed and a converted result as one difference to settle.

@@ -268,7 +268,7 @@ function paper() {
   const row = (y, w) => `<rect class="bx hot" x="222" y="${y}" width="112" height="34" rx="5"/>` + grey(232, y + 11, w) + grey(232, y + 21, 28);
   const s = page + line('br', 113, 80, 221, 80) + line('br', 151, 136, 221, 136) + row(63, 62) + row(119, 78);
   return { svg: svg(340, 202, s + badge(1, 97, 62) + badge(2, 110, 120) + badge(3, 318, 84) + badge(3, 318, 140)),
-    lines: ['A result in a table. The heading of its column and the notes under the table say which group it belongs to and what ± means.', 'A result that only a sentence gives. Pooled marks it “Not in a table”.', 'Every result you add keeps its page, so anyone can find it in the paper again.'], foot: 'Drawn to show the idea.' };
+    lines: ['A result in a table. The heading of its column and the notes under the table say which group it belongs to and what ± means.', 'A result that only a sentence gives. It is easy to miss when you read only the tables.', 'Keep the page of every result, so anyone can find it in the paper again.'], foot: 'Drawn to show the idea.' };
 }
 function graph() {
   // Means and SEs of 52 patients, from the trial's data (BtheB, in R's HSAUR package); the same figure is the example in Graph Reader.

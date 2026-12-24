@@ -143,7 +143,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, auto: 
   }
   const undoBtn = () => `<button class="btn sm quiet" type="button" data-act="undo"${past.length ? '' : ' disabled'}>${T('Undo')}</button>`;
   const fileBtn = cls => `<button class="${cls}" type="button" data-act="table-file">${T('Open a file')}</button><input type="file" data-tablefile accept=".xlsx,.csv,.tsv,.json" aria-label="${T('Open an Excel, CSV or Pooled table file')}" hidden>`;
-  const emptyHTML = () => `<div class="ex-empty"><h2>${T('Your data')}</h2><p class="hint">${T('The results you add from a study come here, each with its source. You can also paste a sheet you already have, or type the numbers yourself.')}</p>
+  const emptyHTML = () => `<div class="ex-empty"><h2 class="sr">${T('Your data')}</h2><p class="hint">${T('Paste a sheet you already have, or add an outcome and type the numbers yourself.')}</p>
     <div class="tools"><button class="btn" type="button" data-act="paste">${T('Paste from a sheet')}</button><button class="btn" type="button" data-act="add-outcome">${T('Add an outcome')}</button><button class="btn quiet" type="button" data-act="example">${T('Example')}</button>${fileBtn('btn quiet')}${past.length ? undoBtn() : ''}</div></div>`;
 
   function panelHTML() {
@@ -256,7 +256,7 @@ export function initExtract({ host, t, note = () => '', toast, go, store, auto: 
   }
   function setAuto(on) { auto = !!on; try { pref?.write(auto); } catch { /* for this visit only */ } }
   // The line above both views: which outcome is shown, and one menu for what is needed less often.
-  const topHTML = o => `<div class="ex-top"><h2>${T('Your data')}</h2>${p.outcomes.length ? `<div class="f ex-pick"><label for="ex-out">${T('Show')}</label><select id="ex-out" data-outcome><option value="">${T('All outcomes and study details')}</option>${p.outcomes.map(x => `<option value="${x.id}"${x === o ? ' selected' : ''}>${esc(outName(x))}</option>`).join('')}</select></div>` : ''}
+  const topHTML = o => `<div class="ex-top"><h2 class="sr">${T('Your data')}</h2>${p.outcomes.length ? `<div class="f ex-pick"><label for="ex-out">${T('Show')}</label><select id="ex-out" data-outcome><option value="">${T('All outcomes and study details')}</option>${p.outcomes.map(x => `<option value="${x.id}"${x === o ? ' selected' : ''}>${esc(outName(x))}</option>`).join('')}</select></div>` : ''}
       <div class="tools">${undoBtn()}<details class="ex-more"><summary class="btn sm">${T('More')}</summary><div><button type="button" data-act="add-outcome">${T('Add an outcome')}</button><button type="button" data-act="paste">${T('Paste from a sheet')}</button>${fileBtn('')}<button class="danger" type="button" data-act="clear-all">${T('Clear everything')}</button></div></details></div></div>`;
   function tableHTML() {
     const o = outcome(), top = topHTML(o);

@@ -1,4 +1,4 @@
-# The PDF Reader page: reader-page.js, and what is new in pdf-page.js and extract-page.js
+# The Your data page (extract-page.js), and the PDF Reader, which is off the site for now (reader-page.js, pdf-page.js)
 en: PDF Reader
 tr: PDF Okuyucu
 ar: قارئ PDF
@@ -11,21 +11,13 @@ en: Graph
 tr: Grafik
 ar: الرسوم
 
-en: Read a paper’s PDF
-tr: Bir makalenin PDF’ini okuyun
-ar: اقرأ ملف PDF لبحث
-
-en: Pooled lists the results in its tables and sentences. You add the ones you need.
-tr: Pooled tablolarındaki ve cümlelerindeki sonuçları listeler. Siz gerekli olanları eklersiniz.
-ar: يعرض Pooled النتائج الواردة في جداوله وجُمله، وتضيف أنت ما تحتاج إليه.
-
 en: Papers often give medians, standard errors or p values. Turn them into the means and SDs a meta-analysis needs: pick what the paper gives, type the numbers and copy the result.
 tr: Makaleler çoğu zaman medyan, standart hata veya p değeri verir. Bunları meta-analizin gerektirdiği ortalama ve SS değerlerine çevirin: makalenin verdiğini seçin, sayıları yazın ve sonucu kopyalayın.
 ar: كثيرًا ما تذكر الأبحاث الوسيط أو الخطأ المعياري أو قيمة p. حوّلها إلى المتوسط والانحراف المعياري اللذين يحتاج إليهما التحليل التلوي: اختر ما يذكره البحث، واكتب الأرقام، وانسخ النتيجة.
 
-en: Open a study. Pooled lists the results in its tables and in its sentences, and you add the ones you need to your data.
-tr: Bir çalışma açın. Pooled tablolarındaki ve cümlelerindeki sonuçları listeler, siz de gerekli olanları verilerinize eklersiniz.
-ar: افتح دراسة. يعرض Pooled النتائج الواردة في جداولها وجُملها، وتضيف أنت ما تحتاج إليه إلى بياناتك.
+en: One table for all your studies: their details, their results and where each number came from. Graph Reader can add to it.
+tr: Tüm çalışmalarınız için tek tablo: ayrıntıları, sonuçları ve her sayının nereden geldiği. Grafik Okuyucu da bu tabloya sonuç ekleyebilir.
+ar: جدول واحد لكل دراساتك: تفاصيلها ونتائجها ومصدر كل رقم. ويمكن لقارئ الرسوم أن يضيف إليه أيضًا.
 
 en: Open a study
 tr: Bir çalışma açın
@@ -301,9 +293,9 @@ en: Show one outcome to type its numbers yourself. More has the rest, such as pa
 tr: Sayıları kendiniz yazmak için tek bir sonlanımı gösterin. Elinizdeki bir tabloyu yapıştırmak gibi diğer işlemler Diğer menüsündedir.
 ar: اعرض نتيجة واحدة لتكتب أرقامها بنفسك. وفي قائمة «المزيد» بقية الخيارات، مثل لصق جدول لديك.
 
-en: The results you add from a study come here, each with its source. You can also paste a sheet you already have, or type the numbers yourself.
-tr: Bir çalışmadan eklediğiniz sonuçlar kaynağıyla birlikte buraya gelir. Elinizdeki bir tabloyu yapıştırabilir ya da sayıları kendiniz yazabilirsiniz.
-ar: تظهر هنا النتائج التي تضيفها من الدراسات، وكل نتيجة مع مصدرها. ويمكنك أيضًا لصق جدول لديك أو كتابة الأرقام بنفسك.
+en: Paste a sheet you already have, or add an outcome and type the numbers yourself.
+tr: Elinizdeki bir tabloyu yapıştırın ya da bir sonlanım ekleyip sayıları kendiniz yazın.
+ar: الصق جدولًا لديك، أو أضف نتيجة واكتب الأرقام بنفسك.
 
 en: Pooled cannot use a result without its SD, SE, IQR, range or CI. Look for one of them elsewhere in the paper.
 tr: Pooled; SD, SE, IQR, aralık veya güven aralığı olmadan bir sonucu kullanamaz. Bunlardan birini makalenin başka bir yerinde arayın.

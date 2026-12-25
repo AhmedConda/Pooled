@@ -76,6 +76,11 @@ await step('themes', async () => {
       const scn = 'netbin', ex = SCENARIOS[scn].example, st = { ...S.defaultsFor(scn), scn, ref: ex.ref, small: ex.small, plot: themed(k) }, rows = tables(scn), paper = THEMES[k].plot.col_paper;
       const r = await N.results(`${S.dataFrameCode(scn, rows, st)}\n${S.netCode(scn, st, rows)}\nnm <<- nm\ndat <<- dat\n1`); check('network model', r.ok ? '' : r.error, '');
       look(`${k} network graph`, await N.plotSVG(S.netgraphCode(st, rows), 7, 6.2), paper); look(`${k} network forest`, await N.forestSVG(S.netForestCode(st)), paper); look(`${k} direct and indirect`, await N.forestSVG(S.netsplitForestCode(st)), paper);
+      const colour = { ...st, plot: { ...st.plot, net_look: 'colour', net_n: true } };
+      look(`${k} network graph in colour`, await N.plotSVG(S.netgraphCode(colour, rows), 7, 6.2), paper); look(`${k} network forest in colour`, await N.forestSVG(S.netForestCode(colour)), paper); look(`${k} direct and indirect in colour`, await N.forestSVG(S.netsplitForestCode(colour)), paper);
+      const code = S.fullScript(scn, rows, colour, null), ran = await N.results(`{ d <- tempfile(); dir.create(d); grDevices::cairo_pdf(file.path(d, "%02d.pdf"), onefile = FALSE); utils::capture.output(eval(parse(text = ${JSON.stringify(code)}), envir = new.env(parent = globalenv()))); grDevices::dev.off(); length(list.files(d)) }`);
+      check(`${k} network in colour: the exported script runs`, ran.ok ? ran.value >= 3 : ran.error, true); check(`${k} network in colour: how many pages`, ran.value, 3);
+      const pdf = await N.plotPDF(S.netForestCode(colour), 9, 3); check(`${k} network in colour: PDF`, pdf.ok && String.fromCharCode(...pdf.bytes.slice(0, 5)), '%PDF-');
     }
   }
 });

@@ -158,6 +158,23 @@ if (Q.has('net')) for (const scn of ['netbin', 'netcont']) await step(`${scn} ne
   await N.ensurePackages(['netmeta']); const st = { ...S.defaultsFor(scn), scn, plot: D }, rows = table(scn, S.SCENARIOS[scn].example.rows);
   const ran = await N.results(`{ ${S.dataFrameCode(scn, rows, st)}; ${S.netCode(scn, st, rows)}; nm <<- nm; 1 }`); check(`${scn}: the model`, ran.ok ? '' : ran.error, '');
   for (const [name, code] of [['forest plot', S.netForestCode], ['direct and indirect', S.netsplitForestCode]]) { const base = await N.forestSVG(code(st)); check(`${scn}, ${name}: drawn`, base.ok ? '' : base.error, ''); if (base.ok) for (const k of KEYS) { const r = await N.forestSVG(code({ ...st, plot: S.applyTheme(D, k) })); check(`${scn}, ${name}, ${k}: the same words and numbers`, r.ok ? read(r.value).text : r.error, read(base.value).text); } }
+  // Network in colour is drawn by network.R, not by netmeta: every number netmeta prints is there, and no other (but for the ticks).
+  const cells = svg => [...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('text')].map(t => t.textContent.replace(/\[ +/g, '[').replace(/; +/g, '; ').replace(/^-0\.00$/, '0.00').trim());
+  const colour = { ...D, net_look: 'colour' }, results = svg => cells(svg).filter(x => /^-?\d+\.\d\d$|^\[|^\d+\.\d%$/.test(x)).sort();
+  for (const plot_lang of ['en', 'tr', 'ar']) for (const [name, code] of [['forest plot', S.netForestCode], ['direct and indirect', S.netsplitForestCode]]) {
+    const base = await N.forestSVG(code(st)), r = await N.forestSVG(code({ ...st, plot: { ...colour, plot_lang } }));
+    check(`${scn}, ${name} in colour, ${plot_lang}: the same results`, r.ok ? results(r.value) : r.error, results(base.value)); check(`${scn}, ${name}: there are results`, results(base.value).length > 5, true);
+  }
+  const people = {}; for (const r of rows) people[r.treat] = (people[r.treat] || 0) + +r.n;
+  for (const net_look of ['meta', 'colour']) for (const net_n of [false, true]) {
+    const r = await N.plotSVG(S.netgraphCode({ ...st, plot: { ...D, net_look, net_n } }, rows), 7, 6.2), got = r.ok ? cells(r.value).filter(x => /^\(n = /.test(x)).sort() : r.error;
+    check(`${scn}, network graph, ${net_look}: people in each treatment ${net_n ? 'shown' : 'left out'}`, got, net_n ? Object.values(people).map(n => `(n = ${n})`).sort() : []);
+  }
+  const graph = async net_dashes => (await N.plotSVG(S.netgraphCode({ ...st, plot: { ...colour, net_dashes } }, rows), 7, 6.2)).value, dashed = svg => svg.match(/stroke-dasharray/g)?.length || 0;
+  const T = Object.keys(people), direct = new Set(rows.flatMap(a => rows.filter(b => b.studlab === a.studlab && a.treat < b.treat).map(b => `${a.treat}|${b.treat}`))), none = T.length * (T.length - 1) / 2 - direct.size;
+  check(`${scn}, network graph: a dashed line for each pair no study compared, and one in the key`, dashed(await graph(true)), none && none + 1); check(`${scn}, network graph: no dashed lines when turned off`, dashed(await graph(false)), 0);
+  const count = Object.values(rows.reduce((o, a) => { for (const b of rows) if (b.studlab === a.studlab && a.treat < b.treat) (o[`${a.treat}|${b.treat}`] ||= new Set()).add(a.studlab); return o; }, {})).map(s => `${s.size} ${s.size === 1 ? 'study' : 'studies'}`).sort();
+  check(`${scn}, network graph: the number of studies on each line`, cells(await graph(true)).filter(x => /stud/.test(x)).sort(), count);
 });
 window.pageResult = { pass, fail: fails.length, fails };
 document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed`;

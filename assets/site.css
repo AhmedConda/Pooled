@@ -427,6 +427,11 @@ dialog.pv[open]{display:grid}
 .themes button{border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:500 13px var(--sans);padding:8px 10px;border-radius:99px;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px}
 .themes button i{width:10px;height:10px;border-radius:2px;transform:rotate(45deg)}
 .themes button:hover{border-color:var(--ink)}
+.themes button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.net-look{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 14px}
+.net-look[hidden]{display:none}
+.net-look .themes{align-items:center}
+.net-look .themes span{font-size:14px;color:var(--mute);margin-inline-end:4px}
 
 /* code */
 .code-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}

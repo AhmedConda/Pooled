@@ -1,6 +1,6 @@
 // Pooled: the kinds of data, their example sets (published studies, each with its source), and the R script each one becomes.
 // The page runs exactly the script built here, so what you export is what ran.
-import GGFOREST, { ON_PAGE, NAMES_APART } from './ggforest.js';
+import GGFOREST, { ON_PAGE, NAMES_APART, NETWORK } from './ggforest.js';
 
 export const SCENARIOS = {
   binary: {
@@ -391,6 +391,8 @@ export const PLOT_DEFAULTS = {
   gal_col: '#8c1c24', gal_pch: 21, gal_cex: 1.2, gal_names: 'outside', gal_labsize: 0.8, gal_band: true, gal_text: 1,
   lab_col: '#8c1c24', lab_cex: 1, lab_studlab: false, lab_labsize: 0.8, lab_col_line: '#000000', lab_lwd: 1.5, lab_ref: true, lab_text: 1,
   tsa_col_z: '#000000', tsa_col_bound: '#ff0000', tsa_col_naive: '#006400', tsa_lwd: 0.25, tsa_text: 1, tsa_head: true, tsa_note: true,
+  // Network meta-analysis: the plots of netmeta, or those of network.R ("colour"). net_n: people under each treatment, in both.
+  net_look: 'meta', net_n: false, net_dashes: true,
 };
 
 // Settings whose meta default depends on another setting. The sliders show these values, and a value
@@ -418,8 +420,8 @@ export function relayout(p, layout) {
   return out;
 }
 // What a theme never touches: the data in the plots, your axis and your own R code. It changes only how they look.
-const DATA_KEYS = /^(funnel_|export_|loo_|cum_|tf_|bub_|bau_|gal_|lab_|tsa_|plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/;
-export const dataOf = p => Object.fromEntries(Object.entries(p).filter(([k]) => /^(plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/.test(k)));
+const DATA_KEYS = /^(funnel_|export_|loo_|cum_|tf_|bub_|bau_|gal_|lab_|tsa_|net_|plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$)/;
+export const dataOf = p => Object.fromEntries(Object.entries(p).filter(([k]) => /^(plot_lang$|xlim|at$|ref$|sort$|extra$|digits|show_|test_overall$|net_n$)/.test(k)));
 export function applyTheme(p, key) {
   const keep = Object.fromEntries(Object.entries(p).filter(([k]) => DATA_KEYS.test(k))), look = THEMES[key].plot || {};
   // Points take the colour of a theme that has one, and lose it again with the next theme: light points vanish on white.
@@ -1094,14 +1096,30 @@ export function netCode(scn, st, rows) {
   a.push(`small.values = ${rStr(st.small || 'desirable')}`);
   return `p <- pairwise(treat = treat, ${arm}, studlab = studlab, data = dat, sm = ${rStr(st.sm)})\nnm <- netmeta(${a.join(', ')})`;
 }
+// The network plots in colour (tools/ggforest/network.R). An Arabic line that also holds Latin names or numbers starts with a mark
+// (202b) that keeps it right to left; 200e keeps the % beside its number.
+export const netColour = p => p?.net_look === 'colour';
+const NET_WORDS = {
+  tr: { study: '%s çalışma', studies: '%s çalışma', indirect_only: 'Yalnızca dolaylı karşılaştırılanlar', treatment: 'Tedavi', against: '%s ile karşılaştırma', random: 'rastgele etkiler modeli', common: 'ortak etki modeli', ci: '%95 GA', vs: '%s ve %s', comparison: 'Karşılaştırma', direct: 'Doğrudan tahmin', indirect: 'Dolaylı tahmin', network: 'Ağ tahmini', k: 'Çalışma', share: 'Doğrudan kanıt' },
+  ar: { study: '\u202bالدراسات: %s', studies: '\u202bالدراسات: %s', indirect_only: 'مقارنة غير مباشرة فقط', treatment: 'العلاج', against: '\u202bمقارنة مع %s', random: 'نموذج التأثيرات العشوائية', common: 'نموذج التأثير المشترك', ci: '\u202bفترة الثقة \u200e95%', vs: '\u202b%s مقابل %s', comparison: '\u202bالمقارنة', direct: 'التقدير المباشر', indirect: 'التقدير غير المباشر', network: 'تقدير الشبكة', k: 'الدراسات', share: 'الدليل المباشر' },
+};
+function netColourCode(fn, p, args = []) {
+  const c = pageOf(p), W = NET_WORDS[p.plot_lang], a = ['nm', ...args];
+  if (p.font !== 'sans') a.push(`font = ${rStr(p.font)}`);
+  if (c) a.push(`paper = ${rStr(c.paper)}, ink = ${rStr(c.ink)}, mute = ${rStr(c.mute)}`);
+  if (W) a.push(`words = c(${Object.entries(W).map(([k, v]) => `${k} = ${rStr(v)}`).join(', ')})`.replace(/[\u202b\u200e]/g, m => `\\u${m.charCodeAt(0).toString(16)}`));
+  return `${fn}(${a.join(', ')})`;
+}
 export function netgraphCode(st, rows = []) {
+  if (netColour(st?.plot)) return netColourCode('network_graph', st.plot, [...(st.plot.net_n ? ['n = TRUE'] : []), ...(st.plot.net_dashes ? [] : ['indirect = FALSE'])]);
   // Room beside the graph for long treatment names, and the study counts away from the middle, where lines cross.
-  const longest = Math.max(0, ...netTreatments(rows).map(x => x.length)), room = `scale = ${Math.min(1.6, 1.1 + 0.02 * Math.max(0, longest - 8)).toFixed(2)}, pos.number.of.studies = 0.42`;
+  const longest = Math.max(0, ...netTreatments(rows).map(x => x.length)), room = `scale = ${Math.min(1.6, 1.1 + 0.02 * Math.max(0, longest - 8)).toFixed(2)}, pos.number.of.studies = 0.42${st?.plot?.net_n ? ', labels = paste0(nm$trts, "\\n(n = ", nm$n.trts, ")")' : ''}`;
   const pg = pageOf(st?.plot);
   if (pg) return basePage(st.plot, `netgraph(nm, thickness = "number.of.studies", lwd.max = 6, number.of.studies = TRUE, points = TRUE, cex.points = 4, col.points = ${rStr(st.plot.col_diamond)}, col = ${rStr(pg.mute)}, col.number.of.studies = ${rStr(pg.paper)}, bg.number.of.studies = ${rStr(pg.ink)}, multiarm = FALSE, plastic = FALSE, cex = 1.1, offset = 0.04, ${room})`);
   return `netgraph(nm, thickness = "number.of.studies", lwd.max = 6, number.of.studies = TRUE, points = TRUE, cex.points = 4, col.points = "#8c1c24", col = "#5b5e66", multiarm = FALSE, plastic = FALSE, cex = 1.1, offset = 0.04, ${room})`;
 }
 export function netForestCode(st) {
+  if (netColour(st.plot)) return netColourCode('network_forest', st.plot, ['xlab', 'left', 'right'].filter(k => st.labels?.[k]).map(k => `${k} = ${rStr(st.labels[k])}`));
   const a = ['nm', 'sortvar = -Pscore'];
   if (st.labels?.xlab) a.push(`xlab = ${rStr(st.labels.xlab)}`);
   if (st.labels?.left) a.push(`label.left = ${rStr(st.labels.left)}`);
@@ -1110,7 +1128,7 @@ export function netForestCode(st) {
   a.push(...themeCols(st.plot));
   return onPage(st.plot, `forest(${a.join(', ')})`);
 }
-export function netsplitForestCode(st) { return onPage(st?.plot, `forest(${['netsplit(nm)', 'show = "both"', ...themeCols(st?.plot)].join(', ')})`); }
+export function netsplitForestCode(st) { return netColour(st?.plot) ? netColourCode('network_split', st.plot) : onPage(st?.plot, `forest(${['netsplit(nm)', 'show = "both"', ...themeCols(st?.plot)].join(', ')})`); }
 // Once a boundary is crossed, plot() heads the graph with the final estimate beside the interval of another one, the
 // median unbiased estimate from that moment (print() gives the pair). Without it, the heading keeps the final interval.
 const TSA_HEADING = 'tsa$results$seq_inf[c("median_unbiased", "median_unbiased_z")] <- NULL';
@@ -1149,7 +1167,7 @@ function netScript(scn, rows, st, versions) {
     c(1, { name, ver: versions ? ` (${versions.netmeta ? `netmeta ${versions.netmeta}, ` : ''}meta ${versions.meta}, ${versions.R})` : '' }),
     c(2), '',
     `# install.packages("netmeta")   ${c(3)}`,
-    'library(netmeta)', KEEP_META8, '', ...(pageOf(st.plot) ? [ON_PAGE, ''] : []),
+    'library(netmeta)', KEEP_META8, '', ...(netColour(st.plot) ? [NETWORK, ''] : pageOf(st.plot) ? [ON_PAGE, ''] : []),
     dataFrameCode(scn, rows, st), '',
     c(4),
     netCode(scn, st, rows),

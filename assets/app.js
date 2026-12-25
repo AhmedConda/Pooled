@@ -1,4 +1,4 @@
-import { defaultsFor, SCENARIOS, ONE_GROUP, PER, scaled, perOf, RATES, CORS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, dataChoices, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
+import { defaultsFor, SCENARIOS, netColour, ONE_GROUP, PER, scaled, perOf, RATES, CORS, RATIO, TAU, NET_TAU, THEMES, PLOT_DEFAULTS, PLOT_LANGS, LOO_FROM_FOREST, CUM_FROM_FOREST, moreLook, fillMore, plotDiff, pageOf, AUTO, AUTO_DRIVER, withAuto, relayout, startOf, applyTheme, dataOf, dataChoices, axisOf, dataFrameCode, modelCode, forestCode, funnelCode, looCode, looForestCode, fullScript, biasMethod, looHasP, colsOf, EXTRA_EXAMPLE, TSA_DEFAULTS, netCode, netgraphCode, netForestCode, netsplitForestCode, netTreatments, netRef } from './scenarios.js';
 import { LANGS, t, getLang, isRTL, loadLang, chosenLang, rememberLang, translateStatic, restoreStatic } from './i18n.js';
 import { previewFit } from './preview.js';
 import { startEngine, onEngine, engineState, engineVersions, fitModel, results as runR, forestSVG, plotSVG, panelSVG, plotPDF, ensurePackages } from './engine.js';
@@ -1787,6 +1787,7 @@ function syncTabs() {
   // A network's forest plot has no customise panel (netmeta draws it with its own settings).
   $('b-custom').hidden = isNet();
   $('custom').hidden = isNet();
+  $('forest-look').hidden = !isNet();
 }
 function selectTab(t) {
   if (!tabList().includes(t)) t = 'summary';
@@ -1868,7 +1869,7 @@ async function drawForest(quiet = false) {
   if (!lastFit) return;   // the result went away while R was drawing
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the forest plot: {error}', { error: r.error })); $('forest-meta').textContent = ''; plots.forest = null; return; }
   plots.forest = { svg: mountSVG(host, r.value, r.size, t('Forest plot')), size: r.size, call: r.call || call };
-  $('forest-meta').textContent = t(gg ? '{w} × {h} in, drawn with ggplot2' : '{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
+  $('forest-meta').textContent = t(gg ? '{w} × {h} in, drawn with ggplot2' : isNet() && netColour(st.plot) ? '{w} × {h} in' : '{w} × {h} in, sized by meta', { w: r.size.w.toFixed(1), h: r.size.h.toFixed(1) });
 }
 // ---- network plots and tables
 async function drawNetgraph() {
@@ -1879,7 +1880,8 @@ async function drawNetgraph() {
   const r = await plotSVG(call, 7, 6.2);
   if (!r.ok) { plotPlaceholder(host, t('R could not draw the network graph: {error}', { error: r.error })); plots.netgraph = null; return; }
   plots.netgraph = { svg: mountSVG(host, r.value, r.size, t('Network graph')), size: r.size, call };
-  $('netgraph-read').innerHTML = t('Each point is a treatment; each line joins two treatments compared head-to-head, and is thicker the more studies compare them. The numbers on the lines are those study counts. Treatments with no line between them are compared only indirectly, through the rest of the network.') +
+  $('netgraph-read').innerHTML = (netColour(st.plot) ? t('Each circle is a treatment; each solid line joins two treatments compared head-to-head, and is thicker the more studies compare them. Lines to {ref}, the reference, have the colour of the other treatment; the rest are grey.', { ref: ltr(esc(f.reference)) }) +
+    ' ' + t(st.plot.net_dashes ? 'A dashed line joins two treatments that are compared only indirectly, through the rest of the network.' : 'Treatments with no line between them are compared only indirectly, through the rest of the network.') : t('Each point is a treatment; each line joins two treatments compared head-to-head, and is thicker the more studies compare them. The numbers on the lines are those study counts. Treatments with no line between them are compared only indirectly, through the rest of the network.')) +
     ' ' + t(f.d > 1 ? 'The network has {k} studies, {m} pairwise comparisons and {d} different designs.' : 'The network has {k} studies and {m} pairwise comparisons.', { k: f.k, m: f.m, d: f.d });
 }
 function drawLeague() {
@@ -2102,7 +2104,13 @@ function renderCustom() {
   };
   $('custom').innerHTML = GROUPS.filter(g => !(gg && g.id === 'advanced')).map((g, i) => groupHTML(g, i, body[g.id], g.keys.length > 0)).join('');
   $('funnel-custom').innerHTML = `<details open><summary>${t('Funnel plot')}</summary><div class="grp">${chk('funnel_contour', 'Contour-enhanced (90, 95, 99%)')}${chk('funnel_studlab', 'Label studies')}<label class="col"><span>${t('Point colour')}</span><input type="color" id="p-funnel_col" data-k="funnel_col" value="${esc(p.funnel_col)}"></label>${sel('funnel_pch', 'Point shape', SHAPES)}${rng('funnel_cex', 'Point size', 0.5, 3, 0.1)}<button type="button" class="reset" data-reset="funnel">${t('Reset funnel plot')}</button></div></details>`;
-  renderLooCustom(); more.panel();
+  renderLooCustom(); renderNetLook(); more.panel();
+}
+// The network plots have two looks, chosen above any of them; what the graph shows is chosen above the graph.
+const NET_LOOKS = [['meta', 'netmeta default', '#8c1c24'], ['colour', 'Network in colour', 'linear-gradient(90deg,#1d4ed8 34%,#d97706 34% 67%,#059669 67%)']];
+function renderNetLook() {
+  const looks = `<div class="themes" role="group" aria-label="${esc(t('Theme'))}"><span>${esc(t('Theme'))}</span>${NET_LOOKS.map(([k, l, c]) => `<button type="button" data-net-look="${k}" aria-pressed="${netColour(st.plot) === (k === 'colour')}"><i style="background:${c}"></i>${esc(t(l))}</button>`).join('')}</div>`;
+  for (const k of ['netgraph', 'forest', 'split']) $(`${k}-look`).innerHTML = looks + (k === 'netgraph' ? chk('net_n', 'People in each treatment (n)') + (netColour(st.plot) ? chk('net_dashes', 'Dashed lines for indirect comparisons') : '') : '');
 }
 const replot = debounce(() => { refreshAxisNotes(); markDirty(); renderCode(); persist(); if (st.tab === 'more' && $('more-custom')) { dirty.more = false; more.restyle(); } else renderVisiblePlot(); figure.restyle(); }, 350);
 // Several outcomes in one figure: a copy of the analysis on screen becomes a panel.
@@ -2136,7 +2144,7 @@ function onPlotInput(e) {
   }
   replot();
 }
-['custom', 'funnel-custom', 'loo-custom', 'more'].forEach(id => {
+['custom', 'funnel-custom', 'loo-custom', 'more', 'netgraph-look', 'forest-look', 'split-look'].forEach(id => {
   $(id).addEventListener('input', onPlotInput);
   $(id).addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onPlotInput(e); });
   $(id).addEventListener('click', e => {
@@ -2154,6 +2162,8 @@ function onPlotInput(e) {
       if (r.dataset.reset === 'text') cur().labels.smlab = '';
       reopen(() => renderCustom()); replot(); return;
     }
+    const nl = e.target.closest('[data-net-look]');
+    if (nl) { st.plot.net_look = nl.dataset.netLook; renderNetLook(); $(id).querySelector(`[data-net-look="${st.plot.net_look}"]`).focus(); replot(); return; }
     const th = e.target.closest('[data-theme-k]');
     if (th) {
       st.plot = applyTheme(st.plot, th.dataset.themeK);

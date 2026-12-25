@@ -45,3 +45,35 @@ ar: يحتاج التشذيب والملء إلى 3 دراسات قابلة لل
 en: Trim-and-fill gave no answer for these studies, so it says nothing about asymmetry.
 tr: Kırp-ve-doldur bu çalışmalar için sonuç vermedi; bu yüzden asimetri hakkında bir şey söylemez.
 ar: لم يعطِ التشذيب والملء نتيجة لهذه الدراسات، لذا لا يدل على شيء بشأن عدم التماثل.
+
+en: netmeta default
+tr: netmeta varsayılanı
+ar: افتراضي netmeta
+
+en: Network in colour
+tr: Renkli ağ
+ar: شبكة ملوّنة
+
+en: People in each treatment (n)
+tr: Her tedavideki kişi sayısı (n)
+ar: عدد الأشخاص في كل علاج (n)
+
+en: Dashed lines for indirect comparisons
+tr: Dolaylı karşılaştırmalar için kesikli çizgi
+ar: خطوط متقطعة للمقارنات غير المباشرة
+
+en: {w} × {h} in
+tr: {w} × {h} inç
+ar: {w} × {h} بوصة
+
+en: Each circle is a treatment; each solid line joins two treatments compared head-to-head, and is thicker the more studies compare them. Lines to {ref}, the reference, have the colour of the other treatment; the rest are grey.
+tr: Her daire bir tedavidir; her düz çizgi doğrudan karşılaştırılan iki tedaviyi birleştirir ve onları karşılaştıran çalışma sayısı arttıkça kalınlaşır. Referans olan {ref} ile birleşen çizgiler diğer tedavinin rengindedir; geri kalanlar gridir.
+ar: كل دائرة علاج؛ وكل خط متصل يربط بين علاجين قورنا مباشرة، ويزداد سمكه كلما زاد عدد الدراسات التي تقارن بينهما. الخطوط المتصلة بالعلاج المرجعي {ref} تأخذ لون العلاج الآخر، والبقية رمادية.
+
+en: A dashed line joins two treatments that are compared only indirectly, through the rest of the network.
+tr: Kesikli çizgi, yalnızca ağın geri kalanı üzerinden dolaylı olarak karşılaştırılan iki tedaviyi birleştirir.
+ar: يربط الخط المتقطع بين علاجين يقارنان بصورة غير مباشرة فقط، عبر بقية الشبكة.
+
+en: Treatments with no line between them are compared only indirectly, through the rest of the network.
+tr: Aralarında çizgi olmayan tedaviler, yalnızca ağın geri kalanı üzerinden dolaylı olarak karşılaştırılır.
+ar: العلاجات التي لا يصل بينها خط تُقارن بصورة غير مباشرة فقط، عبر بقية الشبكة.

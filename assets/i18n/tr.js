@@ -1136,6 +1136,7 @@ export default {
  "Found after conversion: {n}.": "Dönüştürülünce bulunan: {n}.",
  "Method: {by}.": "Yöntem: {by}.",
  "From the same numbers as the value above.": "Yukarıdaki değerle aynı sayılardan.",
+ "Also looked for the article’s own short form: {l}": "Makalenin kendi kısaltması da arandı: {l}",
  "Show me how": "Nasıl yapılır?",
  "(R is still working; the result appears here in a moment.)": "(R hâlâ çalışıyor; sonuç birazdan burada görünecek.)",
  "(R could not start, so this part stays empty. Check your connection and reload.)": "(R başlatılamadı, bu yüzden bu bölüm boş kalıyor. Bağlantınızı kontrol edip sayfayı yenileyin.)",

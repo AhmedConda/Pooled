@@ -1137,6 +1137,7 @@ export default {
  "Found after conversion: {n}.": "موجود بعد التحويل: {n}.",
  "Method: {by}.": "الطريقة: {by}.",
  "From the same numbers as the value above.": "من الأرقام نفسها التي أعطت القيمة أعلاه.",
+ "Also looked for the article’s own short form: {l}": "بُحث أيضًا عن اختصار المقالة نفسها: {l}",
  "Show me how": "أرني كيف",
  "(R is still working; the result appears here in a moment.)": "(لا يزال R يعمل؛ ستظهر النتيجة هنا بعد لحظات.)",
  "(R could not start, so this part stays empty. Check your connection and reload.)": "(تعذّر تشغيل R، لذلك يبقى هذا الجزء فارغًا. تحقّق من اتصالك وأعد تحميل الصفحة.)",

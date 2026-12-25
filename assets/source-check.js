@@ -54,22 +54,37 @@ const vague = (art, h) => !!h.n.odd && (!/\./.test(h.n.v) || h.n.v[0] === '-' ||
 // ---- the names people give: what the article calls the row their numbers stand in
 const norm = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), letters = s => (s.match(/\p{L}/gu) || []).length;
 export const namesOf = s => [...new Set(String(s ?? '').split(/[,;،؛\n]+/).map(tidy).filter(norm))];
-// → { areas: [{ name, page, x0, x1, y0, y1, run }], none: names the article does not have }. An area is the row of a table with that name, down to
-// the next row; the rows under it when the name is a heading; or the lines around it in the text.
+// The short forms the article itself defines: "cross-sectional area (CSA)", or "CSA, cross-section area" in its list of abbreviations.
+const INITIALS = (short, long) => { const l = norm(long).split(' '), c = short.toLowerCase().replace(/[^a-z]/g, ''); for (let k = Math.max(0, l.length - c.length - 2); k < l.length; k++) { let i = 0; for (const w of l.slice(k)) if (w[0] === c[i]) i++; if (l[k][0] === c[0] && i === c.length) return l.slice(k); } return null; };
+const shortsOf = art => art.shorts ??= (text => [...text.matchAll(/((?:[\p{L}\d-]+\s+){1,7})\(\s*([A-Z][A-Za-z]{1,6})\s*\)/gu)].map(m => [m[2], m[1]]).concat([...text.matchAll(/(?<![\p{L}\d])([A-Z][A-Za-z]*[A-Z])\s*[,:=]\s*([\p{L}\d][\p{L}\d\s-]{4,60})(?=[;,.]|$)/gu)].map(m => [m[1], m[2]])).map(([short, long]) => ({ short, long: INITIALS(short, long) })).filter(x => x.long?.length > 1))(art.pages.map(p => p.runs.map(r => r.str).join(' ')).join(' ').replace(/\s+/g, ' '));
+const isWord = (x, w) => x === w || (w.length > 3 && x.startsWith(w));
+// Where the words stand in a line, as a number does in page.numbers, so that they can be quoted and marked.
+function mark(r, words) {
+  const l = [...r.str.matchAll(/[\p{L}\p{N}]+/gu)].map(m => ({ from: m.index, to: m.index + m[0].length, ok: words.some(w => isWord(norm(m[0]), w)) })), best = l.map((a, i) => [l.slice(i, i + words.length).filter(b => b.ok), a.ok]).filter(x => x[1]).sort((a, b) => b[0].length - a[0].length)[0]?.[0] || [{ from: 0, to: r.str.length }], from = best[0].from, to = best.at(-1).to;
+  return { v: '', from, to, x: r.at[from], y: r.y - .78 * r.h, w: r.at[to] - r.at[from], h: r.h };
+}
+const CAPTION = /^\s*((?:supplementary\s+)?fig(?:ure|\.)?\s*\.?\s*s?\d+)/i, CITED = /\b(?:19|20)\d\d\s*;\s*\d+|doi\.org|\bdoi:/i, beside = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w;
+// → { areas: [{ name, page, x0, x1, y0, y1, run, n, text, figure }], none: names the article does not have, also: short forms searched too }. An area is
+// the row of a table with that name, down to the next row; the rows under it when the name is a heading; or, with text, the lines around it in the
+// text. n: where the words stand. figure: "Fig. 3" when they are in its caption.
 export function named(art, names) {
-  const areas = [], none = [];
+  const areas = [], none = [], also = new Set();
   for (const name of names) {
-    const words = norm(name).split(' '), before = areas.length;
-    art.pages.forEach((page, p) => page.runs.forEach((r, run) => {
-      const has = s => { const l = norm(s).split(' '); return words.every(w => l.some(x => x === w || (w.length > 3 && x.startsWith(w)))); }, under = page.runs.find(q => q !== r && q.y > r.y && q.y - r.y < 1.7 * r.h && Math.abs(q.x - r.x) < 3 * r.h);
+    const said = norm(name).split(' '), mine = [], ways = [said];
+    for (const { short, long } of shortsOf(art)) if (2 * said.length > long.length && said.every(w => long.some(x => isWord(x, w))) && !ways.some(w => w[0] === norm(short))) { ways.push([norm(short)]); also.add(short); }
+    for (const words of ways) art.pages.forEach((page, p) => page.runs.forEach((r, run) => {
+      if (mine.some(a => a.page === p && a.run === run)) return;
+      const has = s => { const l = norm(s).split(' '); return words.every(w => l.some(x => isWord(x, w))); }, under = page.runs.find(q => q !== r && q.y > r.y && q.y - r.y < 1.7 * r.h && Math.abs(q.x - r.x) < 3 * r.h);
       if (!has(r.str) && !(under && !has(under.str) && has(`${r.str} ${under.str}`))) return; const base = n => n.y + .78 * n.h, side = q => page.numbers.some(n => Math.abs(base(n) - q.y) < .6 * q.h && n.x > q.x - 2);
-      if (letters(r.str) >= 40) return areas.push({ name, page: p, run, x0: r.x - 2, x1: r.x + r.w + 2, y0: r.y - 1.6 * r.h, y1: r.y + 1.6 * r.h });
+      const n = { ...mark(r, words), run }, near = (up, down) => page.runs.filter(q => beside(q, r) && q.y > r.y - up * r.h && q.y < r.y + down * r.h), figure = near(4.5, .3).map(q => CAPTION.exec(q.str)?.[1]).filter(Boolean).at(-1) || '';
+      if (letters(r.str) >= 40 || (figure && !side(r))) return mine.push({ name, page: p, run, n, text: true, figure, x0: r.x - 2, x1: r.x + r.w + 2, y0: r.y - 1.6 * r.h, y1: r.y + 1.6 * r.h, aside: /^\s*abbreviations?\b/i.test(r.str) || near(8, 8).filter(q => CITED.test(q.str)).length > 1 });
       const next = page.runs.filter(q => q.y > r.y + .6 * r.h && Math.abs(q.x - r.x) < 2.5 * r.h && side(q)).sort((a, b) => a.y - b.y)[0], y1 = side(r) ? Math.min(r.y + 3.5 * r.h, next ? next.y - .5 * r.h : Infinity) : r.y + 12 * r.h;
-      areas.push({ name, page: p, run, x0: r.x - 2, x1: Infinity, y0: r.y - .9 * r.h, y1 });
+      mine.push({ name, page: p, run, n, x0: r.x - 2, x1: Infinity, y0: r.y - .9 * r.h, y1 });
     }));
-    if (areas.length === before) none.push(name);
+    // A list of references or abbreviations counts only when the name stands nowhere else.
+    const real = mine.filter(a => !a.aside); areas.push(...real.length ? real : mine); if (!mine.length) none.push(name);
   }
-  return { areas, none };
+  return { areas, none, also: [...also] };
 }
 export const within = (areas, h) => areas.some(a => a.page === h.page && h.n.x > a.x0 && h.n.x < a.x1 && h.n.y + .78 * h.n.h > a.y0 && h.n.y + .78 * h.n.h < a.y1);
 

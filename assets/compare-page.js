@@ -73,7 +73,7 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
     const s = st.sides[i], side = 'AB'[i]; if (!s || !some(s)) return []; if (s.table) { const g = rowsOf(s); return g.rows.map(r => ({ side, sheet: '', study: r[0], cells: r.slice(1).map((v, k) => ({ name: g.cols[k + 1].filter(Boolean).join(' · '), v: v || '' })) })); }
     const l = chosen(s); return l.flatMap(x => { const L = layout(x), cols = L.cols.filter(c => c.id !== L.who && c.id !== L.year); return L.items.map(r => ({ side, sheet: l.length > 1 ? x.name : '', study: r.study, cells: cols.map(c => ({ name: colName(c), v: r.cells[c.id] || '' })) })); });
   };
-  const articles = initArticles({ host, t, T, B, save, today, draw: to => draw(to), rows: () => { const l = [...checked(0), ...checked(1)]; return st.sides.every(Boolean) ? l : l.map(r => ({ ...r, side: '' })); } });
+  const articles = initArticles({ host, t, T, B, save, today, names: { all: () => (st.names ??= {}), keep }, draw: to => draw(to), rows: () => { const l = [...checked(0), ...checked(1)]; return st.sides.every(Boolean) ? l : l.map(r => ({ ...r, side: '' })); } });
   // A Pooled table can hold only the names of the studies, before anyone has typed a result.
   const bareNote = s => (s.table && !sizeOf(s.table).numbers ? `<p class="cv-note warn">${T('This table has no results yet, only its studies. Add results to it, or choose another table.')} <a href="#${home}">${T('Open My Data')}</a></p>` : '');
   // Two sheets are shown as one table further down, so there each one is folded away.
@@ -260,7 +260,9 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
 
   host.addEventListener('click', e => { if (articles.click(e)) return; const c = e.target.closest('[data-cell]'); if (c) return show1(units().find(u => u.id === c.dataset.cell)); const j = e.target.closest('[data-job]'); if (j) { goJob(j.dataset.job); return draw(); } const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act]?.(Number(b.closest('[data-side]')?.dataset.side ?? 0)); });
   host.addEventListener('toggle', e => { if (e.target.matches?.('[data-rest]')) all = e.target.open; else if (e.target.matches?.('[data-look]')) { const i = e.target.closest('[data-side]').dataset.side; if (e.target.open !== (see[i] ?? !sheets())) see[i] = e.target.open; } else if (e.target.matches?.('[data-fold]')) { const i = e.target.closest('[data-side]').dataset.side; if (e.target.open !== (fold[i] ?? unfolded())) fold[i] = e.target.open; } else if (e.target.matches?.('[data-how]')) how[e.target.closest('[data-side]').dataset.side] = e.target.open; }, true);
+  host.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) articles.enter(e.target); });
   host.addEventListener('input', e => {
+    if (articles.input(e.target)) return;
     const el = e.target, box = el.closest('[data-unit]'), side = el.closest('[data-side]');
     if (box) { const c = W().choices[box.dataset.unit] ??= {}; if (el.matches('[data-own]')) c.v = el.value; else if (el.matches('[data-why]')) c.why = el.value; else return; keep(); paint(box); } else if (el.matches('[data-title]')) { st.sides[side.dataset.side].title = el.value; keep(); }
   });

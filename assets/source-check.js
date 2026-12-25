@@ -51,16 +51,41 @@ const together = (a, b) => a.page === b.page && a.n !== b.n && Math.abs(a.y - b.
 // A sign that is lost or may be a dash, or a point that may be lost. A digit set after "1.2" is a footnote mark, so that one is clear.
 const vague = (art, h) => !!h.n.odd && (!/\./.test(h.n.v) || h.n.v[0] === '-' || !/[\s(\[]/.test(art.pages[h.page].runs[h.n.run].str[h.n.from - 1] ?? ' '));
 
+// ---- the names people give: what the article calls the row their numbers stand in
+const norm = s => tidy(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), letters = s => (s.match(/\p{L}/gu) || []).length;
+export const namesOf = s => [...new Set(String(s ?? '').split(/[,;،؛\n]+/).map(tidy).filter(norm))];
+// → { areas: [{ name, page, x0, x1, y0, y1, run }], none: names the article does not have }. An area is the row of a table with that name, down to
+// the next row; the rows under it when the name is a heading; or the lines around it in the text.
+export function named(art, names) {
+  const areas = [], none = [];
+  for (const name of names) {
+    const words = norm(name).split(' '), before = areas.length;
+    art.pages.forEach((page, p) => page.runs.forEach((r, run) => {
+      const has = s => { const l = norm(s).split(' '); return words.every(w => l.some(x => x === w || (w.length > 3 && x.startsWith(w)))); }, under = page.runs.find(q => q !== r && q.y > r.y && q.y - r.y < 1.7 * r.h && Math.abs(q.x - r.x) < 3 * r.h);
+      if (!has(r.str) && !(under && !has(under.str) && has(`${r.str} ${under.str}`))) return; const base = n => n.y + .78 * n.h, side = q => page.numbers.some(n => Math.abs(base(n) - q.y) < .6 * q.h && n.x > q.x - 2);
+      if (letters(r.str) >= 40) return areas.push({ name, page: p, run, x0: r.x - 2, x1: r.x + r.w + 2, y0: r.y - 1.6 * r.h, y1: r.y + 1.6 * r.h });
+      const next = page.runs.filter(q => q.y > r.y + .6 * r.h && Math.abs(q.x - r.x) < 2.5 * r.h && side(q)).sort((a, b) => a.y - b.y)[0], y1 = side(r) ? Math.min(r.y + 3.5 * r.h, next ? next.y - .5 * r.h : Infinity) : r.y + 12 * r.h;
+      areas.push({ name, page: p, run, x0: r.x - 2, x1: Infinity, y0: r.y - .9 * r.h, y1 });
+    }));
+    if (areas.length === before) none.push(name);
+  }
+  return { areas, none };
+}
+export const within = (areas, h) => areas.some(a => a.page === h.page && h.n.x > a.x0 && h.n.x < a.x1 && h.n.y + .78 * h.n.h > a.y0 && h.n.y + .78 * h.n.h < a.y1);
+
 // row: the numbers of one row of the sheet, each { v }. → for each: { state, hit, sign, unclear }.
 //   'found': printed beside other numbers of the row, or as a number of people. 'away': printed, but only in other places. 'missing'.
+// areas: the rows people named, or none. Then a number is 'found' only in them, and 'elsewhere' when it is printed beside the others in
+// another row. The size of a group, marked with size, stands above the rows, so it is looked for everywhere.
 // Only the closest cells of the row count as its other numbers, and two of them are needed where there are two: in 78 trials with
 // typing errors put in on purpose, one was not enough to keep a wrong number from looking right.
 const CLOSE = 5;
-export function lookUp(row, art) {
+export function lookUp(row, art, areas = []) {
   const hits = row.map(n => [...new Set(n.v)].flatMap(v => (art.at.get(Math.abs(v)) || []).map(h => ({ ...h, sign: v !== 0 && h.minus !== v < 0 }))));
   return row.map((n, i) => {
     if (!hits[i].length) return { state: 'missing' }; const others = hits.filter((h, j) => j !== i && Math.abs(j - i) <= CLOSE && Math.abs(row[j].v[0]) !== Math.abs(n.v[0]));
-    const best = hits[i].map(h => ({ h, near: others.filter(o => o.some(x => together(h, x))).length, n: Number.isInteger(n.v[0]) && counted(art, h) })).map(b => ({ ...b, score: b.near + (b.n ? 1 : 0) - (b.h.sign ? .5 : 0) - (b.h.unclear ? .4 : 0) })).sort((a, b) => b.score - a.score)[0];
-    return { state: best.n || best.near >= Math.max(1, Math.min(2, others.length)) ? 'found' : 'away', hit: best.h, sign: best.h.sign && !vague(art, best.h), unclear: best.h.unclear || vague(art, best.h) };
+    const best = hits[i].map(h => ({ h, near: others.filter(o => o.some(x => together(h, x))).length, n: Number.isInteger(n.v[0]) && counted(art, h), in: within(areas, h) })).map(b => ({ ...b, score: (b.in ? 9 : 0) + b.near + (b.n ? 1 : 0) - (b.h.sign ? .5 : 0) - (b.h.unclear ? .4 : 0) })).sort((a, b) => b.score - a.score)[0];
+    const beside = best.n || best.near >= Math.max(1, Math.min(2, others.length));
+    return { state: best.in ? 'found' : !beside ? 'away' : areas.length && !n.size ? 'elsewhere' : 'found', hit: best.h, sign: best.h.sign && !vague(art, best.h), unclear: best.h.unclear || vague(art, best.h) };
   });
 }

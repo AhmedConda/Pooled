@@ -753,3 +753,87 @@ ar: هذا ملف Word قديم (.doc) أو محمي بكلمة مرور. احف
 en: Read from a scan, so check it by eye.
 tr: Taranmış sayfadan okundu; gözünüzle kontrol edin.
 ar: قُرئ من صفحة ممسوحة ضوئيًا، لذلك تحقق منه بعينك.
+
+en: The change from {x} to {y}, with a correlation of {r} and n = {n}, gives a mean of {m} and an SD of {s}.
+tr: {x} değerinden {y} değerine değişim, {r} korelasyon ve n = {n} ile ortalama {m} ve SD {s} verir.
+ar: التغيّر من {x} إلى {y}، مع ارتباط قدره {r} وn = {n}، يعطي متوسطًا قدره {m} وانحرافًا معياريًا قدره {s}.
+
+en: The article prints {x}.
+tr: Makalede {x} yazıyor.
+ar: تطبع المقالة {x}.
+
+en: Read as a median with quartiles.
+tr: Çeyreklikleriyle bir medyan olarak okundu.
+ar: قُرئت كوسيط مع الربيعين.
+
+en: Read as a median with the lowest and highest value.
+tr: En düşük ve en yüksek değeriyle bir medyan olarak okundu.
+ar: قُرئت كوسيط مع أدنى قيمة وأعلى قيمة.
+
+en: Read as a mean with its 95% CI.
+tr: %95 GA'sıyla bir ortalama olarak okundu.
+ar: قُرئت كمتوسط مع فترة الثقة 95%.
+
+en: Read as a mean with its standard error.
+tr: Standart hatasıyla bir ortalama olarak okundu.
+ar: قُرئت كمتوسط مع خطئه المعياري.
+
+en: Read as a mean with its SD.
+tr: SD'siyle bir ortalama olarak okundu.
+ar: قُرئت كمتوسط مع انحرافه المعياري.
+
+en: With n = {n}, that gives a mean of {m} and an SD of {s}.
+tr: n = {n} ile bu, ortalama {m} ve SD {s} verir.
+ar: مع n = {n} يعطي ذلك متوسطًا قدره {m} وانحرافًا معياريًا قدره {s}.
+
+en: The sheet has the change the other way round, the first minus the second.
+tr: Sayfada değişim ters yönde: ilki eksi ikincisi.
+ar: التغيّر في الورقة بالاتجاه المعاكس، الأول ناقص الثاني.
+
+en: A correlation of 0 usually makes the SD of a change too large.
+tr: 0 korelasyon, değişimin SD'sini genellikle olduğundan büyük yapar.
+ar: الارتباط 0 يجعل الانحراف المعياري للتغيّر أكبر من اللازم عادةً.
+
+en: Found after conversion
+tr: Dönüştürülünce bulundu
+ar: موجود بعد التحويل
+
+en: Possibly there in another form. Check it by eye.
+tr: Başka bir biçimde yazıyor olabilir. Gözünüzle kontrol edin.
+ar: ربما هو موجود بصيغة أخرى. تحقق منه بعينك.
+
+en: Printed, but not in the rows you named
+tr: Makalede yazıyor, ama adını verdiğiniz satırlarda değil
+ar: مطبوع، لكن ليس في الصفوف التي سمّيتها
+
+en: What does the article call these rows?
+tr: Makale bu satırlara ne ad veriyor?
+ar: ماذا تسمّي المقالة هذه الصفوف؟
+
+en: Look there
+tr: Orada ara
+ar: ابحث هناك
+
+en: Type the names of the rows in its tables, with commas between them. Pooled then looks in those rows first.
+tr: Tablolarındaki satırların adlarını, aralarına virgül koyarak yazın. Pooled önce o satırlara bakar.
+ar: اكتب أسماء الصفوف في جداولها مع فواصل بينها، فيبحث Pooled في تلك الصفوف أولًا.
+
+en: The article does not have these words: {l}
+tr: Makalede bu sözcükler yok: {l}
+ar: لا توجد هذه الكلمات في المقالة: {l}
+
+en: What the article prints in those rows
+tr: Makalenin o satırlarda yazdıkları
+ar: ما تطبعه المقالة في تلك الصفوف
+
+en: Found after conversion: {n}.
+tr: Dönüştürülünce bulunan: {n}.
+ar: موجود بعد التحويل: {n}.
+
+en: Method: {by}.
+tr: Yöntem: {by}.
+ar: الطريقة: {by}.
+
+en: From the same numbers as the value above.
+tr: Yukarıdaki değerle aynı sayılardan.
+ar: من الأرقام نفسها التي أعطت القيمة أعلاه.

@@ -1807,6 +1807,9 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .cp-find small{display:block;margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--mute)}
 .cp-find.ok>div:nth-child(2)::before{content:"\2713  ";color:var(--ok)}
 .cp-busy:empty{display:none}
+.cp-names{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:8px 0 0}.cp-names .f{flex:1 1 260px;max-width:460px;margin:0}.cp-names .btn{min-height:44px}.cp-names+.hint{margin:6px 0 12px}
+.cp-lines{margin:4px 0 12px;padding-inline-start:18px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.cp-sheet u{position:absolute;border:2px dashed #1d4ed8;border-radius:3px}
 .cp-stage{display:block}
 .cp-sheet{position:relative;margin:16px auto;background:#fff}
 .cp-sheet canvas{display:block;width:100%}

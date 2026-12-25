@@ -268,6 +268,17 @@ await step('axis messages', async () => {
   set('[data-mark="y1"]', '1,000'); check('one or a thousand?', /1.000/.test($('[data-err="y1"]').textContent), true); set('[data-mark="y1"]', '60'); set('[data-tick="log"]', true); check('no 0 on a log axis', !!$('.gr-bad').textContent, true); set('[data-tick="log"]', false); check('fine again', $('.gr-bad').textContent, '');
   act('again', 1); check('a mark can be clicked again', $$('.gr-dot').length, 1); click(FIG.bar.y[1]); check('and keeps its value', $('[data-mark="y1"]').value, '60'); act('to-points'); check('goes on', $('[data-step][aria-current]').dataset.step, 'points');
 });
+await step('Tab goes between text boxes', async () => {
+  const at = () => { const e = document.activeElement; return e.id || (e.dataset.gname && `name ${e.dataset.gname}`) || (e.dataset.i && `${e.dataset.i} ${e.closest('tr').dataset.item}`) || e.dataset.act || e.dataset.tick || e.className; };
+  const tab = (shiftKey = false) => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true })); return at(); }, press = e => { e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); e.focus(); };
+  await setup('line', { kind: 'xy', err: 'sd' }); $('#gr-name').focus(); check('on the axis', [tab(), tab()], ['gr-y0', 'gr-y1']); check('what is in the box is selected, to type over', [$('#gr-y1').selectionStart, $('#gr-y1').selectionEnd], [0, $('#gr-y1').value.length]); check('back', [tab(true), tab(true)], ['gr-y0', 'gr-name']);
+  $('#gr-y1').focus(); check('after the last box, the buttons beside it', [tab(), tab(), tab()], ['again', 'log', 'to-points']);
+  // Everything a keyboard could reach before is still reached, once.
+  $('#gr-name').focus(); const seen = [document.activeElement], can = $$('button, input, select, textarea, [tabindex]').filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length); for (let i = 1; i < can.length; i++) { tab(); seen.push(document.activeElement); } check('every control is reached once', [new Set(seen).size, can.filter(e => !seen.includes(e)).length], [can.length, 0]);
+  act('to-points'); for (const k of ['m', 'hi', 'lo']) click(FIG.line.points[0].at[k]); press($('.gr-stage')); check('from the figure, after a click', [tab(), tab(), tab(), tab(), tab(), tab(), tab()], ['gr-time', 'name 0', 'name 1', 'gr-new', 'time 0', 'n 0', 'gr-s-study']);
+  act('step', 1); press($('[data-act="to-points"]')); act('to-points'); check('after Next', tab(), 'gr-time');
+  press($('#gr-g')); check('from a choice, after a click', tab(), 'gr-time'); $('.gr-stage').focus(); check('without the mouse, the buttons follow each other', tab(), 'zoom-in');
+});
 await step('bars, boxes, a log axis and a flat axis', async () => {
   await setup('bar', { kind: 'bar', err: 'sd' }); act('to-points'); for (const p of FIG.bar.points.slice(0, 2)) { click(p.at.m); click(p.at.hi); } check('one end is enough for a bar', $$('tr[data-item]').length, 2); FIG.bar.points.slice(0, 2).forEach((p, i) => { near(`bar ${i}`, num(i, 'mean'), p.m, p.m / 100); near(`its SD ${i}`, num(i, 'sd'), p.err, .6); });
   check('same group and time twice', $$('.gr-twice').length > 0, true); set('[data-s="study"]', 'A'); set('[data-s="outcome"]', 'B'); act('send'); await sleep(60); check('is not sent', table.rows.length, 0); set('tr[data-item="1"] [data-i="g"]', '1'); check('until it is put right', $$('.gr-twice').length, 0);

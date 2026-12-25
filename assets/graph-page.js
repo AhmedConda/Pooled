@@ -396,7 +396,7 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
   function toStep(s) {
     if (s !== 'plot' && wanted().some(k => !answer(k))) { tried.plot = true; goStep('plot'); return $('[aria-invalid]')?.focus(); }
     if (s === 'points' && !axisOK()) { tried.axis = true; goStep('axis'); return $('[aria-invalid]')?.focus(); }
-    goStep(s, true);
+    goStep(s, true); if (!host.contains(document.activeElement)) $('.gr-stage').focus({ preventScroll: true });   // the button pressed is gone
   }
 
   // ---- events
@@ -432,13 +432,13 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     'zoom-in': () => scale(1.5), 'zoom-out': () => scale(1 / 1.5), 'nudge-up': () => nudge(0, -.5), 'nudge-down': () => nudge(0, .5), 'nudge-left': () => nudge(-.5, 0), 'nudge-right': () => nudge(.5, 0),
   };
   function scale(k) { const s = $('.gr-stage'), cx = (s.scrollLeft + s.clientWidth / 2) / s.scrollWidth, cy = (s.scrollTop + s.clientHeight / 2) / s.scrollHeight, was = k > 1 ? 'zoom-in' : 'zoom-out'; zoom = Math.min(4, Math.max(1, zoom * k)); if (zoom < 1.1) zoom = 1; size(); s.scrollLeft = cx * s.scrollWidth - s.clientWidth / 2; s.scrollTop = cy * s.scrollHeight - s.clientHeight / 2; tools(); lens(null); ($(`[data-act="${was}"]:not([disabled])`) || s).focus(); }
-  let drag = null, dragged = false;
+  let drag = null, dragged = false, pressed = false;   // pressed: the mouse was used since the last Tab
   host.onclick = e => {
     const b = e.target.closest('button'); if (b?.dataset.act) return ACT[b.dataset.act]?.(b);
     if (!f || !e.target.closest('.gr-stage')) return; if (dragged) { dragged = false; return; }
     const m = mending(), d = e.target.closest('.gr-dot'); if (m === 'pen') return; if (placing() && !(m && d)) return put(placeOf(e), true); if (d && step !== 'plot') { sel = JSON.parse(d.dataset.at); marks(); lens(spotOf(sel)); }
   };
-  host.onpointerdown = e => { dragged = false; if (mending() === 'pen') { if (e.button === 0 && e.target.closest?.('.gr-in')) { e.preventDefault(); $('.gr-stage').focus({ preventScroll: true }); way = [placeOf(e)]; way.id = e.pointerId; } return; } const d = e.target.closest?.('.gr-dot'); if (d && step !== 'plot' && e.button === 0) drag = { s: JSON.parse(d.dataset.at), x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; };
+  host.onpointerdown = e => { dragged = false; pressed = true; if (mending() === 'pen') { if (e.button === 0 && e.target.closest?.('.gr-in')) { e.preventDefault(); $('.gr-stage').focus({ preventScroll: true }); way = [placeOf(e)]; way.id = e.pointerId; } return; } const d = e.target.closest?.('.gr-dot'); if (d && step !== 'plot' && e.button === 0) drag = { s: JSON.parse(d.dataset.at), x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; };
   addEventListener('pointermove', e => {
     if (!f || !here()) return;
     if (way && e.pointerId === way.id) { way.push(placeOf(e)); lines(); return lens(way.at(-1)); }
@@ -449,7 +449,18 @@ export function initGraph({ host, t, note = () => '', toast, openTable, save, st
     if (way && e.pointerId === way.id) { const l = way, w = l.map(p => p.x); way = null; if (e.type === 'pointerup' && Math.max(...w) - Math.min(...w) >= 3) { const first = !read1(f.now.g); change(() => G.redraw(pic.getContext('2d').getImageData(0, 0, pic.width, pic.height), l, f, f.now.g, Math.max(3, 7 * pic.width / pic.getBoundingClientRect().width))); if (first) side(); marks(); } else lines(); lens(null); return; }
     if (drag?.on) { dragged = true; lastWhy = ''; setTimeout(() => { dragged = false; }, 0); } drag = null; }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   host.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest?.('.gr-stage') && !e.relatedTarget?.closest?.('.gr-stage') && !drag) lens(null); });
+  // Tab goes from one text box to the next. The buttons and choices between them come after the last box, so the keyboard still reaches them all.
+  function tab(e) {
+    const all = [...host.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length && !x.closest('details:not([open]) > :not(summary)')), isBox = x => x.matches('input[type="text"], textarea');
+    const boxes = all.filter(isBox), at = all.indexOf(e.target), mouse = pressed; pressed = false; if (!boxes.length || at < 0) return;
+    const first = all.indexOf(boxes[0]), last = all.indexOf(boxes.at(-1)), rest = l => l.filter(x => !isBox(x)), order = [...all.slice(0, first), ...boxes, ...rest(all.slice(last)), ...rest(all.slice(first, last))];
+    // After a click on the figure or a button, the next text box, whatever stands between.
+    const near = mouse && !isBox(e.target) && (e.shiftKey ? all.slice(0, at).findLast(isBox) : all.slice(at).find(isBox)), to = near || order[order.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
+    if (!to) { (e.shiftKey ? all[0] : all.at(-1)).focus({ preventScroll: true }); return; }   // the browser goes on from there, out of the reader
+    e.preventDefault(); to.focus(); if (to.matches('input[type="text"]')) to.select();
+  }
   host.onkeydown = e => {
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.isComposing) return tab(e);
     if (e.target.closest('.gr-stage')) {
       const by = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key], far = e.shiftKey ? 5 : .5;
       if (by && sel) { e.preventDefault(); nudge(by[0] * far, by[1] * far); } else if (e.key === 'Enter') { e.preventDefault(); const p = spotOf(sel); put(p ? { x: p.x, y: p.y } : { x: pic.width / 2, y: pic.height / 2 }); }

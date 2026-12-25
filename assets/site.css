@@ -1798,6 +1798,22 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .cp-settle .tools{margin:12px 0 0}
 @media(max-width:720px){.cp-grid .cp-first{min-width:112px;max-width:132px}.cp-grid th,.cp-grid td{padding:8px 10px}.cp-settle{padding:0 12px}.cp-end .tools .btn{width:100%}}
 .cp-done{font-weight:500}
+.cp-arts h3{margin:22px 0 4px;font:500 16px/1.4 var(--sans);overflow-wrap:anywhere}
+.cp-papers,.cp-finds{list-style:none;margin:0 0 14px;padding:0}
+.cp-papers>li,.cp-finds>li{padding:14px 0;border-top:1px solid var(--rule-2)}
+.cp-papers .f{max-width:420px;margin:6px 0 0}.cp-papers .cv-note{margin:12px 0 0}.cp-arts .cp-sum{margin-top:22px}
+.cp-paper{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.cp-find{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;align-items:start;gap:8px 24px;font-size:15.5px;overflow-wrap:anywhere}
+.cp-find small{display:block;margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.cp-find.ok>div:nth-child(2)::before{content:"\2713  ";color:var(--ok)}
+.cp-busy:empty{display:none}
+.cp-stage{display:block}
+.cp-sheet{position:relative;margin:16px auto;background:#fff}
+.cp-sheet canvas{display:block;width:100%}
+.cp-sheet i{position:absolute;border:2px solid #c2410c;border-radius:3px;background:rgba(255,196,0,.28)}
+.cp-quote{max-width:70ch;margin:0 auto;padding:28px 20px;font-size:17px;line-height:1.7}
+.cp-quote mark{padding:1px 3px;border-radius:3px;background:#ffd84d;color:#1a1712}
+@media(max-width:720px){.cp-find{grid-template-columns:minmax(0,1fr)}.cp-find .btn{justify-self:start}}
 .ex-agreed{white-space:pre-line}
 .cp .cv-err{color:var(--acc)}
 

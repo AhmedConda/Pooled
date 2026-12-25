@@ -51,6 +51,7 @@ function parts(b) {
     for (;;) { const { done, value } = await out.read(); if (done) return text + dec.decode(); total += value.length; if (total > PART) { out.cancel(); throw stop('size'); } text += dec.decode(value, { stream: true }); }
   };
 }
+export { parts, xml };   // for Word files too (article-files.js)
 const all = (x, tag) => [...x.getElementsByTagNameNS('*', tag)], xml = text => { const x = new DOMParser().parseFromString(text, 'application/xml'); if (x.getElementsByTagName('parsererror').length) throw stop('damaged'); return x; };
 const words = x => all(x, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');   // rPh: how a Japanese word is said
 const place = ref => { const m = /^\$?([A-Z]{1,3})\$?(\d+)$/i.exec(ref || ''); return m && [Number(m[2]) - 1, [...m[1].toUpperCase()].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1]; };

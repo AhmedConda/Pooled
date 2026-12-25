@@ -593,3 +593,163 @@ ar: لا توجد نتائج في هذا الجدول بعد، بل الدراس
 en: Open My Data
 tr: Verilerim sayfasını açın
 ar: افتح صفحة «بياناتي»
+
+en: Found
+tr: Bulundu
+ar: موجود
+
+en: Printed, but not beside the other numbers of this study
+tr: Makalede yazıyor, ama bu çalışmanın diğer sayılarının yanında değil
+ar: مطبوع في المقالة، لكن ليس بجوار الأرقام الأخرى لهذه الدراسة
+
+en: Not found
+tr: Bulunamadı
+ar: غير موجود
+
+en: Not found, but part of the article could not be read: {l}
+tr: Bulunamadı, ama makalenin bir bölümü okunamadı: {l}
+ar: غير موجود، لكن تعذّرت قراءة جزء من المقالة: {l}
+
+en: Not there: {l}
+tr: Orada olmayan: {l}
+ar: غير الموجود منها: {l}
+
+en: The article prints it with the other sign, plus or minus.
+tr: Makalede işareti ters yazıyor (artı ya da eksi).
+ar: تطبعه المقالة بالإشارة المعاكسة، زائد أو ناقص.
+
+en: A sign or point beside it is unclear in the file. Check it by eye.
+tr: Yanındaki bir işaret ya da ondalık nokta dosyada belirsiz. Gözünüzle kontrol edin.
+ar: توجد بجواره إشارة أو فاصلة عشرية غير واضحة في الملف. تحقق منها بعينك.
+
+en: Show it in the article
+tr: Makalede göster
+ar: أظهره في المقالة
+
+en: Open the article
+tr: Makaleyi aç
+ar: افتح المقالة
+
+en: This is a scanned article. Its text was recognised from a picture, so some digits or signs may be wrong. Check its numbers by eye.
+tr: Bu, taranmış bir makale. Metni bir resimden tanındığı için bazı rakamlar ya da işaretler yanlış olabilir. Sayılarını gözünüzle kontrol edin.
+ar: هذه مقالة ممسوحة ضوئيًا. تم التعرّف على نصها من صورة، لذلك قد تكون بعض الأرقام أو الإشارات خاطئة. تحقق من أرقامها بعينك.
+
+en: The text of these pages is damaged, so numbers on them may be missed: {l}. If you have a newer PDF or a Word copy, use that.
+tr: Bu sayfaların metni bozuk, bu yüzden üzerlerindeki sayılar gözden kaçabilir: {l}. Daha yeni bir PDF ya da Word kopyanız varsa onu kullanın.
+ar: نص هذه الصفحات تالف، لذلك قد تفوت بعض الأرقام التي عليها: {l}. إن كانت لديك نسخة PDF أحدث أو نسخة Word فاستخدمها.
+
+en: This article is a picture without text, so Pooled cannot look for numbers in it. Use a copy whose text can be selected.
+tr: Bu makale metni olmayan bir resim, bu yüzden Pooled içinde sayı arayamaz. Metni seçilebilen bir kopya kullanın.
+ar: هذه المقالة صورة بلا نص، لذلك لا يستطيع Pooled البحث عن الأرقام فيها. استخدم نسخة يمكن تحديد نصها.
+
+en: These pages have no text, only a picture or nothing: {l}.
+tr: Bu sayfalarda metin yok, yalnızca resim var ya da boşlar: {l}.
+ar: لا نص في هذه الصفحات، بل صورة فقط أو لا شيء: {l}.
+
+en: Study in your sheets
+tr: Sayfalarınızdaki çalışma
+ar: الدراسة في أوراقك
+
+en: Choose the study
+tr: Çalışmayı seçin
+ar: اختر الدراسة
+
+en: Check against the articles
+tr: Makalelerle karşılaştırın
+ar: التحقق من المقالات
+
+en: Add the articles, and Pooled looks in them for every number of your sheets and shows where each one is printed. It cannot tell whether a number belongs to the right group or outcome, so open the place and look.
+tr: Makaleleri ekleyin; Pooled sayfalarınızdaki her sayıyı onlarda arar ve nerede yazdığını gösterir. Bir sayının doğru gruba ya da sonuca ait olup olmadığını bilemez, bu yüzden yerini açıp bakın.
+ar: أضف المقالات، فيبحث Pooled فيها عن كل رقم في أوراقك ويعرض مكان طباعته. لا يستطيع أن يعرف إن كان الرقم يخص المجموعة أو النتيجة الصحيحة، لذلك افتح المكان وانظر.
+
+en: Add articles
+tr: Makale ekle
+ar: أضف مقالات
+
+en: PDF or Word (.docx), several at once, or drop them here. They are not sent anywhere, and Pooled forgets them when you close or reload the page.
+tr: PDF ya da Word (.docx), birkaçı birden; buraya da bırakabilirsiniz. Hiçbir yere gönderilmezler ve sayfayı kapattığınızda ya da yenilediğinizde Pooled onları unutur.
+ar: ملفات PDF أو Word ‏(.docx)، عدة ملفات معًا، أو أفلتها هنا. لا تُرسل إلى أي مكان، وينساها Pooled عند إغلاق الصفحة أو إعادة تحميلها.
+
+en: Studies without an article yet: {l}
+tr: Henüz makalesi olmayan çalışmalar: {l}
+ar: دراسات بلا مقالة بعد: {l}
+
+en: {k} of {n} values are printed in the articles beside the other numbers of their study.
+tr: {n} değerden {k} tanesi makalelerde, çalışmasının diğer sayılarının yanında yazıyor.
+ar: {k} من {n} من القيم مطبوعة في المقالات بجوار الأرقام الأخرى لدراستها.
+
+en: A value that is not found can be right: it may be worked out, rounded, read from a figure or written in words.
+tr: Bulunamayan bir değer doğru olabilir: hesaplanmış, yuvarlanmış, bir şekilden okunmuş ya da yazıyla yazılmış olabilir.
+ar: قد تكون القيمة غير الموجودة صحيحة: ربما حُسبت أو قُرّبت أو قُرئت من شكل أو كُتبت بالكلمات.
+
+en: To look at ({n})
+tr: Bakılacaklar ({n})
+ar: للمراجعة ({n})
+
+en: All values ({n})
+tr: Tüm değerler ({n})
+ar: كل القيم ({n})
+
+en: Download this check
+tr: Bu kontrolü indir
+ar: نزّل نتيجة هذا التحقق
+
+en: Nothing to look at. Every value was found.
+tr: Bakılacak bir şey yok. Her değer bulundu.
+ar: لا شيء للمراجعة. كل القيم موجودة.
+
+en: Choose the study of each article to start the check.
+tr: Kontrolü başlatmak için her makalenin çalışmasını seçin.
+ar: اختر دراسة كل مقالة لبدء التحقق.
+
+en: There are no numbers to look for in these studies.
+tr: Bu çalışmalarda aranacak sayı yok.
+ar: لا توجد أرقام للبحث عنها في هذه الدراسات.
+
+en: Articles
+tr: Makaleler
+ar: المقالات
+
+en: File
+tr: Dosya
+ar: الملف
+
+en: Value
+tr: Değer
+ar: القيمة
+
+en: In the article
+tr: Makalede
+ar: في المقالة
+
+en: Article
+tr: Makale
+ar: المقالة
+
+en: Table
+tr: Tablo
+ar: الجدول
+
+en: Reading article {k} of {n}…
+tr: Makale okunuyor: {k} / {n}…
+ar: تُقرأ المقالة {k} من {n}…
+
+en: The page of the article
+tr: Makalenin sayfası
+ar: صفحة المقالة
+
+en: In the article:
+tr: Makalede:
+ar: في المقالة:
+
+en: Pooled can read PDF and Word (.docx) articles only.
+tr: Pooled yalnızca PDF ve Word (.docx) makalelerini okuyabilir.
+ar: يستطيع Pooled قراءة مقالات PDF وWord ‏(.docx) فقط.
+
+en: This is an old Word file (.doc) or it has a password. In Word, save it as .docx or PDF without a password, then add it here.
+tr: Bu eski bir Word dosyası (.doc) ya da parolalı. Word'de parolasız .docx ya da PDF olarak kaydedin, sonra buraya ekleyin.
+ar: هذا ملف Word قديم (.doc) أو محمي بكلمة مرور. احفظه في Word بصيغة ‎.docx أو PDF بلا كلمة مرور، ثم أضفه هنا.
+
+en: Read from a scan, so check it by eye.
+tr: Taranmış sayfadan okundu; gözünüzle kontrol edin.
+ar: قُرئ من صفحة ممسوحة ضوئيًا، لذلك تحقق منه بعينك.

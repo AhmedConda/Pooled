@@ -101,7 +101,7 @@ await step('the other pages', async () => {
 await step('Compare', async () => {
   W.location.hash = 'compare'; await until(() => $('#cp-host .cp-sides')); $('[data-side="0"] [data-act="here"]').click(); await until(() => $('[data-act="sign-in"]')); check('signed out, no table is offered', [$$('[data-tbl]').length, /is empty/.test($('.cp-choose').innerText)], [0, false]);
   await signIn('ada@example.com', $('[data-act="sign-in"]')); await until(() => $('[data-tbl="here"]')); check('after signing in, Ada’s table is', $$('[data-tbl]').length, 1); await until(() => $('[data-act="use-it"]:enabled')); $('[data-act="use-it"]').click(); await until(() => $('[data-side="0"] [data-title]'));
-  await signOut(); await until(() => $$('#cp-host .cp-drop').length === 2); check('it leaves with her', localStorage.getItem('pooled.compare'), null); await signIn('ada@example.com'); await until(() => $('[data-side="0"] [data-title]')); check('and comes back with her', $$('#cp-host .cp-drop').length, 1);
+  await signOut(); await until(() => $$('#cp-host .cp-drop').length === 2); check('it leaves with her', localStorage.getItem('pooled.compare'), null); await signIn('ada@example.com'); await until(() => $('[data-side="0"] [data-title]')); check('and comes back with her', $$('#cp-host .cp-side .cp-drop').length, 1);
 });
 const cell = () => $('#grid input').value, type = async v => { const x = $('#grid input'); x.value = v; x.dispatchEvent(new W.Event('input', { bubbles: true })); await wait(500); }, asked = () => seen($('#an-old')), page1 = uid => get(uid ? `pooled.v1.${uid}` : 'pooled.v1')?.data.binary[0]?.studlab ?? null;
 await step('Analyze', async () => {

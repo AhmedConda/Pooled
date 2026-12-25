@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Checking sheets against articles: checks</title><link rel="stylesheet" href="../assets/site.css">
+<style>body{margin:24px}#t td,#t th{padding:3px 8px;border-bottom:1px solid #ddd;text-align:start;font-size:13px;vertical-align:top}</style></head>
+<body><p><b>Checking sheets against articles: checks</b></p><p id="sum">Running…</p>
+<table><thead><tr><th>Failed check</th><th>Got</th><th>Expected</th></tr></thead><tbody id="t"></tbody></table><div id="host"></div>
+<script type="module">
+// Checks the search for a sheet's numbers in an article (assets/source-check.js), the reading of Word files (assets/article-files.js),
+// and that part of the Extraction Comparison page (assets/articles.js). Every article here is made up. ?cdn adds a PDF, read with PDF.js.
+let pass = 0; const fails = [];
+const check = (label, got, want, ok = JSON.stringify(got) === JSON.stringify(want)) => { ok ? pass++ : fails.push([label, String(JSON.stringify(got)), String(JSON.stringify(want))]); };
+const step = async (label, fn) => { try { await fn(); } catch (e) { check(label, `crashed: ${e.message} ${(e.stack || '').split('\n')[1] || ''}`, 'no crash'); } };
+const load = f => import(`../assets/${f}?t=${Date.now()}`).catch(e => ({ failed: e.message }));
+const C = await load('source-check.js'), A = await load('article-files.js'), P = await load('articles.js'), R = await load('pdf-text.js'), E = await load('export.js'), X = await load('xlsx.js'), { initCompare } = await load('compare-page.js');
+const [tr, ar] = (await Promise.all(['i18n/tr.js', 'i18n/ar.js'].map(load))).map(m => m.default), copy = x => JSON.parse(JSON.stringify(x));
+
+// A page from its lines, each line a list of [text, x].
+const page = (...lines) => R.read({ items: lines.flatMap((l, i) => l.map(([str, x]) => ({ str, transform: [10, 0, 0, 10, x, 780 - 14 * i], width: 5 * str.length }))) }, { transform: [1, 0, 0, -1, 0, 800], width: 600, height: 800 });
+const look = (row, ...pages) => C.lookUp(row.flatMap(C.numbersOf), C.index(pages)).map(x => x.state + (x.sign ? ' sign' : '') + (x.unclear ? ' unclear' : ''));
+
+await step('the numbers of a cell', async () => {
+  const n = s => C.numbersOf(s).map(x => x.v[0]);
+  check('one, or several', [n('5.4'), n('5·4 ± 1.2'), n('3.1 (2.0–4.5)'), n('−3.2 (-4.1 to −0.5)'), n('45%'), n('12 345'), n('12-40'), n('5.4-6.1'), n('mean 4, SD 2')], [[5.4], [5.4, 1.2], [3.1, 2, 4.5], [-3.2, -4.1, -0.5], [45], [12345], [12, 40], [5.4, 6.1], [4, 2]]);
+  check('a comma can mean two things', C.numbersOf('1,234')[0].v, [1234, 1.234]); check('words, names and dates are left alone', [n('Ash 2020'), n('10 mg daily'), n('2020-05-01'), n(''), n('n/a')], [[], [], [], [], []]);
+});
+await step('looking a number up', async () => {
+  const p = page([['Pain score', 50], ['3.1', 200], ['1.2', 240], ['42', 280], ['4.2', 320], ['1.4', 360], ['41', 400]], [['Text', 50]], [['Text', 50]], [['Text', 50]], [['Text', 50]], [['Weight', 50], ['3.7', 200], ['88', 240]]);
+  check('a row as it is printed', look(['3.10', '1.2', '42', '4.2', '1.4', '41'], p), Array(6).fill('found')); check('swapped digits, printed nowhere', look(['1.3', '1.2', '42', '4.2'], p)[0], 'missing'); check('a wrong number that is printed somewhere else is not called found', look(['3.7', '1.2', '42', '4.2'], p)[0], 'away');
+  check('other forms of points, signs and thousands', look(['5.4', '-2.1', '1234', '12345'], page([['5·4', 50], ['−2·1', 100], ['1,234', 150], ['12 345', 210]])), Array(4).fill('found')); check('the other sign is said', look(['-5.4', '2.1', '30'], page([['5.4', 50], ['2.1', 100], ['30', 150]])), ['found sign', 'found', 'found']);
+  check('a lost decimal point is said', look(['28.5', '12.2'], page([['28 5', 50], ['12.2', 120]]))[0], 'found unclear'); check('an old file that turns ± into 6', look(['68.6', '9.6', '59.7', '10.0'], page([['68.669.6', 50], ['59.7610.0', 120]])), Array(4).fill('found unclear')); check('a number of people stands alone', look(['84', '7.7'], page([['We enrolled 84 adults.', 50]])), ['found', 'missing']);
+});
+await step('pages that cannot be read', async () => {
+  const words = 'the patients were given one of the two drugs and then followed for a year by nurses who did not know which '.repeat(4), shift = [...words].map(c => (/[a-z]/.test(c) ? String.fromCharCode((c.charCodeAt(0) - 97 + 3) % 26 + 97) : c)).join('');
+  check('good, damaged, unknown signs, a picture', [words, shift, words.replace(/e/g, '\ufffd'), '3'].map(s => C.trouble(page([[s, 10]]))), ['', 'damaged', 'damaged', 'picture']);
+});
+await step('whose article it is', async () => {
+  const s = ['Ash 2020', 'Ash 2021', 'Birch 2019', 'De Vries 2018', 'Çelik'], of = (name, study = '') => P.studiesOf({ name, study }, s);
+  check('by name and year', [of('Ash_2020.pdf'), of('birch-2019-pain.pdf'), of('x.pdf', 'Ash 2021'), of('Çelik.docx')], [['Ash 2020'], ['Birch 2019'], ['Ash 2021'], ['Çelik']]); check('never when it is unclear', [of('Ash.pdf'), of('Birch 2011.pdf'), of('Washington 2020.pdf'), of('1-s2.0-main.pdf')], [[], [], [], []]);
+  check('two rows of one paper', P.studiesOf({ name: 'Ash 2020.pdf', study: '' }, ['Ash 2020 low dose', 'Ash 2020 high dose']).length, 2);
+});
+
+const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', par = (...s) => `<w:p>${s.map(x => (x[0] === '<' ? x : `<w:r><w:t xml:space="preserve">${x}</w:t></w:r>`)).join('')}</w:p>`, tr1 = (...c) => `<w:tr>${c.map(x => `<w:tc><w:tcPr/>${Array.isArray(x) ? par(...x) : par(x)}</w:tc>`).join('')}</w:tr>`;
+const minus = '<w:r><w:sym w:font="Symbol" w:char="F02D"/></w:r>', raised = '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:t>1</w:t></w:r>';
+const word = body => E.zip({ 'word/document.xml': `<w:document ${W}><w:body>${body}</w:body></w:document>` }), ash = word(par('A made-up trial of a new drug') + par('We assigned 84 adults to two groups.') + par('Table 2. Results') + `<w:tbl><w:tblPr/>${tr1('Pain', '3.1', ['1.2', raised], '4.2', '1.4')}${tr1('Pressure', [minus, '8.4'], '6.25', [minus, '2.1'], '5.90')}</w:tbl>${par('<w:del><w:r><w:delText>99.9</w:delText></w:r></w:del>', 'The end.')}`);
+await step('a Word file', async () => {
+  const a = await A.readArticle(new File([ash], 'Ash 2020.docx')), n = a.pages[0].numbers.map(x => x.v); check('its numbers, with their signs, without footnote marks or deleted text', n, ['84', '2', '3.1', '1.2', '1', '4.2', '1.4', '-8.4', '6.25', '-2.1', '5.90']); check('whose it is', [a.study, a.pdf, a.scan], ['Ash 2020', false, false]);
+  const x = a.pages[0].numbers.find(n => n.v === '-8.4'); check('the row and its table', [R.quote(a.pages[0], x), R.place(a.pages[0], x)], ['Pressure | −8.4 | 6.25 | −2.1 | 5.90', 'Table 2']);
+  const why = async (...b) => { try { await A.readArticle(new File(b, 'x')); return 'ok'; } catch (e) { return e.why; } }; check('what cannot be read is said', [await why(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0])), await why('hello'), await why(E.zip({ 'xl/workbook.xml': '<w/>' })), await why(ash.slice(0, 300))], ['old', 'kind', 'kind', 'damaged']);
+  check('every reason has words', ['kind', 'old', 'locked', 'damaged', 'size', 'library'].every(k => A.WHY[k]), true);
+});
+
+const used = new Set(), t = (s, v) => { used.add(s); return v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s; }, host = document.getElementById('host'), $ = s => host.querySelector(s), $$ = s => [...host.querySelectorAll(s)], wait = (n = 20) => new Promise(r => setTimeout(r, n)), text = s => ($(s)?.textContent || '').replace(/\s+/g, ' ').trim();
+const until = async f => { for (let i = 0; i < 400 && !f(); i++) await wait(25); }, give = async (sel, ...files) => { const i = $(sel), d = new DataTransfer(); for (const [b, n] of files) d.items.add(new File([b], n)); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); await wait(80); }, saved = [];
+const HEAD = 'Study,Year,Outcome,Mean 1,SD 1,Mean 2,SD 2,Dose\n', mine = `${HEAD}Ash,2020,Pain,3.1,1.2,4.2,1.4,10 mg\nAsh,2020,Pressure,-8.4,6.25,-2.1,5.9,10 mg\nBirch,2019,Pain,1,2,3,4,`, theirs = mine.replace('4.2,1.4', '2.4,1.4'), box = () => document.getElementById('cp-paper'), finds = () => $$('.cp-find').map(x => x.querySelector('b').textContent);
+await step('on the page', async () => {
+  let kept = null; const page = initCompare({ host: host.appendChild(document.createElement('div')), t, toast: () => {}, go: () => {}, save: (name, data) => saved.push({ name, data }), store: { read: () => kept, write: s => { kept = copy(s); } }, table: async () => ({ read: () => ({}) }), projects: async () => null }); await page.show();
+  check('nothing to check before there is a sheet', $('.cp-arts'), null); await give('[data-side="0"] input[type=file]', [mine, 'mine.csv']); check('one file is enough', !!$('.cp-arts'), true);
+  await give('#cp-add', [ash, 'Ash 2020.docx'], ['no', 'notes.txt']); await until(() => $('.cp-papers')); check('the article goes to its study', [$('[data-paper]').selectedOptions[0].textContent, /notes\.txt.*PDF and Word/.test(text('.cp-arts [role=alert]')), /Birch 2019/.test(text('.cp-arts .cv-note'))], ['Ash 2020', true, true]);
+  check('all eight values are found', [/8 of 8 values/.test(text('.cp-arts .cp-sum')), finds()], [true, []]); await give('[data-side="1"] input[type=file]', [theirs, 'theirs.csv']); check('a value the other person typed wrongly', [finds(), /Not found/.test(text('.cp-find')), /Only in B/.test(text('.cp-find'))], [['2.4'], true, true]);
+  $('[data-cell]').click(); await wait(); check('beside each value while a difference is settled', $$('.cp-settle .cp-pick small').map(x => x.textContent), ['In the article: Found (Table 2)', 'In the article: Not found']);
+  $('[data-finds="all"]').click(); await wait(); check('the whole list', finds().length, 9); $$('[data-find]')[0].click(); await wait(50); check('the place in a Word file', [box().open, box().querySelector('mark')?.textContent, box().querySelector('.cp-quote').textContent], [true, '3.1', 'Pain | 3.1 | 1.2 1 | 4.2 | 1.4']); box().querySelector('[data-see="shut"]').click(); check('and closed again', box().open, false);
+  $('[data-finds="save"]').click(); const s = await X.readFile('a.xlsx', saved[0].data); check('the check as an Excel file', [s[0].name, s[0].rows.length, s[0].rows[1].slice(0, 9)], ['Articles', 10, ['Ash 2020', 'Pain', 'Mean 1', '', 'A, B', '3.1', 'Found', 'Ash 2020.docx', '']]);
+  const sel = $('[data-paper]'); sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); await wait(); check('without its study nothing is checked', [$('.cp-find'), /Choose the study of each/.test(text('.cp-arts'))], [null, true]); $('[data-paper]').value = 'birch 2019'; $('[data-paper]').dispatchEvent(new Event('change', { bubbles: true })); await wait(); check('or it is given to another', $$('.cp-find').length > 0, true);
+  check('every box has a name', $$('input,select,textarea').filter(e => !e.labels?.length && !e.getAttribute('aria-label')).length, 0); $('[data-drop]').click(); await wait(); check('an article can be removed', $('.cp-papers'), null);
+  if (!new URLSearchParams(location.search).has('cdn')) return;
+  await give('#cp-add', [await (await fetch('../assets/paper-example.pdf')).arrayBuffer(), 'Ash 2020.pdf']); await until(() => $('.cp-papers')); $('[data-finds="all"]').click(); await wait(); check('a PDF', [finds().length, $$('.cp-find.ok').length], [9, 8]); $$('[data-find]')[0].click(); await until(() => box().querySelector('.cp-sheet i')); const m = box().querySelector('.cp-sheet i'), c = box().querySelector('.cp-sheet canvas');
+  check('its page, with the number marked', [box().querySelector('.pv-pct').textContent.slice(0, 1), !!m && m.offsetWidth < 60, !!c && c.width > 700], ['2', true, true]); box().close();
+});
+await step('words', async () => { const all = [...used]; check('every text has Turkish and Arabic', all.filter(s => /\p{L}{2}/u.test(s) && !(s in tr && s in ar)), []); });
+
+for (const f of fails) { const r = document.getElementById('t').insertRow(); for (const v of f) r.insertCell().textContent = v; }
+document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
+window.pageResult = { pass, fails };
+</script></body></html>

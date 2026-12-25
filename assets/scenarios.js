@@ -392,7 +392,7 @@ export const PLOT_DEFAULTS = {
   lab_col: '#8c1c24', lab_cex: 1, lab_studlab: false, lab_labsize: 0.8, lab_col_line: '#000000', lab_lwd: 1.5, lab_ref: true, lab_text: 1,
   tsa_col_z: '#000000', tsa_col_bound: '#ff0000', tsa_col_naive: '#006400', tsa_lwd: 0.25, tsa_text: 1, tsa_head: true, tsa_note: true,
   // Network meta-analysis: the plots of netmeta, or those of network.R ("colour"). net_n: people under each treatment, in both.
-  net_look: 'meta', net_n: false, net_dashes: true,
+  net_look: 'meta', net_n: true, net_dashes: true,
 };
 
 // Settings whose meta default depends on another setting. The sliders show these values, and a value

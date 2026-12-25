@@ -2107,7 +2107,7 @@ function renderCustom() {
   renderLooCustom(); renderNetLook(); more.panel();
 }
 // The network plots have two looks, chosen above any of them; what the graph shows is chosen above the graph.
-const NET_LOOKS = [['meta', 'netmeta default', '#8c1c24'], ['colour', 'Network in colour', 'linear-gradient(90deg,#1d4ed8 34%,#d97706 34% 67%,#059669 67%)']];
+const NET_LOOKS = [['meta', 'Plain', '#8c1c24'], ['colour', 'Colourful', 'linear-gradient(90deg,#1d4ed8 34%,#d97706 34% 67%,#059669 67%)']];
 function renderNetLook() {
   const looks = `<div class="themes" role="group" aria-label="${esc(t('Theme'))}"><span>${esc(t('Theme'))}</span>${NET_LOOKS.map(([k, l, c]) => `<button type="button" data-net-look="${k}" aria-pressed="${netColour(st.plot) === (k === 'colour')}"><i style="background:${c}"></i>${esc(t(l))}</button>`).join('')}</div>`;
   for (const k of ['netgraph', 'forest', 'split']) $(`${k}-look`).innerHTML = looks + (k === 'netgraph' ? chk('net_n', 'People in each treatment (n)') + (netColour(st.plot) ? chk('net_dashes', 'Dashed lines for indirect comparisons') : '') : '');

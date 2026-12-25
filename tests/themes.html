@@ -37,7 +37,7 @@ function look(label, r, paper) {
 const tables = scn => { const c = S.colsOf(scn, {}); return SCENARIOS[scn].example.rows.map(r => Object.fromEntries(c.map((k, i) => [k.key, r[i]]))); };
 const themed = (k, over = {}) => { const given = { ...THEMES[k].plot, ...over }, p = S.withAuto({ ...PLOT_DEFAULTS, ...given }, given); for (const [l, f] of Object.entries(S.LOO_FROM_FOREST)) p[l] = p[f]; return p; };
 await step('themes', async () => {
-  check('both are offered', [THEMES.light?.name, THEMES.dark?.name], ['Pooled light', 'Pooled dark']);
+  check('both are offered', [THEMES.light?.name, THEMES.dark?.name], ['Cream background', 'Dark background']);
   check('no other theme writes a page colour', Object.keys(THEMES).filter(k => !['light', 'dark'].includes(k)).some(k => /on_page|paper|par\(/.test(S.forestCode({ ...S.defaultsFor('binary'), scn: 'binary', plot: themed(k) }) + S.funnelCode({ ...S.defaultsFor('binary'), scn: 'binary', plot: themed(k) }))), false);
   await N.startEngine();
   for (const k of ['light', 'dark'].filter(k => !Q.has('only') || Q.get('only') === k)) for (const scn of ['binary', 'continuous', 'proportion', 'mean', 'generic']) {

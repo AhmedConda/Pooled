@@ -1293,14 +1293,6 @@ en: R could not start
 tr: R başlatılamadı
 ar: تعذّر تشغيل R
 
-en: Navy and green
-tr: Lacivert ve yeşil
-ar: كحلي وأخضر
-
-en: Journal ink
-tr: Dergi mürekkebi
-ar: حبر المجلات
-
 en: to
 tr: –
 ar: إلى

@@ -46,14 +46,6 @@ en: Trim-and-fill gave no answer for these studies, so it says nothing about asy
 tr: Kırp-ve-doldur bu çalışmalar için sonuç vermedi; bu yüzden asimetri hakkında bir şey söylemez.
 ar: لم يعطِ التشذيب والملء نتيجة لهذه الدراسات، لذا لا يدل على شيء بشأن عدم التماثل.
 
-en: netmeta default
-tr: netmeta varsayılanı
-ar: افتراضي netmeta
-
-en: Network in colour
-tr: Renkli ağ
-ar: شبكة ملوّنة
-
 en: People in each treatment (n)
 tr: Her tedavideki kişi sayısı (n)
 ar: عدد الأشخاص في كل علاج (n)
@@ -77,3 +69,45 @@ ar: يربط الخط المتقطع بين علاجين يقارنان بصور
 en: Treatments with no line between them are compared only indirectly, through the rest of the network.
 tr: Aralarında çizgi olmayan tedaviler, yalnızca ağın geri kalanı üzerinden dolaylı olarak karşılaştırılır.
 ar: العلاجات التي لا يصل بينها خط تُقارن بصورة غير مباشرة فقط، عبر بقية الشبكة.
+
+# Names of the plot themes: they say how the plot looks.
+
+en: Classic grey
+tr: Klasik gri
+ar: رمادي كلاسيكي
+
+en: Blue squares, green diamond
+tr: Mavi kareler, yeşil elmas
+ar: مربعات زرقاء ومعيّن أخضر
+
+en: Black squares, red diamond
+tr: Siyah kareler, kırmızı elmas
+ar: مربعات سوداء ومعيّن أحمر
+
+en: Cochrane style (RevMan 5)
+tr: Cochrane tarzı (RevMan 5)
+ar: نمط كوكرين (RevMan 5)
+
+en: JAMA journal style
+tr: JAMA dergisi tarzı
+ar: نمط مجلة JAMA
+
+en: Modern, navy and red
+tr: Modern, lacivert ve kırmızı
+ar: عصري، كحلي وأحمر
+
+en: Cream background
+tr: Krem arka plan
+ar: خلفية كريمية
+
+en: Dark background
+tr: Koyu arka plan
+ar: خلفية داكنة
+
+en: Plain
+tr: Sade
+ar: بسيط
+
+en: Colourful
+tr: Renkli
+ar: ملوّن

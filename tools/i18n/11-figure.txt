@@ -1,7 +1,3 @@
-en: ggplot2 navy and red
-tr: ggplot2 lacivert ve kırmızı
-ar: ggplot2 كحلي وأحمر
-
 en: Axis label
 tr: Eksen etiketi
 ar: تسمية المحور
@@ -101,14 +97,6 @@ ar: أُزيل من الشكل: {name}
 en: R could not draw the figure: {error}
 tr: R şekli çizemedi: {error}
 ar: تعذّر على R رسم الشكل: {error}
-
-en: Pooled light
-tr: Pooled açık
-ar: Pooled فاتح
-
-en: Pooled dark
-tr: Pooled koyu
-ar: Pooled داكن
 
 en: Background
 tr: Arka plan

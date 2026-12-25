@@ -337,22 +337,22 @@ export const TAU = [
 
 // Plot themes. "meta" is the package default; the others set only what differs.
 export const THEMES = {
-  meta: { name: 'meta default' },
+  meta: { name: 'Classic grey' },
   navy: {
-    name: 'Navy and green',
+    name: 'Blue squares, green diamond',
     plot: { col_square: '#07398f', col_square_lines: '#07398f', col_diamond: '#055925', col_diamond_lines: '#055925', fontsize: 16, fs_heading: 16, squaresize: 0.8, plotwidth: 10, colgap: 1.1, spacing: 1.4 },
   },
   journal: {
-    name: 'Journal ink',
+    name: 'Black squares, red diamond',
     plot: { col_square: '#1b1d22', col_square_lines: '#1b1d22', col_study: '#1b1d22', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', font: 'serif', fontsize: 11, squaresize: 0.7, spacing: 1.1 },
   },
-  revman: { name: 'RevMan 5', plot: { layout: 'RevMan5', col_square: '#2a7a2a', col_square_lines: '#2a7a2a', col_diamond: '#000000', col_diamond_lines: '#000000' } },
-  jama: { name: 'JAMA', plot: { layout: 'JAMA', font: 'sans', fontsize: 10, squaresize: 0.6 } },
+  revman: { name: 'Cochrane style (RevMan 5)', plot: { layout: 'RevMan5', col_square: '#2a7a2a', col_square_lines: '#2a7a2a', col_diamond: '#000000', col_diamond_lines: '#000000' } },
+  jama: { name: 'JAMA journal style', plot: { layout: 'JAMA', font: 'sans', fontsize: 10, squaresize: 0.6 } },
   // Drawn with ggplot2 instead of meta's forest(); these are the defaults of forest_panel() in ggforest.js.
-  ggplot: { name: 'ggplot2 navy and red', plot: { layout: 'ggplot', fontsize: 11, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
+  ggplot: { name: 'Modern, navy and red', plot: { layout: 'ggplot', fontsize: 11, col_square: '#1b3a5c', col_square_lines: '#1b3a5c', col_study: '#1b3a5c', col_diamond: '#a62626', col_diamond_lines: '#a62626', col_predict: '#a62626' } },
   // The look of the pictures on the Learn page, on its light and its dark page.
-  light: { name: 'Pooled light', plot: { layout: 'ggplot', plain: true, fontsize: 11, col_paper: '#f3efe7', col_ink: '#16181d', col_mute: '#5b5e66', col_square: '#16181d', col_square_lines: '#16181d', col_study: '#16181d', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', funnel_col: '#16181d' } },
-  dark: { name: 'Pooled dark', plot: { layout: 'ggplot', plain: true, fontsize: 11, col_paper: '#1a1c21', col_ink: '#ece7dd', col_mute: '#a39e94', col_square: '#ece7dd', col_square_lines: '#ece7dd', col_study: '#ece7dd', col_diamond: '#e2747a', col_diamond_lines: '#e2747a', col_predict: '#e2747a', funnel_col: '#ece7dd' } },
+  light: { name: 'Cream background', plot: { layout: 'ggplot', plain: true, fontsize: 11, col_paper: '#f3efe7', col_ink: '#16181d', col_mute: '#5b5e66', col_square: '#16181d', col_square_lines: '#16181d', col_study: '#16181d', col_diamond: '#8c1c24', col_diamond_lines: '#8c1c24', col_predict: '#8c1c24', funnel_col: '#16181d' } },
+  dark: { name: 'Dark background', plot: { layout: 'ggplot', plain: true, fontsize: 11, col_paper: '#1a1c21', col_ink: '#ece7dd', col_mute: '#a39e94', col_square: '#ece7dd', col_square_lines: '#ece7dd', col_study: '#ece7dd', col_diamond: '#e2747a', col_diamond_lines: '#e2747a', col_predict: '#e2747a', funnel_col: '#ece7dd' } },
 };
 
 export const PLOT_DEFAULTS = {

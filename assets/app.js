@@ -355,6 +355,11 @@ function showCompare() {
   const host = $('cp-host'), store = Own.compareStore(owner);
   comparer ??= import('./compare-page.js').then(m => m.initCompare({
     host, store, t, toast, at: TABLE_AT, go: to => { location.hash = to; }, save: saveFile, table: async () => { const x = await extraction(); if (!x && !signedOut()) throw new Error('no table'); return x; }, projects: async () => (await saved(x => x.mine())) || null, analyses: savedAnalyses,
+    // Graph Reader in a window of this page. The one on its own page puts its figure away first, so that the same figure is never open twice.
+    graph: async (el, watch, say) => {
+      const [g, s, o] = await Promise.all([import('./graph-page.js'), import('./graph-store.js'), import('./own-page.js')]), rest = async () => { await (await grapher)?.close(); $('gr-host').innerHTML = ''; }, x = g.initGraph({ host: el, t, note: noteLink, toast: say, copy: copyText, save: saveFile, openTable: () => {}, store: watch(s.figureStore(undefined, () => owner)), own: () => o.ownStore(owner), table: { read: async () => null, take: async () => false } });
+      return { ...x, add: async f => { await rest(); return x.add(f); }, show: async () => { await rest(); return x.show(); } };
+    },
     account: accountsOn() ? { when: accountKit.when, signIn: i => accountKit.needUser(t(i === undefined ? 'Sign in or create a free account to open this table in My Data.' : 'Sign in to choose from the tables saved to your account.'), () => { if (i !== undefined) comparer?.then(x => x?.choose(i)); }) } : null,
   })).catch(() => { comparer = null; $('cp-host').innerHTML = `<p class="ph">${esc(t('This page could not load. Check your connection and reload.'))}</p>`; });
   comparer.then(x => x?.show());

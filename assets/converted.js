@@ -45,7 +45,7 @@ const fits = (x, typed) => { const dp = (/\.(\d+)/.exec(typed.text)?.[1] || '').
 // Where two results can be before and after: in one column, or side by side on one line.
 const mid = f => f.n.x + f.n.w / 2, level = (a, b) => a.page === b.page && Math.abs(a.y - b.y) < .5 * a.h, column = (a, b) => a.page === b.page && Math.min(Math.abs(mid(a) - mid(b)), Math.abs(a.n.x - b.n.x)) < 1.5 * a.h;
 export const couples = forms => forms.flatMap((a, i) => forms.flatMap((b, j) => (i !== j && a.v.length === b.v.length && (level(a, b) ? a.n.x < b.n.x : column(a, b) && a.y < b.y) ? [[a, b]] : [])));
-const R = [0, .5, .7, .8];   // the correlations people usually assume
+export const R = [0, .5, .7, .8];   // the correlations people usually assume
 
 // pairs: the groups of one study in one sheet, [{ mean, sd, n: [sizes to try], mates: [other groups to expect beside it] }], mean and sd as
 // numbersOf() of source-check.js gives them. inside(form): false for a result outside the rows people named.

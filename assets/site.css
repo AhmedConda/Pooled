@@ -1811,6 +1811,15 @@ div.rd-f{margin-top:12px;padding:14px;border-radius:var(--r);background:var(--sh
 .cp-lines{margin:4px 0 12px;padding-inline-start:18px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}.cp-lines li{margin:0 0 10px}.cp-lines .btn{margin-inline-start:6px}
 .cp-sheet u{position:absolute;border:2px dashed #1d4ed8;border-radius:3px}
 .cp-stage{display:block}
+.cp-pf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;border-top:1px solid var(--rule);padding:8px 16px}.cp-pf .pv-hint{border:0;padding:0}
+.cp-cut{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cp-cut p{margin:0;font-size:15px}
+.cutting .cp-stage{direction:inherit;overflow:hidden}.cutting .cp-sheet{margin:12px auto;cursor:crosshair;touch-action:none;user-select:none}.cp-sheet b{position:absolute;border:2px solid #1d4ed8;background:rgba(29,78,216,.12)}
+.cp-graph .cp-stage{direction:inherit;background:var(--paper);touch-action:auto}.cp-reader{max-width:1240px;margin:0 auto;padding:16px}.cp-reader .card{border:0;padding:0;background:none;box-shadow:none}
+.cp-graph :is(.gr-send,.gr-alone,[data-act="example"],[data-act="new"],.gr-new){display:none}
+.cp-gp{max-height:38dvh;overflow:auto;padding:12px 16px;border-top:2px solid var(--ink);font-size:15px}.cp-gp>p{margin:0;max-width:84ch}.cp-gp ul{list-style:none;margin:0;padding:0}.cp-gp .tools{align-items:center;margin-top:12px}.cp-gp .tools p{margin:0}
+.cp-gp li{display:grid;grid-template-columns:minmax(90px,1fr) minmax(150px,1.3fr) minmax(150px,1.3fr) minmax(260px,2.4fr);gap:6px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule-2);overflow-wrap:anywhere}.cp-gp .f{margin:0}.cp-gv p{margin:2px 0}
+.cp-fits{color:var(--ok);font-weight:600}.cp-fits::before{content:"\2713  "}.cp-off{color:var(--acc);font-weight:600}.cp-gs{flex:1 0 100%;margin:0}
+@media(max-width:720px){.cp-gp li{grid-template-columns:1fr 1fr}.cp-gp li>b,.cp-gv{grid-column:1/-1}}
 .cp-sheet{position:relative;margin:16px auto;background:#fff}
 .cp-sheet canvas{display:block;width:100%}
 .cp-sheet i{position:absolute;border:2px solid #c2410c;border-radius:3px;background:rgba(255,196,0,.28)}

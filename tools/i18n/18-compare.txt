@@ -755,7 +755,7 @@ tr: Taranmış sayfadan okundu; gözünüzle kontrol edin.
 ar: قُرئ من صفحة ممسوحة ضوئيًا، لذلك تحقق منه بعينك.
 
 en: The change from {x} to {y}, with a correlation of {r} and n = {n}, gives a mean of {m} and an SD of {s}.
-tr: {x} değerinden {y} değerine değişim, {r} korelasyon ve n = {n} ile ortalama {m} ve SD {s} verir.
+tr: {x} değerinden {y} değerine değişim, {r} korelasyon ve n = {n} ile ortalama {m} ve SS {s} verir.
 ar: التغيّر من {x} إلى {y}، مع ارتباط قدره {r} وn = {n}، يعطي متوسطًا قدره {m} وانحرافًا معياريًا قدره {s}.
 
 en: The article prints {x}.
@@ -779,11 +779,11 @@ tr: Standart hatasıyla bir ortalama olarak okundu.
 ar: قُرئت كمتوسط مع خطئه المعياري.
 
 en: Read as a mean with its SD.
-tr: SD'siyle bir ortalama olarak okundu.
+tr: SS'siyle bir ortalama olarak okundu.
 ar: قُرئت كمتوسط مع انحرافه المعياري.
 
 en: With n = {n}, that gives a mean of {m} and an SD of {s}.
-tr: n = {n} ile bu, ortalama {m} ve SD {s} verir.
+tr: n = {n} ile bu, ortalama {m} ve SS {s} verir.
 ar: مع n = {n} يعطي ذلك متوسطًا قدره {m} وانحرافًا معياريًا قدره {s}.
 
 en: The sheet has the change the other way round, the first minus the second.
@@ -791,7 +791,7 @@ tr: Sayfada değişim ters yönde: ilki eksi ikincisi.
 ar: التغيّر في الورقة بالاتجاه المعاكس، الأول ناقص الثاني.
 
 en: A correlation of 0 usually makes the SD of a change too large.
-tr: 0 korelasyon, değişimin SD'sini genellikle olduğundan büyük yapar.
+tr: 0 korelasyon, değişimin SS'sini genellikle olduğundan büyük yapar.
 ar: الارتباط 0 يجعل الانحراف المعياري للتغيّر أكبر من اللازم عادةً.
 
 en: Found after conversion
@@ -841,3 +841,99 @@ ar: من الأرقام نفسها التي أعطت القيمة أعلاه.
 en: Also looked for the article’s own short form: {l}
 tr: Makalenin kendi kısaltması da arandı: {l}
 ar: بُحث أيضًا عن اختصار المقالة نفسها: {l}
+
+en: Read by hand from {f}: {l}.
+tr: {f} üzerinden elle okundu: {l}.
+ar: قُرئ يدويًا من {f}: {l}.
+
+en: This is the change from {a} to {b}.
+tr: Bu, {a} noktasından {b} noktasına değişimdir.
+ar: هذا هو التغيّر من {a} إلى {b}.
+
+en: Correlation used for the SD of the change: {r}.
+tr: Değişimin SS'si için kullanılan korelasyon: {r}.
+ar: الارتباط المستخدم للانحراف المعياري للتغيّر: {r}.
+
+en: Fits the graph
+tr: Grafiğe uyuyor
+ar: يوافق الرسم
+
+en: Differs from the graph
+tr: Grafikten farklı
+ar: يختلف عن الرسم
+
+en: Fits a graph: {n}.
+tr: Bir grafiğe uyan: {n}.
+ar: يوافق رسمًا: {n}.
+
+en: Read this graph
+tr: Bu grafiği oku
+ar: اقرأ هذا الرسم
+
+en: mean {v}, give or take {e}
+tr: ortalama {v}, yaklaşık ± {e}
+ar: المتوسط {v}، بهامش {e} تقريبًا
+
+en: SD {v}, give or take {e}
+tr: SS {v}, yaklaşık ± {e}
+ar: الانحراف المعياري {v}، بهامش {e} تقريبًا
+
+en: Drag a box around the graph, with the numbers of its axis inside.
+tr: Grafiğin çevresine, eksenindeki sayılar da içinde kalacak şekilde bir kutu çizin.
+ar: اسحب مربعًا حول الرسم، بحيث تكون أرقام محوره داخله.
+
+en: Open this part in Graph Reader
+tr: Bu bölümü Grafik Okuyucu’da aç
+ar: افتح هذا الجزء في قارئ الرسوم
+
+en: Use the whole page
+tr: Sayfanın tamamını kullan
+ar: استخدم الصفحة كاملة
+
+en: Use a saved figure or a screenshot
+tr: Kayıtlı bir şekil ya da ekran görüntüsü kullan
+ar: استخدم شكلًا محفوظًا أو لقطة شاشة
+
+en: For each group, click its point before treatment and its point after treatment, with the end of the error bar. If your sheet has one value and not a change, click only that point. Then Pooled compares them with your sheet here.
+tr: Her grup için tedaviden önceki ve sonraki noktasına, hata çubuğunun ucuyla birlikte tıklayın. Sayfanızda değişim değil tek bir değer varsa yalnızca o noktaya tıklayın. Pooled sonra bunları burada sayfanızla karşılaştırır.
+ar: لكل مجموعة، انقر نقطتها قبل العلاج ونقطتها بعده، مع طرف شريط الخطأ. إن كانت في ورقتك قيمة واحدة لا تغيّر، فانقر تلك النقطة فقط. ثم يقارنها Pooled بورقتك هنا.
+
+en: Type n in the table above. Pooled needs it to work out the SD.
+tr: Yukarıdaki tabloya n yazın. Pooled SS'yi hesaplamak için ona ihtiyaç duyar.
+ar: اكتب n في الجدول أعلاه. يحتاجه Pooled لحساب الانحراف المعياري.
+
+en: The error bars are not known, so only the means can be compared.
+tr: Hata çubuklarının ne olduğu bilinmiyor, bu yüzden yalnızca ortalamalar karşılaştırılabilir.
+ar: معنى أشرطة الخطأ غير معروف، لذلك لا يمكن مقارنة سوى المتوسطات.
+
+en: Before
+tr: Önce
+ar: قبل
+
+en: After
+tr: Sonra
+ar: بعد
+
+en: None: my sheet has one value
+tr: Yok: sayfamda tek bir değer var
+ar: لا شيء: في ورقتي قيمة واحدة
+
+en: Not in this graph
+tr: Bu grafikte yok
+ar: ليس في هذا الرسم
+
+en: Use this in the check
+tr: Bunu kontrolde kullan
+ar: استخدم هذا في التحقق
+
+en: ± is how far off a reading by hand can be.
+tr: ±, elle okumanın ne kadar şaşabileceğidir.
+ar: الرمز ± هو مقدار ما قد تخطئ به القراءة اليدوية.
+
+en: Mean: sheet {s}, graph {g}
+tr: Ortalama: sayfa {s}, grafik {g}
+ar: المتوسط: الورقة {s}، الرسم {g}
+
+en: SD: sheet {s}, graph {g}
+tr: SS: sayfa {s}, grafik {g}
+ar: الانحراف المعياري: الورقة {s}، الرسم {g}

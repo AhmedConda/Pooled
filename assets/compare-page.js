@@ -18,7 +18,7 @@ const NO_ROOM = 'This browser has no room to keep the comparison. Finish it befo
 // save(name, data, type): download a file. at: the address of the extraction table. lang(): the language of the page. table(): { read(), replace(p) }, the extraction table. projects(): { list(), table(id) } when signed in, else null. analyses(): { list(), sheet(id) }, the same for saved analyses.
 // account: { signIn(i), when(date) }, or none where there are no accounts. signIn opens the sign-in window; after it, app.js starts this page again for the
 // account and calls choose(i) for the side being filled. Without i, it is for opening the agreed table.
-export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, at: home = 'data', lang = () => document.documentElement.lang }) {
+export function initCompare({ host, t, toast, go, save, store, table, projects, analyses = async () => null, account = null, graph = null, at: home = 'data', lang = () => document.documentElement.lang }) {
   const T = (s, v) => esc(t(s, v)), B = s => `<bdi${/\p{L}/u.test(s) ? '' : ' dir="ltr"'}>${esc(s)}</bdi>`, $ = s => host.querySelector(s);
   const keyOf = (x, y) => JSON.stringify([x.name, y.name]);
   let st = fresh(), errors = ['', ''], pick = [null, null], see = [null, null], shown = STEP, asking = false, all = false, r = null, jobs = [], cur = null, seen = [null, null], fold = [null, null], room = true, view = 'all', rows = ROWS, sel = null, note = '';
@@ -73,7 +73,7 @@ export function initCompare({ host, t, toast, go, save, store, table, projects, 
     const s = st.sides[i], side = 'AB'[i]; if (!s || !some(s)) return []; if (s.table) { const g = rowsOf(s); return g.rows.map(r => ({ side, sheet: '', study: r[0], cells: r.slice(1).map((v, k) => ({ name: g.cols[k + 1].filter(Boolean).join(' · '), v: v || '' })) })); }
     const l = chosen(s); return l.flatMap(x => { const L = layout(x), cols = L.cols.filter(c => c.id !== L.who && c.id !== L.year); return L.items.map(r => ({ side, sheet: l.length > 1 ? x.name : '', study: r.study, cells: cols.map(c => ({ name: colName(c), v: r.cells[c.id] || '' })) })); });
   };
-  const articles = initArticles({ host, t, T, B, save, today, names: { all: () => (st.names ??= {}), keep }, draw: to => draw(to), rows: () => { const l = [...checked(0), ...checked(1)]; return st.sides.every(Boolean) ? l : l.map(r => ({ ...r, side: '' })); } });
+  const articles = initArticles({ host, t, T, B, save, today, graph, names: { all: () => (st.names ??= {}), keep }, draw: to => draw(to), rows: () => { const l = [...checked(0), ...checked(1)]; return st.sides.every(Boolean) ? l : l.map(r => ({ ...r, side: '' })); } });
   // A Pooled table can hold only the names of the studies, before anyone has typed a result.
   const bareNote = s => (s.table && !sizeOf(s.table).numbers ? `<p class="cv-note warn">${T('This table has no results yet, only its studies. Add results to it, or choose another table.')} <a href="#${home}">${T('Open My Data')}</a></p>` : '');
   // Two sheets are shown as one table further down, so there each one is folded away.

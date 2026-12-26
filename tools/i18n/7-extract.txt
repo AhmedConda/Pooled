@@ -401,3 +401,28 @@ en: File deleted, with its outcomes. Undo brings it back.
 tr: Dosya, sonlanımlarıyla birlikte silindi. Geri al ile geri getirebilirsiniz.
 ar: حُذف الملف مع نتائجه. يمكنك استعادته بالتراجع.
 
+
+# Results from Graph Reader, listed under their study
+en: Delete this study
+tr: Bu çalışmayı sil
+ar: حذف هذه الدراسة
+
+en: Study deleted, with its outcomes. Undo brings it back.
+tr: Çalışma, sonlanımlarıyla birlikte silindi. Geri al ile geri getirebilirsiniz.
+ar: حُذفت الدراسة مع نتائجها. يمكنك استعادتها بالتراجع.
+
+en: This shows {study} only. In all, {n} studies have this outcome, and Analyze puts together those that compare the same groups.
+tr: Burada yalnızca {study} gösteriliyor. Bu sonlanım toplam {n} çalışmada var; Analiz, aynı grupları karşılaştıranları birleştirir.
+ar: يظهر هنا {study} فقط. عدد الدراسات التي فيها هذه النتيجة: {n}، ويجمع زر التحليل منها ما يقارن المجموعات نفسها.
+
+en: Show all {n} studies
+tr: {n} çalışmanın tümünü göster
+ar: إظهار كل الدراسات ({n})
+
+en: All {n} studies with this outcome are shown.
+tr: Bu sonlanımı içeren {n} çalışmanın tümü gösteriliyor.
+ar: تظهر كل الدراسات التي فيها هذه النتيجة ({n}).
+
+en: Show only {study}
+tr: Yalnızca {study} çalışmasını göster
+ar: إظهار {study} فقط

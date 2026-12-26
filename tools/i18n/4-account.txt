@@ -473,9 +473,9 @@ en: Deleting your data
 tr: Verilerinizi silmek
 ar: حذف بياناتك
 
-en: Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account, everything saved in it and its data in the browser you use are removed at once and cannot be recovered. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.
-tr: Kayıtlı herhangi bir analizi Analizlerim’den, kayıtlı herhangi bir projeyi Verilerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız, içine kaydedilen her şey ve hesabın kullandığınız tarayıcıdaki verileri bir anda kaldırılır ve geri getirilemez. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Verilerim’i yeniden açtığınızda kaldırılırlar.
-ar: احذف أي تحليل محفوظ من تحليلاتي وأي مشروع محفوظ من بياناتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه وبياناته في المتصفح الذي تستخدمه دفعة واحدة ولا يمكن استعادتها. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك بياناتي مجددًا، بعد يوم أو أكثر من حفظها.
+en: Delete any saved analysis from My analyses and any saved project from My Data, or delete your whole account under Profile: your account, everything saved in it and its data in the browser you use are removed at once. You cannot undo this. The pictures of a deleted project are removed a few seconds later. If you close the page before that, they are removed when you open My Data again, a day or more after they were saved.
+tr: Kayıtlı herhangi bir analizi Analizlerim’den, kayıtlı herhangi bir projeyi Verilerim’den silebilir ya da hesabınızın tamamını Profil’den silebilirsiniz: hesabınız, içine kaydedilen her şey ve hesabın kullandığınız tarayıcıdaki verileri bir anda kaldırılır. Bu işlem geri alınamaz. Silinen bir projenin resimleri birkaç saniye sonra kaldırılır. Sayfayı bundan önce kapatırsanız, kaydedilmelerinin üzerinden en az bir gün geçtikten sonra Verilerim’i yeniden açtığınızda kaldırılırlar.
+ar: احذف أي تحليل محفوظ من تحليلاتي وأي مشروع محفوظ من بياناتي، أو احذف حسابك بالكامل من الملف الشخصي: يُزال حسابك وكل ما حُفظ فيه وبياناته في المتصفح الذي تستخدمه دفعة واحدة. ولا يمكن التراجع عن ذلك. أما صور المشروع المحذوف فتُزال بعد ثوانٍ قليلة. وإذا أغلقت الصفحة قبل ذلك، فتُزال عند فتحك بياناتي مجددًا، بعد يوم أو أكثر من حفظها.
 
 en: Questions
 tr: Sorular
@@ -485,9 +485,13 @@ en: Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, or 
 tr: <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a> adresine yazın ya da <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> herkesin okuyabileceği bir konu (issue) açın.
 ar: راسلنا على <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>، أو افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">صفحة Pooled على GitHub</a>، ويمكن للجميع قراءته.
 
-en: Last updated 24 December 2026.
-tr: Son güncelleme: 24 Aralık 2026.
-ar: آخر تحديث: 24 ديسمبر 2026.
+en: Every night we make a locked copy of the accounts and everything saved in them, in case the database is ever lost. What you delete stays in those copies for up to 30 days, then it is gone from them too. GitHub stores the copies and cannot open them.
+tr: Veritabanının kaybolması ihtimaline karşı her gece hesapların ve içlerine kaydedilen her şeyin kilitli bir kopyasını alırız. Sildikleriniz bu kopyalarda en fazla 30 gün daha kalır, sonra oradan da silinir. Kopyaları GitHub saklar, ancak açamaz.
+ar: نأخذ كل ليلة نسخة مقفلة من الحسابات وكل ما حُفظ فيها، تحسّبًا لفقدان قاعدة البيانات. ويبقى ما تحذفه في هذه النسخ مدة تصل إلى 30 يومًا، ثم يزول منها أيضًا. يخزّن GitHub هذه النسخ ولا يستطيع فتحها.
+
+en: Last updated 26 December 2026.
+tr: Son güncelleme: 26 Aralık 2026.
+ar: آخر تحديث: 26 ديسمبر 2026.
 
 en: Profile
 tr: Profil

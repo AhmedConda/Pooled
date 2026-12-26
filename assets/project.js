@@ -61,7 +61,7 @@ export function checkDoc(d) {
 const COLS = 'id,title,studies,outcomes,figures,files,version,created_at,updated_at';
 export function cloud(sb, uid) {
   const rows = () => sb.from('projects'), bucket = () => sb.storage.from(BUCKET), path = f => `${uid}/${f}`;
-  const fail = e => { const c = String(e.code || ''); throw stop(c === 'P0001' ? 'quota' : c === '23514' ? 'size' : c === 'PGRST205' || c === '42P01' ? 'missing' : 'other', e); };
+  const fail = e => { const c = String(e.code || ''); throw stop(c === 'P0001' ? (/account room/.test(e.message) ? 'full' : 'quota') : c === '23514' ? 'size' : c === 'PGRST205' || c === '42P01' ? 'missing' : 'other', e); };
   const get = async q => { const { data, error } = await q; if (error) fail(error); return data; };
   const status = e => String(e?.statusCode ?? e?.status ?? '');
   const stored = async () => { const out = []; for (let i = 0; ; i += 100) { const { data, error } = await bucket().list(uid, { limit: 100, offset: i }); if (error) throw stop(/not found/i.test(error.message) ? 'missing' : 'other', error); out.push(...data); if (data.length < 100) return out; } };

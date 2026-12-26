@@ -98,6 +98,20 @@ await step('who sees a saved analysis, and how many fit', async () => {
   await db.query("update public.profiles set plan = 'pro' where id = $1", [B]); check('Pro holds more', await save(B), 1); await many(page[1] - page[0] - 1); check('as many as the page says', (await save(B)).error, 'P0001');
   check('saves of one person wait for each other', /pg_advisory_xact_lock/.test((await db.query("select prosrc from pg_proc where proname = 'analyses_quota'")).rows[0].prosrc), true);
 });
+await step('25 MB for each person', async () => {
+  await db.exec('delete from public.analyses; delete from public.projects'); await db.query("update public.profiles set plan = 'free'");
+  const noise = n => Array.from({ length: n / 8 }, () => Math.random().toString(36).slice(2, 10).padEnd(8, 'x')).join(''), big = { x: noise(4e6) }, used = async who => Number((await db.query('select coalesce(sum(pg_column_size(doc)), 0) n from public.projects where user_id = $1', [who])).rows[0].n);
+  const one = (who, doc) => as(who, "insert into public.analyses (title, type, doc) values ('One', 'binary', $1)", [doc]); let last, n = 0; while (!(last = await add(B, `Big ${n}`, big)).error && n < 50) n++;
+  check('projects stop at 25 MB', [last.error, /account room/.test(last.message), n < 12, await used(B) <= 26214400], ['P0001', true, true, true]);
+  await add(B, 'Small', { v: 1 }); const grow = await as(B, "update public.projects set doc = $1 where title = 'Small'", [big]); check('a small one cannot grow past it', [grow.error, /account room/.test(grow.message)], ['P0001', true]);
+  check('a full account can still make one smaller', await as(B, "update public.projects set doc = '{}' where title = 'Big 0'"), 1); check('and then has room', !!(await add(B, 'Again', big))[0]?.id, true);
+  let m = 0; const half = { x: noise(4.8e5) }; while ((last = await one(B, half)) === 1 && m < 60) m++; check('analyses share the same room', [last.error, /account room/.test(last.message), m < 20], ['P0001', true, true]);
+  check('another person has their own room', await one(A, half), 1); check('and cannot spend that of someone else', [await as(B, "insert into public.analyses (title, type, doc) values ('Tiny', 'binary', '{}')"), (await as(B, "update public.analyses set user_id = $1, doc = $2 where title = 'Tiny'", [A, half])).error ?? 'let through'], [1, 'P0001']);
+  await db.query('delete from public.projects where user_id = $1', [B]); await db.query('delete from public.analyses where user_id = $1', [B]);
+  const lot = await as(B, "insert into public.projects (title, doc) select 'Lot', $1::jsonb from generate_series(1, 20)", [big]); check('nor pass with many in one go', [lot.error, await used(B)], ['P0001', 0]);
+  check('visitors and members cannot call it', (await as(B, 'select public.account_room()')).error, '42501');
+  for (let i = 0; i < 50; i++) await add(B, `P${i}`); await add(A, 'Mine');
+});
 await step('deleting an account', async () => {
   await as(A, 'select public.delete_my_account()'); check('takes the projects with it', (await db.query('select count(*)::int n from public.projects where user_id = $1', [A])).rows[0].n, 0); check('and only those', (await db.query('select count(*)::int n from public.projects')).rows[0].n, 50);
 });

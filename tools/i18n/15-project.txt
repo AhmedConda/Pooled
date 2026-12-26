@@ -145,6 +145,10 @@ en: You have reached the limit of 50 saved projects. Delete some in My Data to s
 tr: 50 kayıtlı proje sınırına ulaştınız. Daha fazlasını kaydetmek için Verilerim’den bazılarını silin.
 ar: بلغت الحد الأقصى وهو 50 مشروعًا محفوظًا. احذف بعضها من بياناتي لتحفظ المزيد.
 
+en: Your account is full: 25 MB for all saved analyses and projects. Delete some to save more.
+tr: Hesabınız dolu: tüm kayıtlı analizler ve projeler için sınır 25 MB. Daha fazlasını kaydetmek için bazılarını silin.
+ar: حسابك ممتلئ: الحد هو 25 ميغابايت لكل التحليلات والمشاريع المحفوظة. احذف بعضها لتحفظ المزيد.
+
 en: Saved projects are not available yet.
 tr: Kayıtlı projeler henüz kullanıma açılmadı.
 ar: المشاريع المحفوظة غير متاحة بعد.

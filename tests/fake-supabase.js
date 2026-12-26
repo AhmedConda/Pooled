@@ -5,7 +5,7 @@ const copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), u
 const jsonb = x => Array.isArray(x) ? x.map(jsonb) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [k, jsonb(x[k])])) : x;
 
 export function fakeServer() {
-  const rows = [], files = new Map(), log = [], s = { rows, files, log, offline: false, dropReply: false, cap: 50, room: 50 * 1024 * 1024, missing: false, stuck: false, refuse: 0 };
+  const rows = [], files = new Map(), log = [], s = { rows, files, log, offline: false, dropReply: false, cap: 50, full: false, room: 50 * 1024 * 1024, missing: false, stuck: false, refuse: 0 };
   s.client = uid => {
     const down = () => s.offline && { data: null, error: { message: 'TypeError: Failed to fetch' } };
     const from = table => {
@@ -18,6 +18,7 @@ export function fakeServer() {
         let hit;
         if (q.op === 'insert') {
           if (rows.some(r => r.id === q.row.id)) return { data: null, error: { code: '23505', message: 'duplicate key' } };
+          if (s.full) return { data: null, error: { code: 'P0001', message: 'account room: 25 MB is the limit for everything saved' } };
           if (rows.filter(r => r.user_id === uid).length >= s.cap) return { data: null, error: { code: 'P0001', message: 'project quota: 50 saved projects is the limit' } };
           const now = new Date().toISOString(), r = { studies: 0, outcomes: 0, figures: 0, files: [], ...copy(q.row), doc: jsonb(copy(q.row.doc)), user_id: uid, version: uuid(), created_at: now, updated_at: now }; r.id ??= uuid(); rows.push(r); hit = [r];
         } else {

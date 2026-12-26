@@ -6,7 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const WHY = {
   size: 'This project is too large to save. The limit is 4 MB, without its pictures.', figures: 'A project can hold up to 100 figures. Remove some in Graph Reader, then save again.',
   picture: 'A picture is too large to save. Use a smaller screenshot of the figure.', room: 'There is no room left for pictures in your account. Delete a project you no longer need, then try again in a minute.',
-  quota: 'You have reached the limit of 50 saved projects. Delete some in My Data to save more.', missing: 'Saved projects are not available yet.',
+  quota: 'You have reached the limit of 50 saved projects. Delete some in My Data to save more.', full: 'Your account is full: 25 MB for all saved analyses and projects. Delete some to save more.', missing: 'Saved projects are not available yet.',
   damaged: 'This project is damaged and cannot be opened.', newer: 'This project was saved by a newer Pooled. Reload the page, then open it again.', gone: 'This project is no longer in your account.', store: 'This browser had no room for the figures, so the project was not opened.',
 };
 const GRACE = 10000;   // how long the pictures of a deleted project wait: longer than Undo is offered (toast in app.js)

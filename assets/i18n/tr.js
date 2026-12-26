@@ -672,6 +672,7 @@ export default {
  "A picture is too large to save. Use a smaller screenshot of the figure.": "Bir resim kaydedilemeyecek kadar büyük. Şeklin daha küçük bir ekran görüntüsünü kullanın.",
  "There is no room left for pictures in your account. Delete a project you no longer need, then try again in a minute.": "Hesabınızda resimler için yer kalmadı. Artık gerekmeyen bir projeyi silin ve bir dakika sonra yeniden deneyin.",
  "You have reached the limit of 50 saved projects. Delete some in My Data to save more.": "50 kayıtlı proje sınırına ulaştınız. Daha fazlasını kaydetmek için Verilerim’den bazılarını silin.",
+ "Your account is full: 25 MB for all saved analyses and projects. Delete some to save more.": "Hesabınız dolu: tüm kayıtlı analizler ve projeler için sınır 25 MB. Daha fazlasını kaydetmek için bazılarını silin.",
  "Saved projects are not available yet.": "Kayıtlı projeler henüz kullanıma açılmadı.",
  "This project is damaged and cannot be opened.": "Bu proje bozulmuş ve açılamıyor.",
  "This project was saved by a newer Pooled. Reload the page, then open it again.": "Bu proje Pooled’un daha yeni bir sürümüyle kaydedilmiş. Sayfayı yenileyip projeyi yeniden açın.",

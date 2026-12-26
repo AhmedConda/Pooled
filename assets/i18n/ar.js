@@ -673,6 +673,7 @@ export default {
  "A picture is too large to save. Use a smaller screenshot of the figure.": "إحدى الصور أكبر من أن تُحفظ. استخدم لقطة شاشة أصغر للشكل.",
  "There is no room left for pictures in your account. Delete a project you no longer need, then try again in a minute.": "لم يبقَ في حسابك متسع للصور. احذف مشروعًا لم تعد تحتاج إليه، ثم حاول مجددًا بعد دقيقة.",
  "You have reached the limit of 50 saved projects. Delete some in My Data to save more.": "بلغت الحد الأقصى وهو 50 مشروعًا محفوظًا. احذف بعضها من بياناتي لتحفظ المزيد.",
+ "Your account is full: 25 MB for all saved analyses and projects. Delete some to save more.": "حسابك ممتلئ: الحد هو 25 ميغابايت لكل التحليلات والمشاريع المحفوظة. احذف بعضها لتحفظ المزيد.",
  "Saved projects are not available yet.": "المشاريع المحفوظة غير متاحة بعد.",
  "This project is damaged and cannot be opened.": "هذا المشروع تالف ولا يمكن فتحه.",
  "This project was saved by a newer Pooled. Reload the page, then open it again.": "حُفظ هذا المشروع بإصدار أحدث من Pooled. أعد تحميل الصفحة ثم افتحه مجددًا.",

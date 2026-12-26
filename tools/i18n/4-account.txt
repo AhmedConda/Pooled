@@ -481,9 +481,9 @@ en: Questions
 tr: Sorular
 ar: أسئلة
 
-en: Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, or open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>, which anyone can read.
-tr: <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a> adresine yazın ya da <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> herkesin okuyabileceği bir konu (issue) açın.
-ar: راسلنا على <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>، أو افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">صفحة Pooled على GitHub</a>، ويمكن للجميع قراءته.
+en: Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, use the <a href="#feedback">Feedback page</a> when you are signed in, or open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>, which anyone can read.
+tr: <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a> adresine yazın, giriş yaptıysanız <a href="#feedback">Geri bildirim sayfasını</a> kullanın ya da <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’ın GitHub sayfasında</a> herkesin okuyabileceği bir konu (issue) açın.
+ar: راسلنا على <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>، أو استخدم <a href="#feedback">صفحة الملاحظات</a> إذا كنت مسجّل الدخول، أو افتح بلاغًا (issue) على <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">صفحة Pooled على GitHub</a>، ويمكن للجميع قراءته.
 
 en: Every night we make a locked copy of the accounts and everything saved in them, in case the database is ever lost. What you delete stays in those copies for up to 30 days, then it is gone from them too. GitHub stores the copies and cannot open them.
 tr: Veritabanının kaybolması ihtimaline karşı her gece hesapların ve içlerine kaydedilen her şeyin kilitli bir kopyasını alırız. Sildikleriniz bu kopyalarda en fazla 30 gün daha kalır, sonra oradan da silinir. Kopyaları GitHub saklar, ancak açamaz.

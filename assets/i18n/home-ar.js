@@ -57,6 +57,7 @@ export default {
  "Median to mean and SD": "من الوسيط إلى المتوسط والانحراف المعياري",
  "Forest plot maker": "رسم مخطط الغابة",
  "Network meta-analysis online": "التحليل التلوي الشبكي عبر الإنترنت",
+ "Feedback": "الملاحظات",
  "Sign out": "تسجيل الخروج",
  "Account": "الحساب",
  "Free plan": "الخطة المجانية",

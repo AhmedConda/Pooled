@@ -793,6 +793,20 @@ dialog.auth::backdrop{background:color-mix(in srgb,#14120f 52%,transparent);back
 .auth-sent b{color:var(--ink);font-weight:600;word-break:break-all}
 .fld input[type=text]{min-height:48px}
 
+/* Feedback */
+.fb{display:grid;gap:24px;max-width:640px}
+.fb[hidden]{display:none}
+.fb .lede{margin:0}
+.fb fieldset{margin:0;padding:0;border:0}
+.fb .cp-pick{align-items:center}
+.fb .cp-pick input{margin:0}
+.fb textarea{min-height:200px;padding:12px 13px;font:16px/1.55 var(--sans);resize:vertical}
+.fb-end{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.fb-end .btn{min-width:120px}
+.fb-end p{flex:1 1 240px;overflow-wrap:anywhere}
+#fb-done:focus{outline:none}
+#fb-done b{overflow-wrap:anywhere;color:var(--ink)}
+
 /* My analyses */
 .lib-in{max-width:880px}
 .lib h1{margin-bottom:28px}

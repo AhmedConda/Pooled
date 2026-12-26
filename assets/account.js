@@ -497,7 +497,7 @@ function drawList() {
 }
 
 // Redraw whichever account page is open after sign-in, sign-out, a plan change or a language switch.
-function refreshPages() { if (location.hash === '#library') renderLibrary(); else if (location.hash === '#profile') renderProfile(); }
+function refreshPages() { if (location.hash === '#library') renderLibrary(); else if (location.hash === '#profile') renderProfile(); else if (location.hash === '#feedback') renderFeedback(); }
 
 // The Profile page: who you are signed in as, your plan, and the account actions.
 export async function renderProfile() {
@@ -542,6 +542,57 @@ function drawAccountBox() {
   // No Pooled password to change for Google-only accounts.
   const pw = box.querySelector('[data-lib="password"]');
   if (pw) pw.hidden = !u.hasPassword;
+}
+
+// ---------------------------------------------------------------- the Feedback page
+// supabase/functions/feedback mails the message to Pooled's mailbox, with the account's address to answer to.
+const FB_MAX = 4000;       // characters; the function has the same number
+let fbOf = null;           // whose message is in the box
+
+export function renderFeedback() {
+  const gate = $('fb-gate'), form = $('fb-form'), u = user || storedUser();
+  if (u && u.id !== fbOf) { fbOf = u.id; form.reset(); $('fb-err').hidden = true; $('fb-done').hidden = true; }   // never the words of another account
+  form.hidden = !u || !$('fb-done').hidden;
+  if (!u) $('fb-done').hidden = true;
+  gate.innerHTML = u ? '' : !accountsOn() ? `<p class="lib-empty">${esc(t('Accounts are not switched on for this copy of Pooled.'))}</p>` : `<div class="lib-gate">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 10h34v24H22l-9 7v-7H7zM15 18h18M15 25h11"/></svg>
+      <h2>${esc(t('Sign in to send feedback'))}</h2>
+      <p>${esc(t('Your message comes from your account, so that we can answer you.'))}</p>
+      <div class="cta"><button class="btn primary" type="button" data-auth="signin">${esc(t('Sign in'))}</button><button class="btn ghost" type="button" data-auth="signup">${esc(t('Create a free account'))}</button></div>
+    </div>`;
+  if (!u) return;
+  const email = `<b dir="ltr">${esc(u.email)}</b>`;
+  $('fb-from').innerHTML = t('Sent from your account, {email}. Our answer goes there.', { email });
+  $('fb-done-p').innerHTML = t('If it needs an answer, we write to {email}.', { email });
+}
+
+async function sendFeedback(e) {
+  e.preventDefault();
+  const go = $('fb-go'), box = $('fb-text'), err = $('fb-err'), message = box.value.trim(), who = fbOf;
+  if (go.disabled) return;
+  const wrong = text => { err.textContent = text; err.hidden = false; };
+  err.hidden = true;
+  if (!message) { wrong(t('Write your message first.')); box.focus(); return; }
+  if (message.length > FB_MAX) { wrong(t('Your message has {n} characters. The most is {max}.', { n: message.length, max: FB_MAX })); box.focus(); return; }
+  go.disabled = true; go.textContent = t('Sending…');
+  try {
+    const { error } = await (await client()).functions.invoke('feedback', { body: { kind: $('fb-form').elements.kind.value, message } });
+    if (error) throw error;
+    if (fbOf !== who) return;
+    $('fb-form').reset(); $('fb-done').hidden = false; renderFeedback(); $('fb-done').focus();
+  } catch (x) {
+    if (fbOf !== who) return;
+    const status = x?.context?.status;   // none when the service could not be reached
+    wrong(status === 429 ? t('That is the most messages for one day. Your text stays here: send it tomorrow, or write to {email}.', { email: 'pooledmeta@gmail.com' })
+      : status === 401 ? t('Your sign-in has ended. Sign in again, then send your message.')
+      : status ? t('Your message could not be sent. Your text stays here: try again later, or write to {email}.', { email: 'pooledmeta@gmail.com' })
+      : t('Could not reach the account service. Check your connection and try again.'));
+  } finally { go.disabled = false; go.textContent = t('Send'); }
+}
+
+function feedbackSetup() {
+  $('fb-form').addEventListener('submit', sendFeedback);
+  $('fb-again').addEventListener('click', () => { $('fb-done').hidden = true; renderFeedback(); $('fb-text').focus(); });
 }
 
 async function openRow(id) {
@@ -652,7 +703,7 @@ async function deleteAccount() {
 function librarySetup() {
   // Enter in the password box means the red button. By itself a browser would take the first one, Keep my account.
   $('del-pass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('del-go').click(); } });
-  for (const sec of document.querySelectorAll('[data-view=library],[data-view=profile],[data-view=data]')) sec.addEventListener('click', e => {
+  for (const sec of document.querySelectorAll('[data-view=library],[data-view=profile],[data-view=feedback],[data-view=data]')) sec.addEventListener('click', e => {
     const au = e.target.closest('[data-auth]');
     if (au) { openAuth(au.dataset.auth); return; }
     const b = e.target.closest('[data-lib]'); if (!b) return;
@@ -679,6 +730,7 @@ export function initAccount(h) {
   menuSetup();
   dialogSetup();
   librarySetup();
+  feedbackSetup();
   const q = new URLSearchParams(location.search);
   const back = q.has('code') || q.has('error_description') || /error_description=/.test(location.hash);
   // Coming back from Google or an email link, or already signed in: start Supabase now.

@@ -1,0 +1,86 @@
+# Pooled translations: the Feedback page (assets/account.js, index.html) and its part of the privacy notice.
+# Each entry: en (exact English key), tr, ar. Keep {placeholders} and HTML tags.
+
+en: Feedback
+tr: Geri bildirim
+ar: الملاحظات
+
+en: Ask a question, or tell us what would make Pooled better for you.
+tr: Bir soru sorun ya da Pooled’ı sizin için neyin daha iyi yapacağını yazın.
+ar: اطرح سؤالًا، أو أخبرنا بما يجعل Pooled أفضل لك.
+
+en: What are you sending?
+tr: Ne gönderiyorsunuz?
+ar: ماذا ترسل؟
+
+en: A question
+tr: Bir soru
+ar: سؤال
+
+en: A suggestion
+tr: Bir öneri
+ar: اقتراح
+
+en: Your message
+tr: Mesajınız
+ar: رسالتك
+
+en: Leave out anything that could identify a patient.
+tr: Bir hastanın kimliğini ortaya çıkarabilecek hiçbir şey yazmayın.
+ar: لا تكتب أي شيء قد يكشف هوية مريض.
+
+en: Send
+tr: Gönder
+ar: إرسال
+
+en: Sending…
+tr: Gönderiliyor…
+ar: جارٍ الإرسال…
+
+en: Sent from your account, {email}. Our answer goes there.
+tr: {email} hesabınızdan gönderilir. Yanıtımız bu adrese gelir.
+ar: تُرسل من حسابك {email}، ويصل ردّنا إلى هذا العنوان.
+
+en: Thank you, your message is sent
+tr: Teşekkürler, mesajınız gönderildi
+ar: شكرًا لك، أُرسلت رسالتك
+
+en: If it needs an answer, we write to {email}.
+tr: Yanıt gerekiyorsa {email} adresine yazarız.
+ar: إذا احتاجت رسالتك إلى رد، فسنكتب إلى {email}.
+
+en: Send another
+tr: Bir mesaj daha gönder
+ar: إرسال رسالة أخرى
+
+en: Sign in to send feedback
+tr: Geri bildirim göndermek için giriş yapın
+ar: سجّل الدخول لإرسال ملاحظاتك
+
+en: Your message comes from your account, so that we can answer you.
+tr: Size yanıt verebilmemiz için mesajınız hesabınızdan gönderilir.
+ar: تُرسل رسالتك من حسابك حتى نتمكن من الرد عليك.
+
+en: Write your message first.
+tr: Önce mesajınızı yazın.
+ar: اكتب رسالتك أولًا.
+
+en: Your message has {n} characters. The most is {max}.
+tr: Mesajınız {n} karakter. En fazla {max} karakter olabilir.
+ar: تحتوي رسالتك على {n} حرفًا، والحد الأقصى {max}.
+
+en: That is the most messages for one day. Your text stays here: send it tomorrow, or write to {email}.
+tr: Bir gün için mesaj sınırına ulaşıldı. Metniniz burada kalır: yarın gönderin ya da {email} adresine yazın.
+ar: بلغت الرسائل الحد الأقصى لليوم. يبقى نصك هنا: أرسله غدًا، أو راسلنا على {email}.
+
+en: Your sign-in has ended. Sign in again, then send your message.
+tr: Oturumunuz sona erdi. Yeniden giriş yapın, sonra mesajınızı gönderin.
+ar: انتهت جلستك. سجّل الدخول مجددًا، ثم أرسل رسالتك.
+
+en: Your message could not be sent. Your text stays here: try again later, or write to {email}.
+tr: Mesajınız gönderilemedi. Metniniz burada kalır: daha sonra yeniden deneyin ya da {email} adresine yazın.
+ar: تعذّر إرسال رسالتك. يبقى نصك هنا: حاول مجددًا لاحقًا، أو راسلنا على {email}.
+
+en: When you send a message from the Feedback page, it goes with your email address to our mailbox at Google (Gmail). Resend, a mail service, carries it there and keeps a copy for 30 days. Our database notes only that you sent one and when, to limit how many can be sent. Deleting your account does not delete messages you have sent; write to us and we will delete them.
+tr: Geri bildirim sayfasından bir mesaj gönderdiğinizde, mesajınız e-posta adresinizle birlikte Google’daki (Gmail) posta kutumuza gider. Onu oraya bir posta hizmeti olan Resend taşır ve bir kopyasını 30 gün saklar. Veritabanımız, gönderilebilecek mesaj sayısını sınırlamak için yalnızca bir mesaj gönderdiğinizi ve zamanını kaydeder. Hesabınızı silmek, gönderdiğiniz mesajları silmez; bize yazın, onları sileriz.
+ar: عندما ترسل رسالة من صفحة الملاحظات، تصل مع عنوان بريدك الإلكتروني إلى صندوق بريدنا لدى Google (Gmail). تنقلها إليه خدمة البريد Resend وتحتفظ بنسخة منها مدة 30 يومًا. ولا تسجّل قاعدة بياناتنا إلا أنك أرسلت رسالة ووقت إرسالها، للحد من عدد الرسائل. حذف حسابك لا يحذف الرسائل التي أرسلتها؛ راسلنا وسنحذفها.

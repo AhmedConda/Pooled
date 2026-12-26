@@ -13,7 +13,7 @@ import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
 import { svgToCanvas, canvasToTIFF, pageColour } from './raster.js';
 import { parseTable, isHeader, namedGroups, plainNumber, unclearComma, sameNames, linkedGroups } from './table.js';
-import { initAccount, saveToAccount, renderLibrary, renderProfile, dataGate, accountsOn, accountKit, storedUser } from './account.js';
+import { initAccount, saveToAccount, renderLibrary, renderProfile, renderFeedback, dataGate, accountsOn, accountKit, storedUser } from './account.js';
 import * as Own from './owner.js';
 
 {
@@ -233,7 +233,7 @@ const cfg = () => ({ ...cur(), plot: st.plot, scn: st.scn });
 const rows = () => st.data[st.scn];
 
 // ---------------------------------------------------------------- router
-const VIEWS = ['home', 'analyze', 'convert', 'data', 'graph', 'compare', 'learn', 'about', 'library', 'profile', 'privacy'];
+const VIEWS = ['home', 'analyze', 'convert', 'data', 'graph', 'compare', 'learn', 'about', 'library', 'profile', 'feedback', 'privacy'];
 const viewTitle = v => v === 'home' ? t('Pooled: meta-analysis in your browser') : `${t({ data: 'My Data', graph: 'Graph Reader', compare: 'Extraction Comparison', library: 'My analyses', profile: 'Profile', privacy: 'Privacy' }[v] || v[0].toUpperCase() + v.slice(1))} · Pooled`;
 // A Learn note has its own address, #learn/funnel, and its own title.
 const noteAt = () => { const [h, id] = location.hash.slice(1).split('/'); return h === 'learn' && id ? document.querySelector(`.doc article[id="${CSS.escape(id)}"]`) : null; };
@@ -261,6 +261,7 @@ function route(e) {
   document.title = pageTitle();
   if (view === 'library') renderLibrary();
   if (view === 'profile') renderProfile();
+  if (view === 'feedback') renderFeedback();
   if (view === 'convert') showConvert(key);
   if (view === 'data') showData();
   if (view === 'graph') showGraph(part);

@@ -57,6 +57,7 @@ export default {
  "Median to mean and SD": "Medyandan ortalama ve SS’ye",
  "Forest plot maker": "Orman grafiği oluşturma",
  "Network meta-analysis online": "Çevrimiçi ağ meta-analizi",
+ "Feedback": "Geri bildirim",
  "Sign out": "Çıkış yap",
  "Account": "Hesap",
  "Free plan": "Ücretsiz plan",

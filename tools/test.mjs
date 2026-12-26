@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const quick = ['article', 'articles', 'checks', 'compare', 'convert', 'convert-page', 'extract', 'graph', 'many-rows', 'own', 'owner', 'pages', 'paper', 'patients', 'pdf', 'projects', 'reader', 'results', 'sheets', 'tour'];
+const quick = ['article', 'articles', 'checks', 'compare', 'convert', 'convert-page', 'extract', 'feedback', 'graph', 'many-rows', 'own', 'owner', 'pages', 'paper', 'patients', 'pdf', 'projects', 'reader', 'results', 'sheets', 'tour'];
 const args = process.argv.slice(2), pages = args.length ? args : quick;
 const minutes = Number(process.env.MINUTES || 10), atOnce = Number(process.env.AT_ONCE || 3), showFails = 10;
 

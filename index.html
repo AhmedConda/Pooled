@@ -110,6 +110,7 @@ translateHome();
         <a class="acct-it" role="menuitem" href="#profile" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Profile</a>
         <a class="acct-it" role="menuitem" href="#data" data-nav="data" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM3 8h14M3 12h14M8 8v8"/></svg>My Data</a>
         <a class="acct-it" role="menuitem" href="#library" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M8 10h5M8 13h5"/></svg>My analyses</a>
+        <a class="acct-it" role="menuitem" href="#feedback" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v10H9l-4 3v-3H3zM6.5 7.5h7M6.5 10.5h4.5"/></svg>Feedback</a>
         <a class="acct-it" role="menuitem" href="#privacy" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/></svg>Privacy</a>
         <button class="acct-it" role="menuitem" type="button" data-act="signout" data-for="in" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6.5L15.5 10 12 13.5M15.5 10H8"/></svg>Sign out</button>
       </div>
@@ -867,6 +868,41 @@ translateHome();
   </div>
 </section>
 
+<!-- ============ FEEDBACK ============ -->
+<section class="view" data-view="feedback" aria-labelledby="fb-h" hidden>
+  <div class="band doc lib">
+    <div class="doc-in lib-in">
+      <p class="kicker">Your account</p>
+      <h1 id="fb-h">Feedback</h1>
+      <div id="fb-gate" data-no-i18n></div>
+      <form id="fb-form" class="fb" novalidate hidden>
+        <p class="lede">Ask a question, or tell us what would make Pooled better for you.</p>
+        <fieldset>
+          <legend class="fld-l">What are you sending?</legend>
+          <label class="cp-pick"><input type="radio" name="kind" value="question" checked><span>A question</span></label>
+          <label class="cp-pick"><input type="radio" name="kind" value="suggestion"><span>A suggestion</span></label>
+        </fieldset>
+        <div class="fld">
+          <label class="fld-l" for="fb-text">Your message</label>
+          <textarea id="fb-text" rows="8" dir="auto" aria-describedby="fb-hint fb-err"></textarea>
+          <p class="fld-hint" id="fb-hint">Leave out anything that could identify a patient.</p>
+        </div>
+        <p class="auth-err" id="fb-err" role="alert" hidden></p>
+        <div class="fb-end">
+          <button class="btn primary" type="submit" id="fb-go">Send</button>
+          <p class="fld-hint" id="fb-from" data-no-i18n></p>
+        </div>
+      </form>
+      <div class="lib-gate" id="fb-done" tabindex="-1" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M16 24.5l6 6 11-12"/></svg>
+        <h2>Thank you, your message is sent</h2>
+        <p id="fb-done-p" data-no-i18n></p>
+        <div class="cta"><button class="btn ghost" type="button" id="fb-again">Send another</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PRIVACY ============ -->
 <section class="view" data-view="privacy" aria-labelledby="priv-h" hidden>
   <div class="band doc">
@@ -882,6 +918,7 @@ translateHome();
       <p>A project holds your extraction table and the pictures of its figures. It never holds the papers, only the page and place of each number. From a figure you read on a page of a paper, only the part around the graph is saved.</p>
       <p>Accounts, saved analyses and projects are held by Supabase, our database provider. The database only lets you read, change or delete your own; nobody else signed in to Pooled can see them.</p>
       <p>If you sign in with Google, Google tells us your email address and name. We do not get your Google password or access to anything else in your Google account.</p>
+      <p>When you send a message from the Feedback page, it goes with your email address to our mailbox at Google (Gmail). Resend, a mail service, carries it there and keeps a copy for 30 days. Our database notes only that you sent one and when, to limit how many can be sent. Deleting your account does not delete messages you have sent; write to us and we will delete them.</p>
 
       <h2>What we do not do</h2>
       <p>No advertising, no tracking or analytics scripts, and we do not sell or share your data. Pooled sets no cookies; your session and preferences are kept in your browser’s local storage.</p>
@@ -894,7 +931,7 @@ translateHome();
       <p>Every night we make a locked copy of the accounts and everything saved in them, in case the database is ever lost. What you delete stays in those copies for up to 30 days, then it is gone from them too. GitHub stores the copies and cannot open them.</p>
 
       <h2>Questions</h2>
-      <p>Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, or open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>, which anyone can read.</p>
+      <p>Write to <a href="mailto:pooledmeta@gmail.com">pooledmeta@gmail.com</a>, use the <a href="#feedback">Feedback page</a> when you are signed in, or open an issue on <a href="https://github.com/pooled-app/pooled-app.github.io/issues" rel="noopener">Pooled’s GitHub page</a>, which anyone can read.</p>
       <p class="fine">Last updated 26 December 2026.</p>
     </div>
   </div>
@@ -905,7 +942,7 @@ translateHome();
   <div class="foot-in">
     <span class="brand small"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4l10 10-10 10L4 14z"/></svg>Pooled</span>
     <p>Statistics by the meta package for R. R in the browser by webR.</p>
-    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data" data-for="in">My Data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#privacy">Privacy</a></nav>
+    <nav aria-label="Footer"><a href="#analyze">Analyze</a><a href="#convert">Convert</a><a href="#data" data-for="in">My Data</a><a href="#graph">Graph Reader</a><a href="#compare">Extraction Comparison</a><a href="#learn">Learn</a><a href="#about">About</a><a href="#feedback" data-for="in">Feedback</a><a href="#privacy">Privacy</a></nav>
     <nav class="foot-guides" id="foot-guides" aria-label="Guides"><a href="hazard-ratio-from-kaplan-meier-curve/">Hazard ratio from a survival curve</a><a href="median-iqr-to-mean-sd/">Median to mean and SD</a><a href="forest-plot-maker/">Forest plot maker</a><a href="network-meta-analysis/">Network meta-analysis online</a></nav>
   </div>
 </footer>

@@ -112,8 +112,9 @@ await step('the Convert tours', async () => {
   W.location.hash = 'data'; await wait(300); $('#tours-data [data-tour="extract"]').click(); await wait(600); W.location.hash = 'learn'; await wait(200); check('leaving the page ends it', [$('.tour').hidden, $('#practice').hidden], [true, true]);
 });
 await step('lists of tours', async () => {
-  const on = [...D.querySelectorAll('.tool-tours [data-tour]')].map(b => b.dataset.tour), short = Object.keys(TOURS).filter(id => !SCENARIOS[id]);
-  check('the home page names every short tour once', on, short); check('Learn links only to tours', [...D.querySelectorAll('.doc [data-tour]')].filter(b => !TOURS[b.dataset.tour]).length, 0);
+  const on = [...D.querySelectorAll('.tool-tours [data-tour]')].map(b => b.dataset.tour).sort(), short = Object.keys(TOURS).filter(id => !SCENARIOS[id]).sort();
+  check('the home page names every short tour once', on, short); check('under the page it opens', [...D.querySelectorAll('.tool-tours .kind-more')].map(p => [p.firstElementChild.textContent, [...new Set([...p.querySelectorAll('[data-tour]')].map(b => TOURS[b.dataset.tour].at || 'analyze'))].join()]), [['On Analyze', 'analyze'], ['On Convert', 'calc'], ['On Graph Reader', 'graph'], ['On Extraction Comparison', 'compare'], ['On My Data', 'data']]);
+  check('Learn links only to tours', [...D.querySelectorAll('.doc [data-tour]')].filter(b => !TOURS[b.dataset.tour]).length, 0);
 });
 frame.remove(); await wait(600); localStorage.clear(); for (const k in kept) localStorage.setItem(k, kept[k]);
 window.pageResult = { pass, fail: fails.length, fails };

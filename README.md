@@ -19,7 +19,7 @@ Meta-analysis in the browser. Pooled runs R's `meta` package (8.5.0, R 4.6 via w
 | `assets/more.js` | The *More analyses* tab: subgroups, meta-regression, trim-and-fill, cumulative meta-analysis, trial sequential analysis, and the Baujat, Galbraith and L’Abbé plots. |
 | `assets/article.js` | The *Interpretation for your article* texts: one short paragraph for each analysis, saying only what the numbers support. |
 | `assets/tour.js` | What runs a guided tour: the card, the highlight, the steps, waiting for R. |
-| `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze, Convert and Graph Reader, with their example data and its source. |
+| `assets/tours.js` | The guided tours themselves: one per data type (home page) and one per tool on Analyze, Convert, Graph Reader, Extraction Comparison and My Data, with their example data and its source. |
 | `assets/practice.js` | The copy of a Convert tool or of Graph Reader that a tour shows, with a store of its own, so a tour never touches your table, figures or papers. |
 | `assets/viewer.js` | The full-size plot viewer (zoom and pan). |
 | `assets/learn.js` | The Learn page contents: numbered notes, *Next* links, and the side index (a *Contents* pill on narrow screens) that follows your reading. |

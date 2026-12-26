@@ -162,8 +162,7 @@ translateHome();
       <p class="kind-more"><span>Advanced analyses</span> <span id="kind-more"></span></p>
       <div class="tool-tours">
         <h3>Short tours of each tool</h3>
-        <p class="kind-more"><span>On Analyze</span> <span id="tours-an" data-no-i18n></span></p>
-        <p class="kind-more"><span>On Convert</span> <span id="tours-cv" data-no-i18n></span></p>
+        <div id="tours-by-page" data-no-i18n></div>
       </div>
     </div>
   </div>
@@ -171,13 +170,14 @@ translateHome();
   <div class="band conv">
     <div class="wrap split">
       <div>
-        <h2>The paper doesn’t give the numbers you need?</h2>
-        <p>Papers often report a median, a hazard ratio or only a figure. Convert turns them into numbers you can pool, and tells you which method it used.</p>
-        <a class="btn ghost" href="#convert">Open Convert</a>
+        <h2>A tool for each step before the analysis</h2>
+        <p>Papers rarely give every number ready to use. These tools get the numbers out, turn them into the form you need and check them. Each one has its own page.</p>
       </div>
       <ul class="conv-list">
-        <li><a href="#graph"><b>Read a graph</b><span>Get means and SDs from a plot, or a hazard ratio from survival curves.</span></a></li>
-        <li><a href="#convert"><b>Turn medians into means</b><span>Also SDs from standard errors, confidence intervals and ranges.</span></a></li>
+        <li><a href="#graph"><b>Graph Reader</b><span>Get means and SDs from a plot, or a hazard ratio from survival curves.</span></a></li>
+        <li><a href="#convert"><b>Convert</b><span>Turn medians into means, and standard errors, confidence intervals or p values into SDs.</span></a></li>
+        <li><a href="#compare"><b>Extraction Comparison</b><span>See every value that differs between two people’s sheets, and check the sheets against the articles.</span></a></li>
+        <li><a href="#data"><b>My Data</b><span>Keep all your studies in one table, with where each number came from. You need a free account.</span></a></li>
       </ul>
     </div>
   </div>
@@ -204,7 +204,7 @@ translateHome();
   <div class="band trust">
     <div class="wrap trust-grid">
       <div><h3>Computed by meta</h3><p>Every final number, plot and export comes from the meta package (Balduzzi, Rücker and Schwarzer), with netmeta for networks and RTSA for trial sequential analysis, running in a real copy of R compiled to WebAssembly. <a href="#about">How it is checked</a></p></div>
-      <div><h3>Private by design</h3><p>R runs on your computer. Nothing you paste is uploaded or stored on a server, unless you choose to save an analysis to your account.</p></div>
+      <div><h3>Private by design</h3><p>R runs on your computer. Nothing you paste or open is uploaded or stored on a server, unless you choose to save it to your account.</p></div>
       <div><h3>Honest about loading</h3><p>Your first results appear at once, as a preview computed in your browser. R and the meta package then load: about 10 seconds on the first visit in our tests with a fast connection, and about 4 seconds after that, because Pooled keeps them on your device. R’s exact numbers then replace the preview.</p></div>
     </div>
   </div>

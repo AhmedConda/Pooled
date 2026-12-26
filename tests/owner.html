@@ -75,6 +75,8 @@ await step('signed out', async () => {
   localStorage.clear(); set('pooled.extract', table('Nobody 2019')); await open('#data'); await until(gate);
   check('My Data is not in the menu or the footer', [$('#acct-menu [href="#data"]').hidden, seen($('.foot a[href="#data"]'))], [true, false]); check('its address asks to sign in, and shows no study', [/Sign in to use My Data/.test(page()), seen($('#data-in')), /Nobody 2019/.test(D.body.textContent)], [true, false, false]);
   check('it says the table here is kept', /already in this browser is kept/.test(page()), true);
+  $('.tool-tours [data-tour="extract"]').click(); await until(() => !$('.tour').hidden && seen($('#practice .ex-list'))); check('the tour from the home page shows its example, and nobody’s study', [W.location.hash, gate(), /Nobody 2019/.test(D.body.textContent)], ['#data', false, false]);
+  $('[data-t="close"]').click(); await until(gate); check('then it asks to sign in again', [$('#practice').hidden, seen($('#data-in'))], [true, false]);
 });
 const colors = [], circle = () => W.getComputedStyle($('#acct-av')).backgroundColor;
 await step('one person after another', async () => {

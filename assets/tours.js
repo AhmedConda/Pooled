@@ -1,7 +1,7 @@
 // Pooled: what each guided tour shows. One tour per kind of data, played from the home page, and a short one per tool, opened
 // by "Show me how" beside that tool. tour.js runs them; every caption here has Turkish and Arabic in tools/i18n/19-tours.txt.
 //
-// A tour: { title, scn, data, sub, cov, more, tab, auto, steps }, or on Convert { title, tool, at, source, steps } (see there)
+// A tour: { title, scn, data, sub, cov, more, tab, auto, steps }, or for a tool outside Analyze { title, tool, at, source, steps } (see CONVERT)
 //   scn: the data type it opens. data: a table from TABLES, else that type's own example. sub, cov: with that column filled in.
 //   more: the analysis open under More analyses. auto: plays by itself.
 // A step: { el, cap, tab, wait, do, open, links, view }
@@ -243,7 +243,7 @@ const CONVERT = {
     ],
   },
   extract: {
-    title: 'My Data', tool: 'table', at: 'data', source: ASTHMA, steps: [
+    title: 'Your extraction table', tool: 'table', at: 'data', source: ASTHMA, steps: [
       { el: part('.ex-list'), wait: part('.ex-list'), do: h => h.part(''), cap: 'Everything you have is in this list. Press an outcome to open its table. All studies and each file show or hide what is under them. Add data puts more in.' },
       { el: part('.ex-wrap'), wait: part('.ex-wrap'), do: h => h.part('table'), cap: 'This is the table of one outcome, with the columns of your sheet. Type in the boxes, drag a study by its dots, and rename or remove a column above its name.' },
       { el: part('.ex-src'), wait: part('.ex-src'), do: h => { h.part('table'); sourceForm(true); }, cap: 'Source keeps where a number came from: the page, the table and the words of the paper. The person who checks your work can find it at once.' },
@@ -288,5 +288,7 @@ export function tourFor(tab, scn, more) {
   if (SCENARIOS[scn].network) return { summary: scn, code: 'export', export: 'export' }[tab] || 'network';
   return { summary: scn, more: more || null, code: 'export' }[tab] ?? (tab === 'more' ? null : tab);
 }
+// The short tours for the home page, under the page each one opens, in the order of the menu.
+export const toursByPage = () => [['On Analyze', Object.keys(TOOLS)], ['On Convert', toolTours('calc')], ['On Graph Reader', toolTours('graph')], ['On Extraction Comparison', toolTours('compare')], ['On My Data', toolTours('data')]];
 // The tours of a tool: calc, data, graph or compare.
 export const toolTours = at => ({ calc: ['calculator'], data: ['extract'], graph: ['graph', 'curves'], compare: ['compare'] }[at] || []);

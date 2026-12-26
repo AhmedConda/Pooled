@@ -655,9 +655,9 @@ en: Every final number, plot and export comes from the meta package (Balduzzi, R
 tr: Her nihai sayı, grafik ve dışa aktarım meta paketinden (Balduzzi, Rücker ve Schwarzer) gelir; ağlar için netmeta, ardışık deneme analizi için RTSA kullanılır ve hepsi WebAssembly’ye derlenmiş gerçek bir R kopyasında çalışır.
 ar: كل رقم ومخطط وملف تصدير نهائي يأتي من حزمة meta (Balduzzi وRücker وSchwarzer)، مع netmeta للشبكات وRTSA لتحليل التجارب المتتابعة، وتعمل جميعها في نسخة حقيقية من R مُترجمة إلى WebAssembly.
 
-en: R runs on your computer. Nothing you paste is uploaded or stored on a server, unless you choose to save an analysis to your account.
-tr: R bilgisayarınızda çalışır. Bir analizi hesabınıza kaydetmeyi seçmediğiniz sürece yapıştırdığınız hiçbir şey bir sunucuya yüklenmez veya orada saklanmaz.
-ar: يعمل R على جهازك. لا يُرفع أي شيء تلصقه إلى خادم ولا يُخزَّن فيه، إلا إذا اخترت حفظ تحليل في حسابك.
+en: R runs on your computer. Nothing you paste or open is uploaded or stored on a server, unless you choose to save it to your account.
+tr: R bilgisayarınızda çalışır. Hesabınıza kaydetmeyi seçmediğiniz sürece yapıştırdığınız veya açtığınız hiçbir şey bir sunucuya yüklenmez veya orada saklanmaz.
+ar: يعمل R على جهازك. لا يُرفع أي شيء تلصقه أو تفتحه إلى خادم ولا يُخزَّن فيه، إلا إذا اخترت حفظه في حسابك.
 
 en: Take the tour
 tr: Tura katıl

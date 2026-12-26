@@ -7,7 +7,7 @@ import { valid as validFigure, empty as emptyFigure, AXIS as FIG_AXIS } from './
 import { initMore } from './more.js';
 import { biasText, netText, netgraphText, leagueText, splitText, looText } from './article.js';
 import { initTour } from './tour.js';
-import { TOURS, TABLES, tourFor, toolTours } from './tours.js';
+import { TOURS, TABLES, tourFor, toolTours, toursByPage } from './tours.js';
 import { initPractice } from './practice.js';
 import { initViewer } from './viewer.js';
 import { initLearn, TRY } from './learn.js';
@@ -528,8 +528,7 @@ function renderKinds() {
     return `<li>${GLYPH[k]}<a class="kn" href="#analyze" data-example="${k}" data-intent="kind">${esc(name)}</a><span class="kd">${esc(t(S.short))}</span><button type="button" class="kt" data-tour="${k}">${play}<span class="kt-l">${esc(t('Take the tour'))}</span><span class="kt-s">${esc(t('Tour'))}</span><span class="kt-n">: ${esc(name)}</span></button>${ICON.arrow}</li>`;
   }).join('');
   $('kind-more').innerHTML = ADVANCED.map(([, title, , art]) => `<a href="#learn/${art}">${esc(t(title))}</a>`).join(' ');
-  const list = conv => Object.entries(TOURS).filter(([id, T]) => !SCENARIOS[id] && Boolean(T.tool) === conv).map(([id, T]) => `<button class="linkish" type="button" data-tour="${id}">${esc(t(T.title))}</button>`).join(' ');
-  $('tours-an').innerHTML = list(false); $('tours-cv').innerHTML = list(true);
+  $('tours-by-page').innerHTML = toursByPage().map(([on, ids]) => `<p class="kind-more"><span>${esc(t(on))}</span> <span>${ids.map(id => `<button class="linkish" type="button" data-tour="${id}">${esc(t(TOURS[id].title))}</button>`).join(' ')}</span></p>`).join('');
 }
 function highlightR(code) {
   return code.split('\n').map(line => {
@@ -1734,7 +1733,7 @@ const tour = initTour({
   failed: T => (T.tool ? practice.failed() : engineState().phase === 'error'),
   // T: a tour from tours.js. The plots start from the default look, so a tour never shows what you have switched off.
   openExample: T => {
-    if (T.tool) { if (toolAt() !== T.at) location.hash = TOOL_AT[T.at]; toursLine().after($('practice')); practice.open(T.tool); return; }
+    if (T.tool) { if (toolAt() !== T.at) location.hash = TOOL_AT[T.at]; (T.at === 'data' && signedOut() ? $('data-gate') : toursLine()).after($('practice')); practice.open(T.tool); return; }
     const k = T.scn, own = ['scn', 'tab', 'plot', 'figure', 'cloud', 'auto', 'customOpen', 'looCustomOpen', 'moreCustomOpen'];
     tourSaved = { ...Object.fromEntries(own.map(x => [x, st[x]])), k, data: st.data[k], model: st.model[k], pick: more.picked() };
     if (st.cloud?.[k]) { st.cloud = { ...st.cloud }; delete st.cloud[k]; }   // "Save changes" must not put the example over your saved analysis

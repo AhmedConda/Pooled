@@ -427,3 +427,19 @@ ar: في صفحة التحليل
 en: On Convert
 tr: Dönüştür sayfasında
 ar: في صفحة التحويل
+
+en: On Graph Reader
+tr: Grafik Okuyucu’da
+ar: في قارئ الرسوم
+
+en: On Extraction Comparison
+tr: Veri Çıkarma Karşılaştırması’nda
+ar: في مقارنة استخراج البيانات
+
+en: On My Data
+tr: Verilerim’de
+ar: في بياناتي
+
+en: Your extraction table
+tr: Veri çıkarma tablonuz
+ar: جدول استخراج بياناتك

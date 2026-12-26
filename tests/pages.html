@@ -136,7 +136,7 @@ await step('a tour', async () => {
   await open('#graph'); await until(() => $('.gr-start')); $('#tours-graph [data-tour="graph"]').click(); await until(() => !$('.tour').hidden && $('#practice .gr-steps'));
   check('plays on this page', [W.location.hash, $('[data-view=graph]').contains($('#practice')), $('#gr-host .gr-start').getClientRects().length], ['#graph', true, 0]);
   $('[data-t="close"]').click(); await wait(200); check('and gives your tool back', [$('#practice').hidden, $('#gr-host .gr-start').getClientRects().length], [true, 1]);
-  $('#tours-cv [data-tour="calculator"]').click(); await until(() => $('#practice [data-part="calc"]')); check('the next one is on its own page', [W.location.hash, $('[data-view=convert]').contains($('#practice'))], ['#convert', true]);
+  $('#tours-by-page [data-tour="calculator"]').click(); await until(() => $('#practice [data-part="calc"]')); check('the next one is on its own page', [W.location.hash, $('[data-view=convert]').contains($('#practice'))], ['#convert', true]);
 });
 await step('the menu', async () => {
   const bad = [];

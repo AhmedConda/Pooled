@@ -687,33 +687,29 @@ en: Pooled: meta-analysis in your browser
 tr: Pooled: tarayıcınızda meta-analiz
 ar: Pooled: التحليل التلوي في متصفحك
 
-en: The paper doesn’t give the numbers you need?
-tr: Makale ihtiyacınız olan sayıları vermiyor mu?
-ar: البحث لا يذكر الأرقام التي تحتاجها؟
+en: A tool for each step before the analysis
+tr: Analizden önceki her adım için bir araç
+ar: أداة لكل خطوة قبل التحليل
 
-en: Papers often report a median, a hazard ratio or only a figure. Convert turns them into numbers you can pool, and tells you which method it used.
-tr: Makaleler çoğu zaman bir medyan, bir hazard oranı ya da yalnızca bir grafik verir. Dönüştür sayfası bunları havuzlayabileceğiniz sayılara çevirir ve hangi yöntemi kullandığını söyler.
-ar: كثيرًا ما تذكر الأبحاث وسيطًا أو نسبة مخاطر أو شكلًا فقط. تحوّلها صفحة التحويل إلى أرقام يمكنك تجميعها، وتخبرك بالطريقة المستخدمة.
-
-en: Open Convert
-tr: Dönüştür sayfasını aç
-ar: افتح صفحة التحويل
-
-en: Read a graph
-tr: Bir grafiği okuyun
-ar: اقرأ رسمًا بيانيًا
+en: Papers rarely give every number ready to use. These tools get the numbers out, turn them into the form you need and check them. Each one has its own page.
+tr: Makaleler her sayıyı kullanıma hazır vermez. Bu araçlar sayıları çıkarır, ihtiyacınız olan biçime çevirir ve kontrol eder. Her birinin kendi sayfası vardır.
+ar: نادرًا ما تعطي الأبحاث كل الأرقام جاهزة للاستخدام. تستخرج هذه الأدوات الأرقام، وتحوّلها إلى الصيغة التي تحتاجها، وتتحقق منها. ولكل أداة صفحتها الخاصة.
 
 en: Get means and SDs from a plot, or a hazard ratio from survival curves.
 tr: Grafikten ortalama ve SD, sağkalım eğrilerinden hazard oranı elde edin.
 ar: احصل على المتوسطات والانحرافات المعيارية من الرسم، أو على نسبة المخاطر من منحنيات البقاء.
 
-en: Turn medians into means
-tr: Medyanları ortalamaya çevirin
-ar: حوّل الوسيط إلى متوسط
+en: Turn medians into means, and standard errors, confidence intervals or p values into SDs.
+tr: Medyanları ortalamaya; standart hataları, güven aralıklarını veya p değerlerini SD’ye çevirin.
+ar: حوّل الوسيط إلى متوسط، والخطأ المعياري أو فترة الثقة أو قيمة p إلى انحراف معياري.
 
-en: Also SDs from standard errors, confidence intervals and ranges.
-tr: Standart hata, güven aralığı ve aralıktan SD de hesaplanır.
-ar: وكذلك الانحراف المعياري من الخطأ المعياري وفترات الثقة والمدى.
+en: See every value that differs between two people’s sheets, and check the sheets against the articles.
+tr: İki kişinin tabloları arasında farklı olan her değeri görün ve tabloları makalelerle karşılaştırın.
+ar: اطّلع على كل قيمة تختلف بين جدولَي شخصين، وتحقق من الجدولين بمقارنتهما بالمقالات.
+
+en: Keep all your studies in one table, with where each number came from. You need a free account.
+tr: Tüm çalışmalarınızı, her sayının nereden geldiğiyle birlikte tek bir tabloda tutun. Ücretsiz bir hesap gerekir.
+ar: احتفظ بكل دراساتك في جدول واحد مع مصدر كل رقم. تحتاج إلى حساب مجاني.
 
 en: Data
 tr: Veriler

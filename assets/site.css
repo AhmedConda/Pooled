@@ -774,6 +774,7 @@ dialog.auth::backdrop{background:color-mix(in srgb,#14120f 52%,transparent);back
 .fld-hint{margin:0;font-size:13px;color:var(--mute)}
 .auth-err{margin:0;padding:10px 12px;border-radius:var(--r);background:var(--acc-soft);color:var(--acc);font-size:14px;line-height:1.45}
 .auth-err .linkish{font-size:14px}
+.dlg .auth-err{color:var(--acc);font-size:14px}
 .auth-go{width:100%;min-height:50px;font-size:16px;margin-top:4px}
 .auth-go.busy{cursor:progress}
 .auth-links{display:flex;justify-content:center;gap:16px;min-height:24px}
@@ -834,6 +835,7 @@ dialog.auth::backdrop{background:color-mix(in srgb,#14120f 52%,transparent);back
 .lib-account dt{color:var(--mute);font-size:14px}
 .lib-account dd{margin:0;font-size:15px;overflow-wrap:anywhere}
 .lib-acc-acts{display:flex;flex-wrap:wrap;gap:8px}
+.lib-acc-acts+.fld-hint{margin-top:10px}
 @media(max-width:640px){
   .lib-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"open acts" "date acts"}
   .lib-open{grid-area:open;padding:14px 0 2px}

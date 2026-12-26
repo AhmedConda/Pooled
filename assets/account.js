@@ -23,6 +23,7 @@ let plan = 'free';
 let list = null;           // last loaded analyses (without their documents)
 let pending = null;        // what to do once the person has signed in
 let mode = 'signin';       // auth dialog: signin | signup | forgot | newpass | sent
+let askOld = false;       // the new password is a change made from the profile, so the current one is asked for too
 let sentTo = '', sentFor = 'signup';   // the address the last link went to, and what for: signup | forgot
 
 // ---------------------------------------------------------------- the Supabase client, loaded only when needed
@@ -107,6 +108,7 @@ function explain(err) {
   if (code === 'email_address_invalid' || code === 'validation_failed') return t('Enter a valid email address.');
   if (code === 'email_address_not_authorized') return t(GOOGLE_SIGN_IN ? 'Pooled cannot send mail to this address at the moment. Continue with Google instead.' : 'Pooled cannot send mail to this address at the moment. Try again later.');
   if (code === 'signup_disabled') return t('New accounts are paused at the moment.');
+  if (/account room/.test(msg)) return t('Your account is full: 25 MB for all saved analyses and projects. Delete some to save more.');
   if (code === 'P0001' || /quota/.test(msg)) return t('You have reached the limit of saved analyses for your plan. Delete some in My analyses to save more.');
   return t('Something went wrong: {msg}', { msg: msg.slice(0, 160) || code || '?' });
 }
@@ -169,6 +171,15 @@ function menuSetup() {
   btn.addEventListener('pointerenter', () => client().catch(() => {}), { once: true });
 }
 
+async function signOutEverywhere() {
+  try {
+    const { error } = await (await client()).auth.signOut({ scope: 'global' });
+    if (error) throw error;
+  } catch (err) { host.toast(explain(err)); return; }   // the other devices are still signed in, so do not say otherwise
+  await signOut();
+  host.toast(t('Signed out on all devices'));
+}
+
 async function signOut() {
   try { const c = await client(); await c.auth.signOut({ scope: 'local' }); } catch { /* signed out on this device anyway */ }
   try { localStorage.removeItem(STORE); } catch { /* fine */ }
@@ -211,8 +222,9 @@ function setMode(m) {
   $('auth-google').hidden = !(GOOGLE_SIGN_IN && tabs);
   $('auth-or').hidden = !(GOOGLE_SIGN_IN && tabs);
   $('auth-f-email').hidden = m === 'newpass';
+  $('auth-f-old').hidden = !(m === 'newpass' && askOld);
   $('auth-f-pass').hidden = m === 'forgot';
-  $('auth-forgot').hidden = m !== 'signin';
+  $('auth-forgot').hidden = !(m === 'signin' || (m === 'newpass' && askOld));
   $('auth-back').hidden = !(m === 'forgot');
   const pw = $('auth-pass');
   pw.autocomplete = m === 'signin' ? 'current-password' : 'new-password';
@@ -220,11 +232,12 @@ function setMode(m) {
   $('auth-pass-hint').hidden = !(m === 'signup' || m === 'newpass');
   $('auth-pass-hint').textContent = t('At least {n} characters.', { n: MIN_PW });
   $('auth-legal').hidden = m !== 'signup';
-  requestAnimationFrame(() => (m === 'newpass' ? pw : $('auth-email')).focus());
+  requestAnimationFrame(() => (m !== 'newpass' ? $('auth-email') : askOld ? $('auth-old') : pw).focus());
 }
 
-export function openAuth(m = 'signin', why = '') {
+export function openAuth(m = 'signin', why = '', old = false) {
   if (!accountsOn()) return;
+  askOld = old; $('auth-old').value = '';
   client().catch(() => {});
   const d = $('dlg-auth');
   $('auth-why').textContent = why;
@@ -254,13 +267,20 @@ function fail(err) {
   }
 }
 
+// Whoever is at the keyboard knows the password. It also starts a new session, which the database wants before it deletes an account.
+async function prove(password) {
+  const { error } = await (await client()).auth.signInWithPassword({ email: user.email, password });
+  if (error) throw error.code === 'invalid_credentials' ? t('That is not your current password.') : error;
+}
+
 async function submit(e) {
   e.preventDefault();
-  const email = $('auth-email').value.trim(), pass = $('auth-pass').value;
+  const email = $('auth-email').value.trim(), pass = $('auth-pass').value, old = $('auth-old').value;
   $('auth-err').hidden = true;
   if (mode !== 'newpass' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fail(t('Enter a valid email address.')); $('auth-email').focus(); return; }
   if ((mode === 'signin') && !pass) { fail(t('Enter your password.')); $('auth-pass').focus(); return; }
   if ((mode === 'signup' || mode === 'newpass') && pass.length < MIN_PW) { fail(t('Choose a password of at least {n} characters.', { n: MIN_PW })); $('auth-pass').focus(); return; }
+  if (mode === 'newpass' && askOld && !old) { fail(t('Enter your current password.')); $('auth-old').focus(); return; }
   busy(true);
   try {
     const c = await client();
@@ -276,7 +296,8 @@ async function submit(e) {
       if (error) throw error;
       sentTo = email; sentFor = 'forgot'; setMode('sent');
     } else if (mode === 'newpass') {
-      const { error } = await c.auth.updateUser({ password: pass });
+      if (askOld) await prove(old);
+      const { error } = await c.auth.updateUser(askOld ? { password: pass, current_password: old } : { password: pass });
       if (error) throw error;
       closeAuth();
       host.toast(t('Your new password is saved.'));
@@ -577,12 +598,42 @@ async function deleteRow(id) {
   } catch (err) { host.toast(explain(err)); }
 }
 
+// Did this session start in the last minutes? The database's clock decides; delete_my_account asks the same.
+async function signedInLately() {
+  const { data, error } = await (await client()).rpc('signed_in_lately');
+  if (error) throw error;
+  return data === true;
+}
+const DELETING = 'pooled.deleting';   // in this tab only: the account that went to Google to be deleted
+
+// One window: what is lost and, unless the person signed in just now, their password or Google. False if they keep the account or are on their way to Google.
+async function confirmDelete() {
+  const d = $('dlg-del'), pw = $('del-pass'), err = $('del-err');
+  for (let msg = ''; ;) {
+    const lately = await signedInLately(), viaGoogle = !lately && !user.hasPassword;
+    $('del-n').textContent = t('This permanently deletes your account and every analysis and project saved in it, and its data in this browser. It cannot be undone.');
+    $('del-f-pass').hidden = lately || viaGoogle; pw.value = '';
+    $('del-google').hidden = !viaGoogle;
+    $('del-go').textContent = viaGoogle ? t('Continue with Google') : t('Delete account');
+    err.textContent = msg; err.hidden = !msg;
+    d.returnValue = ''; d.showModal(); if (!$('del-f-pass').hidden) pw.focus();
+    await new Promise(res => d.addEventListener('close', res, { once: true }));
+    const pass = pw.value; pw.value = '';
+    if (d.returnValue !== 'ok') return false;
+    if (viaGoogle) {
+      sessionStorage.setItem(DELETING, user.id);
+      const { error } = await (await client()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${base()}#profile`, queryParams: { login_hint: user.email } } });
+      if (error) { sessionStorage.removeItem(DELETING); throw error; }
+      return false;
+    }
+    if (lately) { if (await signedInLately()) return true; msg = ''; continue; }   // the window was open too long
+    if (!pass) { msg = t('Enter your current password.'); continue; }
+    try { await prove(pass); return true; } catch (e) { msg = typeof e === 'string' ? e : explain(e); }
+  }
+}
+
 async function deleteAccount() {
-  const d = $('dlg-del');
-  $('del-n').textContent = t('This permanently deletes your account and every analysis and project saved in it, and its data in this browser. It cannot be undone.');
-  d.showModal();
-  const ok = await new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
-  if (!ok) return;
+  try { if (!await confirmDelete()) return; } catch (err) { host.toast(explain(err)); return; }
   const again = { label: t('Try again'), fn: deleteAccount }; let wiped = false;
   // The pictures of saved projects first: the database cannot remove them by itself, and nobody could once the account is gone.
   try { wiped = await host.beforeDelete(); } catch { host.toast(t('Your account was not deleted, because the pictures in its projects could not all be removed. Check your connection, then try again.'), again); return; }
@@ -599,6 +650,8 @@ async function deleteAccount() {
 }
 
 function librarySetup() {
+  // Enter in the password box means the red button. By itself a browser would take the first one, Keep my account.
+  $('del-pass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('del-go').click(); } });
   for (const sec of document.querySelectorAll('[data-view=library],[data-view=profile],[data-view=data]')) sec.addEventListener('click', e => {
     const au = e.target.closest('[data-auth]');
     if (au) { openAuth(au.dataset.auth); return; }
@@ -609,9 +662,10 @@ function librarySetup() {
     else if (act === 'rename') renameRow(id);
     else if (act === 'delete') deleteRow(id);
     else if (act === 'retry') { list = null; renderLibrary(); }
-    else if (act === 'password') openAuth('newpass');
+    else if (act === 'password') openAuth('newpass', '', true);
     else if (act === 'delete-account') deleteAccount();
     else if (act === 'signout') signOut();
+    else if (act === 'signout-all') signOutEverywhere();
   });
 }
 
@@ -635,12 +689,15 @@ export function initAccount(h) {
       paint();
       if (user) loadPlan();
       if (back) {
-        const err = q.get('error_description') || new URLSearchParams(location.hash.slice(1)).get('error_description');
-        const hash = location.hash.includes('error_description') ? '#library' : location.hash;
+        const h = new URLSearchParams(location.hash.slice(1)), get = k => q.get(k) || h.get(k);
+        const err = get('error_description'), hash = h.has('error_description') ? '#library' : location.hash;
+        const deleting = sessionStorage.getItem(DELETING); sessionStorage.removeItem(DELETING);
         history.replaceState(null, '', location.pathname + hash);
-        if (err) host.toast(t('Sign-in did not finish: {msg}', { msg: err.replace(/\+/g, ' ') }));
+        // Only Pooled's own words: anyone can write a link with any text in it.
+        if (err) host.toast(get('error_code') === 'otp_expired' ? t('This link has expired or was already used. Ask for a new one.') : t('Sign-in did not finish. Try again.'));
+        else if (user && deleting === user.id) deleteAccount();
         else if (user) host.toast(t('Signed in as {email}', { email: user.email }));
-        else host.toast(t('Your email is confirmed. Sign in to continue.'));
+        else host.toast(t('Sign in to continue.'));
         refreshPages();
       }
     }).catch(() => { if (back) host.toast(t('Could not reach the account service. Check your connection and try again.')); });

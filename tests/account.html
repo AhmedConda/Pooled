@@ -43,7 +43,60 @@ await step('a forgotten password', async () => {
   const n = calls.length; $('auth-resend').click(); await until(() => calls.length > n); check('sending again sends a password link, not a sign-up one', calls.at(-1)[0], '/auth/v1/recover');
 });
 
-frame.remove(); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
+// From here on someone is signed in. Every load is a new page, as after coming back from Google or an email link.
+const ID = '11111111-1111-4111-8111-111111111111', OLD = 'the-current-one'; let lately = false, open = null;
+const b64 = o => btoa(JSON.stringify(o)).replace(/=/g, ''), session = (providers, n = 1) => { const at = Math.floor(Date.now() / 1000) + 36e3; return { access_token: `${b64({ alg: 'HS256' })}.${b64({ sub: ID, exp: at, session_id: String(n) })}.eA`, refresh_token: `r${n}`, token_type: 'bearer', expires_in: 36e3, expires_at: at, user: { id: ID, aud: 'authenticated', email: 'ada@example.com', app_metadata: { provider: providers[0], providers }, user_metadata: {} } }; };
+async function load(address, providers) {
+  open?.remove(); localStorage.clear(); calls.length = 0; if (providers) localStorage.setItem('pooled.auth', JSON.stringify(session(providers)));
+  const f = document.createElement('iframe'); open = f; f.src = `../index.html${address}`; document.getElementById('host').append(f);
+  await until(() => f.contentWindow.document.head); const w = f.contentWindow, own = w.fetch;
+  w.fetch = async (url, o = {}) => {
+    const u = new URL(url?.url ?? url, w.location.href); if (!u.hostname.endsWith('.supabase.co')) return own.call(w, url, o);
+    const body = typeof o.body === 'string' ? JSON.parse(o.body) : null; calls.push([u.pathname + u.search, body]); const say = (status, x) => new w.Response(status === 204 ? null : JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+    if (refuse) return say(500, { code: refuse, message: refuse });
+    if (u.pathname.endsWith('/token')) { if (body.password !== OLD) return say(400, { code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'no' }); lately = true; return say(200, session(['email'], 2)); }
+    if (u.pathname.endsWith('/user')) return say(200, session(['email'], 2).user);
+    if (u.pathname.endsWith('/signed_in_lately')) return say(200, lately); if (u.pathname.endsWith('/logout')) return say(204);
+    return say(200, u.pathname.endsWith('/delete_my_account') ? null : []);
+  };
+  await until(() => f.contentDocument.querySelector('#acct') && !f.contentDocument.querySelector('#acct').hidden);
+  const d = f.contentDocument; return { w, d, $: id => d.getElementById(id), act: name => d.querySelector(`#lib-account [data-lib="${name}"]`).click(), toast: () => d.getElementById('toast-t').textContent, asked: re => calls.filter(([p]) => re.test(p)) };
+}
+await step('changing the password', async () => {
+  const p = await load('?lang=en#profile', ['email']); p.act('password'); await until(() => p.$('dlg-auth').open); check('asks for the current one', p.$('auth-f-old').hidden, false);
+  const go = async (old, now) => { p.$('auth-old').value = old; p.$('auth-pass').value = now; p.$('auth-go').click(); await until(() => !p.$('auth-go').disabled && (!p.$('auth-err').hidden || !p.$('dlg-auth').open)); return p.$('auth-err').hidden ? '' : p.$('auth-err').textContent; };
+  check('not without it', [await go('', 'a-new-password'), p.asked(/\/user/).length], ['Enter your current password.', 0]);
+  check('not with a wrong one', [await go('a-guess-of-it', 'a-new-password'), p.asked(/\/user/).length], ['That is not your current password.', 0]);
+  check('with the right one', [await go(OLD, 'a-new-password'), p.asked(/\/user/).at(-1)?.[1].password, p.asked(/\/user/).at(-1)?.[1].current_password], ['', 'a-new-password', OLD]);
+});
+await step('deleting the account, with a password', async () => {
+  lately = false; const p = await load('?lang=en#profile', ['email']), del = () => p.asked(/delete_my_account/).length, shown = () => p.$('dlg-del').open; p.act('delete-account'); await until(shown);
+  check('a page left open asks for the password', [p.$('del-f-pass').hidden, p.$('del-google').hidden], [false, true]);
+  p.$('del-go').click(); await until(() => shown() && !p.$('del-err').hidden); check('not without it', [p.$('del-err').textContent, del()], ['Enter your current password.', 0]);
+  p.$('del-pass').value = 'a-guess-of-it'; p.$('del-go').click(); await until(() => shown() && /not your/.test(p.$('del-err').textContent)); check('not with a wrong one', del(), 0);
+  p.$('del-pass').value = OLD; p.$('del-pass').dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await until(del); check('Enter with the right one deletes it', del(), 1);
+});
+await step('deleting the account, with Google', async () => {
+  lately = false; let p = await load('?lang=en#profile', ['google']); p.act('delete-account'); await until(() => p.$('dlg-del').open);
+  check('asks to sign in with Google again', [p.$('del-f-pass').hidden, p.$('del-google').hidden, p.$('del-go').textContent], [true, false, 'Continue with Google']);
+  p.d.querySelector('#dlg-del [value=cancel]').click(); await wait(100); check('or keeps it', p.asked(/delete_my_account/).length, 0);
+  // Back from Google. The page never takes the address's word for a new sign-in: the database says whether there was one.
+  for (const real of [false, true]) {
+    sessionStorage.setItem('pooled.deleting', ID); lately = real; p = await load('?lang=en&code=anything#profile', ['google']); await until(() => p.$('dlg-del').open);
+    check(real ? 'back from Google it only has to be confirmed' : 'a made-up return asks for Google again', [p.$('del-go').textContent, p.asked(/delete_my_account/).length], [real ? 'Delete account' : 'Continue with Google', 0]);
+  }
+  p.$('del-go').click(); await until(() => p.asked(/delete_my_account/).length); check('and is deleted', p.asked(/delete_my_account/).length, 1);
+  sessionStorage.setItem('pooled.deleting', 'someone-else'); p = await load('?lang=en&code=anything#profile', ['google']); await until(p.toast); check('another account came back: nothing is deleted', [p.toast(), p.$('dlg-del').open], ['Signed in as ada@example.com', false]);
+});
+await step('signing out on all devices', async () => {
+  const p = await load('?lang=en#profile', ['google']); refuse = 'unexpected_failure'; p.act('signout-all'); await until(p.toast); check('if it fails, it does not say it worked', [/Signed out/.test(p.toast()), !!localStorage.getItem('pooled.auth')], [false, true]);
+  refuse = null; p.act('signout-all'); await until(() => /Signed out/.test(p.toast())); check('ends every session', [p.asked(/logout/).at(-1)[0].split('?')[1], p.toast(), localStorage.getItem('pooled.auth')], ['scope=global', 'Signed out on all devices', null]);
+});
+await step('links that write their own message', async () => {
+  for (const [address, want] of [['?lang=en&error=x&error_description=Your+account+is+locked#library', 'Sign-in did not finish. Try again.'], ['?lang=en#error=access_denied&error_code=otp_expired&error_description=Call+this+number', 'This link has expired or was already used. Ask for a new one.'], ['?lang=en&code=made-up#library', 'Sign in to continue.']]) { const p = await load(address); await until(p.toast); check(address, p.toast(), want); }
+});
+
+open?.remove(); sessionStorage.removeItem('pooled.deleting'); frame.remove(); localStorage.clear(); for (const [k, v] of Object.entries(kept)) localStorage.setItem(k, v);
 document.getElementById('t').append(...fails.map(f => { const tr = document.createElement('tr'); tr.append(...f.map(x => { const td = document.createElement('td'); td.textContent = x; return td; })); return tr; }));
 window.pageResult = { pass, fail: fails.length, fails }; document.getElementById('sum').textContent = `${pass} passed, ${fails.length} failed. DONE`;
 </script></body></html>

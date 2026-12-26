@@ -185,6 +185,9 @@ fieldset.f{border:0;padding:0;margin:0}
 .ticks li::before{content:"";position:absolute;inset-inline-start:2px;top:.45em;width:10px;height:10px;transform:rotate(45deg);background:var(--acc)}
 .listing{margin:0;background:light-dark(#1b1d22,#0b0c0f);color:#e9e4da;border-radius:var(--r);padding:clamp(16px,2.4vw,28px);font:13.5px/1.65 var(--mono);overflow:auto;max-height:560px;tab-size:2;white-space:pre}
 .listing .c{color:#8f8a80}.listing .s{color:#e6b9a6}.listing .k{color:#f2a1a6}.listing .n{color:#a9c7e8}
+/* On the home page the script stands out from the page: dark on the light theme, light on the dark one. */
+#home-code{background:light-dark(#1b1d22,#fbf9f5);color:light-dark(#e9e4da,#1b1d22);scrollbar-width:thin;scrollbar-color:light-dark(#6f6b64,#a8a294) transparent}
+#home-code .c{color:light-dark(#9a958b,#6b665c)}#home-code .s{color:light-dark(#e6b9a6,#8a4a24)}#home-code .k{color:light-dark(#f2a1a6,#9b1c25)}#home-code .n{color:light-dark(#a9c7e8,#1f5690)}
 
 .repro{border-top:1px solid var(--rule)}
 .curve .plate img{display:block;width:100%;height:auto;padding:12px}

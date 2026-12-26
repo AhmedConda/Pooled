@@ -272,12 +272,14 @@ A saved analysis is the same document as a `.pooled.json` file, one row per anal
 
 Who can see what is enforced by the database (`supabase/schema.sql`), not by the page: each signed-in person can only read, change and delete their own rows; signed-out visitors can do nothing. The `plan` column (`free` or `pro`) can only be changed from the Supabase dashboard or a server function with the secret key; the free plan keeps up to 200 analyses, pro 5,000 (change the numbers in `analyses_quota`, and `CAP` in `assets/account.js`, which only shows them).
 
+A page left open is not enough to take an account over. Changing the password asks for the current one, and deleting the account needs a sign-in from the last minutes: with the password in the same window, or with Google and back. The database checks that too (`signed_in_lately`, `delete_my_account`). **Sign out on all devices** in the profile ends every session. Messages after a sign-in link are always Pooled's own words, never text from the address.
+
 Setting up a project:
 
 1. Create a project at supabase.com (the free plan is enough to start; free projects pause after a week without visits).
 2. SQL Editor › New query: paste `supabase/schema.sql` and run it, then the same with `supabase/projects.sql`.
 3. Authentication › URL Configuration: Site URL `https://pooled-app.github.io/`; Redirect URLs `https://pooled-app.github.io/**` and `http://localhost:8765/**`.
-4. Authentication › Sign In / Providers › Email: keep **Confirm email** on and set the minimum password length to 8.
+4. Authentication › Sign In / Providers › Email: keep **Confirm email** on, set the minimum password length to 8, and turn on **Require current password when changing password**.
 5. Project Settings › API Keys: put the Project URL and the **Publishable** key in `assets/config.js`. Never the secret or `service_role` key.
 6. Optional, Google: create an OAuth client (type Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, enter its ID and secret under Authentication › Sign In / Providers › Google, then set `GOOGLE_SIGN_IN = true`.
 7. Before real users arrive: Supabase's built-in mailer sends only a few emails an hour. Connect a mail service (for example Resend) under Authentication › Emails › SMTP Settings.

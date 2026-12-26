@@ -854,7 +854,9 @@ translateHome();
         <div class="lib-acc-acts">
           <button class="btn sm" type="button" data-lib="password">Change password</button>
           <button class="btn sm" type="button" data-lib="signout">Sign out</button>
+          <button class="btn sm" type="button" data-lib="signout-all">Sign out on all devices</button>
         </div>
+        <p class="fld-hint">Left Pooled open on another computer? Sign out on all devices ends it there too. A page that is open there now can keep working for a short time.</p>
         <div class="lib-danger">
           <h2>Delete account</h2>
           <p>Deletes your account and every analysis and project saved in it. This cannot be undone.</p>
@@ -955,6 +957,7 @@ translateHome();
       <div class="auth-or" id="auth-or" hidden><span>or with email</span></div>
       <form id="auth-form" novalidate>
         <label class="fld" id="auth-f-email"><span class="fld-l">Email</span><input type="email" id="auth-email" autocomplete="email" inputmode="email" spellcheck="false" dir="ltr" required></label>
+        <label class="fld" id="auth-f-old" hidden><span class="fld-l">Current password</span><input type="password" id="auth-old" autocomplete="current-password" dir="ltr"></label>
         <div class="fld" id="auth-f-pass">
           <label class="fld-l" for="auth-pass" id="auth-pass-l" data-no-i18n>Password</label>
           <div class="pw"><input type="password" id="auth-pass" autocomplete="current-password" dir="ltr" required aria-describedby="auth-pass-hint"><button class="pw-eye" id="auth-eye" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z"/><circle cx="10" cy="10" r="2.6"/></svg></button></div>
@@ -1009,9 +1012,12 @@ translateHome();
   <form method="dialog" class="dlg">
     <h2 id="dlg-del-h">Delete your account?</h2>
     <p id="del-n" data-no-i18n></p>
+    <p id="del-google" hidden>First sign in with Google again, so that we know it is you. Then you confirm here.</p>
+    <label class="fld" id="del-f-pass" hidden><span class="fld-l">Current password</span><input type="password" id="del-pass" autocomplete="current-password" dir="ltr"></label>
+    <p class="auth-err" id="del-err" data-no-i18n role="alert" hidden></p>
     <div class="dlg-row">
       <button class="btn" value="cancel" type="submit">Keep my account</button>
-      <button class="btn danger-fill" value="ok" type="submit">Delete account</button>
+      <button class="btn danger-fill" id="del-go" value="ok" type="submit" data-no-i18n>Delete account</button>
     </div>
   </form>
 </dialog>

@@ -106,12 +106,24 @@ create trigger analyses_quota before insert on public.analyses
   for each row execute function public.analyses_quota();
 
 -- ---------------------------------------------------------------- deleting an account
--- A signed-in user can delete their own account; their profile and analyses go with it.
+-- Did this session start in the last 10 minutes? The page asks before it deletes anything, and signs the person in again if not.
+create or replace function public.signed_in_lately()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.sessions s
+    where s.id = (auth.jwt() ->> 'session_id')::uuid and s.user_id = auth.uid() and s.created_at > now() - interval '10 minutes')
+$$;
+
+-- A signed-in user can delete their own account; their profile and analyses go with it. Not from a session that was left open:
+-- it must have started in the last 15 minutes, 5 more than the page asks for, because the page removes the pictures in between.
 create or replace function public.delete_my_account()
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then
     raise exception 'not signed in' using errcode = '42501';
+  end if;
+  if not exists (select 1 from auth.sessions s
+      where s.id = (auth.jwt() ->> 'session_id')::uuid and s.user_id = auth.uid() and s.created_at > now() - interval '15 minutes') then
+    raise exception 'sign in again before deleting the account' using errcode = '42501';
   end if;
   delete from auth.users where id = auth.uid();
 end $$;
@@ -124,5 +136,5 @@ revoke all on public.analyses from authenticated;
 grant select on public.profiles to authenticated;
 grant select, insert, update, delete on public.analyses to authenticated;
 revoke execute on function public.handle_new_user(), public.analyses_quota(), public.analyses_touch() from public, anon, authenticated;
-revoke execute on function public.delete_my_account() from public, anon;
-grant execute on function public.delete_my_account() to authenticated;
+revoke execute on function public.delete_my_account(), public.signed_in_lately() from public, anon;
+grant execute on function public.delete_my_account(), public.signed_in_lately() to authenticated;

@@ -325,6 +325,40 @@ function figure(T) {
     lines: ['Each study’s own numbers, first with the education and then without, so readers can check the plot.', 'How much the studies disagree. With so few studies this is very uncertain.', 'Each panel has its own axis: a ratio, with no effect at 1, and a difference in days, with no effect at 0.'],
     foot: 'Days off work with and without asthma education (Gibson et al., Cochrane review, 2002), pooled with random effects.' };
 }
+// Numbers at risk are not survival, and a line that was followed wrongly.
+function riskNumbers() {
+  const X = v => 16 + v * 1.34, Y = v => 112 - v * 100, at = (S, t) => S.find(p => p[0] === t)[1];
+  const axes = line('ax', X(0), Y(1), X(0), 112) + line('ax', X(0), 112, X(96), 112) + [0, 24, 48, 72, 96].map(v => line('ax', X(v), 112, X(v), 116) + word(X(v), 128, v, 'tk')).join('');
+  const a = `<rect class="hl" x="${X(72) - 13}" y="137" width="26" height="18" rx="3"/>` + axes + fall(X, Y, CHEMO, 'km') + line('null', X(72), Y(at(CHEMO, 72)), X(72), 112) + dot(X(72), Y(at(CHEMO, 72)), 3.6, 'pa') + [304, 244, 205, 128, 12].map((n, i) => word(X(i * 24), 150, n, 'tk')).join('');
+  // From month 12, where the curves touch, to month 54 the line follows the other curve.
+  const wrong = NONE.map(([t, v]) => [t, t > 12 && t < 54 ? at(CHEMO, t) : v]);
+  const b = axes + fall(X, Y, CHEMO, 'km') + fall(X, Y, NONE, 'gh') + fall(X, Y, wrong, 'zz');
+  return { two: [['Numbers at risk', svg(160, 176, a + badge(1, X(72), Y(at(CHEMO, 72)) - 17) + badge(2, X(72), 166))], ['A line that jumped', svg(160, 176, b + badge(3, X(33), Y(0.77) - 17) + badge(4, X(36), Y(0.6) + 14))]],
+    lines: ['At 72 months, survival with chemotherapy is 61%.', 'Only 128 of the 304 people are left, which is 42%. Some of the others had died, and the rest were alive when their follow-up ended.', 'Two lines touch at the start, and the coloured one jumped to the wrong curve. We did this on purpose.', 'The right line, dashed. Draw a part again brings the coloured one back to it.'],
+    foot: 'Survival in months after surgery for colon cancer. Left: with chemotherapy. Right: with (upper curve) and without (Moertel et al., N Engl J Med 1990).' };
+}
+function inArticles(T) {
+  // The means and SDs come from the calculator's own code (Luo 2018, Wan 2014). In the last row two digits of n are swapped.
+  const rows = [1, 2, 0].map(i => EXAMPLES.iqr[1][i]).map(([name, q1, med, q3, n], i) => { const r = fromMedian({ q1, med, q3, n }); return [name.replace(/ \d{4}$/, ''), r.mean.luo.toFixed(1), r.sd.wan.toFixed(1), i === 2 ? 137 : n, `${med} (${q1}–${q3})`, n]; });
+  const at = [92, 132, 172, 246, 310], y = i => 66 + i * 34;
+  const s = word(98, 16, T('Your sheet'), 'bk') + word(272, 16, T('The article'), 'bk') + ['Mean', 'SD', 'n', 'Median (IQR)', 'n'].map((h, i) => word(at[i], 38, h === 'n' || h === 'SD' ? h : T(h), 'tk')).join('') + line('ax', 4, 46, 196, 46) + line('ax', 208, 46, 336, 46)
+    + `<rect class="hl" x="74" y="${y(0) - 15}" width="76" height="22" rx="4"/><rect class="hl" x="210" y="${y(0) - 15}" width="72" height="22" rx="4"/><rect class="hl" x="156" y="${y(1) - 15}" width="32" height="22" rx="4"/><rect class="hl" x="294" y="${y(1) - 15}" width="32" height="22" rx="4"/><rect class="bx hot" x="156" y="${y(2) - 15}" width="32" height="22" rx="4"/>`
+    + rows.map((r, i) => word(4, y(i), r[0]) + r.slice(1).map((v, j) => word(at[j], y(i), v, 'tv')).join('')).join('');
+  return { svg: svg(340, 156, s + badge(1, 199, y(0) - 4) + badge(2, 199, y(1) - 4) + badge(3, 199, y(2) - 4)),
+    lines: ['The article prints a median, and the sheet has a mean and SD. Converted, the median gives these two numbers, so Pooled shows you where they may come from.', 'The article prints this number of people. Pooled finds it and opens the place.', 'This number is not in the article. Two digits were swapped: 137 for 173.'],
+    foot: 'Depression scores (PHQ-9) in three studies, with the medians as listed in McGrath et al., Statistical Methods in Medical Research 2020. The slip was made up.' };
+}
+function wording(T) {
+  // One small trial, one very large trial (ISIS-4, in MAGNESIUM above) and eight trials together.
+  const g = pool(GLP1.map(logRatio), true), of = ([e, se]) => ({ e, lo: e - 1.96 * se, hi: e + 1.96 * se }), small = REACT.find(r => /^DEXA/.test(r[0]));
+  const X = v => 20 + (v - Math.log(0.25)) / Math.log(16) * 300, y = i => 40 + i * 50, f = v => Math.exp(v).toFixed(2);
+  const row = (i, name, p) => word(4, y(i) - 14, name) + `<text class="tk" style="text-anchor:end" x="336" y="${y(i) - 14}">${f(p.e)} (${f(p.lo)}–${f(p.hi)})</text>` + (p.hi > Math.log(4) ? line('ci', X(p.lo), y(i), 320, y(i)) + square(X(p.e), y(i), 8) + `<path class="sq" d="M323 ${y(i)}l-7-4v8z"/>` : ciRow(X, y(i), p));
+  const s = [0, 1, 2].map(i => line('null', X(0), y(i) - 8, X(0), i < 2 ? y(i) + 24 : 168)).join('') + row(0, T('GLP-1 drugs, eight trials'), g) + row(1, T('Steroids, one small trial'), of([Math.log(small[1] / small[2] / (small[3] / small[4])), Math.sqrt(1 / small[1] - 1 / small[2] + 1 / small[3] - 1 / small[4])])) + row(2, T('Magnesium, one very large trial'), of(MAGNESIUM[13]))
+    + line('ax', 20, 168, 320, 168) + [0.25, 0.5, 1, 2, 4].map(v => line('ax', X(Math.log(v)), 168, X(Math.log(v)), 172) + word(X(Math.log(v)), 184, v, 'tk')).join('');
+  return { svg: svg(340, 190, s + [0, 1, 2].map(i => badge(i + 1, [X(g.lo) - 16, 38, X(0) - 16][i], y(i))).join('')),
+    lines: ['The interval leaves out 1, which is no effect. You can say that these drugs lowered the risk, and by how much.', 'The interval includes 1 and is very wide. The trial cannot tell whether the treatment helps or harms, so do not write that it had no effect.', 'The interval is narrow and close to 1. Here you can say that the treatment made little or no difference to deaths.'],
+    foot: 'Left of 1 is better. Hazard ratio of cardiovascular events (Giugliano et al., 2021), risk ratio of death (DEXA-COVID 19, in WHO REACT, JAMA 2020) and odds ratio of death (ISIS-4, in Li et al., Cochrane review, 2007).' };
+}
 
 export function drawPictures(hero, T) {
   return {
@@ -337,5 +371,6 @@ export function drawPictures(hero, T) {
     loo: loo(), correlations: correlations(), rates: rates(), baujat: baujat(), galbraith: galbraith(), labbe: labbe(), subgroups: subgroups(), metareg: metareg(), trimfill: trimfill(), cumulative: cumulative(), tsa: tsa(), nma: nma(),
     medians: medians(), baseline: baseline(), hazard: hazard(), several: several(),
     'from-paper': paper(), 'from-graph': graph(), 'many-studies': many(T), 'survival-at': survival(), 'two-people': compare(T), 'figure-data': figure(T),
+    'risk-numbers': riskNumbers(), 'in-articles': inArticles(T), wording: wording(T),
   };
 }

@@ -16,9 +16,9 @@ en: A meta-analysis of means needs three numbers from each group: the mean, the 
 tr: Ortalamaların meta-analizi her gruptan üç sayı ister: ortalama, standart sapma (SS) ve kişi sayısı. SS, kişilerin birbirinden ne kadar farklı olduğunu anlatır. Standart hata (SH) ise ortalamanın ne kadar kesin bilindiğini anlatır: SS’nin, kişi sayısının kareköküne bölünmesiyle bulunur. Bu yüzden SH ikisinin küçüğüdür ve SH’yi SS olarak girmek bir çalışmaya gereğinden çok fazla ağırlık verir.
 ar: يحتاج التحليل التلوي للمتوسطات إلى ثلاثة أرقام من كل مجموعة: المتوسط والانحراف المعياري وعدد الأشخاص. يصف الانحراف المعياري مدى اختلاف الأشخاص بعضهم عن بعض. أما الخطأ المعياري فيصف مدى دقة معرفتنا بالمتوسط، وهو الانحراف المعياري مقسومًا على الجذر التربيعي لعدد الأشخاص. لذا فالخطأ المعياري هو الأصغر بينهما، وإدخاله على أنه انحراف معياري يمنح الدراسة وزنًا أكبر بكثير مما تستحق.
 
-en: A confidence interval for one group’s mean holds the same information as the SE, so Pooled can turn either into the SD. A median with its quartiles or range gives only an estimate. The usual methods assume the data are roughly symmetric, and papers often report a median because they are not.
-tr: Tek bir grubun ortalamasına ait güven aralığı SH ile aynı bilgiyi taşır; bu yüzden Pooled ikisini de SS’ye çevirebilir. Çeyrekleri veya aralığıyla verilen bir medyan ise yalnızca bir tahmin sağlar. Yaygın yöntemler verilerin kabaca simetrik olduğunu varsayar; makaleler ise medyanı çoğu zaman veriler simetrik olmadığı için verir.
-ar: تحمل فترة الثقة لمتوسط مجموعة واحدة المعلومات نفسها التي يحملها الخطأ المعياري، لذا يستطيع Pooled تحويل أي منهما إلى الانحراف المعياري. أما الوسيط مع ربيعيّيه أو مع المدى فلا يعطي إلا تقديرًا. تفترض الطرق المعتادة أن البيانات متماثلة تقريبًا، وكثيرًا ما تذكر الأبحاث الوسيط لأنها ليست كذلك.
+en: A confidence interval for one group’s mean holds the same information as the SE, so the calculator on the Convert page can turn either into the SD. A median with its quartiles or range gives only an estimate. The usual methods assume the data are roughly symmetric, and papers often report a median because they are not.
+tr: Tek bir grubun ortalamasına ait güven aralığı SH ile aynı bilgiyi taşır; bu yüzden Dönüştür sayfasındaki hesaplayıcı ikisini de SS’ye çevirebilir. Çeyrekleri veya aralığıyla verilen bir medyan ise yalnızca bir tahmin sağlar. Yaygın yöntemler verilerin kabaca simetrik olduğunu varsayar; makaleler ise medyanı çoğu zaman veriler simetrik olmadığı için verir.
+ar: تحمل فترة الثقة لمتوسط مجموعة واحدة المعلومات نفسها التي يحملها الخطأ المعياري، لذا تستطيع الحاسبة في صفحة «التحويل» تحويل أي منهما إلى الانحراف المعياري. أما الوسيط مع ربيعيّيه أو مع المدى فلا يعطي إلا تقديرًا. تفترض الطرق المعتادة أن البيانات متماثلة تقريبًا، وكثيرًا ما تذكر الأبحاث الوسيط لأنها ليست كذلك.
 
 en: What to do: check in the paper whether ± means SD or SE. Say in your methods which numbers you converted and how. When Pooled warns that a median looks skewed, try a method for skewed data, or repeat the analysis without that study.
 tr: Ne yapmalı: makalede ± işaretinin SS mi yoksa SH mi olduğunu kontrol edin. Hangi sayıları nasıl çevirdiğinizi yöntem bölümünüzde belirtin. Pooled bir medyanın çarpık göründüğü konusunda uyarırsa çarpık veriler için bir yöntem deneyin veya analizi o çalışma olmadan yineleyin.
@@ -36,9 +36,9 @@ en: Some papers give the mean and SD at the start and at the end, but not the SD
 tr: Bazı makaleler başlangıçtaki ve sondaki ortalama ile SS’yi verir, ancak değişimin SS’sini vermez. Bu SS korelasyona (r), yani her kişinin iki ölçümünün birbiriyle ne kadar yakından ilişkili olduğuna bağlıdır. r ne kadar yüksekse değişimin SS’si o kadar küçük, çalışmanın aldığı ağırlık o kadar büyük olur.
 ar: تذكر بعض الأبحاث المتوسط والانحراف المعياري في البداية وفي النهاية، لكنها لا تذكر الانحراف المعياري للتغيّر. ويعتمد هذا الانحراف على الارتباط r، أي مدى ترابط قياسَي كل شخص. وكلما ارتفع r صغر الانحراف المعياري للتغيّر وزاد وزن الدراسة.
 
-en: If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome.
-tr: Bir çalışma başlangıçtaki, sondaki ve değişimin SS’sini veriyorsa Pooled o çalışmanın r değerini hesaplayabilir; bunu benzer çalışmalarda kullanabilirsiniz. Aksi hâlde r bir varsayımdır. Pooled yaygın bir seçim olan 0,5 ile başlar, ancak hiçbir değer her sonuç için doğru değildir.
-ar: إذا ذكرت دراسة الانحراف المعياري في البداية وفي النهاية وللتغيّر، استطاع Pooled حساب r الخاص بها، ويمكنك استخدامه للدراسات المشابهة. وإلا فإن r افتراض. يبدأ Pooled بالقيمة 0.5، وهي اختيار شائع، لكن لا توجد قيمة واحدة تصلح لكل نتيجة.
+en: If a study gives the SD at the start, at the end and of the change, Pooled can work out its r, and you can use it for similar studies. Otherwise r is an assumption. Pooled starts at 0.5, a common choice, but no single value is right for every outcome. An r of 0 treats the start and the end as unrelated, which usually makes the SD of the change too large.
+tr: Bir çalışma başlangıçtaki, sondaki ve değişimin SS’sini veriyorsa Pooled o çalışmanın r değerini hesaplayabilir; bunu benzer çalışmalarda kullanabilirsiniz. Aksi hâlde r bir varsayımdır. Pooled yaygın bir seçim olan 0,5 ile başlar, ancak hiçbir değer her sonuç için doğru değildir. r’yi 0 almak, başlangıç ile sonu ilişkisiz sayar; bu da değişimin SS’sini çoğu zaman gereğinden büyük yapar.
+ar: إذا ذكرت دراسة الانحراف المعياري في البداية وفي النهاية وللتغيّر، استطاع Pooled حساب r الخاص بها، ويمكنك استخدامه للدراسات المشابهة. وإلا فإن r افتراض. يبدأ Pooled بالقيمة 0.5، وهي اختيار شائع، لكن لا توجد قيمة واحدة تصلح لكل نتيجة. وقيمة r تساوي 0 تعني أن البداية والنهاية غير مرتبطتين، وهذا يجعل الانحراف المعياري للتغيّر أكبر من اللازم في الغالب.
 
 en: What to do: in a randomised trial, you can often avoid the problem by comparing the final values instead. If you assume r, say so and repeat the analysis with 0.2, 0.5 and 0.8; the R script you download from My Data does this for you. You can pool changes and final values together as mean differences, but not as standardised mean differences.
 tr: Ne yapmalı: randomize bir çalışmada çoğu zaman bunun yerine son değerleri karşılaştırarak sorundan kaçınabilirsiniz. r’yi varsayıyorsanız bunu belirtin ve analizi 0,2, 0,5 ve 0,8 ile yineleyin; Verilerim sayfasından indirdiğiniz R betiği bunu sizin için yapar. Değişimleri ve son değerleri ortalama farkı olarak birlikte havuzlayabilirsiniz, ancak standartlaştırılmış ortalama farkı olarak havuzlayamazsınız.
@@ -117,9 +117,9 @@ en: It also assumes transitivity: apart from the treatments they compare, the tr
 tr: Ayrıca geçişlilik varsayılır: karşılaştırdıkları tedaviler dışında çalışmalar, etkiyi değiştirebilecek her konuda ortalama olarak benzer olmalıdır. Bir çalışmadaki hastaların diğerlerinden herhangi birinde de yer alıp alamayacağını sorun.
 ar: ويفترض أيضًا قابلية الانتقال: ينبغي أن تتشابه التجارب في المتوسط، ما عدا العلاجات التي تقارنها، في كل ما قد يغيّر التأثير. اسأل هل كان يمكن لمرضى أي تجربة أن يكونوا في أي من التجارب الأخرى.
 
-en: What to do: compare the trials’ patients, doses and settings before you run the network. Report the estimates with their intervals, not the ranking alone. If the consistency test is not significant, do not take that as proof that the evidence agrees: these tests have little power.
-tr: Ne yapmalı: ağı çalıştırmadan önce çalışmaların hastalarını, dozlarını ve ortamlarını karşılaştırın. Yalnızca sıralamayı değil, tahminleri aralıklarıyla birlikte bildirin. Tutarlılık testi anlamlı değilse bunu kanıtların uyuştuğunun ispatı saymayın: bu testlerin gücü düşüktür.
-ar: ما العمل: قارن بين مرضى التجارب وجرعاتها وظروفها قبل تشغيل الشبكة. واذكر التقديرات مع فتراتها، لا الترتيب وحده. وإذا لم يكن اختبار الاتساق دالًا إحصائيًا، فلا تعدّ ذلك برهانًا على اتفاق الأدلة: فقوة هذه الاختبارات ضعيفة.
+en: What to do: compare the trials’ patients, doses and settings before you run the network. Report the estimates with their intervals, not the ranking alone. If the consistency test finds no disagreement, do not take that as proof that the evidence agrees: these tests have little power.
+tr: Ne yapmalı: ağı çalıştırmadan önce çalışmaların hastalarını, dozlarını ve ortamlarını karşılaştırın. Yalnızca sıralamayı değil, tahminleri aralıklarıyla birlikte bildirin. Tutarlılık testi bir uyuşmazlık bulmazsa bunu kanıtların uyuştuğunun ispatı saymayın: bu testlerin gücü düşüktür.
+ar: ما العمل: قارن بين مرضى التجارب وجرعاتها وظروفها قبل تشغيل الشبكة. واذكر التقديرات مع فتراتها، لا الترتيب وحده. وإذا لم يجد اختبار الاتساق اختلافًا، فلا تعدّ ذلك برهانًا على اتفاق الأدلة: فقوة هذه الاختبارات ضعيفة.
 
 # Pictures
 en: A square is one study’s estimate. A bigger square carries more weight.
@@ -528,9 +528,9 @@ en: The numbers you need can be in a table, in a sentence or only in a figure. M
 tr: Gereken sayılar bir tabloda, bir cümlede ya da yalnızca bir şekilde olabilir. Birçok sonuç bu yerlerin yalnızca birinde yer alır; bu yüzden makalenin tamamını, eklerini ve aynı çalışmanın diğer yayınlarını okuyun. Kaç makale anlatırsa anlatsın, bir çalışma bir kez sayılır.
 ar: قد تكون الأرقام التي تحتاجها في جدول أو في جملة أو في شكل فقط. وكثير من النتائج لا يُذكر إلا في موضع واحد منها، لذا اقرأ الورقة كاملة وملحقاتها وأي تقرير آخر عن الدراسة نفسها. تُحسب الدراسة مرة واحدة مهما كان عدد الأوراق التي تصفها.
 
-en: In My Data, each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.
-tr: Verilerim sayfasında her sayı kaynağını saklayabilir: makalenin sayfası, tablosu ve kendi ifadesi. Böylece çalışmanızı kontrol eden kişi sayıyı hemen bulur.
-ar: في صفحة «بياناتي» يمكن أن يحتفظ كل رقم بمصدره: الصفحة والجدول ونص البحث نفسه. وبذلك يجده من يراجع عملك فورًا.
+en: My Data, in the account menu once you sign in, keeps your results by study and outcome. Each number can keep its source: the page, the table and the words of the paper. Whoever checks your work can then find it at once.
+tr: Giriş yaptığınızda hesap menüsünde bulunan Verilerim, sonuçlarınızı çalışmaya ve sonuca göre saklar. Her sayı kaynağını saklayabilir: makalenin sayfası, tablosu ve kendi ifadesi. Böylece çalışmanızı kontrol eden kişi sayıyı hemen bulur.
+ar: تحفظ صفحة «بياناتي»، وتجدها في قائمة الحساب بعد تسجيل الدخول، نتائجك بحسب الدراسة والنتيجة. ويمكن أن يحتفظ كل رقم بمصدره: الصفحة والجدول ونص البحث نفسه. وبذلك يجده من يراجع عملك فورًا.
 
 en: What to do: before you add a result, check in the paper which group and time point it belongs to, whether the number beside it is an SD, an SE or the quartiles (IQR), and how many people were analysed. That can be fewer than were randomised. If a result you need is missing, ask the authors.
 tr: Ne yapmalı: bir sonucu eklemeden önce hangi gruba ve zaman noktasına ait olduğunu, yanındaki sayının SS mi, SH mi yoksa çeyrekler (IQR) mi olduğunu ve kaç kişinin analiz edildiğini makaleden kontrol edin. Bu sayı, randomize edilenlerden az olabilir. Gereken bir sonuç yoksa yazarlara sorun.
@@ -588,9 +588,9 @@ en: Papers often give survival at one or two times, such as 5 years, and each pa
 tr: Makaleler sağkalımı çoğu zaman bir iki zamanda, örneğin 5 yılda verir ve her makale kendi zamanını seçer. Kaplan-Meier eğrisi onu her zamanda gösterir, böylece her çalışmadan aynı zamanı okuyabilirsiniz. Grafik Okuyucu’da istediğiniz zamanı yazarsınız; eksende işareti olmayan bir zaman da olabilir.
 ar: كثيرًا ما تذكر الأوراق البقاء عند زمن أو زمنين، مثل 5 سنوات، وتختار كل ورقة زمنها. أما منحنى Kaplan-Meier فيبيّنه في كل الأزمنة، فيمكنك قراءة الزمن نفسه من كل دراسة. وفي قارئ الرسوم تكتب أي زمن، حتى لو لم تكن له علامة على المحور.
 
-en: The curve allows for people who left the study early, so the percentage is an estimate, not a count. Its right-hand end is the least certain, because few people are still followed there. If you type the numbers at risk, Pooled adds the interval and says how many people are left.
-tr: Eğri, çalışmadan erken ayrılanları hesaba katar; bu yüzden yüzde bir sayım değil, bir tahmindir. En belirsiz yeri sağ ucudur, çünkü orada hâlâ izlenen az kişi vardır. Risk altındaki kişi sayılarını yazarsanız Pooled aralığı ekler ve kaç kişinin kaldığını söyler.
-ar: يراعي المنحنى من غادروا الدراسة مبكرًا، لذا فالنسبة المئوية تقدير وليست عدًّا. وطرفه الأيمن هو الأقل يقينًا، لأن قليلين ما زالوا تحت المتابعة هناك. وإذا كتبت أعداد المعرّضين للخطر أضاف Pooled الفترة وذكر كم شخصًا بقي.
+en: The curve allows for people who left the study early, so the percentage is an estimate, not a count. Its right-hand end is the least certain, because few people are still followed there. With the numbers at risk, Pooled adds the interval and says how many people are left.
+tr: Eğri, çalışmadan erken ayrılanları hesaba katar; bu yüzden yüzde bir sayım değil, bir tahmindir. En belirsiz yeri sağ ucudur, çünkü orada hâlâ izlenen az kişi vardır. Risk altındaki kişi sayıları varsa Pooled aralığı ekler ve kaç kişinin kaldığını söyler.
+ar: يراعي المنحنى من غادروا الدراسة مبكرًا، لذا فالنسبة المئوية تقدير وليست عدًّا. وطرفه الأيمن هو الأقل يقينًا، لأن قليلين ما زالوا تحت المتابعة هناك. وإذا توفرت أعداد المعرّضين للخطر أضاف Pooled الفترة وذكر كم شخصًا بقي.
 
 en: Survival can never rise, so one point clicked too low holds down everything after it. Pooled points out such places, and you decide whether to leave them out. If you have values of your own, you can also draw their curve over the study’s and see how far apart the two are.
 tr: Sağkalım hiçbir zaman yükselemez, bu yüzden fazla aşağıya tıklanan bir nokta kendinden sonraki her şeyi aşağıda tutar. Pooled böyle yerleri gösterir; dışarıda bırakıp bırakmamaya siz karar verirsiniz. Kendi değerleriniz varsa onların eğrisini çalışmanınkinin üzerine çizip ikisinin ne kadar uzak olduğunu da görebilirsiniz.
@@ -612,13 +612,13 @@ en: It is easy to make a slip when you copy numbers from papers. The Cochrane Ha
 tr: Makalelerden sayı aktarırken hata yapmak kolaydır. Cochrane El Kitabı, sonuç verilerini en az iki kişinin bağımsız olarak çıkarması gerektiğini söyler; yani hiçbiri önce diğerinin sayılarını görmez.
 ar: من السهل أن تقع هفوة عند نقل الأرقام من الأوراق. ويقول دليل كوكرين إن شخصين على الأقل ينبغي أن يستخرجا بيانات النتائج كلٌّ على حدة، فلا يرى أحدهما أرقام الآخر أولًا.
 
-en: Extraction Comparison takes both files, matches the studies and the columns, and shows every value that differs. A difference is not always a slip: one person may have taken another time point, or the SE instead of the SD. So Pooled never chooses for you.
-tr: Veri Çıkarma Karşılaştırması iki dosyayı alır, çalışmaları ve sütunları eşleştirir ve farklı olan her değeri gösterir. Fark her zaman hata değildir: biri başka bir zaman noktasını ya da SS yerine SH’yi almış olabilir. Bu yüzden Pooled sizin yerinize hiç seçim yapmaz.
-ar: تأخذ مقارنة استخراج البيانات الملفين، وتطابق الدراسات والأعمدة، وتعرض كل قيمة مختلفة. والاختلاف ليس هفوة دائمًا: فقد يكون أحدهما أخذ نقطة زمنية أخرى، أو الخطأ المعياري بدل الانحراف المعياري. لذا لا يختار Pooled نيابة عنك أبدًا.
+en: Open both files on the Compare page. Pooled matches the sheets, the studies and the columns, and shows every value that differs. A difference is not always a slip: one person may have taken another time point, or the SE instead of the SD. So Pooled never chooses for you.
+tr: İki dosyayı da Karşılaştır sayfasında açın. Pooled sayfaları, çalışmaları ve sütunları eşleştirir ve farklı olan her değeri gösterir. Fark her zaman hata değildir: biri başka bir zaman noktasını ya da SS yerine SH’yi almış olabilir. Bu yüzden Pooled sizin yerinize hiç seçim yapmaz.
+ar: افتح الملفين في صفحة «المقارنة». يطابق Pooled بين الأوراق والدراسات والأعمدة، ويعرض كل قيمة مختلفة. والاختلاف ليس هفوة دائمًا: فقد يكون أحدهما أخذ نقطة زمنية أخرى، أو الخطأ المعياري بدل الانحراف المعياري. لذا لا يختار Pooled نيابة عنك أبدًا.
 
-en: It also shows how often the two files agree. That does not tell you the numbers are right, because two people can make the same mistake.
-tr: İki dosyanın ne sıklıkta uyuştuğunu da gösterir. Bu, sayıların doğru olduğu anlamına gelmez, çünkü iki kişi aynı hatayı yapabilir.
-ar: وتعرض أيضًا مدى اتفاق الملفين. ولا يعني ذلك أن الأرقام صحيحة، لأن شخصين قد يقعان في الخطأ نفسه.
+en: It also shows how often the two files agree. That does not tell you the numbers are right, because two people can make the same mistake. For that, check the sheet against the articles, as in the next note.
+tr: İki dosyanın ne sıklıkta uyuştuğunu da gösterir. Bu, sayıların doğru olduğu anlamına gelmez, çünkü iki kişi aynı hatayı yapabilir. Bunun için sonraki notta anlatıldığı gibi tabloyu makalelerle karşılaştırın.
+ar: وتعرض أيضًا مدى اتفاق الملفين. ولا يعني ذلك أن الأرقام صحيحة، لأن شخصين قد يقعان في الخطأ نفسه. وللتأكد من ذلك تحقق من الجدول بالرجوع إلى المقالات، كما في الملاحظة التالية.
 
 en: What to do: decide in your protocol how you will settle differences. Go back to the paper for each one and write down the reason. If you still cannot agree, ask a third person or the authors. Report how many people extracted the data, and whether they worked independently.
 tr: Ne yapmalı: farkları nasıl çözeceğinize protokolünüzde karar verin. Her biri için makaleye dönün ve nedenini yazın. Yine de anlaşamazsanız üçüncü bir kişiye ya da yazarlara sorun. Verileri kaç kişinin çıkardığını ve bağımsız çalışıp çalışmadıklarını bildirin.
@@ -640,9 +640,9 @@ en: You can put several outcomes in one figure, with a panel for each. Every pan
 tr: Birkaç sonucu, her biri ayrı bir panelde olmak üzere tek şekilde gösterebilirsiniz. Her panel, tek başına çizilen grafiğiyle aynı verileri gösterir; sonuçlar birbiriyle havuzlanmaz. Paneller ancak aynı ölçekteyse tek bir x eksenini paylaşabilir. Bir oran ile gün cinsinden bir fark paylaşamaz.
 ar: يمكنك وضع عدة نتائج في شكل واحد، لكل منها لوحة. وتعرض كل لوحة البيانات نفسها التي يعرضها مخططها وحده، ولا تُجمّع النتائج معًا. ولا يمكن للوحات أن تشترك في محور أفقي واحد إلا إذا كانت على المقياس نفسه. فلا تشترك فيه نسبة وفرق بالأيام.
 
-en: What to do: keep the studies’ numbers and the heterogeneity line unless the journal asks you to leave them out. Say in the legend which effect measure and model you used, and which side favours which treatment. Show every outcome you planned, not only the significant ones.
-tr: Ne yapmalı: dergi çıkarmanızı istemedikçe çalışmaların sayılarını ve heterojenlik satırını koruyun. Hangi etki ölçüsünü ve modeli kullandığınızı ve hangi tarafın hangi tedavinin lehine olduğunu şekil açıklamasında yazın. Yalnızca anlamlı olanları değil, planladığınız her sonucu gösterin.
-ar: ما العمل: أبقِ أرقام الدراسات وسطر عدم التجانس إلا إذا طلبت المجلة حذفهما. واذكر في وصف الشكل مقياس التأثير والنموذج اللذين استخدمتهما، وأي جانب يرجّح أي علاج. واعرض كل نتيجة خططت لها، لا الدالة إحصائيًا فقط.
+en: What to do: keep the studies’ numbers and the heterogeneity line unless the journal asks you to leave them out. Say in the legend which effect measure and model you used, and which side favours which treatment. Show every outcome you planned, whatever its result.
+tr: Ne yapmalı: dergi çıkarmanızı istemedikçe çalışmaların sayılarını ve heterojenlik satırını koruyun. Hangi etki ölçüsünü ve modeli kullandığınızı ve hangi tarafın hangi tedavinin lehine olduğunu şekil açıklamasında yazın. Planladığınız her sonucu, ne çıkmış olursa olsun gösterin.
+ar: ما العمل: أبقِ أرقام الدراسات وسطر عدم التجانس إلا إذا طلبت المجلة حذفهما. واذكر في وصف الشكل مقياس التأثير والنموذج اللذين استخدمتهما، وأي جانب يرجّح أي علاج. واعرض كل نتيجة خططت لها، أيًّا كان ما أظهرته.
 
 en: A result in a table. The heading of its column and the notes under the table say which group it belongs to and what ± means.
 tr: Tablodaki bir sonuç. Sütun başlığı ve tablonun altındaki notlar, hangi gruba ait olduğunu ve ± işaretinin ne anlama geldiğini söyler.
@@ -936,3 +936,152 @@ ar: من اليسار إلى اليمين: الوفيات دون ستيرويد�
 en: <b>Correlations and rates.</b> These have notes of their own, right after this one.
 tr: <b>Korelasyonlar ve hızlar.</b> Bunların kendi notları var; hemen bundan sonra geliyorlar.
 ar: <b>الارتباطات والمعدلات.</b> لكل منهما ملاحظة خاصة بعد هذه مباشرة.
+
+# Notes on numbers at risk, checking a sheet against the articles, and wording a result (December 2026)
+en: Numbers at risk under a curve
+tr: Eğrinin altındaki risk sayıları
+ar: أعداد المعرّضين للخطر تحت المنحنى
+
+en: What they add, and how to check what Pooled read.
+tr: Ne kattıkları ve Pooled’ın okuduklarını nasıl kontrol edeceğiniz.
+ar: ما الذي تضيفه، وكيف تتحقق مما قرأه Pooled.
+
+en: The small numbers under a Kaplan-Meier curve say how many people were still being followed at each time. They are not survival. They fall when someone has the event, and also when someone’s follow-up ends without it.
+tr: Kaplan-Meier eğrisinin altındaki küçük sayılar, her zaman noktasında kaç kişinin hâlâ izlendiğini söyler. Bunlar sağkalım değildir. Biri olayı yaşadığında da, birinin izlemi olay olmadan bittiğinde de azalırlar.
+ar: تبيّن الأرقام الصغيرة تحت منحنى كابلان-ماير عدد من كانوا ما زالوا تحت المتابعة عند كل زمن. وهي ليست البقاء. فهي تنخفض عندما يقع الحدث لشخص، وتنخفض أيضًا عندما تنتهي متابعة شخص من دون الحدث.
+
+en: They matter when you work out a hazard ratio from a curve. In the study that introduced the usual method, the rebuilt hazard ratios were close to the real ones when the paper gave the numbers at risk. When it gave neither these nor the total number of events, they were too far off to use.
+tr: Bir eğriden hazard oranı hesaplarken önemlidirler. Yaygın yöntemi tanıtan çalışmada, makale risk altındaki kişi sayılarını verdiğinde yeniden oluşturulan oranlar gerçek oranlara yakındı. Ne bu sayılar ne de toplam olay sayısı verildiğinde ise kullanılamayacak kadar uzaktılar.
+ar: وهي مهمة عند حساب نسبة المخاطر من منحنى. ففي الدراسة التي قدّمت الطريقة المعتادة، كانت النسب المعاد بناؤها قريبة من الحقيقية عندما ذكر البحث أعداد المعرّضين للخطر. أما عندما لم يذكرها ولم يذكر العدد الإجمالي للأحداث، فكانت أبعد من أن تُستخدم.
+
+en: Once you have clicked both curves in Graph Reader, Pooled reads the numbers at risk from the picture. It follows each line by its colour. Both can go wrong: a row can land beside the wrong group, and a line can jump to the other one where the two touch. Swap the two rows puts the first right, and Correct this line the second.
+tr: Grafik Okuyucu’da iki eğriye de tıkladığınızda Pooled risk altındaki kişi sayılarını resimden okur. Her çizgiyi renginden izler. İkisi de yanlış gidebilir: bir satır yanlış grubun yanına düşebilir, bir çizgi de ikisinin değdiği yerde ötekine atlayabilir. İlkini “İki satırın yerini değiştir”, ikincisini “Bu çizgiyi düzelt” giderir.
+ar: بعد أن تنقر المنحنيين في «قارئ الرسوم» يقرأ Pooled أعداد المعرّضين للخطر من الصورة. ويتتبع كل خط بلونه. وقد يخطئ في الأمرين: فقد يقع صف بجانب المجموعة الخطأ، وقد يقفز خط إلى الآخر حيث يتلامسان. يصحّح «بدّل الصفين» الخطأ الأول، ويصحّح «صحّح هذا الخط» الثاني.
+
+en: What to do: compare every number at risk with the paper, and check that each row is with its group. Then look along both lines, above all where they touch. If the paper gives no numbers at risk, repeat the analysis without that study. If it reports the hazard ratio with its interval, use that instead.
+tr: Ne yapmalı: risk altındaki her sayıyı makaleyle karşılaştırın ve her satırın kendi grubunun yanında olduğunu kontrol edin. Sonra iki çizgiye baştan sona, özellikle değdikleri yerlere bakın. Makale risk altındaki kişi sayılarını vermiyorsa analizi o çalışma olmadan tekrarlayın. Makale hazard oranını aralığıyla veriyorsa onu kullanın.
+ar: ما العمل: قارن كل عدد من أعداد المعرّضين للخطر بالبحث، وتأكد من أن كل صف مع مجموعته. ثم انظر على طول الخطين، وخصوصًا حيث يتلامسان. وإذا لم يذكر البحث هذه الأعداد فأعد التحليل من دون تلك الدراسة. وإذا ذكر نسبة المخاطر مع فترتها فاستخدمها بدلًا من ذلك.
+
+en: Checking a sheet against the articles
+tr: Tabloyu makalelerle karşılaştırmak
+ar: التحقق من الجدول بالرجوع إلى المقالات
+
+en: Is each number really in the paper?
+tr: Her sayı gerçekten makalede var mı?
+ar: هل كل رقم موجود فعلًا في البحث؟
+
+en: Two people can make the same slip, so compare your sheet with the papers too. On the Compare page, add the articles as PDF or Word files, and Pooled looks for every number of your sheet in the article of its study. One sheet is enough, and the articles are not sent anywhere.
+tr: İki kişi aynı hatayı yapabilir; bu yüzden tablonuzu makalelerle de karşılaştırın. Karşılaştır sayfasında makaleleri PDF veya Word dosyası olarak ekleyin; Pooled tablonuzdaki her sayıyı o çalışmanın makalesinde arar. Tek bir tablo yeterlidir ve makaleler hiçbir yere gönderilmez.
+ar: قد يقع شخصان في الهفوة نفسها، لذا قارن جدولك بالأبحاث أيضًا. أضف المقالات في صفحة «المقارنة» ملفات PDF أو Word، فيبحث Pooled عن كل رقم في جدولك داخل مقال دراسته. ويكفي جدول واحد، ولا تُرسل المقالات إلى أي مكان.
+
+en: A number that is not found can still be right. The paper may print a median where your sheet has a mean, or the values before and after where your sheet has the change. Pooled tries the usual conversions and shows the printed numbers, the method and any correlation it assumed. If a value is only in a graph, you can read the graph there and compare the two.
+tr: Bulunamayan bir sayı yine de doğru olabilir. Tablonuzda ortalama varken makale medyan, tablonuzda değişim varken makale önceki ve sonraki değerleri vermiş olabilir. Pooled yaygın dönüştürmeleri dener; makaledeki sayıları, yöntemi ve varsaydığı korelasyonu gösterir. Bir değer yalnızca grafikteyse grafiği orada okuyup ikisini karşılaştırabilirsiniz.
+ar: قد يكون الرقم غير الموجود صحيحًا مع ذلك. فقد يذكر البحث وسيطًا بينما في جدولك متوسط، أو يذكر القيمتين قبل وبعد بينما في جدولك التغيّر. يجرّب Pooled التحويلات المعتادة ويعرض الأرقام المطبوعة والطريقة وأي ارتباط افترضه. وإذا كانت القيمة في رسم بياني فقط، أمكنك قراءة الرسم هناك ومقارنة القيمتين.
+
+en: A number that is found can still be wrong. It may belong to another group, outcome or time point, and a short number such as 14 is often printed somewhere by chance. Pooled cannot search a scan that has no text, and it tells you when an article is one.
+tr: Bulunan bir sayı da yanlış olabilir. Başka bir gruba, sonuca ya da zaman noktasına ait olabilir; 14 gibi kısa bir sayı da çoğu zaman bir yerde rastlantıyla geçer. Pooled metni olmayan taranmış bir makalede arama yapamaz ve makale böyleyse size söyler.
+ar: وقد يكون الرقم الموجود خطأً مع ذلك. فقد يخص مجموعة أو نتيجة أو نقطة زمنية أخرى، وكثيرًا ما يظهر رقم قصير مثل 14 في مكان ما بالصدفة. ولا يستطيع Pooled البحث في مقال ممسوح ضوئيًا بلا نص، ويخبرك إذا كان المقال كذلك.
+
+en: What to do: open the place in the article for every number that is not found, and for all the numbers of your main outcome. Correct the sheet only after you have read the paper. The check does not replace a second person, because it cannot tell whether a number answers your question.
+tr: Ne yapmalı: bulunamayan her sayı ve ana sonucunuzun bütün sayıları için makaledeki yeri açın. Tabloyu ancak makaleyi okuduktan sonra düzeltin. Bu kontrol ikinci bir kişinin yerini tutmaz, çünkü bir sayının sorunuzu yanıtlayıp yanıtlamadığını bilemez.
+ar: ما العمل: افتح الموضع في المقال لكل رقم غير موجود، ولكل أرقام نتيجتك الرئيسية. ولا تصحّح الجدول إلا بعد قراءة البحث. ولا يغني هذا التحقق عن شخص ثانٍ، لأنه لا يعرف هل يجيب الرقم عن سؤالك.
+
+en: Wording the result for your article
+tr: Sonucu makaleniz için ifade etmek
+ar: صياغة النتيجة لمقالك
+
+en: What a confidence interval lets you say.
+tr: Güven aralığı neyi söylemenize izin verir.
+ar: ما الذي تتيح لك فترة الثقة قوله.
+
+en: Under each analysis, Pooled writes a paragraph that you can copy into your article. It gives the numbers with their 95% confidence intervals. It never calls a result significant, because the Cochrane Handbook advises against that word: the size of the effect and the width of the interval tell readers more.
+tr: Pooled her analizin altına makalenize kopyalayabileceğiniz bir paragraf yazar. Paragraf sayıları %95 güven aralıklarıyla verir. Bir sonuca hiçbir zaman “anlamlı” demez, çünkü Cochrane El Kitabı bu sözcüğü önermez: etkinin büyüklüğü ve aralığın genişliği okura daha çok şey söyler.
+ar: يكتب Pooled تحت كل تحليل فقرة يمكنك نسخها إلى مقالك. وتعطي الفقرة الأرقام مع فترات الثقة 95%. ولا تصف أي نتيجة بأنها «دالة إحصائيًا»، لأن دليل كوكرين ينصح بتجنب هذا الوصف: فحجم التأثير وعرض الفترة يفيدان القارئ أكثر.
+
+en: An interval that includes no effect does not show that a treatment does not work. If it is wide, the treatment could help or harm, and you do not know which. Only a narrow interval close to no effect supports saying that there is little or no difference.
+tr: Etkisizliği içeren bir aralık, tedavinin işe yaramadığını göstermez. Aralık genişse tedavi yararlı da zararlı da olabilir ve hangisi olduğunu bilmezsiniz. Yalnızca etkisizliğe yakın, dar bir aralık çok az fark olduğunu ya da hiç fark olmadığını söylemenizi destekler.
+ar: الفترة التي تشمل انعدام التأثير لا تُظهر أن العلاج لا يعمل. فإذا كانت واسعة فقد ينفع العلاج وقد يضر، ولا تعرف أيهما. ولا يدعم القول بأن الفرق ضئيل أو معدوم إلا فترة ضيقة قريبة من انعدام التأثير.
+
+en: The Handbook also ties the words to how certain the evidence is. With high certainty a treatment “reduces” deaths, with moderate certainty it “probably reduces” them, and with low certainty it “may reduce” them. Pooled does not know the certainty, so its text leaves this to you.
+tr: El Kitabı sözcükleri kanıtın ne kadar kesin olduğuna da bağlar. Kesinlik yüksekse tedavi ölümleri “azaltır”, orta düzeydeyse “muhtemelen azaltır”, düşükse “azaltabilir”. Pooled kesinliği bilmez; bu yüzden metni bunu size bırakır.
+ar: ويربط الدليل الكلمات أيضًا بمدى اليقين في الأدلة. فمع اليقين المرتفع «يقلل» العلاج الوفيات، ومع المتوسط «يقللها على الأرجح»، ومع المنخفض «قد يقللها». ولا يعرف Pooled درجة اليقين، لذا يترك نصه ذلك لك.
+
+en: What to do: read the copied text beside your result, and change the words to fit your question. Add how large an effect matters to patients, the risk of bias in the studies and the certainty of the evidence. Then imagine that the result pointed the other way. If you would word it differently, change it.
+tr: Ne yapmalı: kopyaladığınız metni sonucunuzla yan yana okuyun ve sözcükleri sorunuza göre değiştirin. Hastalar için ne büyüklükte bir etkinin önemli olduğunu, çalışmalardaki yanlılık riskini ve kanıtın kesinliğini ekleyin. Sonra sonucun ters yönde çıktığını düşünün. O zaman başka türlü yazacaksanız metni değiştirin.
+ar: ما العمل: اقرأ النص المنسوخ بجانب نتيجتك، وغيّر الكلمات لتناسب سؤالك. وأضف حجم التأثير الذي يهم المرضى، وخطر التحيّز في الدراسات، ودرجة اليقين في الأدلة. ثم تخيّل أن النتيجة جاءت في الاتجاه الآخر. فإذا كنت ستصوغها بطريقة مختلفة، فغيّرها.
+
+en: A line that jumped
+tr: Atlayan bir çizgi
+ar: خط قفز إلى غيره
+
+en: At 72 months, survival with chemotherapy is 61%.
+tr: 72. ayda kemoterapiyle sağkalım %61.
+ar: عند 72 شهرًا يبلغ البقاء مع العلاج الكيميائي 61%.
+
+en: Only 128 of the 304 people are left, which is 42%. Some of the others had died, and the rest were alive when their follow-up ended.
+tr: 304 kişiden yalnızca 128’i, yani %42’si kaldı. Diğerlerinin bir kısmı ölmüştü, geri kalanı ise izlemleri bittiğinde hayattaydı.
+ar: لم يبقَ سوى 128 من 304 أشخاص، أي 42%. وقد توفي بعض الآخرين، وكان الباقون أحياء عندما انتهت متابعتهم.
+
+en: Two lines touch at the start, and the coloured one jumped to the wrong curve. We did this on purpose.
+tr: İki çizgi başta birbirine değiyor ve renkli olan yanlış eğriye atladı. Bunu bilerek yaptık.
+ar: يتلامس الخطان في البداية، وقفز الخط الملوّن إلى المنحنى الخطأ. فعلنا ذلك عمدًا.
+
+en: The right line, dashed. Draw a part again brings the coloured one back to it.
+tr: Doğru çizgi, kesikli. “Bir bölümü yeniden çiz” renkli olanı ona geri getirir.
+ar: الخط الصحيح، وهو المتقطع. ويعيد «إعادة رسم جزء» الخط الملوّن إليه.
+
+en: Survival in months after surgery for colon cancer. Left: with chemotherapy. Right: with (upper curve) and without (Moertel et al., N Engl J Med 1990).
+tr: Kolon kanseri ameliyatından sonra ay olarak sağkalım. Sol: kemoterapiyle. Sağ: kemoterapiyle (üst eğri) ve kemoterapisiz (Moertel ve ark., N Engl J Med 1990).
+ar: البقاء بالأشهر بعد جراحة سرطان القولون. اليسار: مع العلاج الكيميائي. اليمين: معه (المنحنى العلوي) ومن دونه (Moertel وآخرون، N Engl J Med 1990).
+
+en: Your sheet
+tr: Tablonuz
+ar: جدولك
+
+en: The article
+tr: Makale
+ar: المقال
+
+en: The article prints a median, and the sheet has a mean and SD. Converted, the median gives these two numbers, so Pooled shows you where they may come from.
+tr: Makale medyan veriyor, tabloda ise ortalama ve SS var. Medyan dönüştürülünce bu iki sayı çıkıyor; Pooled da nereden gelmiş olabileceklerini gösterir.
+ar: يذكر المقال وسيطًا، وفي الجدول متوسط وانحراف معياري. وعند تحويل الوسيط ينتج هذان الرقمان، فيبيّن لك Pooled من أين قد يكونان أتيا.
+
+en: The article prints this number of people. Pooled finds it and opens the place.
+tr: Makale bu kişi sayısını veriyor. Pooled onu bulur ve yerini açar.
+ar: يذكر المقال هذا العدد من الأشخاص. فيجده Pooled ويفتح موضعه.
+
+en: This number is not in the article. Two digits were swapped: 137 for 173.
+tr: Bu sayı makalede yok. İki rakam yer değiştirmiş: 173 yerine 137.
+ar: هذا الرقم غير موجود في المقال. فقد تبدّل موضع رقمين: 137 بدل 173.
+
+en: Depression scores (PHQ-9) in three studies, with the medians as listed in McGrath et al., Statistical Methods in Medical Research 2020. The slip was made up.
+tr: Üç çalışmada depresyon puanları (PHQ-9); medyanlar McGrath ve ark., Statistical Methods in Medical Research 2020’deki gibidir. Hata uydurmadır.
+ar: درجات الاكتئاب (PHQ-9) في ثلاث دراسات، والوسيطات كما وردت في McGrath وآخرون، Statistical Methods in Medical Research 2020. والهفوة مختلقة.
+
+en: GLP-1 drugs, eight trials
+tr: GLP-1 ilaçları, sekiz çalışma
+ar: ⁧أدوية GLP-1، ثماني تجارب⁩
+
+en: Steroids, one small trial
+tr: Steroid, küçük bir çalışma
+ar: الستيرويدات، تجربة صغيرة
+
+en: Magnesium, one very large trial
+tr: Magnezyum, çok büyük bir çalışma
+ar: المغنيسيوم، تجربة كبيرة جدًا
+
+en: The interval leaves out 1, which is no effect. You can say that these drugs lowered the risk, and by how much.
+tr: Aralık, etkisizlik anlamına gelen 1’i içermiyor. Bu ilaçların riski azalttığını ve ne kadar azalttığını söyleyebilirsiniz.
+ar: لا تشمل الفترة 1، أي انعدام التأثير. يمكنك القول إن هذه الأدوية خفّضت الخطر، وبأي مقدار.
+
+en: The interval includes 1 and is very wide. The trial cannot tell whether the treatment helps or harms, so do not write that it had no effect.
+tr: Aralık 1’i içeriyor ve çok geniş. Çalışma tedavinin yararlı mı zararlı mı olduğunu söyleyemez; bu yüzden etkisi olmadığını yazmayın.
+ar: تشمل الفترة 1 وهي واسعة جدًا. ولا تستطيع التجربة تحديد هل ينفع العلاج أم يضر، فلا تكتب أنه بلا تأثير.
+
+en: The interval is narrow and close to 1. Here you can say that the treatment made little or no difference to deaths.
+tr: Aralık dar ve 1’e yakın. Burada tedavinin ölümlerde çok az fark yarattığını ya da hiç fark yaratmadığını söyleyebilirsiniz.
+ar: الفترة ضيقة وقريبة من 1. وهنا يمكنك القول إن العلاج أحدث فرقًا ضئيلًا أو لم يُحدث فرقًا في الوفيات.
+
+en: Left of 1 is better. Hazard ratio of cardiovascular events (Giugliano et al., 2021), risk ratio of death (DEXA-COVID 19, in WHO REACT, JAMA 2020) and odds ratio of death (ISIS-4, in Li et al., Cochrane review, 2007).
+tr: 1’in solu daha iyidir. Kardiyovasküler olaylar için hazard oranı (Giugliano ve ark., 2021), ölüm için risk oranı (DEXA-COVID 19, WHO REACT içinde, JAMA 2020) ve ölüm için odds oranı (ISIS-4, Li ve ark. içinde, Cochrane derlemesi, 2007).
+ar: يسار الرقم 1 أفضل. نسبة المخاطر للأحداث القلبية الوعائية (Giugliano وآخرون، 2021)، ونسبة الخطر للوفاة (DEXA-COVID 19، ضمن WHO REACT، JAMA 2020)، ونسبة الأرجحية للوفاة (ISIS-4، ضمن Li وآخرون، مراجعة كوكرين، 2007).
